@@ -24,6 +24,7 @@ const {
   verifyGmatCoreRoutines,
 } = require('./gmat_focus_blueprint.cjs');
 const { GMAT_ITEMS_QUANT_DI } = require('./gmat_focus_items_quant_di.cjs');
+const { GMAT_ITEMS_WAVE2_QUANT_DI } = require('./gmat_focus_items_wave2_quant_di.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -39,6 +40,8 @@ const siblingPacks = [
   ['Digital SAT', path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json')],
   ['ACT Enhanced', path.join(root, 'test_prep', 'act_foundation_pilot.json')],
   ['GRE General', path.join(root, 'test_prep', 'gre_general_foundation_pilot.json')],
+  ['DAT', path.join(root, 'test_prep', 'dat_foundation_pilot.json')],
+  ['AP Statistics', path.join(root, 'test_prep', 'ap_statistics_foundation_pilot.json')],
 ];
 
 const expectedUnits = GMAT_UNITS.map((u) => u.id);
@@ -50,8 +53,8 @@ const DEPRECATED_GEOM_RE = /\b(isosceles triangle|equilateral triangle|hypotenus
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 3 official GMAT Focus Edition sections (Q=75, V=70, DI=75 = 220 items), 44 banks, 18 topics, 4 practices, and 0 deprecated SC/Geometry items.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 3 official GMAT Focus Edition sections (Q=110, V=100, DI=110 = 320 items), 64 banks, 18 topics, 4 practices, and 0 deprecated SC/Geometry items.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (3 ch, 18 sec, 18 KCs, 18 cards, 6 aids, 6 diagrams, 6 quickRef, 30 glossary, 6 playbooks, 4 workshops, 18 routes, 9 sessions, 6 spaced, 3 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -62,8 +65,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 60 GMAT Focus Quant & Data Insights routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within GMAT Focus AND zero overlaps with LSAT, MCAT, Digital SAT, ACT, or GRE.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 225 GMAT Focus Quant & Data Insights routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within GMAT Focus AND zero overlaps with GRE, LSAT, MCAT, Digital SAT, ACT, DAT, or AP Stats.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -183,9 +186,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -261,8 +264,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -415,7 +418,7 @@ function main() {
 
   // 14. Programmatic verification of Quant & Data Insights routines directly in Node
   let verifiedRoutineCount = verifyGmatCoreRoutines().length;
-  for (const raw of GMAT_ITEMS_QUANT_DI) {
+  for (const raw of [...GMAT_ITEMS_QUANT_DI, ...GMAT_ITEMS_WAVE2_QUANT_DI]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -425,8 +428,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 60) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 60 verified GMAT Focus Quant/DI routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 225) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 225 verified GMAT Focus Quant/DI routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within GMAT Focus AND vs LSAT, MCAT, Digital SAT, ACT, GRE
@@ -542,7 +545,7 @@ function main() {
   }
 
   process.stdout.write(
-    `GMAT FOCUS QA PASSED: ${items.length} items (Q=75, V=70, DI=75; 0 SC, 0 pure Geometry), ` +
+    `GMAT FOCUS QA PASSED: ${items.length} items (Q=${unitCounts['gmat-quant']}, V=${unitCounts['gmat-verbal']}, DI=${unitCounts['gmat-data-insights']}; 0 SC, 0 pure Geometry), ` +
     `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
     `${verifiedRoutineCount} verified Quant/DI routines, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +

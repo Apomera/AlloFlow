@@ -73,7 +73,7 @@ describe('Test Prep hands-free contracts', () => {
     expect(source).toContain('if (wasGlobalVoiceActive && loop.stop) loop.stop();');
     expect(source).toContain('handsFreeResumeGlobalVoiceRef.current = wasGlobalVoiceActive');
     // Since 346c2ee42 the host withholds callGemini (null) when student AI features are hidden.
-    expect(host).toMatch(/moduleKey="TestPrepHub"[\s\S]{0,500}callTTS,\s*callGemini: \(studentAiFeaturesHidden \? null : callGemini\),[\s\S]{0,120}selectedVoice,/);
+    expect(host).toMatch(/moduleKey="TestPrepHub"[\s\S]{0,500}callTTS,\s*callGemini: \(studentAiFeaturesHidden \? null : callGemini\),[\s\S]{0,300}selectedVoice,/);
   });
 
   it('normalizes and preserves assisted-item audit metadata without conflating narration', () => {

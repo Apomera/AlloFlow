@@ -922,7 +922,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
               </>
             )}
             {isCanvas && (
-            <input ref={canvasRecoveryImportInputRef} type="file" accept=".json,application/json"
+            <input ref={canvasRecoveryImportInputRef} type="file" accept=".json,.html,.htm,application/json,text/html"
               className="hidden" tabIndex={-1} aria-hidden="true" onChange={handleCanvasRecoveryImport} />
             )}
             {canvasRecoveryError && canvasRecoveryDialogMode !== 'error' && (

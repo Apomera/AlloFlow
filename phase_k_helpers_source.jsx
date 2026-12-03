@@ -2177,7 +2177,12 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
             currentLog.push(newLogEntry);
         }
       }
-      const filename = saveFileName.trim().endsWith('.json') ? saveFileName.trim() : `${saveFileName.trim()}.json`;
+      const wantHtml = deps.saveFormat === 'html';
+      const isLessonOnlyScope = saveType === 'teacher' && deps.teacherSaveScope === 'lesson';
+      const trimmedBaseName = saveFileName.trim().replace(/\.(?:json|html|htm)$/i, '');
+      const filename = wantHtml
+          ? `${trimmedBaseName || 'AlloFlow-lesson'}.html`
+          : (saveFileName.trim().endsWith('.json') ? saveFileName.trim() : `${saveFileName.trim()}.json`);
       const resolvedBuilderDraft = saveType === 'teacher' ? await Promise.resolve(deps.builderDraft || null) : null;
       if (!saveStillCurrent()) return cancelledSave;
       let dataStr = "";
@@ -2275,7 +2280,63 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
           selToolData,
           getFocusRatio
       });
-      if (saveType === 'teacher') {
+      if (saveType === 'teacher' && isLessonOnlyScope) {
+          const envelopeApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope;
+          const fallbackSanitizeHistory = (items) => {
+              const blockedTypes = new Set(['fluency-record', 'persona-reflection', 'persona-summary', 'persona-transcript', 'persona-session', 'persona-session-read-aloud', 'storyforge-submission', 'poettree-submission', 'litlab-submission', 'lingua-submission']);
+              return (Array.isArray(items) ? items : []).reduce((acc, item) => {
+                  if (!item || typeof item !== 'object') return acc;
+                  const type = String(item.type || '').trim().toLowerCase();
+                  if (blockedTypes.has(type) || /-submission$/.test(type)) return acc;
+                  const data = item.data && typeof item.data === 'object' ? item.data : null;
+                  if (data && (data.submissionCopy || data.isStudentSubmission)) return acc;
+                  if (type === 'adventure' && data && (data.kind === 'student-story' || data.kind === 'offline-adventure')) return acc;
+                  if (data && !Array.isArray(data)) {
+                      const needsScrub = (type === 'adventure' && Object.prototype.hasOwnProperty.call(data, 'snapshot'))
+                          || (type === 'word-sounds' && (data.audioRecording || data.studentAudio || data.attempts))
+                          || Object.prototype.hasOwnProperty.call(data, 'studentResponses')
+                          || Object.prototype.hasOwnProperty.call(data, 'learnerResponses');
+                      if (needsScrub) {
+                          const cleanData = Object.assign({}, data);
+                          if (type === 'adventure') delete cleanData.snapshot;
+                          if (type === 'word-sounds') {
+                              delete cleanData.audioRecording;
+                              delete cleanData.studentAudio;
+                              delete cleanData.attempts;
+                          }
+                          delete cleanData.studentResponses;
+                          delete cleanData.learnerResponses;
+                          acc.push(Object.assign({}, item, { data: cleanData }));
+                          return acc;
+                      }
+                  }
+                  acc.push(item);
+                  return acc;
+              }, []);
+          };
+          const lessonTitle = String(sourceTopic || '').trim() || trimmedBaseName.replace(/\s*-\s*AlloFlow lesson$/i, '').trim() || (history[0] && history[0].title) || 'AlloFlow Lesson';
+          const lessonPayload = (envelopeApi && typeof envelopeApi.buildLessonOnlyPayload === 'function')
+              ? envelopeApi.buildLessonOnlyPayload({
+                  isIndependentMode,
+                  sourceTopic: sourceTopic || lessonTitle,
+                  title: lessonTitle,
+                  gradeLevel,
+                  language: leveledTextLanguage,
+                  history,
+                  selStations,
+                  builderDraft: resolvedBuilderDraft || null
+              })
+              : {
+                  mode: isIndependentMode ? 'independent' : 'teacher',
+                  sourceTopic: String(sourceTopic || lessonTitle || ''),
+                  allopack: { spec: '1.0', title: lessonTitle, gradeLevel: gradeLevel || null, language: leveledTextLanguage || null, createdAt: new Date().toISOString() },
+                  history: fallbackSanitizeHistory(history),
+                  selStations: selStations || null,
+                  builderDraft: resolvedBuilderDraft || null,
+                  timestamp: new Date().toISOString()
+              };
+          dataStr = JSON.stringify(lessonPayload, null, 2);
+      } else if (saveType === 'teacher') {
           dataStr = JSON.stringify({
               mode: isIndependentMode ? 'independent' : 'teacher',
               // Educator continuity: guided-tour resume point rides the project file
@@ -2594,7 +2655,39 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
           }
       }
       if (!saveStillCurrent()) return cancelledSave;
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      let downloadPayload = dataStr;
+      let downloadMime = 'application/json';
+      let savedFormat = 'json';
+      const saveKind = saveType === 'student' ? 'student' : (isLessonOnlyScope ? 'lesson' : 'backup');
+      if (wantHtml) {
+          const envelopeApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope;
+          if (envelopeApi && typeof envelopeApi.build === 'function') {
+              const displayTitle = (isLessonOnlyScope && String(sourceTopic || '').trim())
+                  || trimmedBaseName.replace(/\s*-\s*AlloFlow lesson$/i, '').trim()
+                  || String(sourceTopic || '').trim()
+                  || (Array.isArray(history) && history[0] && history[0].title)
+                  || (saveKind === 'student' ? 'AlloFlow Student Project' : (saveKind === 'backup' ? 'AlloFlow Teacher Backup' : 'AlloFlow Lesson'));
+              const targetAppUrl = typeof envelopeApi.resolveCurrentAppUrl === 'function'
+                  ? envelopeApi.resolveCurrentAppUrl({
+                      configuredAppUrl: deps.configuredAppUrl,
+                      isHostUnreachable: deps.isHostUnreachable
+                  })
+                  : envelopeApi.DEFAULT_APP_URL;
+              downloadPayload = envelopeApi.build(dataStr, {
+                  kind: saveKind,
+                  title: displayTitle,
+                  fileName: outName,
+                  app: targetAppUrl,
+                  launcher: envelopeApi.DEFAULT_LAUNCHER_URL,
+                  appVersion: deps.appVersion || '1.26'
+              });
+              downloadMime = 'text/html;charset=utf-8';
+              savedFormat = 'html';
+          } else {
+              outName = outName.replace(/\.(?:html|htm)$/i, '.json');
+          }
+      }
+      const blob = new Blob([downloadPayload], { type: downloadMime });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -2604,7 +2697,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       try { link.click(); } catch (_e) { _clickErr = _e; }
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      try { warnLog('[SaveFile] download ' + (_clickErr ? 'click THREW: ' + (_clickErr.message || _clickErr) : 'handed to the browser') + ' — ' + outName + ' (' + dataStr.length + ' chars, saveType=' + saveType + ', canvas=' + (!!_isCanvasEnv) + ', encrypted=' + /\.enc(\.|$)/i.test(outName) + ')'); } catch (_) {}
+      try { warnLog('[SaveFile] download ' + (_clickErr ? 'click THREW: ' + (_clickErr.message || _clickErr) : 'handed to the browser') + ' — ' + outName + ' (' + downloadPayload.length + ' chars, format=' + savedFormat + ', saveType=' + saveType + ', scope=' + saveKind + ', canvas=' + (!!_isCanvasEnv) + ', encrypted=' + /\.enc(\.|$)/i.test(outName) + ')'); } catch (_) {}
       if (_clickErr) {
           const _dlMsg = 'The browser refused to start the download (' + (_clickErr.message || _clickErr) + '). Nothing was saved.';
           try { addToast(_dlMsg, 'error'); } catch (_) {}
@@ -2615,7 +2708,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       setLastJsonFileSave(Date.now());
       setIsSaveActionPulsing(false);
       setShowSaveModal(false);
-      return { ok: true, confidential: !!(_hasVoice || _hasSelText), narration: 'Project file saved to this device.' };
+      return { ok: true, format: savedFormat, kind: saveKind, fileName: outName, confidential: !!(_hasVoice || _hasSelText), narration: 'Project file saved to this device.' };
 };
 
 const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) => {

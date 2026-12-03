@@ -459,7 +459,7 @@ const DSAT_ITEMS_MATH = [
     () => { const x = 4, y = 9; return approx(((x ** 1.5 * y ** -0.5) ** 4) / (x * x * y), x ** 4 / y ** 3); }
   ),
   it(6, 'M2.1', 'DSAT4', 'challenging', 'calculate',
-    'When 2x^2 + 5x - 1 is divided by (x + 3), what is the remainder?',
+    'Suppose the quadratic polynomial f(x) = 2x^2 + 5x - 1 is divided by the linear binomial (x + 3). What numeric remainder is produced?',
     '2',
     ['-2', '32', '-10'],
     'By the Polynomial Remainder Theorem, the remainder upon dividing p(x) by (x + 3) equals p(-3) = 2(-3)^2 + 5(-3) - 1 = 18 - 15 - 1 = 2.',
@@ -1505,11 +1505,14 @@ const DSAT_ITEMS_MATH = [
 ];
 
 function verifyDigitalSatMath() {
-  return DSAT_ITEMS_MATH.filter((spec) => typeof spec.verify === 'function').map((spec) => ({
-    prompt: spec.prompt,
-    answer: spec.answer,
-    ok: spec.verify() === true,
-  }));
+  const { DSAT_ITEMS_MATH_WAVE1 } = require('./digital_sat_items_math_wave1.cjs');
+  return [...DSAT_ITEMS_MATH, ...DSAT_ITEMS_MATH_WAVE1]
+    .filter((spec) => typeof spec.verify === 'function')
+    .map((spec) => ({
+      prompt: spec.prompt,
+      answer: spec.answer,
+      ok: spec.verify() === true,
+    }));
 }
 
 module.exports = { DSAT_ITEMS_MATH, verifyDigitalSatMath };

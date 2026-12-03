@@ -33,9 +33,9 @@ const expectedSkills = DSAT_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-domain-coverage', 'All 8 official Digital SAT domains (30 each: 120 RW + 120 Math), all 24 topics (10/topic), and all 6 skills are covered.'],
-  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [60,60,60,60] / [6,6,6,6] A-D balance, and choice-length parity.'],
-  ['math-verification', 'At least 60 Digital SAT Math items pass direct programmatic verification in Node with 0 failures.'],
+  ['blueprint-and-domain-coverage', 'All 8 official Digital SAT domains (42-43 each: 170 RW + 170 Math), all 24 topics (14-15/topic), and all 6 skills are covered.'],
+  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [85,85,85,85] / [6,6,6,6] A-D balance, and choice-length parity.'],
+  ['math-verification', 'At least 169 Digital SAT Math items pass direct programmatic verification in Node with 0 failures.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and skill.'],
   ['library-inventory', 'All native study layers match declared summary counts (8 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 8 aids, 8 diagrams, 8 quickRef, 32 glossary, 6 playbooks, 4 workshops, 10 sessions).'],
@@ -44,7 +44,7 @@ const signalDefinitions = [
   ['rights-boundary', 'Unofficial, non-affiliated disclaimer and zero copyrighted College Board content flags remain intact.'],
   ['accessibility-boundary', 'Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.'],
   ['text-hygiene', 'Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.'],
-  ['prompt-originality', 'Zero exact or high-similarity (Jaccard >= 0.80) duplicate prompt pairs exist.'],
+  ['prompt-originality', 'Zero exact or high-similarity (Jaccard >= 0.80) duplicate prompt pairs exist within Digital SAT or across 8 admissions/AP peers.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -138,22 +138,24 @@ const checks = chapters.flatMap((ch) => ch.knowledgeChecks || []);
 const objectiveCatalog = pack.blueprint?.learningObjectiveCatalog || [];
 const objectiveById = new Map(objectiveCatalog.map((o) => [o.id, o]));
 
+const expectedDomainCounts = [43, 43, 42, 42, 43, 43, 42, 42];
 requireCondition(
-  domains.length === 8 && expectedUnits.every((u) => domains.some((d) => d.id === u && d.itemCount === 30)) &&
+  domains.length === 8 &&
+    expectedUnits.every((u, idx) => domains.some((d) => d.id === u && d.itemCount === expectedDomainCounts[idx])) &&
     Math.abs(domains.reduce((s, d) => s + Number(d.weight || 0), 0) - 1) < 1e-10,
-  'blueprint-and-domain-coverage', 'Exactly 8 official Digital SAT domains with 30 items each and weights summing to 1.0 are required.'
+  'blueprint-and-domain-coverage', `Exactly 8 official Digital SAT domains with counts ${JSON.stringify(expectedDomainCounts)} (170 RW + 170 Math) and weights summing to 1.0 are required.`
 );
 const answerCounts = countBy(items, (i) => i.answerIndex);
 const unitCounts = countBy(items, (i) => i.domainId);
 const skillCounts = countBy(items, (i) => i.practiceId);
-requireCondition(items.length === 240 && new Set(items.map((i) => i.id)).size === 240, 'asset-identity', 'Pack must contain 240 unique items.');
+requireCondition(items.length === 340 && new Set(items.map((i) => i.id)).size === 340, 'asset-identity', 'Pack must contain 340 unique items.');
 requireCondition(
-  answerCounts[0] === 60 && answerCounts[1] === 60 && answerCounts[2] === 60 && answerCounts[3] === 60,
-  'one-best-answer', `Answer keys must be balanced 60/60/60/60 across A-D, got ${JSON.stringify(answerCounts)}.`
+  answerCounts[0] === 85 && answerCounts[1] === 85 && answerCounts[2] === 85 && answerCounts[3] === 85,
+  'one-best-answer', `Answer keys must be balanced 85/85/85/85 across A-D, got ${JSON.stringify(answerCounts)}.`
 );
 requireCondition(
-  Array.isArray(pack.sections) && pack.sections.length === 48 && pack.sections.every((s) => s.itemIds?.length === 5),
-  'asset-identity', 'Pack must expose 48 complete five-item banks.'
+  Array.isArray(pack.sections) && pack.sections.length === 68 && pack.sections.every((s) => s.itemIds?.length === 5),
+  'asset-identity', 'Pack must expose 68 complete five-item banks.'
 );
 requireCondition(expectedSkills.every((s) => (skillCounts[s] || 0) > 0), 'blueprint-and-domain-coverage', 'All 6 Digital SAT reasoning skills must be covered.');
 
@@ -161,8 +163,8 @@ requireCondition(expectedSkills.every((s) => (skillCounts[s] || 0) > 0), 'bluepr
 const mathResults = verifyDigitalSatMath();
 const mathFailures = mathResults.filter((r) => !r.ok);
 requireCondition(
-  mathResults.length >= 60 && mathFailures.length === 0,
-  'math-verification', `Expected >= 60 verified Math routines with 0 failures; got ${mathResults.length} checked, ${mathFailures.length} failed.`
+  mathResults.length >= 169 && mathFailures.length === 0,
+  'math-verification', `Expected >= 169 verified Math routines with 0 failures; got ${mathResults.length} checked, ${mathFailures.length} failed.`
 );
 
 // 4. Item-level validation
@@ -212,7 +214,7 @@ for (const item of items) {
   requireCondition(item.accessibility?.textOnly === true && item.accessibility?.essentialVisual === false && item.accessibility?.linearReadingOrder === true && item.accessibility?.handsFreeContentCompatible === true, 'accessibility-boundary', 'Item accessibility declarations incomplete.', { recordId });
 }
 
-// 5. Prompt originality
+// 5. Prompt originality (internal + 8 admissions/AP peer packs)
 const nearDuplicatePairs = [];
 for (let i = 0; i < prompts.length; i += 1) {
   for (let j = i + 1; j < prompts.length; j += 1) {
@@ -223,6 +225,49 @@ for (let i = 0; i < prompts.length; i += 1) {
   }
 }
 requireCondition(nearDuplicatePairs.length === 0, 'prompt-originality', `Detected ${nearDuplicatePairs.length} duplicate/near-duplicate prompt pairs.`);
+
+const PEER_PACK_FILES = [
+  'psat_nmsqt_foundation_pilot.json',
+  'act_foundation_pilot.json',
+  'gre_general_foundation_pilot.json',
+  'gmat_focus_foundation_pilot.json',
+  'ap_precalculus_foundation_pilot.json',
+  'ap_calculus_ab_foundation_pilot.json',
+  'ap_statistics_foundation_pilot.json',
+  'ap_english_language_foundation_pilot.json',
+];
+const crossPackOverlaps = [];
+let crossPackPeersChecked = 0;
+const dsatPromptMeta = prompts.map((p) => ({ id: p.id, norm: normalizeText(p.prompt), tokens: tokenSet(p.prompt) }));
+for (const peerFile of PEER_PACK_FILES) {
+  const peerPath = path.join(root, 'test_prep', peerFile);
+  if (!fs.existsSync(peerPath)) continue;
+  crossPackPeersChecked += 1;
+  const peerJson = JSON.parse(fs.readFileSync(peerPath, 'utf8'));
+  const peerItems = Array.isArray(peerJson.items) ? peerJson.items : [];
+  for (const peerItem of peerItems) {
+    const pNorm = normalizeText(peerItem.prompt || '');
+    const pToks = tokenSet(peerItem.prompt || '');
+    for (const d of dsatPromptMeta) {
+      if (d.norm === pNorm) {
+        crossPackOverlaps.push({ dsatId: d.id, peerFile, peerId: peerItem.id, similarity: 1 });
+        continue;
+      }
+      let hit = 0;
+      for (const t of d.tokens) if (pToks.has(t)) hit += 1;
+      const u = d.tokens.size + pToks.size - hit;
+      const sim = u ? hit / u : 0;
+      if (sim >= 0.80) {
+        crossPackOverlaps.push({ dsatId: d.id, peerFile, peerId: peerItem.id, similarity: Number(sim.toFixed(3)) });
+      }
+    }
+  }
+}
+requireCondition(
+  crossPackPeersChecked === PEER_PACK_FILES.length && crossPackOverlaps.length === 0,
+  'prompt-originality',
+  `Cross-pack overlap check across ${crossPackPeersChecked}/${PEER_PACK_FILES.length} peers found ${crossPackOverlaps.length} overlap(s): ${JSON.stringify(crossPackOverlaps.slice(0, 5))}`
+);
 
 // 6. Text hygiene
 const packH = scanTextHygiene(pack, 'pack');
@@ -293,7 +338,7 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 10,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 14,
   'blueprint-core-integrity',
   `Blueprint core failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, empty=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolved=${blueprintCoverage.crossReferences.unresolvedCount}, adv=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}`
 );
@@ -357,6 +402,8 @@ const report = {
     workshopCount: workshops.length,
     studySessionCount: (library.studySessionPlans || []).length,
     nearDuplicatePairCount: nearDuplicatePairs.length,
+    crossPackPeersChecked,
+    crossPackOverlapCount: crossPackOverlaps.length,
     mojibakeCount: allMoj.length,
     gluedWordCount: allGlued.length,
     brokenPunctCount: allPunct.length,

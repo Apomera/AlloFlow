@@ -21,6 +21,8 @@ const {
 } = require('./dat_blueprint.cjs');
 const { DAT_ITEMS_SNS } = require('./dat_items_sns.cjs');
 const { DAT_ITEMS_RC_QR } = require('./dat_items_rc_qr.cjs');
+const { DAT_ITEMS_WAVE2_SNS } = require('./dat_items_wave2_sns.cjs');
+const { DAT_ITEMS_WAVE2_RC_QR } = require('./dat_items_wave2_rc_qr.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -32,10 +34,14 @@ const reportPath = path.join(root, 'test_prep', 'dat_foundation_pilot_qa.json');
 
 const siblingPacks = [
   ['MCAT', path.join(root, 'test_prep', 'mcat_foundation_pilot.json')],
+  ['NCLEX-RN', path.join(root, 'test_prep', 'nclex_rn_foundation_pilot.json')],
+  ['ATI TEAS 7', path.join(root, 'test_prep', 'teas_7_foundation_pilot.json')],
+  ['Digital SAT', path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json')],
+  ['ACT Enhanced', path.join(root, 'test_prep', 'act_foundation_pilot.json')],
+  ['GRE General', path.join(root, 'test_prep', 'gre_general_foundation_pilot.json')],
+  ['GMAT Focus', path.join(root, 'test_prep', 'gmat_focus_foundation_pilot.json')],
   ['AP Biology', path.join(root, 'test_prep', 'ap_biology_foundation_pilot.json')],
   ['AP Chemistry', path.join(root, 'test_prep', 'ap_chemistry_foundation_pilot.json')],
-  ['GMAT Focus', path.join(root, 'test_prep', 'gmat_focus_foundation_pilot.json')],
-  ['GRE General', path.join(root, 'test_prep', 'gre_general_foundation_pilot.json')],
 ];
 
 const expectedUnits = DAT_UNITS.map((u) => u.id);
@@ -44,8 +50,8 @@ const expectedPractices = DAT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 text-accessible ADA DAT domains (Bio=50, GC=45, OC=45, RC=40, QR=40 = 220 items), 44 banks, 20 topics, and 4 practices are covered.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 5 text-accessible ADA DAT domains (Bio=70, GC=65, OC=65, RC=60, QR=60 = 320 items), 64 banks, 20 topics, and 4 practices are covered.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (5 ch, 20 sec, 20 KCs, 20 cards, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 5 spaced, 5 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -56,8 +62,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 50 DAT Chem/Bio/QR calculation routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within DAT AND zero overlaps with MCAT, AP Bio, AP Chem, GMAT Focus, or GRE.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 140 DAT Chem/Bio/QR calculation routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within DAT AND zero overlaps across 9 peer Admissions/Healthcare/AP packs.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -177,9 +183,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -242,8 +248,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -396,7 +402,7 @@ function main() {
 
   // 14. Programmatic verification of DAT Chem/Bio/QR calculation routines directly in Node
   let verifiedRoutineCount = verifyDatCoreRoutines().length;
-  for (const raw of [...DAT_ITEMS_SNS, ...DAT_ITEMS_RC_QR]) {
+  for (const raw of [...DAT_ITEMS_SNS, ...DAT_ITEMS_RC_QR, ...DAT_ITEMS_WAVE2_SNS, ...DAT_ITEMS_WAVE2_RC_QR]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -406,8 +412,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 50) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 50 verified DAT Chem/Bio/QR routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 140) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 140 verified DAT Chem/Bio/QR routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within DAT AND vs MCAT, AP Bio, AP Chem, GMAT Focus, GRE
@@ -521,7 +527,7 @@ function main() {
   }
 
   process.stdout.write(
-    `DAT QA PASSED: ${items.length} items (Bio=50, GC=45, OC=45, RC=40, QR=40), ` +
+    `DAT QA PASSED: ${items.length} items (Bio=${unitCounts['dat-biology'] || 0}, GC=${unitCounts['dat-gen-chem'] || 0}, OC=${unitCounts['dat-org-chem'] || 0}, RC=${unitCounts['dat-reading'] || 0}, QR=${unitCounts['dat-quant'] || 0}), ` +
     `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
     `${verifiedRoutineCount} verified Chem/Bio/QR routines, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +

@@ -461,7 +461,10 @@ function OnboardingCoach(props) {
   useCoachDialogFocus(isOpen, panelRef, closePanel, null, launcherRef);
   useCoachDialogFocus(showConsent, consentRef, handleConsentDecline, consentDeclineRef, panelRef);
   var coachSpeechMountedRef = React.useRef(true);
-  var bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
+  var coachBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : function() {
+    return false;
+  });
+  var bionicOn = !!coachBionicHookRef.current();
   var bt = function(str) {
     return bionicOn && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" && typeof str === "string" ? window.__alloBionicReact(str) : str;
   };

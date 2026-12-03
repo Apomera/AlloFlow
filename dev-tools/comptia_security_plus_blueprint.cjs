@@ -2,7 +2,7 @@
 'use strict';
 
 // Public CompTIA Security+ (SY0-701) Foundation Pilot blueprint metadata:
-// 5 Official SY0-701 Domains (35 + 50 + 40 + 55 + 40 = 220 items), 20 Topics (4 per domain),
+// 5 Official SY0-701 Domains (50 + 75 + 60 + 80 + 55 = 320 items), 20 Topics (4 per domain),
 // 5 Core Operational Skills (SEC1-SEC5), and reputable public HTTPS security standards.
 // 100% original study framework; zero copyrighted CompTIA questions, dumps, or exam text.
 
@@ -36,7 +36,7 @@ const SECPLUS_UNITS = [
     label: 'Domain 1 (1.0): General Security Concepts',
     shortLabel: '1.0 General Security Concepts',
     examWeightRange: '12% of SY0-701 (controls, CIA/AAA, Zero Trust, change mgmt, cryptography)',
-    weight: 35 / 220,
+    weight: 50 / 320,
     topics: [
       'S1.1 Security Controls, CIA Triad, and Non-Repudiation',
       'S1.2 Fundamental Principles, AAA, and Zero Trust Architecture',
@@ -52,7 +52,7 @@ const SECPLUS_UNITS = [
     label: 'Domain 2 (2.0): Threats, Vulnerabilities, and Mitigations',
     shortLabel: '2.0 Threats & Mitigations',
     examWeightRange: '22% of SY0-701 (actors, social engineering, malware/app/network vulns, hardening)',
-    weight: 50 / 220,
+    weight: 75 / 320,
     topics: [
       'S2.1 Threat Actors, Motivations, and Attack Vectors',
       'S2.2 Social Engineering, Phishing, and Human-Layer Exploitation',
@@ -68,7 +68,7 @@ const SECPLUS_UNITS = [
     label: 'Domain 3 (3.0): Security Architecture',
     shortLabel: '3.0 Security Architecture',
     examWeightRange: '18% of SY0-701 (cloud/IaC/ICS, segmentation/VPN, DLP, HA/backup/DR)',
-    weight: 40 / 220,
+    weight: 60 / 320,
     topics: [
       'S3.1 Cloud, Hybrid, Containers, IaC, and ICS/SCADA Models',
       'S3.2 Network Segmentation, CIDR/ACLs, VPNs, and Zero Trust Routing',
@@ -84,7 +84,7 @@ const SECPLUS_UNITS = [
     label: 'Domain 4 (4.0): Security Operations',
     shortLabel: '4.0 Security Operations',
     examWeightRange: '28% of SY0-701 (baselines/MDM/Wi-Fi, vuln mgmt, SIEM/SOAR, IAM, IR/forensics)',
-    weight: 55 / 220,
+    weight: 80 / 320,
     topics: [
       'S4.1 Baselines, Endpoint/MDM Hardening, and Wireless Security',
       'S4.2 Asset Management, Vulnerability Scanning, and CVSS Triage',
@@ -100,7 +100,7 @@ const SECPLUS_UNITS = [
     label: 'Domain 5 (5.0): Security Program Management and Oversight',
     shortLabel: '5.0 Program Management',
     examWeightRange: '20% of SY0-701 (governance, ALE/SLE/ARO/BIA, third-party, compliance, audits)',
-    weight: 40 / 220,
+    weight: 55 / 320,
     topics: [
       'S5.1 Security Governance, Policies, Standards, and Procedures',
       'S5.2 Quantitative Risk (ALE/SLE/ARO), BIA, RTO, and RPO',

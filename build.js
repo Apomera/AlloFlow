@@ -258,6 +258,16 @@ const MODULES = [
         name: 'AlloCrypto',
         filename: 'allo_crypto_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'LessonFileEnvelope',
+        filename: 'lesson_file_envelope_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'LessonFileHandoff',
+        filename: 'lesson_file_handoff_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },    {
         name: 'DeviceAccessCode',
         filename: 'device_access_code_module.js',

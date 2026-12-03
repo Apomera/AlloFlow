@@ -22,7 +22,7 @@ const DAT_UNITS = [
     weight: 0.23,
     officialWeightMin: 20,
     officialWeightMax: 25,
-    targetItems: 50,
+    targetItems: 70,
   },
   {
     id: 'dat-gen-chem',
@@ -32,7 +32,7 @@ const DAT_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 45,
+    targetItems: 65,
   },
   {
     id: 'dat-org-chem',
@@ -42,7 +42,7 @@ const DAT_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 45,
+    targetItems: 65,
   },
   {
     id: 'dat-reading',
@@ -52,7 +52,7 @@ const DAT_UNITS = [
     weight: 0.19,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'dat-quant',
@@ -62,7 +62,7 @@ const DAT_UNITS = [
     weight: 0.18,
     officialWeightMin: 16,
     officialWeightMax: 20,
-    targetItems: 40,
+    targetItems: 60,
   },
 ];
 

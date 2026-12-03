@@ -148,9 +148,19 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
       host.querySelector('[data-lesson-map-grab-run]').click();
     });
 
-    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, expect.stringContaining('chlorophyll'), { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith(
+      'glossary',
+      null,
+      false,
+      'chlorophyll, stomata, glucose',
+      {
+        rethrowErrors: true,
+        seed: { kind: 'word-list', terms: ['chlorophyll', 'stomata', 'glucose'], termLanguage: 'English' }
+      }
+    );
+    expect(handleGenerate.mock.calls[0][3]).not.toMatch(/Vocabulary focus/i);
     expect(setSourceTopic).toHaveBeenCalledWith('chlorophyll, stomata, glucose');
-    expect(setInputText).toHaveBeenCalledWith(expect.stringContaining('chlorophyll, stomata, glucose'));
+    expect(setInputText).toHaveBeenCalledWith('chlorophyll, stomata, glucose');
     expect(onOpenViewer).toHaveBeenCalledOnce();
   });
 
@@ -631,7 +641,14 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     await act(async () => {
       host.querySelector('#lesson-map-grab-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
     });
-    expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, expect.stringContaining('photosynthesis'), { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, expect.stringContaining('photosynthesis'), {
+      rethrowErrors: true,
+      seed: {
+        kind: 'word-list',
+        terms: ['photosynthesis', 'chlorophyll', 'stomata', 'glucose', 'oxygen', 'cellular respiration'],
+        termLanguage: 'English',
+      },
+    });
 
     // Theme CSS registers dark & high-contrast rules for warn/ready banners, progress track, and kbd
     const lmCss = document.getElementById('allo-lesson-map-css')?.textContent || '';
@@ -1586,6 +1603,228 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     } finally {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: origClipboard });
     }
+  });
+
+  it('previews, opens, removes individual built resources, clears all built with 2-step confirmation, and routes standalone Packets through resolvePacketsPageUrl', () => {
+    const handleRestoreView = vi.fn();
+    const onOpenViewer = vi.fn();
+    const onDeleteBuiltResource = vi.fn();
+    const onClearBuiltResources = vi.fn();
+    const onSendToReadAlongPacket = vi.fn();
+    const resolvePacketsPageUrl = vi.fn((href) => `https://packets.example.test/${href}`);
+    const origOpen = window.open;
+    const openSpy = vi.fn();
+    window.open = openSpy;
+    try {
+      const builtHistory = [
+        { id: 'r1', type: 'glossary', title: 'Photosynthesis Vocab', gradeLevel: '5th Grade', language: 'English', data: [{ term: 'photosynthesis', def: 'How plants make food' }, { term: 'chlorophyll', def: 'Green pigment' }] },
+        { id: 'r2', type: 'glossary', title: 'Photosynthesis Vocab (ES)', gradeLevel: '5th Grade', language: 'Spanish', data: [{ term: 'fotosíntesis', def: 'Proceso' }] },
+        { id: 'r3', type: 'quiz', title: 'Check for Understanding', gradeLevel: '5th Grade', data: [{ question: 'What pigment captures sunlight?' }] },
+      ];
+      mount(Mod.LessonMapView, {
+        inputText: 'Photosynthesis is how plants turn sunlight and water into glucose and oxygen.',
+        history: builtHistory,
+        handleRestoreView,
+        onOpenViewer,
+        onDeleteBuiltResource,
+        onClearBuiltResources,
+        resolvePacketsPageUrl,
+        onSendToReadAlongPacket,
+      });
+
+      // Built drawer starts closed, opens on Preview & manage, lists ALL 3 built items (not deduplicated) with snippets
+      expect(host.querySelector('[data-lesson-map-built-drawer]')).toBeNull();
+      act(() => host.querySelector('[data-lesson-map-manage-built]').click());
+      const drawer = host.querySelector('[data-lesson-map-built-drawer]');
+      expect(drawer).toBeTruthy();
+      expect(drawer.querySelectorAll('[data-lesson-map-drawer-item]')).toHaveLength(3);
+      expect(drawer.textContent).toContain('2 terms: photosynthesis, chlorophyll');
+      expect(drawer.textContent).toContain('1 question · What pigment captures sunlight?');
+
+      // Per-item Open and Remove work cleanly
+      act(() => drawer.querySelector('[data-lesson-map-drawer-open="r2"]').click());
+      expect(handleRestoreView).toHaveBeenCalledWith(builtHistory[1]);
+      expect(onOpenViewer).toHaveBeenCalledOnce();
+
+      act(() => drawer.querySelector('[data-lesson-map-drawer-delete="r1"]').click());
+      expect(onDeleteBuiltResource).toHaveBeenCalledWith(builtHistory[0]);
+
+      // Clear all built requires 2-step inline confirmation
+      act(() => drawer.querySelector('[data-lesson-map-clear-built]').click());
+      expect(onClearBuiltResources).not.toHaveBeenCalled();
+      act(() => drawer.querySelector('[data-lesson-map-clear-built-confirm]').click());
+      expect(onClearBuiltResources).toHaveBeenCalledOnce();
+
+      // Packets door clearly separates In-App vs Standalone and resolves URLs through resolvePacketsPageUrl
+      act(() => host.querySelector('[data-lesson-map-branch="packets"]').click());
+      expect(host.querySelector('[data-lesson-map-packet="packets-hub"]')).toBeTruthy();
+      expect(host.querySelector('[data-lesson-map-packet="read-along-handoff"]')).toBeTruthy();
+
+      act(() => host.querySelector('[data-lesson-map-packet="packets-hub"]').click());
+      expect(resolvePacketsPageUrl).toHaveBeenCalledWith('packets.html');
+      expect(openSpy).toHaveBeenCalledWith('https://packets.example.test/packets.html', '_blank', 'noopener,noreferrer');
+
+      act(() => host.querySelector('[data-lesson-map-packet="read-along-handoff"]').click());
+      expect(onSendToReadAlongPacket).toHaveBeenCalledOnce();
+    } finally {
+      window.open = origOpen;
+    }
+  });
+
+  it('keeps 6 Recommended boxes by default, expands into Full Workspace purpose filters, supports search/build/pinning of all 22 activities, and surfaces no-AI exceptions cleanly', async () => {
+    const handleGenerate = vi.fn().mockResolvedValue(true);
+    const onOpenViewer = vi.fn();
+    const onOpenWordSounds = vi.fn();
+    const passage = 'Photosynthesis converts sunlight, carbon dioxide, and water into glucose and oxygen inside plant chloroplasts.';
+    mount(Mod.LessonMapView, {
+      inputText: passage,
+      sourceTopic: 'Photosynthesis',
+      gradeLevel: '5th Grade',
+      handleGenerate,
+      onOpenViewer,
+      onOpenWordSounds,
+      aiTextAvailable: true,
+    });
+
+    // Default state: only the 6 Recommended cards visible, filter bar collapsed, zero AI badges/legends
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(6);
+    expect(host.querySelector('[data-lesson-map-activity-filter]')).toBeNull();
+    const moreToggle = host.querySelector('[data-lesson-map-more-activities-toggle]');
+    expect(moreToggle).toBeTruthy();
+    expect(moreToggle.textContent).toContain('16 more');
+
+    // One click expands the filter bar AND switches straight to All tools (22)
+    act(() => moreToggle.click());
+    expect(host.querySelector('[data-lesson-map-activity-filter]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-purpose-filter="essentials"]').textContent).toContain('Recommended (6)');
+    expect(host.querySelector('[data-lesson-map-purpose-filter="access"]').textContent).toContain('Make accessible (10)');
+    expect(host.querySelector('[data-lesson-map-purpose-filter="engage"]').textContent).toContain('Engage (7)');
+    expect(host.querySelector('[data-lesson-map-purpose-filter="assess"]').textContent).toContain('Assess & deliver (5)');
+    expect(host.querySelector('[data-lesson-map-purpose-filter="all"]').textContent).toContain('All tools (22)');
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(22);
+
+    // Filter by Make accessible: includes Anchor Chart, Visual Organizer, Note-Taking, and offline Word Sounds (with No AI needed pill)
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="access"]').click());
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(10);
+    expect(host.querySelector('[data-lesson-map-box="anchor-chart"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="outline"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="note-taking"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-no-ai-badge="ui-tool-wordsounds"]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-generate="ui-tool-wordsounds"]').click());
+    expect(onOpenWordSounds).toHaveBeenCalledOnce();
+
+    // Filter by Engage: Timeline, Persona, Concept Sort, Activities & Discussions, Applied Challenge, Math, Interactive Story
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="engage"]').click());
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(7);
+    expect(host.querySelector('[data-lesson-map-box="timeline"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="persona"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="concept-sort"]')).toBeTruthy();
+
+    // Filter by Assess & deliver: Quiz, DBQ, Lesson Plan, Source Analysis, Standards Alignment Audit
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="assess"]').click());
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(5);
+    expect(host.querySelector('[data-lesson-map-box="dbq"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="alignment-report"]')).toBeTruthy();
+
+    // Keyword search matches Full Workspace synonyms ("cornell" -> note-taking) across full catalog
+    const searchInput = host.querySelector('[data-lesson-map-activity-search]');
+    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    act(() => {
+      nativeSetter.call(searchInput, 'cornell');
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(1);
+    expect(host.querySelector('[data-lesson-map-box="note-taking"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-activity-count]').textContent).toContain('Showing 1 of 22');
+
+    // Clear search and generate an extra activity (Anchor Chart) directly from Step 3
+    act(() => host.querySelector('[data-lesson-map-activity-search-clear]').click());
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="access"]').click());
+    await act(async () => {
+      host.querySelector('[data-lesson-map-generate="anchor-chart"]').click();
+    });
+    expect(handleGenerate).toHaveBeenCalledWith('anchor-chart', null, false, null, expect.objectContaining({ rethrowErrors: true }));
+    expect(onOpenViewer).toHaveBeenCalledOnce();
+
+    // Built extra activity stays pinned in Recommended view even when filter bar is closed
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapView, {
+      inputText: passage,
+      sourceTopic: 'Photosynthesis',
+      gradeLevel: '5th Grade',
+      history: [{ id: 'ac-1', type: 'anchor-chart', title: 'Photosynthesis Anchor Chart', gradeLevel: '5th Grade' }],
+      aiTextAvailable: true,
+    });
+    expect(host.querySelectorAll('[data-lesson-map-box]')).toHaveLength(7);
+    expect(host.querySelector('[data-lesson-map-box="anchor-chart"] [data-lesson-map-ready-badge="anchor-chart"]')).toBeTruthy();
+  });
+
+  it('shows direct offline dictionary & Word Sounds actions when AI is disconnected without adding AI badges when connected', () => {
+    const onOpenWordSounds = vi.fn();
+    const passage = 'Photosynthesis converts sunlight and water into glucose and oxygen inside plant chloroplasts.';
+    mount(Mod.LessonMapView, {
+      inputText: passage,
+      sourceTopic: 'Photosynthesis',
+      gradeLevel: '5th Grade',
+      onOpenWordSounds,
+      aiTextAvailable: false,
+    });
+
+    // Glossary card switches directly to Built-in Dictionary (No AI); AI-only cards clearly state Needs AI
+    expect(host.querySelector('[data-lesson-map-box-offline-dict="glossary"]')).toBeTruthy();
+    const simpBtn = host.querySelector('[data-lesson-map-generate="simplified"]');
+    expect(simpBtn.disabled).toBe(true);
+    expect(simpBtn.textContent).toContain('Needs AI');
+
+    // Expanding More activities keeps Word Sounds clickable offline
+    act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+    const wsBtn = host.querySelector('[data-lesson-map-generate="ui-tool-wordsounds"]');
+    expect(wsBtn.disabled).toBe(false);
+    act(() => wsBtn.click());
+    expect(onOpenWordSounds).toHaveBeenCalledOnce();
+  });
+
+  it('indexes extra activities in the top Tool Finder and AlloBot parsers', async () => {
+    const parsed = Mod.parseLessonMapIntent('{"branch":"lesson","boxes":["anchor-chart","timeline","cornell","dbq"],"summary":"Build visual & inquiry tools"}');
+    expect(parsed.boxes).toEqual(['anchor-chart', 'timeline', 'note-taking', 'dbq']);
+
+    const callGemini = vi.fn().mockRejectedValue(new Error('offline'));
+    mount(Mod.LessonMapView, {
+      inputText: 'The American Revolution reshaped colonial governance through key events from 1775 to 1783.',
+      sourceTopic: 'American Revolution',
+      gradeLevel: '5th Grade',
+      callGemini,
+      aiTextAvailable: true,
+    });
+
+    // Offline AlloBot fallback parser recognizes extra activities (timeline + anchor chart) and surfaces them in Step 3
+    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    const botInput = host.querySelector('#lesson-map-bot-input');
+    act(() => {
+      nativeSetter.call(botInput, 'Build a 5th grade timeline and anchor chart on the American Revolution');
+      botInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      host.querySelector('[data-lesson-map-bot-submit]').click();
+    });
+    const planBox = host.querySelector('[data-lesson-map-bot-preview]');
+    expect(planBox).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="timeline"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="anchor-chart"]')).toBeTruthy();
+
+    // Top / Tool Finder matches extra activities and opens Step 3's filter bar when picked
+    const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
+    act(() => {
+      finder.focus();
+      nativeSetter.call(finder, 'anchor chart');
+      finder.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const option = host.querySelector('[data-lesson-map-finder-pick="box:anchor-chart"]');
+    expect(option).toBeTruthy();
+    act(() => option.click());
+    expect(host.querySelector('[data-lesson-map-activity-filter]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-box="anchor-chart"]')).toBeTruthy();
   });
 });
 

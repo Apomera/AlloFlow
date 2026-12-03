@@ -1486,7 +1486,7 @@
   // words: [word], senses: { key: senseId }, rows: [...] (a practice file only), teacherCode }
   function readBack(parts) {
     var p = parts || {}, m = isObject(p.manifest) ? p.manifest : {}, v = isObject(m.vocab) ? m.vocab : null, lesson = isObject(p.lesson) ? p.lesson : {};
-    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], senses: {}, rows: [], teacherCode: false };
+    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], senses: {}, rows: [], teacherCode: false };
     if (!v) { out.why = 'This file was not made on this page.'; return out; }
     out.ok = true;
     out.title = line(m.title || lesson.title, 120);
@@ -1497,6 +1497,21 @@
     out.stationMode = lesson.stationMode === true || m.stationMode === true;
     var biSrc = isObject(lesson.bilingual) ? (Array.isArray(lesson.bilingual.languages) ? lesson.bilingual.languages : (Array.isArray(lesson.bilingual.langs) ? lesson.bilingual.langs : (Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : (isObject(lesson.bilingual.packs) ? Object.keys(lesson.bilingual.packs) : [])))) : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []);
     out.homeLanguages = biSrc.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
+    var rawGloss = isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary) ? lesson.bilingual.glossary : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
+    if (rawGloss) {
+      Object.keys(rawGloss).slice(0, 60).forEach(function (term) {
+        if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+        var map = rawGloss[term];
+        if (!isObject(map)) return;
+        var kept = {};
+        Object.keys(map).slice(0, 12).forEach(function (code) {
+          var lc = String(code || '').trim().toLowerCase();
+          var val = typeof map[code] === 'string' ? line(map[code], 160) : '';
+          if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        });
+        if (Object.keys(kept).length) out.bilingualGlossary[line(term, 80)] = kept;
+      });
+    }
     out.voices = v.voices !== false;
     out.diagrams = v.diagrams === true;
     out.repeatMissed = out.mode !== 'check' && (v.repeatMissed === true || lesson.repeatMissed === true);

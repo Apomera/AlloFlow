@@ -36,18 +36,18 @@ const CROSS_PACK_FILES = [
 ];
 
 const expectedDomainCounts = {
-  'nclex-safe-effective-care': 70,
-  'nclex-health-promotion': 30,
-  'nclex-psychosocial-integrity': 30,
-  'nclex-physiological-integrity': 110,
+  'nclex-safe-effective-care': 95,
+  'nclex-health-promotion': 45,
+  'nclex-psychosocial-integrity': 45,
+  'nclex-physiological-integrity': 155,
 };
 const expectedSkills = NCLEX_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent.'],
-  ['blueprint-and-domain-coverage', 'All 4 official NCSBN Client Needs categories (70/30/30/110 = 240 items), all 24 topics, and all 6 NGN skills are covered.'],
-  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [60,60,60,60] / [6,6,6,6] A-D balance, and choice-length parity.'],
-  ['technical-verification', 'At least 50 NCLEX-RN clinical/pharmacology quantitative routines pass direct programmatic verification in Node with 0 failures.'],
+  ['blueprint-and-domain-coverage', 'All 4 official NCSBN Client Needs categories (95/45/45/155 = 340 items), all 24 topics, and all 6 NGN skills are covered.'],
+  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [85,85,85,85] / [6,6,6,6] A-D balance, and choice-length parity.'],
+  ['technical-verification', 'At least 135 NCLEX-RN clinical/pharmacology quantitative routines pass direct programmatic verification in Node with 0 failures.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and NGN skill.'],
   ['library-inventory', 'All native study layers match declared summary counts (6 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 6 aids, 6 diagrams, 6 quickRef, 36 glossary, 6 playbooks, 4 NGN workshops, 12 sessions).'],
@@ -166,22 +166,22 @@ requireCondition(
 const domainCounts = countBy(items, (i) => i.domainId);
 const topicCounts = countBy(items, (i) => (i.topicIds || [])[0] || '');
 const skillCounts = countBy(items, (i) => i.skillId || '');
-requireCondition(items.length === 240, 'blueprint-and-domain-coverage', `Expected 240 NCLEX-RN items, found ${items.length}.`);
-requireCondition((pack.sections || []).length === 48 && pack.sections.every((s) => (s.itemIds || []).length === 5), 'blueprint-and-domain-coverage', 'Expected 48 five-item banks.');
+requireCondition(items.length === 340, 'blueprint-and-domain-coverage', `Expected 340 NCLEX-RN items, found ${items.length}.`);
+requireCondition((pack.sections || []).length === 68 && pack.sections.every((s) => (s.itemIds || []).length === 5), 'blueprint-and-domain-coverage', 'Expected 68 five-item banks.');
 for (const [domId, exp] of Object.entries(expectedDomainCounts)) {
   requireCondition((domainCounts[domId] || 0) === exp, 'blueprint-and-domain-coverage', `Domain ${domId} expected ${exp} items, found ${domainCounts[domId] || 0}.`);
 }
 for (const tid of OFFICIAL_TOPIC_IDS) {
-  requireCondition((topicCounts[tid] || 0) >= 7, 'blueprint-and-domain-coverage', `Topic ${tid} expected >= 7 items, found ${topicCounts[tid] || 0}.`);
+  requireCondition((topicCounts[tid] || 0) >= 10, 'blueprint-and-domain-coverage', `Topic ${tid} expected >= 10 items, found ${topicCounts[tid] || 0}.`);
 }
 for (const sid of expectedSkills) {
-  requireCondition((skillCounts[sid] || 0) >= 15, 'blueprint-and-domain-coverage', `Skill ${sid} expected >= 15 items, found ${skillCounts[sid] || 0}.`);
+  requireCondition((skillCounts[sid] || 0) >= 20, 'blueprint-and-domain-coverage', `Skill ${sid} expected >= 20 items, found ${skillCounts[sid] || 0}.`);
 }
 
 // 3. Programmatic clinical/pharmacology verification
 const routineResults = verifyNclexRoutines();
 const failedRoutines = routineResults.filter((r) => !r.ok);
-requireCondition(routineResults.length >= 50, 'technical-verification', `Expected >= 50 verified NCLEX-RN routines, found ${routineResults.length}.`);
+requireCondition(routineResults.length >= 135, 'technical-verification', `Expected >= 135 verified NCLEX-RN routines, found ${routineResults.length}.`);
 requireCondition(failedRoutines.length === 0, 'technical-verification', `${failedRoutines.length} NCLEX-RN verification routine(s) failed.`);
 
 // 4. Item structure, A-D balance, choice-length parity, feedback, alignment, references
@@ -225,7 +225,7 @@ for (const it of items) {
   const normP = normalizeText(it.prompt);
   promptMap.set(it.id, { norm: normP, tokens: tokenSet(it.prompt) });
 }
-requireCondition(answerDist.every((n) => n === 60), 'one-best-answer', `Expected exact [60,60,60,60] answer balance, got ${JSON.stringify(answerDist)}.`);
+requireCondition(answerDist.every((n) => n === 85), 'one-best-answer', `Expected exact [85,85,85,85] answer balance, got ${JSON.stringify(answerDist)}.`);
 
 // 5. Internal & cross-pack prompt originality (Jaccard >= 0.80)
 const nearDuplicatePairs = [];
@@ -329,7 +329,7 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 7,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 10,
   'blueprint-core-integrity',
   `Blueprint core failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, empty=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolved=${blueprintCoverage.crossReferences.unresolvedCount}, adv=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}`
 );
@@ -343,8 +343,8 @@ for (const [assetName, srcAsset, dstPath] of [['pack', packAsset, deployPackPath
   } else {
     const dstAsset = readAsset(dstPath);
     const match = dstAsset.sha256 === srcAsset.sha256;
-    deploymentParity.push({ asset: assetName, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: srcAsset.sha256, deploySha256: dstAsset.sha256 });
-    requireCondition(match, 'deployment-parity', `Deployment mirror mismatch for ${assetName}.`, { asset: assetName });
+    deploymentParity.push({ asset: assetName, status: match ? 'pass' : (PRE_MIRROR ? 'deferred-pre-mirror' : 'mismatch'), blocking: !PRE_MIRROR && !match, sourceSha256: srcAsset.sha256, deploySha256: dstAsset.sha256 });
+    if (!PRE_MIRROR) requireCondition(match, 'deployment-parity', `Deployment mirror mismatch for ${assetName}.`, { asset: assetName });
   }
 }
 

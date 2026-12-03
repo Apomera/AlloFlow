@@ -323,6 +323,12 @@
       card.setAttribute('aria-pressed', state.starterId === s.id ? 'true' : 'false');
       var meta = el('span', 'starter-meta');
       meta.appendChild(el('span', 'starter-tag', actTitle));
+      var gCount = s.suggestedGlossary && typeof s.suggestedGlossary === 'object' ? Object.keys(s.suggestedGlossary).length : 0;
+      if (gCount > 0) {
+        var gTag = el('span', 'starter-tag', gCount + '-term glossary');
+        gTag.setAttribute('data-sel-glossary-cue', String(gCount));
+        meta.appendChild(gTag);
+      }
       meta.appendChild(el('span', '', s.gradeBand));
       card.appendChild(meta);
       card.appendChild(el('span', 'starter-name', s.name));
@@ -388,6 +394,8 @@
     var parts = [];
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', '));
     else parts.push('English only');
+    var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
+    if (glossCount) parts.push(glossCount + (glossCount === 1 ? ' glossary term' : ' glossary terms'));
     if (state.stationMode) parts.push('Station Mode');
     if (state.qrPublicKey && state.qrPublicKey.trim()) parts.push('Sealed QR');
     setText('supports-now', parts.join(' \u00b7 '));
@@ -464,6 +472,32 @@
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStarterGlossaryButton === 'function') {
+      window.AlloPacketHandoff.mountStarterGlossaryButton($('f-glossary'), {
+        buttonId: 'sel-load-starter-glossary',
+        getLabel: function (n) { return 'Load toolkit glossary (' + n + ' terms)'; },
+        getGlossary: function () {
+          var st = builder.findStarter(state.starterId)
+            || getQuickBoards().filter(function (q) { return q.id === state.starterId; })[0]
+            || builder.defaultStarterFor(state.activity)
+            || builder.STARTER_SETS[0];
+          return st && st.suggestedGlossary ? st.suggestedGlossary : null;
+        },
+        getSelectedLanguages: function () {
+          return Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [];
+        },
+        onLoad: function (_picked, loadedCodes, formatted, termCount) {
+          loadedCodes.forEach(function (c) {
+            if (state.homeLanguages.indexOf(c) < 0) state.homeLanguages.push(c);
+          });
+          state.glossaryText = formatted;
+          drawBilingualPills();
+          remember();
+          updateSupportsSummary();
+          announce('Loaded ' + termCount + ' toolkit glossary terms.');
+        },
+      });
+    }
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -1316,6 +1350,30 @@
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device reset)' : 'Off');
       addRow('Sealed QR', cfg.qrPublicKey ? 'Enabled' : 'Off');
       addRow('Network access', 'None (connect-src none)');
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+        window.AlloPacketHandoff.mountSummaryCopyButton(rows, {
+          id: 'sel-copy-summary',
+          announce: announce,
+          getText: function () {
+            var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
+            var lines = [
+              'AlloFlow SEL & Executive Function Toolkit \u2014 ' + (cfg.title || actTitle || 'SEL Toolkit'),
+              'Toolkit: ' + actTitle + ' \u00b7 Non-scored student support (private reflections by default)',
+            ];
+            if (result.activity === 'mixed' && Array.isArray(state && state.mixedTools) && state.mixedTools.length) {
+              var toolNames = state.mixedTools.map(function (id) {
+                return (builder && builder.ADAPTERS && builder.ADAPTERS[id] && builder.ADAPTERS[id].title) || id;
+              });
+              lines.push('Included tools: ' + toolNames.join(', '));
+            }
+            lines.push('File: ' + (result.name || 'sel-toolkit.html') + ' (' + fileSize(result.bytes) + ')');
+            var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+            lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
+            lines.push('Runs offline with zero AI and zero network connections.');
+            return lines.join('\n');
+          },
+        });
+      }
 
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         previewUrl = URL.createObjectURL(new Blob([result.html], { type: 'text/html;charset=utf-8' }));
@@ -1619,7 +1677,7 @@
       });
     }
 
-    $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); });
+    $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); updateSupportsSummary(); });
     $('f-qr-key').addEventListener('input', function (e) { state.qrPublicKey = e.target.value; remember(); updateSupportsSummary(); });
     $('f-station-mode').addEventListener('change', function (e) { state.stationMode = !!e.target.checked; remember(); updateSupportsSummary(); });
 

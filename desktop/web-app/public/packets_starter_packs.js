@@ -58,8 +58,8 @@
       subject: 'Literacy',
       gradeBand: '3-5',
       standards: 'CCSS L.3-5.6',
-      features: ['Practice', 'Bilingual Family Kit'],
-      summary: 'Eight high-utility academic words (analyze, compare, evidence, observe, predict, classify, summary, solution) with plain meanings and examples.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten high-utility academic words (analyze, compare, contrast, evidence, infer, observe, predict, classify, summary, solution) with plain meanings and examples.',
       makerName: 'Vocabulary',
       makerHref: 'packets-vocab.html',
       directDownload: false,
@@ -68,10 +68,21 @@
         kind: 'vocab',
         title: 'Tier 2 Academic Vocabulary',
         lang: 'en',
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          analyze: { es: 'analizar' },
+          compare: { es: 'comparar' },
+          contrast: { es: 'contrastar' },
+          evidence: { es: 'evidencia' },
+          infer: { es: 'inferir' },
+          predict: { es: 'predecir' },
+        },
         entries: [
           { word: 'analyze', meaning: 'Look closely at the parts of something to understand how it works.', example: 'We can analyze the chart to see which plant grew fastest.', pos: 'verb', tier: 'Tier 2' },
           { word: 'compare', meaning: 'Tell how two or more things are alike and different.', example: 'Compare the two maps before writing your answer.', pos: 'verb', tier: 'Tier 2' },
+          { word: 'contrast', meaning: 'Point out the important ways two things are different.', example: 'Contrast how frogs and lizards breathe.', pos: 'verb', tier: 'Tier 2' },
           { word: 'evidence', meaning: 'Facts or details that help show an idea is true.', example: 'Underline one sentence of evidence from the passage.', pos: 'noun', tier: 'Tier 2' },
+          { word: 'infer', meaning: 'Use clues and what you already know to figure out something not stated directly.', example: 'From the wet boots by the door, we can infer that it rained.', pos: 'verb', tier: 'Tier 2' },
           { word: 'observe', meaning: 'Notice details carefully using your senses or tools.', example: 'Observe what happens when warm water cools down.', pos: 'verb', tier: 'Tier 2' },
           { word: 'predict', meaning: 'Say what you think will happen next based on clues.', example: 'Predict whether the bulb will light when the switch closes.', pos: 'verb', tier: 'Tier 2' },
           { word: 'classify', meaning: 'Sort items into groups that share a common feature.', example: 'Classify each object as a solid, liquid, or gas.', pos: 'verb', tier: 'Tier 2' },
@@ -121,8 +132,9 @@
       title: 'Equivalent Fractions Visual Bars',
       subject: 'Math',
       gradeBand: '3-5',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Interactive denominator strips where students shade equivalent fractions with deterministic mastery hints.',
+      standards: 'CCSS 4.NF.A.1',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive denominator strips where students shade equivalent fractions with deterministic mastery hints and a 6-term Spanish math glossary.',
       makerName: 'Visual Math Manipulatives',
       makerHref: 'packets-manipulatives.html',
       appHome: 'https://alloflow.dev/fraction-viz',
@@ -132,6 +144,15 @@
         starterId: 'frac_equiv_g4',
         title: 'Equivalent Fractions Visual Bars',
         adaptiveScaffold: true,
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          Fraction: { es: 'Fracci\u00f3n' },
+          Equivalent: { es: 'Equivalente' },
+          Numerator: { es: 'Numerador' },
+          Denominator: { es: 'Denominador' },
+          Half: { es: 'Mitad' },
+          Whole: { es: 'Entero' },
+        },
       },
     },
     {
@@ -139,6 +160,7 @@
       title: 'One-Step Equations Balance Scale',
       subject: 'Math',
       gradeBand: '6-8',
+      standards: 'CCSS 6.EE.B.7',
       features: ['Practice', 'Check', 'Print-Ready'],
       summary: 'Two-pan algebraic balance scale where students add or remove unit tiles on both sides to isolate x.',
       makerName: 'Visual Math Manipulatives',
@@ -231,6 +253,7 @@
       title: 'Ecosystems UDL Choice Board',
       subject: 'Science',
       gradeBand: '3-5',
+      standards: 'NGSS 5-LS2-1 · 5-PS3-1',
       features: ['Practice', 'UDL Choice', 'Print-Ready'],
       summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) so students choose how to demonstrate ecosystem knowledge.',
       makerName: 'Choice, Sort & Write',
@@ -248,6 +271,7 @@
       title: 'Claim, Evidence & Reasoning Writing Studio',
       subject: 'Literacy',
       gradeBand: '6-8',
+      standards: 'CCSS W.6-8.1',
       features: ['Practice', 'UDL Choice', 'Print-Ready'],
       summary: 'Tiered sentence frames (High, Medium, and Open independence) with a clickable academic word bank and live word counter.',
       makerName: 'Choice, Sort & Write',
@@ -265,6 +289,7 @@
       title: 'Series Circuit Quick Check',
       subject: 'STEM',
       gradeBand: '3-5',
+      standards: 'NGSS 4-PS3-2 · 4-PS3-4',
       features: ['Practice', 'Check', 'Print-Ready'],
       summary: 'Short offline check on switches, bulbs, and series current, linked to the full Circuit Lab in AlloFlow.',
       makerName: 'STEM Quick Checks',
@@ -282,6 +307,7 @@
       title: 'Ramp Speed Data & Graph Quick Check',
       subject: 'STEM',
       gradeBand: '6-8',
+      standards: 'CCSS 6.SP.B.5 · NGSS MS-PS2',
       features: ['Practice', 'Check', 'Print-Ready'],
       summary: 'Short offline check on a classroom ramp dataset with tables, charts, and mean, median, and range, linked to the full Data Lab in AlloFlow.',
       makerName: 'STEM Quick Checks',
@@ -299,8 +325,9 @@
       title: 'Community & Daily Transition Simulation Pack',
       subject: 'Life Skills',
       gradeBand: '9-12',
+      standards: 'IDEA Transition · Independent Living',
       features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Five practical transition simulations (US money, transit schedules, kitchen safety, laundry sorting, community signs) with Spanish toggle.',
+      summary: 'Five practical transition simulations (US money, transit schedules, kitchen safety, laundry sorting, community signs) with Spanish toggle and built-in bilingual glossary.',
       makerName: 'Life Skills & Transition',
       makerHref: 'packets-life-skills.html',
       appHome: 'https://alloflow.dev/life-skills',
@@ -309,6 +336,14 @@
       buildConfig: {
         starterId: 'ls_community_mix',
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          Budget: { es: 'Presupuesto' },
+          Receipt: { es: 'Recibo' },
+          Schedule: { es: 'Horario' },
+          Transfer: { es: 'Transbordo' },
+          Change: { es: 'Cambio' },
+          Caution: { es: 'Precauci\u00f3n' },
+        },
         adaptiveScaffold: true,
       },
     },
@@ -327,6 +362,14 @@
       buildConfig: {
         starterId: 'bilingual_core_en_es',
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          More: { es: 'M\u00e1s' },
+          Help: { es: 'Ayuda' },
+          Stop: { es: 'Parar' },
+          Want: { es: 'Quiero' },
+          Finished: { es: 'Termin\u00e9' },
+          Wait: { es: 'Esperar' },
+        },
       },
     },
     {
@@ -334,7 +377,8 @@
       title: 'Private Daily Focus, First-Then & UDL Toolkit',
       subject: 'SEL & Focus',
       gradeBand: 'K-12',
-      features: ['Practice', 'Print-Ready', 'Non-Scored Support'],
+      standards: 'Executive Function · CASEL Self-Management',
+      features: ['Practice', 'Switch-Accessible', 'Print-Ready', 'Non-Scored Support'],
       summary: 'Non-scored First-Then checklist, visual focus timer, calm-down cards, and UDL reflection where notes stay private by default.',
       makerName: 'Focus & UDL Toolkits',
       makerHref: 'packets-sel.html',
@@ -350,8 +394,9 @@
       title: 'Multilingual Family Home-Practice Kit (10 Languages)',
       subject: 'Science',
       gradeBand: '3-5',
+      standards: 'NGSS 5-PS1-1 · WIDA ELD · Bilingual Family Access',
       features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'States of Matter concept sort bundled with curated offline family directions and glossary in Spanish, Portuguese, French, Arabic (RTL), Vietnamese, Simplified Chinese, Somali, Haitian Creole, Swahili, and Farsi / Dari (RTL).',
+      summary: 'States of Matter concept sort bundled with curated offline family directions and a 6-term glossary in Spanish, Portuguese, French, Arabic (RTL), Vietnamese, Simplified Chinese, Somali, Haitian Creole, Swahili, and Farsi / Dari (RTL).',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/packs',
@@ -366,6 +411,9 @@
           Solid: { es: 'S\u00f3lido', pt: 'S\u00f3lido', fr: 'Solide', ar: '\u0635\u0644\u0628', vi: 'Ch\u1ea5t r\u1eafn', zh: '\u56fa\u4f53', so: 'Adke', ht: 'Solid', sw: 'Mango', fa: '\u062c\u0627\u0645\u062f' },
           Liquid: { es: 'L\u00edquido', pt: 'L\u00edquido', fr: 'Liquide', ar: '\u0633\u0627\u0626\u0644', vi: 'Ch\u1ea5t l\u1ecfng', zh: '\u6db2\u4f53', so: 'Dareere', ht: 'Likid', sw: 'Kimiminika', fa: '\u0645\u0627\u06cc\u0639' },
           Gas: { es: 'Gas', pt: 'G\u00e1s', fr: 'Gaz', ar: '\u063a\u0627\u0632', vi: 'Ch\u1ea5t kh\u00ed', zh: '\u6c14\u4f53', so: 'Neef', ht: 'Gaz', sw: 'Gesi', fa: '\u06af\u0627\u0632' },
+          Matter: { es: 'Materia', pt: 'Mat\u00e9ria', fr: 'Mati\u00e8re', ar: '\u0627\u0644\u0645\u0627\u062f\u0629', vi: 'V\u1eadt ch\u1ea5t', zh: '\u7269\u8d28', so: 'Maaddo', ht: 'Maty\u00e8', sw: 'Maada', fa: '\u0645\u0627\u062f\u0647' },
+          Melt: { es: 'Derretir', pt: 'Derreter', fr: 'Fondre', ar: '\u064a\u0630\u0648\u0628', vi: 'Tan ch\u1ea3y', zh: '\u878d\u5316', so: 'Dhalaali', ht: 'Fonn', sw: 'Yeyuka', fa: '\u0630\u0648\u0628 \u0634\u062f\u0646' },
+          Freeze: { es: 'Congelar', pt: 'Congelar', fr: 'Geler', ar: '\u064a\u062a\u062c\u0645\u062f', vi: '\u0110\u00f4ng \u0111\u1eb7c', zh: '\u51bb\u7ed3', so: 'Barafow', ht: 'Jele', sw: 'Ganda', fa: '\u06cc\u062e \u0632\u062f\u0646' },
         },
       },
     },
@@ -376,7 +424,7 @@
       gradeBand: '3-5',
       standards: 'NGSS 3-5-PS1 / UDL Arc',
       features: ['Practice', 'Bilingual Family Kit', 'UDL Choice', 'Print-Ready'],
-      summary: 'Multi-stage offline unit arc combining States of Matter Sort, Plant Growth Data Lab, and UDL Reflection with adaptive hints.',
+      summary: 'Multi-stage offline unit arc combining States of Matter Sort, Plant Growth Data Lab, and UDL Reflection with adaptive hints and a Spanish science glossary.',
       makerName: 'Unit Playlists',
       makerHref: 'packets-playlist.html',
       appHome: 'https://alloflow.dev/packs',
@@ -386,6 +434,14 @@
         arcId: 'arc_sci_lit_g35',
         adaptiveScaffold: true,
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          Matter: { es: 'Materia' },
+          Solid: { es: 'S\u00f3lido' },
+          Liquid: { es: 'L\u00edquido' },
+          Gas: { es: 'Gas' },
+          Data: { es: 'Datos' },
+          Observe: { es: 'Observar' },
+        },
       },
       draft: {
         kind: 'playlist',
@@ -402,7 +458,7 @@
       gradeBand: '6-8',
       standards: 'CCSS RH.6-8.2 · Civics',
       features: ['Practice', 'UDL Choice', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) exploring separation of powers with Spanish and Vietnamese directions.',
+      summary: 'Three equivalent UDL pathways (Sort, Sequence, or Writing Frame) exploring separation of powers with Spanish and Vietnamese directions and civics glossary.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/law-navigator',
@@ -412,6 +468,14 @@
         templateId: 'ss_civic_branches_choice',
         mode: 'practice',
         homeLanguages: ['es', 'vi'],
+        bilingualGlossary: {
+          Legislative: { es: 'Legislativo', vi: 'L\u1eadp ph\u00e1p' },
+          Executive: { es: 'Ejecutivo', vi: 'H\u00e0nh ph\u00e1p' },
+          Judicial: { es: 'Judicial', vi: 'T\u01b0 ph\u00e1p' },
+          Constitution: { es: 'Constituci\u00f3n', vi: 'Hi\u1ebfn ph\u00e1p' },
+          Veto: { es: 'Veto', vi: 'Ph\u1ee7 quy\u1ebft' },
+          Congress: { es: 'Congreso', vi: 'Qu\u1ed1c h\u1ed9i' },
+        },
       },
     },
     {
@@ -503,6 +567,14 @@
         arcId: 'arc_evidence_civics_g68',
         adaptiveScaffold: true,
         homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Constitution: { es: 'Constituci\u00f3n', ar: '\u0627\u0644\u062f\u0633\u062a\u0648\u0631' },
+          Congress: { es: 'Congreso', ar: '\u0627\u0644\u0643\u0648\u0646\u063a\u0631\u0633' },
+          Bill: { es: 'Proyecto de ley', ar: '\u0645\u0634\u0631\u0648\u0639 \u0642\u0627\u0646\u0648\u0646' },
+          Veto: { es: 'Veto', ar: '\u062d\u0642 \u0627\u0644\u0646\u0642\u0636' },
+          Claim: { es: 'Afirmaci\u00f3n', ar: '\u0627\u062f\u0639\u0627\u0621' },
+          Evidence: { es: 'Evidencia', ar: '\u062f\u0644\u064a\u0644' },
+        },
       },
       draft: {
         kind: 'playlist',
@@ -547,6 +619,15 @@
         kind: 'vocab',
         title: 'School Words for Newcomers',
         lang: 'en',
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          schedule: { es: 'horario' },
+          cafeteria: { es: 'cafeter\u00eda' },
+          library: { es: 'biblioteca' },
+          counselor: { es: 'consejero' },
+          attendance: { es: 'asistencia' },
+          principal: { es: 'director' },
+        },
         entries: [
           { word: 'schedule', meaning: 'A list of classes or events and the times they happen.', example: 'Check your schedule to find your next class.', pos: 'noun', tier: 'EL Everyday' },
           { word: 'locker', meaning: 'A small metal cabinet where you keep your things at school.', example: 'I keep my coat in my locker.', pos: 'noun', tier: 'EL Everyday' },
@@ -579,6 +660,15 @@
         kind: 'vocab',
         title: 'Work and Everyday Life Words',
         lang: 'en',
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          application: { es: 'solicitud' },
+          interview: { es: 'entrevista' },
+          resume: { es: 'curr\u00edculum' },
+          supervisor: { es: 'supervisor' },
+          paycheck: { es: 'cheque de pago' },
+          budget: { es: 'presupuesto' },
+        },
         entries: [
           { word: 'application', meaning: 'A form you fill out to ask for a job or a place in a program.', example: 'She filled out a job application at the store.', pos: 'noun', tier: 'EL Everyday' },
           { word: 'interview', meaning: 'A meeting where someone asks you questions, often for a job.', example: 'He wore a clean shirt to the job interview.', pos: 'noun', tier: 'EL Everyday' },
@@ -680,17 +770,26 @@
       subject: 'Literacy',
       gradeBand: '3-5',
       standards: 'CCSS RF.2.4, RF.3.4 · Repeated Reading',
-      features: ['Practice', 'Print-Ready'],
-      summary: 'Short four-paragraph nonfiction passage about Earth\'s tilt and the seasons, ready to pair with teacher recordings or sentence-by-sentence read-along highlights.',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Short four-paragraph nonfiction passage about Earth\'s tilt and the seasons, ready to pair with teacher recordings, sentence-by-sentence read-along highlights, and Spanish word help.',
       makerName: 'Read-Along',
       makerHref: 'packets-read-along.html',
       directDownload: false,
-      handoffReason: 'Opens in Read-Along so you can record your own voice sentence by sentence or add picture and word supports.',
+      handoffReason: 'Opens in Read-Along with the passage and Spanish glossary pre-loaded so you can record your own voice sentence by sentence or add picture and word supports.',
       draft: {
         kind: 'read_along',
         lang: 'en',
         title: 'Why Seasons Change',
-        text: 'Earth travels around the sun once every year.\n\nBecause Earth tilts slightly on its axis, different parts of the planet lean toward the sun at different times.\n\nWhen the northern half tilts toward the sun, days grow longer and warmer. That is summer.\n\nSix months later, the same half tilts away from the sun. The days become shorter and cooler, bringing winter.',
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          orbit: { es: '\u00f3rbita' },
+          axis: { es: 'eje' },
+          seasons: { es: 'estaciones' },
+          hemisphere: { es: 'hemisferio' },
+          sunlight: { es: 'luz solar' },
+          autumn: { es: 'oto\u00f1o' },
+        },
+        text: 'Earth travels in a wide orbit around the sun once every year.\n\nBecause Earth tilts slightly on its axis, different parts of the planet lean toward the sun at different times. This steady tilt is what creates the four seasons.\n\nWhen the northern hemisphere tilts toward the sun, sunlight strikes the ground more directly. Days grow longer and warmer, bringing spring and summer while plants bloom and animals raise their young.\n\nSix months later, the same half of Earth tilts away from the sun. Sunlight spreads out at a lower angle, so days become shorter and cooler, bringing autumn leaves and winter snow.',
       },
     },
     {
@@ -926,8 +1025,8 @@
       subject: 'Science',
       gradeBand: '3-5',
       standards: 'NGSS 3-5-LS1 · Data & Graphing',
-      features: ['Practice', 'Check', 'Print-Ready'],
-      summary: 'Plot sunlight and plant-height measurements, compute simple averages, and answer evidence questions completely offline.',
+      features: ['Practice', 'Check', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Plot sunlight and plant-height measurements, compute simple averages, and answer evidence questions completely offline with a 6-term Spanish science glossary.',
       makerName: 'STEM Quick Checks',
       makerHref: 'packets-stem-lab.html',
       directDownload: true,
@@ -935,6 +1034,15 @@
       buildConfig: {
         starterId: 'data_plant_growth',
         adaptiveScaffold: true,
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          Mean: { es: 'Media' },
+          Median: { es: 'Mediana' },
+          Range: { es: 'Rango' },
+          Trial: { es: 'Prueba' },
+          Sunlight: { es: 'Luz solar' },
+          Height: { es: 'Altura' },
+        },
       },
     },
     {
@@ -970,6 +1078,14 @@
         arcId: 'arc_stem_engineering_g58',
         adaptiveScaffold: true,
         homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Circuit: { es: 'Circuito', ar: '\u062f\u0627\u0626\u0631\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064a\u0629' },
+          Switch: { es: 'Interruptor', ar: '\u0645\u0641\u062a\u0627\u062d' },
+          Voltage: { es: 'Voltaje', ar: '\u0627\u0644\u062c\u0647\u062f' },
+          Lever: { es: 'Palanca', ar: '\u0631\u0627\u0641\u0639\u0629' },
+          Force: { es: 'Fuerza', ar: '\u0642\u0648\u0629' },
+          Angle: { es: '\u00c1ngulo', ar: '\u0632\u0627\u0648\u064a\u0629' },
+        },
       },
     },
     {
@@ -1042,6 +1158,14 @@
         arcId: 'arc_community_indep_g912',
         adaptiveScaffold: true,
         homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+          Appointment: { es: 'Cita', ar: '\u0645\u0648\u0639\u062f' },
+          Reminder: { es: 'Recordatorio', ar: '\u062a\u0630\u0643\u064a\u0631' },
+          Caution: { es: 'Precauci\u00f3n', ar: '\u062d\u0630\u0631' },
+          Checklist: { es: 'Lista de verificaci\u00f3n', ar: '\u0642\u0627\u0626\u0645\u0629 \u0645\u0631\u0627\u062c\u0639\u0629' },
+          Priority: { es: 'Prioridad', ar: '\u0623\u0648\u0644\u0648\u064a\u0629' },
+        },
       },
     },
     {
@@ -1059,6 +1183,14 @@
       buildConfig: {
         starterId: 'classroom_participation',
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          Help: { es: 'Ayuda' },
+          Question: { es: 'Pregunta' },
+          Turn: { es: 'Turno' },
+          Listen: { es: 'Escuchar' },
+          Finished: { es: 'Termin\u00e9' },
+          Break: { es: 'Descanso' },
+        },
       },
     },
     {
@@ -1076,6 +1208,14 @@
       buildConfig: {
         starterId: 'feelings_sensory_breaks',
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          Calm: { es: 'Calma' },
+          Quiet: { es: 'Silencio' },
+          Loud: { es: 'Fuerte' },
+          Break: { es: 'Descanso' },
+          Tired: { es: 'Cansado' },
+          Ready: { es: 'Listo' },
+        },
       },
     },
     {
@@ -1084,14 +1224,23 @@
       subject: 'SEL & Focus',
       gradeBand: 'K-12',
       standards: 'CASEL Self-Management · UDL Engagement',
-      features: ['Non-Scored Support', 'UDL Choice', 'Switch-Accessible', 'Print-Ready'],
-      summary: 'Non-scored offline regulation menu with visual breathing, grounding, and movement reset choices students can browse independently at a calm-down station.',
+      features: ['Non-Scored Support', 'UDL Choice', 'Bilingual Family Kit', 'Switch-Accessible', 'Print-Ready'],
+      summary: 'Non-scored offline regulation menu with visual breathing, grounding, and movement reset choices plus a 6-term Spanish coping glossary students can browse independently at a calm-down station.',
       makerName: 'Focus & UDL Toolkits',
       makerHref: 'packets-sel.html',
       directDownload: true,
       buildKind: 'sel',
       buildConfig: {
         starterId: 'sel_calm_reset_cards',
+        homeLanguages: ['es'],
+        bilingualGlossary: {
+          Calm: { es: 'Calma' },
+          Breathe: { es: 'Respirar' },
+          Stretch: { es: 'Estirar' },
+          Break: { es: 'Descanso' },
+          Quiet: { es: 'Silencio' },
+          Ready: { es: 'Listo' },
+        },
       },
     },
     {
@@ -1175,6 +1324,14 @@
       buildConfig: {
         starterId: 'home_daily_needs',
         homeLanguages: ['es'],
+        bilingualGlossary: {
+          Hungry: { es: 'Hambre' },
+          Water: { es: 'Agua' },
+          Sleep: { es: 'Dormir' },
+          Bathroom: { es: 'Ba\u00f1o' },
+          Play: { es: 'Jugar' },
+          Home: { es: 'Casa' },
+        },
       },
     },
     {
@@ -1211,6 +1368,79 @@
         adaptiveScaffold: true,
       },
     },
+    {
+      id: 'oer_manip_elapsed_time_g35',
+      title: 'Elapsed Time Interactive Clock',
+      subject: 'Math',
+      gradeBand: '3-5',
+      standards: 'CCSS 3.MD.A.1',
+      features: ['Practice', 'Check', 'Print-Ready'],
+      summary: 'Interactive analog clock manipulative for computing elapsed minutes and hours forward or backward with adaptive scaffolding hints.',
+      makerName: 'Visual Math Manipulatives',
+      makerHref: 'packets-manipulatives.html',
+      directDownload: true,
+      buildKind: 'manipulatives',
+      buildConfig: {
+        starterId: 'clk_elapsed_time_g3',
+        title: 'Elapsed Time Interactive Clock',
+        adaptiveScaffold: true,
+      },
+    },
+    {
+      id: 'oer_manip_compare_add_fracs_g35',
+      title: 'Compare & Add Fractions Visual Bars',
+      subject: 'Math',
+      gradeBand: '3-5',
+      standards: 'CCSS 4.NF.A.2 · 5.NF.A.1',
+      features: ['Practice', 'Check', 'Print-Ready'],
+      summary: 'Hands-on visual fraction strips for comparing unlike fractions and combining unit parts with deterministic hints and paper backup.',
+      makerName: 'Visual Math Manipulatives',
+      makerHref: 'packets-manipulatives.html',
+      directDownload: true,
+      buildKind: 'manipulatives',
+      buildConfig: {
+        starterId: 'frac_compare_add_g5',
+        title: 'Compare & Add Fractions Visual Bars',
+        adaptiveScaffold: true,
+      },
+    },
+    {
+      id: 'oer_manip_integers_line_g68',
+      title: 'Integers & Fractions Number Line',
+      subject: 'Math',
+      gradeBand: '6-8',
+      standards: 'CCSS 6.NS.C.6',
+      features: ['Practice', 'Check', 'Print-Ready'],
+      summary: 'Interactive number-line hops across positive and negative integers and fractional intervals with immediate visual feedback.',
+      makerName: 'Visual Math Manipulatives',
+      makerHref: 'packets-manipulatives.html',
+      directDownload: true,
+      buildKind: 'manipulatives',
+      buildConfig: {
+        starterId: 'nl_integers_fracs_g6',
+        title: 'Integers & Fractions Number Line',
+        adaptiveScaffold: true,
+      },
+    },
+    {
+      id: 'oer_manip_two_step_balance_g68',
+      title: 'Two-Step Equations Balance Scale',
+      subject: 'Math',
+      gradeBand: '6-8',
+      standards: 'CCSS 7.EE.B.4',
+      features: ['Practice', 'Check', 'Print-Ready'],
+      summary: 'Two-pan algebraic balance scale for solving two-step linear equations by undoing constants and dividing equal groups on both pans.',
+      makerName: 'Visual Math Manipulatives',
+      makerHref: 'packets-manipulatives.html',
+      appHome: 'https://alloflow.dev/scale-explorer',
+      directDownload: true,
+      buildKind: 'manipulatives',
+      buildConfig: {
+        starterId: 'bal_two_step_g7',
+        title: 'Two-Step Equations Balance Scale',
+        adaptiveScaffold: true,
+      },
+    },
   ];
 
   // Teacher-facing suggested scope-and-sequence pathways (never shown as grade labels inside student files).
@@ -1230,16 +1460,16 @@
       label: 'Upper Elementary (Typical 3-5)',
       focus: 'Multisyllabic Word Reading CAT check, Tier 2 vocabulary, repeated reading Read-Along, Story Elements UDL Choice, multiplication facts, Partial-Products Area Model, visual equivalent fractions, Area & Perimeter Grid Lab, Plant Growth Data, Series Circuits, and parallel CBM-Maze Forms A-DD.',
       standards: 'CCSS L.3-5 · RL.3-5 · 4.NBT.B.5 · 4.NF.A.1 · NGSS 4-PS3',
-      packIds: ['oer_word_reading_cat_p02_upper', 'oer_vocab_tier2_g35', 'oer_read_along_seasons_g23', 'oer_choice_story_elements_g35', 'oer_math_facts_mul3_g35', 'oer_manip_area_model_g35', 'oer_manip_fractions_g45', 'oer_stem_area_perimeter_g35', 'oer_maze_bench_g45_a', 'oer_maze_bench_g45_b', 'oer_maze_bench_g45_c', 'oer_choice_ecosystems_g35', 'oer_science_water_cycle_g35', 'oer_stem_plant_growth_g35', 'oer_stem_circuits_g46', 'oer_stem_simple_machines_g35', 'oer_sel_chunk_it', 'oer_unit_playlist_sci_lit'],
+      packIds: ['oer_word_reading_cat_p02_upper', 'oer_vocab_tier2_g35', 'oer_read_along_seasons_g23', 'oer_choice_story_elements_g35', 'oer_math_facts_mul3_g35', 'oer_manip_area_model_g35', 'oer_manip_elapsed_time_g35', 'oer_manip_fractions_g45', 'oer_manip_compare_add_fracs_g35', 'oer_stem_area_perimeter_g35', 'oer_maze_reading_g45', 'oer_maze_bench_g45_a', 'oer_maze_bench_g45_b', 'oer_maze_bench_g45_c', 'oer_choice_ecosystems_g35', 'oer_multilingual_family_kit', 'oer_science_water_cycle_g35', 'oer_stem_plant_growth_g35', 'oer_stem_circuits_g46', 'oer_stem_simple_machines_g35', 'oer_sel_chunk_it', 'oer_unit_playlist_sci_lit'],
       benchmarkLink: { href: 'packets-maze.html', label: 'Maze Reading Checks (Forms A-DD)' },
     },
     {
       id: 'path_68',
       gradeBand: '6-8',
       label: 'Middle School (Typical 6-8)',
-      focus: 'Multisyllabic Word Reading CAT check, Balance-scale algebraic equations, Angles & Triangles Geometry, Torque & Ramp Trade-Offs, Civics Choice & Bill-to-Law sequencing, Claim-Evidence-Reasoning writing, Ramp Speed data analysis, newcomer school vocabulary, and STEM & Civics Unit Playlists.',
-      standards: 'CCSS 6.EE.B.7 · 7.G.B.5 · W.6-8.1 · NGSS MS-PS2 · RH.6-8 · WIDA ELD',
-      packIds: ['oer_word_reading_cat_p02_upper', 'oer_manip_balance_g68', 'oer_stem_geometry_g68', 'oer_stem_torque_ramps_g68', 'oer_civics_branches_g68', 'oer_bill_to_law_g68', 'oer_writing_cer_g68', 'oer_stem_data_g68', 'oer_vocab_el_school_g612', 'oer_playlist_civics_g68', 'oer_playlist_stem_engineering_g58'],
+      focus: 'Multisyllabic Word Reading CAT check, Integers & Fractions Number Line, One-Step and Two-Step Balance-scale equations, Angles & Triangles Geometry, Torque & Ramp Trade-Offs, Civics Choice & Bill-to-Law sequencing, Claim-Evidence-Reasoning writing, Ramp Speed data analysis, newcomer school vocabulary, and STEM & Civics Unit Playlists.',
+      standards: 'CCSS 6.NS.C.6 · 6.EE.B.7 · 7.EE.B.4 · 7.G.B.5 · W.6-8.1 · NGSS MS-PS2 · RH.6-8 · WIDA ELD',
+      packIds: ['oer_word_reading_cat_p02_upper', 'oer_manip_integers_line_g68', 'oer_manip_balance_g68', 'oer_manip_two_step_balance_g68', 'oer_stem_geometry_g68', 'oer_stem_torque_ramps_g68', 'oer_civics_branches_g68', 'oer_bill_to_law_g68', 'oer_writing_cer_g68', 'oer_stem_data_g68', 'oer_vocab_el_school_g612', 'oer_playlist_civics_g68', 'oer_playlist_stem_engineering_g58'],
       benchmarkLink: { href: 'packets-maze.html', label: 'Middle School Maze Checks (Forms A-DD)' },
     },
     {
@@ -1264,12 +1494,45 @@
     return null;
   }
 
+  function foldSearchText(str) {
+    var s = String(str == null ? '' : str).toLowerCase();
+    try {
+      if (typeof s.normalize === 'function') {
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+    } catch (_) {}
+    return s;
+  }
+
+  function glossarySearchText(pack) {
+    var g = (pack && pack.buildConfig && pack.buildConfig.bilingualGlossary)
+      || (pack && pack.draft && pack.draft.bilingualGlossary)
+      || null;
+    if (!g || typeof g !== 'object' || Array.isArray(g)) return '';
+    var keys = Object.keys(g);
+    if (!keys.length) return '';
+    var parts = ['glossary'];
+    for (var i = 0; i < keys.length; i++) {
+      var term = keys[i];
+      parts.push(term);
+      var map = g[term];
+      if (map && typeof map === 'object' && !Array.isArray(map)) {
+        var langs = Object.keys(map);
+        for (var j = 0; j < langs.length; j++) {
+          var val = map[langs[j]];
+          if (typeof val === 'string' && val.trim()) parts.push(val);
+        }
+      }
+    }
+    return parts.join(' ');
+  }
+
   function filterPacks(filters) {
     var f = filters && typeof filters === 'object' ? filters : {};
     var subject = typeof f.subject === 'string' && f.subject && f.subject !== 'All' ? f.subject : '';
     var grade = typeof f.gradeBand === 'string' && f.gradeBand && f.gradeBand !== 'All' ? f.gradeBand : '';
     var reqFeatures = Array.isArray(f.features) ? f.features.filter(Boolean) : [];
-    var q = typeof f.query === 'string' ? f.query.trim().toLowerCase() : '';
+    var q = typeof f.query === 'string' ? foldSearchText(f.query.trim()) : '';
 
     return PACKS.filter(function (p) {
       if (subject && p.subject !== subject) return false;
@@ -1280,7 +1543,8 @@
         }
       }
       if (q) {
-        var hay = (p.title + ' ' + p.subject + ' ' + p.gradeBand + ' ' + (p.standards || '') + ' ' + p.summary + ' ' + p.makerName + ' ' + p.features.join(' ')).toLowerCase();
+        var glossHay = glossarySearchText(p);
+        var hay = foldSearchText(p.title + ' ' + p.subject + ' ' + p.gradeBand + ' ' + (p.standards || '') + ' ' + p.summary + ' ' + p.makerName + ' ' + p.features.join(' ') + (glossHay ? (' ' + glossHay) : ''));
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -1305,6 +1569,103 @@
     };
   }
 
+  var MAZE_PRACTICE_GLOSSARY = {
+    Passage: { es: 'pasaje', ar: '\u0646\u0635' },
+    Sentence: { es: 'oraci\u00f3n', ar: '\u062c\u0645\u0644\u0629' },
+    Context: { es: 'contexto', ar: '\u0633\u064a\u0627\u0642' },
+    Clue: { es: 'pista', ar: '\u062f\u0644\u064a\u0644' },
+    Meaning: { es: 'significado', ar: '\u0645\u0639\u0646\u0649' },
+    Choice: { es: 'opci\u00f3n', ar: '\u0627\u062e\u062a\u064a\u0627\u0631' },
+  };
+
+  function resolveSuggestedGlossary(kind, cfg, deps) {
+    if (!cfg || !deps) return null;
+    var src = null;
+    if (kind === 'manipulatives' && deps.manipulatives && typeof deps.manipulatives.findStarter === 'function' && cfg.starterId) {
+      src = deps.manipulatives.findStarter(cfg.starterId);
+    } else if (kind === 'stem_lab' && deps.stemLab && typeof deps.stemLab.starterById === 'function' && cfg.starterId) {
+      src = deps.stemLab.starterById(cfg.starterId);
+    } else if (kind === 'choice' && deps.choice && typeof deps.choice.templateById === 'function' && cfg.templateId) {
+      src = deps.choice.templateById(cfg.templateId);
+    } else if (kind === 'life_skills' && deps.lifeSkills && typeof deps.lifeSkills.findStarter === 'function' && cfg.starterId) {
+      src = deps.lifeSkills.findStarter(cfg.starterId);
+    } else if (kind === 'aac' && deps.aac && typeof deps.aac.starterById === 'function' && cfg.starterId) {
+      src = deps.aac.starterById(cfg.starterId);
+    } else if (kind === 'sel' && deps.sel && typeof deps.sel.findStarter === 'function' && cfg.starterId) {
+      src = deps.sel.findStarter(cfg.starterId);
+    } else if (kind === 'playlist' && deps.playlist && typeof deps.playlist.arcById === 'function' && cfg.arcId) {
+      src = deps.playlist.arcById(cfg.arcId);
+    } else if (kind === 'maze' && (cfg.mode || 'practice') === 'practice') {
+      return MAZE_PRACTICE_GLOSSARY;
+    }
+    return src && src.suggestedGlossary && typeof src.suggestedGlossary === 'object' ? src.suggestedGlossary : null;
+  }
+
+  function mergeSuggestedGlossaryForLangs(existing, suggested, langs) {
+    var reqLangs = [];
+    (Array.isArray(langs) ? langs : []).forEach(function (c) {
+      var lc = String(c || '').trim().toLowerCase();
+      if (/^[a-z]{2,8}$/.test(lc) && reqLangs.indexOf(lc) < 0) reqLangs.push(lc);
+    });
+    if (!reqLangs.length || !suggested || typeof suggested !== 'object' || Array.isArray(suggested)) {
+      return existing;
+    }
+    var base = existing && typeof existing === 'object' && !Array.isArray(existing) ? clone(existing) : {};
+    var presentCodes = Object.create(null);
+    var existingKeyMap = Object.create(null);
+    Object.keys(base).forEach(function (term) {
+      existingKeyMap[term.toLowerCase()] = term;
+      var m = base[term];
+      if (m && typeof m === 'object') {
+        Object.keys(m).forEach(function (c) {
+          if (typeof m[c] === 'string' && m[c].trim()) presentCodes[c.toLowerCase()] = true;
+        });
+      }
+    });
+    var missingCodes = reqLangs.filter(function (c) { return !presentCodes[c]; });
+    if (!missingCodes.length) return Object.keys(base).length ? base : undefined;
+
+    var added = false;
+    Object.keys(suggested).forEach(function (term) {
+      var m = suggested[term];
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+      var targetTerm = existingKeyMap[term.toLowerCase()] || term;
+      missingCodes.forEach(function (code) {
+        var val = typeof m[code] === 'string' ? m[code].trim() : '';
+        if (!val) return;
+        if (!base[targetTerm]) base[targetTerm] = {};
+        if (!base[targetTerm][code]) {
+          base[targetTerm][code] = val;
+          added = true;
+        }
+      });
+    });
+    return (added || Object.keys(base).length) ? base : undefined;
+  }
+
+  function resolvePackGlossary(packOrId, langs, depsInput) {
+    var pack = typeof packOrId === 'string' ? packById(packOrId) : packOrId;
+    if (!pack) return null;
+    var cfg = pack.buildConfig || {};
+    var draft = pack.draft || {};
+    var baseGloss = (cfg.bilingualGlossary && typeof cfg.bilingualGlossary === 'object' && !Array.isArray(cfg.bilingualGlossary))
+      ? cfg.bilingualGlossary
+      : ((draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) ? draft.bilingualGlossary : null);
+    var reqLangs = [];
+    var addLang = function (c) {
+      var lc = String(c || '').trim().toLowerCase();
+      if (/^[a-z]{2,8}$/.test(lc) && reqLangs.indexOf(lc) < 0) reqLangs.push(lc);
+    };
+    (Array.isArray(langs) ? langs : (typeof langs === 'string' && langs ? [langs] : [])).forEach(addLang);
+    (Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages : []).forEach(addLang);
+    (Array.isArray(draft.homeLanguages) ? draft.homeLanguages : []).forEach(addLang);
+    var deps = resolveDeps(depsInput);
+    var suggested = pack.buildKind ? resolveSuggestedGlossary(pack.buildKind, cfg, deps) : null;
+    var merged = mergeSuggestedGlossaryForLangs(baseGloss, suggested, reqLangs);
+    if (!merged || typeof merged !== 'object' || !Object.keys(merged).length) return null;
+    return { glossary: merged, languages: reqLangs };
+  }
+
   function buildPackFile(packOrId, depsInput) {
     var pack = typeof packOrId === 'string' ? packById(packOrId) : packOrId;
     if (!pack) throw new Error('Unknown starter pack.');
@@ -1317,6 +1678,8 @@
     }
     var cfg = clone(pack.buildConfig || {});
     var kind = pack.buildKind;
+    var autoGloss = mergeSuggestedGlossaryForLangs(cfg.bilingualGlossary, resolveSuggestedGlossary(kind, cfg, deps), cfg.homeLanguages);
+    if (autoGloss && Object.keys(autoGloss).length) cfg.bilingualGlossary = autoGloss;
     var res = null;
 
     if (kind === 'math_practice') {
@@ -1345,6 +1708,8 @@
         everyN: psg.everyN,
         mode: cfg.mode || 'practice',
         form: cfg.form || psg.form,
+        homeLanguages: cfg.homeLanguages,
+        bilingualGlossary: cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'choice') {
@@ -1376,6 +1741,8 @@
         unit: st.unit,
         stretchItems: st.stretchItems,
         adaptiveScaffold: cfg.adaptiveScaffold !== false,
+        homeLanguages: cfg.homeLanguages,
+        bilingualGlossary: cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'life_skills') {
@@ -1395,6 +1762,7 @@
         lang: aacSt.lang,
         folders: aacSt.folders,
         homeLanguages: cfg.homeLanguages || aacSt.defaultHomeLanguages,
+        bilingualGlossary: cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,
       });
     } else if (kind === 'sel') {
@@ -1443,6 +1811,7 @@
     SCOPE_PATHWAYS: SCOPE_PATHWAYS,
     packById: packById,
     filterPacks: filterPacks,
+    resolvePackGlossary: resolvePackGlossary,
     buildPackFile: buildPackFile,
   };
 

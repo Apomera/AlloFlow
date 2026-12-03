@@ -1284,7 +1284,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             </div>
                         </div>
                         <div className="flex items-center gap-1">
-                            <input aria-label={t('common.upload_file')} type="file" ref={projectFileInputRef} onChange={handleLoadProject} className="hidden" accept=".json" />
+                            <input aria-label={t('common.upload_file')} type="file" ref={projectFileInputRef} onChange={handleLoadProject} className="hidden" accept=".json,.html,.htm" />
                             {isHistoryMaximized && typeof handleToggleIsHistoryMaximized === 'function' && (
                                 <button
                                     type="button"

@@ -114,6 +114,7 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     expect(hasQrPanel(text)).toBe(false);
     expect(text).toContain(GUARD_HEADING);
     // The replacement must be actionable, not just a refusal.
+    expect(text).toContain('Live Class Share (Direct P2P)');
     expect(text).toContain('Class Mailbox QR session');
     expect(text).toContain('Canvas link');
     // The generic "not configured as a student join path" panel would be wrong
@@ -168,5 +169,43 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     expect(text).toContain('Student QR join');
     expect(text).not.toContain(GUARD_HEADING);
     expect(host.querySelector('[aria-label="Open projection mode"]')).toBeTruthy();
+  });
+
+  it('explains Canvas-to-Canvas vs school-server Standard live sessions clearly in SessionStartOptionsView', async () => {
+    loadAlloModule('view_cold_path_screens_module.js');
+    const SessionStartOptionsView = window.AlloModules.SessionStartOptionsView;
+    const renderChooser = (isCanvasEnv) => {
+      window._isCanvasEnv = isCanvasEnv;
+      if (root) { act(() => root.unmount()); root = null; }
+      host?.remove();
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+      act(() => {
+        root.render(React.createElement(SessionStartOptionsView, {
+          X: () => null,
+          onOpenLiveShare: vi.fn(),
+          onOpenShareLater: vi.fn(),
+          setMbPanelOpen: vi.fn(),
+          setShowLiveLessonPrep: vi.fn(),
+          setShowSessionStartOptions: vi.fn(),
+          startClassSession: vi.fn(),
+          t,
+        }));
+      });
+      return host.textContent || '';
+    };
+
+    const canvasText = renderChooser(true);
+    expect(canvasText).toContain('Live inside Gemini Canvas');
+    expect(canvasText).toContain('Canvas · Full Live');
+    expect(canvasText).toContain('open AlloFlow in Gemini Canvas using the 5-letter class code');
+    expect(canvasText).toContain('Live Class Share (Direct P2P)');
+    expect(canvasText).toContain('Class Mailbox QR session');
+    expect(canvasText).not.toContain('My school has its own server');
+
+    const nonCanvasText = renderChooser(false);
+    expect(nonCanvasText).toContain('School server or local network');
+    expect(nonCanvasText).toContain('configured Firebase/district backend or the Desktop app');
   });
 });

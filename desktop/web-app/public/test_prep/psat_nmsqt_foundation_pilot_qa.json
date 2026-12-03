@@ -5,21 +5,21 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 200,
+    "itemCount": 300,
     "unitCount": 8,
     "unitCounts": {
-      "psat-rw-craft-structure": 25,
-      "psat-rw-information-ideas": 25,
-      "psat-rw-standard-conventions": 25,
-      "psat-rw-expression-ideas": 25,
-      "psat-math-algebra": 30,
-      "psat-math-advanced": 25,
-      "psat-math-problem-data": 25,
-      "psat-math-geometry-trig": 20
+      "psat-rw-craft-structure": 38,
+      "psat-rw-information-ideas": 38,
+      "psat-rw-standard-conventions": 37,
+      "psat-rw-expression-ideas": 37,
+      "psat-math-algebra": 44,
+      "psat-math-advanced": 38,
+      "psat-math-problem-data": 37,
+      "psat-math-geometry-trig": 31
     },
     "officialTopicCount": 16,
     "coveredTopicCount": 16,
-    "bankCount": 40,
+    "bankCount": 60,
     "chapterCount": 8,
     "sectionCount": 16,
     "knowledgeCheckCount": 16,
@@ -33,54 +33,54 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 16,
     "workshopCount": 4,
-    "verifiedMathSelectionIndexRoutineCount": 102,
-    "actOverlapCount": 0,
-    "satOverlapCount": 0,
+    "verifiedMathSelectionIndexRoutineCount": 154,
+    "crossPackPeersChecked": 8,
+    "crossPackOverlapCount": 0,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
-    "librarySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574"
+    "packSha256": "0a3725b748195d7156c55af325e51e9207251d9091f94404e0dce88a5487e266",
+    "librarySha256": "5c2a0f9cf697f4c78b32ff4c02a66f03dcffa57efefac4f501e77dcd30b69e22"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
-      "deploySha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f"
+      "sourceSha256": "0a3725b748195d7156c55af325e51e9207251d9091f94404e0dce88a5487e266",
+      "deploySha256": "0a3725b748195d7156c55af325e51e9207251d9091f94404e0dce88a5487e266"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574",
-      "deploySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574"
+      "sourceSha256": "5c2a0f9cf697f4c78b32ff4c02a66f03dcffa57efefac4f501e77dcd30b69e22",
+      "deploySha256": "5c2a0f9cf697f4c78b32ff4c02a66f03dcffa57efefac4f501e77dcd30b69e22"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "description": "Pack/library identity, version, internal-preview state, batchSize 5, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 8 Digital PSAT/NMSQT domains (100 R&W + 100 Math = 200 items), 40 banks, 16 topics, and 4 practices are covered.",
+      "description": "All 8 Digital PSAT/NMSQT domains (150 R&W + 150 Math = 300 items), 60 banks, 16 topics, and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [50,50,50,50] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -146,13 +146,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 40 PSAT/NMSQT Math & Selection-Index routines passes 100%.",
+      "description": "Programmatic Node verification of >= 152 PSAT/NMSQT Math & Selection-Index routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PSAT/NMSQT AND zero overlaps with ACT Enhanced or Digital SAT.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PSAT/NMSQT AND zero overlaps across 8 admissions/AP peers.",
       "status": "pass",
       "findingCount": 0
     },

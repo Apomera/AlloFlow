@@ -1897,6 +1897,14 @@
       name: 'Making Change & Daily Budgeting',
       title: 'Making Change & Budgeting Practice',
       summary: 'Count exact bus fare, make change from $10 and $20, and build a grocery basket within a $12 budget.',
+      suggestedGlossary: {
+        Budget: { es: 'Presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+        Change: { es: 'Cambio', ar: '\u0627\u0644\u0628\u0627\u0642\u064a' },
+        Total: { es: 'Total', ar: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639' },
+        Dollar: { es: 'D\u00f3lar', ar: '\u062f\u0648\u0644\u0627\u0631' },
+        Quarter: { es: 'Moneda de 25 centavos', ar: '\u0631\u0628\u0639 \u062f\u0648\u0644\u0627\u0631' },
+        Price: { es: 'Precio', ar: '\u0633\u0639\u0631' },
+      },
       adaptiveHints: {
         money: 'Count bills from largest to smallest first, then count quarters (25c), dimes (10c), nickels (5c), and pennies (1c).',
       },
@@ -1909,18 +1917,21 @@
           prompt: 'The city bus fare is $2.75. Place exact bills and coins on the tray.',
           costCents: 275, targetCents: 275, target: '$2.75',
           hint: 'Use two $1 bills ($2.00) plus three quarters (75 cents).',
+          explain: 'Two $1 bills plus three quarters equal $2.75 exact bus fare.',
         },
         {
           id: 'm2', skill: 'money', word: 'Change $10 - $6.35', task: 'make_change',
           prompt: 'A customer buys groceries for $6.35 and hands you $10.00. Place the exact change on the tray.',
           costCents: 635, paidCents: 1000, targetCents: 365, target: '$3.65',
           hint: 'Count up from $6.35: +$0.65 gets to $7.00, then +$3.00 gets to $10.00 ($3.65 total).',
+          explain: '$10.00 minus $6.35 leaves $3.65 in change ($6.35 + $3.65 = $10.00).',
         },
         {
           id: 'm3', skill: 'money', word: 'Change $20 - $13.40', task: 'make_change',
           prompt: 'Lunch costs $13.40 and you pay with a $20.00 bill. Count the exact change due back.',
           costCents: 1340, paidCents: 2000, targetCents: 660, target: '$6.60',
           hint: 'From $13.40, add 60 cents to reach $14.00, then add $6.00 to reach $20.00.',
+          explain: '$20.00 minus $13.40 equals $6.60 in change ($13.40 + $6.60 = $20.00).',
         },
         {
           id: 'm4', skill: 'money', word: '$12 Grocery Budget', task: 'budget',
@@ -1934,6 +1945,7 @@
             { id: 'steak', name: 'Prepared Meal Tray', cents: 750 },
           ],
           hint: 'Bread ($3.50) + Milk ($3.25) = $6.75, leaving $5.25 for at least one more item.',
+          explain: 'Checking the running subtotal keeps required groceries (Bread and Milk) and extra items within the $12.00 budget.',
         },
       ],
       stretchItems: [
@@ -1951,6 +1963,14 @@
       name: 'Bus & Train Schedules',
       title: 'Transit & Schedule Reading',
       summary: 'Read weekday and transfer timetables to choose departures that meet real arrival deadlines.',
+      suggestedGlossary: {
+        Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+        Route: { es: 'Ruta', ar: '\u0645\u0633\u0627\u0631' },
+        Departure: { es: 'Salida', ar: '\u0645\u063a\u0627\u062f\u0631\u0629' },
+        Arrival: { es: 'Llegada', ar: '\u0648\u0635\u0648\u0644' },
+        Transfer: { es: 'Transbordo', ar: '\u062a\u062d\u0648\u064a\u0644' },
+        Stop: { es: 'Parada', ar: '\u0645\u062d\u0637\u0629' },
+      },
       adaptiveHints: {
         transit: 'Find your destination stop column first, check which arrival time is BEFORE your deadline, then trace left to your boarding stop.',
       },
@@ -2061,6 +2081,14 @@
       name: 'Kitchen & Home Safety',
       title: 'Kitchen & Home Safety',
       summary: 'Make smart microwave, stove, and food-storage choices and order real-world kitchen safety procedures.',
+      suggestedGlossary: {
+        Stove: { es: 'Estufa', ar: '\u0645\u0648\u0642\u062f' },
+        Microwave: { es: 'Microondas', ar: '\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641' },
+        Refrigerator: { es: 'Refrigerador', ar: '\u062b\u0644\u0627\u062c\u0629' },
+        Safety: { es: 'Seguridad', ar: '\u0633\u0644\u0627\u0645\u0629' },
+        Wash: { es: 'Lavar', ar: '\u063a\u0633\u0644' },
+        Burn: { es: 'Quemadura', ar: '\u062d\u0631\u0642' },
+      },
       adaptiveHints: {
         kitchen: 'Prevent burns, electrical sparks, and raw-food cross-contamination by checking containers, heat controls, and washing hands first.',
       },
@@ -2142,6 +2170,14 @@
       name: 'Laundry Sorting & Care Tags',
       title: 'Laundry & Care Sorting',
       summary: 'Sort garments into lights, darks, and delicates and pick matching washer and dryer settings from care tags.',
+      suggestedGlossary: {
+        Lights: { es: 'Ropa clara', ar: '\u0645\u0644\u0627\u0628\u0633 \u0641\u0627\u062a\u062d\u0629' },
+        Darks: { es: 'Ropa oscura', ar: '\u0645\u0644\u0627\u0628\u0633 \u062f\u0627\u0643\u0646\u0629' },
+        Delicates: { es: 'Ropa delicada', ar: '\u0645\u0644\u0627\u0628\u0633 \u062d\u0633\u0627\u0633\u0629' },
+        Detergent: { es: 'Detergente', ar: '\u0645\u0646\u0638\u0641' },
+        Cold: { es: 'Fr\u00edo', ar: '\u0628\u0627\u0631\u062f' },
+        Dryer: { es: 'Secadora', ar: '\u0645\u062c\u0641\u0641' },
+      },
       adaptiveHints: {
         laundry: 'Keep dark dyes separate from whites, and put delicate or cold/air-dry items on gentle cold cycles.',
       },
@@ -2229,6 +2265,14 @@
       name: 'Community & Emergency Signs',
       title: 'Community & Emergency Signs',
       summary: 'Recognize Exit, Danger/Poison, Crosswalk, First Aid, and Emergency 911 vs. Non-Emergency signs and actions.',
+      suggestedGlossary: {
+        Exit: { es: 'Salida', ar: '\u0645\u062e\u0631\u062c' },
+        Danger: { es: 'Peligro', ar: '\u062e\u0637\u0631' },
+        Caution: { es: 'Precauci\u00f3n', ar: '\u062d\u0630\u0631' },
+        Emergency: { es: 'Emergencia', ar: '\u0637\u0648\u0627\u0631\u0626' },
+        Crosswalk: { es: 'Cruce peatonal', ar: '\u0645\u0645\u0631 \u0645\u0634\u0627\u0629' },
+        Poison: { es: 'Veneno', ar: '\u0633\u0645' },
+      },
       adaptiveHints: {
         signs: 'Red signals danger or emergency, yellow warns of caution hazards, green marks exits/first aid, and blue marks accessible services.',
       },
@@ -2315,6 +2359,14 @@
       name: 'Calendar, Schedule & Appointments',
       title: 'Calendar & Appointment Planning',
       summary: 'Read weekly and monthly calendars, spot double-bookings and open slots, compute leave-by times, and track bill, medication, and library due dates.',
+      suggestedGlossary: {
+        Calendar: { es: 'Calendario', ar: '\u062a\u0642\u0648\u064a\u0645' },
+        Appointment: { es: 'Cita', ar: '\u0645\u0648\u0639\u062f' },
+        Deadline: { es: 'Fecha l\u00edmite', ar: '\u0645\u0648\u0639\u062f \u0646\u0647\u0627\u0626\u064a' },
+        Reminder: { es: 'Recordatorio', ar: '\u062a\u0630\u0643\u064a\u0631' },
+        Travel: { es: 'Viaje', ar: '\u062a\u0646\u0642\u0644' },
+        Conflict: { es: 'Conflicto de horario', ar: '\u062a\u0639\u0627\u0631\u0636' },
+      },
       adaptiveHints: {
         calendar: 'Scan each day and start/end time carefully. For leave-by times, subtract both travel time and your prep buffer from the appointment start time.',
       },
@@ -2428,6 +2480,14 @@
       name: 'Community Outing & Home Mix (All 5 Domains)',
       title: 'Community Transition Mix',
       summary: 'One cohesive real-world packet combining Money, Transit, Kitchen Safety, Laundry Care, and Community Signs.',
+      suggestedGlossary: {
+        Budget: { es: 'Presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+        Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+        Safety: { es: 'Seguridad', ar: '\u0633\u0644\u0627\u0645\u0629' },
+        Exit: { es: 'Salida', ar: '\u0645\u062e\u0631\u062c' },
+        Caution: { es: 'Precauci\u00f3n', ar: '\u062d\u0630\u0631' },
+        Appointment: { es: 'Cita', ar: '\u0645\u0648\u0639\u062f' },
+      },
       blocks: null, // populated dynamically from first item of each domain in lessonFromLifeSkills
     },
   ];

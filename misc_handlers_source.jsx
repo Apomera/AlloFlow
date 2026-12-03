@@ -738,12 +738,15 @@ function _createProjectLoadOperationManager(controllerFactory) {
             owner.lifecycleStarted = true;
             return true;
         },
-        finish(owner, success) {
+        finish(owner, success, errorMessage) {
             if (!isCurrent(owner)) return false;
             active = null;
             generation += 1;
-            completeLifecycle(owner, { success: success === true });
-            settleCompletion(owner, { success: success === true });
+            const payload = success === true
+                ? { success: true }
+                : (errorMessage ? { success: false, error: String(errorMessage) } : { success: false });
+            completeLifecycle(owner, payload);
+            settleCompletion(owner, payload);
             return true;
         },
         cancel(owner, options) {
@@ -766,14 +769,97 @@ const _projectDiagnosticErrorSummary = typeof _miscDiagnosticErrorSummary === 'f
         return name + (code == null ? '' : ' code=' + String(code).replace(/[^a-z0-9_.-]/gi, '').slice(0, 48));
     };
 
+const _miscUtf8ByteLength = (str) => {
+    const s = String(str == null ? '' : str);
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+    if (typeof Buffer !== 'undefined' && typeof Buffer.byteLength === 'function') return Buffer.byteLength(s, 'utf8');
+    return s.length;
+};
+
+const _extractLessonFromHtml = async (htmlText) => {
+    const raw = String(htmlText == null ? '' : htmlText);
+    const MAX_HTML_BYTES = 55 * 1024 * 1024;
+    const MAX_LESSON_BYTES = 50 * 1024 * 1024;
+    if (_miscUtf8ByteLength(raw) > MAX_HTML_BYTES) {
+        return { ok: false, code: 'too-large', error: 'This lesson file exceeds the 55 MB safety limit.' };
+    }
+    const envelopeApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope;
+    if (envelopeApi && typeof envelopeApi.read === 'function') {
+        return envelopeApi.read(raw);
+    }
+    // Self-contained fallback when LessonFileEnvelope module is not yet attached
+    let hasMarker = false;
+    let metaText = null;
+    let lessonText = null;
+    if (typeof DOMParser === 'function') {
+        const doc = new DOMParser().parseFromString(raw, 'text/html');
+        hasMarker = !!doc.querySelector('meta[name="alloflow-lesson-file"]');
+        const metaNode = doc.querySelector('script#alloflow-lesson-meta[type="application/json"]');
+        const lessonNode = doc.querySelector('script#alloflow-lesson[type="application/json"]');
+        metaText = metaNode ? String(metaNode.textContent || '') : null;
+        lessonText = lessonNode ? String(lessonNode.textContent || '') : null;
+    } else {
+        hasMarker = /<meta\b[^>]*\bname\s*=\s*["']alloflow-lesson-file["'][^>]*>/i.test(raw);
+        const mm = raw.match(/<script\b(?=[^>]*\btype\s*=\s*["']application\/json["'])(?=[^>]*\bid\s*=\s*["']alloflow-lesson-meta["'])[^>]*>([\s\S]*?)<\/script>/i);
+        const lm = raw.match(/<script\b(?=[^>]*\btype\s*=\s*["']application\/json["'])(?=[^>]*\bid\s*=\s*["']alloflow-lesson["'])[^>]*>([\s\S]*?)<\/script>/i);
+        metaText = mm ? mm[1] : null;
+        lessonText = lm ? lm[1] : null;
+    }
+    if (!hasMarker) {
+        return { ok: false, code: 'not-lesson-file', error: 'This is a printable page, not a lesson file. Choose the lesson file or a .json project.' };
+    }
+    if (metaText == null || lessonText == null) {
+        return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+    }
+    let meta;
+    try {
+        meta = JSON.parse(metaText, (k, v) => {
+            if (_miscIsBlockedKey(k)) throw new Error('Unsafe metadata key');
+            return v;
+        });
+    } catch (_) {
+        return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+    }
+    if (!meta || typeof meta !== 'object' || meta.format !== 'alloflow-lesson-file') {
+        return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+    }
+    if (typeof meta.v !== 'number' || meta.v > 1) {
+        return { ok: false, code: 'newer-version', error: 'This lesson file was made by a newer AlloFlow. Update AlloFlow, then try again.' };
+    }
+    if (meta.v < 1) {
+        return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+    }
+    const actualBytes = _miscUtf8ByteLength(lessonText);
+    if (actualBytes > MAX_LESSON_BYTES) {
+        return { ok: false, code: 'too-large', error: 'The lesson inside this file exceeds the 50 MB safety limit.' };
+    }
+    if (typeof meta.bytes !== 'number' || meta.bytes !== actualBytes || typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256)) {
+        return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+    }
+    try {
+        const subtle = (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) || (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.subtle);
+        if (subtle && typeof TextEncoder !== 'undefined') {
+            const digest = await subtle.digest('SHA-256', new TextEncoder().encode(lessonText));
+            const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+            if (hex.toLowerCase() !== meta.sha256.toLowerCase()) {
+                return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
+            }
+        }
+    } catch (_) {}
+    return { ok: true, text: lessonText, meta };
+};
+
 const handleLoadProject = (e, deps) => {
   const { setStudentProgressLog, setStudentProjectSettings, setIsIndependentMode, setIsTeacherMode, setIsParentMode, setIsStudentLinkMode, setAdventureDifficulty, setAdventureInputMode, setAdventureLanguageMode, setAdventureCustomInstructions, setAdventureChanceMode, setAdventureFreeResponseEnabled, setAdventureTypingPaceEnabled, setAdventureFluencyEnabled, setAdventureConsistentCharacters, setIsAdventureStoryMode, setIsSocialStoryMode, setSocialStoryFocus, setAdventureArtStyle, setAdventureCustomArtStyle, setUseLowQualityVisuals, setEnableFactionResources, setFactionResourceMode, setStudentNickname, setAdventureState, setHasSavedAdventure, setGameCompletions, setLabelChallengeResults, setSocraticMessages, setWordSoundsHistory, setWordSoundsFamilies, setWordSoundsAudioLibrary, setWordSoundsBadges, setPhonemeMastery, setWordSoundsDailyProgress, setWordSoundsConfusionPatterns, setFluencyAssessments, setFlashcardEngagement, setTimeOnTask, setGlobalPoints, setPointHistory, setCompletedActivities, setProbeHistory, setInterventionLogs, setSurveyResponses, setFidelityLog, setSessionCounter, setExternalCBMScores, setResearchMode, setHistory, setGeneratedContent, setActiveView, setIsMapLocked, setIsFullscreen, setLeftWidth, projectFileInputRef, t, addToast, warnLog, hydrateHistory, normalizeArtifactInstanceIds, setStickers, setConceptMasteryLocal, bankImportedConceptMastery, onProjectLoadStart, onProjectLoadComplete } = deps;
   try { if (window._DEBUG_MISC_HANDLERS) console.log("[MiscHandlers] handleLoadProject fired"); } catch(_) {}
     const file = e && e.target && e.target.files && e.target.files[0];
     if (!file) return;
     const MAX_PROJECT_FILE_BYTES = 50 * 1024 * 1024;
-    if (typeof file.size === 'number' && file.size > MAX_PROJECT_FILE_BYTES) {
-        if (addToast) addToast(t('toasts.project_file_too_large') || 'Project file exceeds the 50 MB safety limit.', 'error');
+    const MAX_HTML_LESSON_BYTES = 55 * 1024 * 1024;
+    const isHtmlFileName = /\.(?:html|htm)$/i.test(String(file.name || ''));
+    const initialSizeLimit = isHtmlFileName ? MAX_HTML_LESSON_BYTES : MAX_PROJECT_FILE_BYTES;
+    if (typeof file.size === 'number' && file.size > initialSizeLimit) {
+        if (addToast) addToast(isHtmlFileName ? 'This lesson file exceeds the 55 MB safety limit.' : (t('toasts.project_file_too_large') || 'Project file exceeds the 50 MB safety limit.'), 'error');
         if (projectFileInputRef && projectFileInputRef.current) projectFileInputRef.current.value = '';
         return;
     }
@@ -784,17 +870,29 @@ const handleLoadProject = (e, deps) => {
     const reader = new FileReader();
     _projectLoadOperations.attachReader(projectLoadOwner, reader);
     let projectLoadSucceeded = false;
+    let projectLoadError = '';
     const projectLoadIsCurrent = () => _projectLoadOperations.isCurrent(projectLoadOwner);
     const finishCurrentProjectLoad = (success) => {
-        const finished = _projectLoadOperations.finish(projectLoadOwner, success);
+        const finished = _projectLoadOperations.finish(projectLoadOwner, success, success ? '' : projectLoadError);
         if (finished && projectFileInputRef && projectFileInputRef.current) projectFileInputRef.current.value = '';
         return finished;
     };
     reader.onload = async (event) => {
         if (!projectLoadIsCurrent()) return;
         try {
-            const rawProjectText = String(event.target.result || '');
-            if (rawProjectText.length > MAX_PROJECT_FILE_BYTES) throw new Error('Project file exceeds 50 MB safety limit');
+            let rawProjectText = String(event.target.result || '');
+            const trimmedStart = rawProjectText.replace(/^\uFEFF/, '').trimStart();
+            if (trimmedStart.startsWith('<')) {
+                const extracted = await _extractLessonFromHtml(rawProjectText);
+                if (!projectLoadIsCurrent()) return;
+                if (!extracted || !extracted.ok) {
+                    projectLoadError = (extracted && extracted.error) || 'This lesson file is damaged or incomplete. Ask for a new copy.';
+                    if (addToast) addToast(projectLoadError, 'error');
+                    return;
+                }
+                rawProjectText = extracted.text;
+            }
+            if (_miscUtf8ByteLength(rawProjectText) > MAX_PROJECT_FILE_BYTES) throw new Error('Project file exceeds 50 MB safety limit');
             let rawData = JSON.parse(rawProjectText, (k, v) => {
                 if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
                     throw new Error('The project file contains an unsafe key.');
@@ -895,9 +993,9 @@ const handleLoadProject = (e, deps) => {
                 loadedHistory = rawData;
             } else if (rawData.history && Array.isArray(rawData.history)) {
                 loadedHistory = rawData.history;
-                if (rawData.mode === 'student') {
+                if (rawData.mode === 'student' && !deps.preserveMode) {
                     isStudentSave = true;
-                } else if (rawData.mode === 'independent') {
+                } else if (rawData.mode === 'independent' && !deps.preserveMode) {
                     setIsIndependentMode(true);
                     setIsTeacherMode(true);
                     setIsParentMode(false);
@@ -1354,6 +1452,12 @@ const handleLoadProject = (e, deps) => {
                     });
                 }
                 if (!projectLoadIsCurrent()) return;
+                if (typeof deps.setSourceTopic === 'function') {
+                    const restoredTopic = typeof rawData?.sourceTopic === 'string' && rawData.sourceTopic.trim()
+                        ? rawData.sourceTopic.trim()
+                        : (typeof rawData?.allopack?.title === 'string' && rawData.allopack.title.trim() ? rawData.allopack.title.trim() : '');
+                    if (restoredTopic) deps.setSourceTopic(restoredTopic.slice(0, 160));
+                }
                 setHistory(hydratedHistory);
                 if (isStudentSave) {
                     setIsStudentLinkMode(true);
@@ -1405,7 +1509,8 @@ const handleLoadProject = (e, deps) => {
         } catch (err) {
             if (!projectLoadIsCurrent()) return;
             warnLog("Failed to parse project file", _projectDiagnosticErrorSummary(err));
-            addToast(t('errors.project_file_load_failed') || t('toasts.project_load_failed') || 'The project file could not be loaded.', 'error');
+            projectLoadError = t('errors.project_file_load_failed') || t('toasts.project_load_failed') || 'The project file could not be loaded.';
+            addToast(projectLoadError, 'error');
 
         } finally {
             finishCurrentProjectLoad(projectLoadSucceeded);

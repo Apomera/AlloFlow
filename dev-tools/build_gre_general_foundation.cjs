@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds the GRE General Test Independent Foundation Pilot pack (220 original text-accessible items)
+// Builds the GRE General Test Independent Foundation Pilot pack (320 original text-accessible items)
 // and its companion native Learning Library (6 chapters / 24 sections / 24 KCs / 24 flashcards /
 // 6 memory aids / 6 diagrams / 6 quickRef / 30 glossary / 6 playbooks / 4 workshops).
 
@@ -22,6 +22,8 @@ const {
 } = require('./gre_general_blueprint.cjs');
 const { GRE_ITEMS_VERBAL } = require('./gre_general_items_verbal.cjs');
 const { GRE_ITEMS_QUANT, verifyGreQuantMath } = require('./gre_general_items_quant.cjs');
+const { GRE_ITEMS_VERBAL_WAVE2 } = require('./gre_general_items_verbal_wave2.cjs');
+const { GRE_ITEMS_QUANT_WAVE2 } = require('./gre_general_items_quant_wave2.cjs');
 const { GRE_CHAPTER_SPECS, buildGreDiagrams } = require('./gre_general_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -43,7 +45,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-12-01';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 11x over 220 items -> exact 55 / 55 / 55 / 55 A-D balance.
+// Repeated 16x over 320 items -> exact 80 / 80 / 80 / 80 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Exact [6, 6, 6, 6] balanced non-cyclic targets for the 24 inline knowledge checks
@@ -232,12 +234,13 @@ function buildChapters() {
 }
 
 function buildItems(objectiveByTopic) {
-  const allRaw = [...GRE_ITEMS_VERBAL, ...GRE_ITEMS_QUANT];
-  assert(allRaw.length === 220, `Expected exactly 220 GRE General items (110 Verbal + 110 Quant), found ${allRaw.length}.`);
+  // Append Wave 2 after the original 220 items so 100% of existing IDs (gre-d1-001..gre-d6-220) stay preserved.
+  const allRaw = [...GRE_ITEMS_VERBAL, ...GRE_ITEMS_QUANT, ...GRE_ITEMS_VERBAL_WAVE2, ...GRE_ITEMS_QUANT_WAVE2];
+  assert(allRaw.length === 320, `Expected exactly 320 GRE General items (160 Verbal + 160 Quant), found ${allRaw.length}.`);
 
   const mathResults = verifyGreQuantMath();
   const failedMath = mathResults.filter((r) => !r.ok);
-  assert(mathResults.length >= 60, `Expected >= 60 programmatically verified Quant routines, found ${mathResults.length}.`);
+  assert(mathResults.length >= 160, `Expected >= 160 programmatically verified Quant routines, found ${mathResults.length}.`);
   assert(failedMath.length === 0, `Quant verification failed on ${failedMath.length} item(s): ${failedMath.map((f) => f.prompt.slice(0, 60)).join(' | ')}`);
 
   return allRaw.map((spec, index) => {
@@ -384,7 +387,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'GRE General Test Foundation Pilot Learning Library',
-    description: `An independently authored text-accessible GRE General Test foundation library with 220 original items across 6 content areas (110 Verbal Reasoning + 110 Quantitative Reasoning; ${mathChecks.length} programmatically verified Quant routines), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored GRE Analytical Writing & Strategy workshops, 10 study sessions, and 6 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
+    description: `An independently authored text-accessible GRE General Test foundation library with 320 original items across 6 content areas (160 Verbal Reasoning + 160 Quantitative Reasoning; ${mathChecks.length} programmatically verified Quant routines), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored GRE Analytical Writing & Strategy workshops, 10 study sessions, and 6 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -401,7 +404,7 @@ function main() {
       officialQuantUrl: GRE_QUANT_URL,
       officialAwaUrl: GRE_AWA_URL,
       pilotVersion: 'gre-general-foundation-v1',
-      pilotNote: `Foundation pilot only: 220 original text-accessible items across 6 GRE General domains (110 Verbal + 110 Quant across 24 topics; ${mathChecks.length} Node-verified Quant routines), paired with 6 four-section chapters, full study layers, and 4 unscored AWA & strategy workshops.`,
+      pilotNote: `Foundation pilot only: 320 original text-accessible items across 6 GRE General domains (160 Verbal + 160 Quant across 24 topics; ${mathChecks.length} Node-verified Quant routines), paired with 6 four-section chapters, full study layers, and 4 unscored AWA & strategy workshops.`,
       skills: GRE_SKILLS,
       learningObjectiveCatalogVersion: 'gre-general-foundation-v1',
       learningObjectiveCatalog,
@@ -497,7 +500,7 @@ function main() {
     id: PACK_ID,
     title: 'GRE General Test Independent Foundation Pilot',
     shortTitle: 'GRE General Pilot',
-    description: `An independently authored, 100% text-accessible 220-question GRE General Test foundation pilot spanning 6 content areas (110 Verbal Reasoning + 110 Quantitative Reasoning; ${mathChecks.length} Node-verified Quant routines), paired with a 6-chapter native learning library and 4 unscored GRE Analytical Writing & Strategy workshops.`,
+    description: `An independently authored, 100% text-accessible 320-question GRE General Test foundation pilot spanning 6 content areas (160 Verbal Reasoning + 160 Quantitative Reasoning; ${mathChecks.length} Node-verified Quant routines), paired with a 6-chapter native learning library and 4 unscored GRE Analytical Writing & Strategy workshops.`,
     disclaimer: 'Independent, unofficial GRE General Test preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by Educational Testing Service (ETS). GRE is a registered trademark of ETS. Zero copyrighted passages or PowerPrep questions are reproduced, and practice results never predict official 130-170 scaled scores.',
     credentialOwner: 'Educational Testing Service (Independent Unofficial Practice)',
     version: VERSION,
@@ -508,6 +511,7 @@ function main() {
     officialItem: false,
     calibrated: false,
     accent: 'violet',
+    batchSize: 5,
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
     examModes: ['section-level-adaptive-digital'],
@@ -515,7 +519,7 @@ function main() {
     simulationTimeMinutes: 88,
     simulationLabel: 'Optional timed mixed GRE General sampler',
     simulationNote: 'Independent 54-question mixed Verbal + Quant pacing drill (88 minutes, mirroring the shorter GRE 27 Verbal + 27 Quant total). Not an official adaptive ETS form or 130-170 score predictor.',
-    contentReview: `Two hundred twenty original text-accessible multiple-choice items across all 6 GRE General content areas (110 Verbal + 110 Quant across 24 topics; ${mathChecks.length} programmatically verified Quant routines), plus 6 four-section chapters, 24 inline checks, and 4 unscored AWA & strategy workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
+    contentReview: `Three hundred twenty original text-accessible multiple-choice items across all 6 GRE General content areas (160 Verbal + 160 Quant across 24 topics; ${mathChecks.length} programmatically verified Quant routines), plus 6 four-section chapters, 24 inline checks, and 4 unscored AWA & strategy workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
     blueprintLabel: 'GRE General Test Content Overview (Shorter Format Public Specification)',
     blueprintEffective: `Public GRE General Test content specification reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: GRE_OVERVIEW_URL,
@@ -555,7 +559,7 @@ function main() {
       examModeReference: 'section-level-adaptive-digital',
       officialSectionOne: 'Verbal Reasoning: 27 questions across two section-level adaptive sections (12 Qs in 18 minutes; 15 Qs in 23 minutes) covering Text Completion, Sentence Equivalence, and Reading Comprehension.',
       officialSectionTwo: 'Quantitative Reasoning: 27 questions across two section-level adaptive sections (12 Qs in 21 minutes; 15 Qs in 26 minutes) with on-screen basic four-function calculator covering Arithmetic, Algebra, Geometry, and Data Analysis.',
-      pilotAlignment: `220-item text-accessible foundation bank across 6 domains (110 Verbal + 110 Quant across 24 topics), 44 five-item banks, ${mathChecks.length} Node-verified Quant routines, and 4 unscored AWA & strategy workshops.`,
+      pilotAlignment: `320-item text-accessible foundation bank across 6 domains (160 Verbal + 160 Quant across 24 topics), 64 five-item banks, ${mathChecks.length} Node-verified Quant routines, and 4 unscored AWA & strategy workshops.`,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       skills: GRE_SKILLS,

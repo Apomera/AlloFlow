@@ -235,6 +235,14 @@
       summary: 'Sort states of matter, analyze plant growth data in a mini-STEM lab, and close with a private UDL support reflection.',
       adaptiveScaffold: true,
       stageIds: ['st_states_matter_sort', 'st_stem_data_plants', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Matter: { es: 'Materia', ar: '\u0627\u0644\u0645\u0627\u062f\u0629' },
+        Solid: { es: 'S\u00f3lido', ar: '\u0635\u0644\u0628' },
+        Liquid: { es: 'L\u00edquido', ar: '\u0633\u0627\u0626\u0644' },
+        Gas: { es: 'Gas', ar: '\u063a\u0627\u0632' },
+        Sprout: { es: 'Brote', ar: '\u0628\u0631\u0639\u0645' },
+        Sunlight: { es: 'Luz solar', ar: '\u0636\u0648\u0621 \u0627\u0644\u0634\u0645\u0633' },
+      },
     },
     {
       id: 'arc_frac_area_g46',
@@ -245,6 +253,14 @@
       summary: 'Build equivalent fractions with visual bars, construct area and perimeter rectangles on a tile grid, and reflect on UDL supports.',
       adaptiveScaffold: true,
       stageIds: ['st_manip_frac_equiv_g4', 'st_stem_geom_area', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Fraction: { es: 'Fracci\u00f3n', ar: '\u0643\u0633\u0631' },
+        Equivalent: { es: 'Equivalente', ar: '\u0645\u062a\u0643\u0627\u0641\u0626' },
+        Numerator: { es: 'Numerador', ar: '\u0627\u0644\u0628\u0633\u0637' },
+        Denominator: { es: 'Denominador', ar: '\u0627\u0644\u0645\u0642\u0627\u0645' },
+        Area: { es: '\u00c1rea', ar: '\u0627\u0644\u0645\u0633\u0627\u062d\u0629' },
+        Perimeter: { es: 'Per\u00edmetro', ar: '\u0627\u0644\u0645\u062d\u064a\u0637' },
+      },
     },
     {
       id: 'arc_evidence_civics_g68',
@@ -255,6 +271,14 @@
       summary: 'Read a 6-blank Maze passage, sequence how a bill becomes a law, draft a claim with evidence, and check learning supports.',
       adaptiveScaffold: true,
       stageIds: ['st_maze_tides_g68', 'st_bill_to_law_seq', 'st_claim_evidence_write', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Claim: { es: 'Afirmaci\u00f3n', ar: '\u0627\u062f\u0639\u0627\u0621' },
+        Evidence: { es: 'Evidencia', ar: '\u062f\u0644\u064a\u0644' },
+        Reasoning: { es: 'Razonamiento', ar: '\u062a\u0639\u0644\u064a\u0644' },
+        Congress: { es: 'Congreso', ar: '\u0627\u0644\u0643\u0648\u0646\u063a\u0631\u0633' },
+        Veto: { es: 'Veto', ar: '\u0646\u0642\u0636' },
+        Law: { es: 'Ley', ar: '\u0642\u0627\u0646\u0648\u0646' },
+      },
     },
     {
       id: 'arc_transition_focus',
@@ -265,6 +289,14 @@
       summary: 'Start with a First-Then plan, practice US money and transit schedules, and finish with private calm-down strategy cards.',
       adaptiveScaffold: true,
       stageIds: ['st_sel_first_then', 'st_life_money', 'st_life_transit', 'st_sel_calm'],
+      suggestedGlossary: {
+        Schedule: { es: 'Horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+        Budget: { es: 'Presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+        Change: { es: 'Cambio', ar: '\u0627\u0644\u0628\u0627\u0642\u064a' },
+        Route: { es: 'Ruta', ar: '\u0645\u0633\u0627\u0631' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Strategy: { es: 'Estrategia', ar: '\u0627\u0633\u062a\u0631\u0627\u062a\u064a\u062c\u064a\u0629' },
+      },
     },
     {
       id: 'arc_early_elem_g23',
@@ -275,6 +307,14 @@
       summary: 'Read a 6-blank Busy Pond passage, build numbers with Base-10 blocks, practice analog clocks, and wrap up with a calm reset card.',
       adaptiveScaffold: true,
       stageIds: ['st_maze_pond_g23', 'st_manip_base10_g2', 'st_manip_clock_g2', 'st_sel_calm'],
+      suggestedGlossary: {
+        Pond: { es: 'Estanque', ar: '\u0628\u0631\u0643\u0629' },
+        Hundred: { es: 'Centena', ar: '\u0645\u0626\u0629' },
+        Ten: { es: 'Decena', ar: '\u0639\u0634\u0631\u0629' },
+        One: { es: 'Unidad', ar: '\u0648\u0627\u062d\u062f' },
+        Hour: { es: 'Hora', ar: '\u0633\u0627\u0639\u0629' },
+        Minute: { es: 'Minuto', ar: '\u062f\u0642\u064a\u0642\u0629' },
+      },
     },
     {
       id: 'arc_stem_engineering_g58',
@@ -285,6 +325,14 @@
       summary: 'Wire a series circuit, balance simple-machine levers, classify geometric angles, and close with a private UDL support check.',
       adaptiveScaffold: true,
       stageIds: ['st_stem_circuit_series', 'st_stem_forces_lever', 'st_stem_geom_angles', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Circuit: { es: 'Circuito', ar: '\u062f\u0627\u0626\u0631\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064a\u0629' },
+        Switch: { es: 'Interruptor', ar: '\u0645\u0641\u062a\u0627\u062d' },
+        Voltage: { es: 'Voltaje', ar: '\u0627\u0644\u062c\u0647\u062f' },
+        Lever: { es: 'Palanca', ar: '\u0631\u0627\u0641\u0639\u0629' },
+        Force: { es: 'Fuerza', ar: '\u0642\u0648\u0629' },
+        Angle: { es: '\u00c1ngulo', ar: '\u0632\u0627\u0648\u064a\u0629' },
+      },
     },
     {
       id: 'arc_community_indep_g912',
@@ -295,6 +343,14 @@
       summary: 'Plan tasks in calm chunks, practice community signs, weekly calendars, and garment care sorting, and reflect on helpful supports.',
       adaptiveScaffold: true,
       stageIds: ['st_sel_task_chunks', 'st_life_signs', 'st_life_calendar', 'st_life_laundry', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Caution: { es: 'Precauci\u00f3n', ar: '\u062d\u0630\u0631' },
+        Exit: { es: 'Salida', ar: '\u0645\u062e\u0631\u062c' },
+        Appointment: { es: 'Cita', ar: '\u0645\u0648\u0639\u062f' },
+        Calendar: { es: 'Calendario', ar: '\u062a\u0642\u0648\u064a\u0645' },
+        Temperature: { es: 'Temperatura', ar: '\u062f\u0631\u062c\u0629 \u0627\u0644\u062d\u0631\u0627\u0631\u0629' },
+        Priority: { es: 'Prioridad', ar: '\u0623\u0648\u0644\u0648\u064a\u0629' },
+      },
     },
   ];
 

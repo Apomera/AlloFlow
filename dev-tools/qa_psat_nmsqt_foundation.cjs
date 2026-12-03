@@ -22,13 +22,23 @@ const {
 } = require('./psat_nmsqt_blueprint.cjs');
 const { PSAT_ITEMS_RW } = require('./psat_nmsqt_items_rw.cjs');
 const { PSAT_ITEMS_MATH } = require('./psat_nmsqt_items_math.cjs');
+const { PSAT_ITEMS_RW_WAVE3 } = require('./psat_nmsqt_items_rw_wave3.cjs');
+const { PSAT_ITEMS_MATH_WAVE3 } = require('./psat_nmsqt_items_math_wave3.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'psat_nmsqt_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'psat_nmsqt_foundation_pilot_learning_library.json');
-const actPackPath = path.join(root, 'test_prep', 'act_foundation_pilot.json');
-const satPackPath = path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json');
+const PEER_PACKS = [
+  ['Digital SAT', path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json')],
+  ['ACT Enhanced', path.join(root, 'test_prep', 'act_foundation_pilot.json')],
+  ['GRE General', path.join(root, 'test_prep', 'gre_general_foundation_pilot.json')],
+  ['GMAT Focus', path.join(root, 'test_prep', 'gmat_focus_foundation_pilot.json')],
+  ['AP Precalculus', path.join(root, 'test_prep', 'ap_precalculus_foundation_pilot.json')],
+  ['AP Calculus AB', path.join(root, 'test_prep', 'ap_calculus_ab_foundation_pilot.json')],
+  ['AP Statistics', path.join(root, 'test_prep', 'ap_statistics_foundation_pilot.json')],
+  ['AP English Language', path.join(root, 'test_prep', 'ap_english_language_foundation_pilot.json')],
+];
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'psat_nmsqt_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'psat_nmsqt_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'psat_nmsqt_foundation_pilot_qa.json');
@@ -38,9 +48,9 @@ const expectedUnitCounts = Object.fromEntries(PSAT_UNITS.map((u) => [u.id, u.tar
 const expectedPractices = PSAT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 8 Digital PSAT/NMSQT domains (100 R&W + 100 Math = 200 items), 40 banks, 16 topics, and 4 practices are covered.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [50,50,50,50] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, version, internal-preview state, batchSize 5, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 8 Digital PSAT/NMSQT domains (150 R&W + 150 Math = 300 items), 60 banks, 16 topics, and 4 practices are covered.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (8 ch, 16 sec, 16 KCs, 16 cards, 8 aids, 8 diagrams, 8 quickRef, 28 glossary, 6 playbooks, 4 workshops, 16 routes, 8 sessions, 8 spaced, 8 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -51,8 +61,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 40 PSAT/NMSQT Math & Selection-Index routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PSAT/NMSQT AND zero overlaps with ACT Enhanced or Digital SAT.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 152 PSAT/NMSQT Math & Selection-Index routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PSAT/NMSQT AND zero overlaps across 8 admissions/AP peers.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -172,9 +182,10 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected domains ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 40) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, got ${items.length}`);
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 60) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -237,8 +248,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([50, 50, 50, 50])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [50,50,50,50] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([75, 75, 75, 75])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [75,75,75,75] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -391,7 +402,7 @@ function main() {
 
   // 14. Programmatic verification of Math & Selection-Index routines directly in Node
   let verifiedRoutineCount = verifyPsatCoreRoutines().length;
-  for (const raw of [...PSAT_ITEMS_RW, ...PSAT_ITEMS_MATH]) {
+  for (const raw of [...PSAT_ITEMS_RW, ...PSAT_ITEMS_MATH, ...PSAT_ITEMS_RW_WAVE3, ...PSAT_ITEMS_MATH_WAVE3]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -401,11 +412,11 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 40) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 40 verified PSAT/NMSQT Math & Selection-Index routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 152) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 152 verified PSAT/NMSQT Math & Selection-Index routines, got ${verifiedRoutineCount}`);
   }
 
-  // 15. Prompt originality within PSAT/NMSQT AND vs ACT Enhanced & Digital SAT
+  // 15. Prompt originality within PSAT/NMSQT AND across 8 Admissions & AP peers
   const promptExact = new Map();
   for (let i = 0; i < items.length; i += 1) {
     const norm = normalizeText(items[i].prompt);
@@ -420,22 +431,30 @@ function main() {
       }
     }
   }
-  let actOverlaps = 0;
-  let satOverlaps = 0;
-  for (const [label, sibPath] of [['ACT Enhanced', actPackPath], ['Digital SAT', satPackPath]]) {
+  let crossPackOverlaps = 0;
+  let crossPackPeersChecked = 0;
+  const psatPrepared = items.map((it) => ({ id: it.id, norm: normalizeText(it.prompt), tokens: tokenSet(it.prompt) }));
+  for (const [label, sibPath] of PEER_PACKS) {
     if (!fs.existsSync(sibPath)) continue;
+    crossPackPeersChecked += 1;
     const sibItems = JSON.parse(fs.readFileSync(sibPath, 'utf8')).items || [];
-    for (const it of items) {
-      const norm = normalizeText(it.prompt);
-      for (const s of sibItems) {
-        if (norm === normalizeText(s.prompt) || jaccardSimilarity(it.prompt, s.prompt) >= 0.80) {
-          if (label === 'ACT Enhanced') actOverlaps += 1;
-          else satOverlaps += 1;
-          addFinding('prompt-originality', 'hard', `Overlap with ${label} (${s.id}): ${it.id}`);
+    const sibPrepared = sibItems.map((s) => ({ id: s.id, norm: normalizeText(s.prompt), tokens: tokenSet(s.prompt) }));
+    for (const it of psatPrepared) {
+      for (const s of sibPrepared) {
+        let hit = 0;
+        for (const t of it.tokens) if (s.tokens.has(t)) hit += 1;
+        const u = it.tokens.size + s.tokens.size - hit;
+        const sim = u ? hit / u : 0;
+        if (it.norm === s.norm || sim >= 0.80) {
+          crossPackOverlaps += 1;
+          addFinding('prompt-originality', 'hard', `Overlap with ${label} (${s.id}): ${it.id} (sim=${sim.toFixed(3)})`);
           break;
         }
       }
     }
+  }
+  if (crossPackPeersChecked !== PEER_PACKS.length) {
+    addFinding('prompt-originality', 'hard', `Expected ${PEER_PACKS.length} peer packs checked, found ${crossPackPeersChecked}`);
   }
 
   // 16. Blueprint core integrity
@@ -492,8 +511,8 @@ function main() {
       flashcardCount: (library.flashcards || []).length,
       workshopCount: ws.length,
       verifiedMathSelectionIndexRoutineCount: verifiedRoutineCount,
-      actOverlapCount: actOverlaps,
-      satOverlapCount: satOverlaps,
+      crossPackPeersChecked,
+      crossPackOverlapCount: crossPackOverlaps,
       answerDistribution: ansDist,
       hardFindingCount: hardFindings.length,
       totalFindingCount: findings.length,
@@ -520,7 +539,7 @@ function main() {
   }
 
   console.log(
-    `PSAT/NMSQT QA PASSED: ${items.length} items (RW=100, Math=100 across 8 domains), ${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${verifiedRoutineCount} verified Math & Selection-Index routines, ${chapters.length} ch / ${report.summary.sectionCount} sec, KC tied ${(kcTiedRate * 100).toFixed(1)}%, ACT overlaps=${actOverlaps}, SAT overlaps=${satOverlaps}, 0 structural findings.`
+    `PSAT/NMSQT QA PASSED: ${items.length} items (RW=150, Math=150 across 8 domains), ${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${verifiedRoutineCount} verified Math & Selection-Index routines, ${chapters.length} ch / ${report.summary.sectionCount} sec, KC tied ${(kcTiedRate * 100).toFixed(1)}%, ${crossPackPeersChecked}/8 peer overlaps=${crossPackOverlaps}, 0 structural findings.`
   );
   console.log(`Deployment parity: ${deploymentParity.map((d) => `${d.asset}:${d.status}`).join(', ')}`);
 }

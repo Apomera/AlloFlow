@@ -40974,7 +40974,9 @@
       "popup": "Allow the preview window, then try again.",
       "heading": "Print or save a copy",
       "copy": "Copy to prepare",
-      "prepare": "Open print / PDF preview"
+      "prepare": "Open print / PDF preview",
+      "download_html": "📄 Download HTML copy",
+      "html_downloaded": "Applied Challenge HTML portfolio downloaded."
     },
     "family": {
       "investigate": {

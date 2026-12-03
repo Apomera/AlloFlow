@@ -71,18 +71,19 @@ describe('Wave 85 Task 1: Starter Pack Library 1-Click Copy Filtered List', () =
     expect(copyListBtn).toBeTruthy();
     expect(copyListBtn.disabled).toBe(false);
 
-    // Filter via Switch-Accessible quick-goal (11 packs)
+    // Filter via Switch-Accessible quick-goal
+    const expectedSw = w.AlloPacketStarterPacks.filterPacks({ features: ['Switch-Accessible'] }).length;
     d.querySelector('#quick-goals [data-quick-goal="switch_access"]').click();
     copyListBtn.click();
     await until(() => copied.length === 1);
-    expect(copied[0]).toContain('AlloFlow Packets \u2014 Starter Pack List (11 starter packs)');
+    expect(copied[0]).toContain(`AlloFlow Packets \u2014 Starter Pack List (${expectedSw} starter packs)`);
     expect(copied[0]).toContain('Filters: Features: Switch-Accessible');
     expect(copied[0]).toContain('Classroom UDL defaults:');
     expect(copied[0]).toContain('1. ');
-    expect(copied[0]).toContain('11. ');
+    expect(copied[0]).toContain(`${expectedSw}. `);
     expect(copied[0]).toContain('Student files stay grade-label free and run offline with zero AI.');
     expect(copyListBtn.textContent).toBe('Copied');
-    expect(d.getElementById('pack-action-status').textContent).toContain('Copied list of 11 starter packs');
+    expect(d.getElementById('pack-action-status').textContent).toContain(`Copied list of ${expectedSw} starter packs`);
 
     // 0 matches disables Copy filtered list cleanly
     const search = d.getElementById('f-search');

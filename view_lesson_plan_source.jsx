@@ -341,13 +341,51 @@ function _lessonPlanSummaryHtml(plan, { t, normalizeMaterialItem, title, gradeLe
   ].join('');
   const question = _lessonPlanPlain(data.essentialQuestion);
   const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
-  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"><title>${esc(title + ' · ' + tr('summary_title', 'One-page summary'))}</title><style>`
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(title + ' · ' + tr('summary_title', 'One-page summary'))}</title><style>`
     + '@page{margin:12mm}body{font:10.5pt/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2px}'
     + '.meta{color:#444;margin:0 0 8px}.eq{border-left:3px solid #4338ca;background:#eef2ff;padding:4px 8px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}'
     + 'section{break-inside:avoid}h2{font-size:11pt;margin:0 0 3px;color:#312e81}ul,ol{margin:0;padding-left:16px}li{margin:0 0 2px}.total{font-weight:700;margin:3px 0 0}footer{margin-top:10px;font-size:8.5pt;color:#555}'
     + `</style></head><body><h1>${esc(title)}</h1>${gradeLevel ? `<p class="meta">${esc(gradeLevel)}</p>` : ''}`
     + (question ? `<p class="eq"><strong>${esc(tr('summary_essential_question', 'Essential question:'))}</strong> ${esc(question)}</p>` : '')
     + `<div class="grid">${body}</div><footer>${esc(tr('summary_footer', 'One-page summary from AlloFlow. The full teacher guide has every step.'))}</footer></body></html>`;
+}
+// Audience-safe Study Guide / Family Guide offline HTML export — strictly omits
+// teacher-only scripts, assessment answer guides, and facilitator prompts.
+function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLevel, audienceMode } = {}) {
+  const safeT = typeof t === 'function' ? t : () => '';
+  const tr = (key, fallback) => safeT('lesson_plan.' + key) || fallback;
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const data = (plan && plan.data && typeof plan.data === 'object') ? plan.data : {};
+  const list = value => (Array.isArray(value) ? value : value == null ? [] : [value]);
+  const items = (values, map) => values.map(map || _lessonPlanPlain).map(text => String(text || '').trim()).filter(Boolean);
+  const modeLabel = audienceMode === 'parent' || audienceMode === 'family'
+    ? tr('family_guide_title', 'Family Guide')
+    : tr('study_guide_title', 'Study Guide');
+  const section = (heading, values, ordered) => values.length ? `<section class="card"><h2>${esc(heading)}</h2><${ordered ? 'ol' : 'ul'}>${values.map(v => `<li>${esc(v)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}></section>` : '';
+  const objectives = items(list(data.objectives));
+  const criteria = items(list(data.successCriteria), value => _lessonPlanPlain(_lessonPlanCriterionText(value)));
+  const materials = items(list(data.materialsNeeded), value => _lessonPlanPlain(normalizeMaterialItem ? normalizeMaterialItem(value) : value));
+  const activities = items(list(data.activities));
+  const question = _lessonPlanPlain(data.essentialQuestion);
+  const safeTitle = String(title || _lessonPlanPlain(plan && plan.title) || modeLabel).trim() || modeLabel;
+  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+  const body = [
+    section(tr('overview_objectives', 'Learning Goals'), objectives),
+    section(tr('summary_success_criteria', 'What Success Looks Like'), criteria),
+    section(tr('overview_materials', 'Materials Needed'), materials),
+    section(tr('activities_heading', 'Activities & Practice'), activities, true),
+  ].join('');
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(safeTitle + ' · ' + modeLabel)}</title><style>`
+    + '@page{margin:12mm}body{font:11pt/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#0f172a;background:#f8fafc;max-width:800px;margin:0 auto;padding:22px 16px}'
+    + 'header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:16px}h1{font-size:18pt;margin:0 0 4px;color:#1e1b4b}.meta{color:#475569;font-size:10pt;margin:0}'
+    + '.eq{border-left:4px solid #4338ca;background:#eef2ff;padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 14px}'
+    + '.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:12px;break-inside:avoid}'
+    + 'h2{font-size:11.5pt;margin:0 0 6px;color:#312e81;text-transform:uppercase;letter-spacing:.04em}ul,ol{margin:0;padding-left:18px}li{margin:0 0 4px}'
+    + 'footer{margin-top:16px;font-size:9pt;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}'
+    + `</style></head><body><header><h1>${esc(safeTitle)}</h1><p class="meta">${esc(modeLabel)}${gradeLevel ? ' · ' + esc(gradeLevel) : ''}</p></header>`
+    + (question ? `<p class="eq"><strong>${esc(tr('summary_essential_question', 'Essential question:'))}</strong> ${esc(question)}</p>` : '')
+    + (body || '<section class="card"><p>No study guide items recorded.</p></section>')
+    + `<footer>${esc(modeLabel)} &bull; Generated by AlloFlow &bull; Offline-safe CSP HTML Export</footer></body></html>`;
 }
 // Woven teaching view (read-only): lines from the latest saved teaching script, shown under the plan phase
 // each step teaches. Editing, versions and regeneration stay in the Teaching script section.
@@ -522,6 +560,27 @@ function LessonPlanView(props) {
       printFramesRef.current = printFramesRef.current.filter(e => e !== entry);
     }, 60000);
     printFramesRef.current.push(entry);
+  };
+  var canDownloadLessonHtml = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  var downloadLessonSummaryHtml = () => {
+    if (!canDownloadLessonHtml) return;
+    try {
+      const titleText = _lessonPlanText(generatedContent.title) || sourceTopic || 'Lesson Plan';
+      const html = audienceView
+        ? _lessonPlanStudyHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel, audienceMode: headerMode })
+        : _lessonPlanSummaryHtml(generatedContent, { t, normalizeMaterialItem, title: titleText, gradeLevel });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = String(titleText).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 48) || 'lesson_plan';
+      a.download = `${slug}_${audienceView ? 'study_guide' : 'summary'}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (typeof addToast === 'function') addToast(audienceView ? 'Study guide HTML downloaded.' : '1-page lesson summary HTML downloaded.', 'success');
+    } catch (_) {}
   };
   var handleExport = props.handleExport;
   var handleGenerateProgression = props.handleGenerateProgression;
@@ -735,6 +794,29 @@ function LessonPlanView(props) {
                                     >
                                         <Printer size={14} aria-hidden="true" /> {t('lesson_plan.print_summary_button') || 'Print 1-page summary'}
                                     </button>}
+                                    {!audienceView ? (
+                                        <button
+                                            type="button"
+                                            onClick={downloadLessonSummaryHtml}
+                                            disabled={!canDownloadLessonHtml}
+                                            data-lesson-plan-download-summary="true"
+                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                            title="Download the 1-page lesson summary as an offline-safe HTML file."
+                                        >
+                                            📄 Download HTML
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={downloadLessonSummaryHtml}
+                                            disabled={!canDownloadLessonHtml}
+                                            data-lesson-plan-download-study="true"
+                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                            title="Download a clean offline-safe HTML study guide."
+                                        >
+                                            📄 Study Guide HTML
+                                        </button>
+                                    )}
                                  </div>
                              </div>
                              {!audienceView && <LessonPlanOverview plan={generatedContent} t={t} BilingualFieldRenderer={BilingualFieldRenderer} normalizeMaterialItem={normalizeMaterialItem} />}
@@ -1286,3 +1368,7 @@ function LessonPlanView(props) {
                     </div>
   );
 }
+LessonPlanView.helpers = Object.freeze({
+  buildSummaryHtml: _lessonPlanSummaryHtml,
+  buildStudyHtml: _lessonPlanStudyHtml,
+});

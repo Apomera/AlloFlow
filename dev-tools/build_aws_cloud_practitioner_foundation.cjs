@@ -3,8 +3,8 @@
 
 // Builder for AWS Certified Cloud Practitioner (CLF-C02) Independent Foundation Pilot Pack
 // (aws-cloud-practitioner-foundation-pilot) and its companion Native Learning Library.
-// 220 original text-accessible items (D1=52, D2=66, D3=74, D4=28), exact [55,55,55,55] A-D balance,
-// 44 five-item banks, >= 40 Node-verified AWS pricing/SLA/CIDR/Shared Responsibility routines.
+// 320 original text-accessible items (D1=76, D2=96, D3=108, D4=40), exact [80,80,80,80] A-D balance,
+// 64 five-item banks, >= 80 Node-verified AWS pricing/SLA/CIDR/Shared Responsibility routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -24,6 +24,8 @@ const { AWS_CHAPTER_SPECS, buildAwsDiagrams } = require('./aws_cloud_practitione
 const { buildAwsStudyLayers } = require('./aws_cloud_practitioner_study_layers.cjs');
 const { AWS_ITEMS_CONCEPTS_SEC } = require('./aws_cloud_practitioner_items_concepts_sec.cjs');
 const { AWS_ITEMS_TECH_BILLING } = require('./aws_cloud_practitioner_items_tech_billing.cjs');
+const { AWS_ITEMS_WAVE2_D1_D2 } = require('./aws_cloud_practitioner_items_wave2_d1_d2.cjs');
+const { AWS_ITEMS_WAVE2_D3_D4 } = require('./aws_cloud_practitioner_items_wave2_d3_d4.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'aws-cloud-practitioner-foundation-pilot';
@@ -221,10 +223,20 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items (D1=52, D2=66, D3=74, D4=28) with exact [55,55,55,55] A-D balance
-  const rawItems = [...AWS_ITEMS_CONCEPTS_SEC, ...AWS_ITEMS_TECH_BILLING];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 AWS CLF-C02 items, got ${rawItems.length} (D1-D2=${AWS_ITEMS_CONCEPTS_SEC.length}, D3-D4=${AWS_ITEMS_TECH_BILLING.length}).`);
+  // 3. Build 320 Original Items (D1=76, D2=96, D3=108, D4=40) with exact [80,80,80,80] A-D balance
+  // Original 220 items stay in exact order so existing IDs (aws-d1-001..aws-d4-220) are 100% preserved.
+  const rawItems = [
+    ...AWS_ITEMS_CONCEPTS_SEC,
+    ...AWS_ITEMS_TECH_BILLING,
+    ...AWS_ITEMS_WAVE2_D1_D2,
+    ...AWS_ITEMS_WAVE2_D3_D4,
+  ];
+  if (rawItems.length !== 320) {
+    throw new Error(
+      `Expected 320 AWS CLF-C02 items, got ${rawItems.length} ` +
+      `(D1-D2=${AWS_ITEMS_CONCEPTS_SEC.length}, D3-D4=${AWS_ITEMS_TECH_BILLING.length}, ` +
+      `W2-D1D2=${AWS_ITEMS_WAVE2_D1_D2.length}, W2-D3D4=${AWS_ITEMS_WAVE2_D3_D4.length}).`
+    );
   }
 
   let itemMathChecks = 0;
@@ -294,11 +306,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 40) {
-    throw new Error(`Expected >= 40 verified AWS CLF-C02 routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 80) {
+    throw new Error(`Expected >= 80 verified AWS CLF-C02 routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -347,6 +359,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent AWS Certified Cloud Practitioner (CLF-C02) foundation practice pack created natively for cloud certification preparation. AWS and Amazon Web Services are trademarks of Amazon.com, Inc. or its affiliates, which are not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: AWS_CLF_OVERVIEW_URL,
     officialCourseUrl: AWS_WELL_ARCHITECTED_URL,
@@ -462,7 +475,9 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (D1=52, D2=66, D3=74, D4=28), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items ` +
+    `(D1=${domainCounts['aws-d1-cloud-concepts'] || 0}, D2=${domainCounts['aws-d2-security-compliance'] || 0}, ` +
+    `D3=${domainCounts['aws-d3-cloud-tech-services'] || 0}, D4=${domainCounts['aws-d4-billing-pricing-support'] || 0}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified AWS CLF-C02 routines.\n`
   );

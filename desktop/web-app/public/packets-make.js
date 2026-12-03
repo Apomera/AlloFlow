@@ -205,7 +205,7 @@
       // again"), or null for the version's own. Neither of the last two is kept between visits.
       mix: true, questionOrder: null, mixSeed: null,
       helpMode: 'standard', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, phase: '',
-      stationMode: false, homeLanguages: [] };
+      stationMode: false, homeLanguages: [], bilingualGlossary: {} };
   }
   function currentHelpPlan() {
     if (!state || !state.helpMode || state.helpMode === 'standard') return null;
@@ -228,6 +228,7 @@
     show('help-custom-box', mode === 'custom');
     show('help-ladder-length-box', mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false));
     show('make-second-form', mode === 'check');
+    syncStationBilingualUi();
   }
   function cleanHomeLanguages(list) {
     var out = [];
@@ -236,6 +237,100 @@
       if (/^[a-z]{2,8}$/.test(code) && out.indexOf(code) < 0) out.push(code);
     });
     return out;
+  }
+  function cleanGlossaryObj(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var map = raw[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = {};
+      Object.keys(map).slice(0, 12).forEach(function (code) {
+        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
+        var lc = String(code).trim().toLowerCase();
+        var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+      });
+      if (Object.keys(kept).length) out[term] = kept;
+    });
+    return out;
+  }
+  function parseGlossaryText(text) {
+    var out = {};
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').slice(0, 60).forEach(function (rawLine) {
+      var parts = rawLine.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parts.length < 2) return;
+      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var map = {};
+      parts.slice(1).forEach(function (pair) {
+        var idx = pair.indexOf(':');
+        if (idx <= 0) return;
+        var code = pair.slice(0, idx).trim().toLowerCase();
+        var val = pair.slice(idx + 1).replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (/^[a-z]{2,8}$/.test(code) && val) map[code] = val;
+      });
+      if (Object.keys(map).length) out[term] = map;
+    });
+    return out;
+  }
+  function formatGlossaryText(glossary) {
+    var clean = cleanGlossaryObj(glossary);
+    return Object.keys(clean).map(function (term) {
+      var map = clean[term];
+      var pairs = Object.keys(map).map(function (code) { return code + ':' + map[code]; });
+      return [term].concat(pairs).join(' | ');
+    }).join('\n');
+  }
+  var WS_STARTER_GLOSSARIES = {
+    core: {
+      Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+      Letter: { es: 'Letra', ar: '\u062d\u0631\u0641' },
+      Blend: { es: 'Combinar', ar: '\u062f\u0645\u062c' },
+      Syllable: { es: 'S\u00edlaba', ar: '\u0645\u0642\u0637\u0639 \u0635\u0648\u062a\u064a' },
+      Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+      Rhyme: { es: 'Rima', ar: '\u0642\u0627\u0641\u064a\u0629' },
+    },
+    blends: {
+      Blend: { es: 'Mezcla de consonantes', ar: '\u062f\u0645\u062c \u0627\u0644\u0633\u0648\u0627\u0643\u0646' },
+      Digraph: { es: 'D\u00edgrafo', ar: '\u062d\u0631\u0641\u0627\u0646 \u0628\u0635\u0648\u062a \u0648\u0627\u062d\u062f' },
+      Consonant: { es: 'Consonante', ar: '\u062d\u0631\u0641 \u0633\u0627\u0643\u0646' },
+      Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+      Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+      Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+    },
+    long_vowels: {
+      'Long vowel': { es: 'Vocal larga', ar: '\u0635\u0648\u062a \u0639\u0644\u0629 \u0637\u0648\u064a\u0644' },
+      'Silent e': { es: 'E muda', ar: '\u062d\u0631\u0641 e \u0627\u0644\u0635\u0627\u0645\u062a' },
+      Vowel: { es: 'Vocal', ar: '\u062d\u0631\u0641 \u0639\u0644\u0629' },
+      Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+      Syllable: { es: 'S\u00edlaba', ar: '\u0645\u0642\u0637\u0639 \u0635\u0648\u062a\u064a' },
+      Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+    },
+    spelling: {
+      Letter: { es: 'Letra', ar: '\u062d\u0631\u0641' },
+      Spell: { es: 'Deletrear', ar: '\u062a\u0647\u062c\u0626\u0629' },
+      Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+      Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+      Beginning: { es: 'Inicio', ar: '\u0628\u062f\u0627\u064a\u0629' },
+      Ending: { es: 'Final', ar: '\u0646\u0647\u0627\u064a\u0629' },
+    },
+  };
+  function activeWsStarterGlossary() {
+    if (!state || state.helpMode === 'check') return null;
+    var acts = Array.isArray(state.activities) ? state.activities : [];
+    var shapes = Array.isArray(state.shapes) ? state.shapes : (state.shape ? [state.shape] : []);
+    var stageStr = String(state.stage || '').toLowerCase();
+    if (acts.indexOf('spelling_bee') >= 0 || acts.indexOf('missing_letter') >= 0 || acts.indexOf('orthography') >= 0 || acts.indexOf('letter_tracing') >= 0) {
+      return WS_STARTER_GLOSSARIES.spelling;
+    }
+    if (shapes.indexOf('CVCe') >= 0 || /long/.test(stageStr)) return WS_STARTER_GLOSSARIES.long_vowels;
+    if (shapes.indexOf('CCVC') >= 0 || shapes.indexOf('CVCC') >= 0 || shapes.indexOf('CCVCC') >= 0 || /blend|digraph/.test(stageStr)) {
+      return WS_STARTER_GLOSSARIES.blends;
+    }
+    return WS_STARTER_GLOSSARIES.core;
   }
   var FALLBACK_BI_LANGS = [
     { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
@@ -260,6 +355,31 @@
     });
     var sb = window.AlloPacketStationBilingual;
     if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    var glossInput = $('f-glossary');
+    if (glossInput) {
+      var glossText = formatGlossaryText(state && state.bilingualGlossary);
+      if (doc.activeElement !== glossInput && glossInput.value !== glossText) glossInput.value = glossText;
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') {
+        window.AlloPacketHandoff.mountGlossaryEditor(glossInput);
+      }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStarterGlossaryButton === 'function') {
+        window.AlloPacketHandoff.mountStarterGlossaryButton(glossInput, {
+          buttonId: 'ws-load-starter-glossary',
+          getLabel: function (n) { return 'Load phonics glossary (' + n + ' terms)'; },
+          getGlossary: activeWsStarterGlossary,
+          getSelectedLanguages: function () { return cleanHomeLanguages(state && state.homeLanguages); },
+          onLoad: function (picked, loadedCodes) {
+            var cur = cleanHomeLanguages(state && state.homeLanguages);
+            loadedCodes.forEach(function (c) { if (cur.indexOf(c) < 0) cur.push(c); });
+            state.homeLanguages = cur;
+            state.bilingualGlossary = cleanGlossaryObj(picked);
+            syncStationBilingualUi();
+            remember();
+            if (step === 3) makeSoon(0);
+          },
+        });
+      }
+    }
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -358,6 +478,8 @@
       if (state.stationMode) payload.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) payload.homeLanguages = homeLangs;
+      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      if (Object.keys(glossObj).length) payload.bilingualGlossary = glossObj;
       window.localStorage.setItem(STORE_KEY, JSON.stringify(payload));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
@@ -422,6 +544,7 @@
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (saved.stationMode === true) fresh.stationMode = true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
+    if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.mix === false) fresh.mix = false;
     if (Array.isArray(saved.chosen)) fresh.chosen = saved.chosen.filter(function (word, i, all) { return typeof word === 'string' && /^[a-z]+$/.test(word) && word.length >= 2 && word.length <= maxLetters() && all.indexOf(word) === i; }).slice(0, MAX_WORDS);
     return fresh;
@@ -3838,14 +3961,17 @@
   // plan: { words, activities, seed, title, picked }.
   function packetOptions(plan, withWords, pictures, own, learner) {
     var homeLangs = cleanHomeLanguages(state.homeLanguages);
+    var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+    var hasGloss = Object.keys(glossObj).length > 0;
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    if (state.stationMode || homeLangs.length) {
+    if (state.stationMode || homeLangs.length || hasGloss) {
       var baseActive = activeLoader;
       activeLoader = Object.assign({}, baseActive, {
         buildHtml: function (lessonArg, buildOptsArg) {
           var opts = Object.assign({}, buildOptsArg || {});
           if (state.stationMode) opts.stationMode = true;
           if (homeLangs.length) opts.homeLanguages = homeLangs.slice();
+          if (hasGloss) opts.bilingualGlossary = glossObj;
           if (window.AlloPacketStationBilingual) opts.stationBilingual = window.AlloPacketStationBilingual;
           return baseActive.buildHtml(lessonArg, opts);
         }
@@ -4831,12 +4957,47 @@
       if (plBtn) plBtn.hidden = false;
     }
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      var hpReady = currentHelpPlan();
+      var readyModeMap = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode', custom: 'Custom help' };
+      var readyModeLbl = hpReady && hpReady.mode ? (readyModeMap[hpReady.mode] || hpReady.mode) : 'Practice';
+      var wsGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
         bytes: built.bytes,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(total, 'question'),
+        extra: count(total, 'question') + (readyModeLbl ? (' \u00b7 ' + readyModeLbl) : '')
+          + (wsGlossCount ? (' \u00b7 ' + wsGlossCount + (wsGlossCount === 1 ? ' glossary term' : ' glossary terms')) : ''),
+      });
+    }
+    if ($('summary-more') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+      window.AlloPacketHandoff.mountSummaryCopyButton($('summary-more'), {
+        id: 'ws-copy-summary',
+        append: true,
+        getText: function () {
+          if (!built || !lastManifest) return '';
+          var langs = cleanHomeLanguages(state.homeLanguages);
+          var langTxt = langs.length ? langs.join(', ').toUpperCase() : 'English only';
+          var wordsTxt = ($('sum-words') && $('sum-words').textContent) || count((lastManifest.words && lastManifest.words.used && lastManifest.words.used.length) || 0, 'word');
+          var actsTxt = (lastManifest.activities && Array.isArray(lastManifest.activities.asked) ? lastManifest.activities.asked : []).map(function (id) {
+            var n = (lastManifest.items && lastManifest.items.byActivity && lastManifest.items.byActivity[id]) || 0;
+            return core.activityLabel(id) + ' (' + n + ')';
+          }).join(', ');
+          var helpTxt = ($('sum-help-mode') && !$('sum-help-mode').hidden && $('sum-help-mode').textContent) || '';
+          var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+          var lines = [
+            'AlloFlow Word Sounds \u2014 ' + (built.title || 'Word Sounds'),
+            'Summary: ' + count(built.total, 'question') + ' \u00b7 About ' + count(Math.ceil(built.total / 2), 'minute') + ' \u00b7 ' + fileSize(built.bytes),
+            'Words: ' + wordsTxt,
+          ];
+          if (actsTxt) lines.push('Activities: ' + actsTxt);
+          if (helpTxt) lines.push(helpTxt);
+          lines.push('File: ' + (built.name || 'word-sounds.html'));
+          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          lines.push('Runs offline in any browser with no internet connection.');
+          return lines.join('\n');
+        },
       });
     }
     var hasAudioClips = !!(lastLesson && lastLesson.audio && Object.keys(lastLesson.audio).length > 0);
@@ -5718,6 +5879,7 @@
         if (bi && typeof bi === 'object') {
           var langs = Array.isArray(bi.languages) ? bi.languages : (Array.isArray(bi.langs) ? bi.langs : (Array.isArray(bi.codes) ? bi.codes : (bi.packs && typeof bi.packs === 'object' ? Object.keys(bi.packs) : [])));
           extraReopen.homeLanguages = cleanHomeLanguages(langs);
+          if (bi.glossary && typeof bi.glossary === 'object') extraReopen.bilingualGlossary = cleanGlossaryObj(bi.glossary);
         }
       } catch (_) {}
       applyReopen(reopenKit.read(bytes, reopenEnv()), name, bytes, extraReopen);
@@ -5796,7 +5958,8 @@
     if (typeof result.phase === 'string' && result.phase.trim()) fresh.phase = result.phase.trim().slice(0, 60);
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
-    if ((fresh.stationMode || fresh.homeLanguages.length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
+    if ((fresh.stationMode || fresh.homeLanguages.length || Object.keys(fresh.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     // The questions' order as the file had it (a file made before 2026-11-18: one activity at a time). A file of one
     // activity says nothing about it, so the usual choice stays.
     if (result.activities.length >= 2) fresh.mix = result.order !== 'blocks';
@@ -6408,6 +6571,11 @@
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
       remember();
       if (step === 3) makeSoon(0);
+    });
+    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () {
+      state.bilingualGlossary = parseGlossaryText(this.value);
+      remember();
+      if (step === 3) makeSoon(180);
     });
     mountStationBilingualUi();
     $('save').addEventListener('click', saveFile);

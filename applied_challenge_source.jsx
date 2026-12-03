@@ -3194,6 +3194,24 @@ function AppliedChallengeView(props) {
     </section>;
   };
 
+  const downloadHtmlPortfolio = () => {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
+    const preset = exportPreset === 'teacher' && !isTeacherMode ? 'response' : exportPreset;
+    const html = buildAppliedChallengePortfolioHtml(data, { preset, t });
+    const slug = String(data.title || 'applied-challenge').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'applied-challenge';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'applied-challenge-' + slug + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      addToast(tx('applied_challenge.export.html_downloaded', 'Applied Challenge HTML portfolio downloaded.'), 'success');
+    } catch (_) {}
+  };
   const printPreset = () => {
     const preset = exportPreset === 'teacher' && !isTeacherMode ? 'response' : exportPreset;
     const printable = { ...generatedContent, data: { ...data, appliedChallengeExportPreset: preset } };
@@ -3364,6 +3382,52 @@ function AppliedChallengeView(props) {
             </>
             : <div className='mt-2 space-y-2'><p className='whitespace-pre-wrap text-sm text-slate-800'>{bt(data.teacherComment.text)}</p>{LocalReadAloud && <LocalReadAloud resource={props.referenceResource || generatedContent} text={data.teacherComment.text} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} />}</div>}
         </section>}
-    <section className='applied-challenge-no-print mt-5 rounded-2xl border border-slate-200 bg-white p-4' aria-label={tx('applied_challenge.export.heading', 'Print or save a copy')}><div className='flex flex-wrap items-end gap-3'><label className='min-w-0 text-sm font-bold'>{tx('applied_challenge.export.copy', 'Copy to prepare')}<select value={exportPreset} onChange={event => setExportPreset(event.target.value)} className='mt-2 min-h-11 rounded-xl border border-slate-300 p-2'>{['task', 'response', ...(isTeacherMode ? ['teacher'] : []), 'paper'].map(preset => <option key={preset} value={preset}>{tx('applied_challenge.export.preset.' + preset, { task: 'Student task', response: 'My response', teacher: 'Teacher review', paper: 'Paper organizer' }[preset])}</option>)}</select></label><button type='button' className='aps-button' onClick={printPreset}>{tx('applied_challenge.export.prepare', 'Open print / PDF preview')}</button></div></section>
+    <section className='applied-challenge-no-print mt-5 rounded-2xl border border-slate-200 bg-white p-4' aria-label={tx('applied_challenge.export.heading', 'Print or save a copy')}><div className='flex flex-wrap items-end gap-3'><label className='min-w-0 text-sm font-bold'>{tx('applied_challenge.export.copy', 'Copy to prepare')}<select value={exportPreset} onChange={event => setExportPreset(event.target.value)} className='mt-2 min-h-11 rounded-xl border border-slate-300 p-2'>{['task', 'response', ...(isTeacherMode ? ['teacher'] : []), 'paper'].map(preset => <option key={preset} value={preset}>{tx('applied_challenge.export.preset.' + preset, { task: 'Student task', response: 'My response', teacher: 'Teacher review', paper: 'Paper organizer' }[preset])}</option>)}</select></label><button type='button' className='aps-button' onClick={printPreset}>{tx('applied_challenge.export.prepare', 'Open print / PDF preview')}</button><button type='button' data-applied-download-html='true' className='aps-button' disabled={typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function'} onClick={downloadHtmlPortfolio}>{tx('applied_challenge.export.download_html', '📄 Download HTML copy')}</button></div></section>
   </main>;
 }
+
+function auditAppliedChallengeWork(rawData) {
+  const data = normalizeAppliedChallengeData(rawData);
+  const w = data.workspace || {};
+  const fields = ['workingQuestion', 'stakeholders', 'possibilities', 'evidence', 'assumptions', 'tradeoffs', 'response', 'testReflection', 'revision', 'transferReflection'];
+  const completedFields = fields.filter(k => String(w[k] || '').trim().length > 0);
+  const responseText = String(w.response || '').trim();
+  const totalWords = fields.map(k => String(w[k] || '').trim()).filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+  const ledgerRows = Array.isArray(data.evidenceLedger) ? data.evidenceLedger.filter(r => r && (String(r.claim || '').trim() || String(r.evidence || '').trim())) : [];
+  const checks = Array.isArray(data.validationCycles) ? data.validationCycles.length : 0;
+  return {
+    title: data.title || 'Applied Problem Solving',
+    deliverable: data.brief?.deliverable || '',
+    completedStageFields: completedFields.length,
+    totalStageFields: fields.length,
+    hasResponse: responseText.length > 0,
+    responseText,
+    workingQuestion: String(w.workingQuestion || '').trim(),
+    revisionText: String(w.revision || '').trim(),
+    transferText: String(w.transferReflection || '').trim(),
+    evidenceLedgerCount: ledgerRows.length,
+    validationChecksCount: checks,
+    totalWords
+  };
+}
+
+function buildAppliedChallengePortfolioHtml(rawData, opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const data = normalizeAppliedChallengeData(rawData);
+  const preset = cfg.preset || 'response';
+  const trFn = typeof cfg.t === 'function' ? cfg.t : null;
+  const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const studentName = String(cfg.studentName || '').trim();
+  const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note)
+    ? '<section style="background:#ecfdf5;border:2px solid #059669;border-radius:10px;padding:12px 14px;margin:0 0 16px"><strong>Teacher Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</section>'
+    : '';
+  const studentHeader = studentName ? '<p style="font-family:system-ui,sans-serif;font-size:13px;color:#334155;margin:0 0 12px"><strong>Student:</strong> ' + esc(studentName) + ' &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>' : '';
+  const body = renderAppliedChallengePreset(data, preset, trFn);
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\';"><title>' + esc('Applied Problem Solving: ' + (data.title || '')) + '</title></head><body>' + studentHeader + overrideHtml + body + '</body></html>';
+}
+
+AppliedChallengeView.helpers = {
+  auditAppliedChallengeWork: auditAppliedChallengeWork,
+  buildAppliedChallengePortfolioHtml: buildAppliedChallengePortfolioHtml
+};

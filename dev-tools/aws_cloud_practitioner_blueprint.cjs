@@ -1,6 +1,6 @@
 'use strict';
 
-// Blueprint, official public AWS reference URLs, 4 official CLF-C02 domains (52/66/74/28 = 220 items),
+// Blueprint, official public AWS reference URLs, 4 official CLF-C02 domains (76/96/108/40 = 320 items),
 // 16 skill topics, and programmatic AWS cloud math/availability/pricing/CIDR/Shared Responsibility routines.
 
 const AWS_CLF_OVERVIEW_URL = 'https://aws.amazon.com/certification/certified-cloud-practitioner/';
@@ -25,7 +25,7 @@ const AWS_UNITS = [
     weight: 0.24,
     officialWeightMin: 20,
     officialWeightMax: 26,
-    targetItems: 52,
+    targetItems: 76,
   },
   {
     id: 'aws-d2-security-compliance',
@@ -35,7 +35,7 @@ const AWS_UNITS = [
     weight: 0.30,
     officialWeightMin: 28,
     officialWeightMax: 32,
-    targetItems: 66,
+    targetItems: 96,
   },
   {
     id: 'aws-d3-cloud-tech-services',
@@ -45,7 +45,7 @@ const AWS_UNITS = [
     weight: 0.34,
     officialWeightMin: 32,
     officialWeightMax: 36,
-    targetItems: 74,
+    targetItems: 108,
   },
   {
     id: 'aws-d4-billing-pricing-support',
@@ -55,7 +55,7 @@ const AWS_UNITS = [
     weight: 0.12,
     officialWeightMin: 10,
     officialWeightMax: 14,
-    targetItems: 28,
+    targetItems: 40,
   },
 ];
 

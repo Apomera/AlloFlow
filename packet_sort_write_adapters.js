@@ -177,6 +177,7 @@
       word: str(r.word || r.title || 'Tiered Writing', 60),
       target: str(r.target || ('Written response (' + minWords + '+ words)'), 40),
       prompt: str(r.prompt || 'Write a response that explains your thinking.', 280),
+      hint: str(r.hint, 260),
       passageTitle: str(r.passageTitle, 100),
       passage: cleanMultiline(r.passage, 1800),
       minWords: minWords,
@@ -1406,6 +1407,23 @@
       text: L.tw_print || 'Print my writing',
     });
 
+    var hintBox = (!ctx.check && item.hint) ? el('p', { class: 'sw-hint', hidden: true, 'data-tw-hint': '', text: item.hint }) : null;
+    var hintBtn = (!ctx.check && item.hint) ? el('button', {
+      type: 'button',
+      class: 'sw-btn-sm',
+      'data-tw-hint-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          var show = hintBox.hidden;
+          hintBox.hidden = !show;
+          hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          hintBtn.textContent = show ? (L.cs_hint_hide || 'Hide hint') : (L.cs_hint_show || 'Show hint');
+          if (show && ctx.support) ctx.support('hint');
+        },
+      },
+      text: L.cs_hint_show || 'Show hint',
+    }) : null;
     if (item.passage) {
       root.appendChild(el('section', { class: 'tw-passage', 'aria-label': item.passageTitle || 'Source text' }, [
         item.passageTitle ? el('h3', { class: 'sw-h3', text: item.passageTitle }) : null,
@@ -1414,6 +1432,8 @@
     }
     root.appendChild(el('p', { class: 'sw-prompt', text: item.prompt || '' }));
     root.appendChild(el('p', { class: 'muted sw-sub', text: L.tw_directions || '' }));
+    if (hintBtn) root.appendChild(el('div', { class: 'row' }, [hintBtn]));
+    if (hintBox) root.appendChild(hintBox);
     root.appendChild(switcher);
     root.appendChild(framesPanel);
     root.appendChild(editorPanel);
@@ -2165,6 +2185,7 @@
       var prBtn = el('button', { type: 'button', 'data-tw-print-btn': '', on: { click: function () { update(); try { if (win && typeof win.print === 'function') win.print(); } catch (_) {} } }, text: L.tw_print || 'Print my writing' });
       if (subItem.passage) subCtx.root.appendChild(el('section', { class: 'tw-passage', 'aria-label': subItem.passageTitle || 'Source text' }, [subItem.passageTitle ? el('h3', { class: 'sw-h3', text: subItem.passageTitle }) : null, el('p', { class: 'tw-passage-body', text: subItem.passage })]));
       subCtx.root.appendChild(el('p', { class: 'sw-prompt', text: subItem.prompt || '' }));
+      appendSubHint(subItem, subCtx, L.cs_hint_show || 'Show hint', L.cs_hint_hide || 'Hide hint');
       subCtx.root.appendChild(sw);
       subCtx.root.appendChild(framesPanel);
       subCtx.root.appendChild(edPanel);

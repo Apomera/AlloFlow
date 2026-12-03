@@ -1149,11 +1149,16 @@ function validateTestPrepPack(pack) {
   });
   if (normalized.simulationItemCount) {
     const simulationEntries = Object.entries(normalized.simulationDomainCounts || {});
-    const simulationTotal = simulationEntries.reduce((sum, entry) => sum + entry[1], 0);
-    if (!simulationEntries.length || simulationTotal !== normalized.simulationItemCount) errors.push('Simulation domain counts must total the declared simulation item count.');
-    for (const [domainId, required] of simulationEntries) {
-      const available = normalized.items.filter((item) => item.domainId === domainId && item.examItemStatus !== 'not-approved-as-independent-exam-item').length;
-      if (available < required) errors.push('Simulation domain ' + domainId + ' needs ' + required + ' independent items; only ' + available + ' are available.');
+    if (simulationEntries.length > 0) {
+      const simulationTotal = simulationEntries.reduce((sum, entry) => sum + entry[1], 0);
+      if (simulationTotal !== normalized.simulationItemCount) errors.push('Simulation domain counts must total the declared simulation item count.');
+      for (const [domainId, required] of simulationEntries) {
+        const available = normalized.items.filter((item) => item.domainId === domainId && item.examItemStatus !== 'not-approved-as-independent-exam-item').length;
+        if (available < required) errors.push('Simulation domain ' + domainId + ' needs ' + required + ' independent items; only ' + available + ' are available.');
+      }
+    } else {
+      const available = normalized.items.filter((item) => item.examItemStatus !== 'not-approved-as-independent-exam-item').length;
+      if (available < normalized.simulationItemCount) errors.push('Simulation needs ' + normalized.simulationItemCount + ' independent items; only ' + available + ' are available.');
     }
   }
   if (normalized.status === 'ready' && !normalized.items.length) errors.push('A ready pack must contain at least one item.');
@@ -5611,8 +5616,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [exploreCollapsedSections, setExploreCollapsedSections] = React.useState({});
   const [practiceBankFilter, setPracticeBankFilter] = React.useState('');
   const [practiceBankUnseenOnly, setPracticeBankUnseenOnly] = React.useState(false);
+  const [practiceBankSort, setPracticeBankSort] = React.useState('default');
+  const [practiceShuffleQuestions, setPracticeShuffleQuestions] = React.useState(false);
+  const [savedQuestionsSearch, setSavedQuestionsSearch] = React.useState('');
   const [resultsIncorrectOnly, setResultsIncorrectOnly] = React.useState(false);
+  const [resultsSavedOnly, setResultsSavedOnly] = React.useState(false);
   const [resultsDomainFilter, setResultsDomainFilter] = React.useState('all');
+  const [chapterSectionsSearch, setChapterSectionsSearch] = React.useState('');
+  const [chapterHideCompleted, setChapterHideCompleted] = React.useState(false);
+  const [workshopsStatusFilter, setWorkshopsStatusFilter] = React.useState('all');
   const [progressWeakDomainsOnly, setProgressWeakDomainsOnly] = React.useState(false);
   const [largeText, setLargeText] = React.useState(() => {
     try { return window.localStorage.getItem(TEST_PREP_LARGE_TEXT_KEY) === 'true'; }
@@ -5652,6 +5664,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [chapterChecksNeedsReviewOnly, setChapterChecksNeedsReviewOnly] = React.useState(false);
   const [hideCompletedChapters, setHideCompletedChapters] = React.useState(false);
   const [hideCompletedSpacedPlans, setHideCompletedSpacedPlans] = React.useState(false);
+  const [spacedDueOnly, setSpacedDueOnly] = React.useState(false);
   const [confirmResetPackChecks, setConfirmResetPackChecks] = React.useState(false);
   const [confirmResetPackStats, setConfirmResetPackStats] = React.useState(false);
   const [confirmClearSavedReview, setConfirmClearSavedReview] = React.useState(false);
@@ -6143,6 +6156,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     setChapterChecksNeedsReviewOnly(false);
     setHideCompletedChapters(false);
     setHideCompletedSpacedPlans(false);
+    setSpacedDueOnly(false);
     setConfirmResetPackChecks(false);
     setConfirmResetFlashcardSchedule(false);
     setConfirmResetSpacedProgress(false);
@@ -6150,8 +6164,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     setConfirmClearPackNotes(false);
     setConfirmResetAllChapters(false);
     setPracticeBankUnseenOnly(false);
+    setPracticeBankSort('default');
+    setPracticeShuffleQuestions(false);
+    setSavedQuestionsSearch('');
     setResultsIncorrectOnly(false);
+    setResultsSavedOnly(false);
     setResultsDomainFilter('all');
+    setChapterSectionsSearch('');
+    setChapterHideCompleted(false);
+    setWorkshopsStatusFilter('all');
     setProgressWeakDomainsOnly(false);
     setLibrarySearch('');
     setFlashcardMasteryFilter('all');
@@ -6170,9 +6191,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   React.useEffect(() => {
     if (!result) {
       setResultsIncorrectOnly(false);
+      setResultsSavedOnly(false);
       setResultsDomainFilter('all');
     }
   }, [result]);
+
+  React.useEffect(() => {
+    setChapterSectionsSearch('');
+    setChapterHideCompleted(false);
+  }, [libraryChapterId]);
 
   React.useEffect(() => {
     setPracticeTimerHidden(false);
@@ -7006,6 +7033,23 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     });
   }
 
+  function maybeShufflePracticeItems(items) {
+    const list = Array.isArray(items) ? items.slice() : [];
+    if (!practiceShuffleQuestions || list.length <= 1) return list;
+    for (let idx = list.length - 1; idx > 0; idx -= 1) {
+      const swapIdx = Math.floor(Math.random() * (idx + 1));
+      const tmp = list[idx];
+      list[idx] = list[swapIdx];
+      list[swapIdx] = tmp;
+    }
+    if (list.every((entry, idx) => entry === items[idx])) {
+      const first = list[0];
+      list[0] = list[1];
+      list[1] = first;
+    }
+    return list;
+  }
+
   function startDiagnosticBatch(batchIndex) {
     if (!selectedPack) return;
     const safeBatch = Math.max(0, Math.floor(Number(batchIndex) || 0));
@@ -7016,7 +7060,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     startPracticeSet({
       mode: guided ? 'guided-review' : 'diagnostic',
       label: guided ? section.label + ' (' + (safeBatch + 1) + ' of ' + bankCount + ')' : (_alloE2T("test_prep.ui.practice_bank", "Practice Bank") + " ") + (safeBatch + 1) + ' of ' + bankCount,
-      items: selectedPack.items.slice(start, start + selectedPack.batchSize),
+      items: maybeShufflePracticeItems(selectedPack.items.slice(start, start + selectedPack.batchSize)),
       sourceStartIndex: start,
     });
   }
@@ -7158,7 +7202,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     startPracticeSet({
       mode: 'custom',
       label: (_alloE2T("test_prep.ui.custom_quiz", "Custom quiz ·") + " ") + customQuizPlan.items.length + (" " + _alloE2T("test_prep.ui.questions_variation", "questions · variation") + " ") + customQuizVariant,
-      items: customQuizPlan.items,
+      items: maybeShufflePracticeItems(customQuizPlan.items),
     });
   }
 
@@ -8051,6 +8095,21 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     }
     const text = testPrepQuestionSpeechText(currentItem, questionIndex, activePack ? activePack.items.length : 1, handsFreePromptModeRef.current);
     await speakTestPrepText(text, { cacheKey: testPrepAudioCacheKey(text) });
+  }
+
+  async function readChoicesAloud() {
+    if (!currentItem || !Array.isArray(currentItem.choices) || !currentItem.choices.length) return;
+    if (readAloudStatus === 'loading' || readAloudStatus === 'speaking') {
+      stopReadAloud();
+      if (handsFreeEnabledRef.current) setTimeout(startHandsFreeListening, 100);
+      announce('Read-aloud stopped.', 'info');
+      return;
+    }
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const spoken = ['Answer choices.'].concat(
+      currentItem.choices.map((choice, idx) => 'Choice ' + (letters[idx] || String(idx + 1)) + ': ' + String(choice || '').trim() + '.')
+    ).join(' ');
+    await speakTestPrepText(spoken, { cacheKey: testPrepAudioCacheKey(spoken) });
   }
 
   function adjustHandsFreeRate(deltaOrReset) {
@@ -9849,14 +9908,47 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       const unseenBankCount = bankCards.filter((bank) => !bank.latest).length;
                       const firstUnseenBank = bankCards.find((bank) => !bank.latest) || null;
                       const bankFilterActive = Boolean(trimmedBankQuery || practiceBankUnseenOnly);
-                      const visibleBankCards = totalBankCount > 6 && bankFilterActive
+                      const filteredBankCards = totalBankCount > 6 && bankFilterActive
                         ? bankCards.filter((bank) => (!practiceBankUnseenOnly || !bank.latest) && (!trimmedBankQuery || bank.searchHaystack.includes(trimmedBankQuery)))
                         : bankCards;
+                      const visibleBankCards = totalBankCount > 6 && practiceBankSort !== 'default'
+                        ? filteredBankCards.slice().sort((a, b) => {
+                            if (practiceBankSort === 'fewest-attempts') {
+                              return (a.prior.length - b.prior.length) || (a.bankNumber - b.bankNumber);
+                            }
+                            if (practiceBankSort === 'lowest-accuracy') {
+                              const aStarted = Boolean(a.latest);
+                              const bStarted = Boolean(b.latest);
+                              if (aStarted && bStarted) {
+                                return ((Number(a.latest.percent) || 0) - (Number(b.latest.percent) || 0)) || (a.bankNumber - b.bankNumber);
+                              }
+                              if (aStarted !== bStarted) return aStarted ? -1 : 1;
+                              return a.bankNumber - b.bankNumber;
+                            }
+                            return a.bankNumber - b.bankNumber;
+                          })
+                        : filteredBankCards;
                       return (
                         <>
                           <div className="flex flex-wrap items-end justify-between gap-2">
                             <div><p className="text-xs font-black uppercase tracking-wide text-sky-800">{selectedPack.guidedReviewBatchCount ? _alloE2T("test_prep.ui.learning_activity_banks", "Learning activity banks") : _alloE2T("test_prep.ui.practice_banks", "Practice banks")}</p><h5 id="practice-banks-title" className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.choose_a", "Choose a")} {selectedPack.batchSize}{selectedPack.guidedReviewBatchCount ? '-activity' : _alloE2T("test_prep.ui.question_practice", "-question practice")} {_alloE2T("test_prep.ui.bank", "bank")}</h5></div>
-                            <p className="text-sm font-bold text-sky-900">{totalBankCount} {_alloE2T("test_prep.ui.banks", "banks")} {'·'} {selectedPack.items.length.toLocaleString()} {selectedPack.guidedReviewBatchCount ? _alloE2T("test_prep.ui.learning_activities_total", "learning activities total") : _alloE2T("test_prep.ui.questions_total", "questions total")}</p>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-sky-400 bg-white px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-50">
+                                <input
+                                  type="checkbox"
+                                  data-test-prep-practice-shuffle-toggle="true"
+                                  checked={practiceShuffleQuestions}
+                                  onChange={(event) => {
+                                    const next = event.target.checked;
+                                    setPracticeShuffleQuestions(next);
+                                    announce(next ? 'Question shuffle enabled.' : 'Question shuffle disabled.', 'info');
+                                  }}
+                                  className="h-4 w-4 rounded border-sky-500 text-sky-700 focus:ring-sky-600"
+                                />
+                                <span>Shuffle question order</span>
+                              </label>
+                              <p className="text-sm font-bold text-sky-900">{totalBankCount} {_alloE2T("test_prep.ui.banks", "banks")} {'·'} {selectedPack.items.length.toLocaleString()} {selectedPack.guidedReviewBatchCount ? _alloE2T("test_prep.ui.learning_activities_total", "learning activities total") : _alloE2T("test_prep.ui.questions_total", "questions total")}</p>
+                            </div>
                           </div>
                           {totalBankCount > 6 && (
                             <div className="mt-3 flex flex-wrap items-end gap-2" role="search" aria-label="Filter practice banks">
@@ -9870,6 +9962,19 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                   placeholder="Search e.g. Bank 2, Unit 1, 101–200…"
                                   className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-sky-600"
                                 />
+                              </label>
+                              <label className="text-xs font-bold text-slate-800">Sort banks
+                                <select
+                                  data-test-prep-bank-sort="true"
+                                  aria-label="Sort practice banks"
+                                  value={practiceBankSort}
+                                  onChange={(event) => setPracticeBankSort(event.target.value)}
+                                  className="mt-1 block min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-black text-slate-900 focus:ring-2 focus:ring-sky-600"
+                                >
+                                  <option value="default">Default</option>
+                                  <option value="fewest-attempts">Fewest attempts</option>
+                                  <option value="lowest-accuracy">Lowest accuracy</option>
+                                </select>
                               </label>
                               <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-black text-sky-950 hover:bg-sky-50">
                                 <input
@@ -9964,21 +10069,58 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           </span>
                         ))}
                       </div>
-                      {savedReviewItemIds.length > 0 && (
+                      {savedReviewItemIds.length > 0 && (() => {
+                        const trimmedSavedQ = savedReviewItemIds.length >= 2 ? savedQuestionsSearch.trim().toLowerCase() : '';
+                        const visibleSavedEntries = savedReviewItemIds.map((savedId) => {
+                          const savedItem = itemLookup.get(savedId);
+                          if (!savedItem) return null;
+                          const domObj = domainById && savedItem.domainId ? domainById[savedItem.domainId] : null;
+                          const domText = domObj ? (domObj.label || domObj.shortLabel || '') : '';
+                          const haystack = [savedId, savedItem.id, savedItem.prompt, savedItem.domainId, domText].filter(Boolean).join(' ').toLowerCase();
+                          return { savedId, savedItem, haystack };
+                        }).filter(Boolean).filter((entry) => !trimmedSavedQ || entry.haystack.includes(trimmedSavedQ));
+                        return (
                         <details data-test-prep-saved-queue-drawer="true" className="mt-3 rounded-lg border border-emerald-200 bg-white p-3">
                           <summary className="cursor-pointer text-xs font-black text-emerald-950 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.manage_saved_questions", "Manage saved questions (")}{savedReviewItemIds.length})</summary>
-                          <ul className="mt-2 max-h-48 space-y-2 overflow-y-auto">
-                            {savedReviewItemIds.map((savedId) => {
-                              const savedItem = itemLookup.get(savedId);
-                              if (!savedItem) return null;
-                              return <li key={savedId} className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs">
-                                <span className="line-clamp-2 font-semibold text-slate-800">{savedItem.prompt}</span>
-                                <button type="button" data-test-prep-remove-saved-item={savedId} onClick={() => toggleSavedForReview(savedId)} className="shrink-0 rounded border border-rose-400 bg-white px-2 py-1 font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">{_alloE2T("test_prep.ui.remove", "Remove")}</button>
-                              </li>;
-                            })}
-                          </ul>
+                          {savedReviewItemIds.length >= 2 && (
+                            <div className="mt-2 flex flex-wrap items-center gap-2" role="search" aria-label="Search saved questions">
+                              <input
+                                type="search"
+                                data-test-prep-saved-search="true"
+                                aria-label="Search saved questions"
+                                value={savedQuestionsSearch}
+                                onChange={(event) => setSavedQuestionsSearch(event.target.value)}
+                                placeholder="Search saved by prompt, domain, or ID…"
+                                className="min-h-10 min-w-[12rem] flex-1 rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-xs font-normal text-slate-900 focus:ring-2 focus:ring-emerald-700"
+                              />
+                              {trimmedSavedQ && (
+                                <button
+                                  type="button"
+                                  data-test-prep-saved-search-clear="true"
+                                  onClick={() => { setSavedQuestionsSearch(''); announce('Saved question search cleared.', 'info'); }}
+                                  className="min-h-10 rounded-lg border border-emerald-500 bg-white px-2.5 py-1 text-xs font-black text-emerald-950 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-700"
+                                >Clear</button>
+                              )}
+                            </div>
+                          )}
+                          {trimmedSavedQ && (
+                            <p data-test-prep-saved-search-status="true" role="status" className="mt-1.5 text-xs font-bold text-emerald-900">Showing {visibleSavedEntries.length} of {savedReviewItemIds.length} saved questions</p>
+                          )}
+                          {visibleSavedEntries.length > 0 ? (
+                            <ul className="mt-2 max-h-48 space-y-2 overflow-y-auto">
+                              {visibleSavedEntries.map(({ savedId, savedItem }) => (
+                                <li key={savedId} data-test-prep-saved-item-row={savedId} className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs">
+                                  <span className="line-clamp-2 font-semibold text-slate-800">{savedItem.prompt}</span>
+                                  <button type="button" data-test-prep-remove-saved-item={savedId} onClick={() => toggleSavedForReview(savedId)} className="shrink-0 rounded border border-rose-400 bg-white px-2 py-1 font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">{_alloE2T("test_prep.ui.remove", "Remove")}</button>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mt-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-center text-xs font-bold text-slate-700">No saved questions match "{savedQuestionsSearch.trim()}".</p>
+                          )}
                         </details>
-                      )}
+                        );
+                      })()}
                     </article>
                     <article className="rounded-xl border border-violet-300 bg-violet-50 p-4">
                       <p className="text-xs font-black uppercase tracking-wide text-violet-800">{_alloE2T("test_prep.ui.targeted_practice_2", "Targeted practice")}</p>
@@ -10027,7 +10169,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           {selectedPack.domains.map((domain) => <label key={domain.id} className="flex items-start gap-2 rounded-lg border border-cyan-200 bg-white p-2 text-sm font-bold text-slate-800"><input type="checkbox" checked={!customQuizDomainIds.length || customQuizDomainIds.includes(domain.id)} onChange={() => toggleCustomQuizDomain(domain.id)} className="mt-1 h-4 w-4 rounded border-slate-400 text-cyan-800 focus:ring-cyan-700" /><span>{domain.label}</span></label>)}
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-4">
-                          <button type="button" onClick={() => setCustomQuizDomainIds([])} className="text-xs font-black text-cyan-900 underline focus:ring-2 focus:ring-cyan-700">{_alloE2T("test_prep.ui.select_all_domains", "Select all domains")}</button>
+                          <button type="button" data-test-prep-custom-select-all-domains="true" onClick={() => { setCustomQuizDomainIds([]); announce('All domains selected.', 'info'); }} className="text-xs font-black text-cyan-900 underline focus:ring-2 focus:ring-cyan-700">{_alloE2T("test_prep.ui.select_all_domains", "Select all domains")}</button>
                           {(() => {
                             const weakDomainIds = selectedPack.domains
                               .filter((domain) => {
@@ -10209,10 +10351,83 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const apBand = pct >= 75 ? 5 : pct >= 62 ? 4 : pct >= 48 ? 3 : pct >= 35 ? 2 : 1;
                     return <p data-test-prep-ap-score-band="true" data-test-prep-ap-band={String(apBand)} className="mx-auto mt-3 max-w-xl rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-950">Estimated practice band: {apBand} (Unofficial MCQ guide — official AP scores combine MCQ &amp; FRQ)</p>;
                   })()}
+                  {(() => {
+                    const pid = String(selectedPack.id || '');
+                    const pct = Math.min(100, Math.max(0, Number(result.percent) || 0));
+                    let band = null;
+                    if (/^digital-sat/i.test(pid)) {
+                      band = { exam: 'Digital SAT', scale: '400–1600', estimate: Math.min(1600, Math.max(400, Math.round((400 + (pct / 100) * 1200) / 10) * 10)) };
+                    } else if (/^psat-nmsqt/i.test(pid)) {
+                      band = { exam: 'PSAT/NMSQT', scale: '320–1520', estimate: Math.min(1520, Math.max(320, Math.round((320 + (pct / 100) * 1200) / 10) * 10)) };
+                    } else if (/^act-/i.test(pid)) {
+                      band = { exam: 'ACT', scale: '1–36', estimate: Math.min(36, Math.max(1, Math.round(1 + (pct / 100) * 35))) };
+                    } else if (/^mcat/i.test(pid)) {
+                      band = { exam: 'MCAT', scale: '472–528', estimate: Math.min(528, Math.max(472, Math.round(472 + (pct / 100) * 56))) };
+                    } else if (/^lsat/i.test(pid)) {
+                      band = { exam: 'LSAT', scale: '120–180', estimate: Math.min(180, Math.max(120, Math.round(120 + (pct / 100) * 60))) };
+                    } else if (/^gre-general/i.test(pid)) {
+                      band = { exam: 'GRE', scale: '260–340', estimate: Math.min(340, Math.max(260, Math.round(260 + (pct / 100) * 80))) };
+                    } else if (/^gmat-focus/i.test(pid)) {
+                      band = { exam: 'GMAT Focus', scale: '205–805', estimate: Math.min(805, Math.max(205, Math.round((205 + (pct / 100) * 600) / 5) * 5)) };
+                    } else if (/^dat-/i.test(pid)) {
+                      band = { exam: 'DAT', scale: '1–30', estimate: Math.min(30, Math.max(1, Math.round(1 + (pct / 100) * 29))) };
+                    }
+                    if (!band) return null;
+                    return <p data-test-prep-admissions-score-band="true" data-test-prep-admissions-exam={band.exam} data-test-prep-admissions-estimate={String(band.estimate)} data-test-prep-admissions-scale={band.scale} className="mx-auto mt-3 max-w-xl rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-950">Estimated {band.exam} practice band: {band.estimate} ({band.scale}) · Unofficial practice pacing estimate from raw % — official exams use scaled/adaptive scoring.</p>;
+                  })()}
+                  {(() => {
+                    const pid = String((selectedPack && selectedPack.id) || '');
+                    const cats = Array.isArray(selectedPack && selectedPack.portfolioCategories) ? selectedPack.portfolioCategories : [];
+                    if (!cats.includes('workforce-vocational')) return null;
+                    if (!/^(?:comptia-|aws-|azure-|pmi-|nclex-|teas-|nremt-)/i.test(pid)) return null;
+                    const pct = Number(result.percent || 0);
+                    let wBand = null;
+                    if (/^comptia-security-plus/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Security+ (SY0-701)', scale: '100–900', target: '750', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-network-plus/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Network+ (N10-009)', scale: '100–900', target: '720', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 650 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-a-plus/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA A+', scale: '100–900', target: '675–700', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^aws-/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
+                      wBand = { exam: 'AWS Cloud Practitioner', scale: '100–1000', target: '700', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^azure-/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
+                      wBand = { exam: 'Microsoft Azure Fundamentals', scale: '100–1000', target: '700', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^pmi-/i.test(pid)) {
+                      wBand = { exam: 'PMI CAPM', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^nclex-/i.test(pid)) {
+                      wBand = { exam: 'NCLEX-RN NGN', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^teas-/i.test(pid)) {
+                      wBand = { exam: 'ATI TEAS 7', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^nremt-/i.test(pid)) {
+                      wBand = { exam: 'NREMT EMT-Basic', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    }
+                    if (!wBand) return null;
+                    return (
+                      <p
+                        data-test-prep-workforce-readiness-band="true"
+                        data-test-prep-workforce-exam={wBand.exam}
+                        data-test-prep-workforce-readiness={wBand.readiness}
+                        data-test-prep-workforce-estimate={wBand.estimate != null ? String(wBand.estimate) : undefined}
+                        className="mx-auto mt-3 max-w-xl rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-950"
+                      >
+                        {wBand.estimate != null
+                          ? ('Estimated ' + wBand.exam + ' practice band: ' + wBand.estimate + ' (' + wBand.scale + ', target ' + wBand.target + ') · Readiness: ' + wBand.readiness)
+                          : (wBand.exam + ' practice readiness: ' + wBand.readiness + ' (' + Math.round(pct) + '% raw)')}
+                        {' · Unofficial practice readiness guide from raw % — official exams use scaled/adaptive scoring.'}
+                      </p>
+                    );
+                  })()}
                   {result.timedOut && <p className="mx-auto mt-3 max-w-xl rounded-lg bg-sky-50 p-3 text-sm font-bold text-sky-950">{_alloE2T("test_prep.ui.the_timer_ended_before_the_set", "The timer ended before the set was submitted. Unanswered questions are included as incorrect in this practice summary.")}</p>}
                   {!!result.assistedItemCount && <p className="mx-auto mt-3 max-w-xl rounded-lg border border-violet-300 bg-violet-50 p-3 text-sm font-bold text-violet-950">{_alloE2T("test_prep.ui.ai_clarification_was_used_on", "AI clarification was used on")} {result.assistedItemCount} {_alloE2T("test_prep.ui.item", "item")}{result.assistedItemCount === 1 ? '' : 's'}{_alloE2T("test_prep.ui.narration_and_voice_navigation_do_not", ". Narration and voice navigation do not mark an item assisted.")}</p>}
                   <p className="mx-auto mt-3 max-w-xl rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{_alloE2T("test_prep.ui.this_is_a_learning_result_not", "This is a learning result, not an official score, scaled score, pass prediction, certification, license, or evidence of professional competence.")}</p>
-                  {missedItems.length > 0 && (() => {
+                  {(() => {
+                    const savedSetItems = setItems.filter((it) => savedReviewItemIds.includes(testPrepSlug(it.id, '')));
+                    if (missedItems.length === 0 && savedSetItems.length === 0) return null;
                     const sessionDomainIds = Array.from(new Set(setItems.map((it) => String((it && it.domainId) || '')).filter(Boolean)));
                     const domainLabelMap = {};
                     (Array.isArray(selectedPack.domains) ? selectedPack.domains : []).forEach((d) => {
@@ -10222,23 +10437,42 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const activeResultsDomain = resultsDomainFilter !== 'all' && sessionDomainIds.includes(resultsDomainFilter) ? resultsDomainFilter : 'all';
                     const domainScopedSet = activeResultsDomain === 'all' ? setItems : setItems.filter((it) => String((it && it.domainId) || '') === activeResultsDomain);
                     const domainScopedMissed = activeResultsDomain === 'all' ? missedItems : missedItems.filter((it) => String((it && it.domainId) || '') === activeResultsDomain);
-                    const reviewedItems = resultsIncorrectOnly ? domainScopedMissed : domainScopedSet;
+                    const domainScopedSaved = domainScopedSet.filter((it) => savedReviewItemIds.includes(testPrepSlug(it.id, '')));
+                    const reviewedItems = domainScopedSet.filter((it) => {
+                      if (resultsIncorrectOnly && Number(answers[it.id]) === it.answerIndex) return false;
+                      if (resultsSavedOnly && !savedReviewItemIds.includes(testPrepSlug(it.id, ''))) return false;
+                      return true;
+                    });
                     const activeDomainLabel = activeResultsDomain !== 'all' ? (domainLabelMap[activeResultsDomain] || activeResultsDomain) : '';
                     return (
                     <details data-test-prep-result-missed-review="true" className="mx-auto mt-4 max-w-2xl rounded-xl border border-rose-300 bg-rose-50/70 p-4 text-left">
-                      <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{_alloE2T("test_prep.ui.review", "Review")} {missedItems.length} {_alloE2T("test_prep.ui.missed_question", "missed question")}{missedItems.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.from_this_set", "from this set")}</summary>
+                      <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{missedItems.length > 0 ? (<>{_alloE2T("test_prep.ui.review", "Review")} {missedItems.length} {_alloE2T("test_prep.ui.missed_question", "missed question")}{missedItems.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.from_this_set", "from this set")}</>) : ('Review ' + savedSetItems.length + ' saved question' + (savedSetItems.length === 1 ? '' : 's') + ' from this set')}</summary>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2">
                         <div className="flex flex-wrap items-center gap-3">
-                          <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs font-black text-rose-950">
-                            <input
-                              type="checkbox"
-                              data-test-prep-results-incorrect-only="true"
-                              checked={resultsIncorrectOnly}
-                              onChange={(event) => setResultsIncorrectOnly(event.target.checked)}
-                              className="h-4 w-4 rounded border-rose-500 text-rose-700 focus:ring-rose-600"
-                            />
-                            <span>Incorrect only ({domainScopedMissed.length})</span>
-                          </label>
+                          {missedItems.length > 0 && (
+                            <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs font-black text-rose-950">
+                              <input
+                                type="checkbox"
+                                data-test-prep-results-incorrect-only="true"
+                                checked={resultsIncorrectOnly}
+                                onChange={(event) => setResultsIncorrectOnly(event.target.checked)}
+                                className="h-4 w-4 rounded border-rose-500 text-rose-700 focus:ring-rose-600"
+                              />
+                              <span>Incorrect only ({domainScopedMissed.length})</span>
+                            </label>
+                          )}
+                          {savedSetItems.length > 0 && (
+                            <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs font-black text-emerald-950">
+                              <input
+                                type="checkbox"
+                                data-test-prep-results-saved-only="true"
+                                checked={resultsSavedOnly}
+                                onChange={(event) => setResultsSavedOnly(event.target.checked)}
+                                className="h-4 w-4 rounded border-emerald-600 text-emerald-700 focus:ring-emerald-600"
+                              />
+                              <span>Saved only ({domainScopedSaved.length})</span>
+                            </label>
+                          )}
                           {sessionDomains.length >= 2 && (
                             <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                               <span>Review by domain</span>
@@ -10258,13 +10492,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           )}
                         </div>
                         <p data-test-prep-results-filter-status="true" role="status" className="text-xs font-bold text-slate-700">
-                          {activeResultsDomain === 'all'
-                            ? (resultsIncorrectOnly
-                              ? 'Showing ' + missedItems.length + ' missed of ' + setItems.length + ' questions'
-                              : 'Showing all ' + setItems.length + ' questions (' + missedItems.length + ' missed)')
-                            : (resultsIncorrectOnly
-                              ? 'Showing ' + reviewedItems.length + ' missed of ' + domainScopedSet.length + ' questions in ' + activeDomainLabel
-                              : 'Showing ' + reviewedItems.length + ' of ' + setItems.length + ' questions in ' + activeDomainLabel)}
+                          {resultsSavedOnly
+                            ? ('Showing ' + reviewedItems.length + ' saved' + (resultsIncorrectOnly ? ' missed' : '') + ' of ' + domainScopedSet.length + ' questions' + (activeDomainLabel ? ' in ' + activeDomainLabel : ''))
+                            : (activeResultsDomain === 'all'
+                              ? (resultsIncorrectOnly
+                                ? 'Showing ' + missedItems.length + ' missed of ' + setItems.length + ' questions'
+                                : 'Showing all ' + setItems.length + ' questions (' + missedItems.length + ' missed)')
+                              : (resultsIncorrectOnly
+                                ? 'Showing ' + reviewedItems.length + ' missed of ' + domainScopedSet.length + ' questions in ' + activeDomainLabel
+                                : 'Showing ' + reviewedItems.length + ' of ' + setItems.length + ' questions in ' + activeDomainLabel))}
                         </p>
                       </div>
                       {reviewedItems.length > 0 ? <ol className="mt-3 space-y-3">
@@ -10341,6 +10577,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div><p className="text-xs font-black uppercase tracking-wide text-indigo-700">{practiceLabel || _alloE2T("test_prep.ui.practice_set", "Practice set")}</p><div className="flex flex-wrap items-center gap-2"><p className="font-black text-indigo-900">{practiceMode === 'guided-review' ? (_alloE2T("test_prep.ui.guided_review_activity", "Guided-review activity") + " ") : (_alloE2T("test_prep.ui.question_2", "Question") + " ")}{questionIndex + 1} {_alloE2T("test_prep.ui.of", "of")} {activePack.items.length}</p>{practiceMode !== 'simulation' && (() => { const setAns = activePack.items.filter((it) => Object.prototype.hasOwnProperty.call(answers, it.id)); if (!setAns.length) return null; const setCorr = setAns.filter((it) => Number(answers[it.id]) === it.answerIndex).length; return <span data-test-prep-session-tally="true" data-test-prep-practice-accuracy-pill="true" className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-black text-indigo-900">{setCorr}/{setAns.length} {_alloE2T("test_prep.ui.correct_3", "correct (")}{Math.round(setCorr / setAns.length * 100)}%)</span>; })()}{(() => { const flaggedInSet = activePack.items.filter((it) => savedReviewItemIds.includes(it.id)).length; if (!flaggedInSet) return null; return <span data-test-prep-practice-flagged-count="true" className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-950">{flaggedInSet} saved</span>; })()}</div>{(() => { const totalQ = Math.max(1, activePack.items.length); const currentQ = Math.min(totalQ, questionIndex + 1); const pct = Math.round((currentQ / totalQ) * 100); return <div className="mt-2 flex items-center gap-2"><div data-test-prep-practice-progress-bar="true" role="progressbar" aria-label="Practice session progress" aria-valuemin={0} aria-valuemax={totalQ} aria-valuenow={currentQ} aria-valuetext={'Question ' + currentQ + ' of ' + totalQ + ' (' + pct + '%)'} className="h-2 w-40 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: pct + '%' }} /></div><span className="text-xs font-bold text-slate-600">{pct}%</span></div>; })()}{practiceMode === 'diagnostic' && <p className="mt-1 text-sm font-bold text-sky-800">{currentSection && currentSection.kind === 'independent-diagnostic' ? (_alloE2T("test_prep.ui.independent_practice_bank_item", "Independent-practice bank item") + " ") : selectedPack.guidedReviewBatchCount ? (_alloE2T("test_prep.ui.source_question_bank_item", "Source-question bank item") + " ") : (_alloE2T("test_prep.ui.question_bank_item", "Question bank item") + " ")}{sourceStartIndex + questionIndex + 1} {_alloE2T("test_prep.ui.of", "of")} {selectedPack.items.length}</p>}{practiceMode === 'guided-review' && <p className="mt-1 text-sm font-bold text-violet-800">{_alloE2T("test_prep.ui.guided_activity", "Guided activity")} {sourceStartIndex + questionIndex + 1} {_alloE2T("test_prep.ui.of", "of")} {selectedPack.items.length}{_alloE2T("test_prep.ui.this_score_is_excluded_from_diagnostic", "; this score is excluded from diagnostic analytics.")}</p>}{currentBatch && currentBatch.batchCount > 1 && <p className="mt-1 text-sm font-bold text-slate-700">{_alloE2T("test_prep.ui.batch", "Batch")} {currentBatch.batchNumber} {_alloE2T("test_prep.ui.of", "of")} {currentBatch.batchCount} {_alloE2T("test_prep.ui.question_3", "· Question")} {currentBatch.position} {_alloE2T("test_prep.ui.of", "of")} {currentBatch.itemCount}</p>}{practiceMode === 'simulation' && <div className="mt-2 flex flex-wrap items-center gap-2">{!practiceTimerHidden ? <p className="text-lg font-black text-amber-900" role="timer">{_alloE2T("test_prep.ui.time_remaining", "Time remaining")} {formatPracticeTime(timeRemainingSeconds)}</p> : <p data-test-prep-practice-timer-hidden="true" className="text-sm font-bold text-amber-900">Timer hidden (still running)</p>}<button type="button" data-test-prep-practice-toggle-timer="true" aria-pressed={practiceTimerHidden} onClick={() => { const next = !practiceTimerHidden; setPracticeTimerHidden(next); announce(next ? 'Timer hidden.' : 'Timer visible.', 'info'); }} className="min-h-11 rounded-lg border border-amber-600 bg-white px-3 py-2 text-sm font-black text-amber-950 hover:bg-amber-50 focus:ring-2 focus:ring-amber-700 focus:ring-offset-2">{practiceTimerHidden ? 'Show timer' : 'Hide timer'}</button><button type="button" onClick={extendSimulationTime} className="min-h-11 rounded-lg border border-amber-600 bg-amber-50 px-3 py-2 text-sm font-black text-amber-950 focus:ring-2 focus:ring-amber-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.add_10_minutes", "Add 10 minutes")}</button>{timeRemainingSeconds <= 60 && <p className="w-full text-sm font-bold text-rose-800" role="status" aria-live="polite">{_alloE2T("test_prep.ui.one_minute_or_less_remains_use", "One minute or less remains. Use Add 10 minutes now if you need more time.")}</p>}</div>}</div>
                     <button type="button" aria-pressed={readAloudActive} onClick={readQuestion} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{'\uD83D\uDD0A'} {readAloudStatus === 'loading' ? _alloE2T("test_prep.ui.preparing_audio", "Preparing audio") : readAloudStatus === 'speaking' ? _alloE2T("test_prep.ui.stop_reading", "Stop reading") : _alloE2T("test_prep.ui.read_question", "Read question")}</button>
+                    {Array.isArray(currentItem.choices) && currentItem.choices.length > 0 && <button type="button" data-test-prep-read-choices-btn="true" aria-pressed={readAloudActive} onClick={readChoicesAloud} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{'\uD83D\uDD0A'} Read choices aloud</button>}
                     <button type="button" aria-pressed={handsFreeEnabled} aria-describedby="test-prep-hands-free-privacy" onClick={toggleHandsFree} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-cyan-700 ' + (handsFreeEnabled ? 'border-cyan-700 bg-cyan-700 text-white' : 'border-cyan-500 bg-cyan-50 text-cyan-950')}>{handsFreeEnabled ? _alloE2T("test_prep.ui.stop_hands_free", "🎤 Stop hands-free") : _alloE2T("test_prep.ui.hands_free_mode", "🎤 Hands-free mode")}</button>
                     {!practiceFocusMode && <button type="button" aria-pressed={handsFreePromptMode === 'quick'} aria-describedby="test-prep-hands-free-quick-help" onClick={() => setHandsFreePromptModePreference(handsFreePromptMode === 'quick' ? 'guided' : 'quick')} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-cyan-700 ' + (handsFreePromptMode === 'quick' ? 'border-amber-600 bg-amber-50 text-amber-950' : 'border-slate-400 bg-white text-slate-800')}>{handsFreePromptMode === 'quick' ? _alloE2T("test_prep.ui.quick_prompts_on", "⚡ Quick prompts on") : _alloE2T("test_prep.ui.quick_prompts", "⚡ Quick prompts")}</button>}
                     {!practiceFocusMode && <button type="button" data-test-prep-explanations-mode={handsFreeExplanations} aria-pressed={handsFreeExplanations !== 'off'} aria-describedby="test-prep-hands-free-explanations-help" onClick={() => setHandsFreeExplanationsPreference(handsFreeExplanations === 'full' ? 'core' : handsFreeExplanations === 'core' ? 'off' : 'full')} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-cyan-700 ' + (handsFreeExplanations === 'full' ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : handsFreeExplanations === 'core' ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-slate-400 bg-white text-slate-800')}>{handsFreeExplanations === 'full' ? _alloE2T("test_prep.ui.explanations_full", "🔊 Explanations: full") : handsFreeExplanations === 'core' ? _alloE2T("test_prep.ui.explanations_core", "🔉 Explanations: core") : _alloE2T("test_prep.ui.explanations_off", "🔇 Explanations: off")}</button>}
@@ -10403,6 +10640,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       if (practiceMode === 'simulation') return 'answered';
                       return Number(answers[it.id]) === it.answerIndex ? 'correct' : 'missed';
                     };
+                    let nextUnansweredIdx = -1;
+                    for (let step = 1; step < jumpItems.length; step += 1) {
+                      const candIdx = (questionIndex + step) % jumpItems.length;
+                      const candItem = jumpItems[candIdx];
+                      if (candItem && !Object.prototype.hasOwnProperty.call(answers, candItem.id)) {
+                        nextUnansweredIdx = candIdx;
+                        break;
+                      }
+                    }
                     return (
                       <nav data-test-prep-practice-question-jump="true" aria-label="Question navigator" className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                         <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Jump:</span>
@@ -10451,6 +10697,17 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             </select>
                             <button type="button" disabled={questionIndex >= jumpItems.length - 1} onClick={() => jumpToQuestion(questionIndex + 1)} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-black text-slate-800 disabled:opacity-40 focus:ring-2 focus:ring-indigo-600">Next</button>
                           </div>
+                        )}
+                        {nextUnansweredIdx >= 0 && (
+                          <button
+                            type="button"
+                            data-test-prep-practice-next-unanswered="true"
+                            onClick={() => {
+                              jumpToQuestion(nextUnansweredIdx);
+                              announce('Jumped to next unanswered question (' + (nextUnansweredIdx + 1) + ' of ' + jumpItems.length + ').', 'info');
+                            }}
+                            className="ml-auto min-h-9 rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
+                          >Next unanswered (Q{nextUnansweredIdx + 1})</button>
                         )}
                       </nav>
                     );
@@ -10762,14 +11019,19 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 const nextIncompleteChapter = completedChaptersCount > 0 ? (learningLibrary.chapters.find((chapter) => !isChapterComplete(chapter)) || null) : null;
                 const completedChapterSectionsCount = Object.keys(nativeChapterProgress || {}).filter((key) => nativeChapterProgress[key] === true).length;
                 const allLibraryDiagrams = testPrepCollectLibraryDiagrams(learningLibrary);
-                const visible = learningLibrary.chapters.filter((chapter) => (libraryDomain === 'all' || chapter.domain === libraryDomain) && (!query || (chapter.title + ' ' + chapter.domain + ' ' + (chapter.sections || []).map((section) => section.heading).join(' ')).toLowerCase().includes(query)) && (!hideCompletedChapters || !isChapterComplete(chapter)));
+                const visible = learningLibrary.chapters.filter((chapter) => (libraryDomain === 'all' || chapter.domain === libraryDomain) && (!query || (chapter.title + ' ' + (chapter.summary || chapter.description || '') + ' ' + chapter.domain + ' ' + (chapter.sections || []).map((section) => (section.heading || section.title || '')).join(' ')).toLowerCase().includes(query)) && (!hideCompletedChapters || !isChapterComplete(chapter)));
                 return <>
                   {retainedChapterProgressCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedChapterProgressCount} {_alloE2T("test_prep.ui.completed_section_marker", "completed section marker")}{retainedChapterProgressCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_an_earlier_or_unidentified", "retained from an earlier or unidentified learning-content revision.")}</strong> {_alloE2T("test_prep.ui.current_chapter_progress_starts_separately", "Current chapter progress starts separately.")}</p>}
                   <div role="group" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label={_alloE2T("test_prep.ui.learning_library_inventory", "Learning library inventory")}>
                     {([['Chapters', learningLibrary.summary.chapters], ['Sections', learningLibrary.summary.sections], ['Knowledge checks', learningLibrary.summary.knowledgeChecks], ['Flashcards', learningLibrary.summary.flashcards], ['Memory aids', learningLibrary.summary.memoryAids], ['Diagrams', learningLibrary.summary.nativeDiagramPayloads || learningLibrary.summary.diagrams], ['Glossary terms', learningLibrary.summary.glossaryTerms]].concat(learningLibrary.summary.practiceRoutes ? [['Practice routes', learningLibrary.summary.practiceRoutes]] : []).concat(learningLibrary.summary.studyRoutes ? [['Guided routes', learningLibrary.summary.studyRoutes]] : []).concat(learningLibrary.summary.foundationalDocuments ? [['Foundational docs', learningLibrary.summary.foundationalDocuments]] : []).concat(learningLibrary.summary.constructedResponseWorkshops ? [['Response workshops', learningLibrary.summary.constructedResponseWorkshops]] : []).concat(studyPlanLayers.topicRoutes.length ? [['Topic routes', studyPlanLayers.topicRoutes.length]] : []).concat(studyPlanLayers.playbooks.length ? [['Playbooks', studyPlanLayers.playbooks.length]] : []).concat(studyPlanLayers.sessions.length ? [['Session plans', studyPlanLayers.sessions.length]] : []).concat(studyPlanLayers.sources.length ? [['Sources', studyPlanLayers.sources.length]] : [])).map(([label, value]) => <div key={label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><p className="text-2xl font-black text-slate-900">{Number(value || 0).toLocaleString()}</p><p className="text-xs font-bold text-slate-600">{label}</p></div>)}
                   </div>
                   <div className="grid gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:grid-cols-[1fr_260px]">
-                    <label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.search_chapters_and_section_headings", "Search chapters and section headings")}<input value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} type="search" className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 font-normal focus:ring-2 focus:ring-indigo-600" placeholder={_alloE2T("test_prep.ui.try_evidence_fractions_revision", "Try evidence, fractions, revision…")} /></label>
+                    <div className="flex items-end gap-2">
+                      <label className="min-w-0 flex-1 text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.search_chapters_and_section_headings", "Search chapters and section headings")}<input data-test-prep-chapters-search={learningLibrary.chapters.length >= 4 ? 'true' : undefined} value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} type="search" className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 font-normal focus:ring-2 focus:ring-indigo-600" placeholder={_alloE2T("test_prep.ui.try_evidence_fractions_revision", "Try evidence, fractions, revision…")} /></label>
+                      {learningLibrary.chapters.length >= 4 && librarySearch && (
+                        <button type="button" data-test-prep-chapters-search-clear="true" onClick={() => { setLibrarySearch(''); announce('Chapter search cleared.', 'info'); }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Clear</button>
+                      )}
+                    </div>
                     <label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.domain", "Domain")}<select value={libraryDomain} onChange={(event) => setLibraryDomain(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-indigo-600"><option value="all">{_alloE2T("test_prep.ui.all_domains", "All domains")}</option>{domains.map((domain) => <option key={domain} value={domain}>{domain}</option>)}</select></label>
                     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-slate-800 sm:col-span-2"><input type="checkbox" data-test-prep-hide-completed-chapters="true" checked={hideCompletedChapters} onChange={(event) => setHideCompletedChapters(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" /><span>Hide completed chapters{completedChaptersCount > 0 ? ' (' + completedChaptersCount + ')' : ''}</span></label>
                   </div>
@@ -11169,14 +11431,34 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     };
                     const completedSpacedCount = spacedPlans.filter(isSpacedComplete).length;
                     const hasAnySpacedProgress = spacedPlans.some((plan) => (plan.stages || []).some((_, index) => packStudyChecks['spaced:' + plan.id + ':' + index] === true));
-                    const visibleSpacedPlans = hideCompletedSpacedPlans ? spacedPlans.filter((plan) => !isSpacedComplete(plan)) : spacedPlans;
+                    const isSpacedDueNow = (plan) => {
+                      if (isSpacedComplete(plan)) return false;
+                      const stages = Array.isArray(plan.stages) ? plan.stages : [];
+                      const nextStage = stages.find((_, idx) => packStudyChecks['spaced:' + plan.id + ':' + idx] !== true);
+                      if (!nextStage) return false;
+                      const route = studyPlanLayers.topicRoutes.find((entry) => entry.id === plan.diagnosticRouteId);
+                      const lastPracticed = route ? testPrepFoundationalDocumentRouteProgress(packAttempts, route).latestCompletedAt : 0;
+                      const intervalMs = Math.max(0, Number(nextStage.intervalHours) || 0) * 3600 * 1000;
+                      if (!lastPracticed) return true;
+                      return Date.now() >= (lastPracticed + intervalMs);
+                    };
+                    const dueSpacedCount = spacedPlans.filter(isSpacedDueNow).length;
+                    const visibleSpacedPlans = spacedPlans
+                      .filter((plan) => !hideCompletedSpacedPlans || !isSpacedComplete(plan))
+                      .filter((plan) => !spacedDueOnly || isSpacedDueNow(plan));
                     return <details className="rounded-2xl border border-emerald-300 bg-white p-5 shadow-sm" open={Boolean(query)}>
                     <summary className="cursor-pointer text-lg font-black text-slate-900 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.spaced_review_cadence_by_topic", "Spaced-review cadence by topic (")}{spacedPlans.length})</summary>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-slate-800">
-                        <input type="checkbox" data-test-prep-hide-completed-spaced="true" checked={hideCompletedSpacedPlans} onChange={(event) => setHideCompletedSpacedPlans(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" />
-                        <span>Hide completed topics{completedSpacedCount > 0 ? ' (' + completedSpacedCount + ')' : ''}</span>
-                      </label>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-slate-800">
+                          <input type="checkbox" data-test-prep-hide-completed-spaced="true" checked={hideCompletedSpacedPlans} onChange={(event) => setHideCompletedSpacedPlans(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" />
+                          <span>Hide completed topics{completedSpacedCount > 0 ? ' (' + completedSpacedCount + ')' : ''}</span>
+                        </label>
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-emerald-950">
+                          <input type="checkbox" data-test-prep-spaced-due-only="true" checked={spacedDueOnly} onChange={(event) => setSpacedDueOnly(event.target.checked)} className="h-4 w-4 rounded border-emerald-600 text-emerald-700 focus:ring-emerald-600" />
+                          <span>Due now only ({dueSpacedCount})</span>
+                        </label>
+                      </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-xs font-bold text-slate-600" role="status">Showing {visibleSpacedPlans.length} of {spacedPlans.length} topics</p>
                         {visibleSpacedPlans.length > 0 && (
@@ -11242,7 +11524,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           <button type="button" data-test-prep-spaced-reset="true" onClick={() => setConfirmResetSpacedProgress(true)} className="min-h-9 rounded-lg border border-slate-400 bg-white px-2.5 py-1 text-xs font-black text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-emerald-600">Reset review progress</button>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-black text-rose-950">
-                            <button type="button" data-test-prep-spaced-confirm-reset="true" onClick={() => { resetStudyChecks('spaced:'); setConfirmResetSpacedProgress(false); setHideCompletedSpacedPlans(false); announce('Spaced review progress reset for this pack.', 'info'); }} className="rounded bg-rose-700 px-2 py-0.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm reset</button>
+                            <button type="button" data-test-prep-spaced-confirm-reset="true" onClick={() => { resetStudyChecks('spaced:'); setConfirmResetSpacedProgress(false); setHideCompletedSpacedPlans(false); setSpacedDueOnly(false); announce('Spaced review progress reset for this pack.', 'info'); }} className="rounded bg-rose-700 px-2 py-0.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm reset</button>
                             <button type="button" data-test-prep-spaced-cancel-reset="true" onClick={() => setConfirmResetSpacedProgress(false)} className="rounded border border-slate-400 bg-white px-2 py-0.5 text-xs font-black text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-emerald-600">Cancel</button>
                           </span>
                         ))}
@@ -11282,7 +11564,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           </tr>;
                         })}</tbody>
                       </table>
-                    </div> : <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-950" role="status">All spaced-review topics in this view are complete. Uncheck "Hide completed topics" to view them again.</p>}
+                    </div> : <p data-test-prep-spaced-empty-state="true" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-950" role="status">{spacedDueOnly ? 'No topics due right now — you are caught up!' : 'All spaced-review topics in this view are complete. Uncheck "Hide completed topics" to view them again.'}</p>}
                   </details>;
                   })()}
                   {!sessions.length && !spacedPlans.length && <p className="rounded-xl border border-slate-300 bg-white p-6 text-center text-sm text-slate-700">{_alloE2T("test_prep.ui.no_sessions_or_spaced_review_plans", "No sessions or spaced-review plans match that filter.")}</p>}
@@ -11665,18 +11947,54 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
               {learningLibrary && libraryMode === 'constructed-response' && (() => {
                 const workshops = (Array.isArray(learningLibrary.constructedResponseWorkshops) ? learningLibrary.constructedResponseWorkshops : []).map(testPrepNormalizeWorkshop).filter((workshop) => workshop.id);
                 const query = librarySearch.trim().toLowerCase();
-                const visibleWorkshops = workshops.filter((workshop) => !query || [workshop.title, workshop.taskType, workshop.prompt, workshop.stimulus, workshop.topicIds.join(' ')].join(' ').toLowerCase().includes(query));
+                const hasWorkshopDraft = (w) => String(workshopDrafts[w.id] || '').trim().length > 0;
+                const hasWorkshopRubricCheck = (w) => {
+                  const cm = workshopChecks[w.id] || {};
+                  const isChk = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(cm[key]);
+                  return (w.successCriteria || []).some((_, idx) => isChk('c-' + idx)) || (w.selfCheck || []).some((_, idx) => isChk('s-' + idx));
+                };
+                const effectiveWorkshopStatus = workshops.length >= 2 ? workshopsStatusFilter : 'all';
+                const visibleWorkshops = workshops.filter((workshop) => {
+                  if (query && ![workshop.title, workshop.taskType, workshop.prompt, workshop.stimulus, workshop.topicIds.join(' ')].join(' ').toLowerCase().includes(query)) return false;
+                  if (effectiveWorkshopStatus === 'draft-started' && !hasWorkshopDraft(workshop)) return false;
+                  if (effectiveWorkshopStatus === 'rubric-checked' && !hasWorkshopRubricCheck(workshop)) return false;
+                  return true;
+                });
                 const packWorkshopIds = workshops.map((workshop) => workshop.id);
                 const savedWorkshopDraftCount = packWorkshopIds.filter((id) => String(workshopDrafts[id] || '').trim().length > 0).length;
+                const rubricCheckedWorkshopCount = workshops.filter(hasWorkshopRubricCheck).length;
+                const hasActiveWorkshopFilter = Boolean(query) || effectiveWorkshopStatus !== 'all';
                 return <section className="space-y-5" aria-labelledby="written-response-workshops-title">
                   <header className="rounded-xl border border-sky-300 bg-sky-50 p-5">
                     <p className="text-xs font-black uppercase tracking-wider text-sky-800">{selectedPack.shortTitle} {_alloE2T("test_prep.ui.application_practice", "application practice")}</p>
                     <h4 id="written-response-workshops-title" className="mt-1 text-xl font-black text-slate-900">{learningLibrary.workshopLabel || _alloE2T("test_prep.ui.written_response_workshops", "Written-response workshops")}</h4>
                     <p className="mt-2 max-w-4xl text-sm leading-relaxed text-sky-950">{learningLibrary.workshopPracticeNote || _alloE2T("test_prep.ui.plan_a_complete_response_then_compare", "Plan a complete response, then compare your reasoning with transparent self-check criteria and a sample outline. AlloFlow does not score written responses, and these independent workshops are not official ETS prompts, rubrics, scores, or predictions.")}</p>
                   </header>
-                  <div className="rounded-xl border border-slate-300 bg-white p-4"><label className="block text-sm font-black text-slate-900">Filter workshops<input data-test-prep-workshops-search="true" aria-label="Filter workshops by title, task type, prompt, stimulus, or topic" value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} type="search" className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-sky-600" placeholder="Try a task type, topic, or keyword…" /></label></div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status" data-test-prep-workshops-filter-status="true">{_alloE2T("test_prep.ui.showing", "Showing")} {visibleWorkshops.length} {_alloE2T("test_prep.ui.of", "of")} {workshops.length} {_alloE2T("test_prep.ui.written_response_workshops_2", "written-response workshops")}{query ? (" " + _alloE2T("test_prep.ui.matching_this_route", "matching this route")) : ''}</p><div className="flex flex-wrap items-center gap-2">{query && <button type="button" data-test-prep-clear-workshops-filter="true" data-test-prep-workshops-clear-filter="true" onClick={() => { setLibrarySearch(''); announce('Workshops filter cleared.', 'info'); }} className="rounded-lg border border-sky-500 bg-white px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-50 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-export-md="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-workshop-drafts', 'workshop-drafts') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); announce('Workshop drafts exported.', 'info'); } catch (_) { announce('Could not download workshop drafts in this browser.', 'warning'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export drafts (.md)</button>}{savedWorkshopDraftCount > 0 && (!confirmClearWorkshopDrafts ? <button type="button" data-test-prep-workshops-clear-all="true" onClick={() => setConfirmClearWorkshopDrafts(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear all drafts ({savedWorkshopDraftCount})</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-workshops-confirm-clear="true" onClick={() => { setWorkshopDrafts((current) => { const next = Object.assign({}, current); packWorkshopIds.forEach((id) => { delete next[id]; }); return writeTestPrepWorkshopDrafts(next); }); setConfirmClearWorkshopDrafts(false); announce('Workshop drafts cleared for this pack.', 'info'); }} className="min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-workshops-cancel-clear="true" onClick={() => setConfirmClearWorkshopDrafts(false)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
+                  <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-300 bg-white p-4">
+                    <label className="min-w-56 flex-1 text-sm font-black text-slate-900">Filter workshops<input data-test-prep-workshops-search="true" aria-label="Filter workshops by title, task type, prompt, stimulus, or topic" value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} type="search" className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-sky-600" placeholder="Try a task type, topic, or keyword…" /></label>
+                    {workshops.length >= 2 && (
+                      <label className="text-sm font-black text-slate-900">Filter by status
+                        <select
+                          data-test-prep-workshops-status-filter="true"
+                          aria-label="Filter workshops by status"
+                          value={workshopsStatusFilter}
+                          onChange={(event) => setWorkshopsStatusFilter(event.target.value)}
+                          className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-sky-600"
+                        >
+                          <option value="all">All ({workshops.length})</option>
+                          <option value="draft-started">Draft started ({savedWorkshopDraftCount})</option>
+                          <option value="rubric-checked">Rubric checked ({rubricCheckedWorkshopCount})</option>
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status" data-test-prep-workshops-filter-status="true">{_alloE2T("test_prep.ui.showing", "Showing")} {visibleWorkshops.length} {_alloE2T("test_prep.ui.of", "of")} {workshops.length} {_alloE2T("test_prep.ui.written_response_workshops_2", "written-response workshops")}{query ? (" " + _alloE2T("test_prep.ui.matching_this_route", "matching this route")) : ''}</p><div className="flex flex-wrap items-center gap-2">{hasActiveWorkshopFilter && <button type="button" data-test-prep-clear-workshops-filter="true" data-test-prep-workshops-clear-filter="true" onClick={() => { setLibrarySearch(''); setWorkshopsStatusFilter('all'); announce('Workshops filter cleared.', 'info'); }} className="rounded-lg border border-sky-500 bg-white px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-50 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-export-md="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-workshop-drafts', 'workshop-drafts') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); announce('Workshop drafts exported.', 'info'); } catch (_) { announce('Could not download workshop drafts in this browser.', 'warning'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export drafts (.md)</button>}{savedWorkshopDraftCount > 0 && (!confirmClearWorkshopDrafts ? <button type="button" data-test-prep-workshops-clear-all="true" onClick={() => setConfirmClearWorkshopDrafts(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear all drafts ({savedWorkshopDraftCount})</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-workshops-confirm-clear="true" onClick={() => { setWorkshopDrafts((current) => { const next = Object.assign({}, current); packWorkshopIds.forEach((id) => { delete next[id]; }); return writeTestPrepWorkshopDrafts(next); }); setConfirmClearWorkshopDrafts(false); announce('Workshop drafts cleared for this pack.', 'info'); }} className="min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-workshops-cancel-clear="true" onClick={() => setConfirmClearWorkshopDrafts(false)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
                   <div className="space-y-5">
+                    {visibleWorkshops.length === 0 && (
+                      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-700">
+                        <p className="font-black text-slate-900">No workshops match the current filter.</p>
+                      </div>
+                    )}
                     {visibleWorkshops.map((workshop, workshopIndex) => <article key={workshop.id} className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm sm:p-7">
                       <header className="border-b border-slate-200 pb-4">
                         <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-indigo-100 px-2 py-1 text-xs font-black text-indigo-900">{_alloE2T("test_prep.ui.workshop", "Workshop")} {workshopIndex + 1}</span><span className="rounded-full bg-sky-100 px-2 py-1 text-xs font-black text-sky-900">{workshop.taskType}</span><span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-900">{_alloE2T("test_prep.ui.source_reviewed_2", "Source reviewed")}</span></div><button type="button" data-test-prep-workshop-read={workshop.id} aria-pressed={readAloudActive} onClick={() => { if (readAloudActive) stopReadAloud(); else speakTestPrepText(testPrepWorkshopSpeechText(workshop)); }} className="min-h-11 rounded-lg border border-sky-400 bg-sky-50 px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600">{'\uD83D\uDD0A'} {readAloudActive ? _alloE2T("test_prep.ui.stop_reading", "Stop reading") : _alloE2T("test_prep.ui.read_prompt", "Read prompt")}</button></div>
@@ -11886,8 +12204,88 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   </nav>
 
                   <section className="space-y-4" aria-labelledby="chapter-lessons-title">
-                    <h5 id="chapter-lessons-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.chapter_lessons", "Chapter lessons")}</h5>
-                    {(chapter.sections || []).map((section, index) => {
+                    {(() => {
+                      const allChapterSections = chapter.sections || [];
+                      const trimmedSecQuery = String(chapterSectionsSearch || '').trim().toLowerCase();
+                      const indexedSections = allChapterSections.map((section, index) => ({ section, index }));
+                      const completedSectionCount = indexedSections.filter(({ section }) => nativeChapterProgress[String(section.runtimeSectionId || section.id || '')] === true).length;
+                      const hasMixedCompletion = completedSectionCount >= 1 && completedSectionCount < allChapterSections.length;
+                      const effectiveHideCompleted = chapterHideCompleted && hasMixedCompletion;
+                      const matchingSections = indexedSections.filter(({ section }) => {
+                        if (effectiveHideCompleted && nativeChapterProgress[String(section.runtimeSectionId || section.id || '')] === true) return false;
+                        if (!trimmedSecQuery) return true;
+                        const blocks = Array.isArray(section.contentBlocks) ? section.contentBlocks : (Array.isArray(section.blocks) ? section.blocks : []);
+                        const blockText = blocks.map((b) => {
+                          if (!b) return '';
+                          if (b.type === 'list' && Array.isArray(b.items)) return b.items.map((it) => (typeof it === 'string' ? it : it?.text || '')).join(' ');
+                          if (b.type === 'table' && Array.isArray(b.rows)) return b.rows.map((r) => (r.cells || []).map((c) => c?.text || '').join(' ')).join(' ');
+                          return b.text || '';
+                        }).join(' ');
+                        const haystack = [
+                          section.heading,
+                          section.title,
+                          section.content,
+                          section.preview,
+                          ...(Array.isArray(section.keyTerms) ? section.keyTerms : []),
+                          ...(Array.isArray(section.takeaways) ? section.takeaways : []),
+                          ...(Array.isArray(section.examples) ? section.examples : []),
+                          ...(Array.isArray(section.commonMisconceptions) ? section.commonMisconceptions : []),
+                          section.transferMove,
+                          blockText,
+                        ].filter(Boolean).join(' ').toLowerCase();
+                        return haystack.includes(trimmedSecQuery);
+                      });
+                      return <>
+                        <div className="flex flex-wrap items-end justify-between gap-2">
+                          <h5 id="chapter-lessons-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.chapter_lessons", "Chapter lessons")}</h5>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {hasMixedCompletion && (
+                              <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-950">
+                                <input
+                                  type="checkbox"
+                                  data-test-prep-chapter-hide-completed="true"
+                                  checked={chapterHideCompleted}
+                                  onChange={(event) => {
+                                    setChapterHideCompleted(event.target.checked);
+                                    announce(event.target.checked ? 'Completed sections hidden.' : 'Showing all chapter sections.', 'info');
+                                  }}
+                                  className="h-4 w-4 rounded border-emerald-600 text-emerald-700 focus:ring-emerald-600"
+                                />
+                                <span>Hide completed sections ({completedSectionCount})</span>
+                              </label>
+                            )}
+                            {allChapterSections.length >= 3 && (
+                              <div className="flex flex-wrap items-center gap-2" role="search" aria-label="Search chapter sections">
+                                <input
+                                  type="search"
+                                  data-test-prep-chapter-sections-search="true"
+                                  aria-label="Search sections in this chapter"
+                                  value={chapterSectionsSearch}
+                                  onChange={(event) => setChapterSectionsSearch(event.target.value)}
+                                  placeholder="Filter sections by title or term…"
+                                  className="min-h-10 w-60 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-normal text-slate-900 focus:ring-2 focus:ring-indigo-600"
+                                />
+                                {trimmedSecQuery && (
+                                  <button
+                                    type="button"
+                                    data-test-prep-chapter-sections-clear="true"
+                                    onClick={() => { setChapterSectionsSearch(''); announce('Section search cleared.', 'info'); }}
+                                    className="min-h-10 rounded-lg border border-slate-400 bg-white px-2.5 py-1.5 text-xs font-black text-slate-900 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600"
+                                  >Clear</button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        {(trimmedSecQuery || effectiveHideCompleted) && (
+                          <p data-test-prep-chapter-sections-status="true" role="status" className="text-xs font-bold text-indigo-900">Showing {matchingSections.length} of {allChapterSections.length} sections</p>
+                        )}
+                        {matchingSections.length === 0 ? (
+                          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center">
+                            <p className="text-sm font-black text-slate-900">{trimmedSecQuery ? ('No sections match "' + chapterSectionsSearch.trim() + '" in this chapter.') : 'All matching sections are hidden because they are completed.'}</p>
+                            <button type="button" onClick={() => { setChapterSectionsSearch(''); setChapterHideCompleted(false); }} className="mt-2 min-h-10 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Show all {allChapterSections.length} sections</button>
+                          </div>
+                        ) : matchingSections.map(({ section, index }) => {
                       const sectionDomId = 'native-' + testPrepSlug(section.id, 'section-' + (index + 1));
                       const sectionHeading = section.heading || section.title || ('Lesson ' + (index + 1));
                       const sectionBlocks = testPrepNativeBlocksAreSafe(section.contentBlocks)
@@ -11906,7 +12304,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         const itemIds = sectionRoute.topicItemIds && Array.isArray(sectionRoute.topicItemIds[topicId]) ? sectionRoute.topicItemIds[topicId] : [];
                         return { topicId, label: objective && objective.label ? objective.label : topicId, itemIds };
                       }).filter((drill) => drill.itemIds.length > 0) : [];
-                      return <section id={sectionDomId} tabIndex={-1} key={section.id} className="rounded-xl border border-slate-300 bg-slate-50 p-4 focus:ring-2 focus:ring-indigo-600" aria-labelledby={sectionDomId + '-title'}>
+                      return <section id={sectionDomId} data-test-prep-chapter-section={section.id} tabIndex={-1} key={section.id} className="rounded-xl border border-slate-300 bg-slate-50 p-4 focus:ring-2 focus:ring-indigo-600" aria-labelledby={sectionDomId + '-title'}>
                         <p className="text-xs font-black uppercase tracking-wide text-indigo-700">{_alloE2T("test_prep.ui.lesson", "Lesson")} {index + 1}</p>
                         <h6 id={sectionDomId + '-title'} className="mt-1 text-base font-black text-slate-900">{sectionHeading}</h6>
                         <div className="mt-3 space-y-3">{sectionBlocks
@@ -11949,6 +12347,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         </div>
                       </section>;
                     })}
+                      </>;
+                    })()}
                   </section>
 
                   <section className="space-y-4" aria-labelledby="chapter-checks-title">
@@ -12056,7 +12456,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 const q = annotationSearch.trim().toLowerCase();
                 const filteredAnnotations = packAnnotations
                   .filter((record) => annotationKindFilter === 'all' || (record.kind === 'highlight' ? 'highlight' : 'note') === annotationKindFilter)
-                  .filter((record) => !q || String(record.targetLabel || '').toLowerCase().includes(q) || String(record.text || '').toLowerCase().includes(q))
+                  .filter((record) => !q || String(record.targetLabel || '').toLowerCase().includes(q) || String(record.targetId || '').toLowerCase().includes(q) || String(record.text || '').toLowerCase().includes(q))
                   .slice()
                   .sort((left, right) => right.updatedAt - left.updatedAt);
                 const hasFilter = Boolean(q || annotationKindFilter !== 'all');
@@ -12102,6 +12502,57 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       announce(_alloE2T("test_prep.ui.clipboard_copy_is_unavailable_in_this", "Clipboard copy is unavailable in this browser."), 'info');
                     }
                   }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.copy_summary", "Copy summary")}</button>
+                  <button type="button" data-test-prep-progress-export-md="true" onClick={() => {
+                    const packTitle = selectedPack ? (selectedPack.shortTitle || selectedPack.title) : 'Test Prep';
+                    const missedItemIds = new Set();
+                    (Array.isArray(packAttempts) ? packAttempts : []).forEach((att) => {
+                      const resMap = att && att.itemResults && typeof att.itemResults === 'object' ? att.itemResults : {};
+                      Object.keys(resMap).forEach((itemId) => {
+                        if (resMap[itemId] && resMap[itemId].correct === false) missedItemIds.add(itemId);
+                      });
+                    });
+                    const domainStats = Array.isArray(progressAnalytics && progressAnalytics.domains)
+                      ? progressAnalytics.domains
+                      : (selectedPack && Array.isArray(selectedPack.domains) ? selectedPack.domains.map((dom) => {
+                          const stat = domainAccuracyById[dom.id];
+                          return { id: dom.id, label: dom.label || dom.shortLabel || dom.id, correct: stat ? stat.correct : 0, total: stat ? stat.total : 0, percent: stat ? stat.percent : 0 };
+                        }) : []);
+                    const lines = [
+                      '# ' + packTitle + ' — Practice Progress Report',
+                      '',
+                      '_Unofficial local study activity report exported ' + new Date().toISOString().slice(0, 10) + '._',
+                      '',
+                      '## Summary',
+                      '- **Completed sets:** ' + totalAttempts,
+                      '- **Average practice accuracy:** ' + (totalAttempts ? (progressAnalytics.averagePercent + '%') : 'No attempts yet'),
+                      '- **Unique questions attempted:** ' + (progressAnalytics.uniqueItemsAttempted || 0),
+                      '- **Distinct missed items recorded:** ' + missedItemIds.size,
+                      '',
+                      '## Domain Mastery Breakdown',
+                    ];
+                    if (domainStats.length) {
+                      domainStats.forEach((d) => {
+                        const label = (domainById && domainById[d.id] && domainById[d.id].label) || d.label || d.id;
+                        lines.push('- **' + label + ':** ' + (d.total > 0 ? (d.correct + '/' + d.total + ' (' + d.percent + '%)') : 'Not started'));
+                      });
+                    } else {
+                      lines.push('- No domain attempts recorded yet.');
+                    }
+                    try {
+                      const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
+                      const url = URL.createObjectURL(blob);
+                      const link = document.createElement('a');
+                      link.href = url;
+                      link.download = testPrepSlug((selectedPack ? selectedPack.id : 'test-prep') + '-progress-report', 'progress-report') + '.md';
+                      document.body.appendChild(link);
+                      link.click();
+                      link.remove();
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      announce('Progress report exported.', 'info');
+                    } catch (_) {
+                      announce('Could not download the progress report in this browser.', 'warning');
+                    }
+                  }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export progress report (.md)</button>
                   <button type="button" onClick={exportPracticeProgress} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_progress", "Export progress")}</button>
                   <label htmlFor="test-prep-progress-import" className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 focus-within:ring-2 focus-within:ring-indigo-600">{_alloE2T("test_prep.ui.import_progress", "Import progress")}<input id="test-prep-progress-import" type="file" accept="application/json,.json" onChange={importPracticeProgressFile} className="sr-only" /></label>
                 </div>

@@ -46,6 +46,9 @@ function resolvePacketsVocabDir(resourcesPath = process.resourcesPath, isDefault
 function resolvePacketsVocabBankScriptPath(resourcesPath = process.resourcesPath, isDefaultApp = Boolean(process.defaultApp)) {
   return resolveExtraResourcePath('ALLOFLOW_PACKETS_VOCAB_BANK_SCRIPT_PATH', 'packets_vocab_bank_en.js', resourcesPath, isDefaultApp);
 }
+function resolveWordSoundsSymbolsDir(resourcesPath = process.resourcesPath, isDefaultApp = Boolean(process.defaultApp)) {
+  return resolveExtraResourcePath('ALLOFLOW_WORD_SOUNDS_SYMBOLS_DIR', 'word_sounds_symbols', resourcesPath, isDefaultApp);
+}
 const STATIC_APP_DIR = resolveStaticAppDir();
 function readDesktopRuntimeVersion() {
   try {
@@ -6117,6 +6120,8 @@ function tryServeWordAudioAsset(req, res, pathname) {
     ['/word_audio_shards', resolveWordAudioShardsDir],
     ['/app/packets_vocab', resolvePacketsVocabDir],
     ['/packets_vocab', resolvePacketsVocabDir],
+    ['/app/word_sounds_symbols', resolveWordSoundsSymbolsDir],
+    ['/word_sounds_symbols', resolveWordSoundsSymbolsDir],
   ].find(([base]) => pathname === base || pathname.startsWith(base + '/'));
 
   const singleResolver = Object.prototype.hasOwnProperty.call(singleFileResolvers, pathname)
@@ -7532,6 +7537,7 @@ module.exports = {
   resolveWordAudioKokoroBankPath,
   resolvePacketsVocabDir,
   resolvePacketsVocabBankScriptPath,
+  resolveWordSoundsSymbolsDir,
   DEFAULT_CONFIG,
   createLanShareServer,
   createServer,

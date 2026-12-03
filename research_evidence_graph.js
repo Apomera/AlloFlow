@@ -262,14 +262,17 @@
     });
 
     list(j.capturedArtifacts).forEach(function (artifact) {
+      var artProv = artifact && artifact.provenance && typeof artifact.provenance === 'object' ? artifact.provenance : {};
+      var artSourceUrl = safeUrl(artifact && (artifact.sourceUrl || artProv.sourceUrl), 500);
+      var artSourceRecordId = clip(artifact && (artifact.sourceRecordId || artProv.sourceRecordId), 180);
       var artifactNode = addNode({
         id: identifier('artifact', artifact, artifact && artifact.captureFingerprint), type: 'tool_artifact', record: recordRef('capturedArtifacts', artifact, artifact && artifact.captureFingerprint),
         discipline: artifact && artifact.integrationContract && artifact.integrationContract.supportedMethodPacks || [],
         label: nodeLabel(artifact, 'Tool artifact'), description: redact(artifact && (artifact.learnerNote || artifact.summary), 1500),
-        url: safeUrl(artifact && artifact.sourceUrl, 500), createdAt: timestamp(artifact && (artifact.acceptedAt || artifact.generatedAt || artifact.queuedAt)),
+        url: artSourceUrl, createdAt: timestamp(artifact && (artifact.acceptedAt || artifact.generatedAt || artifact.queuedAt)),
         provenance: {
           sourceToolId: clip(artifact && artifact.sourceToolId, 120), sourceToolName: clip(artifact && artifact.sourceToolName, 180),
-          sourceToolVersion: clip(artifact && artifact.sourceToolVersion, 80), sourceRecordId: clip(artifact && artifact.sourceRecordId, 180),
+          sourceToolVersion: clip(artifact && artifact.sourceToolVersion, 80), sourceRecordId: artSourceRecordId,
           reproducibilityReceipt: artifact && artifact.reproducibilityReceipt || null, uncertaintyNote: redact(artifact && artifact.uncertaintyNote, 1000)
         }
       }, [artifact && artifact.id, artifact && artifact.captureFingerprint]);
@@ -439,7 +442,7 @@
   }
 
   function normalizeCslDate(value) {
-    if (!value) return undefined;
+    if (value === null || value === undefined || value === '') return undefined;
     if (typeof value === 'object' && Array.isArray(value['date-parts'])) {
       var parts = value['date-parts'].slice(0, 2).map(function (tuple) {
         if (!Array.isArray(tuple)) return null;
@@ -448,11 +451,35 @@
       }).filter(Boolean);
       return parts.length ? { 'date-parts': parts } : undefined;
     }
+    if (typeof value === 'number') {
+      if (Number.isInteger(value) && value >= -9999 && value <= 9999) return { 'date-parts': [[value]] };
+      var numDate = new Date(value);
+      return Number.isNaN(numDate.getTime()) ? undefined : { 'date-parts': [[numDate.getUTCFullYear(), numDate.getUTCMonth() + 1, numDate.getUTCDate()]] };
+    }
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? undefined : { 'date-parts': [[value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate()]] };
+    }
     var str = safeStr(value).trim();
     if (!str) return undefined;
-    if (/^\d{4}$/.test(str)) return { 'date-parts': [[Number(str)]] };
-    if (typeof value === 'string' || typeof value === 'number' || value instanceof Date) {
-      var date = new Date(value);
+    if (/^-?\d{1,4}$/.test(str)) return { 'date-parts': [[Number(str)]] };
+    var ymMatch = str.match(/^(\d{4})-(\d{1,2})$/);
+    if (ymMatch) {
+      var mNum = Number(ymMatch[2]);
+      if (mNum >= 1 && mNum <= 12) return { 'date-parts': [[Number(ymMatch[1]), mNum]] };
+    }
+    var ymdMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+    if (ymdMatch) {
+      var mm = Number(ymdMatch[2]), dd = Number(ymdMatch[3]);
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) return { 'date-parts': [[Number(ymdMatch[1]), mm, dd]] };
+    }
+    var monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    var monthYear = str.match(/^([A-Za-z]+)\.?\s+(\d{4})$/);
+    if (monthYear) {
+      var mIdx = monthNames.indexOf(monthYear[1].slice(0, 3).toLowerCase());
+      if (mIdx >= 0) return { 'date-parts': [[Number(monthYear[2]), mIdx + 1]] };
+    }
+    if (typeof value === 'string') {
+      var date = new Date(str);
       if (!Number.isNaN(date.getTime())) return { 'date-parts': [[date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()]] };
     }
     var year = str.match(/\b(1[5-9]\d{2}|20\d{2}|21\d{2})\b/);
@@ -486,15 +513,15 @@
         type: clip(meta.type, 80) || (/book/i.test(source && source.kind || '') ? 'book' : /journal|article/i.test(source && source.kind || '') ? 'article-journal' : /web|site/i.test(source && source.kind || '') ? 'webpage' : 'document'),
         title: redact(meta.title || source && (source.title || source.citation), 500) || 'Untitled source',
         'container-title': redact(meta['container-title'] || meta.containerTitle, 300) || undefined,
-        publisher: redact(meta.publisher, 240) || undefined,
+        publisher: redact(meta.publisher || source && (source.publisher || (source.provenance && source.provenance.publishingOrg)), 240) || undefined,
         'publisher-place': redact(meta['publisher-place'] || meta.publisherPlace, 180) || undefined,
-        URL: safeUrl(meta.URL || meta.url || source && (source.url || source.stableUrl), 500) || undefined,
+        URL: safeUrl(meta.URL || meta.url || source && (source.url || source.stableUrl || (/^https?:\/\//i.test(String(source.citation || '').trim()) ? source.citation : '')), 500) || undefined,
         DOI: clip(meta.DOI || meta.doi || source && source.doi, 200) || undefined,
         ISBN: clip(meta.ISBN || meta.isbn || source && source.isbn, 80) || undefined,
         ISSN: clip(meta.ISSN || meta.issn, 80) || undefined,
         author: normalizeCslNames(creator).length ? normalizeCslNames(creator) : undefined,
         editor: normalizeCslNames(meta.editor).length ? normalizeCslNames(meta.editor) : undefined,
-        issued: normalizeCslDate(meta.issued || meta.publicationDate || source && source.publicationDate),
+        issued: normalizeCslDate(meta.issued || meta.publicationDate || meta.year || source && (source.publicationDate || source.year)),
         accessed: normalizeCslDate(meta.accessed || source && source.accessedAt),
         volume: clip(meta.volume, 40) || undefined,
         issue: clip(meta.issue, 40) || undefined,
@@ -511,10 +538,10 @@
       rows.push(cleanUndefined({
         id: 'alloflow-tool-artifact-' + (clip(artifact.id, 120) || index + 1), type: 'dataset',
         title: redact(artifact.title, 500) || 'AlloFlow tool artifact',
-        URL: safeUrl(citation.url || artifact.sourceUrl, 500) || undefined,
+        URL: safeUrl(citation.url || artifact.sourceUrl || (artifact.provenance && artifact.provenance.sourceUrl), 500) || undefined,
         author: artifact.sourceToolName ? [{ literal: redact(artifact.sourceToolName, 180) }] : undefined,
         version: clip(artifact.sourceToolVersion, 80) || undefined,
-        issued: normalizeCslDate(artifact.acceptedAt || artifact.generatedAt),
+        issued: normalizeCslDate(artifact.acceptedAt || artifact.generatedAt || (artifact.provenance && artifact.provenance.generatedAt)),
         note: redact(citation.text || artifact.summary, 1200) || undefined
       }));
     });

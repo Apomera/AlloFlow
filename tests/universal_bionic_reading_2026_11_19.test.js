@@ -1109,4 +1109,63 @@ describe('Universal Bionic Reading runtime and resource views', () => {
     expect(plain).toContain('Ma·ri·po·sa');
     expect(plain).toContain('es·cue·la');
   });
+
+  it('preserves React Hook order when ui_font_library_module loads after components mount', () => {
+    const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
+    const hostInitStart = anti.indexOf("if (typeof window !== 'undefined') {\n  window.React = React;");
+    const hostInitEnd = anti.indexOf('// BEGIN ALLOFLOW_OPTIONAL_BROWSER_DELIVERY_POLICY', hostInitStart);
+    expect(hostInitStart).toBeGreaterThan(-1);
+    expect(hostInitEnd).toBeGreaterThan(hostInitStart);
+    const hostInitCode = anti.slice(hostInitStart, hostInitEnd);
+
+    const origUseBionic = window.__alloUseBionic;
+    const prevActEnv = globalThis.IS_REACT_ACT_ENVIRONMENT;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    if (typeof window.__alloSetSyllables === 'function') window.__alloSetSyllables(false);
+    setBionicSetting(false);
+    const errSpy = [];
+    const origError = console.error;
+    console.error = (...args) => { errSpy.push(args.map(String).join(' ')); };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      // 1. Simulate initial boot BEFORE ui_font_library_module.js arrives:
+      delete window.__alloUseBionic;
+      new Function('React', 'ReactDOM', hostInitCode)(React, {});
+      const hostHook = window.__alloUseBionic;
+      expect(typeof hostHook).toBe('function');
+      expect(hostHook).not.toBe(origUseBionic);
+
+      function DirectCaller({ tick }) {
+        const on = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+        const [extra] = React.useState('stable');
+        React.useEffect(() => {}, [tick]);
+        return React.createElement('div', { 'data-bionic': on ? '1' : '0', 'data-extra': extra }, String(tick));
+      }
+
+      act(() => { root.render(React.createElement(DirectCaller, { tick: 1 })); });
+      expect(container.querySelector('[data-bionic="0"]')).not.toBeNull();
+
+      // 2. Simulate async arrival of ui_font_library_module.js replacing window.__alloUseBionic:
+      window.__alloUseBionic = origUseBionic;
+      act(() => { root.render(React.createElement(DirectCaller, { tick: 2 })); });
+      act(() => { setBionicSetting(true); });
+      expect(container.querySelector('[data-bionic="1"]')).not.toBeNull();
+
+      // 3. Also verify OnboardingCoach and LargeFileTranscriptionModal keep hook order even without a boot stub:
+      const ocSrc = fs.readFileSync(path.join(ROOT, 'onboarding_coach_source.jsx'), 'utf8');
+      const lfSrc = fs.readFileSync(path.join(ROOT, 'large_file_source.jsx'), 'utf8');
+      expect(ocSrc).toMatch(/React\.useRef\(typeof window !== 'undefined' && typeof window\.__alloUseBionic === 'function'/);
+      expect(lfSrc).toMatch(/React\.useRef\(typeof window !== 'undefined' && typeof window\.__alloUseBionic === 'function'/);
+
+      const hookOrderWarnings = errSpy.filter((msg) => /change in the order of Hooks|areHookInputsEqual|Cannot read properties of undefined/i.test(msg));
+      expect(hookOrderWarnings).toEqual([]);
+    } finally {
+      act(() => { root.unmount(); });
+      window.__alloUseBionic = origUseBionic;
+      globalThis.IS_REACT_ACT_ENVIRONMENT = prevActEnv;
+      console.error = origError;
+    }
+  });
 });

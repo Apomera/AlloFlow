@@ -63,7 +63,9 @@ describe('the gap bank', () => {
     expect(Object.keys(kokoro.instructions).sort()).toEqual(
       ['as_in', 'inst_syllable_blending', 'inst_syllable_counting']);
     expect(Object.keys(kokoro.isolation).sort()).toEqual(['11th', '12th', 'last', 'middle']);
-    expect(Object.keys(kokoro.phonemes)).toEqual(['schwa']);
+    // schwa was promoted to a recorded Gemini clip in audio_bank.json; Kokoro holds no phoneme gaps now.
+    expect(Object.keys(kokoro.phonemes)).toEqual([]);
+    expect(gemini.phonemes.schwa).toMatch(/^data:audio\/webm;base64,/);
   });
 });
 

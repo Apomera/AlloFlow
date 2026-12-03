@@ -3134,4 +3134,638 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       else delete navigator.clipboard;
     }
   }, 60_000);
+
+  it('supports Wave-51 Admissions Scaled-Score Band (SAT/MCAT only, absent on AP/EPPP), Results Saved-only filter, Chapter Section Search, and Practice Setup Bank Sort', async () => {
+    const satPackRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', 'digital_sat_foundation_pilot.json'));
+    const satLibRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', 'digital_sat_foundation_pilot_learning_library.json'));
+    const satPackData = JSON.parse(satPackRaw.toString('utf8'));
+    const mcatPackRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', 'mcat_foundation_pilot.json'));
+    const mcatLibRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', 'mcat_foundation_pilot_learning_library.json'));
+    const mcatPackData = JSON.parse(mcatPackRaw.toString('utf8'));
+    const apSpec = REPRESENTATIVE_PACKS[1];
+    const apPackRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', apSpec.packFile));
+    const apLibRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', apSpec.libraryFile));
+    const apPackData = JSON.parse(apPackRaw.toString('utf8'));
+    const epppSpec = REPRESENTATIVE_PACKS[2];
+    const epppPackRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', epppSpec.packFile));
+    const epppLibRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', epppSpec.libraryFile));
+    const epppPackData = JSON.parse(epppPackRaw.toString('utf8'));
+
+    const satEntry = baseManifest.entries.find((e) => e.id === 'digital-sat-foundation-pilot');
+    const mcatEntry = baseManifest.entries.find((e) => e.id === 'mcat-foundation-pilot');
+    const apEntry = baseManifest.entries.find((e) => e.id === apSpec.packId);
+    const epppEntry = baseManifest.entries.find((e) => e.id === epppSpec.packId);
+    expect(satEntry && mcatEntry && apEntry && epppEntry).toBeTruthy();
+
+    Hub.registerPack({ ...satPackData, id: 'digital-sat-foundation-pilot', visibility: satPackData.visibility || satEntry.visibility || 'public', learningLibraryUrl: './test_prep/digital_sat_foundation_pilot_learning_library.json' });
+    Hub.registerPack({ ...mcatPackData, id: 'mcat-foundation-pilot', visibility: mcatPackData.visibility || mcatEntry.visibility || 'public', learningLibraryUrl: './test_prep/mcat_foundation_pilot_learning_library.json' });
+    Hub.registerPack({ ...apPackData, id: apSpec.packId, visibility: apPackData.visibility || apEntry.visibility || 'public', learningLibraryUrl: `./test_prep/${apSpec.libraryFile}` });
+    Hub.registerPack({ ...epppPackData, id: epppSpec.packId, visibility: epppPackData.visibility || epppEntry.visibility || 'public', learningLibraryUrl: `./test_prep/${epppSpec.libraryFile}` });
+
+    const allEntries = [
+      { ...satEntry, loadMode: 'bundled', sha256: '', learningLibraryUrl: './test_prep/digital_sat_foundation_pilot_learning_library.json', learningLibrarySha256: sha256(satLibRaw) },
+      { ...mcatEntry, loadMode: 'bundled', sha256: '', learningLibraryUrl: './test_prep/mcat_foundation_pilot_learning_library.json', learningLibrarySha256: sha256(mcatLibRaw) },
+      { ...apEntry, loadMode: 'bundled', sha256: '', learningLibraryUrl: `./test_prep/${apSpec.libraryFile}`, learningLibrarySha256: sha256(apLibRaw) },
+      { ...epppEntry, loadMode: 'bundled', sha256: '', learningLibraryUrl: `./test_prep/${epppSpec.libraryFile}`, learningLibrarySha256: sha256(epppLibRaw) },
+    ];
+    const manifestBytes = Buffer.from(JSON.stringify({
+      schemaVersion: 1,
+      catalogVersion: 'smoke-wave51',
+      categories: baseManifest.categories,
+      entries: allEntries,
+    }), 'utf8');
+
+    global.fetch = window.fetch = vi.fn(async (url) => {
+      const u = String(url || '');
+      if (u.includes('pack_manifest.json')) return responseBytes(manifestBytes);
+      if (u.includes('digital_sat_foundation_pilot_learning_library.json')) return responseBytes(satLibRaw);
+      if (u.includes('mcat_foundation_pilot_learning_library.json')) return responseBytes(mcatLibRaw);
+      if (u.includes(apSpec.libraryFile)) return responseBytes(apLibRaw);
+      if (u.includes(epppSpec.libraryFile)) return responseBytes(epppLibRaw);
+      return responseBytes(Buffer.from('{}'), 404);
+    });
+
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = ReactDOMClient.createRoot(host);
+    await act(async () => {
+      root.render(React.createElement(Component, {
+        isOpen: true,
+        onClose: () => {},
+        addToast: () => {},
+        internalQaMode: true,
+        internalQaPackIds: allEntries.map((e) => e.id),
+      }));
+    });
+
+    const openPack = async (packId) => {
+      const exploreTab = host.querySelector('[data-test-prep-tab="explore"]');
+      if (exploreTab) await click(exploreTab);
+      await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`)), `Pack card ${packId}`);
+      await click(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), `Practice tab for ${packId}`);
+    };
+
+    const completeOneQuestionCustomQuiz = async () => {
+      await click(host.querySelector('[data-test-prep-tab="practice"]'));
+      await waitUntil(() => Boolean(host.querySelector('input[aria-label="Custom quiz question count"]')), 'Custom quiz length input');
+      const lenInput = host.querySelector('input[aria-label="Custom quiz question count"]');
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(lenInput, '1');
+        lenInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await waitUntil(() => Boolean(findButton('Start custom quiz')), 'Start custom quiz button');
+      await click(findButton('Start custom quiz'));
+      await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), 'Custom quiz Q1 radio');
+      await click(host.querySelector('input[type="radio"]'));
+      await click(findButton('Check answer'));
+      await waitUntil(() => Boolean(findButton('Finish practice')), 'Custom quiz Finish practice');
+      await click(findButton('Finish practice'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-result-copy="true"]')), 'Practice results view');
+    };
+
+    // 1. Digital SAT: Chapter Section Search + Practice Setup Bank Sort + Admissions Score Band (400-1600) + Results Saved-only filter
+    await openPack('digital-sat-foundation-pilot');
+    await click(host.querySelector('[data-test-prep-tab="library"]'));
+    await waitUntil(() => Boolean(findButton('Chapters')), 'Chapters mode button');
+    await click(findButton('Chapters'));
+    await waitUntil(() => Boolean(findButton('Open chapter') || findButton('Read chapter')), 'Open chapter button');
+    await click(findButton('Open chapter') || findButton('Read chapter'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-chapter-sections-search="true"]')), 'Wave-51 Chapter sections search input');
+    const secCountAll = host.querySelectorAll('[data-test-prep-chapter-section]').length;
+    expect(secCountAll).toBeGreaterThanOrEqual(3);
+    const secInput = host.querySelector('[data-test-prep-chapter-sections-search="true"]');
+    const firstSecTitle = host.querySelector('[data-test-prep-chapter-section] h6')?.textContent?.trim() || '';
+    const uniqueWord = firstSecTitle.split(/\s+/).find((w) => w.length >= 6) || firstSecTitle;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(secInput, uniqueWord);
+      secInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const secCountFiltered = host.querySelectorAll('[data-test-prep-chapter-section]').length;
+    expect(secCountFiltered).toBeGreaterThanOrEqual(1);
+    expect(secCountFiltered).toBeLessThanOrEqual(secCountAll);
+    const secClear = host.querySelector('[data-test-prep-chapter-sections-clear="true"]');
+    expect(secClear).toBeTruthy();
+    await click(secClear);
+    expect(host.querySelectorAll('[data-test-prep-chapter-section]').length).toBe(secCountAll);
+
+    // Practice Setup Bank Sort (Digital SAT has 68 banks > 6)
+    await click(host.querySelector('[data-test-prep-tab="practice"]'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-bank-sort="true"]')), 'Wave-51 Practice setup bank sort select');
+    const bankOrderDefault = Array.from(host.querySelectorAll('[data-test-prep-practice-bank]')).slice(0, 3).map((el) => el.getAttribute('data-test-prep-practice-bank'));
+    expect(bankOrderDefault).toEqual(['1', '2', '3']);
+
+    // Complete 5-item Bank 1 while saving Q1 and intentionally missing Q1 (choice-shuffle safe) so Bank 1 has 1 attempt + saved & missed Q1
+    await click(findButton('Start Practice Bank 1'));
+    const q1CorrectText = String(satPackData.items[0].choices[satPackData.items[0].answerIndex] || '').trim();
+    for (let qi = 0; qi < 5; qi += 1) {
+      await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), `Bank 1 Q${qi + 1} radio`);
+      if (qi === 0) {
+        const saveBtn = findButton('Save for review');
+        expect(saveBtn).toBeTruthy();
+        await click(saveBtn);
+      }
+      const radios = host.querySelectorAll('input[type="radio"]');
+      const q1WrongRadio = qi === 0
+        ? (Array.from(radios).find((r) => {
+          const lbl = r.closest('label');
+          return lbl && !lbl.textContent.includes(q1CorrectText);
+        }) || radios[(satPackData.items[0].answerIndex + 1) % 4])
+        : radios[0];
+      await click(q1WrongRadio);
+      await click(findButton('Check answer'));
+      if (qi < 4) {
+        await waitUntil(() => Boolean(findButton('Next question')), `Bank 1 Q${qi + 1} Next`);
+        await click(findButton('Next question'));
+      } else {
+        await waitUntil(() => Boolean(findButton('View diagnostic feedback') || findButton('Finish practice')), 'Bank 1 finish button');
+        await click(findButton('View diagnostic feedback') || findButton('Finish practice'));
+        if (findButton('View overall summary')) {
+          await click(findButton('View overall summary'));
+        }
+      }
+    }
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-result-copy="true"]')), 'Digital SAT Bank 1 results');
+
+    // Admissions scaled-score band renders on Digital SAT (400-1600 rounded to 10) and AP band does NOT
+    const satBand = host.querySelector('[data-test-prep-admissions-score-band="true"]');
+    expect(satBand).toBeTruthy();
+    expect(satBand.getAttribute('data-test-prep-admissions-exam')).toBe('Digital SAT');
+    const satEst = Number(satBand.getAttribute('data-test-prep-admissions-estimate'));
+    expect(satEst).toBeGreaterThanOrEqual(400);
+    expect(satEst).toBeLessThanOrEqual(1600);
+    expect(satEst % 10).toBe(0);
+    expect(satBand.textContent).toContain('Unofficial practice pacing estimate');
+    expect(host.querySelector('[data-test-prep-ap-score-band="true"]')).toBeFalsy();
+
+    // Results Saved-only filter composes cleanly with Incorrect only
+    const reviewDetails = host.querySelector('[data-test-prep-result-missed-review="true"]');
+    expect(reviewDetails).toBeTruthy();
+    reviewDetails.open = true;
+    const savedOnlyCb = host.querySelector('[data-test-prep-results-saved-only="true"]');
+    expect(savedOnlyCb).toBeTruthy();
+    const allReviewedCount = host.querySelectorAll('[data-test-prep-result-item]').length;
+    await click(savedOnlyCb);
+    expect(host.querySelectorAll('[data-test-prep-result-item]').length).toBe(1);
+    expect(1).toBeLessThan(allReviewedCount);
+    expect(host.querySelector('[data-test-prep-results-filter-status="true"]').textContent).toContain('saved');
+    // Compose with Incorrect only -> Q1 is both saved & missed so still 1
+    await click(host.querySelector('[data-test-prep-results-incorrect-only="true"]'));
+    expect(host.querySelectorAll('[data-test-prep-result-item]').length).toBe(1);
+    expect(host.querySelector('[data-test-prep-results-filter-status="true"]').textContent).toContain('saved missed');
+
+    // Return to Practice Setup: verify Bank Sort ('fewest-attempts' puts unstarted Bank 2 ahead of attempted Bank 1; 'lowest-accuracy' puts attempted Bank 1 first)
+    await click(findButton('Choose another practice set'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-bank-sort="true"]')), 'Bank sort after attempt');
+    const sortSelect = host.querySelector('[data-test-prep-bank-sort="true"]');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(sortSelect, 'fewest-attempts');
+      sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-test-prep-practice-bank]').getAttribute('data-test-prep-practice-bank')).toBe('2');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(sortSelect, 'lowest-accuracy');
+      sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-test-prep-practice-bank]').getAttribute('data-test-prep-practice-bank')).toBe('1');
+
+    // 2. MCAT: Admissions scaled-score band renders (472-528)
+    await openPack('mcat-foundation-pilot');
+    await completeOneQuestionCustomQuiz();
+    const mcatBand = host.querySelector('[data-test-prep-admissions-score-band="true"]');
+    expect(mcatBand).toBeTruthy();
+    expect(mcatBand.getAttribute('data-test-prep-admissions-exam')).toBe('MCAT');
+    const mcatEst = Number(mcatBand.getAttribute('data-test-prep-admissions-estimate'));
+    expect(mcatEst).toBeGreaterThanOrEqual(472);
+    expect(mcatEst).toBeLessThanOrEqual(528);
+
+    // 3. AP pack: AP score band renders, Admissions score band does NOT
+    await openPack(apSpec.packId);
+    await completeOneQuestionCustomQuiz();
+    expect(host.querySelector('[data-test-prep-ap-score-band="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-admissions-score-band="true"]')).toBeFalsy();
+
+    // 4. EPPP pack: NEITHER Admissions score band NOR AP score band renders
+    await openPack(epppSpec.packId);
+    await completeOneQuestionCustomQuiz();
+    expect(host.querySelector('[data-test-prep-admissions-score-band="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-ap-score-band="true"]')).toBeFalsy();
+  }, 60_000);
+
+  it('supports Wave-52 Practice Setup Shuffle toggle, Active Practice Read choices aloud, Study Notes search by text/ID, and Saved Questions search', async () => {
+    const spec = REPRESENTATIVE_PACKS[0];
+    const { packData } = mountRealPack(spec);
+    const wave52Toasts = [];
+    const spokenTexts = [];
+    const origSpeech = window.speechSynthesis;
+    const origUtter = window.SpeechSynthesisUtterance;
+    window.SpeechSynthesisUtterance = function FakeUtterance(text) {
+      this.text = text;
+      this.rate = 1;
+      this.onstart = null;
+      this.onend = null;
+      this.onerror = null;
+    };
+    window.speechSynthesis = {
+      cancel: vi.fn(),
+      getVoices: () => [],
+      speak: vi.fn((utt) => {
+        spokenTexts.push(String(utt && utt.text || ''));
+        if (utt && typeof utt.onstart === 'function') utt.onstart();
+        if (utt && typeof utt.onend === 'function') utt.onend();
+      }),
+    };
+
+    try {
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+      await act(async () => {
+        root.render(React.createElement(Component, {
+          isOpen: true,
+          onClose: () => {},
+          addToast: (msg) => { wave52Toasts.push(String(msg || '')); },
+          internalQaMode: true,
+          internalQaPackIds: [spec.packId],
+        }));
+      });
+      await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`)), 'Pack card');
+      await click(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), 'Practice tab');
+      await click(host.querySelector('[data-test-prep-tab="practice"]'));
+
+      // 1. Practice Setup Shuffle toggle (defaults false; toggles with toast; shuffles Bank 1 items)
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-shuffle-toggle="true"]')), 'Wave-52 Shuffle toggle');
+      const shuffleCb = host.querySelector('[data-test-prep-practice-shuffle-toggle="true"]');
+      expect(shuffleCb.checked).toBe(false);
+      await click(shuffleCb);
+      expect(host.querySelector('[data-test-prep-practice-shuffle-toggle="true"]').checked).toBe(true);
+      expect(wave52Toasts).toContain('Question shuffle enabled.');
+
+      // Launch Bank 1 -> verify active practice & Read choices aloud button
+      await click(findButton('Start Practice Bank 1'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-read-choices-btn="true"]')), 'Wave-52 Read choices aloud button');
+
+      // 2. Active Practice Read choices aloud speaks A-D choices
+      await click(host.querySelector('[data-test-prep-read-choices-btn="true"]'));
+      await waitUntil(() => spokenTexts.length >= 1, 'Spoken answer choices');
+      expect(spokenTexts[0]).toContain('Answer choices.');
+      expect(spokenTexts[0]).toContain('Choice A:');
+      expect(spokenTexts[0]).toContain('Choice B:');
+
+      // Save 2 questions while in Bank 1 so Saved Questions drawer has >= 2 items
+      await click(findButton('Save for review'));
+      const radios1 = host.querySelectorAll('input[type="radio"]');
+      await click(radios1[0]);
+      await click(findButton('Check answer'));
+      await waitUntil(() => Boolean(findButton('Next question')), 'Next question');
+      await click(findButton('Next question'));
+      await waitUntil(() => Boolean(findButton('Save for review')), 'Q2 Save for review');
+      await click(findButton('Save for review'));
+
+      // Return to Practice Setup & test Saved Questions search
+      await click(findButton('Practice options'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-saved-queue-drawer="true"]')), 'Saved questions drawer');
+      const savedDrawer = host.querySelector('[data-test-prep-saved-queue-drawer="true"]');
+      savedDrawer.open = true;
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-saved-search="true"]')), 'Wave-52 Saved search input');
+      const savedRowsAll = host.querySelectorAll('[data-test-prep-saved-item-row]');
+      expect(savedRowsAll.length).toBe(2);
+      const firstSavedId = savedRowsAll[0].getAttribute('data-test-prep-saved-item-row');
+      const savedSearchInput = host.querySelector('[data-test-prep-saved-search="true"]');
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(savedSearchInput, firstSavedId);
+        savedSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      expect(host.querySelectorAll('[data-test-prep-saved-item-row]').length).toBe(1);
+      const clearSavedBtn = host.querySelector('[data-test-prep-saved-search-clear="true"]');
+      expect(clearSavedBtn).toBeTruthy();
+      await click(clearSavedBtn);
+      expect(host.querySelectorAll('[data-test-prep-saved-item-row]').length).toBe(2);
+
+      // 3. Study Notes search (create 2 notes and filter by text/ID + clear)
+      await click(host.querySelector('[data-test-prep-tab="notes"]'));
+      await waitUntil(() => Boolean(host.querySelector('textarea[aria-label="Study annotation text"]')), 'Notes textarea');
+      const noteArea = host.querySelector('textarea[aria-label="Study annotation text"]');
+      const writeNote = async (txt) => {
+        await act(async () => {
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+          setter.call(noteArea, txt);
+          noteArea.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await click(findButton('Save annotation'));
+      };
+      await writeNote('Wave52Alpha note about construct validity');
+      await writeNote('Wave52Beta note about regression slopes');
+      await waitUntil(() => host.querySelectorAll('[data-test-prep-annotation-card]').length === 2, 'Two saved notes');
+      const notesSearchInput = host.querySelector('[data-test-prep-notes-search="true"]');
+      expect(notesSearchInput).toBeTruthy();
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(notesSearchInput, 'Wave52Alpha');
+        notesSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      expect(host.querySelectorAll('[data-test-prep-annotation-card]').length).toBe(1);
+      await click(host.querySelector('[data-test-prep-notes-clear-filter="true"]'));
+      expect(host.querySelectorAll('[data-test-prep-annotation-card]').length).toBe(2);
+    } finally {
+      window.speechSynthesis = origSpeech;
+      window.SpeechSynthesisUtterance = origUtter;
+    }
+  }, 60_000);
+
+  it('supports Wave-53 Chapters catalog search, Custom Quiz Select all domains, Progress Export report (.md), and Spaced Review Due now only', async () => {
+    const spec = REPRESENTATIVE_PACKS[0];
+    const { packData, libData } = mountRealPack(spec);
+    const wave53Toasts = [];
+    const createdBlobs = [];
+    const origCreateUrl = URL.createObjectURL;
+    const origRevokeUrl = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob) => {
+      createdBlobs.push(blob);
+      return 'blob:wave53-progress';
+    });
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+      await act(async () => {
+        root.render(React.createElement(Component, {
+          isOpen: true,
+          onClose: () => {},
+          addToast: (msg) => { wave53Toasts.push(String(msg || '')); },
+          internalQaMode: true,
+          internalQaPackIds: [spec.packId],
+        }));
+      });
+      await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`)), 'Pack card');
+      await click(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`));
+
+      // 1. Custom Quiz Select all domains button
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), 'Practice tab');
+      await click(host.querySelector('[data-test-prep-tab="practice"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-custom-select-all-domains="true"]')), 'Wave-53 Select all domains button');
+      await click(host.querySelector('[data-test-prep-custom-select-all-domains="true"]'));
+      expect(wave53Toasts).toContain('All domains selected.');
+
+      // 2. Chapters catalog Search chapters + inline Clear
+      await click(host.querySelector('[data-test-prep-tab="library"]'));
+      await waitUntil(() => Boolean(findButton('Chapters')), 'Chapters subtab');
+      await click(findButton('Chapters'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-chapters-search="true"]')), 'Wave-53 Chapters search input');
+      const chInput = host.querySelector('[data-test-prep-chapters-search="true"]');
+      const ch1Title = libData.chapters[0].title;
+      const chToken = ch1Title.split(/\s+/).find((w) => w.length >= 6) || ch1Title;
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(chInput, chToken);
+        chInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const chClear = host.querySelector('[data-test-prep-chapters-search-clear="true"]');
+      expect(chClear).toBeTruthy();
+      await click(chClear);
+      expect(host.querySelector('[data-test-prep-chapters-search="true"]').value).toBe('');
+
+      // 3. Spaced Review Due now only toggle & calm caught-up empty state
+      await click(findButton('Study sessions'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-spaced-due-only="true"]')), 'Wave-53 Spaced Review Due now only checkbox');
+      const spacedDetails = host.querySelector('[data-test-prep-spaced-due-only="true"]').closest('details');
+      if (spacedDetails) spacedDetails.open = true;
+      const stageCbs = Array.from(host.querySelectorAll('[data-test-prep-spaced-stage]'));
+      expect(stageCbs.length).toBeGreaterThan(0);
+      // Mark every stage done so 0 topics are due now
+      for (const cb of stageCbs) {
+        if (!cb.checked) await click(cb);
+      }
+      await click(host.querySelector('[data-test-prep-spaced-due-only="true"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-spaced-empty-state="true"]')), 'Calm caught-up empty state');
+      expect(host.querySelector('[data-test-prep-spaced-empty-state="true"]').textContent).toContain('No topics due right now — you are caught up!');
+
+      // 4. Progress Export progress report (.md)
+      await click(host.querySelector('[data-test-prep-tab="progress"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-progress-export-md="true"]')), 'Wave-53 Export progress report (.md) button');
+      await click(host.querySelector('[data-test-prep-progress-export-md="true"]'));
+      expect(wave53Toasts).toContain('Progress report exported.');
+      expect(createdBlobs.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      URL.createObjectURL = origCreateUrl;
+      URL.revokeObjectURL = origRevokeUrl;
+    }
+  }, 60_000);
+
+  it('supports Wave-54 Workforce readiness band (gated strictly to workforce certs), Active Practice Next unanswered, Chapter Reader Hide completed sections, and Workshops Filter by status', async () => {
+    const apSpec = REPRESENTATIVE_PACKS[1];
+    const epppSpec = REPRESENTATIVE_PACKS[0];
+    const wave54Specs = [
+      { packId: 'comptia-security-plus-foundation-pilot', packFile: 'comptia_security_plus_foundation_pilot.json', libraryFile: 'comptia_security_plus_foundation_pilot_learning_library.json' },
+      { packId: 'aws-cloud-practitioner-foundation-pilot', packFile: 'aws_cloud_practitioner_foundation_pilot.json', libraryFile: 'aws_cloud_practitioner_foundation_pilot_learning_library.json' },
+      { packId: 'nclex-rn-foundation-pilot', packFile: 'nclex_rn_foundation_pilot.json', libraryFile: 'nclex_rn_foundation_pilot_learning_library.json' },
+      { packId: 'digital-sat-foundation-pilot', packFile: 'digital_sat_foundation_pilot.json', libraryFile: 'digital_sat_foundation_pilot_learning_library.json' },
+      apSpec,
+      epppSpec,
+    ];
+    const loadedSpecs = wave54Specs.map(({ packId, packFile, libraryFile }) => {
+      const packRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', packFile));
+      const libRaw = fs.readFileSync(resolve(process.cwd(), 'test_prep', libraryFile));
+      const packData = JSON.parse(packRaw.toString('utf8'));
+      const manifestEntry = baseManifest.entries.find((e) => e.id === packId);
+      expect(manifestEntry, `manifest entry for ${packId}`).toBeTruthy();
+      const bundledPack = {
+        ...packData,
+        id: packId,
+        visibility: packData.visibility || manifestEntry.visibility || 'public',
+        learningLibraryUrl: `./test_prep/${libraryFile}`,
+      };
+      Hub.registerPack(bundledPack);
+      return {
+        packId,
+        packFile,
+        libraryFile,
+        packRaw,
+        libRaw,
+        entry: {
+          ...manifestEntry,
+          loadMode: 'bundled',
+          sha256: '',
+          learningLibraryUrl: `./test_prep/${libraryFile}`,
+          learningLibrarySha256: sha256(libRaw),
+        },
+      };
+    });
+    const allEntries = loadedSpecs.map((s) => s.entry);
+    const manifestBytes = Buffer.from(JSON.stringify({
+      schemaVersion: 1,
+      catalogVersion: 'smoke-wave54',
+      categories: baseManifest.categories,
+      entries: allEntries,
+    }), 'utf8');
+
+    global.fetch = window.fetch = vi.fn(async (url) => {
+      const u = String(url || '');
+      if (u.includes('pack_manifest.json')) return responseBytes(manifestBytes);
+      for (const s of loadedSpecs) {
+        if (u.includes(s.libraryFile)) return responseBytes(s.libRaw);
+        if (u.includes(s.packFile)) return responseBytes(s.packRaw);
+      }
+      return responseBytes(Buffer.from('{}'), 404);
+    });
+
+    const wave54Toasts = [];
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = ReactDOMClient.createRoot(host);
+    await act(async () => {
+      root.render(React.createElement(Component, {
+        isOpen: true,
+        onClose: () => {},
+        addToast: (msg) => { wave54Toasts.push(String(msg || '')); },
+        internalQaMode: true,
+        internalQaPackIds: allEntries.map((e) => e.id),
+      }));
+    });
+
+    const openPack = async (packId) => {
+      const exploreTab = host.querySelector('[data-test-prep-tab="explore"]');
+      if (exploreTab) await click(exploreTab);
+      await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`)), `Pack card ${packId}`);
+      await click(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), `Practice tab for ${packId}`);
+    };
+
+    const runOneItemCustomQuiz = async () => {
+      await click(host.querySelector('[data-test-prep-tab="practice"]'));
+      await waitUntil(() => Boolean(host.querySelector('input[aria-label="Custom quiz question count"]')), 'Custom quiz length input');
+      const lenInput = host.querySelector('input[aria-label="Custom quiz question count"]');
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(lenInput, '1');
+        lenInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await waitUntil(() => Boolean(findButton('Start custom quiz')), 'Start custom quiz button');
+      await click(findButton('Start custom quiz'));
+      await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), 'Custom quiz Q1 radio');
+      await click(host.querySelector('input[type="radio"]'));
+      await click(findButton('Check answer'));
+      await waitUntil(() => Boolean(findButton('Finish practice')), 'Finish practice button');
+      await click(findButton('Finish practice'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-result-copy="true"]')), 'Practice results view');
+    };
+
+    // 1. CompTIA Security+: Active Practice Next unanswered + Chapter Reader Hide completed sections + Workshops Filter by status + Workforce Readiness Band
+    await openPack('comptia-security-plus-foundation-pilot');
+
+    // 1a. Active Practice Next unanswered (Bank 1 has 5 questions)
+    await click(host.querySelector('[data-test-prep-tab="practice"]'));
+    await waitUntil(() => Boolean(findButton('Start Practice Bank 1')), 'Security+ Bank 1 button');
+    await click(findButton('Start Practice Bank 1'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-next-unanswered="true"]')), 'Wave-54 Next unanswered button');
+    // Answer Q1, jump to Q3 via chip, then jump to Q4 via Next unanswered
+    await click(host.querySelector('input[type="radio"]'));
+    await click(findButton('Check answer'));
+    const nextUnansBtn = host.querySelector('[data-test-prep-practice-next-unanswered="true"]');
+    expect(nextUnansBtn.textContent).toContain('Q2');
+    await click(nextUnansBtn);
+    expect(wave54Toasts.some((t) => /Jumped to next unanswered question \(2 of 5\)/.test(t))).toBe(true);
+    // Jump to Q5 (index 4) and click Next unanswered -> wraps cleanly to Q2 (index 1)
+    await click(host.querySelector('[data-test-prep-question-jump-index="4"]'));
+    await waitUntil(() => host.querySelector('[data-test-prep-practice-next-unanswered="true"]')?.textContent?.includes('Q2'), 'Wrapped Next unanswered Q2');
+    await click(host.querySelector('[data-test-prep-practice-next-unanswered="true"]'));
+    expect(wave54Toasts.some((t) => /Jumped to next unanswered question \(2 of 5\)/.test(t))).toBe(true);
+
+    // 1b. Chapter Reader Hide completed sections
+    await click(host.querySelector('[data-test-prep-tab="library"]'));
+    await waitUntil(() => Boolean(findButton('Chapters')), 'Chapters subtab');
+    await click(findButton('Chapters'));
+    await waitUntil(() => Boolean(findButton('Open chapter') || findButton('Read chapter')), 'Open chapter');
+    await click(findButton('Open chapter') || findButton('Read chapter'));
+    await waitUntil(() => host.querySelectorAll('[data-test-prep-chapter-section]').length >= 3, 'Security+ chapter sections');
+    const totalSections = host.querySelectorAll('[data-test-prep-chapter-section]').length;
+    // Before marking any section complete, Hide completed toggle should not appear
+    expect(host.querySelector('[data-test-prep-chapter-hide-completed="true"]')).toBeFalsy();
+    const markBtn = findButton('Mark section complete');
+    expect(markBtn).toBeTruthy();
+    await click(markBtn);
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-chapter-hide-completed="true"]')), 'Wave-54 Hide completed sections toggle');
+    await click(host.querySelector('[data-test-prep-chapter-hide-completed="true"]'));
+    expect(host.querySelectorAll('[data-test-prep-chapter-section]').length).toBe(totalSections - 1);
+    await click(host.querySelector('[data-test-prep-chapter-hide-completed="true"]'));
+    expect(host.querySelectorAll('[data-test-prep-chapter-section]').length).toBe(totalSections);
+
+    // 1c. Workshops Filter by status (All / Draft started / Rubric checked)
+    const workshopsSubtab = Array.from(host.querySelectorAll('button')).find((b) => /workshops/i.test(b.textContent || ''));
+    expect(workshopsSubtab).toBeTruthy();
+    await click(workshopsSubtab);
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workshops-status-filter="true"]')), 'Wave-54 Workshops status filter');
+    const initialWorkshopCount = host.querySelectorAll('textarea[id^="workshop-draft-"]').length;
+    expect(initialWorkshopCount).toBeGreaterThanOrEqual(2);
+    // Write a draft in Workshop 1 only
+    const firstDraftArea = host.querySelector('textarea[id^="workshop-draft-"]');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(firstDraftArea, 'Isolate host via EDR, collect volatile RAM image, and rotate compromised keys.');
+      firstDraftArea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const statusSelect = host.querySelector('[data-test-prep-workshops-status-filter="true"]');
+    await act(async () => {
+      statusSelect.value = 'draft-started';
+      statusSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('textarea[id^="workshop-draft-"]').length).toBe(1);
+    // Switch to rubric-checked (none checked yet -> 0 shown), then Clear filter -> all restored
+    await act(async () => {
+      statusSelect.value = 'rubric-checked';
+      statusSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('textarea[id^="workshop-draft-"]').length).toBe(0);
+    await click(host.querySelector('[data-test-prep-workshops-clear-filter="true"]'));
+    expect(host.querySelectorAll('textarea[id^="workshop-draft-"]').length).toBe(initialWorkshopCount);
+
+    // 1d. Workforce readiness band renders on CompTIA Security+ (100-900, target 750)
+    await openPack('comptia-security-plus-foundation-pilot');
+    await runOneItemCustomQuiz();
+    const secBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+    expect(secBand).toBeTruthy();
+    expect(secBand.textContent).toContain('CompTIA Security+');
+    expect(secBand.textContent).toContain('100–900');
+    expect(secBand.textContent).toContain('750');
+    expect(secBand.textContent).toContain('Unofficial practice readiness guide from raw %');
+    expect(host.querySelector('[data-test-prep-admissions-score-band="true"]')).toBeFalsy();
+
+    // 2. Workforce readiness band renders on AWS CLF-C02 (100-1000, target 700) and NCLEX-RN
+    await openPack('aws-cloud-practitioner-foundation-pilot');
+    await runOneItemCustomQuiz();
+    const awsBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+    expect(awsBand).toBeTruthy();
+    expect(awsBand.textContent).toContain('AWS Cloud Practitioner');
+    expect(awsBand.textContent).toContain('100–1000');
+    expect(awsBand.textContent).toContain('700');
+
+    await openPack('nclex-rn-foundation-pilot');
+    await runOneItemCustomQuiz();
+    const nclexBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+    expect(nclexBand).toBeTruthy();
+    expect(nclexBand.textContent).toContain('NCLEX-RN NGN');
+    expect(nclexBand.textContent).toContain('Unofficial practice readiness guide from raw %');
+
+    // 3. Workforce readiness band MUST NOT render on AP, Digital SAT, or EPPP
+    await openPack(apSpec.packId);
+    await runOneItemCustomQuiz();
+    expect(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')).toBeFalsy();
+
+    await openPack('digital-sat-foundation-pilot');
+    await runOneItemCustomQuiz();
+    expect(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-admissions-score-band="true"]')).toBeTruthy();
+
+    await openPack(epppSpec.packId);
+    await runOneItemCustomQuiz();
+    expect(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')).toBeFalsy();
+  }, 60_000);
 });

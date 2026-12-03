@@ -2168,7 +2168,7 @@
       ],
       "title": "Digital SAT Independent Foundation Pilot",
       "shortTitle": "Digital SAT Pilot",
-      "description": "An independently authored, 100% text-accessible 240-question Digital SAT foundation pilot spanning all 8 official content domains (120 Reading & Writing + 120 Math; 119 Node-verified math routines), paired with an 8-chapter native learning library and 4 unscored Digital SAT strategy workshops.",
+      "description": "An independently authored, 100% text-accessible 340-question Digital SAT foundation pilot spanning all 8 official content domains (170 Reading & Writing + 170 Math; 169 Node-verified math routines), paired with an 8-chapter native learning library and 4 unscored Digital SAT strategy workshops.",
       "disclaimer": "Independent, unofficial Digital SAT preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. SAT is a registered trademark of College Board. Zero copyrighted passages or Bluebook items are reproduced, and practice results never predict official 400-1600 scaled scores.",
       "credentialOwner": "College Board (Independent Unofficial Practice)",
       "status": "preview",
@@ -2176,7 +2176,7 @@
       "blueprintLabel": "Assessment Framework for the Digital SAT Suite (Public Specification)",
       "blueprintEffective": "Public Digital SAT framework reviewed 2026-11-28.",
       "officialBlueprintUrl": "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
-      "itemCount": 240,
+      "itemCount": 340,
       "domainCount": 8,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2186,12 +2186,12 @@
         "multistage-adaptive-digital"
       ],
       "packUrl": "./test_prep/digital_sat_foundation_pilot.json",
-      "sha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
+      "sha256": "50f17a17b286e358072d0c428e469973d32b2a3762ecf8bd3a3b11bdda4de505",
       "learningLibraryUrl": "./test_prep/digital_sat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/digital_sat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
-      "nativeQaSha256": "96652ef8fb051f7dcb880ee67d0185c7a521c93ce808d943774ff24b5fdddd28"
+      "learningLibrarySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
+      "nativeQaSha256": "8f11e68370eb726d50dbacf8db1a78642433b7c7690284d7126f52a453c16633"
     },
     {
       "id": "act-foundation-pilot",
@@ -2210,7 +2210,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2218,12 +2218,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/act_foundation_pilot.json",
-      "sha256": "b94b5f3fa7463ae3b09d96d23f0751d1aee8b36aa5f2194e696b621041fa4488",
+      "sha256": "8df6cbc52f06d23d6ab97b4e1aa016eebb822a997aeefbecd1f8dfacba836796",
       "learningLibraryUrl": "./test_prep/act_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/act_foundation_pilot_qa.json",
-      "learningLibrarySha256": "f269efaf570eb511f520cf1e968fb9f77ef0726c0b2d6985341facb2c43c7200",
-      "nativeQaSha256": "8155bbfecf48e676511269e5e1b4c2da5f703ca1587d47563df3f78da0935010"
+      "learningLibrarySha256": "7a90665df45319a5666de5a8d7091f11c8d1d758d894170203a1dc69813860e3",
+      "nativeQaSha256": "8180124ca9c48d868fcd05960a9610c68fbdc7c80df0013bae1fce7d0f7fb875"
     },
     {
       "id": "psat-nmsqt-foundation-pilot",
@@ -2242,7 +2242,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 8,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2250,12 +2250,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/psat_nmsqt_foundation_pilot.json",
-      "sha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
+      "sha256": "0a3725b748195d7156c55af325e51e9207251d9091f94404e0dce88a5487e266",
       "learningLibraryUrl": "./test_prep/psat_nmsqt_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/psat_nmsqt_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574",
-      "nativeQaSha256": "88509e2196fc02e8fdd9b29911277e0678c7d768e5b716d9a478ac6c7d56089a"
+      "learningLibrarySha256": "5c2a0f9cf697f4c78b32ff4c02a66f03dcffa57efefac4f501e77dcd30b69e22",
+      "nativeQaSha256": "fa7bcc39aeb5317eaf242400e43c9b7c1d2e601efc2dbbd4b83c99fe458ac53f"
     },
     {
       "id": "mcat-foundation-pilot",
@@ -2274,7 +2274,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://students-residents.aamc.org/prepare-mcat-exam/whats-mcat-exam",
-      "itemCount": 240,
+      "itemCount": 340,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2282,12 +2282,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/mcat_foundation_pilot.json",
-      "sha256": "2a3795d1cfb14a2f350f7169cc4a554fc65092bddc410013745ce5ae2731015e",
+      "sha256": "b442db8f07bd8c105f703d2217bcb492b4ddce1782040dec62c3307a165b1ee8",
       "learningLibraryUrl": "./test_prep/mcat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/mcat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "65b045aee0827d97ba41ad01b8c8dee291aa2033e1ca49fdecb5b95254422f2d",
-      "nativeQaSha256": "4f884b705f9bbf56a2b7b7d0bde8e4f0ee06c8d5c2ef61bd8be7005f9eb9dba3"
+      "learningLibrarySha256": "1d80b06004ee0f84c140b80e8fe3c5d9ea3cb4a7edfa32b875427dadd7b25228",
+      "nativeQaSha256": "08ab0f02389adcd7b6d54e351652b194c0a1cac979fc83ad9be5018c9933e2e6"
     },
     {
       "id": "lsat-foundation-pilot",
@@ -2306,7 +2306,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.lsac.org/lsat/about",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2314,12 +2314,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/lsat_foundation_pilot.json",
-      "sha256": "f7d8edbcc28a29d76effba286e578d0d39636be8cf44b3e2dc0cbff13cf3f00d",
+      "sha256": "4b0869ce6e0809ee4bd3c80830e3f88cb4de7f2f169f84a53e230e650178c103",
       "learningLibraryUrl": "./test_prep/lsat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/lsat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42",
-      "nativeQaSha256": "a2aaa3c75527b407c5a48479e0c4460b6dfebfe97eff48a3707b9f7df0b9269d"
+      "learningLibrarySha256": "713b5581b32e4f3d5ee25b1ab8e1ed34b83a5ccfed97508786955a78b7ff2856",
+      "nativeQaSha256": "469d9635574ed133de650857ebb6759d0e9f7ea0969d75aa0ea8577fcb1b2252"
     },
     {
       "id": "gre-general-foundation-pilot",
@@ -2330,7 +2330,7 @@
       ],
       "title": "GRE General Test Independent Foundation Pilot",
       "shortTitle": "GRE General Pilot",
-      "description": "An independently authored, 100% text-accessible 220-question GRE General Test foundation pilot spanning 6 content areas (110 Verbal Reasoning + 110 Quantitative Reasoning; 110 Node-verified Quant routines), paired with a 6-chapter native learning library and 4 unscored GRE Analytical Writing & Strategy workshops.",
+      "description": "An independently authored, 100% text-accessible 320-question GRE General Test foundation pilot spanning 6 content areas (160 Verbal Reasoning + 160 Quantitative Reasoning; 160 Node-verified Quant routines), paired with a 6-chapter native learning library and 4 unscored GRE Analytical Writing & Strategy workshops.",
       "disclaimer": "Independent, unofficial GRE General Test preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by Educational Testing Service (ETS). GRE is a registered trademark of ETS. Zero copyrighted passages or PowerPrep questions are reproduced, and practice results never predict official 130-170 scaled scores.",
       "credentialOwner": "Educational Testing Service (Independent Unofficial Practice)",
       "status": "preview",
@@ -2338,7 +2338,7 @@
       "blueprintLabel": "GRE General Test Content Overview (Shorter Format Public Specification)",
       "blueprintEffective": "Public GRE General Test content specification reviewed 2026-12-01.",
       "officialBlueprintUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2348,12 +2348,12 @@
         "section-level-adaptive-digital"
       ],
       "packUrl": "./test_prep/gre_general_foundation_pilot.json",
-      "sha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
+      "sha256": "028631d9b91fa3d18246add9c299eabf2d818ab1d58623d2ed4e611dac3275da",
       "learningLibraryUrl": "./test_prep/gre_general_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gre_general_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
-      "nativeQaSha256": "ec4c06d2c2ea57dc394ab9ab60fcc91151d6d7f4cb008f50b593b7828cb656a9"
+      "learningLibrarySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
+      "nativeQaSha256": "0cfd9d01923c1dd45c6e5f75c632b563fc4bb308a5265d8ba1e545cd2d6d58e7"
     },
     {
       "id": "gmat-focus-foundation-pilot",
@@ -2372,7 +2372,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 3,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2380,12 +2380,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/gmat_focus_foundation_pilot.json",
-      "sha256": "410b1e8234f60ddddf0540ccb0d7f67dacba7eb1f70a1393990953387f83ad4b",
+      "sha256": "3b8315adeb82fe2f6d572da5bc8373b909e9af0f0b1aef91f88e3c401edc0aca",
       "learningLibraryUrl": "./test_prep/gmat_focus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/gmat_focus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "0a0fbb419784dd388775b966f655db268b3da37e55b8c2520a04be64cb048e6d",
-      "nativeQaSha256": "71784be6ad1e612a2744e820c821ccb11e9eb694e462d75f264100028a05440f"
+      "learningLibrarySha256": "f4397f2bd03429d5c5895c7e58875e4fb4b3cded3c59ecacb786f1d54c3ef53d",
+      "nativeQaSha256": "3d564c42589d8cf291a171c55b7ecac0f67f042bcb852820186528b2e7744f66"
     },
     {
       "id": "dat-foundation-pilot",
@@ -2404,7 +2404,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2412,12 +2412,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/dat_foundation_pilot.json",
-      "sha256": "859270ee84cf34e7efbf7bd82de4d82ded5556fbfdb01651643778054349f2a2",
+      "sha256": "811b7edad8150be2faa952cf0c127ee9af42ceb8181c2d4ec762038cbc133513",
       "learningLibraryUrl": "./test_prep/dat_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/dat_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a0c470f4a2a5e529aceb7173981943431c5f337134c5d5bc6650c574d1dea7f0",
-      "nativeQaSha256": "5393b11520865150411e70eabef50e14a9b1466feebb4aab22f3a0d8b14ff7e2"
+      "learningLibrarySha256": "b5075c9b292bd5837ce465db46d0e2fd932ca4bdb853725ab36fbddab8349c11",
+      "nativeQaSha256": "27eb3c0968024dfd8731c1ca742a68715b52914a4a81b73eef15cb44ff63347a"
     },
     {
       "id": "comptia-security-plus-foundation-pilot",
@@ -2428,7 +2428,7 @@
       ],
       "title": "CompTIA Security+ (SY0-701) Independent Foundation Pilot",
       "shortTitle": "CompTIA Security+ SY0-701",
-      "description": "An independently authored, 100% text-accessible 220-question CompTIA Security+ (SY0-701) foundation pilot spanning all 5 official domains (20/20 topics; 50 Node-verified CIDR, ALE/ROI, availability, CVSS, port, and cryptography routines), paired with a 5-chapter native learning library and 4 unscored PBQ & Incident Response workshops.",
+      "description": "An independently authored, 100% text-accessible 320-question CompTIA Security+ (SY0-701) foundation pilot spanning all 5 official domains (20/20 topics; 87 Node-verified CIDR, ALE/ROI, availability, CVSS, port, and cryptography routines), paired with a 5-chapter native learning library and 4 unscored PBQ & Incident Response workshops.",
       "disclaimer": "Independent, unofficial CompTIA Security+ (SY0-701) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Security+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.",
       "credentialOwner": "CompTIA (Independent Unofficial Practice)",
       "status": "preview",
@@ -2436,7 +2436,7 @@
       "blueprintLabel": "CompTIA Security+ (SY0-701) Public Exam Objectives",
       "blueprintEffective": "Public SY0-701 exam objectives reviewed 2026-12-01.",
       "officialBlueprintUrl": "https://www.comptia.org/certifications/security",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2446,12 +2446,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/comptia_security_plus_foundation_pilot.json",
-      "sha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
+      "sha256": "1835feea5ab69a73e6fe7e7ab9c4d576912e40cab19c393a15627c7b69d8ea0d",
       "learningLibraryUrl": "./test_prep/comptia_security_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_security_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
-      "nativeQaSha256": "917103970855ea593a5792ef60e04270df9d394b7a57e5489f1b2aef13d84468"
+      "learningLibrarySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
+      "nativeQaSha256": "0b67eecd669e40eef1ddfb4a9980ea602849a7e65e43a6998b4c604e20ea42bb"
     },
     {
       "id": "comptia-a-plus-foundation-pilot",
@@ -2470,7 +2470,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://www.comptia.org/training/resources/exam-objectives",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2478,12 +2478,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/comptia_a_plus_foundation_pilot.json",
-      "sha256": "b917453a84c107e6b7423331a2325f704d921d7b2556677c2ff4c6d1d8587401",
+      "sha256": "bd7ff9781ab8dadee0634a05a49d2a77419803a0ef7241b258cf85bd837a4d61",
       "learningLibraryUrl": "./test_prep/comptia_a_plus_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/comptia_a_plus_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e887d2b7ccabb1fb968de0755baeb80c241aa52a61b2e464053820f21c5d5f75",
-      "nativeQaSha256": "1a8d9494d281415ac6f0f31a3f3afe8fc889675240402dea8cd83291b3d28bf6"
+      "learningLibrarySha256": "e4a840bf132524be152ae4e53fa7f8723958002bccf9e947e2e9a9826f0eb533",
+      "nativeQaSha256": "4aba8bd5a2728fc362511c9d74840c9046f3a5d200a516a56f618170d90b75ae"
     },
     {
       "id": "aws-cloud-practitioner-foundation-pilot",
@@ -2502,7 +2502,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://aws.amazon.com/certification/certified-cloud-practitioner/",
-      "itemCount": 220,
+      "itemCount": 320,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2510,12 +2510,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot.json",
-      "sha256": "8ec539f60076fb580e9e43fd23e25841f060890b39742d23bf2da4db70705ddb",
+      "sha256": "286590f3200b3416abae73c966c53efc294e21aeaa71767aca5e4a86684bd8ae",
       "learningLibraryUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_qa.json",
-      "learningLibrarySha256": "27f85160630a1a8d75e45eed49e6f119140cdde77f0eb14a7d965171ab727ede",
-      "nativeQaSha256": "f587ae2732e377a30c9f0eb5a7ae1ce4318254d81c991520fa6fe13d8a346db2"
+      "learningLibrarySha256": "6be99b9c805b3915921070ea402ceb965c94bbed5258035b7164febac9c6dc96",
+      "nativeQaSha256": "1805f9d4569719b92eabf9d5d9fa1ed159ba8b964513c8bc56566122b3a9c556"
     },
     {
       "id": "comptia-network-plus-foundation-pilot",
@@ -2624,7 +2624,7 @@
       ],
       "title": "NCLEX-RN Next Generation (NGN) Independent Foundation Pilot",
       "shortTitle": "NCLEX-RN NGN",
-      "description": "An independently authored, 100% text-accessible 240-question NCLEX-RN Next Generation (NGN) foundation pilot spanning all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; 91 Node-verified dosage, IV drip, Parkland burn, ABG/anion-gap, MAP, Apgar, GCS, and drug-window routines), paired with a 6-chapter native learning library and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.",
+      "description": "An independently authored, 100% text-accessible 340-question NCLEX-RN Next Generation (NGN) foundation pilot spanning all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; 142 Node-verified dosage, IV drip, Parkland burn, ABG/anion-gap, MAP, Apgar, GCS, and drug-window routines), paired with a 6-chapter native learning library and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.",
       "disclaimer": "Independent, unofficial NCLEX-RN Next Generation (NGN) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by NCSBN. NCLEX and NCLEX-RN are registered trademarks of the National Council of State Boards of Nursing, Inc. Zero copyrighted exam items or official NGN case studies are reproduced, and practice results never constitute medical advice or predict official licensure outcomes.",
       "credentialOwner": "NCSBN (Independent Unofficial Practice)",
       "status": "preview",
@@ -2632,7 +2632,7 @@
       "blueprintLabel": "NCSBN NCLEX-RN Next Generation (NGN) Public Test Plan",
       "blueprintEffective": "Public NCLEX-RN NGN Test Plan reviewed 2026-12-01.",
       "officialBlueprintUrl": "https://www.nclex.com/test-plans.page",
-      "itemCount": 240,
+      "itemCount": 340,
       "domainCount": 4,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2642,12 +2642,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/nclex_rn_foundation_pilot.json",
-      "sha256": "797c0d746b454f5a0097323d323dc4494e2a855472263f1e2c072ad9e46097af",
+      "sha256": "4dd187b233b5a9bf2bcc832225ac5a38a1e2014d883b5204937eabdb1a08a21f",
       "learningLibraryUrl": "./test_prep/nclex_rn_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/nclex_rn_foundation_pilot_qa.json",
-      "learningLibrarySha256": "06392bab6fcbfe22ad1e3dd19b4660011b6fe33b8f5ef7862fcab8fc3973ecd5",
-      "nativeQaSha256": "7624e6c0204db21ad13a35e09a528c5ca590179b622a550886e1714515b03de5"
+      "learningLibrarySha256": "f732f303fc70cb4270a95f6cf8569685b101b2ad5b930129ace688aff943f707",
+      "nativeQaSha256": "fd82b6bf4e3123ea4426a93faaa539cac602f0f994d2adc3befa0dea7fc41d58"
     },
     {
       "id": "teas-7-foundation-pilot",

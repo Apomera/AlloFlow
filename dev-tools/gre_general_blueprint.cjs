@@ -36,7 +36,7 @@ const GRE_UNITS = [
     label: 'Domain 1 (Verbal): Text Completion',
     shortLabel: 'Verbal: Text Completion',
     examWeightRange: '~22% of Verbal Reasoning (single-, double-, and triple-blank synthesis)',
-    weight: 40 / 220,
+    weight: 58 / 320,
     topics: [
       'V1.1 Single-Blank Context Signals and Precision',
       'V1.2 Contrast, Concession, and Irony Pivots',
@@ -52,7 +52,7 @@ const GRE_UNITS = [
     label: 'Domain 2 (Verbal): Sentence Equivalence & Precision',
     shortLabel: 'Verbal: Sentence Equivalence',
     examWeightRange: '~15% of Verbal Reasoning (equivalent meaning and register matching)',
-    weight: 30 / 220,
+    weight: 44 / 320,
     topics: [
       'V2.1 Synonymous Meaning and Exact Register',
       'V2.2 Contrast and Qualification Equivalence Cues',
@@ -68,7 +68,7 @@ const GRE_UNITS = [
     label: 'Domain 3 (Verbal): Reading Comprehension & Arguments',
     shortLabel: 'Verbal: Reading & Arguments',
     examWeightRange: '~50% of Verbal Reasoning (passages and critical-reasoning arguments)',
-    weight: 40 / 220,
+    weight: 58 / 320,
     topics: [
       'V3.1 Main Idea, Primary Purpose, and Organization',
       'V3.2 Explicit Details, Evidence, and Sentence Function',
@@ -84,7 +84,7 @@ const GRE_UNITS = [
     label: 'Domain 4 (Quant): Arithmetic, Number Properties & Algebra',
     shortLabel: 'Quant: Arithmetic & Algebra',
     examWeightRange: '~40% of Quantitative Reasoning (number theory, percents, algebra)',
-    weight: 40 / 220,
+    weight: 58 / 320,
     topics: [
       'Q1.1 Integers, Divisibility, Remainders, and Primes',
       'Q1.2 Fractions, Percents, Ratios, and Work Rates',
@@ -100,7 +100,7 @@ const GRE_UNITS = [
     label: 'Domain 5 (Quant): Geometry & Coordinate Plane',
     shortLabel: 'Quant: Geometry & Coordinates',
     examWeightRange: '~25% of Quantitative Reasoning (triangles, circles, solids, lines)',
-    weight: 34 / 220,
+    weight: 50 / 320,
     topics: [
       'Q2.1 Lines, Angles, Triangles, and Polygons',
       'Q2.2 Circles, Arcs, Sectors, and Inscribed Figures',
@@ -116,7 +116,7 @@ const GRE_UNITS = [
     label: 'Domain 6 (Quant): Data Analysis, Probability & Comparison',
     shortLabel: 'Quant: Data & Comparisons',
     examWeightRange: '~35% of Quantitative Reasoning (statistics, probability, QC bounds)',
-    weight: 36 / 220,
+    weight: 52 / 320,
     topics: [
       'Q3.1 Mean, Median, Weighted Averages, and Standard Deviation',
       'Q3.2 Counting, Permutations, Combinations, and Overlapping Sets',

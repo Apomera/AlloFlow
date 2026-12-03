@@ -2186,7 +2186,7 @@
     }
 
     lines.push('');
-    lines.push('Code names only. Informal classroom progress data generated offline without AI.');
+    lines.push('Code names only. Informal classroom progress data generated offline in this browser.');
     return lines.join('\n');
   }
   function drawGroupCopyBar(mtssPayload) {
@@ -2296,6 +2296,8 @@
         input.id = 'group-search';
         input.type = 'search';
         input.setAttribute('autocomplete', 'off');
+        input.setAttribute('aria-keyshortcuts', '/');
+        input.placeholder = 'Code name (press /)';
         input.value = state.groupQuery || '';
         var clearSearchBtn = button('btn btn-text btn-small', 'Clear');
         clearSearchBtn.id = 'group-search-clear';
@@ -2334,6 +2336,20 @@
         countSpan.setAttribute('role', 'status');
         add(bar, lab, input, clearSearchBtn, countSpan);
         viewGroup.insertBefore(bar, groupTable);
+        if (!state._groupSearchShortcutWired) {
+          state._groupSearchShortcutWired = true;
+          doc.addEventListener('keydown', function (ev) {
+            if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            var t = ev.target;
+            var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+            var gs = $('group-search');
+            if (!gs || gs.disabled || gs.hidden || (gs.closest && gs.closest('[hidden]'))) return;
+            ev.preventDefault();
+            if (typeof gs.focus === 'function') gs.focus();
+            if (typeof gs.select === 'function') gs.select();
+          });
+        }
       } else if (existing && $('group-search')) {
         $('group-search').value = state.groupQuery || '';
         if ($('group-search-clear')) $('group-search-clear').hidden = !String(state.groupQuery || '').trim();
@@ -3207,6 +3223,120 @@
     }
     return box;
   }
+  function formatLearnerProgressNote(learner, seriesList) {
+    if (!learner) return '';
+    var lines = [];
+    var first = learner.sessions.filter(function (s) { return s.date; })[0];
+    lines.push('AlloFlow Student Progress Note \u2014 ' + learner.label);
+    lines.push('Results: ' + count(learner.count, 'result') + (first ? (', ' + dateRange(first.date, learner.lastDate)) : ''));
+    var list = Array.isArray(seriesList) ? seriesList : [];
+    var measureLines = [];
+    list.forEach(function (series) {
+      var pts = Array.isArray(series && series.points) ? series.points : [];
+      if (!pts.length) return;
+      var firstPt = pts[0];
+      var lastPt = pts[pts.length - 1];
+      var fmtVal = function (pt) {
+        if (!pt || pt.value == null) return '';
+        return series.percent ? (pt.value + '%') : (pt.value + (series.unitName ? (' ' + series.unitName) : ''));
+      };
+      var latestTxt = fmtVal(lastPt);
+      if (!latestTxt) return;
+      var line = '- ' + series.name + ': ' + latestTxt + (lastPt.date ? (' (' + lastPt.date + ')') : '');
+      if (pts.length >= 2) {
+        var firstTxt = fmtVal(firstPt);
+        if (firstTxt) line += ' \u00b7 ' + pts.length + ' points (start ' + firstTxt + ')';
+      }
+      measureLines.push(line);
+    });
+    if (measureLines.length) {
+      lines.push('');
+      lines.push('Measures & practice:');
+      measureLines.forEach(function (l) { lines.push(l); });
+    }
+    var supports = [];
+    (learner.sessions || []).forEach(function (sess) {
+      var sups = sess && sess.supports;
+      if (Array.isArray(sups)) {
+        sups.forEach(function (sp) {
+          var s = String(sp || '').trim();
+          if (s && supports.indexOf(s) < 0) supports.push(s);
+        });
+      }
+      if (sess && sess.untimed && supports.indexOf('Untimed accommodation') < 0) supports.push('Untimed accommodation');
+      if (sess && sess.readAloudAccommodation && supports.indexOf('Read aloud (Check)') < 0) supports.push('Read aloud (Check)');
+    });
+    if (supports.length) {
+      lines.push('');
+      lines.push('Supports noted: ' + supports.slice(0, 8).join(', '));
+    }
+    lines.push('');
+    lines.push('Code name only. Informal classroom progress data generated offline in this browser.');
+    return lines.join('\n');
+  }
+  function drawLearnerCopyBar(body, learner, seriesList) {
+    if (!body || !learner) return;
+    var bar = el('div', 'group-copy-bar no-print');
+    bar.id = 'learner-copy-bar';
+    var btn = button('btn btn-small', 'Copy student note');
+    btn.id = 'copy-learner-summary';
+    btn.setAttribute('data-copy-learner-summary', '1');
+    var saidSpan = el('span', 'hint', '');
+    saidSpan.id = 'copy-learner-said';
+    saidSpan.setAttribute('role', 'status');
+    saidSpan.hidden = true;
+    var box = el('div', 'copy-summary-wrap');
+    box.id = 'copy-learner-box';
+    box.hidden = true;
+    add(bar, btn, saidSpan, box);
+    btn.addEventListener('click', function () {
+      var text = formatLearnerProgressNote(learner, seriesList);
+      if (!text) return;
+      var manual = function () {
+        box.textContent = '';
+        var area = el('textarea', 'copy-summary-box');
+        area.readOnly = true;
+        area.rows = 8;
+        area.setAttribute('aria-label', 'Student progress note text');
+        area.value = text;
+        box.appendChild(area);
+        box.hidden = false;
+        saidSpan.textContent = 'This browser did not let the page copy. Select all of the text below and copy it.';
+        saidSpan.hidden = false;
+        area.focus();
+        area.select();
+        say(saidSpan.textContent);
+      };
+      var onCopied = function () {
+        box.hidden = true;
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy student note'; }, 2000);
+        saidSpan.textContent = 'Copied student progress note for ' + learner.label + '.';
+        saidSpan.hidden = false;
+        say(saidSpan.textContent);
+      };
+      var execFallback = function () {
+        try {
+          if (doc && doc.body && typeof doc.execCommand === 'function') {
+            var ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            doc.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        manual();
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    add(body, bar);
+  }
   function drawLearner() {
     clearOnePagePrint();
     var body = $('learner-body');
@@ -3229,6 +3359,7 @@
       seriesList.push({ key: p.measure, kind: 'paper', name: p.name, unitName: '', percent: false, points: [], dates: 0, formKey: '' });
     });
     seriesList.forEach(function (series, i) { measures.appendChild(drawMeasure(learner, series, i + 1)); });
+    drawLearnerCopyBar(body, learner, seriesList);
     add(body, measures);
     // Section 3: "Help needed" view for sound skills help-ladder items (counts/averages from this student's own answers only).
     if (typeof reader.helpNeededReport === 'function') {

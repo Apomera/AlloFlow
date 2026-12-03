@@ -22,7 +22,7 @@ const GMAT_UNITS = [
     weight: 0.34,
     officialWeightMin: 33,
     officialWeightMax: 34,
-    targetItems: 75,
+    targetItems: 110,
   },
   {
     id: 'gmat-verbal',
@@ -32,7 +32,7 @@ const GMAT_UNITS = [
     weight: 0.32,
     officialWeightMin: 33,
     officialWeightMax: 34,
-    targetItems: 70,
+    targetItems: 100,
   },
   {
     id: 'gmat-data-insights',
@@ -42,7 +42,7 @@ const GMAT_UNITS = [
     weight: 0.34,
     officialWeightMin: 33,
     officialWeightMax: 34,
-    targetItems: 75,
+    targetItems: 110,
   },
 ];
 
@@ -191,6 +191,16 @@ function verifyGmatCoreRoutines() {
       // Sorted revenue margins [11, 14, 18, 22, 27, 31] -> median = (18+22)/2 = 20%
       const arr = [27, 11, 31, 18, 14, 22].sort((a, b) => a - b);
       assertClose((arr[2] + arr[3]) / 2, 20, 1e-9, 'table-median');
+    }],
+    ['factorial-trailing-zeros-45', () => {
+      assertEqual(Math.floor(45 / 5) + Math.floor(45 / 25), 10, 'zeros-45!');
+    }],
+    ['vieta-sum-of-squares', () => {
+      // 2x^2 - 14x + 18 = 0 -> r+s=7, rs=9 -> r^2+s^2 = 49 - 18 = 31
+      assertEqual(7 * 7 - 2 * 9, 31, 'vieta-sq');
+    }],
+    ['unit-target-sum-320', () => {
+      assertEqual(GMAT_UNITS.reduce((s, u) => s + u.targetItems, 0), 320, 'gmat-320');
     }],
   ];
   for (const [, fn] of checks) fn();

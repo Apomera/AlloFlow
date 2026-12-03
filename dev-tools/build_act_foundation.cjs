@@ -3,8 +3,8 @@
 
 // Builder for the ACT Enhanced Independent Foundation Pilot Pack (act-foundation-pilot)
 // and its companion Native Learning Library (act-foundation-pilot-learning-library).
-// 220 original text-accessible items (55 English, 60 Math, 50 Reading, 55 Science Reasoning),
-// exact [55,55,55,55] A-D balance, 44 five-item banks, >= 45 programmatically verified Math & Science routines.
+// 320 original text-accessible items (80 English, 85 Math, 75 Reading, 80 Science Reasoning),
+// exact [80,80,80,80] A-D balance, 64 five-item banks, >= 135 programmatically verified Math & Science routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -24,6 +24,8 @@ const { ACT_CHAPTER_SPECS, buildActDiagrams } = require('./act_lessons.cjs');
 const { buildActStudyLayers } = require('./act_study_layers.cjs');
 const { ACT_ITEMS_ENG_MATH } = require('./act_items_eng_math.cjs');
 const { ACT_ITEMS_READ_SCI } = require('./act_items_read_sci.cjs');
+const { ACT_ITEMS_WAVE1_ENG_MATH } = require('./act_items_wave1_eng_math.cjs');
+const { ACT_ITEMS_WAVE1_READ_SCI } = require('./act_items_wave1_read_sci.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'act-foundation-pilot';
@@ -221,10 +223,15 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items with exact [55,55,55,55] non-cyclic A-D balance
-  const rawItems = [...ACT_ITEMS_ENG_MATH, ...ACT_ITEMS_READ_SCI];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 ACT Enhanced items, got ${rawItems.length}.`);
+  // 3. Build 320 Original Items with exact [80,80,80,80] non-cyclic A-D balance
+  const rawItems = [
+    ...ACT_ITEMS_ENG_MATH,
+    ...ACT_ITEMS_READ_SCI,
+    ...ACT_ITEMS_WAVE1_ENG_MATH,
+    ...ACT_ITEMS_WAVE1_READ_SCI,
+  ];
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 ACT Enhanced items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -294,11 +301,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 45) {
-    throw new Error(`Expected >= 45 verified ACT Math/Science routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 135) {
+    throw new Error(`Expected >= 135 verified ACT Math/Science routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -335,6 +342,7 @@ function main() {
   const pack = {
     schemaVersion: 1,
     itemSchemaVersion: 2,
+    batchSize: 5,
     id: PACK_ID,
     title: 'ACT Enhanced Independent Foundation Pilot',
     shortTitle: 'ACT Enhanced',

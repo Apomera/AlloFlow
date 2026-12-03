@@ -1440,6 +1440,26 @@
         var list = b && typeof b === 'object' ? (Array.isArray(b.languages) ? b.languages : (Array.isArray(b.langs) ? b.langs : (Array.isArray(b.codes) ? b.codes : (b.packs && typeof b.packs === 'object' ? Object.keys(b.packs) : [])))) : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []);
         return list.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
       })(),
+      bilingualGlossary: (function () {
+        var raw = (lesson.bilingual && typeof lesson.bilingual === 'object' && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object')
+          ? lesson.bilingual.glossary
+          : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? lesson.bilingualGlossary : null);
+        var out = {};
+        if (!raw || Array.isArray(raw)) return out;
+        Object.keys(raw).slice(0, 60).forEach(function (term) {
+          if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+          var map = raw[term];
+          if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+          var kept = {};
+          Object.keys(map).slice(0, 12).forEach(function (code) {
+            var lc = String(code || '').trim().toLowerCase();
+            var val = typeof map[code] === 'string' ? clipKey(map[code]).slice(0, 160) : '';
+            if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+          });
+          if (Object.keys(kept).length) out[clipKey(term).slice(0, 80)] = kept;
+        });
+        return out;
+      })(),
       voice: voice,
       learner: codeName(manifest.learner || ''),
       clips: clips,

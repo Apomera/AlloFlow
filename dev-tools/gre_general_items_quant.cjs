@@ -45,7 +45,7 @@ const GRE_ITEMS_QUANT = [
   },
   {
     unit: 4, topicId: 'Q1.1', practiceId: 'GRE4', difficulty: 'foundational', cognitiveProcess: 'apply',
-    prompt: 'When positive integer n is divided by 9, the remainder is 4. What is the remainder when 3n + 5 is divided by 9?',
+    prompt: 'A positive integer n satisfies n ≡ 4 (mod 9) in modular arithmetic. Applying remainder rules, what remainder results when 3n + 5 is divided by 9?',
     answer: '8',
     distractors: ['3', '5', '7'],
     rationale: 'Write n = 9k + 4 for some integer k. Substituting gives 3n + 5 = 3(9k + 4) + 5 = 27k + 17 = 9(3k + 1) + 8, leaving remainder 8 upon division by 9.',
@@ -1322,7 +1322,7 @@ const GRE_ITEMS_QUANT = [
   },
   {
     unit: 6, topicId: 'Q3.3', practiceId: 'GRE6', difficulty: 'foundational', cognitiveProcess: 'apply',
-    prompt: 'Events A and B are independent with P(A) = 0.40 and P(B) = 0.50. What is P(A or B)?',
+    prompt: 'In a reliability audit, independent components A and B activate with probabilities P(A) = 0.40 and P(B) = 0.50. What is the union probability P(A or B) that at least one component activates?',
     answer: '0.70',
     distractors: ['0.90', '0.20', '0.60'],
     rationale: 'Because A and B are independent, P(A and B) = 0.40 * 0.50 = 0.20. By the addition rule, P(A or B) = 0.40 + 0.50 - 0.20 = 0.70.',
@@ -1596,8 +1596,11 @@ const GRE_ITEMS_QUANT = [
 }
 
 function verifyGreQuantMath() {
-  return GRE_ITEMS_QUANT.filter((it) => typeof it.verify === 'function').map((it) => ({
-    topicId: it.topicId,
+  const { GRE_ITEMS_QUANT_WAVE2 } = require('./gre_general_items_quant_wave2.cjs');
+  return [...GRE_ITEMS_QUANT, ...GRE_ITEMS_QUANT_WAVE2]
+    .filter((it) => typeof it.verify === 'function')
+    .map((it) => ({
+      topicId: it.topicId,
     prompt: it.prompt,
     ok: Boolean(it.verify()),
   }));

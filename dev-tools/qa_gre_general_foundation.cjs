@@ -28,27 +28,32 @@ const reportPath = path.join(root, 'test_prep', 'gre_general_foundation_pilot_qa
 const PRE_MIRROR = process.argv.includes('--pre-mirror');
 
 const CROSS_PACK_FILES = [
+  'gmat_focus_foundation_pilot.json',
   'lsat_foundation_pilot.json',
-  'mcat_foundation_pilot.json',
   'digital_sat_foundation_pilot.json',
   'act_foundation_pilot.json',
+  'psat_nmsqt_foundation_pilot.json',
+  'mcat_foundation_pilot.json',
+  'dat_foundation_pilot.json',
+  'ap_statistics_foundation_pilot.json',
+  'ap_calculus_ab_foundation_pilot.json',
 ];
 
 const expectedDomainCounts = {
-  'verbal-text-completion': 40,
-  'verbal-sentence-equivalence': 30,
-  'verbal-reading-comprehension': 40,
-  'quant-arithmetic-algebra': 40,
-  'quant-geometry': 34,
-  'quant-data-analysis': 36,
+  'verbal-text-completion': 58,
+  'verbal-sentence-equivalence': 44,
+  'verbal-reading-comprehension': 58,
+  'quant-arithmetic-algebra': 58,
+  'quant-geometry': 50,
+  'quant-data-analysis': 52,
 };
 const expectedSkills = GRE_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-domain-coverage', 'All 6 GRE General domains (110 Verbal + 110 Quant = 220 items), all 24 topics, and all 6 skills are covered.'],
-  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [6,6,6,6] A-D balance, and choice-length parity.'],
-  ['math-verification', 'At least 60 GRE Quantitative Reasoning items pass direct programmatic verification in Node with 0 failures.'],
+  ['asset-identity', 'Pack/library identity, version, internal-preview state, batchSize 5, and companion cross-links are consistent.'],
+  ['blueprint-and-domain-coverage', 'All 6 GRE General domains (160 Verbal + 160 Quant = 320 items), all 24 topics, and all 6 skills are covered.'],
+  ['one-best-answer', 'Every item and inline KC has 4 distinct choices, valid key, exact [80,80,80,80] / [6,6,6,6] A-D balance, and choice-length parity.'],
+  ['math-verification', 'At least 160 GRE Quantitative Reasoning items pass direct programmatic verification in Node with 0 failures.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and skill.'],
   ['library-inventory', 'All native study layers match declared summary counts (6 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 6 aids, 6 diagrams, 6 quickRef, 30 glossary, 6 playbooks, 4 workshops, 10 sessions).'],
@@ -57,7 +62,7 @@ const signalDefinitions = [
   ['rights-boundary', 'Unofficial, non-affiliated ETS disclaimer and zero copyrighted ETS content flags remain intact.'],
   ['accessibility-boundary', 'Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.'],
   ['text-hygiene', 'Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.'],
-  ['prompt-originality', 'Zero internal or cross-pack (LSAT, MCAT, Digital SAT, ACT) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.'],
+  ['prompt-originality', 'Zero internal or cross-pack (9 admissions/AP peers) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -154,19 +159,19 @@ requireCondition(
   domains.length === 6 &&
     Object.entries(expectedDomainCounts).every(([id, cnt]) => domains.some((d) => d.id === id && d.itemCount === cnt)) &&
     Math.abs(domains.reduce((s, d) => s + Number(d.weight || 0), 0) - 1) < 1e-10,
-  'blueprint-and-domain-coverage', 'Exactly 6 GRE General domains (110 Verbal + 110 Quant = 220 items) with weights summing to 1.0 are required.'
+  'blueprint-and-domain-coverage', 'Exactly 6 GRE General domains (160 Verbal + 160 Quant = 320 items) with weights summing to 1.0 are required.'
 );
 const answerCounts = countBy(items, (i) => i.answerIndex);
 const unitCounts = countBy(items, (i) => i.domainId);
 const skillCounts = countBy(items, (i) => i.practiceId);
-requireCondition(items.length === 220 && new Set(items.map((i) => i.id)).size === 220, 'asset-identity', 'Pack must contain 220 unique items.');
+requireCondition(items.length === 320 && new Set(items.map((i) => i.id)).size === 320 && pack.batchSize === 5, 'asset-identity', 'Pack must contain 320 unique items with batchSize 5.');
 requireCondition(
-  answerCounts[0] === 55 && answerCounts[1] === 55 && answerCounts[2] === 55 && answerCounts[3] === 55,
-  'one-best-answer', `Answer keys must be balanced 55/55/55/55 across A-D, got ${JSON.stringify(answerCounts)}.`
+  answerCounts[0] === 80 && answerCounts[1] === 80 && answerCounts[2] === 80 && answerCounts[3] === 80,
+  'one-best-answer', `Answer keys must be balanced 80/80/80/80 across A-D, got ${JSON.stringify(answerCounts)}.`
 );
 requireCondition(
-  Array.isArray(pack.sections) && pack.sections.length === 44 && pack.sections.every((s) => s.itemIds?.length === 5),
-  'asset-identity', 'Pack must expose 44 complete five-item banks.'
+  Array.isArray(pack.sections) && pack.sections.length === 64 && pack.sections.every((s) => s.itemIds?.length === 5),
+  'asset-identity', 'Pack must expose 64 complete five-item banks.'
 );
 requireCondition(expectedSkills.every((s) => (skillCounts[s] || 0) > 0), 'blueprint-and-domain-coverage', 'All 6 GRE General reasoning skills must be covered.');
 
@@ -174,8 +179,8 @@ requireCondition(expectedSkills.every((s) => (skillCounts[s] || 0) > 0), 'bluepr
 const mathResults = verifyGreQuantMath();
 const mathFailures = mathResults.filter((r) => !r.ok);
 requireCondition(
-  mathResults.length >= 60 && mathFailures.length === 0,
-  'math-verification', `Expected >= 60 verified Quant routines with 0 failures; got ${mathResults.length} checked, ${mathFailures.length} failed.`
+  mathResults.length >= 160 && mathFailures.length === 0,
+  'math-verification', `Expected >= 160 verified Quant routines with 0 failures; got ${mathResults.length} checked, ${mathFailures.length} failed.`
 );
 
 // 4. Item-level validation
@@ -236,9 +241,11 @@ for (let i = 0; i < prompts.length; i += 1) {
   }
 }
 const crossPackOverlaps = [];
+let crossPackPeersChecked = 0;
 for (const otherFile of CROSS_PACK_FILES) {
   const otherPath = path.join(root, 'test_prep', otherFile);
   if (!fs.existsSync(otherPath)) continue;
+  crossPackPeersChecked += 1;
   const otherPack = JSON.parse(fs.readFileSync(otherPath, 'utf8'));
   const otherItems = Array.isArray(otherPack.items) ? otherPack.items : [];
   const otherPrepared = otherItems.map((it) => ({ id: it.id, norm: normalizeText(it.prompt), tokens: tokenSet(it.prompt) }));
@@ -252,7 +259,11 @@ for (const otherFile of CROSS_PACK_FILES) {
   }
 }
 requireCondition(nearDuplicatePairs.length === 0, 'prompt-originality', `Detected ${nearDuplicatePairs.length} internal duplicate/near-duplicate prompt pairs.`);
-requireCondition(crossPackOverlaps.length === 0, 'prompt-originality', `Detected ${crossPackOverlaps.length} cross-pack overlap(s): ${JSON.stringify(crossPackOverlaps.slice(0, 5))}`);
+requireCondition(
+  crossPackPeersChecked === CROSS_PACK_FILES.length && crossPackOverlaps.length === 0,
+  'prompt-originality',
+  `Cross-pack check (${crossPackPeersChecked}/${CROSS_PACK_FILES.length} peers) detected ${crossPackOverlaps.length} overlap(s): ${JSON.stringify(crossPackOverlaps.slice(0, 5))}`
+);
 
 // 6. Text hygiene
 const packH = scanTextHygiene(pack, 'pack');
@@ -323,7 +334,7 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 7,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 10,
   'blueprint-core-integrity',
   `Blueprint core failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, empty=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolved=${blueprintCoverage.crossReferences.unresolvedCount}, adv=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}`
 );
@@ -387,6 +398,7 @@ const report = {
     workshopCount: workshops.length,
     studySessionCount: (library.studySessionPlans || []).length,
     nearDuplicatePairCount: nearDuplicatePairs.length,
+    crossPackPeersChecked,
     crossPackOverlapCount: crossPackOverlaps.length,
     mojibakeCount: allMoj.length,
     gluedWordCount: allGlued.length,

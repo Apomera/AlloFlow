@@ -180,7 +180,7 @@ describe('Wave 80 Task 3: Add Up Results 1-Click Copy Class Summary', () => {
     expect(copied[0]).toContain('Class progress summary \u2014');
     expect(copied[0]).toContain('Group medians (timed checks):');
     expect(copied[0]).toContain('Suggested MTSS bands:');
-    expect(copied[0]).toContain('Code names only. Informal classroom progress data generated offline without AI.');
+    expect(copied[0]).toContain('Code names only. Informal classroom progress data generated offline in this browser.');
     expect(copyBtn.textContent).toBe('Copied');
     expect(saidSpan.hidden).toBe(false);
     expect(saidSpan.textContent).toContain('Copied class summary for');

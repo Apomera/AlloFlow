@@ -1645,6 +1645,29 @@
     if (preparedPreviewHtml) parts.push(fileSize(preparedPreviewHtml.length) + '.');
     lineEl.textContent = parts[0] + '. ' + parts.slice(1).join(' ');
     box.hidden = false;
+    if (handoff && typeof handoff.mountSummaryCopyButton === 'function') {
+      handoff.mountSummaryCopyButton(box, {
+        id: 'sr-copy-summary',
+        append: true,
+        announce: say,
+        getText: function () {
+          var pool = currentPool();
+          var langs = cleanHomeLanguages(selectedHomeLangs);
+          var langTxt = langs.length ? langs.join(', ').toUpperCase() : 'English only';
+          var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+          var titleTxt = (titleInput && titleInput.value.trim()) || (customVal ? 'My own list' : modeName(modeId)) || 'Symbol Runner';
+          var symList = pool.slice(0, 20).map(function (s) { return s.display; }).join(', ') + (pool.length > 20 ? ', ...' : '');
+          var lines = [
+            'AlloFlow Symbol Runner \u2014 ' + titleTxt,
+            'Summary: ' + lineEl.textContent,
+          ];
+          if (symList) lines.push('Symbols (' + pool.length + '): ' + symList);
+          lines.push('Home languages: ' + langTxt + ' \u00b7 Station Mode: ' + (stationModeCheck && stationModeCheck.checked ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          lines.push('Runs offline in any browser with no internet connection.');
+          return lines.join('\n');
+        },
+      });
+    }
   }
 
   var previewGen = 0;
@@ -1755,11 +1778,19 @@
             if (srPlBtn) srPlBtn.hidden = false;
           }
           if (srActionsRow && handoff && typeof handoff.renderReadinessBar === 'function') {
+            var srBytes = preparedPreviewHtml
+              ? (typeof TextEncoder === 'function' ? new TextEncoder().encode(preparedPreviewHtml).length : preparedPreviewHtml.length)
+              : 0;
+            var srPoolCount = currentPool().length;
+            var srModeTxt = pMode === 'check'
+              ? (untimedCheck && untimedCheck.checked ? 'Check \u00b7 Untimed' : 'Check \u00b7 1 min')
+              : 'Practice';
             handoff.renderReadinessBar(srActionsRow, {
-              bytes: preparedPreviewHtml ? preparedPreviewHtml.length : 0,
+              bytes: srBytes,
               homeLanguages: cleanHomeLanguages(selectedHomeLangs),
               stationMode: !!(stationModeCheck && stationModeCheck.checked),
               qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+              extra: (srPoolCount ? (srPoolCount + (srPoolCount === 1 ? ' symbol' : ' symbols') + ' \u00b7 ') : '') + srModeTxt,
             });
           }
         }

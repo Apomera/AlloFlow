@@ -29,7 +29,7 @@
   function syllablesOf(word) { var found = table ? table.lookup(word) : null; return found && !found.check ? found.parts : null; }
   function tableSource() { var src = table && table.source ? table.source : null; return src ? [src.moby, src.cmudict].filter(function (v) { return typeof v === 'string' && v; }).join('; checked against ') : ''; }
   // clips: { "the sentence": { uri, ms, voice, source } }, by the builder's key for a sentence.
-  var state = { sentences: [], total: 0, clips: Object.create(null), customSupports: [], questions: [], draftQuestions: [], questionClips: Object.create(null), nextQSeq: 1, supportClips: Object.create(null), glossaryClips: Object.create(null), draftSupImg: '', draftSupAlt: '', draftSupSet: '', draftSupCredit: '', nextSupSeq: 1, hiddenPics: Object.create(null), previewPage: 0, stationMode: false, homeLanguages: [], ready: false, getting: false, making: false, stop: null, makeRun: 0, mp3: false, playing: null, rec: null, built: null, baseHtml: '', made: null, fileUrl: '', unsaved: false };
+  var state = { sentences: [], total: 0, clips: Object.create(null), customSupports: [], questions: [], draftQuestions: [], questionClips: Object.create(null), nextQSeq: 1, supportClips: Object.create(null), glossaryClips: Object.create(null), draftSupImg: '', draftSupAlt: '', draftSupSet: '', draftSupCredit: '', nextSupSeq: 1, hiddenPics: Object.create(null), previewPage: 0, stationMode: false, homeLanguages: [], bilingualGlossary: {}, starterId: '', ready: false, getting: false, making: false, stop: null, makeRun: 0, mp3: false, playing: null, rec: null, built: null, baseHtml: '', made: null, fileUrl: '', unsaved: false };
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -37,6 +37,52 @@
       if (/^[a-z]{2,8}$/.test(code) && out.indexOf(code) < 0) out.push(code);
     });
     return out;
+  }
+  function cleanGlossaryObj(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var map = raw[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = {};
+      Object.keys(map).slice(0, 12).forEach(function (code) {
+        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
+        var lc = String(code).trim().toLowerCase();
+        var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+      });
+      if (Object.keys(kept).length) out[term] = kept;
+    });
+    return out;
+  }
+  function parseGlossaryText(text) {
+    var out = {};
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').slice(0, 60).forEach(function (rawLine) {
+      var parts = rawLine.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parts.length < 2) return;
+      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var map = {};
+      parts.slice(1).forEach(function (pair) {
+        var idx = pair.indexOf(':');
+        if (idx <= 0) return;
+        var code = pair.slice(0, idx).trim().toLowerCase();
+        var val = pair.slice(idx + 1).replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (/^[a-z]{2,8}$/.test(code) && val) map[code] = val;
+      });
+      if (Object.keys(map).length) out[term] = map;
+    });
+    return out;
+  }
+  function formatGlossaryText(glossary) {
+    var clean = cleanGlossaryObj(glossary);
+    return Object.keys(clean).map(function (term) {
+      var map = clean[term];
+      var pairs = Object.keys(map).map(function (code) { return code + ':' + map[code]; });
+      return [term].concat(pairs).join(' | ');
+    }).join('\n');
   }
   var FALLBACK_BI_LANGS = [
     { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
@@ -50,6 +96,40 @@
     { code: 'sw', label: 'Swahili (Kiswahili)' },
     { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
   ];
+  function resolveStarterPassageGlossary() {
+    if (!Array.isArray(STARTER_PASSAGES) || !STARTER_PASSAGES.length) return null;
+    var rawText = String(($('f-text') && $('f-text').value) || '').trim();
+    if (!rawText) return null;
+    if (state.starterId) {
+      for (var si = 0; si < STARTER_PASSAGES.length; si++) {
+        var st = STARTER_PASSAGES[si];
+        if (st && st.id === state.starterId && st.suggestedGlossary) {
+          if (String(st.text || '').trim() === rawText) return st.suggestedGlossary;
+          break;
+        }
+      }
+    }
+    var low = rawText.toLowerCase();
+    var wordBag = Object.create(null);
+    (low.match(/[a-z\u00c0-\u024f]+/g) || []).forEach(function (w) { wordBag[w] = true; });
+    var best = null, bestHits = 0;
+    for (var i = 0; i < STARTER_PASSAGES.length; i++) {
+      var cand = STARTER_PASSAGES[i];
+      if (!cand || !cand.suggestedGlossary) continue;
+      var keys = Object.keys(cand.suggestedGlossary);
+      var hits = 0;
+      for (var k = 0; k < keys.length; k++) {
+        var term = keys[k].toLowerCase();
+        var esVal = cand.suggestedGlossary[keys[k]] && typeof cand.suggestedGlossary[keys[k]].es === 'string'
+          ? cand.suggestedGlossary[keys[k]].es.toLowerCase() : '';
+        var matchTerm = term && (term.indexOf(' ') >= 0 ? low.indexOf(term) >= 0 : !!wordBag[term]);
+        var matchEs = esVal && (esVal.indexOf(' ') >= 0 ? low.indexOf(esVal) >= 0 : !!wordBag[esVal]);
+        if (matchTerm || matchEs) hits++;
+      }
+      if (hits >= 3 && hits > bestHits) { bestHits = hits; best = cand; }
+    }
+    return best ? best.suggestedGlossary : null;
+  }
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
     if (box) {
@@ -65,6 +145,31 @@
     });
     var sb = win.AlloPacketStationBilingual;
     if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    var glossInput = $('f-glossary');
+    if (glossInput) {
+      var glossText = formatGlossaryText(state.bilingualGlossary);
+      if (doc.activeElement !== glossInput && glossInput.value !== glossText) glossInput.value = glossText;
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountGlossaryEditor === 'function') {
+        win.AlloPacketHandoff.mountGlossaryEditor(glossInput);
+      }
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountStarterGlossaryButton === 'function') {
+        win.AlloPacketHandoff.mountStarterGlossaryButton(glossInput, {
+          buttonId: 'ra-load-starter-glossary',
+          getLabel: function (n) { return 'Load passage glossary (' + n + ' terms)'; },
+          getGlossary: resolveStarterPassageGlossary,
+          getSelectedLanguages: function () { return cleanHomeLanguages(state.homeLanguages); },
+          onLoad: function (picked, loadedCodes) {
+            var cur = cleanHomeLanguages(state.homeLanguages);
+            loadedCodes.forEach(function (c) { if (cur.indexOf(c) < 0) cur.push(c); });
+            state.homeLanguages = cur;
+            state.bilingualGlossary = cleanGlossaryObj(picked);
+            state.unsaved = true;
+            syncStationBilingualUi();
+            refreshFile();
+          },
+        });
+      }
+    }
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -1036,6 +1141,7 @@
     }
     updateSyllablePreview(state.sentences);
     updateReadability(state.sentences);
+    syncStationBilingualUi();
   }
 
   function stateLine(row) {
@@ -2051,6 +2157,7 @@
       printSupports: !($('print-supports') && !$('print-supports').checked),
       stationMode: !!state.stationMode,
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
     };
   }
   function applyPresetData(d) {
@@ -2081,6 +2188,7 @@
     if ($('print-supports') && typeof d.printSupports === 'boolean') $('print-supports').checked = d.printSupports;
     if (typeof d.stationMode === 'boolean') state.stationMode = d.stationMode;
     if (Array.isArray(d.homeLanguages)) state.homeLanguages = cleanHomeLanguages(d.homeLanguages);
+    if (d.bilingualGlossary && typeof d.bilingualGlossary === 'object') state.bilingualGlossary = cleanGlossaryObj(d.bilingualGlossary);
     syncStationBilingualUi();
     state.unsaved = true;
     syncLangUi();
@@ -2430,12 +2538,51 @@
       if (raPlBtn) raPlBtn.hidden = false;
     }
     if (raActionsRow && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderReadinessBar === 'function') {
+      var raAudioBadge = made.recorded ? (made.recorded + ' recorded') : 'Reading tools only';
+      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      var glossCount = Object.keys(glossObj).length;
+      var effectiveLangs = cleanHomeLanguages(state.homeLanguages);
+      Object.keys(glossObj).forEach(function (t) {
+        Object.keys(glossObj[t]).forEach(function (c) { if (effectiveLangs.indexOf(c) < 0) effectiveLangs.push(c); });
+      });
       win.AlloPacketHandoff.renderReadinessBar(raActionsRow, {
         bytes: state.built && state.built.bytes,
-        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        homeLanguages: effectiveLangs,
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(state.sentences.length, 'sentence'),
+        extra: count(state.sentences.length, 'sentence') + ' \u00b7 ' + raAudioBadge
+          + (glossCount ? ' \u00b7 ' + count(glossCount, 'glossary term') : ''),
+      });
+    }
+    if ($('file-sub') && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+      win.AlloPacketHandoff.mountSummaryCopyButton($('file-sub'), {
+        id: 'ra-copy-summary',
+        hidden: false,
+        getText: function () {
+          if (!state.built || !state.made) return '';
+          var m = state.made;
+          var langs = cleanHomeLanguages(state.homeLanguages);
+          var langTxt = langs.length ? langs.join(', ').toUpperCase() : 'English only';
+          var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+          var titleTxt = ($('f-title') && $('f-title').value.trim()) || 'Read-Along Passage';
+          var supports = [];
+          if (m.syllables) supports.push('Syllables');
+          if (m.partsOfSpeech) supports.push('Parts of speech');
+          if (m.dictionary) supports.push('Word meanings (' + count(m.dictionary.words, 'word') + ')');
+          if (m.customSupports > 0) supports.push(count(m.customSupports, 'custom support'));
+          if (m.studentMic) supports.push('On-device voice practice');
+          var lines = [
+            'AlloFlow Read-Along \u2014 ' + titleTxt,
+            'Passage: ' + count(m.sentences, 'sentence') + ' on ' + count(m.pages, 'page') + ' \u00b7 ' + fileSize(state.built.bytes),
+            'Voice recordings: ' + (m.recorded ? (m.recorded + ' of ' + count(m.sentences, 'sentence') + ' recorded') : 'Reading tools only (no recordings attached)'),
+          ];
+          if (supports.length) lines.push('Reading supports: ' + supports.join(', '));
+          lines.push('File: ' + (state.built.name || 'read-along.html'));
+          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          lines.push('Runs offline in any browser with no internet connection.');
+          return lines.join('\n');
+        },
       });
     }
     show('download-bundle', !!(win.AlloPacketZip && typeof win.AlloPacketZip.create === 'function'));
@@ -2532,6 +2679,7 @@
       }
       cancelMic();
       cancelMake();
+      state.starterId = '';
       state.unsaved = true;
       readPassage();
       draw();
@@ -3846,6 +3994,7 @@
     stopPreview();
     show('try', false);
     show('save', false);
+    show('ra-copy-summary-row', false);
     show('preview-worksheet', false);
     show('download-worksheet', false);
     show('download-docx', false);
@@ -3915,7 +4064,9 @@
       if (state.stationMode) buildOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) buildOpts.homeLanguages = homeLangs;
-      if ((buildOpts.stationMode || buildOpts.homeLanguages) && win.AlloPacketStationBilingual) {
+      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      if (Object.keys(glossObj).length) buildOpts.bilingualGlossary = glossObj;
+      if ((buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary) && win.AlloPacketStationBilingual) {
         buildOpts.stationBilingual = win.AlloPacketStationBilingual;
       }
       result = builder.buildReadAlongPacket(buildOpts);
@@ -4050,7 +4201,8 @@
     if ($('f-device-voice')) $('f-device-voice').checked = !!back.deviceVoice;
     state.stationMode = !!back.stationMode;
     state.homeLanguages = cleanHomeLanguages(back.homeLanguages);
-    if ((state.stationMode || state.homeLanguages.length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    state.bilingualGlossary = cleanGlossaryObj(back.bilingualGlossary);
+    if ((state.stationMode || state.homeLanguages.length || Object.keys(state.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     syncStationBilingualUi();
     syncLangUi();
     if (back.voice && $('f-voice')) {
@@ -4335,6 +4487,11 @@
       state.unsaved = true;
       refreshFile();
     });
+    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () {
+      state.bilingualGlossary = parseGlossaryText(this.value);
+      state.unsaved = true;
+      refreshFile();
+    });
     if (!state.homeLanguages.length) {
       var sharedBiLang = readSharedUdlBilingualLang();
       if (sharedBiLang) state.homeLanguages = [sharedBiLang];
@@ -4596,6 +4753,13 @@
       }
     });
     if (state.customSupports.length && $('custom-supports-panel')) $('custom-supports-panel').open = true;
+    var draftLangs = cleanHomeLanguages(draft.homeLanguages);
+    if (draftLangs.length) state.homeLanguages = draftLangs;
+    state.bilingualGlossary = cleanGlossaryObj(draft.bilingualGlossary);
+    if (draftLangs.length || Object.keys(state.bilingualGlossary).length) {
+      if ($('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    }
+    syncStationBilingualUi();
     var raCodes = (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.cleanStudentCodes === 'function')
       ? win.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
     if (raCodes.length && $('f-batch-names')) {
@@ -4662,6 +4826,14 @@
       label: 'Grades 1–2 · Narrative: The Garden Seed',
       title: 'The Garden Seed',
       lang: 'en',
+      suggestedGlossary: {
+        seed: { es: 'semilla', ar: '\u0628\u0630\u0631\u0629' },
+        pot: { es: 'maceta', ar: '\u0623\u0635\u064a\u0635' },
+        water: { es: 'agua', ar: '\u0645\u0627\u0621' },
+        soil: { es: 'tierra', ar: '\u062a\u0631\u0628\u0629' },
+        stem: { es: 'tallo', ar: '\u0633\u0627\u0642' },
+        plant: { es: 'planta', ar: '\u0646\u0628\u0627\u062a' },
+      },
       text: 'Sam put a small seed in a red pot. He gave the seed a cup of water and set the pot by the sunny glass door.\n\nEach day Sam checked the dark soil. On day five, a tiny green stem poked up into the light. Sam smiled and drew the little plant in his notebook.',
     },
     {
@@ -4669,6 +4841,14 @@
       label: 'Grades 2–3 · Science: How Rain Clouds Form',
       title: 'How Rain Clouds Form',
       lang: 'en',
+      suggestedGlossary: {
+        sunlight: { es: 'luz del sol', ar: '\u0636\u0648\u0621 \u0627\u0644\u0634\u0645\u0633' },
+        vapor: { es: 'vapor', ar: '\u0628\u062e\u0627\u0631' },
+        evaporation: { es: 'evaporaci\u00f3n', ar: '\u062a\u0628\u062e\u0631' },
+        droplets: { es: 'gotitas', ar: '\u0642\u0637\u064a\u0631\u0627\u062a' },
+        clouds: { es: 'nubes', ar: '\u0633\u062d\u0628' },
+        rain: { es: 'lluvia', ar: '\u0645\u0637\u0631' },
+      },
       text: 'Warm sunlight heats water in lakes, rivers, and oceans. Tiny drops rise into the air as invisible water vapor. That step is called evaporation.\n\nHigh above the ground, the air grows much cooler. The water vapor cools down and gathers into tiny droplets around specks of dust to form clouds. When the droplets join together and become heavy, they fall back to Earth as rain or snow.',
     },
     {
@@ -4676,6 +4856,14 @@
       label: 'Grades 3–5 · History: Signals Across the Sea',
       title: 'Signals Across the Sea',
       lang: 'en',
+      suggestedGlossary: {
+        lighthouse: { es: 'faro', ar: '\u0645\u0646\u0627\u0631\u0629' },
+        coastal: { es: 'costero', ar: '\u0633\u0627\u062d\u0644\u064a' },
+        lenses: { es: 'lentes', ar: '\u0639\u062f\u0633\u0627\u062a' },
+        beam: { es: 'haz de luz', ar: '\u0634\u0639\u0627\u0639' },
+        fog: { es: 'niebla', ar: '\u0636\u0628\u0627\u0628' },
+        landmarks: { es: 'puntos de referencia', ar: '\u0645\u0639\u0627\u0644\u0645' },
+      },
       text: 'Long before radio maps or satellite signals, coastal lighthouses guided ships past hidden rocks at night. Keepers climbed narrow spiral stairs each evening to trim wicks, polish glass lenses, and keep a steady beam turning over the waves.\n\nEach lighthouse flashed its own timing pattern so captains could tell one rocky point from another in thick fog. Even today, many historic towers still stand along steep cliffs as landmarks of careful seamanship.',
     },
     {
@@ -4683,6 +4871,14 @@
       label: 'Grades 4–5 · Narrative: The Library Lantern',
       title: 'The Library Lantern',
       lang: 'en',
+      suggestedGlossary: {
+        storm: { es: 'tormenta', ar: '\u0639\u0627\u0635\u0641\u0629' },
+        neighborhood: { es: 'vecindario', ar: '\u062d\u064a' },
+        library: { es: 'biblioteca', ar: '\u0645\u0643\u062a\u0628\u0629' },
+        lanterns: { es: 'linternas', ar: '\u0641\u0648\u0627\u0646\u064a\u0633' },
+        adventure: { es: 'aventura', ar: '\u0645\u063a\u0627\u0645\u0631\u0629' },
+        chapters: { es: 'cap\u00edtulos', ar: '\u0641\u0635\u0648\u0644' },
+      },
       text: 'When a summer storm knocked out power across Maple Street, the neighborhood library grew quiet and dim. Instead of closing early, Ms. Alvarez carried three rechargeable lanterns to the reading tables.\n\nStudents gathered around the warm pool of light to share adventure chapters aloud. By the time the ceiling lamps flickered back on an hour later, nobody wanted to stop at the end of the page.',
     },
     {
@@ -4690,6 +4886,14 @@
       label: 'Grades 6–8 · Science: Life Near Deep Ocean Vents',
       title: 'Life Near Deep Ocean Vents',
       lang: 'en',
+      suggestedGlossary: {
+        surface: { es: 'superficie', ar: '\u0633\u0637\u062d' },
+        volcanic: { es: 'volc\u00e1nico', ar: '\u0628\u0631\u0643\u0627\u0646\u064a' },
+        minerals: { es: 'minerales', ar: '\u0645\u0639\u0627\u062f\u0646' },
+        photosynthesis: { es: 'fotos\u00edntesis', ar: '\u0627\u0644\u0628\u0646\u0627\u0621 \u0627\u0644\u0636\u0648\u0626\u064a' },
+        bacteria: { es: 'bacterias', ar: '\u0628\u0643\u062a\u064a\u0631\u064a\u0627' },
+        ecosystems: { es: 'ecosistemas', ar: '\u0623\u0646\u0638\u0645\u0629 \u0628\u064a\u0626\u064a\u0629' },
+      },
       text: 'Miles beneath the sunlit surface of the ocean, cold water seeps through cracks in the volcanic seafloor and heats up near molten rock. Mineral-rich plumes shoot back out through tall chimney-like vents in total darkness.\n\nBecause sunlight never reaches these depths, plants cannot use photosynthesis. Instead, specialized bacteria convert chemical energy from dissolved minerals into food, supporting giant tube worms, pale crabs, and thriving deep-sea ecosystems.',
     },
     {
@@ -4697,6 +4901,14 @@
       label: 'Grades 6–8 · Civics: How a Town Budget Works',
       title: 'How a Town Budget Works',
       lang: 'en',
+      suggestedGlossary: {
+        council: { es: 'concejo', ar: '\u0645\u062c\u0644\u0633' },
+        revenue: { es: 'ingresos p\u00fablicos', ar: '\u0625\u064a\u0631\u0627\u062f\u0627\u062a' },
+        residents: { es: 'residentes', ar: '\u0633\u0643\u0627\u0646' },
+        priorities: { es: 'prioridades', ar: '\u0623\u0648\u0644\u0648\u064a\u0627\u062a' },
+        budget: { es: 'presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+        resources: { es: 'recursos', ar: '\u0645\u0648\u0627\u0631\u062f' },
+      },
       text: 'Every spring, local town council members hold open meetings to decide how to spend public revenue for the coming year. Residents speak during public comment to share priorities such as repairing sidewalks, keeping parks clean, or adding evening hours at the public library.\n\nBecause funds are limited, leaders must weigh trade-offs carefully before voting. Publishing the final budget lets every neighbor see how shared resources support daily community services.',
     },
     {
@@ -4704,6 +4916,14 @@
       label: 'Grades 9–12 · Hi-Lo: First Shift at the Bike Shop',
       title: 'First Shift at the Bike Shop',
       lang: 'en',
+      suggestedGlossary: {
+        shift: { es: 'turno', ar: '\u0645\u0646\u0627\u0648\u0628\u0629' },
+        commuter: { es: 'viajero diario', ar: '\u0645\u062a\u0646\u0642\u0644 \u064a\u0648\u0645\u064a' },
+        mechanic: { es: 'mec\u00e1nica', ar: '\u0645\u064a\u0643\u0627\u0646\u064a\u0643\u064a' },
+        pressure: { es: 'presi\u00f3n', ar: '\u0636\u063a\u0637' },
+        lever: { es: 'palanca', ar: '\u0631\u0627\u0641\u0639\u0629' },
+        checklists: { es: 'listas de verificaci\u00f3n', ar: '\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062a\u062d\u0642\u0642' },
+      },
       text: 'Jordan arrived ten minutes early for the first Saturday shift at Cedar Street Cycles. The repair rack already held three commuter bikes with flat tires and loose brake cables.\n\nElena, the lead mechanic, showed Jordan how to check tire pressure, inspect each rim for glass, and test every brake lever before returning a bike to its owner. By closing time, Jordan had logged five clean repairs and learned that steady checklists save both time and mistakes.',
     },
     {
@@ -4711,6 +4931,14 @@
       label: 'Spanish (Español): El jardín de la escuela',
       title: 'El jardín de la escuela',
       lang: 'es',
+      suggestedGlossary: {
+        garden: { es: 'jard\u00edn', ar: '\u062d\u062f\u064a\u0642\u0629' },
+        plants: { es: 'plantas', ar: '\u0646\u0628\u0627\u062a\u0627\u062a' },
+        tomatoes: { es: 'tomates', ar: '\u0637\u0645\u0627\u0637\u0645' },
+        leaves: { es: 'hojas', ar: '\u0623\u0648\u0631\u0627\u0642' },
+        families: { es: 'familias', ar: '\u0639\u0627\u0626\u0644\u0627\u062a' },
+        water: { es: 'agua', ar: '\u0645\u0627\u0621' },
+      },
       text: 'Nuestra clase cuida un pequeño jardín detrás de la escuela. Cada martes regamos las plantas de tomate y revisamos si hay hojas nuevas.\n\nCuando salen los primeros tomates rojos, los compartimos con las familias y escribimos notas sobre cómo crecieron con sol y agua.',
     },
   ];
@@ -4744,6 +4972,7 @@
         $('f-lang').value = picked.lang;
         $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
       }
+      state.starterId = picked.id;
       state.unsaved = true;
       readPassage();
       draw();

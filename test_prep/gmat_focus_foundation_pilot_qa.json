@@ -5,16 +5,16 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 3,
     "unitCounts": {
-      "gmat-quant": 75,
-      "gmat-verbal": 70,
-      "gmat-data-insights": 75
+      "gmat-quant": 110,
+      "gmat-verbal": 100,
+      "gmat-data-insights": 110
     },
     "officialTopicCount": 18,
     "coveredTopicCount": 18,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 3,
     "sectionCount": 18,
     "knowledgeCheckCount": 18,
@@ -30,35 +30,35 @@
     "workshopCount": 4,
     "deprecatedSentenceCorrectionCount": 0,
     "deprecatedPureGeometryCount": 0,
-    "verifiedQuantDiRoutineCount": 157,
+    "verifiedQuantDiRoutineCount": 230,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "410b1e8234f60ddddf0540ccb0d7f67dacba7eb1f70a1393990953387f83ad4b",
-    "librarySha256": "0a0fbb419784dd388775b966f655db268b3da37e55b8c2520a04be64cb048e6d"
+    "packSha256": "3b8315adeb82fe2f6d572da5bc8373b909e9af0f0b1aef91f88e3c401edc0aca",
+    "librarySha256": "f4397f2bd03429d5c5895c7e58875e4fb4b3cded3c59ecacb786f1d54c3ef53d"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "410b1e8234f60ddddf0540ccb0d7f67dacba7eb1f70a1393990953387f83ad4b",
-      "deploySha256": "410b1e8234f60ddddf0540ccb0d7f67dacba7eb1f70a1393990953387f83ad4b"
+      "sourceSha256": "3b8315adeb82fe2f6d572da5bc8373b909e9af0f0b1aef91f88e3c401edc0aca",
+      "deploySha256": "3b8315adeb82fe2f6d572da5bc8373b909e9af0f0b1aef91f88e3c401edc0aca"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "0a0fbb419784dd388775b966f655db268b3da37e55b8c2520a04be64cb048e6d",
-      "deploySha256": "0a0fbb419784dd388775b966f655db268b3da37e55b8c2520a04be64cb048e6d"
+      "sourceSha256": "f4397f2bd03429d5c5895c7e58875e4fb4b3cded3c59ecacb786f1d54c3ef53d",
+      "deploySha256": "f4397f2bd03429d5c5895c7e58875e4fb4b3cded3c59ecacb786f1d54c3ef53d"
     }
   ],
   "signals": [
@@ -70,13 +70,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 3 official GMAT Focus Edition sections (Q=75, V=70, DI=75 = 220 items), 44 banks, 18 topics, 4 practices, and 0 deprecated SC/Geometry items.",
+      "description": "All 3 official GMAT Focus Edition sections (Q=110, V=100, DI=110 = 320 items), 64 banks, 18 topics, 4 practices, and 0 deprecated SC/Geometry items.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,13 +142,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 60 GMAT Focus Quant & Data Insights routines passes 100%.",
+      "description": "Programmatic Node verification of >= 225 GMAT Focus Quant & Data Insights routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within GMAT Focus AND zero overlaps with LSAT, MCAT, Digital SAT, ACT, or GRE.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within GMAT Focus AND zero overlaps with GRE, LSAT, MCAT, Digital SAT, ACT, DAT, or AP Stats.",
       "status": "pass",
       "findingCount": 0
     },

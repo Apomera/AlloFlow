@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 4,
     "unitCounts": {
-      "act-english": 55,
-      "act-mathematics": 60,
-      "act-reading": 50,
-      "act-science": 55
+      "act-english": 80,
+      "act-mathematics": 85,
+      "act-reading": 75,
+      "act-science": 80
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 4,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -29,36 +29,37 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedMathScienceRoutineCount": 89,
+    "verifiedMathScienceRoutineCount": 142,
     "psatOverlapCount": 0,
     "satOverlapCount": 0,
+    "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "b94b5f3fa7463ae3b09d96d23f0751d1aee8b36aa5f2194e696b621041fa4488",
-    "librarySha256": "f269efaf570eb511f520cf1e968fb9f77ef0726c0b2d6985341facb2c43c7200"
+    "packSha256": "8df6cbc52f06d23d6ab97b4e1aa016eebb822a997aeefbecd1f8dfacba836796",
+    "librarySha256": "7a90665df45319a5666de5a8d7091f11c8d1d758d894170203a1dc69813860e3"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b94b5f3fa7463ae3b09d96d23f0751d1aee8b36aa5f2194e696b621041fa4488",
-      "deploySha256": "b94b5f3fa7463ae3b09d96d23f0751d1aee8b36aa5f2194e696b621041fa4488"
+      "sourceSha256": "8df6cbc52f06d23d6ab97b4e1aa016eebb822a997aeefbecd1f8dfacba836796",
+      "deploySha256": "8df6cbc52f06d23d6ab97b4e1aa016eebb822a997aeefbecd1f8dfacba836796"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "f269efaf570eb511f520cf1e968fb9f77ef0726c0b2d6985341facb2c43c7200",
-      "deploySha256": "f269efaf570eb511f520cf1e968fb9f77ef0726c0b2d6985341facb2c43c7200"
+      "sourceSha256": "7a90665df45319a5666de5a8d7091f11c8d1d758d894170203a1dc69813860e3",
+      "deploySha256": "7a90665df45319a5666de5a8d7091f11c8d1d758d894170203a1dc69813860e3"
     }
   ],
   "signals": [
@@ -70,13 +71,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 ACT Enhanced sections (55 English, 60 Math, 50 Reading, 55 Science = 220 items), 44 banks, 20 topics, and 4 practices are covered.",
+      "description": "All 4 ACT Enhanced sections (80 English, 85 Math, 75 Reading, 80 Science = 320 items), 64 banks, 20 topics, and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,13 +143,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 45 ACT Math & Science-Data routines passes 100%.",
+      "description": "Programmatic Node verification of >= 135 ACT Math & Science-Data routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within ACT AND zero overlaps with PSAT/NMSQT or Digital SAT.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within ACT AND zero overlaps with Digital SAT, PSAT/NMSQT, MCAT, DAT, AP Bio, AP Chem, AP Physics 1, or AP Stats.",
       "status": "pass",
       "findingCount": 0
     },

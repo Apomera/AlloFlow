@@ -23,6 +23,7 @@ const {
   verifyLsatCoreLogicRoutines,
 } = require('./lsat_blueprint.cjs');
 const { LSAT_ITEMS_LR } = require('./lsat_items_lr.cjs');
+const { LSAT_ITEMS_WAVE2_LR } = require('./lsat_items_wave2_lr.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -35,6 +36,11 @@ const reportPath = path.join(root, 'test_prep', 'lsat_foundation_pilot_qa.json')
 const siblingPacks = [
   ['MCAT', path.join(root, 'test_prep', 'mcat_foundation_pilot.json')],
   ['GRE General', path.join(root, 'test_prep', 'gre_general_foundation_pilot.json')],
+  ['GMAT Focus', path.join(root, 'test_prep', 'gmat_focus_foundation_pilot.json')],
+  ['Digital SAT', path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json')],
+  ['ACT Enhanced', path.join(root, 'test_prep', 'act_foundation_pilot.json')],
+  ['AP English Language', path.join(root, 'test_prep', 'ap_english_language_foundation_pilot.json')],
+  ['AP Seminar', path.join(root, 'test_prep', 'ap_seminar_foundation_pilot.json')],
 ];
 
 const expectedUnits = LSAT_UNITS.map((u) => u.id);
@@ -43,8 +49,8 @@ const expectedPractices = LSAT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 Post-August 2024 LSAT sections (LR-Struct 60, LR-Assump 60, RC-Single 50, RC-Comp 30 = 200 items), 40 banks, 16 topics, 4 practices, and 0 deprecated Logic Games are verified.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [50,50,50,50] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 4 Post-August 2024 LSAT sections (LR-Struct 90, LR-Assump 90, RC-Single 75, RC-Comp 45 = 300 items), 60 banks, 16 topics, 4 practices, and 0 deprecated Logic Games are verified.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 16 sec, 16 KCs, 16 cards, 4 aids, 4 diagrams, 4 quickRef, 28 glossary, 6 playbooks, 4 workshops, 16 routes, 8 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -55,8 +61,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['formal-logic-verification', 'Programmatic Node verification of >= 25 formal-logic truth-table, contrapositive, and quantifier-negation checks passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within LSAT AND zero overlaps with MCAT or GRE General.'],
+  ['formal-logic-verification', 'Programmatic Node verification of >= 75 formal-logic truth-table, contrapositive, and quantifier-negation checks passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within LSAT AND zero overlaps across 7 peer Admissions/AP packs.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -176,9 +182,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 40) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 60) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -247,8 +253,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([50, 50, 50, 50])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [50,50,50,50] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([75, 75, 75, 75])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [75,75,75,75] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -401,7 +407,7 @@ function main() {
 
   // 14. Programmatic verification of formal-logic checks directly in Node
   let verifiedLogicCount = verifyLsatCoreLogicRoutines().length;
-  for (const raw of LSAT_ITEMS_LR) {
+  for (const raw of [...LSAT_ITEMS_LR, ...LSAT_ITEMS_WAVE2_LR]) {
     if (typeof raw.logicCheck === 'function') {
       try {
         raw.logicCheck();
@@ -411,8 +417,8 @@ function main() {
       }
     }
   }
-  if (verifiedLogicCount < 25) {
-    addFinding('formal-logic-verification', 'hard', `Expected >= 25 verified LSAT formal-logic checks, got ${verifiedLogicCount}`);
+  if (verifiedLogicCount < 75) {
+    addFinding('formal-logic-verification', 'hard', `Expected >= 75 verified LSAT formal-logic checks, got ${verifiedLogicCount}`);
   }
 
   // 15. Prompt originality within LSAT AND vs MCAT & GRE General
@@ -527,7 +533,7 @@ function main() {
   }
 
   process.stdout.write(
-    `LSAT QA PASSED: ${items.length} items (LR-Struct=60, LR-Assump=60, RC-Single=50, RC-Comp=30; 0 Logic Games), ` +
+    `LSAT QA PASSED: ${items.length} items (LR-Struct=${unitCounts[expectedUnits[0]] || 0}, LR-Assump=${unitCounts[expectedUnits[1]] || 0}, RC-Single=${unitCounts[expectedUnits[2]] || 0}, RC-Comp=${unitCounts[expectedUnits[3]] || 0}; 0 Logic Games), ` +
     `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
     `${verifiedLogicCount} verified formal-logic checks, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +

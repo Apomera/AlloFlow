@@ -332,12 +332,21 @@
       name: 'Series Circuit Explorer (6V)',
       title: 'Series Circuit Lab',
       summary: 'Toggle switches in a 6V series circuit with two 3-ohm bulbs, observe brightness, and calculate current.',
+      suggestedGlossary: {
+        Circuit: { es: 'Circuito', ar: '\u062f\u0627\u0626\u0631\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064a\u0629' },
+        Series: { es: 'Serie', ar: '\u062a\u0648\u0627\u0644\u064a' },
+        Switch: { es: 'Interruptor', ar: '\u0645\u0641\u062a\u0627\u062d' },
+        Battery: { es: 'Bater\u00eda', ar: '\u0628\u0637\u0627\u0631\u064a\u0629' },
+        Resistance: { es: 'Resistencia', ar: '\u0645\u0642\u0627\u0648\u0645\u0629' },
+        Current: { es: 'Corriente', ar: '\u062a\u064a\u0627\u0631' },
+      },
       items: [
         {
           id: 'cir-s1',
           word: 'Series Circuit Switch Test',
           prompt: 'Close Switch A while leaving Switch B open. Do the bulbs light up?',
           hint: 'A series circuit has only one loop for electric current.',
+          workedExample: 'Model: In a single-loop series circuit, current must travel through every switch in line. If even one switch stays open, the loop is broken and 0 A flows, so no bulbs light.',
           topology: 'series',
           voltage: 6,
           switches: [
@@ -357,6 +366,7 @@
           word: 'Series Total Resistance',
           prompt: 'Close both Switch A and Switch B. What is the total resistance (in ohms) of the two bulbs in series?',
           hint: 'In a series circuit, add the resistances of the two bulbs together (3 + 3).',
+          workedExample: 'Model: For series components, R_total = R1 + R2. Example: a 2-ohm bulb and a 5-ohm bulb in series give 2 + 5 = 7 ohms.',
           topology: 'series',
           voltage: 6,
           switches: [
@@ -377,6 +387,7 @@
           word: 'Series Circuit Current',
           prompt: 'With both switches closed on the 6V battery, what is the total current (in amps)?',
           hint: 'Use Ohm law: Current = Voltage divided by Total Resistance (6 / 6).',
+          workedExample: 'Model: Ohm law says I = V / R_total. Example: a 9V battery across 3 ohms produces I = 9 / 3 = 3 A.',
           topology: 'series',
           voltage: 6,
           switches: [
@@ -400,6 +411,7 @@
           word: 'Stretch: 12V Series Current',
           prompt: 'Bonus challenge: Close both switches on this 12V battery with 3-ohm and 5-ohm bulbs. What is the current (in amps)?',
           hint: 'Total resistance is 3 + 5 = 8 ohms. Divide 12V by 8 ohms.',
+          workedExample: 'Model: First add series resistances (R_total = R1 + R2), then divide battery voltage by R_total. Example: 10V across 2 + 3 = 5 ohms gives 10 / 5 = 2 A.',
           topology: 'series',
           voltage: 12,
           switches: [
@@ -425,12 +437,21 @@
       name: 'Parallel Branches & Ohm Law (12V)',
       title: 'Parallel Circuit Lab',
       summary: 'Explore independent parallel branches with a main switch, 6-ohm bulbs, and equivalent resistance.',
+      suggestedGlossary: {
+        Parallel: { es: 'Paralelo', ar: '\u062a\u0648\u0627\u0632\u064a' },
+        Branch: { es: 'Rama', ar: '\u0641\u0631\u0639' },
+        Voltage: { es: 'Voltaje', ar: '\u0627\u0644\u062c\u0647\u062f' },
+        Current: { es: 'Corriente', ar: '\u062a\u064a\u0627\u0631' },
+        Resistance: { es: 'Resistencia', ar: '\u0645\u0642\u0627\u0648\u0645\u0629' },
+        Bulb: { es: 'Bombilla', ar: '\u0645\u0635\u0628\u0627\u062d' },
+      },
       items: [
         {
           id: 'cir-p1',
           word: 'Parallel Branch Independence',
           prompt: 'Close the Main Switch and Branch 1 Switch, leaving Branch 2 open. How many bulbs light up?',
           hint: 'In a parallel circuit, each branch has its own path to the battery.',
+          workedExample: 'Model: A parallel circuit splits into separate paths. Closing Main + Branch 1 completes only Branch 1, so only bulbs on closed branches light.',
           topology: 'parallel',
           voltage: 12,
           switches: [
@@ -452,6 +473,7 @@
           word: 'Parallel Total Current',
           prompt: 'Close all three switches (Main, Branch 1, and Branch 2). What is the total current (in amps)?',
           hint: 'Each 6-ohm branch draws 12V / 6 ohms = 2 A, so two branches draw 4 A.',
+          workedExample: 'Model: Find each branch current with I = V / R_branch, then add branches together. Example: two 4-ohm branches on 8V draw 2 A + 2 A = 4 A.',
           topology: 'parallel',
           voltage: 12,
           switches: [
@@ -473,6 +495,7 @@
           word: 'Parallel Equivalent Resistance',
           prompt: 'With both 6-ohm branches closed, what is the equivalent total resistance (in ohms)?',
           hint: 'Total resistance in parallel is smaller than either single branch (12V / 4A).',
+          workedExample: 'Model: Use R_eq = V / I_total (or for two equal branches, half of one branch). Example: two 8-ohm branches in parallel give 8 / 2 = 4 ohms.',
           topology: 'parallel',
           voltage: 12,
           switches: [
@@ -490,6 +513,31 @@
           tolerance: 0.05,
         },
       ],
+      stretchItems: [
+        {
+          id: 'cir-p-stretch',
+          activity: 'stem_circuit',
+          word: 'Stretch: Low-Resistance Parallel Current',
+          prompt: 'Bonus challenge: Two 4-ohm parallel branches connect to a 12V battery. Close all switches—what is the total current (in amps)?',
+          hint: 'Each 4-ohm branch draws 12V / 4 ohms = 3 A, so both branches together draw 6 A.',
+          workedExample: 'Model: Compute one branch current (V / R_branch) and sum both branches. Lower resistance means more current flows through each branch.',
+          topology: 'parallel',
+          voltage: 12,
+          switches: [
+            { id: 'swm', label: 'Main Switch', closed: false, branch: -1 },
+            { id: 'sw1', label: 'Branch 1 Switch', closed: false, branch: 0 },
+            { id: 'sw2', label: 'Branch 2 Switch', closed: false, branch: 1 },
+          ],
+          bulbs: [
+            { id: 'b1', label: 'Branch 1 Bulb', resistance: 4, branch: 0 },
+            { id: 'b2', label: 'Branch 2 Bulb', resistance: 4, branch: 1 },
+          ],
+          questionKind: 'numeric',
+          unit: 'A',
+          answer: '6',
+          tolerance: 0.05,
+        },
+      ],
     },
     {
       id: 'data_plant_growth',
@@ -499,6 +547,14 @@
       name: 'Bean Sprout Sunlight Study (CSV)',
       title: 'Plant Growth Data Explorer',
       summary: 'Filter bean sprout trials by sunlight level, toggle Bar vs Dot/Range charts, and find median, range, and mean.',
+      suggestedGlossary: {
+        Mean: { es: 'Media', ar: '\u0627\u0644\u0645\u062a\u0648\u0633\u0637' },
+        Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+        Range: { es: 'Rango', ar: '\u0627\u0644\u0645\u062f\u0649' },
+        Trial: { es: 'Prueba', ar: '\u062a\u062c\u0631\u0628\u0629' },
+        Sunlight: { es: 'Luz solar', ar: '\u0636\u0648\u0621 \u0627\u0644\u0634\u0645\u0633' },
+        Height: { es: 'Altura', ar: '\u0627\u0631\u062a\u0641\u0627\u0639' },
+      },
       datasetCsv: [
         'Sunlight, Trial, Height_cm',
         'Full Sun, Trial 1, 14',
@@ -521,6 +577,7 @@
           word: 'Full Sun Mean Height',
           prompt: 'Filter the chart to Full Sun. What is the mean sprout height (in cm)?',
           hint: 'Select the Full Sun button. Add the four heights, then divide the total by 4.',
+          workedExample: 'Model: Mean = (sum of values) / (number of trials). Example: heights 10, 12, 14, 12 sum to 48; 48 / 4 = 12 cm.',
           questionKind: 'numeric',
           unit: 'cm',
           answer: '16',
@@ -531,6 +588,7 @@
           word: 'Partial Shade Range',
           prompt: 'Filter to Partial Shade and inspect the Dot / Range plot. What is the range (max minus min) in cm?',
           hint: 'Range is the highest Partial Shade trial (15) minus the lowest (10).',
+          workedExample: 'Model: Range = maximum value - minimum value. Example: for trials 6, 8, 9, 13, the range is 13 - 6 = 7 cm.',
           questionKind: 'numeric',
           unit: 'cm',
           answer: '5',
@@ -541,6 +599,7 @@
           word: 'Sunlight Evidence Claim',
           prompt: 'Compare all three sunlight groups. Which claim is best supported by the data?',
           hint: 'Compare the mean and median heights across Full Sun, Partial Shade, and Low Light.',
+          workedExample: 'Model: Filter to each group one by one and record its typical center (mean or median). Strong claims match the overall trend across groups, not just one trial.',
           questionKind: 'mc',
           choices: [
             'Full Sun produced the tallest sprouts on average',
@@ -548,6 +607,20 @@
             'Sunlight had no effect on sprout height',
           ],
           answer: 'Full Sun produced the tallest sprouts on average',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-p-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Mean Growth Difference',
+          prompt: 'Bonus challenge: Compare Full Sun and Low Light. How many cm taller is the Full Sun mean than the Low Light mean?',
+          hint: 'Filter to Full Sun (mean 16 cm) and Low Light (mean 6 cm), then subtract 16 - 6.',
+          workedExample: 'Model: Compute each group mean separately (sum / count), then find the difference (larger mean - smaller mean).',
+          questionKind: 'numeric',
+          unit: 'cm',
+          answer: '10',
+          tolerance: 0.1,
         },
       ],
     },
@@ -559,6 +632,14 @@
       name: 'Ramp Angle & Cart Speed Trials (CSV)',
       title: 'Ramp Speed Data Explorer',
       summary: 'Analyze cart speed measurements across 10-deg, 20-deg, and 30-deg ramps with Bar and Dot/Range charts.',
+      suggestedGlossary: {
+        Speed: { es: 'Rapidez', ar: '\u0633\u0631\u0639\u0629' },
+        Angle: { es: '\u00c1ngulo', ar: '\u0632\u0627\u0648\u064a\u0629' },
+        Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+        Maximum: { es: 'M\u00e1ximo', ar: '\u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649' },
+        Pattern: { es: 'Patr\u00f3n', ar: '\u0646\u0645\u0637' },
+        Ramp: { es: 'Rampa', ar: '\u0645\u0646\u062d\u062f\u0631' },
+      },
       datasetCsv: [
         'Ramp_Angle, Trial, Speed_cm_s',
         '10 deg, Run 1, 22',
@@ -578,6 +659,7 @@
           word: '20-deg Ramp Median Speed',
           prompt: 'Filter the trials to 20 deg. What is the median cart speed (in cm/s)?',
           hint: 'Select 20 deg. Put the three speeds in order from lowest to highest and find the middle one.',
+          workedExample: 'Model: Sort the group values from least to greatest and pick the middle value. Example: for 18, 25, 21, the sorted order is 18, 21, 25, so the median is 21.',
           questionKind: 'numeric',
           unit: 'cm/s',
           answer: '40',
@@ -588,6 +670,7 @@
           word: 'All Trials Maximum Speed',
           prompt: 'Select All groups. What is the highest speed recorded across every run (in cm/s)?',
           hint: 'Select All groups and look for the longest bar in the bar chart.',
+          workedExample: 'Model: Choose All groups so every trial is visible, then scan the bar values (or rightmost dot on the Dot plot) to read the maximum value.',
           questionKind: 'numeric',
           unit: 'cm/s',
           answer: '60',
@@ -598,6 +681,7 @@
           word: 'Ramp Angle Pattern',
           prompt: 'How did increasing the ramp angle from 10 deg to 30 deg affect mean cart speed?',
           hint: 'Compare the Mean for 10 deg (24), 20 deg (40), and 30 deg (58).',
+          workedExample: 'Model: Check the mean for each ramp angle in order (10 deg -> 20 deg -> 30 deg) to see whether speed goes up, stays flat, or goes down.',
           questionKind: 'mc',
           choices: [
             'Mean speed increased steadily as the ramp got steeper',
@@ -605,6 +689,20 @@
             'Mean speed decreased on steeper ramps',
           ],
           answer: 'Mean speed increased steadily as the ramp got steeper',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-r-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: 30 deg vs 10 deg Mean Gain',
+          prompt: 'Bonus challenge: How many cm/s faster is the 30 deg mean speed than the 10 deg mean speed?',
+          hint: 'Find the mean for 30 deg (58 cm/s) and 10 deg (24 cm/s), then subtract 58 - 24.',
+          workedExample: 'Model: Find the mean of the steeper group and the flatter group, then subtract (steeper mean - flatter mean) to measure the speed gain.',
+          questionKind: 'numeric',
+          unit: 'cm/s',
+          answer: '34',
+          tolerance: 0.1,
         },
       ],
     },
@@ -616,12 +714,21 @@
       name: 'Area & Perimeter Tile Grid Lab',
       title: 'Area and Perimeter Grid Lab',
       summary: 'Shade unit tiles on an interactive grid or adjust dimensions to match target areas and perimeters.',
+      suggestedGlossary: {
+        Area: { es: '\u00c1rea', ar: '\u0627\u0644\u0645\u0633\u0627\u062d\u0629' },
+        Perimeter: { es: 'Per\u00edmetro', ar: '\u0627\u0644\u0645\u062d\u064a\u0637' },
+        Base: { es: 'Base', ar: '\u0642\u0627\u0639\u062f\u0629' },
+        Height: { es: 'Altura', ar: '\u0627\u0631\u062a\u0641\u0627\u0639' },
+        Rectangle: { es: 'Rect\u00e1ngulo', ar: '\u0645\u0633\u062a\u0637\u064a\u0644' },
+        Triangle: { es: 'Tri\u00e1ngulo', ar: '\u0645\u062b\u0644\u062b' },
+      },
       items: [
         {
           id: 'geo-g1',
           word: 'Build Area 12 Grid',
           prompt: 'Shade tiles on the grid to build a shape with an area of exactly 12 square units.',
           hint: 'Click or press tiles until you have shaded 12 unit squares.',
+          workedExample: 'Model: Each shaded tile counts as 1 square unit of area. Example: a connected 2-by-4 rectangle uses 8 shaded tiles for area 8.',
           geoMode: 'tiles',
           rows: 5,
           cols: 6,
@@ -633,6 +740,7 @@
           word: 'Build Area 12 Perimeter 14',
           prompt: 'Build a shape with an area of 12 square units AND a perimeter of 14 units.',
           hint: 'A 3 by 4 rectangle has area 3 x 4 = 12 and perimeter 3 + 4 + 3 + 4 = 14.',
+          workedExample: 'Model: Area counts tiles inside; perimeter counts outer edges around the boundary. Example: a 2-by-3 rectangle has area 6 and perimeter 2 + 3 + 2 + 3 = 10.',
           geoMode: 'tiles',
           rows: 5,
           cols: 6,
@@ -645,6 +753,7 @@
           word: 'Right Triangle Area 15',
           prompt: 'Adjust the base and height of the right triangle until its area is exactly 15 square units.',
           hint: 'Triangle area = (Base x Height) / 2. Try Base 6 and Height 5 (or 5 and 6).',
+          workedExample: 'Model: A right triangle is half a rectangle, so Area = (Base x Height) / 2. Example: Base 4 and Height 3 give (4 x 3) / 2 = 6 square units.',
           geoMode: 'dims',
           shape: 'triangle',
           startBase: 4,
@@ -652,6 +761,22 @@
           maxDim: 10,
           targetType: 'area',
           targetArea: 15,
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'geo-g-stretch',
+          activity: 'stem_geometry_grid',
+          word: 'Stretch: Area 16 Perimeter 16',
+          prompt: 'Bonus challenge: Shade tiles to build a single connected shape with an area of 16 square units AND a perimeter of 16 units.',
+          hint: 'A 4 by 4 square has area 4 x 4 = 16 and perimeter 4 + 4 + 4 + 4 = 16.',
+          workedExample: 'Model: Packing tiles tightly into a square minimizes perimeter. Check both rows x cols = target area and 2 x (rows + cols) = target perimeter.',
+          geoMode: 'tiles',
+          rows: 5,
+          cols: 6,
+          targetType: 'area_and_perimeter',
+          targetArea: 16,
+          targetPerimeter: 16,
         },
       ],
     },
@@ -663,12 +788,21 @@
       name: 'Angle Classifier & Builder Lab',
       title: 'Angles and Geometry Lab',
       summary: 'Classify acute, right, and obtuse angles and rotate an interactive ray to build exact degree measures.',
+      suggestedGlossary: {
+        Angle: { es: '\u00c1ngulo', ar: '\u0632\u0627\u0648\u064a\u0629' },
+        Acute: { es: 'Agudo', ar: '\u062d\u0627\u062f\u0629' },
+        Right: { es: 'Recto', ar: '\u0642\u0627\u0626\u0645\u0629' },
+        Obtuse: { es: 'Obtuso', ar: '\u0645\u0646\u0641\u0631\u062c\u0629' },
+        Degree: { es: 'Grado', ar: '\u062f\u0631\u062c\u0629' },
+        Ray: { es: 'Rayo', ar: '\u0634\u0639\u0627\u0639' },
+      },
       items: [
         {
           id: 'geo-a1',
           word: 'Classify 120-Degree Angle',
           prompt: 'Inspect the angle shown below. Is it acute, right, or obtuse?',
           hint: 'Compare the angle opening to a 90-degree square corner.',
+          workedExample: 'Model: Compare the ray to the dashed 90-degree corner: narrower than 90 is acute, exactly 90 is right, wider than 90 (up to 180) is obtuse, and flat 180 is straight.',
           geoMode: 'angle',
           targetType: 'classify_angle',
           angleDeg: 120,
@@ -679,6 +813,7 @@
           word: 'Classify 45-Degree Angle',
           prompt: 'Inspect the angle shown below. Is it acute, right, or obtuse?',
           hint: 'Compare the angle opening to a 90-degree square corner.',
+          workedExample: 'Model: Look at the dashed 90-degree corner guide. An opening that fits inside the 90-degree corner (between 1 and 89 degrees) is acute.',
           geoMode: 'angle',
           targetType: 'classify_angle',
           angleDeg: 45,
@@ -689,10 +824,25 @@
           word: 'Build a 90-Degree Right Angle',
           prompt: 'Use the angle controls to rotate the ray to exactly 90 degrees (a right angle), then check your angle.',
           hint: 'A right angle is a square corner. Turn the ray until it lines up with the dashed corner mark.',
+          workedExample: 'Model: Each +15 deg click turns the ray 15 degrees counterclockwise; from 30 deg, four +15 deg steps add 60 deg to reach 90 deg straight up.',
           geoMode: 'angle',
           targetType: 'build_angle',
           startDeg: 30,
           targetDeg: 90,
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'geo-a-stretch',
+          activity: 'stem_geometry_grid',
+          word: 'Stretch: Build a 135-Degree Angle',
+          prompt: 'Bonus challenge: Rotate the ray to build an obtuse angle of exactly 135 degrees.',
+          hint: '135 degrees is 45 degrees past a 90-degree right angle.',
+          workedExample: 'Model: First rotate to the vertical 90-degree reference corner, then add three +15 deg turns (+45 deg) to reach 90 + 45 = 135 degrees.',
+          geoMode: 'angle',
+          targetType: 'build_angle',
+          startDeg: 45,
+          targetDeg: 135,
         },
       ],
     },
@@ -704,12 +854,21 @@
       name: 'Balanced Forces & Simple Machines Lab',
       title: 'Forces and Simple Machines Lab',
       summary: 'Balance a seesaw lever using torque (force x distance) and explore inclined plane mechanical advantage and effort force.',
+      suggestedGlossary: {
+        Lever: { es: 'Palanca', ar: '\u0631\u0627\u0641\u0639\u0629' },
+        Fulcrum: { es: 'Punto de apoyo', ar: '\u0646\u0642\u0637\u0629 \u0627\u0644\u0627\u0631\u062a\u0643\u0627\u0632' },
+        Torque: { es: 'Torque', ar: '\u0639\u0632\u0645 \u0627\u0644\u062f\u0648\u0631\u0627\u0646' },
+        Balance: { es: 'Equilibrio', ar: '\u062a\u0648\u0627\u0632\u0646' },
+        Load: { es: 'Carga', ar: '\u062d\u0645\u0644' },
+        Effort: { es: 'Esfuerzo', ar: '\u062c\u0647\u062f' },
+      },
       items: [
         {
           id: 'frc-l1',
           word: 'Balance a Seesaw Lever',
           prompt: 'The left side holds a 6-unit weight at notch 2. Adjust the right weight and notch until the lever is balanced.',
           hint: 'Left torque is 6 x 2 = 12. Match 12 on the right (such as weight 4 at notch 3, or weight 3 at notch 4).',
+          workedExample: 'Model: A lever balances when Left weight x Left notch = Right weight x Right notch. Example: 5 x 2 = 10 on the left balances 2 x 5 or 10 x 1 on the right.',
           machineMode: 'lever',
           leftMass: 6,
           leftDist: 2,
@@ -724,6 +883,7 @@
           word: 'Long Lever Arm Balance',
           prompt: 'An 8-unit load sits at left notch 1. With a fixed 2-unit effort weight on the right, move it to the notch that balances the beam.',
           hint: 'Left torque is 8 x 1 = 8. With weight 2 on the right, 2 x notch = 8, so place it at notch 4.',
+          workedExample: 'Model: Divide Left torque by the fixed right weight to find the needed notch: Right notch = (Left weight x Left notch) / Right weight.',
           machineMode: 'lever',
           leftMass: 8,
           leftDist: 1,
@@ -739,6 +899,7 @@
           word: 'Inclined Plane IMA',
           prompt: 'Adjust the ramp to Length 8 m and Height 2 m to lift a 24 N box. What is the Ideal Mechanical Advantage (IMA = length / height)?',
           hint: 'Divide ramp length (8 m) by ramp height (2 m) to find IMA.',
+          workedExample: 'Model: IMA = Ramp Length / Ramp Height. Example: a 6 m ramp rising 2 m high has IMA = 6 / 2 = 3.',
           machineMode: 'ramp',
           startLength: 4,
           startHeight: 2,
@@ -753,6 +914,7 @@
           word: 'Ramp Effort Force',
           prompt: 'Set the ramp to Length 6 m and Height 2 m for a 30 N crate. Ignoring friction, how much effort force (in N) is needed?',
           hint: 'First compute IMA = 6 / 2 = 3. Then divide the 30 N load by 3.',
+          workedExample: 'Model: Step 1: IMA = Length / Height. Step 2: Effort Force = Load / IMA. Example: 20 N load on an IMA 4 ramp needs 20 / 4 = 5 N.',
           machineMode: 'ramp',
           startLength: 4,
           startHeight: 2,
@@ -770,6 +932,7 @@
           word: 'Stretch: Torque 18 Balance',
           prompt: 'Bonus challenge: Balance a 9-unit weight at left notch 2 using any right weight (1-10) and notch (1-4).',
           hint: 'Left torque is 9 x 2 = 18. Try weight 6 at notch 3.',
+          workedExample: 'Model: Multiply Left weight x Left notch to get target torque, then choose any right pair (weight x notch) with the same product.',
           machineMode: 'lever',
           leftMass: 9,
           leftDist: 2,
@@ -789,12 +952,21 @@
       name: 'Lever Torque & Ramp Trade-Offs',
       title: 'Torque and Ramp Trade-Offs Lab',
       summary: 'Compare distance-vs-force trade-offs on a lever and test how longer ramps reduce effort force.',
+      suggestedGlossary: {
+        Force: { es: 'Fuerza', ar: '\u0642\u0648\u0629' },
+        Distance: { es: 'Distancia', ar: '\u0645\u0633\u0627\u0641\u0629' },
+        Ramp: { es: 'Rampa', ar: '\u0645\u0646\u062d\u062f\u0631' },
+        Weight: { es: 'Peso', ar: '\u0648\u0632\u0646' },
+        Torque: { es: 'Torque', ar: '\u0639\u0632\u0645 \u0627\u0644\u062f\u0648\u0631\u0627\u0646' },
+        Effort: { es: 'Esfuerzo', ar: '\u062c\u0647\u062f' },
+      },
       items: [
         {
           id: 'frc-t1',
           word: 'Equal Distance Balance',
           prompt: 'A 5-unit load sits at left notch 3. Place the right weight and notch to balance the lever.',
           hint: 'Left torque is 5 x 3 = 15. You can match it with weight 5 at notch 3.',
+          workedExample: 'Model: Compute Left torque (weight x notch) and match that product on the right—matching the same weight at the same notch always balances.',
           machineMode: 'lever',
           leftMass: 5,
           leftDist: 3,
@@ -809,6 +981,7 @@
           word: 'Unbalanced Torque Prediction',
           prompt: 'A 4-unit load sits at left notch 4. Keep the right weight at notch 2 and adjust its weight to balance the beam.',
           hint: 'Left torque is 4 x 4 = 16. At right notch 2, 16 / 2 = 8 units of weight.',
+          workedExample: 'Model: When distance is cut in half (from notch 4 to notch 2), you need twice the weight to keep weight x distance equal.',
           machineMode: 'lever',
           leftMass: 4,
           leftDist: 4,
@@ -824,6 +997,7 @@
           word: 'Steep vs Gentle Ramp',
           prompt: 'Keep Height at 2 m and increase Ramp Length from 4 m to 8 m. How does that change the effort force needed?',
           hint: 'A longer ramp for the same height increases IMA, so less effort force is needed over a longer distance.',
+          workedExample: 'Model: Compare IMA before and after: at 4 m / 2 m = IMA 2, effort is Load / 2; at 8 m / 2 m = IMA 4, effort is Load / 4 (half as much force).',
           machineMode: 'ramp',
           startLength: 4,
           startHeight: 2,
@@ -841,6 +1015,7 @@
           word: 'Ramp IMA Calculation',
           prompt: 'Set the ramp to Length 10 m and Height 2 m for a 40 N load. What is the effort force (in N) needed?',
           hint: 'IMA = 10 / 2 = 5. Effort force = 40 N / 5 = 8 N.',
+          workedExample: 'Model: First divide Length by Height to find IMA, then divide Load Force by IMA. Example: 36 N load with Length 6 m and Height 2 m -> IMA = 3, Effort = 36 / 3 = 12 N.',
           machineMode: 'ramp',
           startLength: 6,
           startHeight: 2,
@@ -848,6 +1023,24 @@
           questionKind: 'numeric',
           unit: 'N',
           answer: '8',
+          tolerance: 0.1,
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'frc-t-stretch',
+          activity: 'stem_forces_lever',
+          word: 'Stretch: Heavy Crate Ramp Effort',
+          prompt: 'Bonus challenge: Set the ramp to Length 8 m and Height 2 m to lift a 48 N crate. Ignoring friction, how much effort force (in N) is needed?',
+          hint: 'IMA = 8 / 2 = 4. Effort force = 48 N / 4 = 12 N.',
+          workedExample: 'Model: Use IMA = Length / Height and Effort = Load / IMA. Longer, gentler ramps divide the load across a larger IMA.',
+          machineMode: 'ramp',
+          startLength: 4,
+          startHeight: 2,
+          loadForce: 48,
+          questionKind: 'numeric',
+          unit: 'N',
+          answer: '12',
           tolerance: 0.1,
         },
       ],
@@ -864,6 +1057,8 @@
     cir_submit: 'Submit answer',
     cir_hint_show: 'Show hint',
     cir_hint_hide: 'Hide hint',
+    cir_ex_show: 'See worked example',
+    cir_ex_hide: 'Hide worked example',
     cir_empty: 'Enter or select an answer first.',
     cir_right: 'Correct observation.',
     cir_retry: 'Check the switches and your calculation, then try again.',
@@ -880,6 +1075,8 @@
     dat_submit: 'Submit answer',
     dat_hint_show: 'Show hint',
     dat_hint_hide: 'Hide hint',
+    dat_ex_show: 'See worked example',
+    dat_ex_hide: 'Hide worked example',
     dat_empty: 'Enter or select an answer first.',
     dat_right: 'Correct interpretation of the data.',
     dat_retry: 'Check the filtered stats and try again.',
@@ -894,6 +1091,8 @@
     geo_clear: 'Clear grid',
     geo_hint_show: 'Show hint',
     geo_hint_hide: 'Hide hint',
+    geo_ex_show: 'See worked example',
+    geo_ex_hide: 'Hide worked example',
     geo_empty_grid: 'Shade at least 1 tile before checking.',
     geo_empty_angle: 'Choose acute, right, obtuse, or straight first.',
     geo_right: 'That matches the geometric target.',
@@ -908,6 +1107,8 @@
     frc_submit: 'Submit work',
     frc_hint_show: 'Show hint',
     frc_hint_hide: 'Hide hint',
+    frc_ex_show: 'See worked example',
+    frc_ex_hide: 'Hide worked example',
     frc_empty: 'Enter or select an answer first.',
     frc_right: 'Balanced forces and calculation confirmed.',
     frc_retry: 'Check force times distance or ramp length divided by height, then try again.',
@@ -1092,6 +1293,24 @@
       },
       text: L.cir_hint_show || 'Show hint',
     }) : null;
+    var exVisible = false;
+    var exBox = item.workedExample && !isCheck ? el('p', { class: 'stem-example', hidden: true, 'data-cir-example': '', text: item.workedExample }) : null;
+    var exBtn = exBox ? el('button', {
+      type: 'button',
+      class: 'stem-btn-sm',
+      'data-cir-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? (L.cir_ex_hide || 'Hide worked example') : (L.cir_ex_show || 'See worked example');
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: L.cir_ex_show || 'See worked example',
+    }) : null;
 
     var qWrap = el('div', { class: 'stem-question' });
     var numInput = null;
@@ -1212,8 +1431,12 @@
     }
 
     root.appendChild(promptEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row stem-tools-row' }, [hintBtn]));
+    var cirToolBtns = [];
+    if (hintBtn) cirToolBtns.push(hintBtn);
+    if (exBtn) cirToolBtns.push(exBtn);
+    if (cirToolBtns.length) root.appendChild(el('div', { class: 'row stem-tools-row' }, cirToolBtns));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(board);
     root.appendChild(readout);
     root.appendChild(qWrap);
@@ -1474,6 +1697,24 @@
       },
       text: L.dat_hint_show || 'Show hint',
     }) : null;
+    var exVisible = false;
+    var exBox = item.workedExample && !isCheck ? el('p', { class: 'stem-example', hidden: true, 'data-dat-example': '', text: item.workedExample }) : null;
+    var exBtn = exBox ? el('button', {
+      type: 'button',
+      class: 'stem-btn-sm',
+      'data-dat-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? (L.dat_ex_hide || 'Hide worked example') : (L.dat_ex_show || 'See worked example');
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: L.dat_ex_show || 'See worked example',
+    }) : null;
 
     var qWrap = el('div', { class: 'stem-question' });
     var qKind = item.questionKind === 'mc' ? 'mc' : 'numeric';
@@ -1587,8 +1828,12 @@
     }
 
     root.appendChild(promptEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row stem-tools-row' }, [hintBtn]));
+    var datToolBtns = [];
+    if (hintBtn) datToolBtns.push(hintBtn);
+    if (exBtn) datToolBtns.push(exBtn);
+    if (datToolBtns.length) root.appendChild(el('div', { class: 'row stem-tools-row' }, datToolBtns));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(filterBar);
     root.appendChild(chartBar);
     root.appendChild(chartStage);
@@ -1660,6 +1905,24 @@
         },
       },
       text: L.geo_hint_show || 'Show hint',
+    }) : null;
+    var exVisible = false;
+    var exBox = item.workedExample && !isCheck ? el('p', { class: 'stem-example', hidden: true, 'data-geo-example': '', text: item.workedExample }) : null;
+    var exBtn = exBox ? el('button', {
+      type: 'button',
+      class: 'stem-btn-sm',
+      'data-geo-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? (L.geo_ex_hide || 'Hide worked example') : (L.geo_ex_show || 'See worked example');
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: L.geo_ex_show || 'See worked example',
     }) : null;
 
     var controlsBar = el('div', { class: 'row stem-actions' });
@@ -2103,8 +2366,12 @@
     }
 
     root.appendChild(promptEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row stem-tools-row' }, [hintBtn]));
+    var geoToolBtns = [];
+    if (hintBtn) geoToolBtns.push(hintBtn);
+    if (exBtn) geoToolBtns.push(exBtn);
+    if (geoToolBtns.length) root.appendChild(el('div', { class: 'row stem-tools-row' }, geoToolBtns));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(stage);
     root.appendChild(readout);
     if (controlsBar.childNodes.length) root.appendChild(controlsBar);
@@ -2184,6 +2451,24 @@
         },
       },
       text: L.frc_hint_show || 'Show hint',
+    }) : null;
+    var exVisible = false;
+    var exBox = item.workedExample && !isCheck ? el('p', { class: 'stem-example', hidden: true, 'data-frc-example': '', text: item.workedExample }) : null;
+    var exBtn = exBox ? el('button', {
+      type: 'button',
+      class: 'stem-btn-sm',
+      'data-frc-example-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          exVisible = !exVisible;
+          exBox.hidden = !exVisible;
+          exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
+          exBtn.textContent = exVisible ? (L.frc_ex_hide || 'Hide worked example') : (L.frc_ex_show || 'See worked example');
+          if (exVisible && ctx.support) ctx.support('workedExample');
+        },
+      },
+      text: L.frc_ex_show || 'See worked example',
     }) : null;
 
     var qWrap = el('div', { class: 'stem-question' });
@@ -2587,8 +2872,12 @@
     }
 
     root.appendChild(promptEl);
-    if (hintBtn) root.appendChild(el('div', { class: 'row stem-tools-row' }, [hintBtn]));
+    var frcToolBtns = [];
+    if (hintBtn) frcToolBtns.push(hintBtn);
+    if (exBtn) frcToolBtns.push(exBtn);
+    if (frcToolBtns.length) root.appendChild(el('div', { class: 'row stem-tools-row' }, frcToolBtns));
     if (hintBox) root.appendChild(hintBox);
+    if (exBox) root.appendChild(exBox);
     root.appendChild(stage);
     root.appendChild(readout);
     if (qWrap.childNodes.length) root.appendChild(qWrap);
@@ -2769,6 +3058,7 @@
     '.stem-btn-sm[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '.stem-btn-sm:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.stem-hint{margin:6px 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--soft)}',
+    '.stem-example{margin:6px 0 12px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);background:var(--card);font-size:.94rem;line-height:1.45}',
     '.stem-readout{margin:10px 0;padding:10px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--soft);font-weight:700;font-size:.95rem}',
     '.stem-question{margin-top:12px}',
     '.stem-num-row{align-items:center}',

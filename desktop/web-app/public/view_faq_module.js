@@ -32,6 +32,66 @@ function _faqTranslationAttributes(artifact) {
     }
   };
 }
+function _faqEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function faqAuditStudy(items, studyMarks, tryDrafts) {
+  var list = Array.isArray(items) ? items.filter(Boolean) : [];
+  var marks = studyMarks && typeof studyMarks === 'object' ? studyMarks : {};
+  var drafts = tryDrafts && typeof tryDrafts === 'object' ? tryDrafts : {};
+  var gotItCount = 0;
+  var reviewCount = 0;
+  var recallCount = 0;
+  var rows = list.map(function (faq, idx) {
+    var status = marks[idx] === 'got-it' ? 'got-it' : marks[idx] === 'review' ? 'review' : '';
+    if (status === 'got-it') gotItCount += 1;else if (status === 'review') reviewCount += 1;
+    var recall = String(drafts[idx] || '').trim();
+    if (recall) recallCount += 1;
+    return {
+      index: idx,
+      question: String(faq.question || '').trim(),
+      answer: String(faq.answer || '').trim(),
+      evidence: String(faq.evidence || faq.quote || faq.sourceRef || '').trim(),
+      status: status,
+      recall: recall
+    };
+  });
+  return {
+    totalCount: rows.length,
+    gotItCount: gotItCount,
+    reviewCount: reviewCount,
+    reviewedCount: gotItCount + reviewCount,
+    recallCount: recallCount,
+    rows: rows
+  };
+}
+function faqBuildStudyHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : faqAuditStudy(cfg.items, cfg.studyMarks, cfg.tryDrafts);
+  var title = String(cfg.title || 'FAQ Study Sheet');
+  var studentName = String(cfg.studentName || '').trim();
+  var studyMode = cfg.studyMode === true;
+  var includeAnswers = cfg.includeAnswers !== undefined ? cfg.includeAnswers === true : !studyMode;
+  var esc = _faqEscapeHtml;
+  var exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  var cardsHtml = audit.rows.map(function (row) {
+    var showAnswer = includeAnswers || row.status === 'got-it';
+    var badge = row.status === 'got-it' ? '<span class="badge ok">&#10003; Got it</span>' : row.status === 'review' ? '<span class="badge rev">&#8634; Review again</span>' : '';
+    var recallHtml = row.recall ? '<div class="recall"><strong>Your Recall Note:</strong> ' + esc(row.recall) + '</div>' : '';
+    var answerHtml = showAnswer ? '<div class="ans">' + esc(row.answer) + (row.evidence ? '<p class="ev"><strong>Source Evidence:</strong> ' + esc(row.evidence) + '</p>' : '') + '</div>' : '<p class="muted">Self-Check Mode: answer hidden so you can practice recall first.</p>';
+    return '<section class="card"><div class="head"><h2>Q' + (row.index + 1) + '. ' + esc(row.question) + '</h2>' + badge + '</div>' + recallHtml + answerHtml + '</section>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>FAQ Study Sheet: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0891b2;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#164e63}h2{font-size:15px;margin:0;color:#0f172a}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.badge.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}.badge.rev{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.recall{background:#eef2ff;border-left:3px solid #4f46e5;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:8px}.ans{background:#f8fafc;border-left:3px solid #0891b2;padding:9px 12px;border-radius:6px;font-size:13px;white-space:pre-wrap}.ev{margin:8px 0 0;padding-top:6px;border-top:1px solid #bae6fd;font-size:12px;color:#155e75}.muted{color:#64748b;font-size:12px;font-style:italic;margin:6px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#10067; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Questions:</strong> ' + audit.totalCount + '</span>' + (audit.reviewedCount > 0 ? '<span><strong>Self-Checked:</strong> ' + audit.gotItCount + ' Got it &middot; ' + audit.reviewCount + ' Review again</span>' : '') + '<span><strong>Mode:</strong> ' + (includeAnswers ? 'Full Study Reference' : 'Spoiler-Free Self-Check') + '</span>' + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '</div></header>' + (cardsHtml || '<p class="muted">No questions available.</p>') + '<footer>Generated by AlloFlow FAQ &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
 var _lazyIcon = function (name) {
   return function (props) {
     var I = typeof window !== 'undefined' && window.AlloIcons && window.AlloIcons[name];
@@ -944,7 +1004,45 @@ function FaqView(props) {
     className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${studyMode ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), faqItems.length >= 3 && /*#__PURE__*/React.createElement("div", {
+  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-download-study": "true",
+    disabled: typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function',
+    title: studyMode ? label('faq.download_self_check_tip', 'Download spoiler-free Self-Check study HTML') : label('faq.download_study_tip', 'Download offline-safe FAQ study sheet HTML'),
+    onClick: function () {
+      try {
+        var html = faqBuildStudyHtml({
+          title: generatedContent?.title || 'FAQ Study Sheet',
+          studentName: props.studentName || '',
+          items: faqItems,
+          studyMarks: studyMarks,
+          tryDrafts: tryDrafts,
+          studyMode: studyMode,
+          includeAnswers: !studyMode
+        });
+        var slug = String(generatedContent?.title || 'faq').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'faq';
+        var blob = new Blob([html], {
+          type: 'text/html;charset=utf-8'
+        });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'faq-study-' + slug + '.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {}
+        }, 1000);
+        announceFaq(label('faq.study_downloaded_sr', 'FAQ study sheet HTML downloaded.'));
+      } catch (_) {}
+    },
+    className: "min-h-11 px-3 py-1 text-xs font-bold rounded-full border border-cyan-300 bg-white text-cyan-900 hover:bg-cyan-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄 "), label('faq.download_study', 'Study Sheet HTML')), faqItems.length >= 3 && /*#__PURE__*/React.createElement("div", {
     className: "relative flex-1 min-w-[11rem] max-w-xs"
   }, /*#__PURE__*/React.createElement("input", {
     type: "search",
@@ -1268,6 +1366,10 @@ function FaqView(props) {
     });
   })()));
 }
+FaqView.helpers = {
+  faqAuditStudy: faqAuditStudy,
+  faqBuildStudyHtml: faqBuildStudyHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.FaqView = FaqView;

@@ -13,7 +13,7 @@ const ENGLISH_PHONEMES = [
       { symbol: 'i', ipa: 'ɪ', example: 'sit', label: '/ɪ/', filename: 'i', desc: 'short i' },
       { symbol: 'o', ipa: 'ɒ', example: 'hot', label: '/ɒ/', filename: 'o', desc: 'short o' },
       { symbol: 'u', ipa: 'ʌ', example: 'cup', label: '/ʌ/', filename: 'u', desc: 'short u' },
-      { symbol: 'oo', ipa: 'ʊ', example: 'book', label: '/ʊ/', filename: 'oo_short', desc: 'short oo' },
+      { symbol: 'ŏŏ', ipa: 'ʊ', example: 'book', label: '/ʊ/', filename: 'oo_short', desc: 'short oo as in book/foot/put' },
       // Schwa: the unstressed vowel of every multisyllabic word (about,
       // sensation, pencil). It has no unique spelling — any vowel letter can
       // represent it — so the key is descriptive, following the oo_short
@@ -354,6 +354,879 @@ const ValidationResult = ({ result }) => {
   );
 };
 
+// === ALLOFLOW ONE-CLICK BATCH PRESETS ===
+const ALLOFLOW_GAP_CLIP_PRESET = [
+  {
+    "key": "instructions:as_in",
+    "category": "instructions",
+    "text": "as in",
+    "hint": "short connector phrase, as in \"/a/ as in apple\""
+  },
+  {
+    "key": "instructions:inst_syllable_blending",
+    "category": "instructions",
+    "text": "Listen to the syllables and blend them together."
+  },
+  {
+    "key": "instructions:inst_syllable_counting",
+    "category": "instructions",
+    "text": "How many syllables do you hear? Clap for each one."
+  },
+  {
+    "key": "isolation:middle",
+    "category": "isolation",
+    "text": "What is the middle sound in",
+    "hint": "rising intonation leading into a word"
+  },
+  {
+    "key": "isolation:last",
+    "category": "isolation",
+    "text": "What is the last sound in",
+    "hint": "rising intonation leading into a word"
+  },
+  {
+    "key": "isolation:11th",
+    "category": "isolation",
+    "text": "What is the eleventh sound in",
+    "hint": "rising intonation leading into a word"
+  },
+  {
+    "key": "isolation:12th",
+    "category": "isolation",
+    "text": "What is the twelfth sound in",
+    "hint": "rising intonation leading into a word"
+  }
+];
+
+const ALLOFLOW_TEACH_LINES_PRESET = [
+  {
+    "key": "teach:01_you_picked",
+    "category": "teach_lines",
+    "text": "You picked"
+  },
+  {
+    "key": "teach:02_listen",
+    "category": "teach_lines",
+    "text": "Listen."
+  },
+  {
+    "key": "teach:03_like",
+    "category": "teach_lines",
+    "text": "like"
+  },
+  {
+    "key": "teach:04_say_it_with_me",
+    "category": "teach_lines",
+    "text": "Say it with me."
+  },
+  {
+    "key": "teach:05_your_turn",
+    "category": "teach_lines",
+    "text": "Your turn."
+  },
+  {
+    "key": "teach:06_open_your_mouth_wide",
+    "category": "teach_lines",
+    "text": "Open your mouth wide."
+  },
+  {
+    "key": "teach:07_apple",
+    "category": "teach_lines",
+    "text": "apple"
+  },
+  {
+    "key": "teach:08_open_your_mouth_a_little_and_smile_a_bit",
+    "category": "teach_lines",
+    "text": "Open your mouth a little and smile a bit."
+  },
+  {
+    "key": "teach:09_egg",
+    "category": "teach_lines",
+    "text": "egg"
+  },
+  {
+    "key": "teach:10_smile_a_little_and_keep_it_short",
+    "category": "teach_lines",
+    "text": "Smile a little and keep it short."
+  },
+  {
+    "key": "teach:11_igloo",
+    "category": "teach_lines",
+    "text": "igloo"
+  },
+  {
+    "key": "teach:12_open_your_mouth_tall_and_round",
+    "category": "teach_lines",
+    "text": "Open your mouth tall and round."
+  },
+  {
+    "key": "teach:13_octopus",
+    "category": "teach_lines",
+    "text": "octopus"
+  },
+  {
+    "key": "teach:14_relax_your_mouth_and_make_a_short_low_soun",
+    "category": "teach_lines",
+    "text": "Relax your mouth and make a short, low sound."
+  },
+  {
+    "key": "teach:15_up",
+    "category": "teach_lines",
+    "text": "up"
+  },
+  {
+    "key": "teach:16_say_the_name_of_the_letter_a",
+    "category": "teach_lines",
+    "text": "Say the name of the letter A."
+  },
+  {
+    "key": "teach:17_cake",
+    "category": "teach_lines",
+    "text": "cake"
+  },
+  {
+    "key": "teach:18_smile_wide_and_say_the_name_of_the_letter_",
+    "category": "teach_lines",
+    "text": "Smile wide and say the name of the letter E."
+  },
+  {
+    "key": "teach:19_tree",
+    "category": "teach_lines",
+    "text": "tree"
+  },
+  {
+    "key": "teach:20_say_the_name_of_the_letter_i",
+    "category": "teach_lines",
+    "text": "Say the name of the letter I."
+  },
+  {
+    "key": "teach:21_kite",
+    "category": "teach_lines",
+    "text": "kite"
+  },
+  {
+    "key": "teach:22_round_your_lips_and_say_the_name_of_the_le",
+    "category": "teach_lines",
+    "text": "Round your lips and say the name of the letter O."
+  },
+  {
+    "key": "teach:23_boat",
+    "category": "teach_lines",
+    "text": "boat"
+  },
+  {
+    "key": "teach:24_push_your_lips_out_small_and_round",
+    "category": "teach_lines",
+    "text": "Push your lips out, small and round."
+  },
+  {
+    "key": "teach:25_moon",
+    "category": "teach_lines",
+    "text": "moon"
+  },
+  {
+    "key": "teach:26_round_your_lips_a_little_and_keep_it_short",
+    "category": "teach_lines",
+    "text": "Round your lips a little and keep it short."
+  },
+  {
+    "key": "teach:27_book",
+    "category": "teach_lines",
+    "text": "book"
+  },
+  {
+    "key": "teach:28_start_with_aw_then_slide_to_ee",
+    "category": "teach_lines",
+    "text": "Start with aw, then slide to ee."
+  },
+  {
+    "key": "teach:29_boy",
+    "category": "teach_lines",
+    "text": "boy"
+  },
+  {
+    "key": "teach:30_open_wide_then_close_your_lips_round_like_",
+    "category": "teach_lines",
+    "text": "Open wide, then close your lips round, like you bumped your toe."
+  },
+  {
+    "key": "teach:31_cow",
+    "category": "teach_lines",
+    "text": "cow"
+  },
+  {
+    "key": "teach:32_drop_your_jaw_and_open_your_mouth_long",
+    "category": "teach_lines",
+    "text": "Drop your jaw and open your mouth long."
+  },
+  {
+    "key": "teach:33_saw",
+    "category": "teach_lines",
+    "text": "saw"
+  },
+  {
+    "key": "teach:34_open_wide_then_pull_your_tongue_back_for_t",
+    "category": "teach_lines",
+    "text": "Open wide, then pull your tongue back for the r."
+  },
+  {
+    "key": "teach:35_car",
+    "category": "teach_lines",
+    "text": "car"
+  },
+  {
+    "key": "teach:36_round_your_lips_then_pull_your_tongue_back",
+    "category": "teach_lines",
+    "text": "Round your lips, then pull your tongue back for the r."
+  },
+  {
+    "key": "teach:37_corn",
+    "category": "teach_lines",
+    "text": "corn"
+  },
+  {
+    "key": "teach:38_pull_your_tongue_back_and_make_a_little_gr",
+    "category": "teach_lines",
+    "text": "Pull your tongue back and make a little growl."
+  },
+  {
+    "key": "teach:39_her",
+    "category": "teach_lines",
+    "text": "her"
+  },
+  {
+    "key": "teach:40_bird",
+    "category": "teach_lines",
+    "text": "bird"
+  },
+  {
+    "key": "teach:41_turn",
+    "category": "teach_lines",
+    "text": "turn"
+  },
+  {
+    "key": "teach:42_start_with_eh_then_pull_your_tongue_back_f",
+    "category": "teach_lines",
+    "text": "Start with eh, then pull your tongue back for the r."
+  },
+  {
+    "key": "teach:43_chair",
+    "category": "teach_lines",
+    "text": "chair"
+  },
+  {
+    "key": "teach:44_start_with_ee_then_pull_your_tongue_back_f",
+    "category": "teach_lines",
+    "text": "Start with ee, then pull your tongue back for the r."
+  },
+  {
+    "key": "teach:45_ear",
+    "category": "teach_lines",
+    "text": "ear"
+  },
+  {
+    "key": "teach:46_relax_everything_and_say_a_tiny_uh",
+    "category": "teach_lines",
+    "text": "Relax everything and say a tiny uh."
+  },
+  {
+    "key": "teach:47_sofa",
+    "category": "teach_lines",
+    "text": "sofa"
+  },
+  {
+    "key": "teach:48_lips_together_then_pop_them_open_turn_your",
+    "category": "teach_lines",
+    "text": "Lips together, then pop them open. Turn your voice on."
+  },
+  {
+    "key": "teach:49_ball",
+    "category": "teach_lines",
+    "text": "ball"
+  },
+  {
+    "key": "teach:50_lips_forward_then_a_quick_push_of_air",
+    "category": "teach_lines",
+    "text": "Lips forward, then a quick push of air."
+  },
+  {
+    "key": "teach:51_chip",
+    "category": "teach_lines",
+    "text": "chip"
+  },
+  {
+    "key": "teach:52_tap_your_tongue_behind_your_top_teeth_turn",
+    "category": "teach_lines",
+    "text": "Tap your tongue behind your top teeth. Turn your voice on."
+  },
+  {
+    "key": "teach:53_dog",
+    "category": "teach_lines",
+    "text": "dog"
+  },
+  {
+    "key": "teach:54_tongue_between_your_teeth_turn_your_voice_",
+    "category": "teach_lines",
+    "text": "Tongue between your teeth. Turn your voice on so it buzzes."
+  },
+  {
+    "key": "teach:55_this",
+    "category": "teach_lines",
+    "text": "this"
+  },
+  {
+    "key": "teach:56_top_teeth_on_your_bottom_lip_blow_air",
+    "category": "teach_lines",
+    "text": "Top teeth on your bottom lip. Blow air."
+  },
+  {
+    "key": "teach:57_fish",
+    "category": "teach_lines",
+    "text": "fish"
+  },
+  {
+    "key": "teach:58_lift_the_back_of_your_tongue_turn_your_voi",
+    "category": "teach_lines",
+    "text": "Lift the back of your tongue. Turn your voice on."
+  },
+  {
+    "key": "teach:59_gum",
+    "category": "teach_lines",
+    "text": "gum"
+  },
+  {
+    "key": "teach:60_open_your_mouth_and_breathe_out_like_foggi",
+    "category": "teach_lines",
+    "text": "Open your mouth and breathe out, like fogging a window."
+  },
+  {
+    "key": "teach:61_hat",
+    "category": "teach_lines",
+    "text": "hat"
+  },
+  {
+    "key": "teach:62_lips_forward_then_a_quick_push_turn_your_v",
+    "category": "teach_lines",
+    "text": "Lips forward, then a quick push. Turn your voice on."
+  },
+  {
+    "key": "teach:63_jam",
+    "category": "teach_lines",
+    "text": "jam"
+  },
+  {
+    "key": "teach:64_lift_the_back_of_your_tongue_then_a_puff_o",
+    "category": "teach_lines",
+    "text": "Lift the back of your tongue, then a puff of air. No voice."
+  },
+  {
+    "key": "teach:65_put_the_tip_of_your_tongue_up_behind_your_",
+    "category": "teach_lines",
+    "text": "Put the tip of your tongue up behind your top teeth."
+  },
+  {
+    "key": "teach:66_leg",
+    "category": "teach_lines",
+    "text": "leg"
+  },
+  {
+    "key": "teach:67_lips_together_and_hum",
+    "category": "teach_lines",
+    "text": "Lips together and hum."
+  },
+  {
+    "key": "teach:68_map",
+    "category": "teach_lines",
+    "text": "map"
+  },
+  {
+    "key": "teach:69_tongue_up_behind_your_top_teeth_hum_throug",
+    "category": "teach_lines",
+    "text": "Tongue up behind your top teeth. Hum through your nose."
+  },
+  {
+    "key": "teach:70_net",
+    "category": "teach_lines",
+    "text": "net"
+  },
+  {
+    "key": "teach:71_lift_the_back_of_your_tongue_hum_through_y",
+    "category": "teach_lines",
+    "text": "Lift the back of your tongue. Hum through your nose."
+  },
+  {
+    "key": "teach:72_ring",
+    "category": "teach_lines",
+    "text": "ring"
+  },
+  {
+    "key": "teach:73_lips_together_then_pop_them_open_with_a_pu",
+    "category": "teach_lines",
+    "text": "Lips together, then pop them open with a puff of air."
+  },
+  {
+    "key": "teach:74_pig",
+    "category": "teach_lines",
+    "text": "pig"
+  },
+  {
+    "key": "teach:75_round_your_lips_a_little_and_pull_your_ton",
+    "category": "teach_lines",
+    "text": "Round your lips a little and pull your tongue back."
+  },
+  {
+    "key": "teach:76_red",
+    "category": "teach_lines",
+    "text": "red"
+  },
+  {
+    "key": "teach:77_teeth_close_together_hiss_like_a_snake",
+    "category": "teach_lines",
+    "text": "Teeth close together. Hiss like a snake."
+  },
+  {
+    "key": "teach:78_sun",
+    "category": "teach_lines",
+    "text": "sun"
+  },
+  {
+    "key": "teach:79_lips_forward_make_a_quiet_sound_like_you_a",
+    "category": "teach_lines",
+    "text": "Lips forward. Make a quiet sound, like you are shushing."
+  },
+  {
+    "key": "teach:80_ship",
+    "category": "teach_lines",
+    "text": "ship"
+  },
+  {
+    "key": "teach:81_tap_your_tongue_behind_your_top_teeth_a_pu",
+    "category": "teach_lines",
+    "text": "Tap your tongue behind your top teeth. A puff of air, no voice."
+  },
+  {
+    "key": "teach:82_top",
+    "category": "teach_lines",
+    "text": "top"
+  },
+  {
+    "key": "teach:83_tongue_between_your_teeth_blow_air_no_voic",
+    "category": "teach_lines",
+    "text": "Tongue between your teeth. Blow air, no voice."
+  },
+  {
+    "key": "teach:84_thumb",
+    "category": "teach_lines",
+    "text": "thumb"
+  },
+  {
+    "key": "teach:85_top_teeth_on_your_bottom_lip_turn_your_voi",
+    "category": "teach_lines",
+    "text": "Top teeth on your bottom lip. Turn your voice on so it buzzes."
+  },
+  {
+    "key": "teach:86_van",
+    "category": "teach_lines",
+    "text": "van"
+  },
+  {
+    "key": "teach:87_make_your_lips_small_and_round_then_open_t",
+    "category": "teach_lines",
+    "text": "Make your lips small and round, then open them."
+  },
+  {
+    "key": "teach:88_web",
+    "category": "teach_lines",
+    "text": "web"
+  },
+  {
+    "key": "teach:89_smile_and_push_the_middle_of_your_tongue_u",
+    "category": "teach_lines",
+    "text": "Smile and push the middle of your tongue up."
+  },
+  {
+    "key": "teach:90_yes",
+    "category": "teach_lines",
+    "text": "yes"
+  },
+  {
+    "key": "teach:91_teeth_close_together_buzz_like_a_bee",
+    "category": "teach_lines",
+    "text": "Teeth close together. Buzz like a bee."
+  },
+  {
+    "key": "teach:92_zoo",
+    "category": "teach_lines",
+    "text": "zoo"
+  },
+  {
+    "key": "teach:93_lips_forward_like_shushing_and_turn_your_v",
+    "category": "teach_lines",
+    "text": "Lips forward like shushing, and turn your voice on."
+  },
+  {
+    "key": "teach:94_treasure",
+    "category": "teach_lines",
+    "text": "treasure"
+  }
+];
+
+const ALLOFLOW_SYLLABLE_CLIPS_PRESET = [
+  {
+    "key": "syl:l_ee",
+    "say": "lee",
+    "example": "only",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:schwa",
+    "say": "uh",
+    "example": "about",
+    "part": "unstressed first syllable"
+  },
+  {
+    "key": "syl:i_ng",
+    "say": "ing",
+    "example": "going",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:r_ee",
+    "say": "ree",
+    "example": "very",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:d_i",
+    "say": "dih",
+    "example": "different",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:t_e_d",
+    "say": "ted",
+    "example": "started",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:t_er",
+    "say": "ter",
+    "example": "water",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:r_i",
+    "say": "rih",
+    "example": "remember",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:ee",
+    "say": "ee",
+    "example": "even",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:er",
+    "say": "er",
+    "example": "better",
+    "part": "r-colored ending sound"
+  },
+  {
+    "key": "syl:s_schwa",
+    "say": "suh",
+    "example": "possible",
+    "part": "middle syllable"
+  },
+  {
+    "key": "syl:i_n",
+    "say": "in",
+    "example": "inside",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:n_ee",
+    "say": "nee",
+    "example": "many",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:t_i_ng",
+    "say": "ting",
+    "example": "sitting",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:b_i",
+    "say": "bih",
+    "example": "before",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:t_ee",
+    "say": "tee",
+    "example": "city",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:sh_schwa_n",
+    "say": "shun",
+    "example": "station",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:v_er",
+    "say": "ver",
+    "example": "over",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:d_i_ng",
+    "say": "ding",
+    "example": "standing",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:e",
+    "say": "eh",
+    "example": "every",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:k_i_ng",
+    "say": "king",
+    "example": "looking",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:n_i_ng",
+    "say": "ning",
+    "example": "morning",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:p_er",
+    "say": "per",
+    "example": "paper",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:d_er",
+    "say": "der",
+    "example": "under",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:d_ee",
+    "say": "dee",
+    "example": "ready",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:b_schwa_l",
+    "say": "bul",
+    "example": "table",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:l_i_ng",
+    "say": "ling",
+    "example": "feeling",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:dh_er",
+    "say": "ther",
+    "example": "mother",
+    "part": "last syllable (voiced th)"
+  },
+  {
+    "key": "syl:i",
+    "say": "ih",
+    "example": "imagine",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:i_k",
+    "say": "ik",
+    "example": "excited",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:d_e_d",
+    "say": "ded",
+    "example": "needed",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:p_i_ng",
+    "say": "ping",
+    "example": "sleeping",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:m_a",
+    "say": "mah",
+    "example": "magic",
+    "part": "short-a first syllable (ma as in magic)"
+  },
+  {
+    "key": "syl:k_schwa_n",
+    "say": "kun",
+    "example": "broken",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:w_i",
+    "say": "wih",
+    "example": "within",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:n_schwa",
+    "say": "nuh",
+    "example": "banana",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:t_schwa",
+    "say": "tuh",
+    "example": "together",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:k_u",
+    "say": "kuh",
+    "example": "cover",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:s_i",
+    "say": "sih",
+    "example": "sister",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_i",
+    "say": "mih",
+    "example": "middle",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:a",
+    "say": "a",
+    "example": "apple",
+    "part": "short-a first sound"
+  },
+  {
+    "key": "syl:p_schwa",
+    "say": "puh",
+    "example": "police",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_schwa_n_t",
+    "say": "munt",
+    "example": "moment",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:s_ee",
+    "say": "see",
+    "example": "secret",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:s_i_ng",
+    "say": "sing",
+    "example": "singing",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:l_schwa",
+    "say": "luh",
+    "example": "elephant",
+    "part": "middle syllable"
+  },
+  {
+    "key": "syl:l_i",
+    "say": "lih",
+    "example": "little",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:t_schwa_l",
+    "say": "tul",
+    "example": "little",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:schwa_n",
+    "say": "un",
+    "example": "until",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:o",
+    "say": "ah",
+    "example": "octopus",
+    "part": "short-o first syllable"
+  }
+];
+
+const ALLOFLOW_SYLLABLE_WORDS_PRESET = [
+  {
+    "key": "sylword:photosynthesis",
+    "word": "photosynthesis",
+    "parts": "pho - to - syn - the - sis"
+  },
+  {
+    "key": "sylword:chlorophyll",
+    "word": "chlorophyll",
+    "parts": "chlo - ro - phyll"
+  },
+  {
+    "key": "sylword:rabbit",
+    "word": "rabbit",
+    "parts": "rab - bit"
+  },
+  {
+    "key": "sylword:banana",
+    "word": "banana",
+    "parts": "ba - na - na"
+  },
+  {
+    "key": "sylword:butterfly",
+    "word": "butterfly",
+    "parts": "but - ter - fly"
+  },
+  {
+    "key": "sylword:elephant",
+    "word": "elephant",
+    "parts": "el - e - phant"
+  },
+  {
+    "key": "sylword:tomato",
+    "word": "tomato",
+    "parts": "to - ma - to"
+  },
+  {
+    "key": "sylword:watermelon",
+    "word": "watermelon",
+    "parts": "wa - ter - mel - on"
+  },
+  {
+    "key": "sylword:volcano",
+    "word": "volcano",
+    "parts": "vol - ca - no"
+  },
+  {
+    "key": "sylword:habitat",
+    "word": "habitat",
+    "parts": "hab - i - tat"
+  }
+];
+
 export default function App() {
   const apiKey = "";
   const [loading, setLoading] = useState(false);
@@ -382,6 +1255,8 @@ export default function App() {
   const [isPlayingCustom, setIsPlayingCustom] = useState(false);
 
   // === BATCH TTS STATE ===
+  const [batchMode, setBatchMode] = useState('words'); // 'words' | 'gap_clips' | 'teach_lines' | 'syllable_clips' | 'syllable_words'
+  const [batchItemsMeta, setBatchItemsMeta] = useState({}); // { key: { text, say, example, part, word, parts, category, hint, mode } }
   const [batchWords, setBatchWords] = useState([]);
   const [batchInput, setBatchInput] = useState('');
   const [batchResults, setBatchResults] = useState({}); // { word: { base64, sampleRate, status } }
@@ -664,6 +1539,25 @@ Return ONLY valid JSON (no markdown):
     ];
 
     // Add language-specific strategies
+    if (selectedLanguage === 'en') {
+      const enOverrides = {
+        oo_short: `Act as an English phonics teacher. Say ONLY the brief, relaxed short-oo vowel sound /ʊ/ heard in the middle of "book", "foot", "good", and "put". Keep lips slightly rounded and brief — NOT long "ooo" as in "moon", and NOT open "uh" as in "cup". Produce ONLY that isolated vowel sound.`,
+        schwa: `Act as an English phonics teacher. Say ONLY the brief, relaxed, unstressed schwa vowel sound /ə/ heard at the start of "about" and the end of "sofa". Keep it light, neutral, and slightly softer than stressed short u in "cup". Do NOT say the letter name or a full word.`,
+        u: `Act as an English phonics teacher. Say ONLY the crisp, stressed short u vowel sound /ʌ/ heard in "cup", "bus", and "umbrella" — more open and stressed than /ʊ/ in "book" and firmer than unstressed schwa /ə/. Produce ONLY the isolated vowel sound.`,
+        w: `Act as an English phonics teacher. Produce ONLY the clipped consonant glide /w/ as at the start of "wet" and "win". Start with rounded lips and glide cleanly without adding a loud "wuh" vowel tail.`,
+        y: `Act as an English phonics teacher. Produce ONLY the brief consonant glide /j/ as at the start of "yes" and "yam". Do NOT hold a long "eee" vowel and do NOT add a stressed "yuh" vowel tail.`,
+        n: `Act as an English phonics teacher. Produce ONLY a clear alveolar nasal hum /n/ with the tongue tip pressed behind the top front teeth, as at the start of "net" and "nap". Keep it distinct from lips-closed /m/, steady for about half a second, with NO "nuh" vowel release.`,
+        m: `Act as an English phonics teacher. Produce ONLY a clear bilabial nasal hum /m/ with both lips closed, as at the start of "map" and "moon". Keep it warm and steady for about half a second, distinct from /n/, with NO "muh" vowel release.`,
+      };
+      if (enOverrides[phoneme.filename]) {
+        strategies.unshift({
+          name: `English Articulation (${phoneme.filename})`,
+          voice: voices.primary,
+          prompt: enOverrides[phoneme.filename]
+        });
+      }
+    }
+
     if (selectedLanguage === 'es') {
       if (phoneme.symbol === 'rr') {
         strategies.push({
@@ -824,7 +1718,83 @@ Return ONLY valid JSON (no markdown):
     return [];
   };
 
+  const applyAlloFlowPreset = (mode) => {
+    setBatchMode(mode);
+    let items = [];
+    if (mode === 'gap_clips') {
+      items = ALLOFLOW_GAP_CLIP_PRESET;
+      setBatchInput(items.map(it => `${it.key} | ${it.text}${it.hint ? ' | ' + it.hint : ''}`).join('\n'));
+    } else if (mode === 'teach_lines') {
+      items = ALLOFLOW_TEACH_LINES_PRESET;
+      setBatchInput(items.map(it => `${it.key} | ${it.text}`).join('\n'));
+    } else if (mode === 'syllable_clips') {
+      items = ALLOFLOW_SYLLABLE_CLIPS_PRESET;
+      setBatchInput(items.map(it => `${it.key} | ${it.say} | ${it.example} | ${it.part}`).join('\n'));
+    } else if (mode === 'syllable_words') {
+      items = ALLOFLOW_SYLLABLE_WORDS_PRESET;
+      setBatchInput(items.map(it => `${it.key} | ${it.word} | ${it.parts}`).join('\n'));
+    }
+    const meta = {};
+    const keys = [];
+    items.forEach(it => {
+      meta[it.key] = { ...it, mode };
+      if (!batchResults[it.key] || batchResults[it.key].status === 'failed') {
+        keys.push(it.key);
+      }
+    });
+    setBatchItemsMeta(prev => ({ ...prev, ...meta }));
+    setBatchWords(keys);
+    setBatchProgress({ current: 0, total: keys.length, running: false, paused: false });
+    setSaveIndicator(`⚡ Loaded preset: ${keys.length} ready (${items.length} total)`);
+  };
+
   const loadBatchWords = () => {
+    if (batchMode !== 'words') {
+      const lines = batchInput.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const meta = {};
+      const keys = [];
+      lines.forEach((line, idx) => {
+        const cols = line.split('|').map(c => c.trim());
+        let key = '';
+        if (batchMode === 'syllable_clips') {
+          if (cols.length >= 2) {
+            key = cols[0];
+            meta[key] = { key, say: cols[1], example: cols[2] || '', part: cols[3] || 'syllable', mode: 'syllable_clips', category: 'syllables' };
+          } else {
+            key = `syl:${cols[0].toLowerCase().replace(/[^a-z0-9_]+/g, '_')}`;
+            meta[key] = { key, say: cols[0], example: '', part: 'syllable', mode: 'syllable_clips', category: 'syllables' };
+          }
+        } else if (batchMode === 'syllable_words') {
+          if (cols.length >= 3) {
+            key = cols[0];
+            meta[key] = { key, word: cols[1], parts: cols[2], mode: 'syllable_words', category: 'syllable_words' };
+          } else {
+            const rawParts = cols[0];
+            const cleanWord = rawParts.replace(/[-\s·•]+/g, '').toLowerCase();
+            key = `sylword:${cleanWord}`;
+            meta[key] = { key, word: cleanWord, parts: rawParts.includes('-') ? rawParts.replace(/\s*-\s*/g, ' - ') : rawParts, mode: 'syllable_words', category: 'syllable_words' };
+          }
+        } else {
+          // gap_clips or teach_lines: "key | spoken text | optional hint" or plain sentence line
+          if (cols.length >= 2) {
+            key = cols[0];
+            meta[key] = { key, text: cols[1], hint: cols[2] || '', mode: batchMode, category: cols[0].includes(':') ? cols[0].split(':')[0] : batchMode };
+          } else {
+            const slug = cols[0].toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 42) || `item_${idx + 1}`;
+            key = `${batchMode}:${slug}`;
+            meta[key] = { key, text: cols[0], hint: '', mode: batchMode, category: batchMode };
+          }
+        }
+        if (key && (!batchResults[key] || batchResults[key].status === 'failed')) {
+          keys.push(key);
+        }
+      });
+      const unique = [...new Set(keys)];
+      setBatchItemsMeta(prev => ({ ...prev, ...meta }));
+      setBatchWords(unique);
+      setBatchProgress({ current: 0, total: unique.length, running: false, paused: false });
+      return;
+    }
     const words = parseBatchInput();
     // Remove duplicates and already-completed words
     const unique = [...new Set(words)].filter(w => !batchResults[w] || batchResults[w].status === 'failed');
@@ -832,12 +1802,75 @@ Return ONLY valid JSON (no markdown):
     setBatchProgress({ current: 0, total: unique.length, running: false, paused: false });
   };
 
-  const generateSingleWord = async (word) => {
+  const buildBatchStrategies = (word) => {
     const voices = voiceGender === 'female'
       ? { primary: 'Aoede', secondary: 'Kore' }
       : { primary: 'Fenrir', secondary: 'Puck' };
+    const meta = batchItemsMeta[word];
+    const mode = meta?.mode || batchMode;
 
-    const strategies = [
+    if (mode === 'gap_clips' || mode === 'teach_lines') {
+      const spoken = meta?.text || word;
+      const hintLine = meta?.hint ? ` (${meta.hint})` : '';
+      return [
+        {
+          voice: voices.primary,
+          prompt: `You are a warm, clear elementary reading teacher speaking to a child. Speak ONLY this exact text naturally with no extra words before or after${hintLine}: "${spoken}"`
+        },
+        {
+          voice: voices.secondary,
+          prompt: `Say this exact phrase warmly and clearly for a young student, adding no extra words: "${spoken}"`
+        },
+        {
+          voice: voices.primary,
+          prompt: `Say clearly: "${spoken}"`
+        }
+      ];
+    }
+
+    if (mode === 'syllable_clips') {
+      const say = meta?.say || word.replace(/^syl:/, '');
+      const example = meta?.example || '';
+      const part = meta?.part || 'syllable';
+      const refLine = example
+        ? `This is the ${part} of the word "${example}". Do NOT say the whole word "${example}" — say ONLY the single syllable "${say}" once, cleanly and naturally.`
+        : `Say ONLY the single spoken syllable "${say}" once, cleanly and naturally, with no extra words.`;
+      return [
+        {
+          voice: voices.primary,
+          prompt: `You are a reading specialist recording isolated spoken syllables for a phonics blending game. ${refLine}`
+        },
+        {
+          voice: voices.secondary,
+          prompt: `Pronounce ONLY the single syllable "${say}"${example ? ` (as heard in "${example}", without saying "${example}")` : ''}. Output just that one short syllable.`
+        },
+        {
+          voice: voices.primary,
+          prompt: `Say only this one syllable: "${say}"`
+        }
+      ];
+    }
+
+    if (mode === 'syllable_words') {
+      const fullWord = meta?.word || word.replace(/^sylword:/, '');
+      const parts = meta?.parts || fullWord;
+      return [
+        {
+          voice: voices.primary,
+          prompt: `You are a reading specialist modeling syllable blending for a child. Say the word "${fullWord}" broken into its syllables with a clear half-second pause between each syllable, keeping each syllable's natural pronunciation from the word "${fullWord}". Do NOT say the whole blended word at the end and do NOT add any extra words. Speak ONLY these paused syllables: ${parts}`
+        },
+        {
+          voice: voices.secondary,
+          prompt: `Slowly model each syllable of "${fullWord}" with a distinct half-second silence between syllables, no extra commentary: ${parts}`
+        },
+        {
+          voice: voices.primary,
+          prompt: `Say each syllable slowly with pauses between them: ${parts}`
+        }
+      ];
+    }
+
+    return [
       {
         voice: voices.primary,
         prompt: `Say this single word clearly and naturally for an educational reading app: "${word}"`
@@ -851,6 +1884,10 @@ Return ONLY valid JSON (no markdown):
         prompt: `Say: "${word}"`
       }
     ];
+  };
+
+  const generateSingleWord = async (word) => {
+    const strategies = buildBatchStrategies(word);
 
     for (let i = 0; i < strategies.length; i++) {
       try {
@@ -941,14 +1978,37 @@ Return ONLY valid JSON (no markdown):
     const successOnly = {};
     Object.entries(batchResults).forEach(([word, data]) => {
       if (data.status === 'success') {
-        successOnly[word] = { base64: data.base64, sampleRate: data.sampleRate };
+        const meta = batchItemsMeta[word];
+        successOnly[word] = {
+          base64: data.base64,
+          sampleRate: data.sampleRate,
+          ...(meta?.text ? { text: meta.text } : {}),
+          ...(meta?.say ? { say: meta.say, example: meta.example || '' } : {}),
+          ...(meta?.parts ? { word: meta.word, parts: meta.parts } : {}),
+          ...(meta?.category ? { category: meta.category } : {}),
+          ...(meta?.mode ? { mode: meta.mode } : {}),
+        };
       }
     });
     const blob = new Blob([JSON.stringify(successOnly, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `audio_bank_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `alloflow_${batchMode}_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadSingleBatchWav = (word) => {
+    const data = batchResults[word];
+    if (!data?.base64) return;
+    const rawPcm = base64ToArrayBuffer(data.base64);
+    const wavBuffer = pcmToWav(rawPcm, data.sampleRate || 24000);
+    const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${word.replace(/[^a-z0-9_-]+/gi, '_')}.wav`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1475,17 +2535,75 @@ Return ONLY valid JSON (no markdown):
 
             {/* NEW: Batch TTS Generator Section */}
             <div className="mt-6 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-sm border border-amber-200 p-6">
-              <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
                 <Zap className="w-5 h-5 text-amber-500" />
                 Batch TTS Generator
               </h2>
-              <p className="text-xs text-slate-500 mb-4">Paste a word list (JSON array, comma-separated, or one per line) to generate audio for all words automatically.</p>
+              <p className="text-xs text-slate-500 mb-3">Load an AlloFlow 1-click preset below, or paste your own word/syllable/phrase list.</p>
+
+              {/* AlloFlow One-Click Presets */}
+              <div className="mb-3 rounded-xl border border-amber-200 bg-white/80 p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-2">AlloFlow One-Click Presets</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    disabled={batchProgress.running}
+                    onClick={() => applyAlloFlowPreset('gap_clips')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'gap_clips' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                  >
+                    <div>🧩 Gap Clips (7)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Replace Kokoro instructions</div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={batchProgress.running}
+                    onClick={() => applyAlloFlowPreset('teach_lines')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'teach_lines' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                  >
+                    <div>🗣️ Teach Lines (94)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Articulatory coaching scripts</div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={batchProgress.running}
+                    onClick={() => applyAlloFlowPreset('syllable_clips')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'syllable_clips' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                  >
+                    <div>🧱 Mix-and-Match Syllables (50)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Top reusable spoken syllables</div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={batchProgress.running}
+                    onClick={() => applyAlloFlowPreset('syllable_words')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'syllable_words' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                  >
+                    <div>🔬 Paused Syllable Words (10)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Side-by-side ear test words</div>
+                  </button>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-slate-500 font-semibold">Prompt Mode:</span>
+                  <select
+                    value={batchMode}
+                    onChange={(e) => setBatchMode(e.target.value)}
+                    disabled={batchProgress.running}
+                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                  >
+                    <option value="words">Single Words (default)</option>
+                    <option value="gap_clips">Gap Instructions / Prompts</option>
+                    <option value="teach_lines">Articulatory Teach Lines</option>
+                    <option value="syllable_clips">Isolated Mix-and-Match Syllables</option>
+                    <option value="syllable_words">Syllable-Spaced Full Words</option>
+                  </select>
+                </div>
+              </div>
               
               {/* Word List Input */}
               <div className="mb-3">
                 <label className="text-xs font-semibold text-slate-500 mb-1 block flex items-center justify-between">
-                  <span>Word List</span>
-                  <span className="text-amber-600">{batchWords.length > 0 ? `${batchWords.length} words loaded` : ''}</span>
+                  <span>{batchMode === 'words' ? 'Word List' : batchMode === 'syllable_clips' ? 'Syllable Specs (key | say | example | part)' : batchMode === 'syllable_words' ? 'Syllable Words (key | word | syl - la - bles)' : 'Prompt Lines (key | exact text)'}</span>
+                  <span className="text-amber-600">{batchWords.length > 0 ? `${batchWords.length} items loaded` : ''}</span>
                 </label>
                 <textarea
                   value={batchInput}
@@ -1737,17 +2855,26 @@ Return ONLY valid JSON (no markdown):
                           </div>
                           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
                             {data.base64 && (
-                              <button
-                                onClick={() => playBatchWord(word)}
-                                className={`p-1.5 rounded-md transition-all ${
-                                  batchPlayingWord === word
-                                    ? 'bg-indigo-500 text-white'
-                                    : 'bg-white border border-slate-200 text-slate-500 hover:border-indigo-300 hover:text-indigo-600'
-                                }`}
-                                title="Play"
-                              >
-                                <Play className="w-3 h-3" />
-                              </button>
+                              <>
+                                <button
+                                  onClick={() => playBatchWord(word)}
+                                  className={`p-1.5 rounded-md transition-all ${
+                                    batchPlayingWord === word
+                                      ? 'bg-indigo-500 text-white'
+                                      : 'bg-white border border-slate-200 text-slate-500 hover:border-indigo-300 hover:text-indigo-600'
+                                  }`}
+                                  title="Play"
+                                >
+                                  <Play className="w-3 h-3" />
+                                </button>
+                                <button
+                                  onClick={() => downloadSingleBatchWav(word)}
+                                  className="p-1.5 rounded-md bg-white border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600 transition-all"
+                                  title="Download .wav"
+                                >
+                                  <Download className="w-3 h-3" />
+                                </button>
+                              </>
                             )}
                             <button
                               onClick={() => regenerateWord(word)}

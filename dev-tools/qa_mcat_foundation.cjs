@@ -24,6 +24,8 @@ const {
 } = require('./mcat_blueprint.cjs');
 const { MCAT_ITEMS_CP_CARS } = require('./mcat_items_cp_cars.cjs');
 const { MCAT_ITEMS_BB_PS } = require('./mcat_items_bb_ps.cjs');
+const { MCAT_ITEMS_WAVE1_CP_CARS } = require('./mcat_items_wave1_cp_cars.cjs');
+const { MCAT_ITEMS_WAVE1_BB_PS } = require('./mcat_items_wave1_bb_ps.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -34,6 +36,10 @@ const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_
 const reportPath = path.join(root, 'test_prep', 'mcat_foundation_pilot_qa.json');
 
 const siblingPacks = [
+  ['DAT', path.join(root, 'test_prep', 'dat_foundation_pilot.json')],
+  ['NCLEX-RN', path.join(root, 'test_prep', 'nclex_rn_foundation_pilot.json')],
+  ['ATI TEAS 7', path.join(root, 'test_prep', 'teas_7_foundation_pilot.json')],
+  ['ACT Enhanced', path.join(root, 'test_prep', 'act_foundation_pilot.json')],
   ['AP Biology', path.join(root, 'test_prep', 'ap_biology_foundation_pilot.json')],
   ['AP Chemistry', path.join(root, 'test_prep', 'ap_chemistry_foundation_pilot.json')],
   ['AP Physics 1', path.join(root, 'test_prep', 'ap_physics_1_foundation_pilot.json')],
@@ -49,8 +55,8 @@ const expectedPractices = MCAT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 official AAMC MCAT sections (60 items each = 240 items), 48 banks, 20 topics, and 4 practices are covered.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [60,60,60,60] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 4 official AAMC MCAT sections (85 items each = 340 items), 68 banks, 20 topics (min 17/topic), and 4 practices are covered.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [85,85,85,85] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 32 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -61,8 +67,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 55 MCAT STEM calculation routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within MCAT AND zero overlaps with AP Bio/Chem/Physics/Psych, LSAT, or GRE.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 125 MCAT STEM/biochem/physics/psych-stats routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within MCAT AND zero overlaps with DAT, NCLEX-RN, ATI TEAS 7, ACT, AP Bio/Chem/Physics/Psych, LSAT, or GRE.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -182,9 +188,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 240) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 240 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 48) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 48 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 340) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 340 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 68) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 68 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -192,10 +198,15 @@ function main() {
       addFinding('blueprint-and-unit-coverage', 'hard', `Section ${uid}: expected ${exp} items, got ${unitCounts[uid] || 0}`);
     }
   }
-  const seenTopics = new Set();
-  for (const it of items) for (const tid of (it.topicIds || [])) seenTopics.add(tid);
-  const missingTopics = OFFICIAL_TOPIC_IDS.filter((tid) => !seenTopics.has(tid));
+  const topicCounts = {};
+  for (const it of items) for (const tid of (it.topicIds || [])) topicCounts[tid] = (topicCounts[tid] || 0) + 1;
+  const missingTopics = OFFICIAL_TOPIC_IDS.filter((tid) => !topicCounts[tid]);
   if (missingTopics.length) addFinding('blueprint-and-unit-coverage', 'hard', `Missing MCAT topics: ${missingTopics.join(', ')}`);
+  for (const tid of OFFICIAL_TOPIC_IDS) {
+    if ((topicCounts[tid] || 0) < 17) {
+      addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${topicCounts[tid] || 0} items (< 17 floor)`);
+    }
+  }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const p of expectedPractices) {
     if (!practiceCounts[p]) addFinding('blueprint-and-unit-coverage', 'hard', `Missing MCAT practice ${p}`);
@@ -247,8 +258,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([60, 60, 60, 60])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [60,60,60,60] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([85, 85, 85, 85])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [85,85,85,85] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -401,7 +412,7 @@ function main() {
 
   // 14. Programmatic verification of MCAT STEM calculation routines directly in Node
   let verifiedRoutineCount = verifyMcatCoreRoutines().length;
-  for (const raw of [...MCAT_ITEMS_CP_CARS, ...MCAT_ITEMS_BB_PS]) {
+  for (const raw of [...MCAT_ITEMS_CP_CARS, ...MCAT_ITEMS_BB_PS, ...MCAT_ITEMS_WAVE1_CP_CARS, ...MCAT_ITEMS_WAVE1_BB_PS]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -411,8 +422,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 55) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 55 verified MCAT STEM routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 125) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 125 verified MCAT STEM routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within MCAT AND vs AP Bio/Chem/Physics/Psych, LSAT & GRE
@@ -526,8 +537,8 @@ function main() {
   }
 
   process.stdout.write(
-    `MCAT QA PASSED: ${items.length} items (CP=60, CARS=60, BB=60, PS=60), ` +
-    `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
+    `MCAT QA PASSED: ${items.length} items (CP=${unitCounts['mcat-chem-phys']}, CARS=${unitCounts['mcat-cars']}, BB=${unitCounts['mcat-bio-biochem']}, PS=${unitCounts['mcat-psych-soc']}), ` +
+    `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics (min ${Math.min(...OFFICIAL_TOPIC_IDS.map((t) => topicCounts[t] || 0))}/topic), ` +
     `${verifiedRoutineCount} verified STEM routines, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +
     `Deployment parity: ${deploymentParity.map((p) => `${p.asset}:${p.status}`).join(', ')}\n`

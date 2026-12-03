@@ -1095,6 +1095,31 @@ var _lazyIcon = function (name) {
       popup.document.close();
       try { popup.focus(); popup.print(); } catch (_) {}
     };
+    var canDownloadAuditHtml = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+    var handleDownloadAuditHtml = function () {
+      if (!canDownloadAuditHtml) return;
+      try {
+        var html = alignmentBuildReportHtml(c, {
+          standardsReportCount: standardsReportCount,
+          topRecs: topRecs,
+          summaryLines: buildAdminSummaryText().split('\n'),
+        });
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'curriculum_alignment_brief.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+        if (mountedRef.current) {
+          setCopyStatus(atr('html_downloaded', 'Alignment HTML brief downloaded.'));
+          if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = setTimeout(function () { copyTimerRef.current = null; if (mountedRef.current) setCopyStatus(''); }, 2500);
+        }
+      } catch (_) {}
+    };
     return <div className={'p-5 rounded-2xl border-2 mb-6 shadow-md max-w-4xl mx-auto ' + statusClr.cardClass} role="region" aria-label={t("a11y.curriculum_audit_summary")}><div className="flex items-center gap-5 mb-3 flex-wrap">{
         // Score circle
         score !== null && dimEvaluated > 0 && <div className={'relative flex-shrink-0 ' + statusClr.textClass} style={{
@@ -1115,6 +1140,7 @@ var _lazyIcon = function (name) {
         }} disabled={aiBusyOrBlocked} className="flex-shrink-0 min-h-11 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold shadow-md hover:shadow-lg transition-all motion-reduce:transition-none flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2" title={(textDoor && textDoor.title) || atr('precheck_tip', 'Generate a Pre-Check Quiz that probes the prerequisites the audit identified as gaps. Students take the quiz before the lesson; missed concepts get just-in-time AI explainers.')}><span aria-hidden="true">🎯</span> {atr('precheck_from_gaps', 'Pre-Check from gaps')}</button>}
         <button type="button" data-alignment-copy-summary="true" onClick={handleCopyAdminSummary} className="flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"><span aria-hidden="true">📋</span> {atr('copy_admin_summary', 'Copy admin summary')}</button>
         <button type="button" data-alignment-print-report="true" onClick={handlePrintAuditSummary} className="flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"><span aria-hidden="true">🖨️</span> {atr('print_summary', 'Print summary')}</button>
+        <button type="button" data-alignment-download-html="true" disabled={!canDownloadAuditHtml} onClick={handleDownloadAuditHtml} className="flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"><span aria-hidden="true">📄</span> Download HTML</button>
         {copyStatus && <span role="status" aria-live="polite" className="text-xs font-semibold text-emerald-800">{copyStatus}</span>}</div>{
       // Failed dimensions warning
       failedDims.length > 0 && <div className="mt-2 p-2 bg-amber-50 border border-amber-300 rounded text-xs text-amber-900"><strong>{'⚠ ' + failedDims.length + ' dimension' + (failedDims.length === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.failed_to_compute_2", "failed to compute:") + " ")}</strong>{failedDims.map(function (d) {
@@ -1451,3 +1477,90 @@ var _lazyIcon = function (name) {
       // legacy top-level reports[] block has been folded into comprehensive.standards).
       comprehensive && <ComprehensiveBlock comp={comprehensive} alignmentMapGraph={comprehensive.alignmentMapGraph} onApplyFixes={props.onApplyFixes} onConfirmAttribution={props.onConfirmAttribution} onExportAlignmentGraph={props.onExportAlignmentGraph} onOpenArtifact={props.onOpenArtifact || props.onSelectArtifact || (typeof props.handleRestoreView === 'function' && Array.isArray(props.history) ? function (art) { var found = props.history.find(function (h) { return h && String(h.id) === String(art && art.id); }); if (found) props.handleRestoreView(found); } : undefined)} />}</section>;
   }
+  function alignmentEscapeHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function alignmentAuditSummary(comp, opts) {
+    var c = (comp && typeof comp === 'object') ? comp : {};
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var overall = (c.overall && typeof c.overall === 'object') ? c.overall : {};
+    var score = typeof overall.score === 'number' && isFinite(overall.score) ? Math.round(overall.score) : null;
+    var label = auditText(overall.label) || (score !== null ? score + ' / 100' : 'Curriculum Audit');
+    var dims = [];
+    Object.keys(AUDIT_DIMENSION_FALLBACKS).forEach(function (key) {
+      var entry = c[key];
+      if (!entry || typeof entry !== 'object') return;
+      var status = String(entry.status || entry.rating || '').trim();
+      var summary = auditText(entry.summary || entry.reason || entry.overview || '');
+      dims.push({ key: key, label: dimLabel(key), status: status || 'Evaluated', summary: summary });
+    });
+    var perStandard = (c.standards && Array.isArray(c.standards.perStandard)) ? c.standards.perStandard : [];
+    var standards = perStandard.filter(function (s) { return s && typeof s === 'object'; }).map(function (s) {
+      return {
+        code: String(s.code || s.standardCode || s.id || '').trim(),
+        status: String(s.status || s.alignment || s.rating || '').trim(),
+        summary: auditText(s.summary || s.evidence || s.reason || ''),
+      };
+    });
+    var standardsCount = Number.isFinite(cfg.standardsReportCount) ? cfg.standardsReportCount : (standards.length || (c.standards && typeof c.standards.totalStandards === 'number' ? c.standards.totalStandards : 0));
+    var topRecs = Array.isArray(cfg.topRecs) ? cfg.topRecs : (Array.isArray(overall.topRecommendations) ? overall.topRecommendations : []);
+    return {
+      score: score,
+      label: label,
+      dimensions: dims,
+      dimensionCount: dims.length,
+      standards: standards,
+      standardsCount: standardsCount,
+      topRecs: topRecs.filter(Boolean),
+    };
+  }
+  function alignmentBuildReportHtml(comp, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var esc = alignmentEscapeHtml;
+    var audit = alignmentAuditSummary(comp, cfg);
+    var title = String(cfg.title || 'Curriculum Alignment & Readiness Brief').trim() || 'Curriculum Alignment & Readiness Brief';
+    var exportedDate = '';
+    try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
+    var recsHtml = audit.topRecs.length
+      ? '<section class="card"><h2>Priority Recommendations</h2><ol>' + audit.topRecs.map(function (r) {
+          var dim = typeof r === 'object' && r.dimension ? '<strong>[' + esc(r.dimension) + ']</strong> ' : '';
+          var txt = typeof r === 'string' ? r : auditText(r.text || r.fix || r.recommendation || r.action || r);
+          return '<li>' + dim + esc(txt) + '</li>';
+        }).join('') + '</ol></section>'
+      : '';
+    var stdHtml = audit.standards.length
+      ? '<section class="card"><h2>Standards Coverage (' + audit.standardsCount + ')</h2><table><thead><tr><th>Standard</th><th>Status</th><th>Evidence / Notes</th></tr></thead><tbody>'
+        + audit.standards.map(function (s) { return '<tr><td><strong>' + esc(s.code || '—') + '</strong></td><td>' + esc(s.status || '—') + '</td><td>' + esc(s.summary || '—') + '</td></tr>'; }).join('')
+        + '</tbody></table></section>'
+      : '';
+    var dimsHtml = audit.dimensions.length
+      ? '<section class="card"><h2>Curriculum Dimensions (' + audit.dimensionCount + ')</h2><table><thead><tr><th>Dimension</th><th>Status</th><th>Summary</th></tr></thead><tbody>'
+        + audit.dimensions.map(function (d) { return '<tr><td><strong>' + esc(d.label) + '</strong></td><td>' + esc(d.status) + '</td><td>' + esc(d.summary || '—') + '</td></tr>'; }).join('')
+        + '</tbody></table></section>'
+      : '';
+    var summaryLinesHtml = (!dimsHtml && !stdHtml && Array.isArray(cfg.summaryLines) && cfg.summaryLines.length)
+      ? '<section class="card"><h2>Audit Summary</h2>' + cfg.summaryLines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</section>'
+      : '';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+      + '<title>' + esc(title) + '</title>'
+      + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#4338ca}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#eef2ff;color:#312e81}ol{margin:0;padding-left:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>'
+      + '</head><body>'
+      + '<header><h1>' + esc(title) + '</h1><div class="meta">'
+      + '<span><strong>Readiness:</strong> ' + esc(audit.label) + '</span>'
+      + '<span><strong>Standards Audited:</strong> ' + audit.standardsCount + '</span>'
+      + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '')
+      + '</div></header>'
+      + '<div class="stats">'
+      + '<div class="stat"><div class="stat-val">' + (audit.score !== null ? audit.score + '/100' : '—') + '</div><div class="stat-lbl">Readiness Score</div></div>'
+      + '<div class="stat"><div class="stat-val">' + audit.standardsCount + '</div><div class="stat-lbl">Standards</div></div>'
+      + '<div class="stat"><div class="stat-val">' + audit.dimensionCount + '</div><div class="stat-lbl">Dimensions</div></div>'
+      + '</div>'
+      + recsHtml + stdHtml + dimsHtml + summaryLinesHtml
+      + '<footer>Generated by AlloFlow Curriculum Alignment Audit &bull; Offline-safe CSP HTML Export</footer>'
+      + '</body></html>';
+  }
+  AlignmentReportView.helpers = Object.freeze({
+    alignmentAuditSummary: alignmentAuditSummary,
+    alignmentBuildReportHtml: alignmentBuildReportHtml,
+  });

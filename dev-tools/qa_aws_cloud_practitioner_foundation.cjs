@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Structural, blueprint, quality-gate, cross-pack zero-overlap (vs Security+, CompTIA A+, AP CSP, AP CSA),
+// Structural, blueprint, quality-gate, cross-pack zero-overlap (vs Azure AZ-900, Security+, CompTIA A+, Network+, PMI, AP CSP, AP CSA),
 // text-hygiene, and programmatic AWS pricing/SLA/CIDR/Shared Responsibility QA validator for AWS CLF-C02.
 
 const crypto = require('node:crypto');
@@ -26,6 +26,8 @@ const {
 } = require('./aws_cloud_practitioner_blueprint.cjs');
 const { AWS_ITEMS_CONCEPTS_SEC } = require('./aws_cloud_practitioner_items_concepts_sec.cjs');
 const { AWS_ITEMS_TECH_BILLING } = require('./aws_cloud_practitioner_items_tech_billing.cjs');
+const { AWS_ITEMS_WAVE2_D1_D2 } = require('./aws_cloud_practitioner_items_wave2_d1_d2.cjs');
+const { AWS_ITEMS_WAVE2_D3_D4 } = require('./aws_cloud_practitioner_items_wave2_d3_d4.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
@@ -36,8 +38,11 @@ const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_
 const reportPath = path.join(root, 'test_prep', 'aws_cloud_practitioner_foundation_pilot_qa.json');
 
 const siblingPacks = [
-  ['CompTIA A+', path.join(root, 'test_prep', 'comptia_a_plus_foundation_pilot.json')],
+  ['Azure AZ-900', path.join(root, 'test_prep', 'azure_fundamentals_foundation_pilot.json')],
   ['CompTIA Security+', path.join(root, 'test_prep', 'comptia_security_plus_foundation_pilot.json')],
+  ['CompTIA A+', path.join(root, 'test_prep', 'comptia_a_plus_foundation_pilot.json')],
+  ['CompTIA Network+', path.join(root, 'test_prep', 'comptia_network_plus_foundation_pilot.json')],
+  ['PMI PMP/CAPM', path.join(root, 'test_prep', 'pmi_project_management_foundation_pilot.json')],
   ['AP CSP', path.join(root, 'test_prep', 'ap_computer_science_principles_foundation_pilot.json')],
   ['AP CSA', path.join(root, 'test_prep', 'ap_computer_science_a_foundation_pilot.json')],
 ];
@@ -47,9 +52,9 @@ const expectedUnitCounts = Object.fromEntries(AWS_UNITS.map((u) => [u.id, u.targ
 const expectedPractices = AWS_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
-  ['asset-identity', 'Pack/library identity, workforce-vocational category, items parity, version, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 official CLF-C02 domains (D1=52, D2=66, D3=74, D4=28 = 220 items), 44 banks, 16 topics, and 4 practices are covered.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['asset-identity', 'Pack/library identity, workforce-vocational category, items parity, version, batchSize=5, and companion cross-links are consistent.'],
+  ['blueprint-and-unit-coverage', 'All 4 official CLF-C02 domains (D1=76, D2=96, D3=108, D4=40 = 320 items), 64 banks, 16 topics, and 4 practices are covered.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 16 sec, 16 KCs, 16 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 16 routes, 8 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -60,8 +65,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 40 AWS pricing/SLA/CIDR/Shared Responsibility routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AWS CLF-C02 AND zero overlaps with CompTIA A+, Security+, AP CSP, or AP CSA.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 80 AWS pricing/SLA/CIDR/Shared Responsibility routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AWS CLF-C02 AND zero overlaps with Azure AZ-900, CompTIA Security+, CompTIA A+, CompTIA Network+, PMI PMP/CAPM, AP CSP, or AP CSA.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -177,6 +182,7 @@ function main() {
   if (pack.learningLibraryUrl !== './test_prep/aws_cloud_practitioner_foundation_pilot_learning_library.json') addFinding('asset-identity', 'hard', 'Unexpected learningLibraryUrl');
   if (pack.nativeQaUrl !== './test_prep/aws_cloud_practitioner_foundation_pilot_qa.json') addFinding('asset-identity', 'hard', 'Unexpected nativeQaUrl');
   if (pack.status !== 'preview' || pack.released !== false || pack.releaseEligible !== false) addFinding('asset-identity', 'hard', 'Internal preview flags must stay closed');
+  if (pack.batchSize !== 5) addFinding('asset-identity', 'hard', `Expected batchSize=5, got ${pack.batchSize}`);
 
   // 2. Blueprint & 4 domains (16 topics)
   const domainIds = (pack.domains || []).map((d) => d.id);
@@ -184,9 +190,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -249,8 +255,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -401,9 +407,9 @@ function main() {
     addFinding('text-hygiene', 'hard', `Doubled word in ${h.asset} ${h.path}: ${h.match}`);
   }
 
-  // 14. Programmatic verification of >= 40 AWS routines directly in Node
+  // 14. Programmatic verification of >= 80 AWS routines directly in Node
   let verifiedRoutineCount = verifyAwsCoreRoutines().length;
-  for (const raw of [...AWS_ITEMS_CONCEPTS_SEC, ...AWS_ITEMS_TECH_BILLING]) {
+  for (const raw of [...AWS_ITEMS_CONCEPTS_SEC, ...AWS_ITEMS_TECH_BILLING, ...AWS_ITEMS_WAVE2_D1_D2, ...AWS_ITEMS_WAVE2_D3_D4]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -413,8 +419,8 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 40) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 40 verified AWS CLF-C02 routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 80) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 80 verified AWS CLF-C02 routines, got ${verifiedRoutineCount}`);
   }
 
   // 15. Prompt originality within AWS CLF-C02 AND vs CompTIA A+, Security+, AP CSP, AP CSA
@@ -528,7 +534,9 @@ function main() {
   }
 
   process.stdout.write(
-    `AWS CLF-C02 QA PASSED: ${items.length} items (D1=52, D2=66, D3=74, D4=28), ` +
+    `AWS CLF-C02 QA PASSED: ${items.length} items ` +
+    `(D1=${unitCounts['aws-d1-cloud-concepts'] || 0}, D2=${unitCounts['aws-d2-security-compliance'] || 0}, ` +
+    `D3=${unitCounts['aws-d3-cloud-tech-services'] || 0}, D4=${unitCounts['aws-d4-billing-pricing-support'] || 0}), ` +
     `${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ` +
     `${verifiedRoutineCount} verified AWS routines, ${chapters.length} ch / ${allSecs.length} sec, ` +
     `KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.\n` +

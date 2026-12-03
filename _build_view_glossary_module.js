@@ -16,6 +16,7 @@ const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],
   babelrc: false,
   configFile: false,
+  compact: false,
   parserOpts: { sourceType: 'script', plugins: ['jsx'] },
   generatorOpts: { jsescOption: { minimal: true } },
 });

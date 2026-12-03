@@ -7498,6 +7498,45 @@
                   </button>
                 </div>
               )}
+              <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-slate-800">Offline reading copy</div>
+                  <div className="text-xs text-slate-600">Save a clean, printable HTML copy for offline study.</div>
+                </div>
+                <button
+                  type="button"
+                  data-simplified-download-html="true"
+                  disabled={typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function'}
+                  onClick={() => {
+                    try {
+                      const rawPassage = typeof simplifiedReadAloudText === 'string' && simplifiedReadAloudText.trim()
+                        ? simplifiedReadAloudText
+                        : (typeof generatedContent?.data === 'string' ? generatedContent.data : '');
+                      const html = simplifiedBuildReadingHtml({
+                        title: generatedContent?.title || generatedContent?.topic || sourceTopic || 'Adapted Reading',
+                        text: rawPassage,
+                        gradeLevel: generatedContent?.config?.grade || gradeLevel || '',
+                        language: generatedContent?.config?.language || leveledTextLanguage || 'English',
+                        readingTheme: readingTheme || 'default',
+                      });
+                      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      const slug = String(generatedContent?.title || sourceTopic || 'adapted-reading').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 48) || 'adapted_reading';
+                      a.download = `${slug}_reading_copy.html`;
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      if (typeof addToast === 'function') addToast('Offline reading copy HTML downloaded.', 'success');
+                    } catch (_) {}
+                  }}
+                  className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                >
+                  📄 Reading Copy HTML
+                </button>
+              </div>
             </div>
             {isSyllablePrepOpen && isTeacherMode && window.AlloModules?.SyllablePrepPanel && React.createElement(window.AlloModules.SyllablePrepPanel, { text: viewText, language: leveledTextLanguage, sourceText: simplifiedReadAloudText, savedPrep: generatedContent?.syllablePrep, aiFn: syllablePrepAi(), onSave: saveSyllablePrep, onClose: closeSyllablePrep, containFocus: containSimplifiedModalFocus })}{isTeacherMode && !props.isStudentPreview && <section data-teacher-setup hidden={isZenMode} style={{ display: isZenMode ? 'none' : undefined }} className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 bg-white text-left">{renderTeacherSetupToggle()}<div id={readerId('simplified-teacher-setup-panel')} data-teacher-setup-panel hidden={!teacherSetupOpen} style={{ display: teacherSetupOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); closeTeacherSetup(); } }} className="border-t border-slate-200 px-3 pb-3">{instructionalRoleControl}{!protectedOriginal && !isZenMode && <div data-reader-purpose className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="text-sm leading-relaxed text-slate-600">{(() => {
               // Split once at the first colon, ASCII or full-width: the Chinese and
@@ -7715,3 +7754,51 @@
   SimplifiedView.regenerateWithRigor = regenerateSimplifiedWithRigor;
 
   SimplifiedView.ReadingRoleControl = SimplifiedReadingRoleControl;
+
+  function simplifiedEscapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function simplifiedBuildReadingHtml(opts) {
+    const cfg = (opts && typeof opts === 'object') ? opts : {};
+    const esc = simplifiedEscapeHtml;
+    const title = String(cfg.title || 'Adapted Reading').trim() || 'Adapted Reading';
+    const rawText = String(cfg.text || '').trim();
+    const cleanText = rawText.replace(/<[^>]+>/g, '');
+    const wordCount = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+    const gradeLevel = String(cfg.gradeLevel || '').trim();
+    const language = String(cfg.language || 'English').trim() || 'English';
+    const theme = String(cfg.readingTheme || 'default');
+    const bg = theme === 'warm' || theme === 'sepia' ? '#fdf6e3'
+      : theme === 'blue' ? '#eff6ff'
+      : theme === 'green' ? '#ecfdf5'
+      : theme === 'dark' ? '#0f172a'
+      : '#f8fafc';
+    const fg = theme === 'dark' ? '#f1f5f9' : '#0f172a';
+    const cardBg = theme === 'dark' ? '#1e293b' : '#ffffff';
+    const exportedDate = (() => { try { return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
+    const paragraphs = cleanText
+      ? cleanText.split(/\r?\n\r?\n+/).map(p => `<p>${esc(p.trim()).replace(/\r?\n/g, '<br>')}</p>`).join('')
+      : '<p class="muted">No passage text recorded.</p>';
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
+      + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+      + `<title>${esc(title)}</title>`
+      + `<style>@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:0 auto;padding:26px 20px;color:${fg};background:${bg};line-height:1.8;font-size:16px}header{font-family:system-ui,-apple-system,sans-serif;border-bottom:3px solid #ea580c;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px}header .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;opacity:.8}.sheet{background:${cardBg};border:1px solid #cbd5e1;border-radius:12px;padding:20px 22px}.sheet p{margin:0 0 14px}.muted{font-style:italic;opacity:.7}footer{font-family:system-ui,-apple-system,sans-serif;margin-top:18px;font-size:11px;opacity:.7;text-align:center}@media print{body{background:#fff;color:#111;padding:0}.sheet{border:none;padding:0;background:#fff}}</style>`
+      + `</head><body>`
+      + `<header><h1>${esc(title)}</h1><div class="meta">`
+      + (gradeLevel ? `<span><strong>Level:</strong> ${esc(gradeLevel)}</span>` : '')
+      + `<span><strong>Language:</strong> ${esc(language)}</span>`
+      + `<span><strong>Words:</strong> ${wordCount}</span>`
+      + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '')
+      + `</div></header>`
+      + `<main class="sheet">${paragraphs}</main>`
+      + `<footer>Generated by AlloFlow Adapted Reading &bull; Offline-safe CSP HTML Reading Copy</footer>`
+      + `</body></html>`;
+  }
+  SimplifiedView.helpers = Object.freeze({
+    buildReadingHtml: simplifiedBuildReadingHtml,
+  });

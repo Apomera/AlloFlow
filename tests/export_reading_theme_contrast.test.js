@@ -294,6 +294,10 @@ describe('inkGuard re-inks text whose own color misses contrast in a reading the
       expect(ratio(r.color, r.bg), theme + ' confirm ' + part).toBeGreaterThanOrEqual(need(theme));
     }
     await page.evaluate(() => document.getElementById('test-confirm').remove());
+    // Reading tools start collapsed by default; expand the tray before interacting with annotation buttons.
+    if (await page.locator('.alloflow-tools-toggle[aria-expanded="false"]').count()) {
+      await page.click('.alloflow-tools-toggle');
+    }
     await page.click('[data-rt-anno="note"]');
     for (const theme of ['dark', 'sepia', 'hc']) {
       const r = await read(theme, '.alloflow-anno-colors-note .alloflow-anno-colors-label');

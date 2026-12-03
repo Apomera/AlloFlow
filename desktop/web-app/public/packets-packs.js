@@ -785,6 +785,53 @@
     };
   }
 
+  function collectPackGlossaryEntries(pack, udl) {
+    if (!pack || !catalog || typeof catalog.resolvePackGlossary !== 'function') return [];
+    var reqLangs = udl && udl.bilingualLang ? [udl.bilingualLang] : [];
+    var resolved = catalog.resolvePackGlossary(pack, reqLangs);
+    if (!resolved || !resolved.glossary || typeof resolved.glossary !== 'object') return [];
+    var preferred = reqLangs.slice();
+    var out = [];
+    Object.keys(resolved.glossary).slice(0, 24).forEach(function (term) {
+      var map = resolved.glossary[term];
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+      var codes = Object.keys(map).filter(function (c) { return typeof map[c] === 'string' && map[c].trim(); });
+      if (!codes.length) return;
+      var chosen = preferred.length ? codes.filter(function (c) { return preferred.indexOf(c) >= 0; }) : [];
+      var useCodes = chosen.length ? chosen : codes.slice(0, 3);
+      var pairs = useCodes.map(function (c) {
+        var meta = resolveBilingualPack(c);
+        return {
+          code: c,
+          dir: meta && meta.dir === 'rtl' ? 'rtl' : 'ltr',
+          label: meta ? meta.nativeName : c.toUpperCase(),
+          value: map[c].trim(),
+        };
+      });
+      out.push({
+        term: term,
+        pairs: pairs,
+        translationsText: pairs.map(function (p) { return p.code.toUpperCase() + ': ' + p.value; }).join('  \u00b7  '),
+      });
+    });
+    return out;
+  }
+
+  function renderWorksheetGlossaryHtml(entries) {
+    if (!Array.isArray(entries) || !entries.length) return '';
+    var items = entries.map(function (entry) {
+      var vals = entry.pairs.map(function (p) {
+        return '<span class="ws-gloss-val" lang="' + escHtml(p.code) + '"' + (p.dir === 'rtl' ? ' dir="rtl"' : '') + '>'
+          + escHtml(p.value) + '</span>';
+      }).join(' <span aria-hidden="true">/</span> ');
+      return '<li class="ws-gloss-item"><strong>' + escHtml(entry.term) + '</strong> \u2014 ' + vals + '</li>';
+    }).join('');
+    return '<aside class="ws-glossary" data-bilingual-glossary="1" aria-label="Key vocabulary glossary">'
+      + '<p class="ws-bilingual-head">Key Vocabulary / Bilingual Glossary</p>'
+      + '<ul class="ws-gloss-grid">' + items + '</ul>'
+      + '</aside>';
+  }
+
   function buildPackWorksheetHtml(packOrId, overrides) {
     var pack = resolvePack(packOrId);
     if (!pack) throw new Error('Unknown starter pack.');
@@ -793,12 +840,14 @@
     var fontEntry = PRINT_FONTS[udl.fontFamily] || PRINT_FONTS.arial;
     var badge = formBadgeLabel(udl.form);
     var biPack = udl.bilingualLang ? resolveBilingualPack(udl.bilingualLang) : null;
+    var glossEntries = collectPackGlossaryEntries(pack, udl);
+    var glossBoxHtml = renderWorksheetGlossaryHtml(glossEntries);
 
     // Use AlloPacketPrintCards directly for Vocabulary drafts when present
     if (pack.draft && pack.draft.kind === 'vocab'
       && window.AlloPacketPrintCards
       && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function') {
-      return window.AlloPacketPrintCards.buildVocabWorksheetHtml(
+      var vocHtml = window.AlloPacketPrintCards.buildVocabWorksheetHtml(
         { title: pack.title, entries: pack.draft.entries },
         {
           fontFamily: udl.fontFamily,
@@ -811,6 +860,17 @@
           pictures: false,
         }
       );
+      if (glossBoxHtml && typeof vocHtml === 'string' && vocHtml.indexOf('data-bilingual-glossary') < 0) {
+        var glossCss = '.ws-glossary{margin:10px 0 14px;padding:8px 10px;border:1.5px solid #000;background:#fff;color:#000;break-inside:avoid;}'
+          + '.ws-glossary .ws-bilingual-head{margin:0 0 6px;font-weight:700;font-size:.94em;}'
+          + '.ws-gloss-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:.92em;}'
+          + '.ws-gloss-item{margin:0;break-inside:avoid;}';
+        if (vocHtml.indexOf('</style>') >= 0) vocHtml = vocHtml.replace('</style>', '\n' + glossCss + '\n</style>');
+        var keyIdx = vocHtml.indexOf('<section class="ws-key"');
+        if (keyIdx >= 0) vocHtml = vocHtml.slice(0, keyIdx) + glossBoxHtml + '\n' + vocHtml.slice(keyIdx);
+        else if (vocHtml.indexOf('</body>') >= 0) vocHtml = vocHtml.replace('</body>', glossBoxHtml + '\n</body>');
+      }
+      return vocHtml;
     }
 
     var data = extractPackWorksheetData(pack, Object.assign({}, udl, { formSeed: formSeed }));
@@ -832,6 +892,9 @@
       '.ws-bilingual-box[dir="rtl"], .ws-family-note[dir="rtl"] { border-left: 1.5px solid #000000; border-right: 4px solid #000000; text-align: right; }',
       '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
       '.ws-bilingual-text { margin: 0; font-size: 0.94em; color: #000000; }',
+      '.ws-glossary { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-gloss-grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.92em; }',
+      '.ws-gloss-item { margin: 0; break-inside: avoid; }',
       '.ws-list { margin: 10px 0 0; padding-left: 1.4em; }',
       '.ws-item { margin: 0 0 12px; break-inside: avoid; }',
       '.ws-prompt { margin: 0 0 4px; font-weight: 600; color: #000000; }',
@@ -902,6 +965,7 @@
       '</header>',
       '<p class="ws-dir">' + escHtml(data.directions) + '</p>',
       biHeaderHtml,
+      glossBoxHtml,
       '<ol class="ws-list">' + itemsHtml + '</ol>',
       biFamilyHtml,
       keyHtml,
@@ -918,6 +982,7 @@
     var fontEntry = PRINT_FONTS[udl.fontFamily] || PRINT_FONTS.arial;
     var badge = formBadgeLabel(udl.form);
     var biPack = udl.bilingualLang ? resolveBilingualPack(udl.bilingualLang) : null;
+    var glossEntries = collectPackGlossaryEntries(pack, udl);
     var data = extractPackWorksheetData(pack, Object.assign({}, udl, { formSeed: formSeed }));
 
     return ensureDocxTools().then(function (docxLib) {
@@ -931,6 +996,16 @@
           type: 'boxes',
           columns: 1,
           items: [{ title: biPack.directionsHeading, detail: biPack.directionsText }],
+        });
+      }
+      if (glossEntries.length) {
+        sections.push({
+          heading: 'Key Vocabulary / Bilingual Glossary',
+          type: 'boxes',
+          columns: 2,
+          items: glossEntries.map(function (entry) {
+            return { title: entry.term, detail: entry.translationsText };
+          }),
         });
       }
       sections.push({
@@ -1794,6 +1869,13 @@
       pack.features.forEach(function (ft) {
         featUl.appendChild(el('li', 'pack-feat', ft));
       });
+      var glossObj = (pack.buildConfig && pack.buildConfig.bilingualGlossary) || (pack.draft && pack.draft.bilingualGlossary) || null;
+      var glossCount = glossObj && typeof glossObj === 'object' ? Object.keys(glossObj).length : 0;
+      if (glossCount > 0) {
+        var gLi = el('li', 'pack-feat', glossCount + '-term glossary');
+        gLi.setAttribute('data-pack-glossary-cue', String(glossCount));
+        featUl.appendChild(gLi);
+      }
       card.appendChild(featUl);
 
       if (!pack.directDownload && pack.handoffReason) {
@@ -1919,17 +2001,34 @@
   function wireEvents() {
     $('f-subject').addEventListener('change', function (e) { highlightedPackId = ''; filters.subject = e.target.value; drawFeaturePills(); drawGrid(); });
     $('f-grade').addEventListener('change', function (e) { highlightedPackId = ''; filters.gradeBand = e.target.value; drawFeaturePills(); drawGrid(); });
-    $('f-search').addEventListener('input', function (e) { highlightedPackId = ''; filters.query = e.target.value; drawFeaturePills(); drawGrid(); });
-    $('f-search').addEventListener('keydown', function (ev) {
-      if (ev && ev.key === 'Escape' && $('f-search').value) {
-        ev.preventDefault();
-        highlightedPackId = '';
-        filters.query = '';
-        $('f-search').value = '';
-        drawFeaturePills();
-        drawGrid();
+    var searchEl = $('f-search');
+    if (searchEl) {
+      searchEl.setAttribute('aria-keyshortcuts', '/');
+      if (searchEl.placeholder && searchEl.placeholder.indexOf('/') < 0) {
+        searchEl.placeholder = searchEl.placeholder + ' (press /)';
       }
-    });
+      searchEl.addEventListener('input', function (e) { highlightedPackId = ''; filters.query = e.target.value; drawFeaturePills(); drawGrid(); });
+      searchEl.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && searchEl.value) {
+          ev.preventDefault();
+          highlightedPackId = '';
+          filters.query = '';
+          searchEl.value = '';
+          drawFeaturePills();
+          drawGrid();
+        }
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        var t = ev.target;
+        var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+        if (searchEl.disabled || searchEl.hidden) return;
+        ev.preventDefault();
+        if (typeof searchEl.focus === 'function') searchEl.focus();
+        if (typeof searchEl.select === 'function') searchEl.select();
+      });
+    }
     wireUdlEvents();
     var zipBtn = $('btn-download-zip');
     if (zipBtn) {

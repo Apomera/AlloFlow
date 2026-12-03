@@ -75,6 +75,65 @@ function _outlineAiDoor(t) {
     disabled: false
   };
 }
+function _outlineEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function outlineAuditStructure(data) {
+  var safe = data && typeof data === 'object' ? data : {};
+  var rawBranches = Array.isArray(safe.branches) ? safe.branches.filter(Boolean) : [];
+  var itemCount = 0;
+  var crossLinkCount = 0;
+  var branches = rawBranches.map(function (b, idx) {
+    var title = String(b.title || 'Section ' + (idx + 1)).trim();
+    var items = (Array.isArray(b.items) ? b.items : []).map(function (it) {
+      return typeof it === 'string' ? it.trim() : String(it && (it.text || it.label || it.title) || '').trim();
+    }).filter(Boolean);
+    itemCount += items.length;
+    var rawLinks = Array.isArray(b.connectsTo) ? b.connectsTo : Array.isArray(b.connections) ? b.connections : [];
+    crossLinkCount += rawLinks.length;
+    return {
+      title: title,
+      items: items,
+      links: rawLinks
+    };
+  });
+  return {
+    mainTopic: String(safe.main || safe.title || '').trim(),
+    structureType: String(safe.structureType || 'Graphic Organizer').trim(),
+    branchCount: branches.length,
+    itemCount: itemCount,
+    crossLinkCount: crossLinkCount,
+    branches: branches
+  };
+}
+function outlineBuildStudyHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : outlineAuditStructure(cfg.data);
+  var title = String(cfg.title || audit.mainTopic || 'Concept Outline Study Sheet');
+  var studentName = String(cfg.studentName || '').trim();
+  var studentNotes = String(cfg.studentNotes || '').trim();
+  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var esc = _outlineEscapeHtml;
+  var exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>' : '';
+  var branchesHtml = audit.branches.map(function (b, idx) {
+    var listHtml = b.items.length ? '<ul>' + b.items.map(function (it) {
+      return '<li>' + esc(it) + '</li>';
+    }).join('') + '</ul>' : '<p class="muted">(No sub-points listed.)</p>';
+    return '<section class="card"><h2>' + (idx + 1) + '. ' + esc(b.title) + '</h2>' + listHtml + '</section>';
+  }).join('');
+  var notesHtml = studentNotes ? '<section class="card"><h2>Student Notes &amp; Connections</h2><div class="notes">' + esc(studentNotes) + '</div></section>' : '';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>Concept Outline: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #ea580c;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#7c2d12}h2{font-size:15px;margin:0 0 8px;color:#9a3412;border-left:4px solid #f97316;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:4px;font-size:13px}.notes{white-space:pre-wrap;background:#f8fafc;border-left:3px solid #ea580c;padding:10px 12px;border-radius:6px;font-size:13px}.muted{color:#64748b;font-size:12px;font-style:italic}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#128506;&#65039; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Type:</strong> ' + esc(audit.structureType) + '</span>' + '<span><strong>Sections:</strong> ' + audit.branchCount + '</span>' + '<span><strong>Key Points:</strong> ' + audit.itemCount + '</span>' + (audit.crossLinkCount > 0 ? '<span><strong>Cross-Links:</strong> ' + audit.crossLinkCount + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '</div></header>' + overrideHtml + (branchesHtml || '<p class="muted">No sections available.</p>') + notesHtml + '<footer>Generated by AlloFlow Graphic Organizer &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
 function OutlineView(props) {
   ensureOutlinePolishCss();
   props = props || {};
@@ -373,7 +432,43 @@ function OutlineView(props) {
     title: speakingOutline ? tl('common.stop', 'Stop') : tl('outline.listen_hint', 'Hear this graphic organizer read aloud')
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, speakingOutline ? '⏹️' : '🔊'), speakingOutline ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')), !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && generatedContent?.data?.structureType !== '3D Concept Space' && generatedContent?.data?.structureType !== 'Memory Palace' && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, speakingOutline ? '⏹️' : '🔊'), speakingOutline ? tl('common.stop', 'Stop') : tl('common.listen', 'Listen')), !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    style: controlSize,
+    "data-outline-download-study": "true",
+    disabled: typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function',
+    onClick: () => {
+      try {
+        var html = outlineBuildStudyHtml({
+          title: generatedContent?.data?.main || generatedContent?.title || 'Concept Outline',
+          studentName: props.studentName || '',
+          data: generatedContent?.data
+        });
+        var slug = String(generatedContent?.data?.main || generatedContent?.title || 'outline').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'outline';
+        var blob = new Blob([html], {
+          type: 'text/html;charset=utf-8'
+        });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'outline-study-' + slug + '.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {}
+        }, 1000);
+        announceOutline(tl('outline.study_downloaded_sr', 'Concept outline study sheet HTML downloaded.'));
+        if (typeof addToast === 'function') addToast(tl('outline.study_downloaded', 'Outline study sheet HTML downloaded.'), 'success');
+      } catch (_) {}
+    },
+    className: "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none shadow-sm bg-white text-orange-900 border border-orange-300 hover:bg-orange-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600",
+    title: tl('outline.download_study_tip', 'Download an offline-safe HTML study sheet of this graphic organizer')
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄"), " ", tl('outline.download_study', 'Study Sheet HTML')), !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && generatedContent?.data?.structureType !== '3D Concept Space' && generatedContent?.data?.structureType !== 'Memory Palace' && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     style: controlSize,
     onClick: () => {
@@ -542,6 +637,10 @@ function OutlineView(props) {
     "aria-hidden": "true"
   }), isProcessing ? t('concept_map.setup.organizing') || 'Organizing...' : t('concept_map.setup.create_diagram') || 'Create Interactive Diagram')) : typeof renderInteractiveMap === 'function' ? renderInteractiveMap() : null : typeof renderOutlineContent === 'function' ? renderOutlineContent() : null);
 }
+OutlineView.helpers = {
+  outlineAuditStructure: outlineAuditStructure,
+  outlineBuildStudyHtml: outlineBuildStudyHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.OutlineView = OutlineView;

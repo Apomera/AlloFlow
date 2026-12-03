@@ -17,7 +17,7 @@
   if (!React) { console.error('[ViewAnalysisModule] React not found on window'); return; }
   var Fragment = React.Fragment;
 
-  var _lazyIcon = function (name) {
+var _lazyIcon = function (name) {
   return function (props) {
     var I = window.AlloIcons && window.AlloIcons[name];
     return I ? /*#__PURE__*/React.createElement(I, props) : null;
@@ -93,6 +93,80 @@ function _ensureAnalysisViewA11yCss() {
   style.id = 'allo-analysis-view-a11y-css';
   style.textContent = '[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation}' + '[data-analysis-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
+}
+function _analysisEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function analysisAuditReport(data, opts) {
+  const d = data && typeof data === 'object' ? data : {};
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const toText = v => (typeof v === 'string' ? v : v && typeof v === 'object' ? v.text || v.label || v.term || '' : '').trim();
+  const concepts = (Array.isArray(d.concepts) ? d.concepts : d.concepts ? [d.concepts] : []).map(toText).filter(Boolean);
+  const rawVocab = d.vocabulary ?? d.tier2Words;
+  const vocabulary = (Array.isArray(rawVocab) ? rawVocab : rawVocab ? [rawVocab] : []).map(toText).filter(Boolean);
+  const passage = String(cfg.shownPassage || d.originalText || '').trim();
+  const wordCount = passage ? passage.split(/\s+/).filter(Boolean).length : 0;
+  const rl = d.readingLevel && typeof d.readingLevel === 'object' ? d.readingLevel : null;
+  const readingRange = rl ? toText(rl.range) : toText(d.readingLevel);
+  const readingExplanation = rl ? toText(rl.explanation) : '';
+  const stats = d.localStats && typeof d.localStats === 'object' ? d.localStats : null;
+  const fkScore = stats && stats.score != null && String(stats.score).trim() ? String(stats.score).trim() : '';
+  const dok = d.depthOfKnowledge && typeof d.depthOfKnowledge === 'object' && Number(d.depthOfKnowledge.level) >= 1 ? {
+    level: Number(d.depthOfKnowledge.level),
+    reason: toText(d.depthOfKnowledge.reason)
+  } : null;
+  const acc = d.accuracy && typeof d.accuracy === 'object' ? d.accuracy : {};
+  const accuracyRating = toText(acc.rating);
+  const accuracyReason = toText(acc.reason);
+  const openGrammar = (Array.isArray(d.grammar) ? d.grammar : []).filter(g => {
+    if (typeof g !== 'string') return false;
+    if (g.startsWith('✓ FIXED:') || g.startsWith('✓ DISMISSED:')) return false;
+    const clean = g.trim().toLowerCase().replace(/[.,;!]+$/, '');
+    if (!clean || ['none', 'n/a', 'no errors', 'no issues', 'none detected', 'no grammar errors', 'no spelling errors'].includes(clean)) return false;
+    if (/^(none|no errors|no issues|no grammar|no spelling|none detected|no significant)/i.test(clean)) return false;
+    return true;
+  });
+  return {
+    concepts,
+    vocabulary,
+    conceptCount: concepts.length,
+    vocabularyCount: vocabulary.length,
+    wordCount,
+    readingRange,
+    readingExplanation,
+    fkScore,
+    dok,
+    accuracyRating,
+    accuracyReason,
+    openGrammarCount: openGrammar.length,
+    openGrammar,
+    passage,
+    language: String(cfg.language || d.sourceLanguage || 'English').trim() || 'English'
+  };
+}
+function analysisBuildBriefHtml(opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const esc = _analysisEscapeHtml;
+  const includeTeacherNotes = cfg.includeTeacherNotes !== false;
+  const title = String(cfg.title || (includeTeacherNotes ? 'Text Analysis Brief' : 'Reading Passage')).trim() || 'Text Analysis Brief';
+  const audit = analysisAuditReport(cfg.data, {
+    shownPassage: cfg.shownPassage,
+    language: cfg.language
+  });
+  const exportedDate = (() => {
+    try {
+      return new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch (_) {
+      return '';
+    }
+  })();
+  const teacherSections = includeTeacherNotes ? '<section class="card"><h2>Readability &amp; Complexity</h2>' + '<div class="stats">' + (audit.readingRange ? '<div class="stat"><div class="stat-val">' + esc(audit.readingRange) + '</div><div class="stat-lbl">Reading Level</div></div>' : '') + (audit.fkScore ? '<div class="stat"><div class="stat-val">' + esc(audit.fkScore) + '</div><div class="stat-lbl">Flesch-Kincaid</div></div>' : '') + (audit.dok ? '<div class="stat"><div class="stat-val">DOK ' + esc(audit.dok.level) + '</div><div class="stat-lbl">Depth of Knowledge</div></div>' : '') + '<div class="stat"><div class="stat-val">' + audit.wordCount + '</div><div class="stat-lbl">Words</div></div>' + '</div>' + (audit.readingExplanation ? '<p>' + esc(audit.readingExplanation) + '</p>' : '') + (audit.dok && audit.dok.reason ? '<p><strong>DOK Rationale:</strong> ' + esc(audit.dok.reason) + '</p>' : '') + '</section>' + (audit.concepts.length || audit.vocabulary.length ? '<section class="card"><h2>Concepts &amp; Key Vocabulary</h2>' + (audit.concepts.length ? '<p><strong>Core Concepts:</strong> ' + audit.concepts.map(c => '<span class="chip">' + esc(c) + '</span>').join(' ') + '</p>' : '') + (audit.vocabulary.length ? '<p><strong>Key Vocabulary:</strong> ' + audit.vocabulary.map(v => '<span class="chip chip-teal">' + esc(v) + '</span>').join(' ') + '</p>' : '') + '</section>' : '') + (audit.accuracyRating || audit.accuracyReason || audit.openGrammarCount > 0 ? '<section class="card"><h2>Verification &amp; Grammar Review</h2>' + (audit.accuracyRating ? '<p><strong>Accuracy Rating:</strong> ' + esc(audit.accuracyRating) + '</p>' : '') + (audit.accuracyReason ? '<p>' + esc(audit.accuracyReason) + '</p>' : '') + '<p><strong>Open Grammar Notices:</strong> ' + audit.openGrammarCount + '</p>' + (audit.openGrammar.length ? '<ul>' + audit.openGrammar.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') + '</section>' : '') : '';
+  const passageHtml = audit.passage ? audit.passage.split(/\r?\n\r?\n+/).map(p => '<p>' + esc(p.trim()).replace(/\r?\n/g, '<br>') + '</p>').join('') : '<p class="muted">No passage text recorded.</p>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.65;background:#f8fafc}header{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#4338ca}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '<footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
 }
 function AnalysisView(props) {
   React.useEffect(() => {
@@ -521,7 +595,7 @@ function AnalysisView(props) {
   }, analysisLabel(comparingTargets ? 'analysis.fit_current_title' : 'analysis.fit_saved_title', comparingTargets ? 'Fit to current targets' : 'Fit to saved targets')), targetsDiffer && /*#__PURE__*/React.createElement("div", {
     "data-analysis-target-comparison": true,
     className: "mb-4 rounded-lg border border-indigo-200 bg-indigo-50 p-3"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.saved_targets', 'Saved report targets'), ":"), " ", gradeName(savedAnalysisTargets.grade || '') || '—', " · ", asText(savedAnalysisTargets.dok) || '—'), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.current_targets', 'Current settings'), ":"), " ", gradeName(currentAnalysisTargets.grade || '') || '—', " · ", asText(currentAnalysisTargets.dok) || '—'), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.saved_targets', 'Saved report targets'), ":"), " ", gradeName(savedAnalysisTargets.grade || '') || '—', " \xB7 ", asText(savedAnalysisTargets.dok) || '—'), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.current_targets', 'Current settings'), ":"), " ", gradeName(currentAnalysisTargets.grade || '') || '—', " \xB7 ", asText(currentAnalysisTargets.dok) || '—'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": comparingTargets,
     className: "my-2 min-h-11 rounded border border-indigo-600 bg-white px-3 font-semibold text-indigo-900",
@@ -552,7 +626,7 @@ function AnalysisView(props) {
   }, analysisLabel('analysis.fit_not_english', 'Readability formulas measure English text only, so there is no grade comparison for this source.')), complexityTarget && estimate && /*#__PURE__*/React.createElement("div", {
     "data-qualitative-fit": qualitativeFit || 'unclassified',
     className: "mb-3"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')), " · ", gradeName(estimate)), readingLevel?.explanation && !checkedLevel && /*#__PURE__*/React.createElement("p", null, formatInlineText(asText(readingLevel.explanation), false)), gradeFit && englishSource && qualitativeFit && qualitativeFit !== gradeFit.status && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')), " \xB7 ", gradeName(estimate)), readingLevel?.explanation && !checkedLevel && /*#__PURE__*/React.createElement("p", null, formatInlineText(asText(readingLevel.explanation), false)), gradeFit && englishSource && qualitativeFit && qualitativeFit !== gradeFit.status && /*#__PURE__*/React.createElement("p", {
     "data-fit-disagreement": true,
     className: "mt-2 rounded-lg bg-amber-50 p-2 text-amber-950"
   }, analysisLabel('analysis.fit_disagreement', 'The estimates differ. Consider the vocabulary, concepts and background knowledge this passage asks of your readers.'))), !comparingTargets && complexityTarget && sourceText && typeof props.onCheckSourceLevel === 'function' && /*#__PURE__*/React.createElement("details", {
@@ -963,7 +1037,7 @@ function AnalysisView(props) {
       language: shownPassageLanguage
     }) : props.onReadOriginal(generatedContent),
     className: 'min-h-11 max-w-full rounded-xl bg-indigo-700 px-4 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2' + (isTeacherMode ? ' w-full sm:ml-auto sm:w-auto' : '')
-  }, analysisLabel('analysis.read_with_supports', 'Read with supports'), shownPassageLanguage ? /*#__PURE__*/React.createElement(React.Fragment, null, " · ", languageLabel(shownPassageLanguage)) : null);
+  }, analysisLabel('analysis.read_with_supports', 'Read with supports'), shownPassageLanguage ? /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", languageLabel(shownPassageLanguage)) : null);
   const readingRoleControl = /*#__PURE__*/React.createElement("section", {
     "data-source-instructional-role": readingProfile.role,
     className: "rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800"
@@ -971,7 +1045,7 @@ function AnalysisView(props) {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("strong", null, readingFormLabel), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "·"), /*#__PURE__*/React.createElement("span", null, readingRoleLabel, mainNeedsReview ? ' (' + analysisLabel('analysis.needs_review', 'needs review') + ')' : '')), isTeacherMode && /*#__PURE__*/React.createElement("div", {
+  }, "\xB7"), /*#__PURE__*/React.createElement("span", null, readingRoleLabel, mainNeedsReview ? ' (' + analysisLabel('analysis.needs_review', 'needs review') + ')' : '')), isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center gap-3"
   }, /*#__PURE__*/React.createElement("label", {
     className: "inline-flex flex-wrap items-center gap-2"
@@ -1040,7 +1114,7 @@ function AnalysisView(props) {
       language: ''
     }),
     className: passageButton(!shownPassageLanguage)
-  }, analysisLabel('simplified.reader_original', 'Original'), asText(analysisData.sourceLanguage).trim() ? /*#__PURE__*/React.createElement(React.Fragment, null, " · ", languageLabel(asText(analysisData.sourceLanguage).trim())) : null), passageVersions.map(([language]) => /*#__PURE__*/React.createElement("button", {
+  }, analysisLabel('simplified.reader_original', 'Original'), asText(analysisData.sourceLanguage).trim() ? /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", languageLabel(asText(analysisData.sourceLanguage).trim())) : null), passageVersions.map(([language]) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     key: language,
     "aria-pressed": shownPassageLanguage === language,
@@ -1204,6 +1278,44 @@ function AnalysisView(props) {
     if (last < src.length) parts.push(src.slice(last).replace(/<[^>]*>/g, ''));
     return parts;
   };
+  const canDownloadAnalysisBrief = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  const handleDownloadAnalysisBrief = () => {
+    if (!canDownloadAnalysisBrief) return;
+    try {
+      const html = analysisBuildBriefHtml({
+        title: generatedContent?.title || (isTeacherMode ? 'Text Analysis Brief' : 'Reading Passage'),
+        data: {
+          ...analysisData,
+          concepts: conceptList,
+          vocabulary: vocabularyList,
+          readingLevel: readingLevel || analysisData.readingLevel,
+          depthOfKnowledge: dok || analysisData.depthOfKnowledge,
+          accuracy: accuracy,
+          localStats: fitStats || analysisData.localStats
+        },
+        shownPassage: shownPassage && !isEditingAnalysis ? shownPassage : analysisData.originalText,
+        language: shownPassage && !isEditingAnalysis ? shownPassageLanguage : asText(analysisData.sourceLanguage) || 'English',
+        includeTeacherNotes: !!isTeacherMode
+      });
+      const blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = String(generatedContent?.title || (isTeacherMode ? 'analysis-brief' : 'reading-passage')).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 48) || 'analysis_brief';
+      a.download = `${slug}_${isTeacherMode ? 'brief' : 'reading'}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1000);
+      if (typeof addToast === 'function') addToast(isTeacherMode ? 'Analysis brief HTML downloaded.' : 'Reading copy HTML downloaded.', 'success');
+    } catch (_) {}
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-analysis-view": "true",
     "data-help-key": "analysis_panel",
@@ -1247,12 +1359,12 @@ function AnalysisView(props) {
     end
   })), /*#__PURE__*/React.createElement("blockquote", {
     className: "my-2 border-l-2 pl-2"
-  }, sourceText.slice(start, Math.min(end, start + 150)), end - start > 150 ? '…' : ''), /*#__PURE__*/React.createElement("p", null, [rangeText(report.readingLevel?.range), report.readingLevel?.explanation].map(asText).filter(Boolean).join(' · ')), Array.isArray(report.concepts) && /*#__PURE__*/React.createElement("p", null, report.concepts.map(asText).filter(Boolean).join(', ')), Array.isArray(report.vocabulary) && report.vocabulary.length > 0 && /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('output.analysis_vocabulary', 'Key Vocabulary'), ":"), " ", report.vocabulary.map(asText).filter(Boolean).join(', ')), report.depthOfKnowledge?.level && /*#__PURE__*/React.createElement("p", null, "DOK ", asText(report.depthOfKnowledge.level), " · ", asText(report.depthOfKnowledge.reason)), /*#__PURE__*/React.createElement("p", null, [ratingText(report.accuracy?.rating), report.accuracy?.reason].map(asText).filter(Boolean).join(' · ')), partial && factReader && factReader({
+  }, sourceText.slice(start, Math.min(end, start + 150)), end - start > 150 ? '…' : ''), /*#__PURE__*/React.createElement("p", null, [rangeText(report.readingLevel?.range), report.readingLevel?.explanation].map(asText).filter(Boolean).join(' · ')), Array.isArray(report.concepts) && /*#__PURE__*/React.createElement("p", null, report.concepts.map(asText).filter(Boolean).join(', ')), Array.isArray(report.vocabulary) && report.vocabulary.length > 0 && /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('output.analysis_vocabulary', 'Key Vocabulary'), ":"), " ", report.vocabulary.map(asText).filter(Boolean).join(', ')), report.depthOfKnowledge?.level && /*#__PURE__*/React.createElement("p", null, "DOK ", asText(report.depthOfKnowledge.level), " \xB7 ", asText(report.depthOfKnowledge.reason)), /*#__PURE__*/React.createElement("p", null, [ratingText(report.accuracy?.rating), report.accuracy?.reason].map(asText).filter(Boolean).join(' · ')), partial && factReader && factReader({
     ...report.accuracy,
     verification: 'ai-estimate'
   }).map((row, i) => /*#__PURE__*/React.createElement("p", {
     key: i
-  }, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.needs_source', 'Needs a source')), " · ", row.text)), Array.isArray(report.grammar) && report.grammar.map((note, i) => /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.needs_source', 'Needs a source')), " \xB7 ", row.text)), Array.isArray(report.grammar) && report.grammar.map((note, i) => /*#__PURE__*/React.createElement("p", {
     key: i
   }, asText(note)))))), isTeacherMode && !needsRecheck && reportLanguageControl, isTeacherMode && !needsRecheck && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "bg-slate-50 p-4 rounded-lg border border-slate-400 mb-6"
@@ -1773,7 +1885,7 @@ ${safeOriginalText}
     className: "flex justify-between items-center mb-3 flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider"
-  }, shownPassage && !isEditingAnalysis ? /*#__PURE__*/React.createElement(React.Fragment, null, analysisLabel('analysis.translated_passage', 'Translated passage'), " · ", languageLabel(shownPassageLanguage)) : t('output.common_original')), /*#__PURE__*/React.createElement("div", {
+  }, shownPassage && !isEditingAnalysis ? /*#__PURE__*/React.createElement(React.Fragment, null, analysisLabel('analysis.translated_passage', 'Translated passage'), " \xB7 ", languageLabel(shownPassageLanguage)) : t('output.common_original')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, canSpeakPassage && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1783,7 +1895,13 @@ ${safeOriginalText}
     className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, speakingPassage ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingPassage ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen'))), isTeacherMode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }, speakingPassage ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingPassage ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen'))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-download-brief": "true",
+    disabled: !canDownloadAnalysisBrief,
+    onClick: handleDownloadAnalysisBrief,
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+  }, isTeacherMode ? '📄 Analysis Brief HTML' : '📄 Reading Copy HTML'), isTeacherMode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     type: "button",
     title: t('common.download_audio'),
     "data-help-key": "analysis_download_audio",
@@ -1954,6 +2072,10 @@ ${safeOriginalText}
     }));
   })())));
 }
+AnalysisView.helpers = Object.freeze({
+  analysisAuditReport,
+  analysisBuildBriefHtml
+});
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.AnalysisView = AnalysisView;

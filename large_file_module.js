@@ -600,7 +600,8 @@ const LargeFileTranscriptionModal = React.memo(({
     if (typeof onBackendChange === "function") onBackendChange(next);
   };
   const lfMountedRef = React.useRef(true);
-  const bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
+  const lfBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  const bionicOn = !!lfBionicHookRef.current();
   const bt = (str) => bionicOn && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" && typeof str === "string" ? window.__alloBionicReact(str) : str;
   const [readingTheme, setReadingTheme] = React.useState(() => {
     try {

@@ -3,8 +3,8 @@
 
 // Builder for the Digital PSAT/NMSQT Independent Foundation Pilot Pack (psat-nmsqt-foundation-pilot)
 // and its companion Native Learning Library (psat-nmsqt-foundation-pilot-learning-library).
-// 200 original text-accessible items (100 Reading & Writing + 100 Math across all 8 official domains),
-// exact [50,50,50,50] A-D balance, 40 five-item banks, >= 40 verified Math & Selection-Index routines.
+// 300 original text-accessible items (150 Reading & Writing + 150 Math across all 8 official domains),
+// exact [75,75,75,75] A-D balance, 60 five-item banks, >= 152 verified Math & Selection-Index routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -24,6 +24,8 @@ const { PSAT_CHAPTER_SPECS, buildPsatDiagrams } = require('./psat_nmsqt_lessons.
 const { buildPsatStudyLayers } = require('./psat_nmsqt_study_layers.cjs');
 const { PSAT_ITEMS_RW } = require('./psat_nmsqt_items_rw.cjs');
 const { PSAT_ITEMS_MATH } = require('./psat_nmsqt_items_math.cjs');
+const { PSAT_ITEMS_RW_WAVE3 } = require('./psat_nmsqt_items_rw_wave3.cjs');
+const { PSAT_ITEMS_MATH_WAVE3 } = require('./psat_nmsqt_items_math_wave3.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'psat-nmsqt-foundation-pilot';
@@ -221,10 +223,11 @@ function main() {
     return obj;
   });
 
-  // 3. Build 200 Original Items with exact [50,50,50,50] non-cyclic A-D balance
-  const rawItems = [...PSAT_ITEMS_RW, ...PSAT_ITEMS_MATH];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 PSAT/NMSQT items, got ${rawItems.length}.`);
+  // 3. Build 300 Original Items with exact [75,75,75,75] non-cyclic A-D balance
+  // Append Wave 3 after the original 200 items so 100% of existing IDs (psat-d1-001..psat-d8-200) remain preserved.
+  const rawItems = [...PSAT_ITEMS_RW, ...PSAT_ITEMS_MATH, ...PSAT_ITEMS_RW_WAVE3, ...PSAT_ITEMS_MATH_WAVE3];
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 PSAT/NMSQT items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -294,11 +297,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 40) {
-    throw new Error(`Expected >= 40 verified PSAT/NMSQT Math & Selection-Index routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 152) {
+    throw new Error(`Expected >= 152 verified PSAT/NMSQT Math & Selection-Index routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 40 Five-Item Practice Banks
+  // 4. Build 60 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -346,6 +349,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent Digital PSAT/NMSQT foundation practice pack created natively for educational preparation. PSAT/NMSQT is a registered trademark of College Board and National Merit Scholarship Corporation, which are not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: PSAT_INSIDE_URL,
     officialCourseUrl: PSAT_OVERVIEW_URL,
@@ -461,7 +465,7 @@ function main() {
   writeGeneratedFile(libOut, `${JSON.stringify(library, null, 2)}\n`);
 
   console.log(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (RW=100, Math=100 across ${domains.length} domains), ${sections.length} banks, ${chapters.length} chapters (${library.summary.sections} sections), ${totalVerifiedRoutines} verified Math & Selection-Index routines.`
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (RW=150, Math=150 across ${domains.length} domains), ${sections.length} banks, ${chapters.length} chapters (${library.summary.sections} sections), ${totalVerifiedRoutines} verified Math & Selection-Index routines.`
   );
 }
 

@@ -3,9 +3,9 @@
 
 // Builder for the LSAT Post-August 2024 Independent Foundation Pilot Pack (lsat-foundation-pilot)
 // and its companion Native Learning Library (lsat-foundation-pilot-learning-library).
-// 200 original text-accessible items (120 LR + 80 RC: LR Structure/Flaw 60, LR Assumptions/Eval 60,
-// RC Single 50, RC Comparative 30; ZERO deprecated Logic Games / Analytical Reasoning items),
-// exact [50,50,50,50] A-D balance, 40 five-item banks, >= 25 programmatically verified formal-logic routines.
+// 300 original text-accessible items (180 LR + 120 RC: LR Structure/Flaw 90, LR Assumptions/Eval 90,
+// RC Single 75, RC Comparative 45; ZERO deprecated Logic Games / Analytical Reasoning items),
+// exact [75,75,75,75] A-D balance, 60 five-item banks (batchSize: 5), >= 75 programmatically verified formal-logic routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -25,6 +25,8 @@ const { LSAT_CHAPTER_SPECS, buildLsatDiagrams } = require('./lsat_lessons.cjs');
 const { buildLsatStudyLayers } = require('./lsat_study_layers.cjs');
 const { LSAT_ITEMS_LR } = require('./lsat_items_lr.cjs');
 const { LSAT_ITEMS_RC } = require('./lsat_items_rc.cjs');
+const { LSAT_ITEMS_WAVE2_LR } = require('./lsat_items_wave2_lr.cjs');
+const { LSAT_ITEMS_WAVE2_RC } = require('./lsat_items_wave2_rc.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'lsat-foundation-pilot';
@@ -222,10 +224,10 @@ function main() {
     return obj;
   });
 
-  // 3. Build 200 Original Items with exact [50,50,50,50] non-cyclic A-D balance
-  const rawItems = [...LSAT_ITEMS_LR, ...LSAT_ITEMS_RC];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 LSAT items, got ${rawItems.length}.`);
+  // 3. Build 300 Original Items preserving original 200 IDs/keys verbatim + Wave 2 100 items, exact [75,75,75,75] A-D balance
+  const rawItems = [...LSAT_ITEMS_LR, ...LSAT_ITEMS_RC, ...LSAT_ITEMS_WAVE2_LR, ...LSAT_ITEMS_WAVE2_RC];
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 LSAT items, got ${rawItems.length}.`);
   }
 
   let itemLogicChecks = 0;
@@ -295,11 +297,11 @@ function main() {
   });
 
   const totalVerifiedLogicChecks = coreLogicChecks.length + itemLogicChecks;
-  if (totalVerifiedLogicChecks < 25) {
-    throw new Error(`Expected >= 25 verified LSAT formal-logic checks, got ${totalVerifiedLogicChecks}.`);
+  if (totalVerifiedLogicChecks < 75) {
+    throw new Error(`Expected >= 75 verified LSAT formal-logic checks, got ${totalVerifiedLogicChecks}.`);
   }
 
-  // 4. Build 40 Five-Item Practice Banks
+  // 4. Build 60 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -347,6 +349,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent LSAT (Post-August 2024 format: Logical Reasoning + Reading Comprehension, zero deprecated Logic Games) foundation practice pack created natively for legal-admissions preparation. LSAT is a registered trademark of the Law School Admission Council (LSAC), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: LSAT_ABOUT_URL,
     officialCourseUrl: LSAT_OVERVIEW_URL,
@@ -462,7 +465,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (LR-Struct=60, LR-Assump=60, RC-Single=50, RC-Comp=30; 0 Logic Games), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (LR-Struct=90, LR-Assump=90, RC-Single=75, RC-Comp=45; 0 Logic Games), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedLogicChecks} verified formal-logic checks.\n`
   );

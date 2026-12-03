@@ -4753,8 +4753,7 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-workspace-actions > button { padding-left:.35rem; padding-right:.35rem; }
   .allo-docsuite .builder-header-menu { position:static; }
   .allo-docsuite .builder-export-panel { right:.5rem; top:100%; max-height:calc(100dvh - 9rem); }
-  .allo-docsuite .builder-ribbon-tabs { width:100%; gap:0; }
-  .allo-docsuite .builder-ribbon-toggle { display:none; }
+  .allo-docsuite .builder-ribbon-tabs { width:100%; gap:.25rem; }
   .allo-docsuite .builder-ribbon-tabs button { padding-left:.5rem; padding-right:.5rem; }
   .allo-docsuite .builder-status-details { position:static; }
   .allo-docsuite .builder-status-popover { left:.5rem; bottom:5rem; }
@@ -13713,7 +13712,7 @@ const _downloadBRF = (brf) => {
                       className={`shrink-0 rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${selected && !ribbonCollapsed ? 'bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300' : 'text-slate-600 hover:bg-white hover:text-indigo-700'}`}>{label}{tab === 'review' && preflightResult && (preflightResult.errors + preflightResult.warnings > 0) ? ` · ${preflightResult.errors + preflightResult.warnings}` : ''}</button>;
                   })}
                   </div>
-                  <button type="button" onClick={() => setRibbonCollapsed((value) => !value)} aria-expanded={!ribbonCollapsed} aria-controls={`builder-ribbon-panel-${activeRibbonTab}`} className="builder-ribbon-toggle ml-auto rounded px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-white hover:text-indigo-700" title={ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon")}>{ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")}</button>
+                  <button type="button" onClick={() => setRibbonCollapsed((value) => !value)} aria-expanded={!ribbonCollapsed} aria-controls={`builder-ribbon-panel-${activeRibbonTab}`} className={`builder-ribbon-toggle ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-sm transition-colors ${ribbonCollapsed ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`} title={ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon")}><span>{ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")}</span><span aria-hidden="true" className="text-[11px] leading-none">{ribbonCollapsed ? '▾' : '▴'}</span></button>
                 </div>
                   </div>
                   {toolSearchOpen && (

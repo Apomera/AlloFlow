@@ -326,3 +326,32 @@ describe('a new word moves focus and says where the learner is', () => {
     expect(document.activeElement).toBe(moreButton());
   });
 });
+
+describe('teacher header compaction, adaptive disclosure, and Spelling Bee streak safety', () => {
+  it('starts teacher header controls collapsed to save vertical space, expands on click, and tucks auto-support notes inside a collapsed details disclosure', async () => {
+    localStorage.removeItem('alloflow_ws_teacher_header_collapsed');
+    await mount({ isTeacherMode: true, wordSoundsDifficulty: 'auto' });
+    const toggle = q('[data-ws-teacher-header-toggle]');
+    const drawer = q('[data-ws-teacher-header-drawer]');
+    expect(toggle).toBeTruthy();
+    expect(drawer).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(drawer.hidden).toBe(true);
+
+    await click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(drawer.hidden).toBe(false);
+    expect(localStorage.getItem('alloflow_ws_teacher_header_collapsed')).toBe('0');
+
+    const adaptiveDetails = q('[data-ws-adaptive-info]');
+    expect(adaptiveDetails).toBeTruthy();
+    expect(adaptiveDetails.tagName).toBe('DETAILS');
+    expect(adaptiveDetails.open).toBe(false);
+    expect(adaptiveDetails.textContent).toContain('Current activity and support:');
+  });
+
+  it('renders Spelling Bee with wordSoundsStreak >= 3 without throwing ReferenceError', async () => {
+    await mount({ isTeacherMode: true, activity: 'spelling_bee', wordSoundsStreak: 3 });
+    expect(container.textContent).toContain('x3');
+  });
+});

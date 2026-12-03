@@ -206,6 +206,36 @@
     }
     return out;
   }
+  function sanitizeHomeLangs(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 12; i++) {
+      var lc = typeof list[i] === 'string' ? list[i].trim().toLowerCase() : '';
+      if (lc && /^[a-z]{2,8}$/.test(lc) && out.indexOf(lc) < 0) out.push(lc);
+    }
+    return out;
+  }
+  function sanitizeDraftGlossary(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var out = {}, gKeys = Object.keys(raw), gKept = 0;
+    for (var gi = 0; gi < gKeys.length && gKept < 60; gi++) {
+      var gk = gKeys[gi];
+      if (!gk || isUnsafeKey(gk)) continue;
+      var cleanTerm = String(gk).replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!cleanTerm || isUnsafeKey(cleanTerm)) continue;
+      var rawMap = raw[gk];
+      if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) continue;
+      var langMap = {}, lKeys = Object.keys(rawMap), lKept = 0;
+      for (var li = 0; li < lKeys.length && lKept < 12; li++) {
+        var lc = String(lKeys[li] || '').trim().toLowerCase();
+        if (!lc || !/^[a-z]{2,8}$/.test(lc) || isUnsafeKey(lc)) continue;
+        var val = typeof rawMap[lKeys[li]] === 'string' ? rawMap[lKeys[li]].replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+        if (val) { langMap[lc] = val; lKept++; }
+      }
+      if (lKept) { out[cleanTerm] = langMap; gKept++; }
+    }
+    return gKept ? out : null;
+  }
   function sanitizeDraft(draft) {
     if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return null;
     var kind = typeof draft.kind === 'string' ? draft.kind.trim() : '';
@@ -268,6 +298,10 @@
       }
       var raCodes = cleanStudentCodes(draft.studentCodes);
       if (raCodes.length) out.studentCodes = raCodes;
+      var raHomeLangs = sanitizeHomeLangs(draft.homeLanguages);
+      if (raHomeLangs.length) out.homeLanguages = raHomeLangs;
+      var raGloss = sanitizeDraftGlossary(draft.bilingualGlossary);
+      if (raGloss) out.bilingualGlossary = raGloss;
       if (typeof draft.focusSummary === 'string' && draft.focusSummary.trim()) out.focusSummary = draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240);
       return out;
     }
@@ -299,6 +333,10 @@
       };
       var vocCodes = cleanStudentCodes(draft.studentCodes);
       if (vocCodes.length) vocabOut.studentCodes = vocCodes;
+      var vocLangs = sanitizeHomeLangs(draft.homeLanguages);
+      if (vocLangs.length) vocabOut.homeLanguages = vocLangs;
+      var vocGloss = sanitizeDraftGlossary(draft.bilingualGlossary);
+      if (vocGloss) vocabOut.bilingualGlossary = vocGloss;
       if (typeof draft.focusSummary === 'string' && draft.focusSummary.trim()) vocabOut.focusSummary = draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240);
       return vocabOut;
     }
@@ -2225,6 +2263,156 @@
     });
   }
 
+  // Shared 1-click "Load unit glossary (N terms)" helper mounted right above a #f-glossary field.
+  function mountStarterGlossaryButton(textareaEl, opts) {
+    if (!textareaEl || !textareaEl.ownerDocument) return null;
+    var doc = textareaEl.ownerDocument;
+    var field = (typeof textareaEl.closest === 'function' && textareaEl.closest('.field')) || textareaEl.parentNode;
+    if (!field) return null;
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var btnId = String(cfg.buttonId || 'load-starter-glossary');
+    var rowId = btnId + '-row';
+    var row = doc.getElementById(rowId);
+    var btn = doc.getElementById(btnId);
+    if (!row) {
+      row = doc.createElement('p');
+      row.className = 'row';
+      row.id = rowId;
+      btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-small';
+      btn.id = btnId;
+      btn.setAttribute('data-load-starter-glossary', '1');
+      btn.addEventListener('click', function () {
+        var cur = btn._alloStarterGlossaryCfg || {};
+        var src = typeof cur.getGlossary === 'function' ? cur.getGlossary() : null;
+        if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+        var wanted = typeof cur.getSelectedLanguages === 'function' ? cur.getSelectedLanguages() : [];
+        if (!Array.isArray(wanted)) wanted = [];
+        var picked = {};
+        var loadedCodes = [];
+        Object.keys(src).slice(0, 60).forEach(function (term) {
+          if (!term || isUnsafeKey(term)) return;
+          var map = src[term] && typeof src[term] === 'object' && !Array.isArray(src[term]) ? src[term] : null;
+          if (!map) return;
+          var codes = Object.keys(map).filter(function (c) { return !isUnsafeKey(c) && typeof map[c] === 'string' && map[c].trim(); });
+          var matching = wanted.length ? codes.filter(function (c) { return wanted.indexOf(c) >= 0; }) : codes;
+          var useCodes = matching.length ? matching : codes;
+          var entry = {};
+          useCodes.forEach(function (c) {
+            entry[c] = map[c].trim();
+            if (loadedCodes.indexOf(c) < 0) loadedCodes.push(c);
+          });
+          if (Object.keys(entry).length) picked[term] = entry;
+        });
+        var termKeys = Object.keys(picked);
+        if (!termKeys.length) return;
+        var formatted = termKeys.map(function (t) {
+          var m = picked[t];
+          return [t].concat(Object.keys(m).map(function (c) { return c + ':' + m[c]; })).join(' | ');
+        }).join('\n');
+        textareaEl.value = formatted;
+        mountGlossaryEditor(textareaEl);
+        if (typeof cur.onLoad === 'function') cur.onLoad(picked, loadedCodes, formatted, termKeys.length);
+      });
+      row.appendChild(btn);
+      var lbl = textareaEl.id ? field.querySelector('label[for="' + textareaEl.id + '"]') : null;
+      if (lbl && lbl.nextSibling) field.insertBefore(row, lbl.nextSibling);
+      else field.insertBefore(row, field.firstChild);
+    }
+    btn._alloStarterGlossaryCfg = cfg;
+    var activeGloss = typeof cfg.getGlossary === 'function' ? cfg.getGlossary() : null;
+    var count = activeGloss && typeof activeGloss === 'object' && !Array.isArray(activeGloss) ? Object.keys(activeGloss).length : 0;
+    row.hidden = !count;
+    if (count) {
+      btn.textContent = typeof cfg.getLabel === 'function' ? cfg.getLabel(count) : ('Load unit glossary (' + count + ' terms)');
+    }
+    return btn;
+  }
+
+  function normalizePaperGlossaryEntries(glossary, opts) {
+    if (!glossary || typeof glossary !== 'object' || Array.isArray(glossary)) return [];
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var pref = Array.isArray(cfg.homeLanguages)
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean)
+      : (typeof cfg.bilingualLang === 'string' && cfg.bilingualLang.trim() ? [cfg.bilingualLang.trim().toLowerCase()] : []);
+    var out = [];
+    Object.keys(glossary).slice(0, 24).forEach(function (rawTerm) {
+      if (!rawTerm || isUnsafeKey(rawTerm)) return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim();
+      var map = glossary[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var codes = Object.keys(map).filter(function (c) {
+        return !isUnsafeKey(c) && typeof map[c] === 'string' && map[c].trim();
+      });
+      if (!codes.length) return;
+      var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c.toLowerCase()) >= 0; }) : [];
+      var useCodes = matched.length ? matched : codes.slice(0, 3);
+      out.push({
+        term: term,
+        pairs: useCodes.map(function (c) {
+          var lc = String(c).trim().toLowerCase();
+          return { code: lc, value: map[c].trim(), rtl: lc === 'ar' || lc === 'fa' };
+        }),
+      });
+    });
+    return out;
+  }
+
+  // Shared print-friendly RTL-aware bilingual glossary card for maker paper previews & standalone HTML worksheets (Wave 99).
+  function renderPaperGlossaryCard(doc, glossary, opts) {
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    var entries = normalizePaperGlossaryEntries(glossary, opts);
+    if (!entries.length) return null;
+    var box = doc.createElement('aside');
+    box.className = 'paper-glossary';
+    box.setAttribute('data-paper-glossary', '1');
+    box.setAttribute('aria-label', 'Key vocabulary bilingual glossary');
+    var head = doc.createElement('p');
+    head.className = 'paper-glossary-head';
+    head.textContent = 'Key Vocabulary / Bilingual Glossary';
+    box.appendChild(head);
+    var ul = doc.createElement('ul');
+    ul.className = 'paper-glossary-grid';
+    entries.forEach(function (entry) {
+      var li = doc.createElement('li');
+      li.className = 'paper-glossary-item';
+      var strong = doc.createElement('strong');
+      strong.textContent = entry.term;
+      li.appendChild(strong);
+      li.appendChild(doc.createTextNode(' \u2014 '));
+      entry.pairs.forEach(function (pair, pi) {
+        if (pi > 0) li.appendChild(doc.createTextNode(' / '));
+        var sp = doc.createElement('span');
+        sp.setAttribute('lang', pair.code);
+        if (pair.rtl) sp.setAttribute('dir', 'rtl');
+        sp.textContent = pair.value;
+        li.appendChild(sp);
+      });
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  function renderPaperGlossaryHtml(glossary, opts) {
+    var entries = normalizePaperGlossaryEntries(glossary, opts);
+    if (!entries.length) return '';
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var items = entries.map(function (entry) {
+      var vals = entry.pairs.map(function (p) {
+        return '<span lang="' + esc(p.code) + '"' + (p.rtl ? ' dir="rtl"' : '') + '>' + esc(p.value) + '</span>';
+      }).join(' / ');
+      return '<li class="paper-glossary-item"><strong>' + esc(entry.term) + '</strong> \u2014 ' + vals + '</li>';
+    }).join('');
+    return '<aside class="paper-glossary" data-paper-glossary="1" aria-label="Key vocabulary bilingual glossary">'
+      + '<p class="paper-glossary-head">Key Vocabulary / Bilingual Glossary</p>'
+      + '<ul class="paper-glossary-grid">' + items + '</ul>'
+      + '</aside>';
+  }
+
   function toArrayBufferLike(v) {
     if (!v || typeof v !== 'object') return null;
     if (typeof v.byteLength === 'number' && !v.buffer) return v.byteLength > 0 ? v : null;
@@ -2355,7 +2543,83 @@
     return bar;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  // 1-click "Copy activity summary" control shared across Step 3 makers (Wave 87).
+  function mountSummaryCopyButton(anchorEl, opts) {
+    if (!anchorEl || !anchorEl.parentNode || !anchorEl.ownerDocument) return null;
+    var doc = anchorEl.ownerDocument;
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var id = String(cfg.id || 'copy-activity-summary');
+    var label = String(cfg.label || 'Copy activity summary');
+    var copiedLabel = String(cfg.copiedLabel || 'Copied');
+    var copiedSaid = String(cfg.copiedSaid || 'Copied activity summary to clipboard.');
+    var failSaid = String(cfg.failSaid || 'Could not copy activity summary on this browser.');
+    var btn = doc.getElementById(id);
+    var said = doc.getElementById(id + '-said');
+    var wrap = doc.getElementById(id + '-row');
+    if (said) said.textContent = '';
+    if (!btn) {
+      wrap = doc.createElement('p');
+      wrap.className = 'row';
+      wrap.id = id + '-row';
+      btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-text btn-small';
+      btn.id = id;
+      btn.textContent = label;
+      btn.setAttribute('data-copy-activity-summary', '1');
+      said = doc.createElement('span');
+      said.className = 'hint';
+      said.id = id + '-said';
+      said.setAttribute('role', 'status');
+      btn.addEventListener('click', function () {
+        var getFn = btn._alloCopyGetText;
+        var text = typeof getFn === 'function' ? String(getFn() || '') : '';
+        if (!text) return;
+        var ann = btn._alloCopyAnnounce;
+        var onCopied = function () {
+          btn.textContent = copiedLabel;
+          root.setTimeout(function () { btn.textContent = label; }, 2000);
+          if (said) said.textContent = copiedSaid;
+          if (typeof ann === 'function') ann(copiedSaid);
+        };
+        var execFallback = function () {
+          try {
+            if (doc.body && typeof doc.execCommand === 'function') {
+              var ta = doc.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              doc.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              var ok = doc.execCommand('copy');
+              doc.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          if (said) said.textContent = failSaid;
+        };
+        try {
+          if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
+            root.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      wrap.appendChild(btn);
+      wrap.appendChild(said);
+      if (cfg.append) anchorEl.appendChild(wrap);
+      else anchorEl.parentNode.insertBefore(wrap, anchorEl.nextSibling);
+    }
+    btn._alloCopyGetText = typeof cfg.getText === 'function' ? cfg.getText : null;
+    btn._alloCopyAnnounce = typeof cfg.announce === 'function' ? cfg.announce : null;
+    if (wrap) wrap.hidden = !!cfg.hidden;
+    return btn;
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;

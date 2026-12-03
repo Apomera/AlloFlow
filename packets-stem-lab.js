@@ -83,12 +83,15 @@
   function extractStemHint(parts) {
     var rest = [];
     var hint = '';
+    var workedExample = '';
     (Array.isArray(parts) ? parts : []).forEach(function (seg) {
-      var m = /^hint\s*=\s*(.+)$/i.exec(seg || '');
-      if (m && m[1].trim()) hint = m[1].trim();
+      var hm = /^hint\s*=\s*(.+)$/i.exec(seg || '');
+      var em = !hm ? /^example\s*=\s*(.+)$/i.exec(seg || '') : null;
+      if (hm && hm[1].trim()) hint = hm[1].trim();
+      else if (em && em[1].trim()) workedExample = em[1].trim();
       else rest.push(seg);
     });
-    return { parts: rest, hint: hint };
+    return { parts: rest, hint: hint, workedExample: workedExample };
   }
 
   function formatCircuitQuestions(items) {
@@ -98,6 +101,8 @@
       else if (it.unit) { cols.push(''); cols.push(it.unit); }
       var h = cleanHintSeg(it.hint);
       if (h) cols.push('hint=' + h);
+      var ex = cleanHintSeg(it.workedExample);
+      if (ex) cols.push('example=' + ex);
       return cols.join(' | ');
     }).join('\n');
   }
@@ -142,6 +147,7 @@
         tolerance: 0.05,
       };
       if (ext.hint) out.hint = ext.hint;
+      if (ext.workedExample) out.workedExample = ext.workedExample;
       return out;
     }).filter(Boolean);
   }
@@ -152,6 +158,8 @@
       if (it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) cols.push(it.choices.join('; '));
       var h = cleanHintSeg(it.hint);
       if (h) cols.push('hint=' + h);
+      var ex = cleanHintSeg(it.workedExample);
+      if (ex) cols.push('example=' + ex);
       return cols.join(' | ');
     }).join('\n');
   }
@@ -177,6 +185,7 @@
         tolerance: 0.1,
       };
       if (ext.hint) out.hint = ext.hint;
+      if (ext.workedExample) out.workedExample = ext.workedExample;
       return out;
     }).filter(Boolean);
   }
@@ -204,6 +213,8 @@
       var cols = [mode, it.prompt || '', spec];
       var h = cleanHintSeg(it.hint);
       if (h) cols.push('hint=' + h);
+      var ex = cleanHintSeg(it.workedExample);
+      if (ex) cols.push('example=' + ex);
       return cols.join(' | ');
     }).join('\n');
   }
@@ -277,6 +288,7 @@
         }
       }
       if (out && ext.hint) out.hint = ext.hint;
+      if (out && ext.workedExample) out.workedExample = ext.workedExample;
       return out;
     }).filter(Boolean);
   }
@@ -314,6 +326,8 @@
       }
       var h = cleanHintSeg(it.hint);
       if (h) cols.push('hint=' + h);
+      var ex = cleanHintSeg(it.workedExample);
+      if (ex) cols.push('example=' + ex);
       return cols.join(' | ');
     }).join('\n');
   }
@@ -382,6 +396,7 @@
         };
       }
       if (out && ext.hint) out.hint = ext.hint;
+      if (out && ext.workedExample) out.workedExample = ext.workedExample;
       return out;
     }).filter(Boolean);
   }
@@ -667,6 +682,12 @@
       var meta = el('span', 'template-meta');
       meta.appendChild(el('span', 'template-tag', st.subject));
       meta.appendChild(el('span', 'template-tag', st.gradeBand));
+      var gCount = st.suggestedGlossary && typeof st.suggestedGlossary === 'object' ? Object.keys(st.suggestedGlossary).length : 0;
+      if (gCount > 0) {
+        var gTag = el('span', 'template-tag', gCount + '-term glossary');
+        gTag.setAttribute('data-st-glossary-cue', String(gCount));
+        meta.appendChild(gTag);
+      }
       btn.appendChild(meta);
       btn.appendChild(el('span', 'template-name', st.name));
       btn.appendChild(el('span', 'template-summary', st.summary));
@@ -723,6 +744,8 @@
     }
     var langs = Array.isArray(state.homeLanguages) ? state.homeLanguages : [];
     var parts = [langs.length ? (langs.length + ' home language' + (langs.length === 1 ? '' : 's')) : 'English only'];
+    var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
+    if (glossCount) parts.push(glossCount + (glossCount === 1 ? ' glossary term' : ' glossary terms'));
     if (state.stationMode) parts.push('Station Mode on');
     if (String(state.qrPublicKey || '').trim()) parts.push('Sealed QR on');
     setText('supports-now', parts.join(' | '));
@@ -825,6 +848,28 @@
 
     $('f-glossary').value = state.glossaryText || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStarterGlossaryButton === 'function') {
+      window.AlloPacketHandoff.mountStarterGlossaryButton($('f-glossary'), {
+        buttonId: 'st-load-starter-glossary',
+        getGlossary: function () {
+          var st = stem.starterById(state.starterId) || stem.starters()[0];
+          return st && st.suggestedGlossary ? st.suggestedGlossary : null;
+        },
+        getSelectedLanguages: function () {
+          return Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [];
+        },
+        onLoad: function (_picked, loadedCodes, formatted, termCount) {
+          loadedCodes.forEach(function (c) {
+            if (state.homeLanguages.indexOf(c) < 0) state.homeLanguages.push(c);
+          });
+          state.glossaryText = formatted;
+          drawBilingualPills();
+          remember();
+          updateLiveCalculations();
+          announce('Loaded ' + termCount + ' unit glossary terms.');
+        },
+      });
+    }
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -1179,6 +1224,11 @@
       biBox.appendChild(el('p', '', pack.directionsText));
       sheet.appendChild(biBox);
     });
+    var stemPaperGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+      var stemGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, stemPaperGloss, { homeLanguages: cfg && cfg.homeLanguages, bilingualLang: opts.bilingualLang });
+      if (stemGlossCard) sheet.appendChild(stemGlossCard);
+    }
 
     var items = prep.items;
     var keyEntries = [];
@@ -1638,12 +1688,14 @@
 
   function buildStemDocxOptions(cfg, overrides) {
     var opts = getStemPrintOpts(cfg, overrides);
+    var gloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
     return {
       zip: window.AlloPacketZip,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
-      bilingual: opts.bilingual
+      bilingual: opts.bilingual,
+      bilingualGlossary: gloss && Object.keys(gloss).length ? gloss : undefined
     };
   }
 
@@ -2310,7 +2362,8 @@
     }
     lines.push('File: ' + (res.name || 'stem-lab-packet.html') + ' (' + fileSize(res.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
-    lines.push('Home languages: ' + langs + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
+    var glossN = cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
+    lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');
   }

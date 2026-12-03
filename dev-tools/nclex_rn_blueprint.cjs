@@ -2,7 +2,7 @@
 'use strict';
 
 // Public NCLEX-RN Next Generation (NGN) Foundation Pilot blueprint metadata:
-// 4 Official NCSBN Client Needs Categories (70 + 30 + 30 + 110 = 240 items),
+// 4 Official NCSBN Client Needs Categories (95 + 45 + 45 + 155 = 340 items),
 // 6 Native Chapters / 24 Topics (4 per chapter), 6 NGN Clinical Judgment Skills (CJ1-CJ6),
 // and reputable public HTTPS clinical, pharmacology, and patient-safety references.
 // 100% original study framework; zero copyrighted NCSBN questions, case studies, or exam text.
@@ -41,32 +41,32 @@ const NCLEX_DOMAINS = [
     label: 'Safe and Effective Care Environment',
     shortLabel: 'Safe & Effective Care',
     examWeightRange: '25%-37% of NCLEX-RN (Management of Care 15%-21% + Safety and Infection Control 10%-16%)',
-    weight: 70 / 240,
-    expectedItems: 70,
+    weight: 95 / 340,
+    expectedItems: 95,
   },
   {
     id: 'nclex-health-promotion',
     label: 'Health Promotion and Maintenance',
     shortLabel: 'Health Promotion',
     examWeightRange: '6%-12% of NCLEX-RN (antepartum, intrapartum, postpartum, newborn, lifespan milestones, screenings)',
-    weight: 30 / 240,
-    expectedItems: 30,
+    weight: 45 / 340,
+    expectedItems: 45,
   },
   {
     id: 'nclex-psychosocial-integrity',
     label: 'Psychosocial Integrity',
     shortLabel: 'Psychosocial Integrity',
     examWeightRange: '6%-12% of NCLEX-RN (therapeutic communication, crisis/suicide safety, substance withdrawal, psychopharmacology)',
-    weight: 30 / 240,
-    expectedItems: 30,
+    weight: 45 / 340,
+    expectedItems: 45,
   },
   {
     id: 'nclex-physiological-integrity',
     label: 'Physiological Integrity',
     shortLabel: 'Physiological Integrity',
     examWeightRange: '43%-67% of NCLEX-RN (Basic Care 6%-12%, Pharm 13%-19%, Risk Reduction 9%-15%, Adaptation 11%-17%)',
-    weight: 110 / 240,
-    expectedItems: 110,
+    weight: 155 / 340,
+    expectedItems: 155,
   },
 ];
 

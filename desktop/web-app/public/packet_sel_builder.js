@@ -1747,6 +1747,14 @@
       name: 'First-Then & Independent Work Checklist',
       title: 'First-Then & Task Checklist',
       summary: 'Visual First-Then board paired with checkable work steps and a printable desk schedule.',
+      suggestedGlossary: {
+        First: { es: 'Primero', ar: '\u0623\u0648\u0644\u0627\u064b' },
+        Then: { es: 'Despu\u00e9s', ar: '\u062b\u0645' },
+        Step: { es: 'Paso', ar: '\u062e\u0637\u0648\u0629' },
+        Checklist: { es: 'Lista de pasos', ar: '\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0647\u0627\u0645' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Finished: { es: 'Terminado', ar: '\u0645\u0643\u062a\u0645\u0644' },
+      },
       items: [{
         id: 'ft-1',
         word: 'First-Then Work Plan',
@@ -1769,6 +1777,14 @@
       name: 'Step-by-Step Task Breakdown ("Chunk It")',
       title: 'Chunk It Task Breakdown Checklist',
       summary: 'Break an assignment into 5 manageable timed steps with a Current Step Only spotlight toggle and built-in step timer.',
+      suggestedGlossary: {
+        Chunk: { es: 'Parte peque\u00f1a', ar: '\u062c\u0632\u0621 \u0635\u063a\u064a\u0631' },
+        Step: { es: 'Paso', ar: '\u062e\u0637\u0648\u0629' },
+        Goal: { es: 'Meta', ar: '\u0647\u062f\u0641' },
+        Timer: { es: 'Temporizador', ar: '\u0645\u0624\u0642\u062a' },
+        Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
+        Review: { es: 'Revisar', ar: '\u0645\u0631\u0627\u062c\u0639\u0629' },
+      },
       items: [{
         id: 'ck-1',
         word: 'Chunk It Task Plan',
@@ -1792,6 +1808,14 @@
       name: 'Visual Focus & Calm Break Timer',
       title: 'Visual Focus & Break Timer',
       summary: 'Student-paced focus blocks (1 to 15 minutes) with a smooth visual bar and quiet break transitions.',
+      suggestedGlossary: {
+        Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Minutes: { es: 'Minutos', ar: '\u062f\u0642\u0627\u0626\u0642' },
+        Start: { es: 'Comenzar', ar: '\u0627\u0628\u062f\u0623' },
+        Pause: { es: 'Pausa', ar: '\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a' },
+        Reset: { es: 'Reiniciar', ar: '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637' },
+      },
       items: [{
         id: 'tm-1',
         word: 'Focus & Break Block',
@@ -1809,6 +1833,14 @@
       name: 'Calm-Down & Self-Regulation Cards',
       title: 'Calm-Down Strategy Cards',
       summary: 'Private readiness check-in plus paced breathing, 5-4-3-2-1 grounding, desk stretches, and a silent break card.',
+      suggestedGlossary: {
+        Calm: { es: 'Calma', ar: '\u0647\u062f\u0648\u0621' },
+        Breathe: { es: 'Respirar', ar: '\u062a\u0646\u0641\u0633' },
+        Stretch: { es: 'Estirar', ar: '\u062a\u0645\u062f\u062f' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Quiet: { es: 'Silencio', ar: '\u0647\u0627\u062f\u0626' },
+        Ready: { es: 'Listo', ar: '\u062c\u0627\u0647\u0632' },
+      },
       items: [{
         id: 'cm-1',
         word: 'Calm Reset Toolkit',
@@ -1826,6 +1858,14 @@
       name: 'UDL Learning Supports & Goal Check',
       title: 'UDL Reflection & Goal Check',
       summary: 'Private goal reflection paired with toggleable UDL support chips and an explicit opt-in share box.',
+      suggestedGlossary: {
+        Goal: { es: 'Meta', ar: '\u0647\u062f\u0641' },
+        Support: { es: 'Apoyo', ar: '\u062f\u0639\u0645' },
+        Strategy: { es: 'Estrategia', ar: '\u0627\u0633\u062a\u0631\u0627\u062a\u064a\u062c\u064a\u0629' },
+        Reflect: { es: 'Reflexionar', ar: '\u062a\u0623\u0645\u0644' },
+        Choice: { es: 'Opci\u00f3n', ar: '\u0627\u062e\u062a\u064a\u0627\u0631' },
+        Private: { es: 'Privado', ar: '\u062e\u0627\u0635' },
+      },
       items: [{
         id: 'ur-1',
         word: 'UDL Goal Reflection',
@@ -1852,6 +1892,14 @@
       name: 'Daily Executive Function & UDL Toolkit (All 4)',
       title: 'Daily Focus & UDL Student Toolkit',
       summary: 'All four private student tools in one offline file: First-Then Checklist, Focus Timer, Calm Cards, and UDL Reflection.',
+      suggestedGlossary: {
+        Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Checklist: { es: 'Lista de pasos', ar: '\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0647\u0627\u0645' },
+        Calm: { es: 'Calma', ar: '\u0647\u062f\u0648\u0621' },
+        Goal: { es: 'Meta', ar: '\u0647\u062f\u0641' },
+        Support: { es: 'Apoyo', ar: '\u062f\u0639\u0645' },
+      },
     },
   ];
 
@@ -1865,6 +1913,14 @@
       name: 'Body Check / Interoception',
       title: 'Body Check & Interoception Quick Board',
       summary: 'Notice everyday body cues (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath) and pair each with a regulation choice.',
+      suggestedGlossary: {
+        Heart: { es: 'Coraz\u00f3n', ar: '\u0642\u0644\u0628' },
+        Shoulders: { es: 'Hombros', ar: '\u0623\u0643\u062a\u0627\u0641' },
+        Breath: { es: 'Respiraci\u00f3n', ar: '\u062a\u0646\u0641\u0633' },
+        Tired: { es: 'Cansado', ar: '\u0645\u062a\u0639\u0628' },
+        Water: { es: 'Agua', ar: '\u0645\u0627\u0621' },
+        Calm: { es: 'Calma', ar: '\u0647\u0627\u062f\u0626' },
+      },
       bodyCues: [
         { cue: 'Fast heart', choice: 'Take 4 slow breaths' },
         { cue: 'Tight shoulders', choice: 'Roll and drop shoulders' },
@@ -1893,6 +1949,14 @@
       name: 'Calming Corner Choices',
       title: 'Calming Corner Choices Menu',
       summary: 'Concrete offline calming menu with 8 actionable reset options ready for classroom calming corners or desk strips.',
+      suggestedGlossary: {
+        Breathe: { es: 'Respirar profundo', ar: '\u062a\u0646\u0641\u0633 \u0628\u0639\u0645\u0642' },
+        Count: { es: 'Contar hasta 10', ar: '\u0627\u0644\u0639\u062f \u0625\u0644\u0649 10' },
+        Water: { es: 'Tomar agua', ar: '\u0634\u0631\u0628 \u0627\u0644\u0645\u0627\u0621' },
+        Stretch: { es: 'Estirar los brazos', ar: '\u062a\u0645\u062f\u064a\u062f \u0627\u0644\u0630\u0631\u0627\u0639\u064a\u0646' },
+        Quiet: { es: 'Lectura tranquila', ar: '\u0642\u0631\u0627\u0621\u0629 \u0647\u0627\u062f\u0626\u0629' },
+        Walk: { es: 'Caminata corta', ar: '\u0645\u0634\u064a \u0642\u0635\u064a\u0631' },
+      },
       calmingChoices: [
         'Take 4 deep breaths',
         'Count to 10',

@@ -153,7 +153,9 @@ describe('HTML export · axe-core WCAG 2.2 A+AA self-audit gate', () => {
   });
 
   it('keeps export toolbars and save controls inside landmarks', () => {
-    expect(html).toContain('class="alloflow-reading-tools-shell expanded" aria-label="Reading and annotation tools"');
+    expect(html).toContain('class="alloflow-reading-tools-shell" aria-label="Reading and annotation tools"');
+    expect(html).toContain('class="alloflow-tools-toggle" aria-expanded="false" aria-controls="alloflow-tools-panel"');
+    expect(html).toContain('class="gloss-term-cell"');
     expect(html).toContain('<aside class="alloflow-export-save-tools" aria-label="Save and submit your work">');
     expect(html).toContain('<section id="alloflow-print-link-reference" class="alloflow-print-link-reference" aria-label="Web links for this resource">');
   });

@@ -14,6 +14,14 @@
       title: 'Short vowels with pictures',
       grades: 'K-2',
       group: 'Phonics',
+      suggestedGlossary: {
+        cat: { es: 'gato', ar: '\u0642\u0637\u0629' },
+        bed: { es: 'cama', ar: '\u0633\u0631\u064a\u0631' },
+        fish: { es: 'pez', ar: '\u0633\u0645\u0643\u0629' },
+        dog: { es: 'perro', ar: '\u0643\u0644\u0628' },
+        sun: { es: 'sol', ar: '\u0634\u0645\u0633' },
+        duck: { es: 'pato', ar: '\u0628\u0637\u0629' },
+      },
       words: [
         { word: 'cat', definition: 'a small furry animal with whiskers that purrs', example: 'The cat slept on the warm rug.', phonemes: ['k', 'a', 't'] },
         { word: 'cap', definition: 'a soft hat with a stiff part in front that shades your eyes', example: 'He wore a red cap to the game.', phonemes: ['k', 'a', 'p'] },
@@ -52,6 +60,14 @@
       title: 'Blends and digraphs',
       grades: 'K-2',
       group: 'Phonics',
+      suggestedGlossary: {
+        train: { es: 'tren', ar: '\u0642\u0637\u0627\u0631' },
+        cloud: { es: 'nube', ar: '\u0633\u062d\u0627\u0628\u0629' },
+        plant: { es: 'planta', ar: '\u0646\u0628\u0627\u062a' },
+        whale: { es: 'ballena', ar: '\u062d\u0648\u062a' },
+        clock: { es: 'reloj', ar: '\u0633\u0627\u0639\u0629' },
+        star: { es: 'estrella', ar: '\u0646\u062c\u0645\u0629' },
+      },
       words: [
         { word: 'train', definition: 'a line of rail cars pulled along a track', example: 'The train stopped at the station.', phonemes: ['t', 'r', 'ay', 'n'] },
         { word: 'cloud', definition: 'a white or gray mass of water drops high in the sky', example: 'A soft cloud floated past the hill.', phonemes: ['k', 'l', 'ow', 'd'] },
@@ -90,6 +106,14 @@
       title: 'Long vowels: silent e and vowel teams',
       grades: 'K-2',
       group: 'Phonics',
+      suggestedGlossary: {
+        cake: { es: 'pastel', ar: '\u0643\u0639\u0643\u0629' },
+        rain: { es: 'lluvia', ar: '\u0645\u0637\u0631' },
+        leaf: { es: 'hoja', ar: '\u0648\u0631\u0642\u0629 \u0634\u062c\u0631' },
+        beach: { es: 'playa', ar: '\u0634\u0627\u0637\u0626' },
+        seat: { es: 'asiento', ar: '\u0645\u0642\u0639\u062f' },
+        peach: { es: 'durazno', ar: '\u062e\u0648\u062e' },
+      },
       words: [
         { word: 'cake', definition: 'a sweet baked food, often for a party', example: 'We had a cake for her birthday.', phonemes: ['k', 'ay', 'k'] },
         { word: 'rake', definition: 'a garden tool with a long handle used to gather leaves', example: 'He used a rake to pile the leaves.', phonemes: ['r', 'ay', 'k'] },
@@ -128,6 +152,14 @@
       title: 'Science and math vocabulary',
       grades: '3-5',
       group: 'Science and math',
+      suggestedGlossary: {
+        habitat: { es: 'h\u00e1bitat', ar: '\u0645\u0648\u0637\u0646' },
+        predator: { es: 'depredador', ar: '\u0645\u0641\u062a\u0631\u0633' },
+        prey: { es: 'presa', ar: '\u0641\u0631\u064a\u0633\u0629' },
+        evaporate: { es: 'evaporar', ar: '\u064a\u062a\u0628\u062e\u0631' },
+        gravity: { es: 'gravedad', ar: '\u062c\u0627\u0630\u0628\u064a\u0629' },
+        temperature: { es: 'temperatura', ar: '\u062f\u0631\u062c\u0629 \u0627\u0644\u062d\u0631\u0627\u0631\u0629' },
+      },
       words: [
         { word: 'habitat', definition: 'the natural home where a plant or animal lives', example: 'A pond is a good habitat for turtles.' },
         { word: 'predator', definition: 'an animal that hunts other animals for food', example: 'The owl is a predator that hunts mice at night.' },
@@ -160,6 +192,14 @@
       title: 'Life science',
       grades: '5-8',
       group: 'Science and math',
+      suggestedGlossary: {
+        cell: { es: 'c\u00e9lula', ar: '\u062e\u0644\u064a\u0629' },
+        organism: { es: 'organismo', ar: '\u0643\u0627\u0626\u0646 \u062d\u064a' },
+        ecosystem: { es: 'ecosistema', ar: '\u0646\u0638\u0627\u0645 \u0628\u064a\u0626\u064a' },
+        producer: { es: 'productor', ar: '\u0645\u0646\u062a\u062c' },
+        consumer: { es: 'consumidor', ar: '\u0645\u0633\u062a\u0647\u0644\u0643' },
+        photosynthesis: { es: 'fotos\u00edntesis', ar: '\u0627\u0644\u0628\u0646\u0627\u0621 \u0627\u0644\u0636\u0648\u0626\u064a' },
+      },
       words: [
         { word: 'cell', definition: 'the smallest living part of a plant or animal', example: 'We looked at an onion cell under the microscope.' },
         { word: 'tissue', definition: 'a group of cells that work together to do one job', example: 'Muscle tissue helps the body move.' },
@@ -193,6 +233,14 @@
       title: 'Matter, force and energy',
       grades: '5-8',
       group: 'Science and math',
+      suggestedGlossary: {
+        matter: { es: 'materia', ar: '\u0645\u0627\u062f\u0629' },
+        mass: { es: 'masa', ar: '\u0643\u062a\u0644\u0629' },
+        volume: { es: 'volumen', ar: '\u062d\u062c\u0645' },
+        density: { es: 'densidad', ar: '\u0643\u062b\u0627\u0641\u0629' },
+        energy: { es: 'energ\u00eda', ar: '\u0637\u0627\u0642\u0629' },
+        force: { es: 'fuerza', ar: '\u0642\u0648\u0629' },
+      },
       words: [
         { word: 'matter', definition: 'anything that takes up space and has mass', example: 'Air, water and rock are all made of matter.' },
         { word: 'mass', definition: 'the amount of matter in an object', example: 'We used a balance to find the mass of the rock.' },
@@ -226,6 +274,14 @@
       title: 'Earth and space',
       grades: '3-8',
       group: 'Science and math',
+      suggestedGlossary: {
+        volcano: { es: 'volc\u00e1n', ar: '\u0628\u0631\u0643\u0627\u0646' },
+        orbit: { es: '\u00f3rbita', ar: '\u0645\u062f\u0627\u0631' },
+        fossil: { es: 'f\u00f3sil', ar: '\u0623\u062d\u0641\u0648\u0631\u0629' },
+        atmosphere: { es: 'atm\u00f3sfera', ar: '\u0627\u0644\u063a\u0644\u0627\u0641 \u0627\u0644\u062c\u0648\u064a' },
+        erosion: { es: 'erosi\u00f3n', ar: '\u062a\u0639\u0631\u064a\u0629' },
+        earthquake: { es: 'terremoto', ar: '\u0632\u0644\u0632\u0627\u0644' },
+      },
       words: [
         { word: 'volcano', definition: 'an opening in Earth\'s crust where hot melted rock, ash and gases come out', example: 'Hot lava flowed down the side of the volcano.' },
         { word: 'glacier', definition: 'a huge, slow-moving mass of ice on land', example: 'The glacier carved a wide valley over thousands of years.' },
@@ -259,6 +315,14 @@
       title: 'Math words',
       grades: '4-8',
       group: 'Science and math',
+      suggestedGlossary: {
+        sum: { es: 'suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
+        difference: { es: 'diferencia', ar: '\u0641\u0631\u0642' },
+        product: { es: 'producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+        quotient: { es: 'cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
+        numerator: { es: 'numerador', ar: '\u0627\u0644\u0628\u0633\u0637' },
+        denominator: { es: 'denominador', ar: '\u0627\u0644\u0645\u0642\u0627\u0645' },
+      },
       words: [
         { word: 'sum', definition: 'the answer you get when you add numbers', example: 'The sum of four and five is nine.' },
         { word: 'difference', definition: 'the answer you get when you subtract one number from another', example: 'The difference between ten and three is seven.' },
@@ -297,6 +361,14 @@
       title: 'Civics and geography',
       grades: '4-10',
       group: 'Social studies',
+      suggestedGlossary: {
+        democracy: { es: 'democracia', ar: '\u062f\u064a\u0645\u0642\u0631\u0627\u0637\u064a\u0629' },
+        constitution: { es: 'constituci\u00f3n', ar: '\u062f\u0633\u062a\u0648\u0631' },
+        citizen: { es: 'ciudadano', ar: '\u0645\u0648\u0627\u0637\u0646' },
+        continent: { es: 'continente', ar: '\u0642\u0627\u0631\u0629' },
+        climate: { es: 'clima', ar: '\u0645\u0646\u0627\u062e' },
+        government: { es: 'gobierno', ar: '\u062d\u0643\u0648\u0645\u0629' },
+      },
       words: [
         { word: 'democracy', definition: 'a system of government in which citizens choose leaders and vote on laws', example: 'Voting in local elections is a key part of democracy.' },
         { word: 'constitution', definition: 'a written plan that sets the basic rules and powers of a government', example: 'The Constitution explains the three branches of national government.' },
@@ -330,6 +402,14 @@
       title: 'History words',
       grades: '5-10',
       group: 'Social studies',
+      suggestedGlossary: {
+        ancestor: { es: 'antepasado', ar: '\u0633\u0644\u0641' },
+        ancient: { es: 'antiguo', ar: '\u0642\u062f\u064a\u0645' },
+        artifact: { es: 'artefacto', ar: '\u0642\u0637\u0639\u0629 \u0623\u062b\u0631\u064a\u0629' },
+        century: { es: 'siglo', ar: '\u0642\u0631\u0646' },
+        timeline: { es: 'l\u00ednea de tiempo', ar: '\u062e\u0637 \u0632\u0645\u0646\u064a' },
+        civilization: { es: 'civilizaci\u00f3n', ar: '\u062d\u0636\u0627\u0631\u0629' },
+      },
       words: [
         { word: 'ancestor', definition: 'a family member who lived long before you', example: 'My ancestor came from a small village in the mountains.' },
         { word: 'ancient', definition: 'from a time very long ago', example: 'We read about ancient Egypt and its pyramids.' },
@@ -363,6 +443,14 @@
       title: 'Story and poetry craft',
       grades: '4-10',
       group: 'English language arts',
+      suggestedGlossary: {
+        metaphor: { es: 'met\u00e1fora', ar: '\u0627\u0633\u062a\u0639\u0627\u0631\u0629' },
+        simile: { es: 's\u00edmil', ar: '\u062a\u0634\u0628\u064a\u0647' },
+        theme: { es: 'tema', ar: '\u0645\u0648\u0636\u0648\u0639' },
+        character: { es: 'personaje', ar: '\u0634\u062e\u0635\u064a\u0629' },
+        setting: { es: 'escenario', ar: '\u0627\u0644\u0632\u0645\u0627\u0646 \u0648\u0627\u0644\u0645\u0643\u0627\u0646' },
+        conflict: { es: 'conflicto', ar: '\u0635\u0631\u0627\u0639' },
+      },
       words: [
         { word: 'metaphor', definition: 'a comparison that says one thing is another thing, without using like or as', example: 'Saying "time is a thief" is a metaphor.' },
         { word: 'simile', definition: 'a comparison of two different things using the words like or as', example: 'The line "her laugh rang like bells" is a simile.' },
@@ -396,6 +484,14 @@
       title: 'Academic study words',
       grades: '3-6',
       group: 'Academic words',
+      suggestedGlossary: {
+        observe: { es: 'observar', ar: '\u064a\u0644\u0627\u062d\u0638' },
+        predict: { es: 'predecir', ar: '\u064a\u062a\u0646\u0628\u0623' },
+        compare: { es: 'comparar', ar: '\u064a\u0642\u0627\u0631\u0646' },
+        pattern: { es: 'patr\u00f3n', ar: '\u0646\u0645\u0637' },
+        evidence: { es: 'evidencia', ar: '\u062f\u0644\u064a\u0644' },
+        solution: { es: 'soluci\u00f3n', ar: '\u062d\u0644' },
+      },
       words: [
         { word: 'observe', definition: 'to watch and notice details carefully', example: 'Use a hand lens to observe the crystal.' },
         { word: 'predict', definition: 'to tell what you think will happen next, using clues', example: 'Predict which seed will sprout first.' },
@@ -434,6 +530,14 @@
       title: 'Academic words for middle and high school',
       grades: '6-12',
       group: 'Academic words',
+      suggestedGlossary: {
+        analyze: { es: 'analizar', ar: '\u064a\u062d\u0644\u0644' },
+        concept: { es: 'concepto', ar: '\u0645\u0641\u0647\u0648\u0645' },
+        context: { es: 'contexto', ar: '\u0633\u064a\u0627\u0642' },
+        demonstrate: { es: 'demostrar', ar: '\u064a\u0628\u0631\u0647\u0646' },
+        evaluate: { es: 'evaluar', ar: '\u064a\u0642\u064a\u0651\u0645' },
+        hypothesis: { es: 'hip\u00f3tesis', ar: '\u0641\u0631\u0636\u064a\u0629' },
+      },
       words: [
         { word: 'analyze', definition: 'to look closely at the parts of something to understand it', example: 'Analyze the chart to find the trend.' },
         { word: 'approach', definition: 'a way of dealing with a problem or task', example: 'Try a different approach if your first plan does not work.', sense: 'n1' },
@@ -472,6 +576,14 @@
       title: 'Words in test and task directions',
       grades: '3-12',
       group: 'Academic words',
+      suggestedGlossary: {
+        describe: { es: 'describir', ar: '\u064a\u0635\u0641' },
+        explain: { es: 'explicar', ar: '\u064a\u0634\u0631\u062d' },
+        identify: { es: 'identificar', ar: '\u064a\u062d\u062f\u062f' },
+        summarize: { es: 'resumir', ar: '\u064a\u0644\u062e\u0635' },
+        cite: { es: 'citar', ar: '\u064a\u0633\u062a\u0634\u0647\u062f' },
+        infer: { es: 'inferir', ar: '\u064a\u0633\u062a\u0646\u062a\u062c' },
+      },
       words: [
         { word: 'describe', definition: 'to tell what something is like', example: 'Describe the main character in two sentences.' },
         { word: 'explain', definition: 'to tell how or why, so someone understands', example: 'Explain how you got your answer.' },
@@ -510,6 +622,14 @@
       title: 'School words for newcomers',
       grades: '6-12',
       group: 'English learners',
+      suggestedGlossary: {
+        schedule: { es: 'horario', ar: '\u062c\u062f\u0648\u0644 \u0632\u0645\u0646\u064a' },
+        cafeteria: { es: 'cafeter\u00eda', ar: '\u0643\u0627\u0641\u064a\u062a\u064a\u0631\u064a\u0627' },
+        library: { es: 'biblioteca', ar: '\u0645\u0643\u062a\u0628\u0629' },
+        counselor: { es: 'consejero', ar: '\u0645\u0631\u0634\u062f \u0637\u0644\u0627\u0628\u064a' },
+        attendance: { es: 'asistencia', ar: '\u062d\u0636\u0648\u0631' },
+        principal: { es: 'director', ar: '\u0645\u062f\u064a\u0631 \u0627\u0644\u0645\u062f\u0631\u0633\u0629' },
+      },
       words: [
         { word: 'schedule', definition: 'a list of classes or events and the times they happen', example: 'Check your schedule to find your next class.' },
         { word: 'locker', definition: 'a small metal cabinet where you keep your things at school', example: 'I keep my coat in my locker.' },
@@ -548,6 +668,14 @@
       title: 'Work and everyday life words',
       grades: '9-12',
       group: 'English learners',
+      suggestedGlossary: {
+        application: { es: 'solicitud', ar: '\u0637\u0644\u0628 \u062a\u0642\u062f\u064a\u0645' },
+        interview: { es: 'entrevista', ar: '\u0645\u0642\u0627\u0628\u0644\u0629' },
+        resume: { es: 'curr\u00edculum', ar: '\u0633\u064a\u0631\u0629 \u0630\u0627\u062a\u064a\u0629' },
+        appointment: { es: 'cita', ar: '\u0645\u0648\u0639\u062f' },
+        paycheck: { es: 'cheque de pago', ar: '\u0631\u0627\u062a\u0628' },
+        budget: { es: 'presupuesto', ar: '\u0645\u064a\u0632\u0627\u0646\u064a\u0629' },
+      },
       words: [
         { word: 'application', definition: 'a form you fill out to ask for a job or a place in a program', example: 'She filled out a job application at the store.' },
         { word: 'interview', definition: 'a meeting where someone asks you questions, often for a job', example: 'He wore a clean shirt to the job interview.' },
@@ -586,6 +714,14 @@
       title: 'Feelings words',
       grades: '2-12',
       group: 'Feelings',
+      suggestedGlossary: {
+        calm: { es: 'calmado', ar: '\u0647\u0627\u062f\u0626' },
+        proud: { es: 'orgulloso', ar: '\u0641\u062e\u0648\u0631' },
+        grateful: { es: 'agradecido', ar: '\u0645\u0645\u062a\u0646' },
+        confident: { es: 'seguro', ar: '\u0648\u0627\u062b\u0642' },
+        curious: { es: 'curioso', ar: '\u0641\u0636\u0648\u0644\u064a' },
+        worried: { es: 'preocupado', ar: '\u0642\u0644\u0642' },
+      },
       words: [
         { word: 'calm', definition: 'quiet and relaxed, not upset', example: 'Take deep breaths to feel calm.' },
         { word: 'cheerful', definition: 'happy and in a good mood', example: 'She was cheerful all morning.' },

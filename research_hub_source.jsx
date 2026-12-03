@@ -87,22 +87,34 @@ function _alloE2T(key, fallback, params) {
     st.textContent = [
       '[data-help-key="research_hub"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a), [aria-labelledby="research-hub-dialog-title"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a), [aria-labelledby="research-allosheet-title"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
       '[data-help-key="research_hub"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-hub-dialog-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-allosheet-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }',
-      '.theme-dark [data-help-key="research_hub"] [role="dialog"], .theme-dark [data-help-key="research_hub"] [role="alertdialog"] { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }',
-      '.theme-dark [data-help-key="research_hub"] :is(section, details, article, [data-research-command], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [role="note"]) { background: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      '[data-help-key="research_hub"] .rh-header :is(button,select,a):focus-visible { outline: 3px solid #fde047 !important; outline-offset: 2px !important; }',
+      '.theme-dark [data-help-key="research_hub"] [role="dialog"], .theme-dark [data-help-key="research_hub"] [role="alertdialog"], .theme-dark [aria-labelledby="research-allosheet-title"] { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }',
+      '.theme-dark [data-help-key="research_hub"] :is(section, details, article, fieldset, [data-research-command], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [data-research-citations-preview], [data-research-ethics-check], [role="note"], .rh-card), .theme-dark [aria-labelledby="research-allosheet-title"] :is(fieldset, [role="group"] > div, [role="note"], .rh-card) { background: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      '.theme-dark [data-help-key="research_hub"] :is(.rh-subcard, .rh-callout, [role="listitem"], [data-research-question-coach] > div > div, [data-import-preview], [data-capture-privacy-findings], [data-capture-unregistered-warning], [data-legacy-artifact-repair] > div > div) { background: #0f172a !important; background-image: none !important; color: #e2e8f0 !important; border-color: #475569 !important; }',
+      '.theme-dark [data-help-key="research_hub"] .rh-btn-sec, .theme-dark [aria-labelledby="research-allosheet-title"] .rh-btn-sec { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
       '.theme-dark [data-help-key="research_hub"] summary { background: #1e293b !important; background-image: none !important; color: #f8fafc !important; }',
-      '.theme-dark [data-help-key="research_hub"] :is(input, select, textarea) { background: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
-      '.theme-dark [data-help-key="research_hub"] [role="dialog"] > div:not(:first-of-type) :is(p, span, div, h3, h4, strong, label, li):not(button):not(button *) { color: #e2e8f0 !important; }',
+      '.theme-dark [data-help-key="research_hub"] :is(input, select, textarea), .theme-dark [aria-labelledby="research-allosheet-title"] :is(input, select, textarea) { background: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      '.theme-dark [data-help-key="research_hub"] [role="dialog"] > div:not(:first-of-type) :is(p, span, div, h3, h4, strong, label, li, legend):not(button):not(button *), .theme-dark [aria-labelledby="research-allosheet-title"] :is(h2, p, span, strong, label, legend) { color: #e2e8f0 !important; }',
       '.theme-dark [data-help-key="research_hub"] button[data-research-method-pack] * { color: #e2e8f0 !important; }',
       '.theme-dark [data-help-key="research_hub"] button[data-research-method-pack] span[style*="rgba(255,255,255"] { background: #0f172a !important; }',
+      '.theme-contrast [data-help-key="research_hub"] [role="dialog"], .theme-contrast [data-help-key="research_hub"] [role="alertdialog"], .theme-contrast [aria-labelledby="research-allosheet-title"], .theme-contrast [data-help-key="research_hub"] :is([role="note"], [role="status"], [role="alert"], [role="listitem"], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-research-question-coach] div, [data-research-command], [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [data-research-citations-preview], [data-research-ethics-check], [data-import-preview], .rh-card, .rh-subcard, .rh-callout, section, article, fieldset, details, summary, input, textarea, select, label) { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] [data-research-method-pack] * { background: transparent !important; background-image: none !important; }',
+      '.theme-contrast [data-help-key="research_hub"] [role="dialog"] > div:first-of-type { background: #000000 !important; background-image: none !important; border-bottom: 2px solid #ffff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] :is(span, p, div, h2, h3, h4, strong, li, legend):not(button):not(button *) { color: #ffff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] button, .theme-contrast [aria-labelledby="research-allosheet-title"] button { background: #000000 !important; background-image: none !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] button *, .theme-contrast [aria-labelledby="research-allosheet-title"] button * { color: #00ff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] button:hover:not(:disabled), .theme-contrast [aria-labelledby="research-allosheet-title"] button:hover:not(:disabled) { background: #00ff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-help-key="research_hub"] button:hover:not(:disabled) *, .theme-contrast [aria-labelledby="research-allosheet-title"] button:hover:not(:disabled) * { color: #000000 !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]), [aria-labelledby="research-hub-reset-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
-      '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(section, details, article, [data-research-command], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [role="note"]), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(fieldset, [role="group"] > div, [role="note"]) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; background-image: none !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(section, details, article, fieldset, [data-research-command], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [data-research-citations-preview], [data-research-ethics-check], [data-import-preview], [role="note"], [role="listitem"], .rh-card, .rh-subcard, .rh-callout), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(fieldset, [role="group"] > div, [role="note"], .rh-card, .rh-subcard) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; background-image: none !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .rh-btn-sec, [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .rh-btn-sec { background: var(--allo-rt-surface-raised, var(--allo-rt-surface, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) summary { background: var(--allo-rt-surface-raised, var(--allo-rt-surface, #f8fafc)) !important; background-image: none !important; color: var(--allo-rt-fg, #0f172a) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
-      '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) > div:not(:first-of-type) :is(p, span, div, h3, h4, strong, label, li):not(button):not(button *), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, p, span, strong, label, legend), [aria-labelledby="research-hub-reset-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h3, p) { color: var(--allo-rt-fg, #0f172a) !important; }',
+      '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) > div:not(:first-of-type) :is(p, span, div, h3, h4, strong, label, li, legend):not(button):not(button *), [aria-labelledby="research-allosheet-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, p, span, strong, label, legend), [aria-labelledby="research-hub-reset-title"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h3, p) { color: var(--allo-rt-fg, #0f172a) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) button[data-research-method-pack] * { color: var(--allo-rt-fg, #0f172a) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) button[data-research-method-pack] span[style*="rgba(255,255,255"] { background: var(--allo-rt-bg, #ffffff) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"] :focus-visible, [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"] :focus-visible, [aria-labelledby="research-hub-reset-title"][data-reading-theme="highContrast"] :focus-visible, .theme-contrast [data-help-key="research_hub"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
-      '@media (forced-colors: active) { [data-help-key="research_hub"] [role="dialog"], [data-help-key="research_hub"] [role="alertdialog"] { border: 2px solid CanvasText !important; } [data-help-key="research_hub"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-hub-dialog-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-allosheet-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media (forced-colors: active) { [data-help-key="research_hub"] [role="dialog"], [data-help-key="research_hub"] [role="alertdialog"], [aria-labelledby="research-allosheet-title"] { border: 2px solid CanvasText !important; } [data-help-key="research_hub"] :is(article, section, details, .rh-card, .rh-subcard, .rh-callout) { border: 1px solid CanvasText !important; } [data-help-key="research_hub"] [aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; forced-color-adjust: none; } [data-help-key="research_hub"] [role="progressbar"] { border: 1px solid CanvasText !important; } [data-help-key="research_hub"] [role="progressbar"] > div { background: Highlight !important; forced-color-adjust: none; } [data-help-key="research_hub"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-hub-dialog-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [aria-labelledby="research-allosheet-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
       '@media (prefers-reduced-motion: reduce) { [data-help-key="research_hub"] *, [aria-labelledby="research-hub-dialog-title"] *, [aria-labelledby="research-allosheet-title"] * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -115,6 +127,32 @@ function _alloE2T(key, fallback, params) {
       return (on && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
     };
   }
+  function tr(tFn, key, fallback, params) {
+    var val = null;
+    if (typeof tFn === 'function') {
+      try { val = params !== undefined ? tFn(key, params) : tFn(key); } catch (_) { val = null; }
+    }
+    var out = (typeof val === 'string' && val.trim() && val !== key) ? val : _alloE2T(key, fallback, params);
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+    }
+    return out;
+  }
+  function _scrubResearchPii(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return '';
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.UtilsPure && typeof window.UtilsPure.scrubPii === 'function') s = window.UtilsPure.scrubPii(s);
+        else if (typeof window.scrubPII === 'function') s = window.scrubPII(s);
+      }
+    } catch (_) {}
+    return s
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email omitted]')
+      .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[id omitted]')
+      .replace(/\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, '[phone omitted]')
+      .replace(/(?:\bsk-[A-Za-z0-9_-]{20,}\b|\bAIza[A-Za-z0-9_-]{20,}\b|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|authorization\s*:\s*bearer\s+[A-Za-z0-9._~-]{12,})/gi, '[credential omitted]');
+  }
   function isResearchGlobalMuted() {
     if (typeof window === 'undefined') return false;
     if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
@@ -126,7 +164,7 @@ function _alloE2T(key, fallback, params) {
   function buildEvidenceGraph(journal) {
     var api = getEvidenceGraphApi();
     if (api && typeof api.buildEvidenceGraph === 'function') return api.buildEvidenceGraph(journal);
-    return { schemaVersion: 2, generatorVersion: 'unavailable', generatedAt: new Date().toISOString(), nodes: [], edges: [], counts: {}, claimViews: [], diagnostics: [{ severity: 'action', code: 'evidence_graph_unavailable', message: 'The evidence graph module did not load.' }], status: 'action_needed' };
+    return { schemaVersion: 2, generatorVersion: 'unavailable', generatedAt: new Date().toISOString(), nodes: [], edges: [], counts: {}, claimViews: [], diagnostics: [{ severity: 'action', code: 'evidence_graph_unavailable', message: _alloE2T('research_hub.ui.evidence_graph_unavailable', 'The evidence graph module did not load.') }], status: 'action_needed' };
   }
   function buildW3CWebAnnotations(journal, graph) { var api = getEvidenceGraphApi(); return (api && typeof api.toW3CWebAnnotations === 'function') ? api.toW3CWebAnnotations(journal, graph) : []; }
   function buildCslJson(journal) { var api = getEvidenceGraphApi(); return (api && typeof api.toCslJson === 'function') ? api.toCslJson(journal) : []; }
@@ -271,13 +309,16 @@ function _alloE2T(key, fallback, params) {
     return { ok: true, toolId: id, sanitizerId: sid };
   }
 
-  function transformCaptureStrings(value, transform, depth) {
+  function transformCaptureStrings(value, transform, depth, keyName) {
     if (depth > 10) return value;
-    if (typeof value === 'string') return transform(value);
-    if (Array.isArray(value)) return value.map(function (item) { return transformCaptureStrings(item, transform, depth + 1); });
+    if (typeof value === 'string') return transform(value, keyName);
+    if (Array.isArray(value)) return value.map(function (item) { return transformCaptureStrings(item, transform, depth + 1, keyName); });
     if (isPlainRecord(value)) {
       var out = {};
-      Object.keys(value).forEach(function (key) { out[key] = transformCaptureStrings(value[key], transform, depth + 1); });
+      Object.keys(value).forEach(function (key) {
+        if (key === 'integrationContract') { out[key] = value[key]; return; }
+        out[key] = transformCaptureStrings(value[key], transform, depth + 1, key);
+      });
       return out;
     }
     return value;
@@ -301,7 +342,7 @@ function _alloE2T(key, fallback, params) {
     var scanClone = safeJsonClone(clone) || {};
     delete scanClone.integrationContract;
     var serialized = JSON.stringify(scanClone);
-    var secretPattern = /(?:\bsk-[A-Za-z0-9_-]{20,}\b|\bAIza[A-Za-z0-9_-]{20,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|authorization\s*:\s*bearer\s+[A-Za-z0-9._~-]{12,})/i;
+    var secretPattern = /(?:\bsk-[A-Za-z0-9_-]{20,}\b|\bAIza[A-Za-z0-9_-]{20,}\b|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|authorization\s*:\s*bearer\s+[A-Za-z0-9._~-]{12,})/i;
     if (secretPattern.test(serialized)) return { ok: false, reason: 'Capture blocked because it appears to contain a credential or private key.', findings: [{ code: 'secret_detected', count: 1 }] };
     if (privacy.directIdentifiersAllowed !== true) {
       var directIdentifierPattern = /(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b\d{3}-\d{2}-\d{4}\b|\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b)/i;
@@ -309,11 +350,12 @@ function _alloE2T(key, fallback, params) {
     }
     if (privacy.sequenceLikeTextAllowed !== true) {
       var sequenceCount = 0;
-      clone = transformCaptureStrings(clone, function (text) {
+      clone = transformCaptureStrings(clone, function (text, keyName) {
+        if (keyName && /(?:url|uri|href|fingerprint|id|hash|spdx|doi)$/i.test(keyName)) return text;
         return String(text)
           .replace(/\b[ACGTUN]{40,}\b/gi, function () { sequenceCount++; return '[nucleic-acid sequence omitted]'; })
           .replace(/\b[ACDEFGHIKLMNPQRSTVWY]{40,}\b/gi, function () { sequenceCount++; return '[protein sequence omitted]'; });
-      }, 0);
+      }, 0, '');
       if (sequenceCount) findings.push({ code: 'sequence_like_text_redacted', count: sequenceCount });
     }
     return { ok: true, value: clone, findings: findings };
@@ -368,26 +410,26 @@ function _alloE2T(key, fallback, params) {
   function assessResearchArtifactIntegration(artifact) {
     var issues = [];
     var contract = artifact && artifact.integrationContract;
-    if (!contract) issues.push({ severity: 'review', code: artifact && artifact.integrationContractStatus === 'legacy' ? 'legacy_integration' : 'unregistered_tool', message: artifact && artifact.integrationContractStatus === 'legacy' ? 'Legacy capture: original contract metadata was not recorded.' : 'No versioned AlloFlow integration contract is attached.' });
+    if (!contract) issues.push({ severity: 'review', code: artifact && artifact.integrationContractStatus === 'legacy' ? 'legacy_integration' : 'unregistered_tool', message: artifact && artifact.integrationContractStatus === 'legacy' ? _alloE2T('research_hub.integration.legacy_capture', 'Legacy capture: original contract metadata was not recorded.') : _alloE2T('research_hub.integration.no_contract', 'No versioned AlloFlow integration contract is attached.') });
     else {
       var checked = validateToolIntegrationContract(contract);
       if (!checked.ok) issues.push({ severity: artifact && artifact.integrationContractStatus === 'legacy_contract' ? 'review' : 'action', code: artifact && artifact.integrationContractStatus === 'legacy_contract' ? 'legacy_contract_metadata' : 'invalid_contract', message: checked.issues.join('; ') });
-      if (!contract.license || !String(contract.license.name || contract.license.spdx || '').trim()) issues.push({ severity: 'action', code: 'missing_license', message: 'Tool license metadata is missing.' });
-      if (!contract.citation || !String(contract.citation.text || '').trim()) issues.push({ severity: 'action', code: 'missing_citation', message: 'Tool citation guidance is missing.' });
+      if (!contract.license || !String(contract.license.name || contract.license.spdx || '').trim()) issues.push({ severity: 'action', code: 'missing_license', message: _alloE2T('research_hub.integration.missing_license', 'Tool license metadata is missing.') });
+      if (!contract.citation || !String(contract.citation.text || '').trim()) issues.push({ severity: 'action', code: 'missing_citation', message: _alloE2T('research_hub.integration.missing_citation', 'Tool citation guidance is missing.') });
       var reviewAfterMs = Date.parse(String(contract.reviewAfter || ''));
-      if (!isFinite(reviewAfterMs)) issues.push({ severity: 'review', code: 'missing_freshness_review', message: 'No valid integration review date is declared.' });
-      else if (reviewAfterMs < Date.now()) issues.push({ severity: 'review', code: 'integration_review_overdue', message: 'The integration metadata review is overdue.' });
+      if (!isFinite(reviewAfterMs)) issues.push({ severity: 'review', code: 'missing_freshness_review', message: _alloE2T('research_hub.integration.missing_review_date', 'No valid integration review date is declared.') });
+      else if (reviewAfterMs < Date.now()) issues.push({ severity: 'review', code: 'integration_review_overdue', message: _alloE2T('research_hub.integration.review_overdue', 'The integration metadata review is overdue.') });
     }
     var receipt = artifact && artifact.reproducibilityReceipt;
-    if (!receipt) issues.push({ severity: 'review', code: 'missing_reproducibility_receipt', message: 'No reproducibility receipt is attached.' });
-    else if (receipt.status !== 'complete') issues.push({ severity: 'review', code: 'partial_reproducibility_receipt', message: 'Missing reproducibility fields: ' + (receipt.missingFields || []).join(', ') });
-    if (artifact && artifact.acceptedAt && !String(artifact.learnerNote || artifact.legacyContextNote || '').trim()) issues.push({ severity: 'action', code: 'missing_learner_interpretation', message: 'The learner has not explained what this output means.' });
-    if (artifact && artifact.acceptedAt && !String(artifact.uncertaintyNote || '').trim()) issues.push({ severity: 'review', code: 'missing_uncertainty_note', message: 'No uncertainty or limitation note was recorded.' });
+    if (!receipt) issues.push({ severity: 'review', code: 'missing_reproducibility_receipt', message: _alloE2T('research_hub.integration.missing_receipt', 'No reproducibility receipt is attached.') });
+    else if (receipt.status !== 'complete') issues.push({ severity: 'review', code: 'partial_reproducibility_receipt', message: _alloE2T('research_hub.integration.missing_receipt_fields', 'Missing reproducibility fields: {fields}', { fields: (Array.isArray(receipt.missingFields) ? receipt.missingFields : []).join(', ') }) });
+    if (artifact && artifact.acceptedAt && !String(artifact.learnerNote || artifact.legacyContextNote || '').trim()) issues.push({ severity: 'action', code: 'missing_learner_interpretation', message: _alloE2T('research_hub.integration.missing_interpretation', 'The learner has not explained what this output means.') });
+    if (artifact && artifact.acceptedAt && !String(artifact.uncertaintyNote || '').trim()) issues.push({ severity: 'review', code: 'missing_uncertainty_note', message: _alloE2T('research_hub.integration.missing_uncertainty', 'No uncertainty or limitation note was recorded.') });
     return { status: issues.some(function (x) { return x.severity === 'action'; }) ? 'action_needed' : issues.length ? 'needs_review' : 'healthy', issues: issues };
   }
 
   function summarizeIntegrationHealth(artifacts) {
-    var rows = (Array.isArray(artifacts) ? artifacts : []).map(function (artifact) {
+    var rows = (Array.isArray(artifacts) ? artifacts : []).filter(Boolean).map(function (artifact) {
       return { artifact: artifact, health: assessResearchArtifactIntegration(artifact) };
     });
     return {
@@ -400,31 +442,51 @@ function _alloE2T(key, fallback, params) {
   }
 
   function buildInquiryAudit(journal) {
-    var j = journal || {};
+    var j = (journal && typeof journal === 'object') ? journal : {};
     var issues = [];
     var add = function (severity, code, message, count) { issues.push({ severity: severity, code: code, message: message, count: count || 1 }); };
-    var claims = j.claims || [];
-    var links = j.claimEvidenceLinks || [];
+    var claims = (Array.isArray(j.claims) ? j.claims : []).filter(function (c) { return c && typeof c === 'object'; });
+    var links = (Array.isArray(j.claimEvidenceLinks) ? j.claimEvidenceLinks : []).filter(function (l) { return l && typeof l === 'object'; });
+    var isSupportingLink = function (link) {
+      var rel = String(link.relationship || link.relation || '').trim().toLowerCase();
+      return !rel || rel === 'supports';
+    };
     var unsupported = claims.filter(function (claim) {
       return !links.some(function (link) {
+        if (!isSupportingLink(link)) return false;
         return link.claimId === claim.id || link.claim === claim.id || (link.claim && link.claim.id === claim.id) || (claim.text && link.claim === claim.text);
       });
     });
     if (unsupported.length) add('action', 'unsupported_claims', unsupported.length + ' claim(s) do not have an explicit evidence-and-warrant link.', unsupported.length);
-    if (j.humanitiesPosition && !links.length) add('action', 'position_without_warrant', 'The humanities position has no explicit evidence-and-warrant link.');
-    var unsupportedDesignClaims = (j.designClaims || []).filter(function (claim) {
-      return !(claim.claimEvidenceRunIds || []).length && !(claim.constraintRefs || []).length;
+    var sources = (Array.isArray(j.sources) ? j.sources : []).filter(function (s) { return s && typeof s === 'object'; });
+    var hp = (j.humanitiesPosition && typeof j.humanitiesPosition === 'object') ? j.humanitiesPosition : null;
+    if (hp) {
+      var hpHasLink = links.some(function (link) {
+        if (!isSupportingLink(link)) return false;
+        var target = link.claimId || (link.claim && link.claim.id) || link.claim;
+        if (!target) return !claims.length;
+        return target === 'humanitiesPosition' || (hp.id && target === hp.id) || (hp.text && target === hp.text) || !claims.length;
+      }) || sources.some(function (source) {
+        var ctx = source.humanitiesContext || {};
+        return ctx.inquiryRelationship === 'supports' && (!source.sift || (source.sift.tier !== 'failed_SIFT' && source.sift.tier !== 'unvetted'));
+      });
+      if (!hpHasLink) add('action', 'position_without_warrant', 'The humanities position has no explicit evidence-and-warrant link.');
+    }
+    var unsupportedDesignClaims = (Array.isArray(j.designClaims) ? j.designClaims : []).filter(function (claim) {
+      return claim && typeof claim === 'object' && !(Array.isArray(claim.claimEvidenceRunIds) && claim.claimEvidenceRunIds.length) && !(Array.isArray(claim.constraintRefs) && claim.constraintRefs.length);
     });
     if (unsupportedDesignClaims.length) add('action', 'unsupported_design_claims', unsupportedDesignClaims.length + ' design claim(s) lack test-run evidence or constraint references.', unsupportedDesignClaims.length);
-    var sources = j.sources || [];
     var referencedIds = [];
-    links.forEach(function (link) { (link.evidenceIds || []).forEach(function (id) { if (referencedIds.indexOf(id) === -1) referencedIds.push(id); }); });
+    links.forEach(function (link) {
+      var allIds = (Array.isArray(link.evidenceIds) ? link.evidenceIds : []).concat(Array.isArray(link.counterEvidenceIds || link.counterevidenceIds) ? (link.counterEvidenceIds || link.counterevidenceIds) : []);
+      allIds.forEach(function (id) { if (referencedIds.indexOf(id) === -1) referencedIds.push(id); });
+    });
     var failedReferenced = sources.filter(function (source) {
       return referencedIds.indexOf(source.id) !== -1 && source.sift && (source.sift.tier === 'failed_SIFT' || source.sift.tier === 'unvetted');
     });
     if (failedReferenced.length) add('action', 'unvetted_linked_sources', failedReferenced.length + ' linked source(s) are unvetted or failed SIFT.', failedReferenced.length);
     var humanitiesMethod = ['humanistic_interpretation','community_qualitative','civic_policy','creative_cultural'].indexOf(j.activeMethodPack) !== -1;
-    var humanitiesWork = j.activeLane === 'humanities' || humanitiesMethod || j.humanitiesPosition || (j.compositions || []).length || (j.framings || []).length;
+    var humanitiesWork = j.activeLane === 'humanities' || humanitiesMethod || hp || (Array.isArray(j.compositions) && j.compositions.length) || (Array.isArray(j.framings) && j.framings.length);
     if (humanitiesWork && sources.length) {
       var contextMissing = sources.filter(function (source) {
         var context = source.humanitiesContext || {};
@@ -435,18 +497,18 @@ function _alloE2T(key, fallback, params) {
         var relationship = (source.humanitiesContext || {}).inquiryRelationship;
         return relationship === 'challenges' || relationship === 'complicates';
       });
-      if ((claims.length || j.humanitiesPosition) && sources.length > 1 && !counterSources.length) add('review', 'no_counterevidence_relationship', 'No source is marked as challenging or complicating the current position.');
-      if ((j.framings || []).length < 2 && (claims.length || j.humanitiesPosition)) add('review', 'missing_counterinterpretation', 'The position has not yet been tested against at least two framings.');
+      if ((claims.length || hp) && sources.length > 1 && !counterSources.length) add('review', 'no_counterevidence_relationship', 'No source is marked as challenging or complicating the current position.');
+      if (((Array.isArray(j.framings) ? j.framings : []).length < 2) && (claims.length || hp)) add('review', 'missing_counterinterpretation', 'The position has not yet been tested against at least two framings.');
     }
-    var artifacts = j.capturedArtifacts || [];
+    var artifacts = (Array.isArray(j.capturedArtifacts) ? j.capturedArtifacts : []).filter(function (a) { return a && typeof a === 'object'; });
     var uninterpreted = artifacts.filter(function (artifact) { return !String(artifact.learnerNote || artifact.legacyContextNote || '').trim(); });
     if (uninterpreted.length) add('action', 'uninterpreted_tool_outputs', uninterpreted.length + ' tool artifact(s) lack learner interpretation.', uninterpreted.length);
     var partialReceipts = artifacts.filter(function (artifact) { return !artifact.reproducibilityReceipt || artifact.reproducibilityReceipt.status !== 'complete'; });
     if (partialReceipts.length) add('review', 'partial_reproducibility', partialReceipts.length + ' tool artifact(s) have incomplete reproducibility receipts.', partialReceipts.length);
     var evidenceGraphAudit = buildEvidenceGraph(j);
-    var missingGraphWarrants = (evidenceGraphAudit.diagnostics || []).filter(function (item) { return item.code === 'missing_graph_warrant'; });
+    var missingGraphWarrants = (evidenceGraphAudit.diagnostics || []).filter(function (item) { return item && item.code === 'missing_graph_warrant'; });
     if (missingGraphWarrants.length) add('action', 'missing_evidence_warrants', missingGraphWarrants.length + ' supporting evidence relationship(s) need an explanatory warrant.', missingGraphWarrants.length);
-    var unlinkedGraphEvidence = (evidenceGraphAudit.diagnostics || []).filter(function (item) { return item.code === 'unlinked_graph_evidence'; });
+    var unlinkedGraphEvidence = (evidenceGraphAudit.diagnostics || []).filter(function (item) { return item && item.code === 'unlinked_graph_evidence'; });
     if (unlinkedGraphEvidence.length) add('review', 'unlinked_evidence', unlinkedGraphEvidence.length + ' evidence item(s) are recorded but not connected to a claim or position.', unlinkedGraphEvidence.length);
     var counts = {
       action: issues.filter(function (x) { return x.severity === 'action'; }).length,
@@ -617,15 +679,18 @@ function _alloE2T(key, fallback, params) {
         privacy_status: 'status and counts only; record identifiers excluded'
       } });
     });
+    var windowedSources = researchAlloRowsInWindow(Array.isArray(journal.sources) ? journal.sources : [], dateRange, nowMs).rows;
+    var windowedArtifacts = researchAlloRowsInWindow(Array.isArray(journal.capturedArtifacts) ? journal.capturedArtifacts : [], dateRange, nowMs).rows;
+    var windowedIntegration = dateRange === 'all' && input.integrationHealth ? input.integrationHealth : summarizeIntegrationHealth(windowedArtifacts);
     var overviewValues = {
       date_range: dateRange, inquiry_status: researchAlloClip(journal.activeLane ? 'active_inquiry' : 'not_started', 40),
       active_lane: researchAlloClip(journal.activeLane, 80), active_method_pack: researchAlloClip(journal.activeMethodPack, 80),
       question_present: !!String(journal.questionTitle || '').trim(), claim_count: selectedClaims.length,
       evidence_count: selectedEvidence.length, relationship_count: relationshipWindow.rows.length,
-      source_count: (journal.sources || []).length, captured_artifact_count: selectedEvidence.filter(function (item) { return item.type === 'tool_artifact'; }).length,
+      source_count: windowedSources.length, captured_artifact_count: selectedEvidence.filter(function (item) { return item.type === 'tool_artifact'; }).length,
       graph_status: researchAlloClip(graph.status || 'unknown', 40), graph_diagnostic_count: Array.isArray(graph.diagnostics) ? graph.diagnostics.length : 0,
       audit_status: researchAlloClip(audit.status || 'unknown', 40), audit_action_count: audit.counts && audit.counts.action || 0, audit_review_count: audit.counts && audit.counts.review || 0,
-      integration_healthy_count: (input.integrationHealth || {}).healthy || 0, integration_review_count: (input.integrationHealth || {}).needsReview || 0, integration_action_count: (input.integrationHealth || {}).actionNeeded || 0,
+      integration_healthy_count: (windowedIntegration || {}).healthy || 0, integration_review_count: (windowedIntegration || {}).needsReview || 0, integration_action_count: (windowedIntegration || {}).actionNeeded || 0,
       privacy_status: 'reduced-data copy; learner text, files, citations, notes, and stable identifiers excluded'
     };
     var tableSpecs = [
@@ -655,6 +720,182 @@ function _alloE2T(key, fallback, params) {
     };
   }
 
+  function formatCslReference(entry) {
+    if (!entry || typeof entry !== 'object') return { text: '', missing: ['title'] };
+    var authors = Array.isArray(entry.author) ? entry.author.map(function (a) {
+      if (!a || typeof a !== 'object') return '';
+      if (a.literal) return String(a.literal).trim();
+      return [a.family, a.given].filter(Boolean).join(', ').trim();
+    }).filter(Boolean) : [];
+    var year = entry.issued && Array.isArray(entry.issued['date-parts']) && entry.issued['date-parts'][0] && entry.issued['date-parts'][0][0] != null
+      ? String(entry.issued['date-parts'][0][0]) : '';
+    var title = String(entry.title || '').trim();
+    var publisher = String(entry.publisher || entry['container-title'] || '').trim();
+    var url = safeResearchHttpUrl(entry.URL || '');
+    var missing = [];
+    if (!authors.length && !publisher) missing.push(_alloE2T("research_hub.ui.citation_missing_author", "author or organization"));
+    if (!year) missing.push(_alloE2T("research_hub.ui.citation_missing_year", "year"));
+    if (!url) missing.push(_alloE2T("research_hub.ui.citation_missing_url", "URL"));
+    var lead = authors.length ? authors.join('; ') : (publisher || _alloE2T("research_hub.ui.citation_unknown_author", "Author/organization not recorded"));
+    var parts = [
+      lead + (year ? ' (' + year + ').' : ' (' + _alloE2T("research_hub.ui.citation_nd", "n.d.") + ').'),
+      (title || _alloE2T("research_hub.ui.citation_untitled", "Untitled source")) + '.',
+    ];
+    if (publisher && authors.length) parts.push(publisher + '.');
+    if (url) parts.push(url);
+    return { text: parts.join(' '), missing: missing, url: url };
+  }
+
+  function buildInquiryPortfolioMarkdown(journal, graph, audit) {
+    var j = journal && typeof journal === 'object' ? journal : {};
+    var g = graph && typeof graph === 'object' ? graph : buildEvidenceGraph(j);
+    var a = audit && typeof audit === 'object' ? audit : buildInquiryAudit(j);
+    var clean = function (val) { return _scrubResearchPii(String(val == null ? '' : val)).replace(/\r?\n+/g, ' ').trim(); };
+    var pack = methodPackById(j.activeMethodPack);
+    var devInfo = DEV_LEVELS.filter(function (l) { return l.key === j.devLevel; })[0] || { long: j.devLevel || '6_8' };
+    var lines = [];
+    lines.push('# ' + (clean(j.questionTitle) || 'AlloFlow Inquiry Portfolio'));
+    lines.push('');
+    lines.push('- **Exported:** ' + new Date().toISOString().slice(0, 10));
+    lines.push('- **Reading level:** ' + clean(devInfo.long));
+    lines.push('- **Active approach:** ' + clean(pack ? pack.label : (j.activeLane || 'Not yet selected')));
+    lines.push('- **Revisions & loop-backs:** ' + ((j.modelSnapshots || []).length + (j.buildLog || []).length + (j.framings || []).length) + ' versions · ' + (j.loopBacks || []).length + ' loop-back(s)');
+    lines.push('');
+    var claimViews = Array.isArray(g.claimViews) ? g.claimViews : [];
+    lines.push('## Claims & Evidence Relationships (' + claimViews.length + ')');
+    if (!claimViews.length) {
+      lines.push('_No claims, design claims, or humanities positions recorded yet._');
+    } else {
+      claimViews.forEach(function (view, idx) {
+        lines.push('');
+        lines.push('### ' + (idx + 1) + '. ' + clean(view.claim && view.claim.label));
+        if (!view.relationships || !view.relationships.length) {
+          lines.push('- _No explicit evidence relationships linked yet._');
+        } else {
+          view.relationships.forEach(function (row) {
+            var rel = row.edge && row.edge.type ? row.edge.type : 'related';
+            var ev = clean(row.evidence && row.evidence.label);
+            var warrant = clean(row.edge && row.edge.warrant);
+            lines.push('- **' + rel + '** <- ' + ev + (warrant ? ' — _Warrant:_ ' + warrant : ' — _(warrant needed)_'));
+          });
+        }
+      });
+    }
+    lines.push('');
+    var citations = buildCslJson(j);
+    lines.push('## References & Provenance (' + citations.length + ')');
+    if (!citations.length) {
+      lines.push('_No sources or tool artifacts logged yet._');
+    } else {
+      citations.forEach(function (entry, idx) {
+        var fmt = formatCslReference(entry);
+        lines.push((idx + 1) + '. ' + clean(fmt.text) + (fmt.missing.length ? ' _(Missing: ' + fmt.missing.join(', ') + ')_' : ''));
+      });
+    }
+    lines.push('');
+    lines.push('## Reasoning & Evidence Check');
+    if (!a.issues || !a.issues.length) {
+      lines.push('- All recorded claims, sources, and tool captures passed structural reasoning checks.');
+    } else {
+      a.issues.forEach(function (issue) {
+        lines.push('- **' + (issue.severity === 'action' ? 'Address' : 'Review') + ':** ' + clean(issue.message));
+      });
+    }
+    lines.push('');
+    lines.push('_Generated locally by AlloFlow Research & Inquiry Hub. Direct identifiers scrubbed where detected; review before sharing._');
+    return lines.join('\n');
+  }
+
+  function buildEthicsSelfCheck(journal, audit) {
+    var j = journal && typeof journal === 'object' ? journal : {};
+    var dev = j.devLevel || '6_8';
+    var young = dev === 'k2' || dev === '3_5';
+    var sources = (Array.isArray(j.sources) ? j.sources : []).filter(Boolean);
+    var artifacts = (Array.isArray(j.capturedArtifacts) ? j.capturedArtifacts : []).filter(Boolean);
+    var unvetted = sources.filter(function (s) { return !s.sift || s.sift.tier === 'unvetted' || s.sift.tier === 'failed_SIFT'; }).length;
+    var uninterpreted = artifacts.filter(function (a) { return !String(a.learnerNote || a.legacyContextNote || '').trim(); }).length;
+    var missingUncertainty = artifacts.filter(function (a) { return !String(a.uncertaintyNote || '').trim(); }).length;
+    var hasCounter = (Array.isArray(j.claimEvidenceLinks) ? j.claimEvidenceLinks : []).some(function (l) {
+      return l && (l.relationship === 'contradicts' || l.relationship === 'complicates' || (Array.isArray(l.counterEvidenceIds) && l.counterEvidenceIds.length));
+    }) || sources.some(function (s) {
+      var rel = s.humanitiesContext && s.humanitiesContext.inquiryRelationship;
+      return rel === 'challenges' || rel === 'complicates';
+    }) || (Array.isArray(j.absentVoices) && j.absentVoices.length > 0);
+    var aiCalls = j.aiCallCount || 0;
+    var authoredCount = (j.evidenceCards || []).length + (j.modelSnapshots || []).length + (j.claims || []).length + (j.designClaims || []).length + (j.compositions || []).length + (j.framings || []).length;
+    return [
+      {
+        id: 'source_attribution',
+        status: !sources.length ? 'open' : (unvetted === 0 ? 'checked' : 'review'),
+        label: young
+          ? _alloE2T("research_hub.ui.ethics_sources_young", "Check where each source came from before using it")
+          : _alloE2T("research_hub.ui.ethics_sources_older", "Verify and attribute every source (SIFT lateral check)"),
+        detail: !sources.length
+          ? _alloE2T("research_hub.ui.ethics_sources_empty", "No outside sources logged yet.")
+          : unvetted === 0
+            ? _alloE2T("research_hub.ui.ethics_sources_ok", "All {count} logged source(s) have a vetting status recorded.", { count: sources.length })
+            : _alloE2T("research_hub.ui.ethics_sources_gap", "{count} of {total} source(s) still need verification before relying on them.", { count: unvetted, total: sources.length }),
+      },
+      {
+        id: 'learner_interpretation',
+        status: !artifacts.length ? 'open' : (uninterpreted === 0 && missingUncertainty === 0 ? 'checked' : 'review'),
+        label: young
+          ? _alloE2T("research_hub.ui.ethics_tools_young", "Explain tool results in your own words and note what is still unsure")
+          : _alloE2T("research_hub.ui.ethics_tools_older", "Author your own interpretation and limits for every tool output"),
+        detail: !artifacts.length
+          ? _alloE2T("research_hub.ui.ethics_tools_empty", "No cross-tool captures saved yet.")
+          : uninterpreted > 0
+            ? _alloE2T("research_hub.ui.ethics_tools_uninterpreted", "{count} tool capture(s) still need your own interpretation.", { count: uninterpreted })
+            : missingUncertainty > 0
+              ? _alloE2T("research_hub.ui.ethics_tools_uncertainty", "Every capture has an interpretation; {count} still have room for an uncertainty or limit note.", { count: missingUncertainty })
+              : _alloE2T("research_hub.ui.ethics_tools_ok", "All {count} tool capture(s) include your own interpretation and uncertainty notes.", { count: artifacts.length }),
+      },
+      {
+        id: 'counter_perspectives',
+        status: authoredCount === 0 ? 'open' : (hasCounter ? 'checked' : 'review'),
+        label: young
+          ? _alloE2T("research_hub.ui.ethics_counter_young", "Look for clues or voices that might tell a different story")
+          : _alloE2T("research_hub.ui.ethics_counter_older", "Represent complicating evidence, limits, or missing perspectives"),
+        detail: authoredCount === 0
+          ? _alloE2T("research_hub.ui.ethics_counter_empty", "Add observations or a claim first, then look for what complicates it.")
+          : hasCounter
+            ? _alloE2T("research_hub.ui.ethics_counter_ok", "Complicating evidence, counter-perspectives, or absent voices are recorded.")
+            : _alloE2T("research_hub.ui.ethics_counter_gap", "Consider logging one piece of evidence or perspective that complicates your current idea."),
+      },
+      {
+        id: 'ai_authorship',
+        status: authoredCount > 0 ? 'checked' : 'open',
+        label: young
+          ? _alloE2T("research_hub.ui.ethics_ai_young", "Keep the main ideas in your own words when using helper questions")
+          : _alloE2T("research_hub.ui.ethics_ai_older", "Distinguish your own authored reasoning from AI coaching questions"),
+        detail: _alloE2T("research_hub.ui.ethics_ai_detail", "{authored} learner-authored record(s) logged alongside {ai} AI coaching question(s) this session.", { authored: authoredCount, ai: aiCalls }),
+      },
+      {
+        id: 'privacy_respect',
+        status: 'checked',
+        label: young
+          ? _alloE2T("research_hub.ui.ethics_privacy_young", "Keep personal details (full names, emails, phone numbers) out of shared notes")
+          : _alloE2T("research_hub.ui.ethics_privacy_older", "Protect privacy by omitting personal identifiers from artifacts and exports"),
+        detail: _alloE2T("research_hub.ui.ethics_privacy_detail", "Automated capture privacy checks are active; review exported files before sharing outside class."),
+      },
+    ];
+  }
+
+  function copyResearchText(text) {
+    var payload = String(text == null ? '' : text);
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      try {
+        var r = window.alloCopyText(payload);
+        if (r && typeof r.then === 'function') return r.then(function (ok) { return ok !== false; }).catch(function () { return false; });
+        return Promise.resolve(r !== false);
+      } catch (_) {}
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(payload).then(function () { return true; }).catch(function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
   function EvidenceGraphView(props) {
     var bt = useResearchBionic();
     var graph = props.graph || { nodes: [], edges: [], counts: {}, claimViews: [], diagnostics: [], status: 'ready' };
@@ -665,8 +906,10 @@ function _alloE2T(key, fallback, params) {
     var unlinkedCount = (graph.diagnostics || []).filter(function (item) { return item.code === 'unlinked_graph_evidence'; }).length;
     var actionCount = (graph.diagnostics || []).filter(function (item) { return item.severity === 'action'; }).length;
     var reviewCount = (graph.diagnostics || []).filter(function (item) { return item.severity !== 'action'; }).length;
+    var integrityIssues = (graph.diagnostics || []).filter(function (item) { return ['dangling_graph_reference','ambiguous_graph_reference','duplicate_graph_id','cyclic_graph_provenance'].indexOf(item.code) !== -1; });
     var hasClaims = (graph.claimViews || []).length > 0;
-    var warrantPrompt = props.devLevel === 'k2' ? 'Tell how this evidence helps you know.' : props.devLevel === '3_5' ? 'Explain how this evidence connects to the idea.' : 'Explain why this evidence bears on the claim, including limits or qualifications.';
+    var citationCount = typeof props.citationCount === 'number' ? props.citationCount : ((graph.counts && (graph.counts.source || 0) + (graph.counts.tool_artifact || 0)) || 0);
+    var warrantPrompt = props.devLevel === 'k2' ? _alloE2T("research_hub.ui.warrant_prompt_k2", "Tell how this evidence helps you know.") : props.devLevel === '3_5' ? _alloE2T("research_hub.ui.warrant_prompt_3_5", "Explain how this evidence connects to the idea.") : _alloE2T("research_hub.ui.warrant_prompt_default", "Explain why this evidence bears on the claim, including limits or qualifications.");
     function updateDraft(claimId, patch) {
       setDrafts(function (prev) { return Object.assign({}, prev, { [claimId]: Object.assign({}, prev[claimId] || { relationship: 'supports', evidenceId: '', warrant: '' }, patch) }); });
     }
@@ -679,20 +922,20 @@ function _alloE2T(key, fallback, params) {
       props.onSaveRelationship({ claimNode: claim, evidenceNode: evidence, originalEvidenceNode: originalEvidence, relationship: draft.relationship || 'supports', warrant: String(draft.warrant).trim(), edgeId: draft.edgeId || null, originalEdge: draft.originalEdge || null });
       setDrafts(function (prev) { var next = Object.assign({}, prev); delete next[claim.id]; return next; });
     }
-    return <details data-research-evidence-graph="true" data-help-key="research_hub_evidence_workbench" style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (graph.status === 'ready' && hasClaims ? '#86efac' : graph.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: '#fff' }}>
+    return <details className="rh-card" data-research-evidence-graph="true" data-help-key="research_hub_evidence_workbench" style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (graph.status === 'ready' && hasClaims ? '#86efac' : graph.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: '#fff' }}>
       <summary style={{ cursor: 'pointer', padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', fontSize: '14px', lineHeight: 1.4, fontWeight: 900, color: '#1e293b', background: 'linear-gradient(90deg,#f8fafc,#f0fdfa)' }}>{_alloE2T("research_hub.ui.evidence_workbench", "Evidence workbench:")} {(graph.claimViews || []).length} {_alloE2T("research_hub.ui.claim", "claim")}{(graph.claimViews || []).length === 1 ? '' : 's'} · {(graph.edges || []).filter(function (edge) { return ['supports','complicates','contradicts','contextualizes'].indexOf(edge.type) !== -1; }).length} {_alloE2T("research_hub.ui.reasoning_link_s", "reasoning link(s)")}</summary>
       <div style={{ padding: '0 14px 14px' }}>
         <p style={{ margin: '12px 0', fontSize: '13px', lineHeight: 1.55, color: '#475569' }}>{bt(_alloE2T("research_hub.ui.connect_evidence_explain_the_warrant_and", "Connect evidence, explain the warrant, and represent support, complication, contradiction, or context. The workbench never infers agreement or grades the argument."))}</p>
         {hasClaims ? <div role="list" aria-label={_alloE2T("research_hub.ui.claims_and_their_evidence_relationships", "Claims and their evidence relationships")} style={{ display: 'grid', gap: '12px' }}>
           {graph.claimViews.map(function (view) {
             var draft = drafts[view.claim.id] || { relationship: 'supports', evidenceId: '', warrant: '' };
-            return <article key={view.claim.id} id={'evidence-claim-' + String(view.claim.id || '').replace(/[^a-z0-9_-]/gi, '-')} role="listitem" data-evidence-claim-node={view.claim.type} style={{ borderRadius: '10px', border: '1px solid #cbd5e1', padding: '12px', background: '#f8fafc' }}>
+            return <article key={view.claim.id} className="rh-subcard" id={'evidence-claim-' + String(view.claim.id || '').replace(/[^a-z0-9_-]/gi, '-')} role="listitem" data-evidence-claim-node={view.claim.type} style={{ borderRadius: '10px', border: '1px solid #cbd5e1', padding: '12px', background: '#f8fafc' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'flex-start' }}><strong style={{ fontSize: '14px', lineHeight: 1.45, color: '#0f172a' }}>{view.claim.label}</strong><span style={{ flex: '0 0 auto', borderRadius: '999px', padding: '3px 8px', background: '#e0e7ff', color: '#4338ca', fontSize: '12px', fontWeight: 900 }}>{view.claim.discipline}</span></div>
-              {view.relationships.length ? <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: '8px' }}>{view.relationships.map(function (row) { var relColor = Object.prototype.hasOwnProperty.call(relationshipColors, row.edge.type) ? relationshipColors[row.edge.type] : null; return <li key={row.edge.id} data-evidence-relationship={row.edge.type} style={{ borderLeft: '4px solid ' + (relColor || '#64748b'), padding: '9px 10px', background: '#fff', fontSize: '13px', lineHeight: 1.5, color: '#334155' }}><strong style={{ color: relColor || '#475569' }}>{row.edge.type}</strong>{' ← ' + row.evidence.label}{row.edge.warrant ? <div style={{ marginTop: '4px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.warrant", "Warrant:")}</strong> {row.edge.warrant}</div> : <div style={{ marginTop: '4px', color: '#b91c1c', fontWeight: 800 }}>{warrantPrompt}</div>}<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}><button type="button" onClick={function () { updateDraft(view.claim.id, { evidenceId: row.evidence.id, originalEvidenceId: row.evidence.id, originalEdge: row.edge, relationship: row.edge.type, warrant: row.edge.warrant || '', edgeId: row.edge.id }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.revise_link", "Revise link")}</button><button type="button" onClick={function () { props.onRemoveRelationship({ claimNode: view.claim, evidenceNode: row.evidence, edge: row.edge }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #fca5a5', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.remove_link", "Remove link")}</button></div></li>; })}</ul> : <div style={{ marginTop: '9px', padding: '10px', borderRadius: '7px', background: '#fef2f2', color: '#991b1b', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.no_explicit_supporting_evidence_is_connected", "No explicit supporting evidence is connected yet.")}</div>}
-              <details data-evidence-repair-form="true" open={!!draft.edgeId} style={{ marginTop: '10px', border: '1px solid #bfdbfe', borderRadius: '9px', background: '#eff6ff' }}>
+              {view.relationships.length ? <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: '8px' }}>{view.relationships.map(function (row) { var relColor = Object.prototype.hasOwnProperty.call(relationshipColors, row.edge.type) ? relationshipColors[row.edge.type] : null; return <li key={row.edge.id} className="rh-subcard" data-evidence-relationship={row.edge.type} style={{ borderLeft: '4px solid ' + (relColor || '#64748b'), padding: '9px 10px', background: '#fff', fontSize: '13px', lineHeight: 1.5, color: '#334155' }}><strong style={{ color: relColor || '#475569' }}>{row.edge.type}</strong>{' ← ' + row.evidence.label}{row.edge.warrant ? <div style={{ marginTop: '4px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.warrant", "Warrant:")}</strong> {row.edge.warrant}</div> : <div style={{ marginTop: '4px', color: '#b91c1c', fontWeight: 800 }}>{warrantPrompt}</div>}<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}><button type="button" className="rh-btn-sec" onClick={function () { updateDraft(view.claim.id, { evidenceId: row.evidence.id, originalEvidenceId: row.evidence.id, originalEdge: row.edge, relationship: row.edge.type, warrant: row.edge.warrant || '', edgeId: row.edge.id }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.revise_link", "Revise link")}</button><button type="button" className="rh-btn-sec" onClick={function () { props.onRemoveRelationship({ claimNode: view.claim, evidenceNode: row.evidence, edge: row.edge }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #fca5a5', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.remove_link", "Remove link")}</button></div></li>; })}</ul> : <div className="rh-callout" style={{ marginTop: '9px', padding: '10px', borderRadius: '7px', background: '#fef2f2', color: '#991b1b', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.no_explicit_supporting_evidence_is_connected", "No explicit supporting evidence is connected yet.")}</div>}
+              <details className="rh-callout" data-evidence-repair-form="true" open={draft.edgeId ? true : undefined} style={{ marginTop: '10px', border: '1px solid #bfdbfe', borderRadius: '9px', background: '#eff6ff' }}>
                 <summary style={{ cursor: 'pointer', padding: '10px', minHeight: '44px', boxSizing: 'border-box', fontSize: '13px', fontWeight: 900, color: '#1d4ed8' }}>{draft.edgeId ? _alloE2T("research_hub.ui.revise_this_relationship", "Revise this relationship") : _alloE2T("research_hub.ui.connect_evidence", "Connect evidence")}</summary>
                 <div style={{ padding: '0 10px 10px', display: 'grid', gap: '9px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.evidence_record", "Evidence record")}<select aria-label={(_alloE2T("research_hub.ui.evidence_for", "Evidence for") + " ") + view.claim.label} value={draft.evidenceId} onChange={function (event) { updateDraft(view.claim.id, { evidenceId: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="">{_alloE2T("research_hub.ui.choose_evidence", "Choose evidence…")}</option>{evidenceNodes.map(function (node) { return <option key={node.id} value={node.id}>{String(node.type || '').replace('_',' ') + ': ' + node.label}</option>; })}</select></label>
+                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.evidence", "Evidence")}<select aria-label={(_alloE2T("research_hub.ui.evidence_for", "Evidence for") + " ") + view.claim.label} value={draft.evidenceId} onChange={function (event) { updateDraft(view.claim.id, { evidenceId: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="">{_alloE2T("research_hub.ui.choose_evidence", "Choose evidence…")}</option>{evidenceNodes.map(function (node) { return <option key={node.id} value={node.id}>{String(node.type || '').replace('_',' ') + ': ' + node.label}</option>; })}</select></label>
                   <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.relationship", "Relationship")}<select aria-label={(_alloE2T("research_hub.ui.relationship_for", "Relationship for") + " ") + view.claim.label} value={draft.relationship} onChange={function (event) { updateDraft(view.claim.id, { relationship: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="supports">{_alloE2T("research_hub.ui.supports", "Supports")}</option><option value="complicates">{_alloE2T("research_hub.ui.complicates", "Complicates")}</option><option value="contradicts">{_alloE2T("research_hub.ui.contradicts", "Contradicts")}</option><option value="contextualizes">{_alloE2T("research_hub.ui.contextualizes", "Contextualizes")}</option></select></label>
                   <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{warrantPrompt}<textarea aria-label={(_alloE2T("research_hub.ui.warrant_for", "Warrant for") + " ") + view.claim.label} value={draft.warrant} onChange={function (event) { updateDraft(view.claim.id, { warrant: event.target.value.slice(0, 900) }); }} rows={3} maxLength={900} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '8px', fontSize: '13px', lineHeight: 1.5 }} /></label>
                   <button type="button" disabled={!draft.evidenceId || String(draft.warrant || '').trim().length < 4} onClick={function () { submitRelationship(view.claim, draft); }} style={{ minHeight: '44px', border: 0, borderRadius: '8px', background: draft.evidenceId && String(draft.warrant || '').trim().length >= 4 ? '#1d4ed8' : '#e2e8f0', color: draft.evidenceId && String(draft.warrant || '').trim().length >= 4 ? '#fff' : '#334155', fontSize: '13px', fontWeight: 900 }}>{draft.edgeId ? _alloE2T("research_hub.ui.save_revised_relationship", "Save revised relationship") : _alloE2T("research_hub.ui.add_relationship", "Add relationship")}</button>
@@ -700,13 +943,13 @@ function _alloE2T(key, fallback, params) {
               </details>
             </article>;
           })}
-        </div> : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#f8fafc', color: '#475569', fontSize: '13px', lineHeight: 1.5 }}>{_alloE2T("research_hub.ui.create_a_claim_design_claim_or", "Create a claim, design claim, or humanities position to begin the evidence workbench. No rigor status is assigned until a claim exists.")}</div>}
-        {(actionCount || reviewCount) ? <div role="status" style={{ marginTop: '11px', padding: '10px', borderRadius: '8px', background: actionCount ? '#fef2f2' : '#fffbeb', color: actionCount ? '#991b1b' : '#92400e', fontSize: '13px', lineHeight: 1.5 }}><strong>{actionCount} {_alloE2T("research_hub.ui.action", "action ·")} {reviewCount} {_alloE2T("research_hub.ui.review", "review")}</strong>{unlinkedCount ? ' · ' + unlinkedCount + (" " + _alloE2T("research_hub.ui.recorded_evidence_item_s_are_not", "recorded evidence item(s) are not connected to an argument.")) : ''}<ul style={{ margin: '6px 0 0', paddingLeft: '20px' }}>{(graph.diagnostics || []).filter(function (item) { return ['dangling_graph_reference','ambiguous_graph_reference','duplicate_graph_id','cyclic_graph_provenance'].indexOf(item.code) !== -1; }).map(function (item, index) { return <li key={item.code + index}>{item.message}</li>; })}</ul></div> : hasClaims ? <div role="status" style={{ marginTop: '11px', color: '#166534', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.every_current_claim_has_explicit_support", "Every current claim has explicit support, warrants are present, and counterevidence is represented.")}</div> : null}
+        </div> : <div className="rh-subcard" role="status" style={{ padding: '10px', borderRadius: '8px', background: '#f8fafc', color: '#475569', fontSize: '13px', lineHeight: 1.5 }}>{_alloE2T("research_hub.ui.create_a_claim_design_claim_or", "Create a claim, design claim, or humanities position to begin the evidence workbench. No rigor status is assigned until a claim exists.")}</div>}
+        {(actionCount || reviewCount) ? <div className="rh-callout" role="status" style={{ marginTop: '11px', padding: '10px', borderRadius: '8px', background: actionCount ? '#fef2f2' : '#fffbeb', color: actionCount ? '#991b1b' : '#92400e', fontSize: '13px', lineHeight: 1.5 }}><strong>{actionCount} {_alloE2T("research_hub.ui.action", "action ·")} {reviewCount} {_alloE2T("research_hub.ui.review", "review")}</strong>{unlinkedCount ? ' · ' + unlinkedCount + (" " + _alloE2T("research_hub.ui.recorded_evidence_item_s_are_not", "recorded evidence item(s) are not connected to an argument.")) : ''}{integrityIssues.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: '20px' }}>{integrityIssues.map(function (item, index) { return <li key={item.code + index}>{item.message}</li>; })}</ul>}</div> : hasClaims ? <div className="rh-callout" role="status" style={{ marginTop: '11px', color: '#166534', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.every_current_claim_has_explicit_support", "Every current claim has explicit support, warrants are present, and counterevidence is represented.")}</div> : null}
         <div role="group" aria-label={_alloE2T("research_hub.ui.portable_inquiry_exports", "Portable inquiry exports")} style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <button type="button" onClick={props.onDownloadGraph} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #475569', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.evidence_graph_json", "Evidence graph JSON")}</button>
-          <button type="button" onClick={props.onDownloadAnnotations} disabled={!graph.counts.annotation} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #7c3aed', background: '#fff', color: '#6d28d9', fontSize: '12px', fontWeight: 900, opacity: graph.counts.annotation ? 1 : .5 }}>{_alloE2T("research_hub.ui.w3c_annotations", "W3C annotations")}</button>
-          <button type="button" onClick={props.onDownloadCitations} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0369a1', background: '#fff', color: '#0369a1', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.csl_citations", "CSL citations")}</button>
-          <button type="button" onClick={props.onDownloadRoCrate} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0f766e', background: '#fff', color: '#0f766e', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.ro_crate_1_3_metadata", "RO-Crate 1.3 metadata")}</button>
+          <button type="button" className="rh-btn-sec" onClick={props.onDownloadGraph} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #475569', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.evidence_graph_json", "Evidence graph JSON")}</button>
+          <button type="button" className="rh-btn-sec" onClick={props.onDownloadAnnotations} disabled={!graph.counts.annotation} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #7c3aed', background: '#fff', color: '#6d28d9', fontSize: '12px', fontWeight: 900, opacity: graph.counts.annotation ? 1 : .5 }}>{_alloE2T("research_hub.ui.w3c_annotations", "W3C annotations")}</button>
+          <button type="button" className="rh-btn-sec" onClick={props.onDownloadCitations} disabled={!citationCount} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0369a1', background: '#fff', color: '#0369a1', fontSize: '12px', fontWeight: 900, opacity: citationCount ? 1 : .5 }}>{_alloE2T("research_hub.ui.csl_citations", "CSL citations")}</button>
+          <button type="button" className="rh-btn-sec" onClick={props.onDownloadRoCrate} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0f766e', background: '#fff', color: '#0f766e', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.ro_crate_1_3_metadata", "RO-Crate 1.3 metadata")}</button>
           <button type="button" onClick={props.onDownloadBundle} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: 0, background: '#312e81', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.complete_interoperability_bundle", "Complete interoperability bundle")}</button>
         </div>
       </div>
@@ -877,18 +1120,27 @@ function _alloE2T(key, fallback, params) {
   }
 
   // ───────────────────────────────────────────────────────────────────────
-  function downloadJsonFile(filename, value) {
+  function downloadTextFile(filename, text, mimeType) {
+    var url = null;
     try {
-      var blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
+      var blob = new Blob([String(text == null ? '' : text)], { type: mimeType || 'text/plain;charset=utf-8' });
+      url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
       return true;
+    } catch (_) {
+      if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+      return false;
+    }
+  }
+  function downloadJsonFile(filename, value) {
+    try {
+      return downloadTextFile(filename, JSON.stringify(value, null, 2), 'application/json');
     } catch (_) { return false; }
   }
   function researchMediaHash(value) {
@@ -896,6 +1148,33 @@ function _alloE2T(key, fallback, params) {
     var out = 2166136261;
     for (var i = 0; i < input.length; i++) { out ^= input.charCodeAt(i); out = Math.imul(out, 16777619); }
     return (out >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function _collectMediaRefs(value, out) {
+    if (!value || typeof value !== 'object') return out;
+    if (Array.isArray(value)) { value.forEach(function (item) { _collectMediaRefs(item, out); }); return out; }
+    Object.keys(value).forEach(function (key) {
+      var child = value[key];
+      if (/Ref$/.test(key) && typeof child === 'string' && child.indexOf('media:') === 0) out.push(child);
+      else _collectMediaRefs(child, out);
+    });
+    return out;
+  }
+
+  function _recoveryMediaRefs() {
+    var refs = [];
+    try {
+      var raw = safeLocal(RECOVERY_STORAGE_KEY);
+      if (!raw) return refs;
+      var parsed = JSON.parse(raw, safeJsonReviver);
+      if (parsed && typeof parsed.raw === 'string') {
+        var inner = JSON.parse(parsed.raw, safeJsonReviver);
+        _collectMediaRefs(inner, refs);
+      } else if (parsed && typeof parsed === 'object') {
+        _collectMediaRefs(parsed, refs);
+      }
+    } catch (_) {}
+    return refs;
   }
 
   function extractLargeResearchMedia(journal) {
@@ -909,7 +1188,8 @@ function _alloE2T(key, fallback, params) {
         var child = value[key];
         if (/Ref$/.test(key) && typeof child === 'string' && child.indexOf('media:') === 0) refs.push(child);
         if (/^(audioBase64|sketchDataUrl|imageDataUrl)$/i.test(key) && typeof child === 'string' && utf8ByteLength(child) >= MEDIA_INLINE_THRESHOLD_BYTES) {
-          var ref = 'media:' + researchMediaHash(path.concat(key).join('.') + '|' + child.length + '|' + child.slice(0, 256));
+          var tail = child.length > 256 ? child.slice(-256) : '';
+          var ref = 'media:' + researchMediaHash(path.concat(key).join('.') + '|' + child.length + '|' + child.slice(0, 256) + '|' + tail);
           entries.push({ id: ref, value: child, updatedAt: Date.now() });
           refs.push(ref);
           value[key] = null;
@@ -938,6 +1218,7 @@ function _alloE2T(key, fallback, params) {
 
   function persistResearchMedia(extracted) {
     if (!extracted || (!extracted.entries.length && !extracted.refs.length)) return Promise.resolve(false);
+    var recoveryRefs = _recoveryMediaRefs();
     return openResearchMediaDb().then(function (db) {
       return new Promise(function (resolve, reject) {
         var transaction = db.transaction(MEDIA_STORE_NAME, 'readwrite');
@@ -945,6 +1226,7 @@ function _alloE2T(key, fallback, params) {
         extracted.entries.forEach(function (entry) { store.put(entry); });
         var active = Object.create(null);
         extracted.refs.forEach(function (ref) { active[ref] = true; });
+        recoveryRefs.forEach(function (ref) { active[ref] = true; });
         var cursorRequest = store.openCursor();
         cursorRequest.onsuccess = function () {
           var cursor = cursorRequest.result;
@@ -977,12 +1259,23 @@ function _alloE2T(key, fallback, params) {
     if (!targets.length) return Promise.resolve({ journal: clone, hydrated: false, missing: [], mediaByRef: Object.create(null) });
     return openResearchMediaDb().then(function (db) {
       return new Promise(function (resolve) {
+        var settled = false;
+        var finish = function (res) {
+          if (settled) return;
+          settled = true;
+          try { db.close(); } catch (_) {}
+          resolve(res);
+        };
         var transaction = db.transaction(MEDIA_STORE_NAME, 'readonly');
         var store = transaction.objectStore(MEDIA_STORE_NAME);
         var pending = targets.length;
         var hydrated = false;
         var missing = [];
         var mediaByRef = Object.create(null);
+        transaction.onerror = function () {
+          finish({ journal: clone, hydrated: hydrated, missing: targets.map(function (t) { return t.ref; }), mediaByRef: mediaByRef });
+        };
+        transaction.onabort = transaction.onerror;
         targets.forEach(function (target) {
           var request = store.get(target.ref);
           request.onsuccess = function () {
@@ -993,9 +1286,13 @@ function _alloE2T(key, fallback, params) {
             }
             else missing.push(target.ref);
             pending -= 1;
-            if (!pending) { db.close(); resolve({ journal: clone, hydrated: hydrated, missing: missing, mediaByRef: mediaByRef }); }
+            if (!pending) finish({ journal: clone, hydrated: hydrated, missing: missing, mediaByRef: mediaByRef });
           };
-          request.onerror = function () { missing.push(target.ref); pending -= 1; if (!pending) { db.close(); resolve({ journal: clone, hydrated: hydrated, missing: missing, mediaByRef: mediaByRef }); } };
+          request.onerror = function () {
+            missing.push(target.ref);
+            pending -= 1;
+            if (!pending) finish({ journal: clone, hydrated: hydrated, missing: missing, mediaByRef: mediaByRef });
+          };
         });
       });
     }).catch(function () { return { journal: clone, hydrated: false, missing: targets.map(function (target) { return target.ref; }), mediaByRef: Object.create(null) }; });
@@ -1130,15 +1427,66 @@ function _alloE2T(key, fallback, params) {
     };
   }
 
+  function _safeResearchImageDataUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    var trimmed = raw.trim();
+    if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) return trimmed;
+    return null;
+  }
+
+  function _sanitizeImportedTree(value, depth) {
+    if (depth > 10 || !value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) {
+      return value.filter(function (item) { return item !== null && item !== undefined; }).map(function (item) {
+        return _sanitizeImportedTree(item, depth + 1);
+      });
+    }
+    var out = {};
+    Object.keys(value).forEach(function (key) {
+      var v = value[key];
+      if (key === 'audioBase64' && typeof v === 'string') { out[key] = safeResearchAudioDataUrl(v); return; }
+      if ((key === 'sketchDataUrl' || key === 'imageDataUrl') && typeof v === 'string') { out[key] = _safeResearchImageDataUrl(v); return; }
+      if ((key === 'sourceUrl' || key === 'url' || key === 'stableUrl') && typeof v === 'string') { out[key] = safeResearchHttpUrl(v) || ''; return; }
+      out[key] = _sanitizeImportedTree(v, depth + 1);
+    });
+    return out;
+  }
+
+  function _sanitizeJournalScalars(j) {
+    if (!j || typeof j !== 'object') return j;
+    if (typeof j.questionTitle !== 'string') j.questionTitle = j.questionTitle == null ? '' : String(j.questionTitle);
+    j.questionTitle = j.questionTitle.slice(0, 240);
+    if (typeof j.devLevel !== 'string' || !DEV_LEVELS.some(function (d) { return d.key === j.devLevel; })) j.devLevel = '6_8';
+    if (!isPlainRecord(j.stageNotes)) j.stageNotes = {};
+    if (!isPlainRecord(j.positionality)) j.positionality = { text: '', audioBase64: null, durationS: 0 };
+    else {
+      if (typeof j.positionality.text !== 'string') j.positionality.text = '';
+      if (j.positionality.audioBase64 && typeof j.positionality.audioBase64 === 'string') {
+        j.positionality.audioBase64 = safeResearchAudioDataUrl(j.positionality.audioBase64);
+      }
+      j.positionality.durationS = Number.isFinite(Number(j.positionality.durationS)) ? Math.max(0, Number(j.positionality.durationS)) : 0;
+    }
+    if (j.humanitiesPosition !== null && !isPlainRecord(j.humanitiesPosition)) j.humanitiesPosition = null;
+    if (j.stakeholderProfile !== null && !isPlainRecord(j.stakeholderProfile)) j.stakeholderProfile = null;
+    if (j.stakesAudience !== null && !isPlainRecord(j.stakesAudience)) j.stakesAudience = null;
+    if (j.genreChoice !== null && !isPlainRecord(j.genreChoice)) j.genreChoice = null;
+    return j;
+  }
+
   function normalizeImportedPortfolioRecord(record) {
     if (!isPlainRecord(record)) return { ok: false, errors: ['Portfolio data must be an object.'], journal: null };
     var version = Number(record.v);
     if (!Number.isInteger(version) || version < 1 || version > 6) return { ok: false, errors: ['Supported portfolio schema versions are 1 through 6.'], journal: null };
     var fresh = emptyJournal();
+    var arrayFields = Object.keys(fresh).filter(function (field) { return Array.isArray(fresh[field]); });
     Object.keys(fresh).forEach(function (key) {
-      if (record[key] !== undefined) fresh[key] = safeJsonClone(record[key]);
+      if (record[key] !== undefined) fresh[key] = _sanitizeImportedTree(safeJsonClone(record[key]), 0);
     });
-    Object.keys(emptyJournal()).filter(function (field) { return Array.isArray(emptyJournal()[field]); }).forEach(function (field) { if (!Array.isArray(fresh[field])) fresh[field] = []; });
+    arrayFields.forEach(function (field) {
+      if (!Array.isArray(fresh[field])) fresh[field] = [];
+      else fresh[field] = fresh[field].filter(function (item) { return item !== null && item !== undefined; });
+    });
+    _sanitizeJournalScalars(fresh);
     fresh.v = 6;
     fresh.createdAt = Number(fresh.createdAt) || Date.now();
     fresh.updatedAt = Number(fresh.updatedAt) || fresh.createdAt;
@@ -1198,8 +1546,9 @@ function _alloE2T(key, fallback, params) {
     ['humanitiesPosition','stakeholderProfile','stakesAudience','genreChoice'].forEach(function (field) {
       if (!base[field] && imported[field]) base[field] = imported[field];
     });
-    base.stageNotes = Object.assign({}, imported.stageNotes || {}, base.stageNotes || {});
+    base.stageNotes = Object.assign({}, isPlainRecord(imported.stageNotes) ? imported.stageNotes : {}, isPlainRecord(base.stageNotes) ? base.stageNotes : {});
     base.positionality = base.positionality && (base.positionality.text || base.positionality.audioBase64) ? base.positionality : imported.positionality;
+    _sanitizeJournalScalars(base);
     base.v = 6;
     base.updatedAt = Date.now();
     return { ok: true, errors: [], journal: base };
@@ -1223,17 +1572,34 @@ function _alloE2T(key, fallback, params) {
     if (!raw) return emptyJournal();
     try {
       var parsed = JSON.parse(raw, safeJsonReviver);
+      if (Array.isArray(parsed)) {
+        if (!safeLocal(RECOVERY_STORAGE_KEY)) {
+          safeLocal(RECOVERY_STORAGE_KEY, JSON.stringify({ sourceVersion: null, backedUpAt: Date.now(), reason: 'unexpected_array', raw: raw }));
+        }
+        var badShape = emptyJournal();
+        badShape.loadWarning = 'Saved portfolio data had an unexpected list format. It is open read-only so the original data is not overwritten; download a recovery copy first.';
+        return badShape;
+      }
       if (!parsed || typeof parsed !== 'object') return emptyJournal();
       // Migration ladder. Pre-Tier-3 the check was strict-equal to 1,
       // which silently dropped any v:2 save (the actual shape emptyJournal()
       // returned at Tier 2). Accept v in {1, 2, 3, 4, 5, 6} and migrate forward.
       // Newer versions open read-only with every recognized field retained.
       var v = parsed.v;
+      if (v === undefined || v === null) {
+        if (!safeLocal(RECOVERY_STORAGE_KEY)) {
+          safeLocal(RECOVERY_STORAGE_KEY, JSON.stringify({ sourceVersion: null, backedUpAt: Date.now(), reason: 'missing_version', raw: raw }));
+        }
+        var missingVer = emptyJournal();
+        missingVer.loadWarning = 'Saved portfolio data is missing its version marker. It is open read-only so the original data is not overwritten.';
+        return missingVer;
+      }
       if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5 && v !== 6) {
         var future = emptyJournal();
         Object.keys(future).forEach(function (k) {
           if (k !== 'v' && parsed[k] !== undefined) future[k] = parsed[k];
         });
+        _sanitizeJournalScalars(future);
         future.loadWarning = 'This portfolio was created by a newer AlloFlow version (v' + String(v) + '). It is open read-only so the original is not overwritten.';
         future.originalSchemaVersion = v;
         return future;
@@ -1249,7 +1615,9 @@ function _alloE2T(key, fallback, params) {
       var fresh = emptyJournal();
       Object.keys(fresh).forEach(function (k) {
         if (parsed[k] === undefined) parsed[k] = fresh[k];
+        else if (Array.isArray(fresh[k]) && !Array.isArray(parsed[k])) parsed[k] = [];
       });
+      _sanitizeJournalScalars(parsed);
       // v:1/v:2 → v:3 — constraintMatrix rows gained a required `unit` field;
       // tradeOffLedger rows gained sacrificedCriterion + whoseInterestThisServes
       // + acceptedPriorityRank. Migrate lazily so existing rows render.
@@ -1338,7 +1706,14 @@ function _alloE2T(key, fallback, params) {
       parsed.aiCallCount = 0;
       parsed.sessionStartedAt = Date.now();
       return parsed;
-    } catch (_) { return emptyJournal(); }
+    } catch (_) {
+      if (!safeLocal(RECOVERY_STORAGE_KEY)) {
+        safeLocal(RECOVERY_STORAGE_KEY, JSON.stringify({ sourceVersion: null, backedUpAt: Date.now(), reason: 'corrupt_json', raw: raw }));
+      }
+      var corrupt = emptyJournal();
+      corrupt.loadWarning = 'Saved portfolio data could not be read cleanly. It is open read-only so the original data is not overwritten; download a recovery copy first.';
+      return corrupt;
+    }
   }
 
   var _journalSaveSeq = 0;
@@ -1510,42 +1885,42 @@ function _alloE2T(key, fallback, params) {
     {
       id: 'scientific',
       label: _alloE2T("research_hub.ui.scientific_inquiry", "Scientific Inquiry"),
-      tagline: 'Phenomenon Workbench',
+      tagline: _alloE2T("research_hub.ui.lane_tagline_scientific", "Phenomenon Workbench"),
       icon: '\u{1F52C}',
       gradFrom: 'from-cyan-50',
       gradTo: 'to-blue-50',
       border: 'border-cyan-600',
       titleColor: 'text-cyan-800',
       descColor: 'text-cyan-700',
-      blurb: 'Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates.',
+      blurb: _alloE2T("research_hub.ui.lane_blurb_scientific", "Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates."),
       stages: [], touchpoints: [],
       _placeholder: true,
     },
     {
       id: 'engineering',
       label: _alloE2T("research_hub.ui.engineering_design", "Engineering Design"),
-      tagline: 'Design Studio',
+      tagline: _alloE2T("research_hub.ui.lane_tagline_engineering", "Design Studio"),
       icon: '\u{1F6E0}\u{FE0F}',
       gradFrom: 'from-amber-50',
       gradTo: 'to-orange-50',
       border: 'border-amber-600',
       titleColor: 'text-amber-800',
       descColor: 'text-amber-700',
-      blurb: 'Define a problem with criteria and constraints, model and prototype, log trade-offs in a designer’s notebook, and communicate to real stakeholders.',
+      blurb: _alloE2T("research_hub.ui.lane_blurb_engineering", "Define a problem with criteria and constraints, model and prototype, log trade-offs in a designer\u2019s notebook, and communicate to real stakeholders."),
       stages: [], touchpoints: [],
       _placeholder: true,
     },
     {
       id: 'humanities',
       label: _alloE2T("research_hub.ui.humanities_social_research", "Humanities & Social Research"),
-      tagline: 'Inquiry Studio',
+      tagline: _alloE2T("research_hub.ui.lane_tagline_humanities", "Inquiry Studio"),
       icon: '\u{1F4DA}',
       gradFrom: 'from-rose-50',
       gradTo: 'to-pink-50',
       border: 'border-rose-600',
       titleColor: 'text-rose-800',
       descColor: 'text-rose-700',
-      blurb: 'Author a contestable question, name your standpoint, evaluate sources laterally (SIFT), and build a claim-evidence-warrant chain ending in a public argument or informed action.',
+      blurb: _alloE2T("research_hub.ui.lane_blurb_humanities", "Author a contestable question, name your standpoint, evaluate sources laterally (SIFT), and build a claim-evidence-warrant chain ending in a public argument or informed action."),
       stages: [], touchpoints: [],
       _placeholder: true,
     },
@@ -1557,57 +1932,57 @@ function _alloE2T(key, fallback, params) {
   var METHOD_PACKS = [
     {
       id: 'scientific_investigation', laneId: 'scientific',
-      label: _alloE2T("research_hub.ui.scientific_investigation", "Scientific Investigation"), family: 'Empirical inquiry',
+      label: _alloE2T("research_hub.ui.scientific_investigation", "Scientific Investigation"), family: _alloE2T("research_hub.ui.method_family_empirical", "Empirical inquiry"),
       icon: '🔬', color: '#0e7490', border: '#67e8f9',
       background: 'linear-gradient(145deg,#ecfeff,#ffffff)',
-      blurb: 'Observe a phenomenon, compare explanations, choose a method, and revise a model as measurable evidence accumulates.',
-      rigor: 'Rigor means traceable observations, explicit variables and uncertainty, alternative explanations, and reproducible reasoning.',
-      bestFor: 'Explaining patterns and phenomena',
+      blurb: _alloE2T("research_hub.ui.method_blurb_scientific", "Observe a phenomenon, compare explanations, choose a method, and revise a model as measurable evidence accumulates."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_scientific", "Rigor means traceable observations, explicit variables and uncertainty, alternative explanations, and reproducible reasoning."),
+      bestFor: _alloE2T("research_hub.ui.method_best_scientific", "Explaining patterns and phenomena"),
     },
     {
       id: 'engineering_design', laneId: 'engineering',
-      label: _alloE2T("research_hub.ui.engineering_design", "Engineering Design"), family: 'Design inquiry',
+      label: _alloE2T("research_hub.ui.engineering_design", "Engineering Design"), family: _alloE2T("research_hub.ui.method_family_design", "Design inquiry"),
       icon: '🛠️', color: '#b45309', border: '#fcd34d',
       background: 'linear-gradient(145deg,#fffbeb,#ffffff)',
-      blurb: 'Define a need with stakeholders, criteria, and constraints; prototype; test; and document trade-offs and iteration.',
-      rigor: 'Rigor means measurable criteria, testable prototypes, transparent trade-offs, failure analysis, and stakeholder accountability.',
-      bestFor: 'Solving constrained problems',
+      blurb: _alloE2T("research_hub.ui.method_blurb_engineering", "Define a need with stakeholders, criteria, and constraints; prototype; test; and document trade-offs and iteration."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_engineering", "Rigor means measurable criteria, testable prototypes, transparent trade-offs, failure analysis, and stakeholder accountability."),
+      bestFor: _alloE2T("research_hub.ui.method_best_engineering", "Solving constrained problems"),
     },
     {
       id: 'humanistic_interpretation', laneId: 'humanities',
-      label: _alloE2T("research_hub.ui.humanistic_interpretation", "Humanistic Interpretation"), family: 'Interpretive inquiry',
+      label: _alloE2T("research_hub.ui.humanistic_interpretation", "Humanistic Interpretation"), family: _alloE2T("research_hub.ui.method_family_interpretive", "Interpretive inquiry"),
       icon: '📚', color: '#be123c', border: '#fda4af',
       background: 'linear-gradient(145deg,#fff1f2,#ffffff)',
-      blurb: 'Interpret texts, images, events, or cultural artifacts through competing framings while attending to context and positionality.',
-      rigor: 'Rigor means close reading, contextualized sources, competing interpretations, warranted claims, and limits stated plainly.',
-      bestFor: 'Interpreting meaning, culture, and history',
+      blurb: _alloE2T("research_hub.ui.method_blurb_humanistic", "Interpret texts, images, events, or cultural artifacts through competing framings while attending to context and positionality."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_humanistic", "Rigor means close reading, contextualized sources, competing interpretations, warranted claims, and limits stated plainly."),
+      bestFor: _alloE2T("research_hub.ui.method_best_humanistic", "Interpreting meaning, culture, and history"),
     },
     {
       id: 'community_qualitative', laneId: 'humanities',
-      label: _alloE2T("research_hub.ui.community_qualitative_inquiry", "Community & Qualitative Inquiry"), family: 'Situated inquiry',
+      label: _alloE2T("research_hub.ui.community_qualitative_inquiry", "Community & Qualitative Inquiry"), family: _alloE2T("research_hub.ui.method_family_situated", "Situated inquiry"),
       icon: '🗣️', color: '#9d174d', border: '#f9a8d4',
       background: 'linear-gradient(145deg,#fdf2f8,#ffffff)',
-      blurb: 'Study lived experience and community perspectives through ethical, contextualized accounts without treating one voice as universal.',
-      rigor: 'Rigor means ethical sourcing, transparent selection, discrepant cases, reflexivity, and clear limits on what accounts can establish.',
-      bestFor: 'Understanding experiences and perspectives',
+      blurb: _alloE2T("research_hub.ui.method_blurb_qualitative", "Study lived experience and community perspectives through ethical, contextualized accounts without treating one voice as universal."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_qualitative", "Rigor means ethical sourcing, transparent selection, discrepant cases, reflexivity, and clear limits on what accounts can establish."),
+      bestFor: _alloE2T("research_hub.ui.method_best_qualitative", "Understanding experiences and perspectives"),
     },
     {
       id: 'civic_policy', laneId: 'humanities',
-      label: _alloE2T("research_hub.ui.civic_policy_inquiry", "Civic & Policy Inquiry"), family: 'Public inquiry',
+      label: _alloE2T("research_hub.ui.civic_policy_inquiry", "Civic & Policy Inquiry"), family: _alloE2T("research_hub.ui.method_family_public", "Public inquiry"),
       icon: '🏛️', color: '#6d28d9', border: '#c4b5fd',
       background: 'linear-gradient(145deg,#f5f3ff,#ffffff)',
-      blurb: 'Examine a public problem, competing interests, institutional choices, evidence, consequences, and feasible alternatives.',
-      rigor: 'Rigor means stakeholder and power analysis, credible evidence, counterarguments, trade-offs, and accountable recommendations.',
-      bestFor: 'Reasoning about public choices and consequences',
+      blurb: _alloE2T("research_hub.ui.method_blurb_civic", "Examine a public problem, competing interests, institutional choices, evidence, consequences, and feasible alternatives."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_civic", "Rigor means stakeholder and power analysis, credible evidence, counterarguments, trade-offs, and accountable recommendations."),
+      bestFor: _alloE2T("research_hub.ui.method_best_civic", "Reasoning about public choices and consequences"),
     },
     {
       id: 'creative_cultural', laneId: 'humanities',
-      label: _alloE2T("research_hub.ui.creative_cultural_inquiry", "Creative & Cultural Inquiry"), family: 'Artifact inquiry',
+      label: _alloE2T("research_hub.ui.creative_cultural_inquiry", "Creative & Cultural Inquiry"), family: _alloE2T("research_hub.ui.method_family_artifact", "Artifact inquiry"),
       icon: '🎨', color: '#c2410c', border: '#fdba74',
       background: 'linear-gradient(145deg,#fff7ed,#ffffff)',
-      blurb: 'Investigate how form, medium, audience, context, and cultural position shape what an artifact makes visible or possible.',
-      rigor: 'Rigor means attention to form and context, evidence from the artifact, multiple plausible readings, and no mind-reading of creators.',
-      bestFor: 'Analyzing art, media, and cultural artifacts',
+      blurb: _alloE2T("research_hub.ui.method_blurb_creative", "Investigate how form, medium, audience, context, and cultural position shape what an artifact makes visible or possible."),
+      rigor: _alloE2T("research_hub.ui.method_rigor_creative", "Rigor means attention to form and context, evidence from the artifact, multiple plausible readings, and no mind-reading of creators."),
+      bestFor: _alloE2T("research_hub.ui.method_best_creative", "Analyzing art, media, and cultural artifacts"),
     },
   ];
 
@@ -1620,12 +1995,12 @@ function _alloE2T(key, fallback, params) {
   }
 
   var METHOD_MATCH_RULES = [
-    { id: 'civic_policy', reason: 'Your question centers public choices, institutions, power, stakeholders, or policy consequences.', terms: [[/\b(policy|policies|law|regulation|government|council|policymaker|public decision)\b/i, 4], [/\b(who benefits|who bears|power|justice|rights|public|institution)\b/i, 3]] },
-    { id: 'community_qualitative', reason: 'Your question centers lived experience, community accounts, voices, or differently situated perspectives.', terms: [[/\b(interview|lived experience|community account|testimony|participant|voices?)\b/i, 4], [/\b(community|experience|perspective|people describe|accounts?)\b/i, 2]] },
-    { id: 'creative_cultural', reason: 'Your question centers form, medium, audience, art, media, or a cultural artifact.', terms: [[/\b(art|artwork|film|music|poem|image|media|artifact|medium|creative work)\b/i, 4], [/\b(form|audience|aesthetic|visual|performance)\b/i, 2]] },
-    { id: 'humanistic_interpretation', reason: 'Your question centers meaning, history, culture, memory, texts, or competing interpretations.', terms: [[/\b(interpret|meaning|history|historical|archive|memory|narrative|text)\b/i, 3], [/\b(culture|cultural|whose perspective|foreground|obscure)\b/i, 2]] },
-    { id: 'engineering_design', reason: 'Your question centers designing, building, testing, or improving a solution under constraints.', terms: [[/\b(design|build|prototype|constraint|criteria|solution)\b/i, 4], [/\b(improve|solve|how might)\b/i, 1]] },
-    { id: 'scientific_investigation', reason: 'Your question centers measurable patterns, variables, experiments, causes, or explanations of a phenomenon.', terms: [[/\b(experiment|variable|measure|data|phenomenon|observation)\b/i, 4], [/\b(pattern|cause|effect|predict|compare|why)\b/i, 2]] }
+    { id: 'civic_policy', reason: _alloE2T("research_hub.ui.method_match_civic", "Your question centers public choices, institutions, power, stakeholders, or policy consequences."), terms: [[/\b(policy|policies|law|regulation|government|council|policymaker|public decision)\b/i, 4], [/\b(who benefits|who bears|power|justice|rights|public|institution)\b/i, 3]] },
+    { id: 'community_qualitative', reason: _alloE2T("research_hub.ui.method_match_qualitative", "Your question centers lived experience, community accounts, voices, or differently situated perspectives."), terms: [[/\b(interview|lived experience|community account|testimony|participant|voices?)\b/i, 4], [/\b(community|experience|perspective|people describe|accounts?)\b/i, 2]] },
+    { id: 'creative_cultural', reason: _alloE2T("research_hub.ui.method_match_creative", "Your question centers form, medium, audience, art, media, or a cultural artifact."), terms: [[/\b(art|artwork|film|music|poem|image|media|artifact|medium|creative work)\b/i, 4], [/\b(form|audience|aesthetic|visual|performance)\b/i, 2]] },
+    { id: 'humanistic_interpretation', reason: _alloE2T("research_hub.ui.method_match_humanistic", "Your question centers meaning, history, culture, memory, texts, or competing interpretations."), terms: [[/\b(interpret|meaning|history|historical|archive|memory|narrative|text)\b/i, 3], [/\b(culture|cultural|whose perspective|foreground|obscure)\b/i, 2]] },
+    { id: 'engineering_design', reason: _alloE2T("research_hub.ui.method_match_engineering", "Your question centers designing, building, testing, or improving a solution under constraints."), terms: [[/\b(design|build|prototype|constraint|criteria|solution)\b/i, 4], [/\b(improve|solve|how might)\b/i, 1]] },
+    { id: 'scientific_investigation', reason: _alloE2T("research_hub.ui.method_match_scientific", "Your question centers measurable patterns, variables, experiments, causes, or explanations of a phenomenon."), terms: [[/\b(experiment|variable|measure|data|phenomenon|observation)\b/i, 4], [/\b(pattern|cause|effect|predict|compare|why)\b/i, 2]] }
   ];
 
   function matchMethodPackForQuestion(question) {
@@ -1758,8 +2133,7 @@ function _alloE2T(key, fallback, params) {
     // completions specific to engineering output (the AI proposing or
     // approving a design / candidate / fix) that the lane prompts explicitly
     // forbid; the substrate strip is the last line of defense if a model
-    // ignores the prompt.
-    /^proposed[_-]/i,                     // proposed_design / proposed_fix
+    // ignores the prompt. (/^proposed[_-]/i is already listed above.)
     /^recommended[_-]/i,                  // recommended_constraint / recommended_candidate
     /^try[_-]this/i,                      // imperative-verb output
     /^better[_-]candidate/i,
@@ -1872,7 +2246,8 @@ function _alloE2T(key, fallback, params) {
           return null;
         }).filter(function (item) { return item !== null && item !== undefined; });
         var cleaned = flattened.filter(function (item) {
-          if (typeof item !== 'string') return true;        // nested structures pass through
+          if (item && typeof item === 'object' && !Array.isArray(item)) return true; // nested structured objects pass through
+          if (typeof item !== 'string') { telemetry.rejected += 1; telemetry.fixedKeys.push(k); return false; }
           var trimmed = item.trim();
           if (!trimmed.endsWith('?')) { telemetry.rejected += 1; telemetry.fixedKeys.push(k); return false; }
           if (wordCount(trimmed) > 25) { telemetry.rejected += 1; telemetry.fixedKeys.push(k); return false; }
@@ -1916,11 +2291,11 @@ function _alloE2T(key, fallback, params) {
   // pattern Aaron softened polyvagal with.
   // ───────────────────────────────────────────────────────────────────────
   function SuggestionBadge(props) {
-    var label = props.label || 'AI suggestion — not a verdict';
+    var label = props.label || _alloE2T("research_hub.ui.ai_suggestion_not_verdict", "AI suggestion — not a verdict");
     return (
       <div
+        className="rh-callout"
         role="note"
-        aria-label={label}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
           padding: '4px 10px', borderRadius: '999px',
@@ -1946,8 +2321,7 @@ function _alloE2T(key, fallback, params) {
   // wherever a rubric criterion needs to be taught rather than checked.
   // ───────────────────────────────────────────────────────────────────────
   function ExemplarPair(props) {
-    var bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
-    var bt = function (s) { return (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s; };
+    var bt = useResearchBionic();
     var t = props.t || function (k) { return k; };
     var criterion = props.criterion || '';
     var strongExample = props.strongExample || '';
@@ -1959,7 +2333,15 @@ function _alloE2T(key, fallback, params) {
     var choice = _c[0]; var setChoice = _c[1];
     var _r = useState(initialReasoning);
     var reasoning = _r[0]; var setReasoning = _r[1];
-    var canSubmit = !!choice && reasoning.trim().length >= 8;
+    var _rec = useState(false);
+    var recorded = _rec[0]; var setRecorded = _rec[1];
+    useEffect(function () {
+      setChoice(initialChoice);
+      setReasoning(initialReasoning);
+      setRecorded(false);
+    }, [initialChoice, initialReasoning]);
+    var trimmedLen = reasoning.trim().length;
+    var canSubmit = !!choice && trimmedLen >= 8;
 
     var pickStyle = function (which) {
       var selected = choice === which;
@@ -1972,7 +2354,7 @@ function _alloE2T(key, fallback, params) {
       };
     };
     return (
-      <div style={{
+      <div className="rh-card" style={{
         padding: '14px', borderRadius: '14px',
         border: '1px solid #cbd5e1', background: '#f8fafc',
         display: 'flex', flexDirection: 'column', gap: '10px',
@@ -1985,18 +2367,18 @@ function _alloE2T(key, fallback, params) {
           <span style={{ fontSize: '12px', color: '#475569', fontStyle: 'italic' }}>{bt(criterion)}</span>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <button type="button" onClick={function () { setChoice('A'); }} aria-pressed={choice === 'A'} style={pickStyle('A')}>
+          <button type="button" className="rh-subcard" onClick={function () { setChoice('A'); setRecorded(false); }} aria-pressed={choice === 'A'} style={pickStyle('A')}>
             <strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#7c3aed' }}>{_alloE2T("research_hub.ui.example_a", "Example A")}</strong>
             {bt(strongExample)}
           </button>
-          <button type="button" onClick={function () { setChoice('B'); }} aria-pressed={choice === 'B'} style={pickStyle('B')}>
+          <button type="button" className="rh-subcard" onClick={function () { setChoice('B'); setRecorded(false); }} aria-pressed={choice === 'B'} style={pickStyle('B')}>
             <strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#7c3aed' }}>{_alloE2T("research_hub.ui.example_b", "Example B")}</strong>
             {bt(weakExample)}
           </button>
         </div>
         <textarea
           value={reasoning}
-          onChange={function (e) { setReasoning(e.target.value); }}
+          onChange={function (e) { setReasoning(e.target.value); setRecorded(false); }}
           rows={2}
           maxLength={400}
           aria-label={t('research_hub.exemplar_pair_reasoning_label') || 'Explain which example is stronger and why'}
@@ -2008,7 +2390,16 @@ function _alloE2T(key, fallback, params) {
             resize: 'vertical', minHeight: '50px',
           }}
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+          <span role="status" aria-live="polite" style={{ fontSize: '12px', color: recorded ? '#166534' : '#475569', fontWeight: recorded ? 800 : 600 }}>
+            {recorded
+              ? _alloE2T("research_hub.ui.exemplar_judgment_recorded", "Judgment recorded.")
+              : !choice
+                ? _alloE2T("research_hub.ui.exemplar_pick_hint", "Choose Example A or B, then explain why in at least 8 characters.")
+                : trimmedLen < 8
+                  ? _alloE2T("research_hub.ui.exemplar_chars_needed", "{n} more character(s) needed to record.", { n: 8 - trimmedLen })
+                  : _alloE2T("research_hub.ui.exemplar_ready", "Ready to record your judgment.")}
+          </span>
           <button
             type="button"
             disabled={!canSubmit}
@@ -2017,6 +2408,7 @@ function _alloE2T(key, fallback, params) {
               if (typeof onJudgment === 'function') {
                 try { onJudgment({ choice: choice, reasoning: reasoning.trim() }); } catch (_) {}
               }
+              setRecorded(true);
             }}
             style={{
               minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
@@ -2052,10 +2444,13 @@ function _alloE2T(key, fallback, params) {
     var _elapsed = useState(0); var elapsed = _elapsed[0]; var setElapsed = _elapsed[1];
     var _paused = useState(false); var isPaused = _paused[0]; var setIsPaused = _paused[1];
     var _err = useState(null); var err = _err[0]; var setErr = _err[1];
+    var _statusMsg = useState(''); var statusMsg = _statusMsg[0]; var setStatusMsg = _statusMsg[1];
+    var _rate = useState(1); var playbackRate = _rate[0]; var setPlaybackRate = _rate[1];
 
     var recorderRef = useRef(null);
     var chunksRef = useRef([]);
     var streamRef = useRef(null);
+    var audioElRef = useRef(null);
     var startRef = useRef(0);
     var pauseStartedRef = useRef(0);
     var pausedTotalRef = useRef(0);
@@ -2066,15 +2461,19 @@ function _alloE2T(key, fallback, params) {
     var onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
 
+    var releaseStream = function () {
+      if (streamRef.current) {
+        try { streamRef.current.getTracks().forEach(function (track) { try { track.stop(); } catch (_) {} }); } catch (_) {}
+        streamRef.current = null;
+      }
+    };
+
     var hardStop = function () {
       if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
       if (recorderRef.current && (recorderRef.current.state === 'recording' || recorderRef.current.state === 'paused')) {
         try { recorderRef.current.stop(); } catch (_) {}
       }
-      if (streamRef.current) {
-        try { streamRef.current.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} }); } catch (_) {}
-        streamRef.current = null;
-      }
+      releaseStream();
     };
 
     useEffect(function () {
@@ -2088,6 +2487,12 @@ function _alloE2T(key, fallback, params) {
       setDurationS(initialDuration);
     }, [initialBase64, initialDuration]);
 
+    useEffect(function () {
+      if (audioElRef.current) {
+        try { audioElRef.current.playbackRate = playbackRate; } catch (_) {}
+      }
+    }, [playbackRate, audioBase64]);
+
     var getActiveElapsedSeconds = function (now) {
       var currentPause = pauseStartedRef.current ? (now - pauseStartedRef.current) : 0;
       return Math.max(0, Math.round((now - startRef.current - pausedTotalRef.current - currentPause) / 1000));
@@ -2097,6 +2502,7 @@ function _alloE2T(key, fallback, params) {
       if (startingRef.current || isRecording) return;
       startingRef.current = true;
       setErr(null);
+      setStatusMsg('');
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
           if (mountedRef.current) setErr(t('research_hub.voice_note_unsupported') || 'Voice notes are not supported in this browser.');
@@ -2104,7 +2510,7 @@ function _alloE2T(key, fallback, params) {
         }
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!mountedRef.current) {
-          try { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} }); } catch (_) {}
+          try { stream.getTracks().forEach(function (track) { try { track.stop(); } catch (_) {} }); } catch (_) {}
           return;
         }
         streamRef.current = stream;
@@ -2115,32 +2521,50 @@ function _alloE2T(key, fallback, params) {
         mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunksRef.current.push(e.data); };
         mr.onerror = function () {
           if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
-          if (mountedRef.current) { setIsRecording(false); setIsPaused(false); }
+          releaseStream();
+          if (mountedRef.current) {
+            setIsRecording(false);
+            setIsPaused(false);
+            setErr(_alloE2T("research_hub.ui.voice_note_record_error", "Recording stopped unexpectedly. Check your microphone and try again."));
+          }
         };
         mr.onstop = function () {
           if (stoppedRef.current) return;
           stoppedRef.current = true;
           if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
-          if (streamRef.current) {
-            try { streamRef.current.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} }); } catch (_) {}
-            streamRef.current = null;
-          }
+          releaseStream();
           if (!mountedRef.current) return;
           try {
-            var blob = new Blob(chunksRef.current, { type: mr.mimeType || 'audio/webm' });
+            var chunks = chunksRef.current.slice();
+            chunksRef.current = [];
+            var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            if (!blob.size) {
+              setErr(_alloE2T("research_hub.ui.voice_note_empty", "No audio was captured. Speak near your microphone and try again."));
+              return;
+            }
             var reader = new FileReader();
+            reader.onerror = function () {
+              if (mountedRef.current) setErr(_alloE2T("research_hub.ui.voice_note_save_error", "Could not save that recording locally. Try recording again."));
+            };
             reader.onloadend = function () {
               if (!mountedRef.current) return;
               var b64 = String(reader.result || '');
+              if (!safeResearchAudioDataUrl(b64)) {
+                setErr(_alloE2T("research_hub.ui.voice_note_save_error", "Could not save that recording locally. Try recording again."));
+                return;
+              }
               var finalDur = Math.min(VOICE_NOTE_MAX_SECONDS, getActiveElapsedSeconds(Date.now()));
               setAudioBase64(b64);
               setDurationS(finalDur);
+              setStatusMsg(_alloE2T("research_hub.ui.voice_note_saved_status", "Voice note saved ({sec}s).", { sec: finalDur }));
               if (typeof onChangeRef.current === 'function') {
                 try { onChangeRef.current({ audioBase64: b64, durationS: finalDur }); } catch (_) {}
               }
             };
             reader.readAsDataURL(blob);
-          } catch (_) { /* base64 conversion failed; surface nothing destructive */ }
+          } catch (_) {
+            if (mountedRef.current) setErr(_alloE2T("research_hub.ui.voice_note_save_error", "Could not save that recording locally. Try recording again."));
+          }
         };
         startRef.current = Date.now();
         pauseStartedRef.current = 0;
@@ -2149,6 +2573,7 @@ function _alloE2T(key, fallback, params) {
         setIsPaused(false);
         mr.start();
         setIsRecording(true);
+        setStatusMsg(_alloE2T("research_hub.ui.voice_note_started_status", "Recording started."));
         tickRef.current = setInterval(function () {
           var sec = getActiveElapsedSeconds(Date.now());
           if (mountedRef.current) setElapsed(sec);
@@ -2162,9 +2587,11 @@ function _alloE2T(key, fallback, params) {
           }
         }, 250);
       } catch (e) {
+        releaseStream();
         if (mountedRef.current) {
           setErr(t('research_hub.voice_note_mic_denied') || 'Microphone permission was denied.');
           setIsRecording(false);
+          setIsPaused(false);
         }
       } finally {
         startingRef.current = false;
@@ -2187,11 +2614,13 @@ function _alloE2T(key, fallback, params) {
           mr.pause();
           pauseStartedRef.current = Date.now();
           setIsPaused(true);
+          setStatusMsg(_alloE2T("research_hub.ui.voice_note_paused_status", "Recording paused."));
         } else if (mr.state === 'paused') {
           pausedTotalRef.current += Math.max(0, Date.now() - pauseStartedRef.current);
           pauseStartedRef.current = 0;
           mr.resume();
           setIsPaused(false);
+          setStatusMsg(_alloE2T("research_hub.ui.voice_note_resumed_status", "Recording resumed."));
         }
       } catch (_) {
         setErr(t('research_hub.voice_note_pause_unsupported') || 'Pause is not supported in this browser. Stop and start a new note instead.');
@@ -2202,13 +2631,18 @@ function _alloE2T(key, fallback, params) {
       setAudioBase64(null);
       setDurationS(0);
       setElapsed(0);
-      if (typeof onChange === 'function') {
-        try { onChange({ audioBase64: null, durationS: 0 }); } catch (_) {}
+      setStatusMsg(_alloE2T("research_hub.ui.voice_note_cleared_status", "Voice note cleared."));
+      if (typeof onChangeRef.current === 'function') {
+        try { onChangeRef.current({ audioBase64: null, durationS: 0 }); } catch (_) {}
       }
     };
 
+    var remainingS = Math.max(0, VOICE_NOTE_MAX_SECONDS - elapsed);
+    var safeSrc = safeResearchAudioDataUrl(audioBase64);
+
     return (
       <div
+        className="rh-card"
         role="group"
         aria-label={label}
         style={{
@@ -2217,22 +2651,34 @@ function _alloE2T(key, fallback, params) {
           display: 'flex', flexDirection: 'column', gap: '8px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>
             <span aria-hidden="true">{'\u{1F3A4} '}</span>{label}
           </span>
-          <span role="timer" style={{ fontSize: '12px', color: '#475569' }}>
+          <span role="timer" style={{ fontSize: '12px', color: isRecording && remainingS <= 10 ? '#b91c1c' : '#475569', fontWeight: isRecording && remainingS <= 10 ? 800 : 600 }}>
             {isRecording
               ? ((isPaused ? (t('research_hub.voice_note_paused') || 'Paused') : (t('research_hub.voice_note_recording') || 'Recording')) + ' ' + elapsed + 's / ' + VOICE_NOTE_MAX_SECONDS + 's')
               : (durationS > 0 ? (durationS + _alloE2T("research_hub.ui.s_saved", "s saved")) : (t('research_hub.voice_note_idle') || 'Up to 60s — local only'))}
           </span>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {isRecording && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div role="progressbar" aria-label={_alloE2T("research_hub.ui.voice_note_elapsed_progress", "Voice note recording length")} aria-valuemin={0} aria-valuemax={VOICE_NOTE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_NOTE_MAX_SECONDS, elapsed)} style={{ height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
+              <div style={{ width: Math.min(100, Math.round((elapsed / VOICE_NOTE_MAX_SECONDS) * 100)) + '%', height: '100%', background: remainingS <= 10 ? '#dc2626' : '#4f46e5', transition: 'width 150ms linear' }} />
+            </div>
+            {remainingS <= 10 && remainingS > 0 && (
+              <span role="status" aria-live="polite" style={{ fontSize: '12px', fontWeight: 800, color: '#b91c1c' }}>
+                {_alloE2T("research_hub.ui.voice_note_ten_sec_warning", "{sec}s remaining in this voice note.", { sec: remainingS })}
+              </span>
+            )}
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           {!isRecording && (
             <button
               type="button"
               onClick={startRec}
-              aria-label={t('research_hub.voice_note_start_aria') || 'Start recording a voice note'}
+              aria-label={audioBase64 ? (t('research_hub.voice_note_rerecord_aria') || 'Re-record voice note') : (t('research_hub.voice_note_start_aria') || 'Record voice note')}
               style={{
                 minHeight: '44px', padding: '6px 14px', borderRadius: '999px',
                 background: '#dc2626', color: '#fff', border: 'none',
@@ -2245,6 +2691,7 @@ function _alloE2T(key, fallback, params) {
           {isRecording && (
             <button
               type="button"
+              className="rh-btn-sec"
               onClick={togglePause}
               aria-pressed={isPaused}
               aria-label={isPaused ? (t('research_hub.voice_note_resume_aria') || 'Resume voice note recording') : (t('research_hub.voice_note_pause_aria') || 'Pause voice note recording')}
@@ -2274,11 +2721,24 @@ function _alloE2T(key, fallback, params) {
           )}
           {audioBase64 && !isRecording && (
             <React.Fragment>
-              {safeResearchAudioDataUrl(audioBase64) && (
-                <audio controls src={safeResearchAudioDataUrl(audioBase64)} aria-label={label + (" " + _alloE2T("research_hub.ui.playback", "playback"))} style={{ height: '32px' }} />
+              {safeSrc && (
+                <React.Fragment>
+                  <audio ref={audioElRef} controls src={safeSrc} aria-label={label + (" " + _alloE2T("research_hub.ui.playback", "playback"))} style={{ minHeight: '44px' }} />
+                  <select
+                    aria-label={label + ' ' + _alloE2T("research_hub.ui.playback_speed", "playback speed")}
+                    value={playbackRate}
+                    onChange={function (e) { setPlaybackRate(Number(e.target.value) || 1); }}
+                    style={{ minHeight: '44px', padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    <option value={0.75}>0.75×</option>
+                    <option value={1}>1×</option>
+                    <option value={1.25}>1.25×</option>
+                  </select>
+                </React.Fragment>
               )}
               <button
                 type="button"
+                className="rh-btn-sec"
                 onClick={clearRec}
                 style={{
                   minHeight: '44px', padding: '6px 12px', borderRadius: '999px',
@@ -2292,6 +2752,9 @@ function _alloE2T(key, fallback, params) {
             </React.Fragment>
           )}
         </div>
+        {statusMsg && !err && (
+          <span role="status" aria-live="polite" style={{ fontSize: '12px', color: '#047857', fontWeight: 700 }}>{statusMsg}</span>
+        )}
         {err && (
           <p role="alert" style={{ margin: 0, fontSize: '12px', color: '#b91c1c' }}>{err}</p>
         )}
@@ -2313,6 +2776,7 @@ function _alloE2T(key, fallback, params) {
     var color = remaining === 0 ? '#b91c1c' : (remaining <= 2 ? '#b45309' : '#475569');
     return (
       <span
+        className="rh-subcard"
         role="status"
         aria-live="polite"
         style={{
@@ -2336,13 +2800,24 @@ function _alloE2T(key, fallback, params) {
   // active value to tier prompt complexity and rubric copy. Defaults to 6-8
   // because most existing AlloFlow language sits at that band.
   // ───────────────────────────────────────────────────────────────────────
+  var DEV_LEVEL_HINTS = {
+    k2: _alloE2T("research_hub.ui.dev_hint_k2", "Short concrete prompts with everyday words and picture/voice options."),
+    '3_5': _alloE2T("research_hub.ui.dev_hint_3_5", "Guided evidence-connection prompts and beginner comparison examples."),
+    '6_8': _alloE2T("research_hub.ui.dev_hint_6_8", "Balanced inquiry scaffolds with variables, trade-offs, and SIFT checks."),
+    '9_12': _alloE2T("research_hub.ui.dev_hint_9_12", "Formal warrants, counter-framings, uncertainty, and constraint modeling."),
+    ap: _alloE2T("research_hub.ui.dev_hint_ap", "Advanced disciplinary rigor, methodological limits, and positionality analysis."),
+  };
+
   function DevLevelSelector(props) {
     var t = props.t || function (k) { return k; };
     var value = props.value || '6_8';
     var onChange = props.onChange;
+    var bandHint = DEV_LEVEL_HINTS[value] || DEV_LEVEL_HINTS['6_8'];
     return (
       <label
+        className="rh-subcard"
         data-help-key="research_hub_dev_level"
+        title={bandHint}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '8px',
           minHeight: '44px', boxSizing: 'border-box',
@@ -2357,9 +2832,10 @@ function _alloE2T(key, fallback, params) {
         <select
           value={value}
           onChange={function (e) { if (typeof onChange === 'function') onChange(e.target.value); }}
-          aria-label={t('research_hub.dev_level_aria') || 'Select developmental level for prompts and rubrics'}
+          aria-label={t('research_hub.dev_level_aria') || 'Reading level — developmental band for prompts and rubrics'}
+          aria-describedby="research-hub-dev-level-hint"
           style={{
-            minHeight: '36px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px',
+            minHeight: '44px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px',
             padding: '4px 8px', fontSize: '12px', fontFamily: 'inherit',
             color: '#1e293b', cursor: 'pointer',
           }}
@@ -2370,6 +2846,7 @@ function _alloE2T(key, fallback, params) {
             );
           })}
         </select>
+        <span id="research-hub-dev-level-hint" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }}>{bandHint}</span>
       </label>
     );
   }
@@ -2425,6 +2902,7 @@ function _alloE2T(key, fallback, params) {
     var BURST_WINDOW_MS = 5 * 60 * 1000;
     var BURST_THRESHOLD = 6;
     var BURST_LOCKOUT_MS = 2 * 60 * 1000;
+    var inFlightByTp = Object.create(null);
 
     function appendAiHistory(prevJournal, entry) {
       var capped = (prevJournal.aiHistory || []).concat([entry]);
@@ -2455,31 +2933,36 @@ function _alloE2T(key, fallback, params) {
 
       // Total cost cap
       if ((journal.aiCallCount || 0) >= MAX_AI_CALLS_PER_SESSION) {
-        return { ok: false, blocked: true, blockedReason: 'rate_limit_session', detail: "You've used all your AI questions for this session. Reload to reset, or keep working on your own.", traceId: traceId, latencyMs: 0 };
+        return { ok: false, blocked: true, blockedReason: 'rate_limit_session', detail: _alloE2T("research_hub.ui.rate_limit_session", "You've used all your AI questions for this session. Reload to reset, or keep working on your own."), traceId: traceId, latencyMs: 0 };
       }
 
       // Per-touchpoint sub-budget — prevents one touchpoint from being abused
       var tpId = touchpoint && touchpoint.id;
+      var flightKey = tpId || '_default';
+      if (inFlightByTp[flightKey]) {
+        return { ok: false, blocked: true, blockedReason: 'in_flight', detail: _alloE2T("research_hub.ui.ai_in_flight", "A research coach request for this step is already running. Wait a moment for it to finish."), traceId: traceId, latencyMs: 0 };
+      }
       if (tpId && Object.prototype.hasOwnProperty.call(PER_TOUCHPOINT_CAP, tpId) && typeof PER_TOUCHPOINT_CAP[tpId] === 'number') {
         var usedForTp = (journal.aiHistory || []).filter(function (h) {
-          return h.touchpoint === tpId && !h.blocked;
+          return h && h.touchpoint === tpId && !h.blocked;
         }).length;
         if (usedForTp >= PER_TOUCHPOINT_CAP[tpId]) {
           return { ok: false, blocked: true, blockedReason: 'rate_limit_touchpoint',
-                   detail: "You've used your AI helps for this step. Loop back to gather more, or move forward on your own.",
+                   detail: _alloE2T("research_hub.ui.rate_limit_touchpoint", "You've used your AI helps for this step. Loop back to gather more, or move forward on your own."),
                    traceId: traceId, latencyMs: 0 };
         }
       }
 
-      // Burst lock — 6+ gate failures in last 5 minutes inside lockout window
+      // Burst lock — 6+ student gate failures in last 5 minutes inside lockout window
+      // (excludes validator_rejected model failures so students aren't punished for AI drift)
       var recentBlocks = (journal.aiHistory || []).filter(function (h) {
-        return h.blocked && (nowMs() - (h.ts || 0)) < BURST_WINDOW_MS;
+        return h && h.blocked && !h.rejectReason && (nowMs() - (h.ts || 0)) < BURST_WINDOW_MS;
       });
       if (recentBlocks.length >= BURST_THRESHOLD) {
         var newestBlockTs = recentBlocks[recentBlocks.length - 1].ts || 0;
         if ((nowMs() - newestBlockTs) < BURST_LOCKOUT_MS) {
           return { ok: false, blocked: true, blockedReason: 'rate_limit_burst',
-                   detail: "Take a breath. The AI isn't going anywhere. Try looping back to an earlier stage.",
+                   detail: _alloE2T("research_hub.ui.rate_limit_burst", "Take a breath. The AI isn't going anywhere. Try looping back to an earlier stage."),
                    traceId: traceId, latencyMs: 0 };
         }
       }
@@ -2503,7 +2986,7 @@ function _alloE2T(key, fallback, params) {
             });
           });
           return { ok: false, blocked: true, blockedReason: 'student_authored_required',
-                   detail: gate.reason || 'Write your own attempt first before asking AI.',
+                   detail: gate.reason || _alloE2T("research_hub.ui.student_authored_required", "Write your own attempt first before asking AI."),
                    bypass_signals: gate.bypass_signals || [],
                    retryAfterMs: gate.retryAfterMs || 0,
                    traceId: traceId, latencyMs: 0 };
@@ -2516,10 +2999,11 @@ function _alloE2T(key, fallback, params) {
       if (!prompt || typeof prompt !== 'string') {
         return { ok: false, blocked: true, blockedReason: 'no_prompt', traceId: traceId, latencyMs: 0 };
       }
-      if (prompt.length > INPUT_HARD_CAP * 6) prompt = prompt.slice(0, INPUT_HARD_CAP * 6);
 
-      // Crisis self-harm safety gate: scoped to self_harm only so academic
-      // research on war, history, medicine, or literature is never blocked.
+      // Crisis self-harm safety gate: run on the FULL prompt BEFORE truncation so
+      // long portfolios never hide a crisis signal past INPUT_HARD_CAP * 6.
+      // Scoped to self_harm only so academic research on war, history, medicine,
+      // or literature is never blocked.
       if (typeof window !== 'undefined' && window.SafetyContentChecker && typeof window.SafetyContentChecker.check === 'function') {
         try {
           var _rhFlags = window.SafetyContentChecker.check(prompt);
@@ -2533,12 +3017,21 @@ function _alloE2T(key, fallback, params) {
               ok: false,
               blocked: true,
               blockedReason: 'safety_self_harm',
-              detail: 'We paused AI feedback here. Your wellbeing matters more than any project — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).',
+              detail: _alloE2T("research_hub.ui.safety_self_harm", "We paused AI feedback here. Your wellbeing matters more than any project — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line)."),
               traceId: traceId,
               latencyMs: 0,
             };
           }
         } catch (_) {}
+      }
+
+      // Scrub direct identifiers / API secrets before capping & sending to any LLM
+      prompt = _scrubResearchPii(prompt);
+      if (prompt.length > INPUT_HARD_CAP * 6) prompt = prompt.slice(0, INPUT_HARD_CAP * 6);
+
+      // Already aborted before dispatch — bail cleanly without charging quota
+      if (signal && signal.aborted) {
+        return { ok: false, blocked: true, blockedReason: 'aborted', detail: '', traceId: traceId, latencyMs: 0 };
       }
 
       // Network gate
@@ -2557,7 +3050,8 @@ function _alloE2T(key, fallback, params) {
         try { signal.addEventListener('abort', onExternalAbort, { once: true }); } catch (_) {}
       }
 
-      // Increment BEFORE the call so a double-Send race can't double-spend.
+      // Mark in-flight and increment BEFORE the call so a double-Send race can't double-spend.
+      inFlightByTp[flightKey] = true;
       setJournal(function (prev) {
         var next = Object.assign({}, prev);
         next.aiCallCount = (prev.aiCallCount || 0) + 1;
@@ -2599,6 +3093,7 @@ function _alloE2T(key, fallback, params) {
           });
         }
       } finally {
+        delete inFlightByTp[flightKey];
         if (timeoutId) clearTimeout(timeoutId);
         if (signal && onExternalAbort && typeof signal.removeEventListener === 'function') {
           try { signal.removeEventListener('abort', onExternalAbort); } catch (_) {}
@@ -2608,11 +3103,21 @@ function _alloE2T(key, fallback, params) {
       var latencyMs = nowMs() - t0;
       if (errorKind) {
         var copy = errorKind === 'aborted' ? '' :
-                   errorKind === 'timeout' ? 'The research coach took too long to respond. Try again in a moment.' :
-                   errorKind === 'rate_limit_upstream' ? "AlloBot is taking a quick breather. Try again in a minute." :
-                   errorKind === 'safety_blocked' ? "I can't respond to that. Want to try rephrasing?" :
-                   "Couldn't reach the AI service. Check your connection and try again.";
+                   errorKind === 'timeout' ? _alloE2T("research_hub.ui.ai_error_timeout", "The research coach took too long to respond. Try again in a moment.") :
+                   errorKind === 'rate_limit_upstream' ? _alloE2T("research_hub.ui.ai_error_rate_limit", "AlloBot is taking a quick breather. Try again in a minute.") :
+                   errorKind === 'safety_blocked' ? _alloE2T("research_hub.ui.ai_error_safety_blocked", "I can't respond to that. Want to try rephrasing?") :
+                   _alloE2T("research_hub.ui.ai_error_network", "Couldn't reach the AI service. Check your connection and try again.");
         return { ok: false, blocked: true, blockedReason: errorKind, detail: copy, traceId: traceId, latencyMs: latencyMs };
+      }
+
+      // Refund quota when the model returns an empty response
+      if (!String(rawText || '').trim()) {
+        setJournal(function (prev) {
+          var next = Object.assign({}, prev);
+          next.aiCallCount = Math.max(0, (prev.aiCallCount || 1) - 1);
+          return next;
+        });
+        return { ok: false, blocked: true, blockedReason: 'empty_response', detail: _alloE2T("research_hub.ui.ai_error_empty", "The research coach returned an empty response. Your question quota was refunded — try again."), traceId: traceId, latencyMs: latencyMs };
       }
 
       // Parse + strip pedagogical footguns + optional touchpoint validator.
@@ -2685,7 +3190,7 @@ function _alloE2T(key, fallback, params) {
           return next;
         });
         return { ok: false, blocked: true, blockedReason: 'validator_rejected',
-                 detail: validatorReject.rejectReason || 'AI response did not meet the lane rules. Try again.',
+                 detail: validatorReject.rejectReason || _alloE2T("research_hub.ui.validator_rejected", "AI response did not meet the lane rules. Try again."),
                  traceId: traceId, latencyMs: latencyMs };
       }
 
@@ -2720,13 +3225,14 @@ function _alloE2T(key, fallback, params) {
     var lane = props.lane;
     var onBack = props.onBack;
     return (
-      <div style={{
+      <div className="rh-card" style={{
         padding: '20px', borderRadius: '16px',
         background: '#ffffff', border: '1px dashed #cbd5e1',
         display: 'flex', flexDirection: 'column', gap: '14px',
       }}>
         <button
           type="button"
+          className="rh-btn-sec"
           onClick={onBack}
           style={{
             alignSelf: 'flex-start', minHeight: '44px',
@@ -2749,7 +3255,7 @@ function _alloE2T(key, fallback, params) {
         <p style={{ margin: 0, fontSize: '13px', color: '#334155', lineHeight: 1.55 }}>
           {bt(lane.blurb)}
         </p>
-        <div style={{
+        <div className="rh-callout" style={{
           padding: '12px 14px', borderRadius: '12px',
           background: '#fef3c7', border: '1px solid #fbbf24',
           fontSize: '12px', color: '#92400e', lineHeight: 1.5,
@@ -2763,7 +3269,7 @@ function _alloE2T(key, fallback, params) {
               'The Hub and your inquiry journal are working. This lane’s workspace failed to load — try closing and reopening the Research Hub, or reload the page.'}
           </p>
         </div>
-        <details style={{ fontSize: '12px', color: '#475569' }}>
+        <details className="rh-subcard" style={{ fontSize: '12px', color: '#475569' }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: '44px', display: 'flex', alignItems: 'center' }}>
             {t('research_hub.lane_preview_summary') || 'Preview the loop'}
           </summary>
@@ -2791,6 +3297,9 @@ function _alloE2T(key, fallback, params) {
       return selected[key] !== false;
     });
     var dialogRef = useRef(null);
+    var onCloseRef = useRef(props.onClose);
+    onCloseRef.current = props.onClose;
+    var backdropDownRef = useRef(false);
     useEffect(function () {
       if (!props.isOpen) return undefined;
       var root = dialogRef.current;
@@ -2800,7 +3309,7 @@ function _alloE2T(key, fallback, params) {
       if (trap) stack.push(trap);
       var getFocusable = function () {
         if (!root) return [];
-        return Array.from(root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+        return Array.from(root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], [tabindex]:not([tabindex="-1"])')).filter(function (el) {
           if (el.disabled || el.hidden || el.getAttribute('aria-hidden') === 'true' || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
           var closedDetails = el.closest('details:not([open])');
           return !closedDetails || (el.tagName === 'SUMMARY' && el.parentElement === closedDetails);
@@ -2817,7 +3326,7 @@ function _alloE2T(key, fallback, params) {
           var top = stack[stack.length - 1];
           if ((top && (top.root || top)) !== root) return;
         }
-        if (event.key === 'Escape') { if (event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); if (typeof props.onClose === 'function') props.onClose(); return; }
+        if (event.key === 'Escape') { if (event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); if (typeof onCloseRef.current === 'function') onCloseRef.current(); return; }
         if (event.key !== 'Tab' || !root) return;
         var items = getFocusable();
         if (!items.length) { event.preventDefault(); root.focus(); return; }
@@ -2836,32 +3345,42 @@ function _alloE2T(key, fallback, params) {
         }
         if (wasTop && previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
       };
-    }, [props.isOpen, props.onClose]);
+    }, [props.isOpen]);
     if (!props.isOpen) return null;
-    var datasetLabels = { overview: 'Inquiry overview', claims: 'Claim relationships', evidence: 'Evidence metadata', provenance: 'Provenance health' };
-    return <div role="presentation" onClick={function (event) { if (event.target === event.currentTarget && typeof props.onClose === 'function') props.onClose(); }} style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(15,23,42,0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+    var datasetLabels = {
+      overview: _alloE2T("research_hub.ui.allosheet_ds_overview", "Inquiry overview"),
+      claims: _alloE2T("research_hub.ui.allosheet_ds_claims", "Claim relationships"),
+      evidence: _alloE2T("research_hub.ui.allosheet_ds_evidence", "Evidence metadata"),
+      provenance: _alloE2T("research_hub.ui.allosheet_ds_provenance", "Provenance health"),
+    };
+    return <div role="presentation" onMouseDown={function (event) { backdropDownRef.current = event.target === event.currentTarget; }} onClick={function (event) { var shouldClose = backdropDownRef.current && event.target === event.currentTarget; backdropDownRef.current = false; if (shouldClose && typeof onCloseRef.current === 'function') onCloseRef.current(); }} style={{ position: 'fixed', inset: 0, zIndex: 310, background: 'rgba(15,23,42,0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="research-allosheet-title" aria-describedby="research-allosheet-description" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onClick={function (event) { event.stopPropagation(); }} style={{ width: '100%', maxWidth: '680px', maxHeight: '90vh', overflowY: 'auto', background: '#fff', borderRadius: '16px', boxShadow: '0 25px 70px rgba(0,0,0,.4)', padding: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div><h2 id="research-allosheet-title" style={{ margin: 0, fontSize: '18px', color: '#1e1b4b' }}>{_alloE2T("research_hub.ui.review_research_hub_summaries_in_allosheet", "Review Research Hub summaries in AlloSheet")}</h2><p id="research-allosheet-description" style={{ margin: '6px 0 0', fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>{bt(_alloE2T("research_hub.ui.choose_a_time_window_and_bounded", "Choose a time window and bounded metadata tables. Claim text, evidence text, citations, files, notes, stable IDs, and learner interpretation stay in Research Hub."))}</p></div>
-          <button type="button" onClick={props.onClose} aria-label={_alloE2T("research_hub.ui.close_research_hub_allosheet_review", "Close Research Hub AlloSheet review")} style={{ minWidth: '44px', minHeight: '44px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: '18px', fontWeight: 800 }}>×</button>
+          <button type="button" className="rh-btn-sec" onClick={props.onClose} aria-label={_alloE2T("research_hub.ui.close_research_hub_allosheet_review", "Close Research Hub AlloSheet review")} style={{ minWidth: '44px', minHeight: '44px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: '18px', fontWeight: 800 }}>×</button>
         </div>
         <div style={{ marginTop: '14px', display: 'grid', gap: '12px' }}>
           <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.date_window", "Date window")}<select aria-label={_alloE2T("research_hub.ui.research_hub_allosheet_date_window", "Research Hub AlloSheet date window")} value={props.dateRange} onChange={function (event) { props.onChangeDateRange(event.target.value); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', background: '#fff', color: '#0f172a' }}><option value="30d">{_alloE2T("research_hub.ui.last_30_days", "Last 30 days")}</option><option value="90d">{_alloE2T("research_hub.ui.last_90_days", "Last 90 days")}</option><option value="all">{_alloE2T("research_hub.ui.all_saved_inquiry_records", "All saved inquiry records")}</option></select></label>
-          <fieldset style={{ border: '1px solid #cbd5e1', borderRadius: '10px', padding: '10px 12px' }}><legend style={{ padding: '0 4px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.tables_to_include", "Tables to include")}</legend><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '8px' }}>{Object.keys(datasetLabels).map(function (key) { return <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '12px', color: '#334155' }}><input type="checkbox" checked={selected[key] !== false} onChange={function (event) { props.onChangeDataset(key, event.target.checked); }} />{datasetLabels[key]}</label>; })}</div></fieldset>
-          <div role="group" aria-label={_alloE2T("research_hub.ui.research_hub_allosheet_transfer_preview", "Research Hub AlloSheet transfer preview")} style={{ display: 'grid', gap: '8px' }}>{selectedTables.length ? selectedTables.map(function (table) { return <div key={table.id} style={{ border: '1px solid #cbd5e1', borderRadius: '9px', padding: '9px 10px', background: '#f8fafc' }}><strong style={{ display: 'block', fontSize: '12px', color: '#1e293b' }}>{table.title}</strong><span style={{ display: 'block', marginTop: '3px', fontSize: '12px', color: '#475569' }}>{(table.rows || []).length + (" " + _alloE2T("research_hub.ui.rows", "rows ·") + " ") + (table.columns || []).length + (" " + _alloE2T("research_hub.ui.bounded_fields", "bounded fields"))}</span></div>; }) : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#fff7ed', color: '#9a3412', fontSize: '12px' }}>{_alloE2T("research_hub.ui.select_at_least_one_table_to", "Select at least one table to continue.")}</div>}</div>
-          <div role="note" style={{ padding: '9px 10px', borderRadius: '9px', background: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '12px', lineHeight: 1.5 }}><strong>{_alloE2T("research_hub.ui.reduced_data_copy", "Reduced-data copy:")}</strong> {artifact.metadata && artifact.metadata.excludedUndatedCount ? artifact.metadata.excludedUndatedCount + (" " + _alloE2T("research_hub.ui.undated_record_s_are_outside_this", "undated record(s) are outside this bounded window.") + " ") : ''}{_alloE2T("research_hub.ui.allosheet_receives_status_counts_relationshi", "AlloSheet receives status, counts, relationship shape, method tags, and receipt health only. AI and writeback remain disabled.")}</div>
+          <fieldset className="rh-card" style={{ border: '1px solid #cbd5e1', borderRadius: '10px', padding: '10px 12px' }}><legend style={{ padding: '0 4px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.tables_to_include", "Tables to include")}</legend><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '8px' }}>{Object.keys(datasetLabels).map(function (key) { return <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '12px', color: '#334155' }}><input type="checkbox" checked={selected[key] !== false} onChange={function (event) { props.onChangeDataset(key, event.target.checked); }} />{datasetLabels[key]}</label>; })}</div></fieldset>
+          <div role="group" aria-label={_alloE2T("research_hub.ui.research_hub_allosheet_transfer_preview", "Research Hub AlloSheet transfer preview")} style={{ display: 'grid', gap: '8px' }}>{selectedTables.length ? selectedTables.map(function (table) { return <div key={table.id} className="rh-subcard" style={{ border: '1px solid #cbd5e1', borderRadius: '9px', padding: '9px 10px', background: '#f8fafc' }}><strong style={{ display: 'block', fontSize: '12px', color: '#1e293b' }}>{table.title}</strong><span style={{ display: 'block', marginTop: '3px', fontSize: '12px', color: '#475569' }}>{(table.rows || []).length + (" " + _alloE2T("research_hub.ui.rows", "rows ·") + " ") + (table.columns || []).length + (" " + _alloE2T("research_hub.ui.bounded_fields", "bounded fields"))}</span></div>; }) : <div className="rh-callout" role="status" style={{ padding: '10px', borderRadius: '8px', background: '#fff7ed', color: '#9a3412', fontSize: '12px' }}>{_alloE2T("research_hub.ui.select_at_least_one_table_to", "Select at least one table to continue.")}</div>}</div>
+          <div className="rh-callout" role="note" style={{ padding: '9px 10px', borderRadius: '9px', background: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '12px', lineHeight: 1.5 }}><strong>{_alloE2T("research_hub.ui.reduced_data_copy", "Reduced-data copy:")}</strong> {artifact.metadata && artifact.metadata.excludedUndatedCount ? artifact.metadata.excludedUndatedCount + (" " + _alloE2T("research_hub.ui.undated_record_s_are_outside_this", "undated record(s) are outside this bounded window.") + " ") : ''}{_alloE2T("research_hub.ui.allosheet_receives_status_counts_relationshi", "AlloSheet receives status, counts, relationship shape, method tags, and receipt health only. AI and writeback remain disabled.")}</div>
         </div>
-        <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}><button type="button" onClick={props.onClose} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button><button type="button" disabled={!selectedTables.length} onClick={function () { var result = typeof props.onTransfer === 'function' ? props.onTransfer(selectedTables) : null; if (result && typeof result.then === 'function') result.then(function () { if (typeof props.onClose === 'function') props.onClose(); }).catch(function () {}); else if (typeof props.onClose === 'function') props.onClose(); }} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: 0, background: selectedTables.length ? '#4338ca' : '#e2e8f0', color: selectedTables.length ? '#fff' : '#334155', fontWeight: 900 }}>{_alloE2T("research_hub.ui.open_selected_tables", "Open selected tables")}</button></div>
+        <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}><button type="button" className="rh-btn-sec" onClick={props.onClose} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button><button type="button" disabled={!selectedTables.length} onClick={function () { var result = typeof props.onTransfer === 'function' ? props.onTransfer(selectedTables) : null; if (result && typeof result.then === 'function') result.then(function () { if (typeof onCloseRef.current === 'function') onCloseRef.current(); }).catch(function () {}); else if (typeof onCloseRef.current === 'function') onCloseRef.current(); }} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: 0, background: selectedTables.length ? '#4338ca' : '#e2e8f0', color: selectedTables.length ? '#fff' : '#334155', fontWeight: 900 }}>{_alloE2T("research_hub.ui.open_selected_tables", "Open selected tables")}</button></div>
       </div>
     </div>;
   }
 
   function ResearchHub(props) {
+    _alloE2PropT = (typeof props.t === 'function') ? props.t : null;
     var t = (typeof props.t === 'function') ? props.t : function (k) { return k; };
     var isOpen = props.isOpen !== false;
     var onClose = props.onClose;
     var studentCodename = props.studentCodename || '';
-    var addToast = props.addToast || function () {};
+    var addToastRef = useRef(props.addToast || function () {});
+    addToastRef.current = props.addToast || function () {};
+    var addToast = useCallback(function (msg, kind) {
+      if (typeof addToastRef.current === 'function') addToastRef.current(msg, kind);
+    }, []);
     var isTeacherMode = props.isTeacherMode === true;
     var gradeLevel = props.gradeLevel;
     var dialogRef = useRef(null);
@@ -2874,6 +3393,8 @@ function _alloE2T(key, fallback, params) {
     var showExitHint = _exitHint[0]; var setShowExitHint = _exitHint[1];
     var _pendingCapture = useState(null);
     var pendingCapture = _pendingCapture[0]; var setPendingCapture = _pendingCapture[1];
+    var _inboxCount = useState(function () { return readCaptureInbox().length; });
+    var captureInboxCount = _inboxCount[0]; var setCaptureInboxCount = _inboxCount[1];
     var _captureNote = useState('');
     var captureNote = _captureNote[0]; var setCaptureNote = _captureNote[1];
     var _captureUncertainty = useState('');
@@ -2888,6 +3409,11 @@ function _alloE2T(key, fallback, params) {
     var importPreview = _importPreview[0]; var setImportPreview = _importPreview[1];
     var _mediaStatus = useState('checking');
     var mediaStatus = _mediaStatus[0]; var setMediaStatus = _mediaStatus[1];
+    var _bibStatus = useState('');
+    var bibCopyStatus = _bibStatus[0]; var setBibCopyStatus = _bibStatus[1];
+    var _auditOpen = useState(false);
+    var auditOpen = _auditOpen[0]; var setAuditOpen = _auditOpen[1];
+    var auditAutoOpenedRef = useRef(false);
     var _researchAlloOpen = useState(false);
     var researchAlloOpen = _researchAlloOpen[0]; var setResearchAlloOpen = _researchAlloOpen[1];
     var _researchAlloDateRange = useState('90d');
@@ -2978,6 +3504,7 @@ function _alloE2T(key, fallback, params) {
       } catch (_) {}
     }, [t]);
 
+    var closeResetDialogRef = useRef(null);
     useEffect(function () {
       if (!showResetConfirm) return undefined;
       var dialog = resetDialogRef.current;
@@ -2987,7 +3514,33 @@ function _alloE2T(key, fallback, params) {
       var stack = typeof window !== 'undefined' ? (window.__alloFocusTrapStack || (window.__alloFocusTrapStack = [])) : [];
       var trap = { root: dialog };
       stack.push(trap);
+      var onResetDocKeyDown = function (event) {
+        if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+        if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+        var top = stack.length ? stack[stack.length - 1] : null;
+        if (top && (top.root || top) !== dialog) return;
+        if (event.key === 'Escape') {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof closeResetDialogRef.current === 'function') closeResetDialogRef.current();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        var focusable = Array.from(dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+          if (el.disabled || el.hidden || el.getAttribute('aria-hidden') === 'true' || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+          var d = el.closest('details:not([open])');
+          return !d || (el.tagName === 'SUMMARY' && el.parentElement === d);
+        });
+        if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (!dialog.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      };
+      document.addEventListener('keydown', onResetDocKeyDown, true);
       return function () {
+        document.removeEventListener('keydown', onResetDocKeyDown, true);
         var idx = stack.lastIndexOf(trap);
         if (idx >= 0) stack.splice(idx, 1);
       };
@@ -3068,10 +3621,12 @@ function _alloE2T(key, fallback, params) {
     useEffect(function () {
       var offerCapture = function (event) {
         var item = event && event.detail;
+        setCaptureInboxCount(readCaptureInbox().length);
         if (item) setPendingCapture(function (current) { return current || item; });
       };
       if (isOpen) {
         var queued = readCaptureInbox();
+        setCaptureInboxCount(queued.length);
         if (queued.length) setPendingCapture(function (current) { return current || queued[0]; });
       }
       window.addEventListener('alloflow:research-capture', offerCapture);
@@ -3156,8 +3711,18 @@ function _alloE2T(key, fallback, params) {
     var researchProgress = Math.round(researchMilestones.filter(function (step) { return step.complete; }).length / researchMilestones.length * 100);
     var evidenceGraph = useMemo(function () { return buildEvidenceGraph(journal); }, [journal]);
     var inquiryAudit = useMemo(function () { return buildInquiryAudit(journal); }, [journal]);
+    useEffect(function () {
+      if (inquiryAudit.status === 'action_needed' && !auditAutoOpenedRef.current) {
+        auditAutoOpenedRef.current = true;
+        setAuditOpen(true);
+      } else if (inquiryAudit.status !== 'action_needed') {
+        auditAutoOpenedRef.current = false;
+      }
+    }, [inquiryAudit.status]);
     var integrationHealth = useMemo(function () { return summarizeIntegrationHealth(journal.capturedArtifacts || []); }, [journal.capturedArtifacts]);
     var storageHealth = useMemo(function () { return researchStorageHealth(journal); }, [journal]);
+    var cslCitations = useMemo(function () { return buildCslJson(journal); }, [journal]);
+    var ethicsChecks = useMemo(function () { return buildEthicsSelfCheck(journal, inquiryAudit); }, [journal, inquiryAudit]);
     var researchAlloArtifact = useMemo(function () {
       var builder = typeof props.buildResearchHubAlloSheetEnvelope === 'function' ? props.buildResearchHubAlloSheetEnvelope : buildResearchHubAlloSheetEnvelope;
       return builder({ journal: journal, graph: evidenceGraph, audit: inquiryAudit, integrationHealth: integrationHealth }, { dateRange: researchAlloDateRange, datasets: researchAlloDatasets });
@@ -3169,16 +3734,16 @@ function _alloE2T(key, fallback, params) {
     var legacyArtifacts = (journal.capturedArtifacts || []).filter(function (artifact) { return artifact && (!artifact.integrationContract || artifact.integrationContractStatus === 'legacy_contract'); });
     var recoveryAvailable = safeLocal(RECOVERY_STORAGE_KEY) != null;
     var researchNextMove = !researchMilestones[0].complete
-      ? 'Write a question worth investigating'
+      ? _alloE2T("research_hub.ui.next_move_question", "Write a question worth investigating")
       : !activeLane
-        ? 'Choose an inquiry approach that fits what you want to do'
+        ? _alloE2T("research_hub.ui.next_move_approach", "Choose an inquiry approach that fits what you want to do")
         : !researchMilestones[1].complete
-          ? 'Collect or log your first piece of evidence'
+          ? _alloE2T("research_hub.ui.next_move_evidence", "Collect or log your first piece of evidence")
           : !researchMilestones[2].complete
-            ? 'Develop a model, framing, or candidate idea'
+            ? _alloE2T("research_hub.ui.next_move_ideas", "Develop a model, framing, or candidate idea")
             : !researchMilestones[3].complete
-              ? 'Connect evidence to a claim or design decision'
-              : 'Revisit an earlier stage and strengthen your reasoning';
+              ? _alloE2T("research_hub.ui.next_move_claim", "Connect evidence to a claim or design decision")
+              : _alloE2T("research_hub.ui.next_move_revisit", "Revisit an earlier stage and strengthen your reasoning");
     var researchQuestionText = (journal.questionTitle || '').trim();
     var researchQuestionWords = researchQuestionText ? researchQuestionText.split(/\s+/).filter(Boolean).length : 0;
     var researchQuestionSignals = [
@@ -3193,13 +3758,20 @@ function _alloE2T(key, fallback, params) {
     function graphRecordId(node) {
       return node && node.record && node.record.id ? node.record.id : node && node.id ? node.id.replace(/^[^:]+:/, '') : '';
     }
+    function matchesGraphClaim(link, claimNode, claimId) {
+      if (!link || typeof link !== 'object') return false;
+      var linkedClaim = link.claimId || (link.claim && link.claim.id) || link.claim;
+      if (linkedClaim == null) return false;
+      if (String(linkedClaim) === String(claimId)) return true;
+      var claimText = claimNode && claimNode.record && typeof claimNode.record.text === 'string' ? claimNode.record.text : '';
+      return !!(claimText && String(linkedClaim) === claimText);
+    }
     function removeGraphRelationshipFromJournal(previous, payload) {
       var next = Object.assign({}, previous);
       var claimId = graphRecordId(payload.claimNode);
       var evidenceId = graphRecordId(payload.evidenceNode);
       next.claimEvidenceLinks = (previous.claimEvidenceLinks || []).map(function (link) {
-        var linkedClaim = link && (link.claimId || link.claim && link.claim.id || link.claim);
-        if (String(linkedClaim) !== String(claimId)) return link;
+        if (!matchesGraphClaim(link, payload.claimNode, claimId)) return link;
         var copy = Object.assign({}, link);
         copy.evidenceIds = (link.evidenceIds || []).filter(function (id) { return String(id) !== String(evidenceId); });
         copy.counterEvidenceIds = (link.counterEvidenceIds || link.counterevidenceIds || []).filter(function (id) { return String(id) !== String(evidenceId); });
@@ -3229,54 +3801,79 @@ function _alloE2T(key, fallback, params) {
     var saveEvidenceRelationship = useCallback(function (payload) {
       var claimId = graphRecordId(payload && payload.claimNode);
       var evidenceId = graphRecordId(payload && payload.evidenceNode);
-      if (!claimId || !evidenceId) { addToast(_alloE2T("research_hub.ui.this_relationship_cannot_be_saved_until", "This relationship cannot be saved until both records have stable IDs."), 'error'); return; }
+      if (!claimId || !evidenceId) { addToast(tr(t, "research_hub.ui.this_relationship_cannot_be_saved_until", "This relationship cannot be saved until both records have stable IDs."), 'error'); return; }
       setJournal(function (previous) {
+        var existingMatch = (previous.claimEvidenceLinks || []).filter(function (link) {
+          if (!matchesGraphClaim(link, payload.claimNode, claimId)) return false;
+          var origEvId = payload && payload.originalEvidenceNode ? graphRecordId(payload.originalEvidenceNode) : evidenceId;
+          var ids = (link.evidenceIds || []).concat(link.counterEvidenceIds || link.counterevidenceIds || []);
+          return ids.some(function (id) { return String(id) === String(origEvId); });
+        })[0] || null;
         var next = previous;
         if (payload && payload.originalEvidenceNode && graphRecordId(payload.originalEvidenceNode) !== evidenceId) {
           next = removeGraphRelationshipFromJournal(next, { claimNode: payload.claimNode, evidenceNode: payload.originalEvidenceNode, edge: payload.originalEdge || null });
         }
         next = removeGraphRelationshipFromJournal(next, payload || {});
-        next.claimEvidenceLinks = (next.claimEvidenceLinks || []).concat([{
+        var newLink = {
           id: researchId('relationship_'), claimId: claimId, evidenceIds: [evidenceId],
           relationship: payload.relationship || 'supports', warrant: String(payload.warrant || '').slice(0, 900),
           methodPackId: previous.activeMethodPack || null, inquiryEpisodeId: previous.activeInquiryEpisodeId || null, ts: Date.now()
-        }]);
+        };
+        if (existingMatch && existingMatch.qualifier) newLink.qualifier = existingMatch.qualifier;
+        if (existingMatch && existingMatch.rebuttal) newLink.rebuttal = existingMatch.rebuttal;
+        next.claimEvidenceLinks = (next.claimEvidenceLinks || []).concat([newLink]);
         return next;
       });
-      addToast(_alloE2T("research_hub.ui.evidence_relationship_saved_with_its_warrant", "Evidence relationship saved with its warrant."), 'success');
-    }, []);
+      addToast(tr(t, "research_hub.ui.evidence_relationship_saved_with_its_warrant", "Evidence relationship saved with its warrant."), 'success');
+    }, [t, addToast]);
     var removeEvidenceRelationship = useCallback(function (payload) {
       setJournal(function (previous) { return removeGraphRelationshipFromJournal(previous, payload || {}); });
-      addToast(_alloE2T("research_hub.ui.evidence_relationship_removed_the_underlying", "Evidence relationship removed. The underlying records were kept."), 'success');
-    }, []);
+      addToast(tr(t, "research_hub.ui.evidence_relationship_removed_the_underlying", "Evidence relationship removed. The underlying records were kept."), 'success');
+    }, [t, addToast]);
 
     var handlePortfolioFile = useCallback(function (event) {
       var file = event && event.target && event.target.files && event.target.files[0];
       if (!file) return;
-      if (file.size > MAX_PORTFOLIO_IMPORT_BYTES) { setImportPreview({ ok: false, errors: ['The selected file exceeds the 12 MB import limit.'] }); event.target.value = ''; return; }
+      if (file.size > MAX_PORTFOLIO_IMPORT_BYTES) { setImportPreview({ ok: false, errors: [_alloE2T("research_hub.ui.import_file_too_large", "The selected file exceeds the 12 MB import limit.")] }); event.target.value = ''; return; }
       file.text().then(function (raw) {
         var parsed = parsePortfolioImport(raw);
         parsed.fileName = file.name;
         setImportPreview(parsed);
-      }).catch(function () { setImportPreview({ ok: false, errors: ['The selected file could not be read.'] }); });
+      }).catch(function () { setImportPreview({ ok: false, errors: [_alloE2T("research_hub.ui.import_file_unreadable", "The selected file could not be read.")] }); });
       event.target.value = '';
     }, []);
     var applyPortfolioImport = useCallback(function (mode) {
       if (!importPreview || !importPreview.ok) return;
-      writeRecoverySnapshot(journal, 'before_import_' + mode);
+      var backedUp = writeRecoverySnapshot(journal, 'before_import_' + mode);
       var result = mergeImportedJournal(journal, importPreview.journal, mode);
       if (!result.ok) { setImportPreview(Object.assign({}, importPreview, { ok: false, errors: result.errors })); return; }
       setJournal(result.journal);
       setImportPreview(null);
-      addToast(mode === 'replace' ? _alloE2T("research_hub.ui.portfolio_replaced_the_previous_version_is", "Portfolio replaced. The previous version is available as a recovery snapshot.") : _alloE2T("research_hub.ui.portfolio_merged_the_previous_version_is", "Portfolio merged. The previous version is available as a recovery snapshot."), 'success');
-    }, [importPreview, journal]);
+      hydrateResearchMedia(result.journal).then(function (hydratedRes) {
+        if (hydratedRes.hydrated && hydratedRes.mediaByRef) {
+          setJournalState(function (prev) { return applyHydratedResearchMedia(prev, hydratedRes.mediaByRef); });
+        }
+        setMediaStatus(hydratedRes.missing.length ? 'missing' : hydratedRes.hydrated ? 'hydrated' : 'ready');
+      });
+      if (!backedUp) {
+        addToast(tr(t, "research_hub.ui.import_done_no_backup", "Portfolio imported, but browser storage could not save a pre-import recovery snapshot."), 'warning');
+      } else {
+        addToast(mode === 'replace' ? tr(t, "research_hub.ui.portfolio_replaced_the_previous_version_is", "Portfolio replaced. The previous version is available as a recovery snapshot.") : tr(t, "research_hub.ui.portfolio_merged_the_previous_version_is", "Portfolio merged. The previous version is available as a recovery snapshot."), 'success');
+      }
+    }, [importPreview, journal, t, addToast]);
     var restoreRecoveryPortfolio = useCallback(function () {
       var recovery = readRecoverySnapshot();
-      if (!recovery.ok) { addToast(recovery.errors.join(' '), 'error'); return; }
+      if (!recovery.ok) { addToast(tr(t, "research_hub.ui.recovery_restore_failed", recovery.errors.join(' ') || "Recovery snapshot could not be restored."), 'error'); return; }
       writeRecoverySnapshot(journal, 'before_recovery_restore');
       setJournal(recovery.journal);
-      addToast(_alloE2T("research_hub.ui.recovery_snapshot_restored", "Recovery snapshot restored."), 'success');
-    }, [journal]);
+      hydrateResearchMedia(recovery.journal).then(function (hydratedRes) {
+        if (hydratedRes.hydrated && hydratedRes.mediaByRef) {
+          setJournalState(function (prev) { return applyHydratedResearchMedia(prev, hydratedRes.mediaByRef); });
+        }
+        setMediaStatus(hydratedRes.missing.length ? 'missing' : hydratedRes.hydrated ? 'hydrated' : 'ready');
+      });
+      addToast(tr(t, "research_hub.ui.recovery_snapshot_restored", "Recovery snapshot restored."), 'success');
+    }, [journal, t, addToast]);
     var setActiveLane = useCallback(function (laneId) {
       setJournal(function (prev) {
         var next = Object.assign({}, prev);
@@ -3309,6 +3906,7 @@ function _alloE2T(key, fallback, params) {
     var advanceCaptureQueue = function (handledId) {
       removeCaptureInboxItem(handledId);
       var remaining = readCaptureInbox();
+      setCaptureInboxCount(remaining.length);
       setPendingCapture(remaining.length ? remaining[0] : null);
       setCaptureNote('');
       setCaptureUncertainty('');
@@ -3321,7 +3919,12 @@ function _alloE2T(key, fallback, params) {
 
     var acceptPendingCapture = function () {
       if (!pendingCapture) return;
+      if (journal.loadWarning) {
+        addToast(tr(t, "research_hub.ui.capture_blocked_read_only", "Portfolio is in read-only recovery mode. Download a recovery copy before approving queued captures."), 'error');
+        return;
+      }
       var accepted = pendingCapture;
+      var learnerPrefix = _alloE2T("research_hub.ui.learner_note_prefix", " Learner note: ");
       setJournal(function (prev) {
         var now = Date.now();
         var next = Object.assign({}, prev);
@@ -3349,7 +3952,7 @@ function _alloE2T(key, fallback, params) {
         if (captureAsEvidence) {
           next.evidenceCards = (prev.evidenceCards || []).concat([{
             id: researchId('ev_tool_'), ts: now, kind: 'text', tag: 'tool evidence',
-            text: artifact.summary + (artifact.learnerNote ? ' Learner note: ' + artifact.learnerNote : ''),
+            text: artifact.summary + (artifact.learnerNote ? learnerPrefix + artifact.learnerNote : ''),
             toolArtifactId: artifact.id, sourceToolId: artifact.sourceToolId,
             methodPackId: pack.id, inquiryEpisodeId: episodeId
           }]);
@@ -3357,7 +3960,7 @@ function _alloE2T(key, fallback, params) {
         next.updatedAt = now;
         return next;
       });
-      addToast((_alloE2T("research_hub.ui.saved", "Saved") + " ") + accepted.title + (" " + _alloE2T("research_hub.ui.to_the_inquiry_portfolio_for_learner", "to the Inquiry Portfolio for learner review.")), 'success');
+      addToast(tr(t, "research_hub.ui.capture_saved_toast", "Saved {title} to the Inquiry Portfolio for learner review.", { title: accepted.title }), 'success');
       advanceCaptureQueue(accepted.id);
     };
     var downloadInquiryPortfolio = function () {
@@ -3374,60 +3977,89 @@ function _alloE2T(key, fallback, params) {
         interoperability: { webAnnotation: 'W3C Web Annotation Data Model', citations: 'CSL-JSON', researchPackage: 'RO-Crate 1.3' },
         journal: journal,
       };
-      if (!downloadJsonFile('alloflow-inquiry-portfolio.json', payload)) addToast(_alloE2T("research_hub.ui.portfolio_download_is_unavailable_in_this", "Portfolio download is unavailable in this browser."), 'error');
+      if (!downloadJsonFile('alloflow-inquiry-portfolio.json', payload)) addToast(tr(t, "research_hub.ui.portfolio_download_is_unavailable_in_this", "Portfolio download is unavailable in this browser."), 'error');
+    };
+    var downloadPortfolioMarkdown = function () {
+      var md = buildInquiryPortfolioMarkdown(journal, evidenceGraph, inquiryAudit);
+      if (!downloadTextFile('alloflow-inquiry-portfolio.md', md, 'text/markdown;charset=utf-8')) addToast(tr(t, "research_hub.ui.markdown_download_unavailable", "Markdown portfolio download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.markdown_downloaded", "Human-readable Inquiry Portfolio summary (.md) downloaded."), 'success');
+    };
+    var copyBibliography = function () {
+      if (!cslCitations.length) return;
+      var lines = cslCitations.map(function (entry, idx) { return (idx + 1) + '. ' + formatCslReference(entry).text; }).join('\n');
+      copyResearchText(lines).then(function (ok) {
+        if (ok) {
+          setBibCopyStatus(_alloE2T("research_hub.ui.bib_copied", "Bibliography copied to clipboard."));
+          addToast(tr(t, "research_hub.ui.bib_copied", "Bibliography copied to clipboard."), 'success');
+        } else {
+          setBibCopyStatus(_alloE2T("research_hub.ui.bib_copy_failed", "Clipboard access was unavailable. Use CSL citations or Markdown export instead."));
+        }
+      });
     };
 
     var downloadEvidenceGraph = function () {
       var validation = validateEvidenceGraph(evidenceGraph);
-      if (!validation.ok) { addToast((_alloE2T("research_hub.ui.evidence_graph_export_blocked", "Evidence graph export blocked:") + " ") + validation.errors[0], 'error'); return; }
-      if (!downloadJsonFile('alloflow-evidence-graph.json', evidenceGraph)) addToast(_alloE2T("research_hub.ui.evidence_graph_download_is_unavailable_in", "Evidence graph download is unavailable in this browser."), 'error');
-      else addToast(_alloE2T("research_hub.ui.evidence_graph_downloaded_with_explicit_clai", "Evidence graph downloaded with explicit claims, evidence, warrants, and counterevidence relationships."), 'success');
+      if (!validation.ok) { addToast(tr(t, "research_hub.ui.evidence_graph_export_blocked_detail", "Evidence graph export blocked: {reason}", { reason: validation.errors[0] }), 'error'); return; }
+      if (!downloadJsonFile('alloflow-evidence-graph.json', evidenceGraph)) addToast(tr(t, "research_hub.ui.evidence_graph_download_is_unavailable_in", "Evidence graph download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.evidence_graph_downloaded_with_explicit_clai", "Evidence graph downloaded with explicit claims, evidence, warrants, and counterevidence relationships."), 'success');
     };
     var downloadWebAnnotations = function () {
       var annotations = buildW3CWebAnnotations(journal, evidenceGraph);
-      if (!downloadJsonFile('alloflow-web-annotations.jsonld', annotations)) addToast(_alloE2T("research_hub.ui.web_annotation_download_is_unavailable_in", "Web Annotation download is unavailable in this browser."), 'error');
-      else addToast(_alloE2T("research_hub.ui.w3c_web_annotation_json_ld_downloaded", "W3C Web Annotation JSON-LD downloaded."), 'success');
+      if (!downloadJsonFile('alloflow-web-annotations.jsonld', annotations)) addToast(tr(t, "research_hub.ui.web_annotation_download_is_unavailable_in", "Web Annotation download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.w3c_web_annotation_json_ld_downloaded", "W3C Web Annotation JSON-LD downloaded."), 'success');
     };
     var downloadCslCitations = function () {
       var citations = buildCslJson(journal);
-      if (!downloadJsonFile('alloflow-citations.json', citations)) addToast(_alloE2T("research_hub.ui.citation_download_is_unavailable_in_this", "Citation download is unavailable in this browser."), 'error');
-      else addToast(_alloE2T("research_hub.ui.csl_compatible_citation_records_downloaded", "CSL-compatible citation records downloaded."), 'success');
+      if (!downloadJsonFile('alloflow-citations.json', citations)) addToast(tr(t, "research_hub.ui.citation_download_is_unavailable_in_this", "Citation download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.csl_compatible_citation_records_downloaded", "CSL-compatible citation records downloaded."), 'success');
     };
     var downloadRoCrate = function () {
       var crate = buildRoCrate(journal, evidenceGraph);
-      if (!downloadJsonFile('ro-crate-metadata.json', crate)) addToast(_alloE2T("research_hub.ui.ro_crate_metadata_download_is_unavailable", "RO-Crate metadata download is unavailable in this browser."), 'error');
-      else addToast(_alloE2T("research_hub.ui.ro_crate_1_3_metadata_downloaded", "RO-Crate 1.3 metadata downloaded. Keep it with the portfolio files it describes."), 'success');
+      if (!downloadJsonFile('ro-crate-metadata.json', crate)) addToast(tr(t, "research_hub.ui.ro_crate_metadata_download_is_unavailable", "RO-Crate metadata download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.ro_crate_1_3_metadata_downloaded", "RO-Crate 1.3 metadata downloaded. Keep it with the portfolio files it describes."), 'success');
     };
     var downloadInteroperabilityBundle = function () {
       var bundle = buildInteroperabilityBundle(journal);
       var validation = validateInteroperabilityBundle(bundle);
-      if (!validation.ok) { addToast((_alloE2T("research_hub.ui.interoperability_export_blocked", "Interoperability export blocked:") + " ") + validation.errors[0], 'error'); return; }
-      if (!downloadJsonFile('alloflow-inquiry-interoperability-bundle.json', bundle)) addToast(_alloE2T("research_hub.ui.interoperability_bundle_download_is_unavaila", "Interoperability bundle download is unavailable in this browser."), 'error');
-      else addToast(_alloE2T("research_hub.ui.portable_portfolio_evidence_graph_annotation", "Portable portfolio, evidence graph, annotations, citations, and RO-Crate metadata downloaded as one validated bundle."), 'success');
+      if (!validation.ok) { addToast(tr(t, "research_hub.ui.interoperability_export_blocked_detail", "Interoperability export blocked: {reason}", { reason: validation.errors[0] }), 'error'); return; }
+      if (!downloadJsonFile('alloflow-inquiry-interoperability-bundle.json', bundle)) addToast(tr(t, "research_hub.ui.interoperability_bundle_download_is_unavaila", "Interoperability bundle download is unavailable in this browser."), 'error');
+      else addToast(tr(t, "research_hub.ui.portable_portfolio_evidence_graph_annotation", "Portable portfolio, evidence graph, annotations, citations, and RO-Crate metadata downloaded as one validated bundle."), 'success');
     };
     var downloadToolArtifactArchive = function () {
       var artifacts = journal.capturedArtifacts || [];
-      if (!artifacts.length) { addToast(_alloE2T("research_hub.ui.there_are_no_approved_tool_artifacts", "There are no approved tool artifacts to archive."), 'info'); return; }
+      if (!artifacts.length) { addToast(tr(t, "research_hub.ui.there_are_no_approved_tool_artifacts", "There are no approved tool artifacts to archive."), 'info'); return; }
       var linkedEvidence = (journal.evidenceCards || []).filter(function (card) { return card && card.toolArtifactId; });
       var payload = { format: 'alloflow-tool-artifact-archive', schemaVersion: 1, exportedAt: new Date().toISOString(), artifacts: artifacts, linkedEvidenceCards: linkedEvidence };
       if (downloadJsonFile('alloflow-tool-artifact-archive.json', payload)) {
         setArtifactArchiveReady(true);
-        addToast(_alloE2T("research_hub.ui.artifact_archive_downloaded_review_the_file", "Artifact archive downloaded. Review the file before choosing the removal step."), 'success');
-      } else addToast(_alloE2T("research_hub.ui.artifact_archive_download_is_unavailable_in", "Artifact archive download is unavailable in this browser."), 'error');
+        addToast(tr(t, "research_hub.ui.artifact_archive_downloaded_review_the_file", "Artifact archive downloaded. Review the file before choosing the removal step."), 'success');
+      } else addToast(tr(t, "research_hub.ui.artifact_archive_download_is_unavailable_in", "Artifact archive download is unavailable in this browser."), 'error');
     };
 
     var removeDownloadedToolArtifacts = function () {
       if (!artifactArchiveReady) return;
       setJournal(function (prev) {
-        var archivedIds = (prev.capturedArtifacts || []).map(function (artifact) { return artifact.id; });
+        var archivedIds = (prev.capturedArtifacts || []).map(function (artifact) { return artifact && artifact.id; }).filter(Boolean);
+        var removedEvIds = (prev.evidenceCards || []).filter(function (card) { return card && card.toolArtifactId && archivedIds.indexOf(card.toolArtifactId) !== -1; }).map(function (card) { return card.id; }).filter(Boolean);
+        var droppedIds = archivedIds.concat(removedEvIds);
         var next = Object.assign({}, prev);
         next.capturedArtifacts = [];
-        next.evidenceCards = (prev.evidenceCards || []).filter(function (card) { return !card.toolArtifactId || archivedIds.indexOf(card.toolArtifactId) === -1; });
+        next.evidenceCards = (prev.evidenceCards || []).filter(function (card) { return !card || !card.toolArtifactId || archivedIds.indexOf(card.toolArtifactId) === -1; });
+        if (droppedIds.length && Array.isArray(prev.claimEvidenceLinks)) {
+          next.claimEvidenceLinks = prev.claimEvidenceLinks.map(function (link) {
+            if (!link || typeof link !== 'object') return link;
+            var copy = Object.assign({}, link);
+            copy.evidenceIds = (link.evidenceIds || []).filter(function (id) { return droppedIds.indexOf(id) === -1; });
+            copy.counterEvidenceIds = (link.counterEvidenceIds || link.counterevidenceIds || []).filter(function (id) { return droppedIds.indexOf(id) === -1; });
+            delete copy.counterevidenceIds;
+            return copy;
+          }).filter(function (link) { return !link || (link.evidenceIds || []).length || (link.counterEvidenceIds || []).length; });
+        }
         next.updatedAt = Date.now();
         return next;
       });
       setArtifactArchiveReady(false);
-      addToast(_alloE2T("research_hub.ui.downloaded_tool_artifacts_and_their_linked", "Downloaded tool artifacts and their linked evidence cards were removed from this device."), 'success');
+      addToast(tr(t, "research_hub.ui.downloaded_tool_artifacts_and_their_linked", "Downloaded tool artifacts and their linked evidence cards were removed from this device."), 'success');
     };
 
     var saveLegacyArtifactContext = function (artifactId) {
@@ -3444,7 +4076,7 @@ function _alloE2T(key, fallback, params) {
         return next;
       });
       setLegacyDrafts(function (prev) { var next = Object.assign({}, prev); delete next[artifactId]; return next; });
-      addToast(_alloE2T("research_hub.ui.legacy_context_saved_without_claiming_missin", "Legacy context saved without claiming missing original provenance."), 'success');
+      addToast(tr(t, "research_hub.ui.legacy_context_saved_without_claiming_missin", "Legacy context saved without claiming missing original provenance."), 'success');
     };
     var downloadRecoveryCopy = function () {
       var raw = safeLocal(STORAGE_KEY);
@@ -3465,12 +4097,14 @@ function _alloE2T(key, fallback, params) {
         else if (closeButtonRef.current) closeButtonRef.current.focus();
       }, 0);
     }, []);
+    closeResetDialogRef.current = closeResetDialog;
 
     var confirmClearJournal = useCallback(function () {
-      writeRecoverySnapshot(journal, 'before_reset');
+      var backupOk = writeRecoverySnapshot(journal, 'before_reset');
       invalidateJournalSaves();
       skipNextCleanupSaveRef.current = true;
-      clearResearchMediaStore();
+      if (backupOk) persistResearchMedia({ entries: [], refs: [] });
+      else clearResearchMediaStore();
       var fresh = emptyJournal();
       // Preserve dev level — most likely the same student.
       fresh.devLevel = journal.devLevel;
@@ -3526,6 +4160,24 @@ function _alloE2T(key, fallback, params) {
     };
     var canOpenResearchReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
 
+    var importDiff = null;
+    if (importPreview && importPreview.ok && importPreview.journal) {
+      var curClaims = (journal.claims || []).length + (journal.designClaims || []).length + (journal.humanitiesPosition ? 1 : 0);
+      var curEvidence = (journal.evidenceCards || []).length + (journal.sources || []).length + (journal.capturedArtifacts || []).length;
+      var curRevisions = (journal.modelSnapshots || []).length + (journal.buildLog || []).length + (journal.loopBacks || []).length;
+      var mergedCheck = mergeImportedJournal(journal, importPreview.journal, 'merge');
+      var mergedJournal = mergedCheck && mergedCheck.ok ? mergedCheck.journal : null;
+      var mergedClaims = mergedJournal ? (mergedJournal.claims || []).length + (mergedJournal.designClaims || []).length + (mergedJournal.humanitiesPosition ? 1 : 0) : curClaims;
+      var mergedEvidence = mergedJournal ? (mergedJournal.evidenceCards || []).length + (mergedJournal.sources || []).length + (mergedJournal.capturedArtifacts || []).length : curEvidence;
+      var mergedRevisions = mergedJournal ? (mergedJournal.modelSnapshots || []).length + (mergedJournal.buildLog || []).length + (mergedJournal.loopBacks || []).length : curRevisions;
+      importDiff = {
+        curClaims: curClaims, curEvidence: curEvidence, curRevisions: curRevisions,
+        addClaims: Math.max(0, mergedClaims - curClaims),
+        addEvidence: Math.max(0, mergedEvidence - curEvidence),
+        addRevisions: Math.max(0, mergedRevisions - curRevisions),
+      };
+    }
+
     if (!isOpen) return null;
 
     return (
@@ -3560,7 +4212,7 @@ function _alloE2T(key, fallback, params) {
           }}
         >
           {/* Header */}
-          <div style={{
+          <div className="rh-header" style={{
             padding: '16px 22px',
             background: 'linear-gradient(135deg, #312e81 0%, #5b21b6 100%)',
             color: '#fff',
@@ -3568,7 +4220,6 @@ function _alloE2T(key, fallback, params) {
             gap: '12px', flexWrap: 'wrap',
             borderRadius: '20px 20px 0 0',
           }}>
-            <style>{'.theme-contrast [data-help-key="research_hub"] [role="dialog"], .theme-contrast [data-help-key="research_hub"] [role="note"], .theme-contrast [data-help-key="research_hub"] [data-research-method-pack], .theme-contrast [data-help-key="research_hub"] [data-research-lane-match], .theme-contrast [data-help-key="research_hub"] [data-research-question-coach], .theme-contrast [data-help-key="research_hub"] [data-research-question-coach] div, .theme-contrast [data-help-key="research_hub"] :is(input, textarea, select, label), .theme-contrast [data-help-key="research_hub"] details { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; } .theme-contrast [data-help-key="research_hub"] [data-research-method-pack] * { background: transparent !important; background-image: none !important; } .theme-contrast [data-help-key="research_hub"] [role="dialog"] > div:first-of-type { background: #000000 !important; background-image: none !important; border-bottom: 2px solid #ffff00 !important; } .theme-contrast [data-help-key="research_hub"] :is(span, p, div, h2, h3, strong):not(button):not(button *) { color: #ffff00 !important; } .theme-contrast [data-help-key="research_hub"] button:not(:hover) { background: #000000 !important; background-image: none !important; color: #00ff00 !important; border-color: #00ff00 !important; } .theme-contrast [data-help-key="research_hub"] button:not(:hover) * { color: #00ff00 !important; }'}</style>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <span aria-hidden="true" style={{ fontSize: '28px' }}>{'\u{1F50D}'}</span>
               <div>
@@ -3668,17 +4319,17 @@ function _alloE2T(key, fallback, params) {
               {educatorViewOn ? (t('research_hub.educator_view_on') || 'Educator view') : activeLane ? activeLane.label : (t('research_hub.method_selector_title') || 'Choose an inquiry approach')}
             </div>
             {showExitHint && (
-              <div data-research-exit-hint="true" role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1e3a8a' }}>
+              <div className="rh-callout" data-research-exit-hint="true" role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1e3a8a' }}>
                 <span aria-hidden="true" style={{ fontSize: '16px' }}>{'💾'}</span>
                 <div style={{ flex: 1, fontSize: '12px', lineHeight: 1.5 }}><strong>{_alloE2T("research_hub.ui.your_research_hub_stayed_open", "Your Research Hub stayed open.")}</strong> {_alloE2T("research_hub.ui.clicking_outside_no_longer_closes_it", "Clicking outside no longer closes it, so downloads, resource packs, and saved files are less likely to interrupt your work. Use Close or press Escape when you are finished.")}</div>
-                <button type="button" onClick={function () { setShowExitHint(false); }} aria-label={_alloE2T("research_hub.ui.got_it_dismiss_saved_work_reminder", "Got it — dismiss saved-work reminder")} style={{ minHeight: '44px', border: '1px solid #bfdbfe', borderRadius: '8px', background: '#fff', color: '#1e40af', padding: '8px 12px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.got_it", "Got it")}</button>
+                <button type="button" className="rh-btn-sec" onClick={function () { setShowExitHint(false); }} aria-label={_alloE2T("research_hub.ui.got_it_dismiss_saved_work_reminder", "Got it — dismiss saved-work reminder")} style={{ minHeight: '44px', border: '1px solid #bfdbfe', borderRadius: '8px', background: '#fff', color: '#1e40af', padding: '8px 12px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.got_it", "Got it")}</button>
               </div>
             )}
             {journal.loadWarning && (
-              <div role="alert" data-research-recovery-warning="true" style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid #f59e0b', background: '#fffbeb', color: '#78350f' }}>
+              <div className="rh-callout" role="alert" data-research-recovery-warning="true" style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid #f59e0b', background: '#fffbeb', color: '#78350f' }}>
                 <strong>{_alloE2T("research_hub.ui.read_only_recovery_mode", "Read-only recovery mode")}</strong>
                 <p style={{ margin: '4px 0 8px', fontSize: '12px', lineHeight: 1.5 }}>{journal.loadWarning}</p>
-                <button type="button" onClick={downloadRecoveryCopy} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '9px', border: '1px solid #d97706', background: '#fff', color: '#92400e', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_untouched_recovery_copy", "Download untouched recovery copy")}</button>
+                <button type="button" className="rh-btn-sec" onClick={downloadRecoveryCopy} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '9px', border: '1px solid #d97706', background: '#fff', color: '#92400e', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_untouched_recovery_copy", "Download untouched recovery copy")}</button>
               </div>
             )}
             {researchAlloOpen && <ResearchAlloSheetReviewDialog
@@ -3693,20 +4344,20 @@ function _alloE2T(key, fallback, params) {
               onTransfer={openResearchAlloSheet}
             />}
             {pendingCapture && (
-              <section data-research-capture-review="true" aria-labelledby="research-capture-review-title" style={{ padding: '14px', borderRadius: '15px', border: '2px solid #0d9488', background: 'linear-gradient(135deg,#f0fdfa,#ffffff)' }}>
+              <section className="rh-card" data-research-capture-review="true" aria-labelledby="research-capture-review-title" style={{ padding: '14px', borderRadius: '15px', border: '2px solid #0d9488', background: 'linear-gradient(135deg,#f0fdfa,#ffffff)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                   <div>
                     <div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#0f766e' }}>{_alloE2T("research_hub.ui.tool_artifact_awaiting_your_approval", "Tool artifact awaiting your approval")}</div>
                     <h3 id="research-capture-review-title" style={{ margin: '3px 0 0', fontSize: '15px', color: '#134e4a' }}>{pendingCapture.title}</h3>
                     <div style={{ marginTop: '3px', fontSize: '12px', color: '#475569' }}>{pendingCapture.sourceToolName + ' · ' + pendingCapture.artifactKind}</div>
                   </div>
-                  <span style={{ fontSize: '12px', fontWeight: 900, color: '#0f766e' }}>{readCaptureInbox().length + ' queued'}</span>
+                  <span style={{ fontSize: '12px', fontWeight: 900, color: '#0f766e' }}>{_alloE2T("research_hub.ui.queued_count", "{count} queued", { count: captureInboxCount })}</span>
                 </div>
                 <p style={{ margin: '9px 0 0', fontSize: '12px', lineHeight: 1.55, color: '#334155' }}>{pendingCapture.summary}</p>
-                {pendingCapture.privacyFindings && pendingCapture.privacyFindings.length > 0 && <div data-capture-privacy-findings="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', background: '#f5f3ff', border: '1px solid #c4b5fd', fontSize: '12px', color: '#5b21b6' }}><strong>{_alloE2T("research_hub.ui.automated_privacy_checks", "Automated privacy checks:")}</strong> {pendingCapture.privacyFindings.map(function (finding) { return finding.code + (finding.count ? ' ×' + finding.count : ''); }).join(' · ')}</div>}
-                <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '9px', background: '#ecfeff', fontSize: '12px', color: '#155e75' }}><strong>{_alloE2T("research_hub.ui.privacy_provenance", "Privacy/provenance:")}</strong> {(pendingCapture.provenance && pendingCapture.provenance.privacy) || _alloE2T("research_hub.ui.no_raw_files_or_direct_identifiers", "No raw files or direct identifiers included.")}</div>
+                {pendingCapture.privacyFindings && pendingCapture.privacyFindings.length > 0 && <div className="rh-callout" data-capture-privacy-findings="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', background: '#f5f3ff', border: '1px solid #c4b5fd', fontSize: '12px', color: '#5b21b6' }}><strong>{_alloE2T("research_hub.ui.automated_privacy_checks", "Automated privacy checks:")}</strong> {pendingCapture.privacyFindings.map(function (finding) { return finding.code + (finding.count ? ' ×' + finding.count : ''); }).join(' · ')}</div>}
+                <div className="rh-callout" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '9px', background: '#ecfeff', fontSize: '12px', color: '#155e75' }}><strong>{_alloE2T("research_hub.ui.privacy_provenance", "Privacy/provenance:")}</strong> {(pendingCapture.provenance && pendingCapture.provenance.privacy) || _alloE2T("research_hub.ui.no_raw_files_or_direct_identifiers", "No raw files or direct identifiers included.")}</div>
                 {pendingCapture.integrationContract ? (
-                  <details data-capture-integration-contract="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #99f6e4', background: '#f0fdfa', fontSize: '12px', color: '#134e4a' }}>
+                  <details className="rh-subcard" data-capture-integration-contract="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #99f6e4', background: '#f0fdfa', fontSize: '12px', color: '#134e4a' }}>
                     <summary style={{ cursor: 'pointer', fontWeight: 900, minHeight: '44px', display: 'flex', alignItems: 'center' }}>{_alloE2T("research_hub.ui.tool_contract_reproducibility_receipt", "Tool contract & reproducibility receipt ·")} {(pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.status) || 'missing'}</summary>
                     <div style={{ marginTop: '6px', display: 'grid', gap: '3px' }}>
                       <div><strong>{_alloE2T("research_hub.ui.declared_version", "Declared version:")}</strong> {pendingCapture.integrationContract.version || pendingCapture.sourceToolVersion || 'unknown'}</div>
@@ -3717,7 +4368,7 @@ function _alloE2T(key, fallback, params) {
                       {pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.limitations && pendingCapture.reproducibilityReceipt.limitations.length > 0 && <div><strong>{_alloE2T("research_hub.ui.declared_limitations", "Declared limitations:")}</strong> {pendingCapture.reproducibilityReceipt.limitations.join(' · ')}</div>}
                     </div>
                   </details>
-                ) : <div data-capture-unregistered-warning="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #fcd34d', background: '#fffbeb', fontSize: '12px', color: '#92400e' }}><strong>{_alloE2T("research_hub.ui.unregistered_integration", "Unregistered integration:")}</strong> {_alloE2T("research_hub.ui.no_versioned_contract_license_citation_or", "no versioned contract, license, citation, or tool-specific receipt requirements were provided. Review carefully before approval.")}</div>}
+                ) : <div className="rh-callout" data-capture-unregistered-warning="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #fcd34d', background: '#fffbeb', fontSize: '12px', color: '#92400e' }}><strong>{_alloE2T("research_hub.ui.unregistered_integration", "Unregistered integration:")}</strong> {_alloE2T("research_hub.ui.no_versioned_contract_license_citation_or", "no versioned contract, license, citation, or tool-specific receipt requirements were provided. Review carefully before approval.")}</div>}
                 <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '10px' }}>
                   <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.what_do_you_notice_or_infer", "What do you notice or infer?")} <span style={{ color: '#b91c1c' }}>{_alloE2T("research_hub.ui.required", "(required)")}</span>
                     <textarea value={captureNote} onChange={function (e) { setCaptureNote(e.target.value.slice(0, 2000)); }} rows={3} maxLength={2000} style={{ display: 'block', width: '100%', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', font: 'inherit', fontSize: '12px' }} />
@@ -3725,14 +4376,15 @@ function _alloE2T(key, fallback, params) {
                   <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.what_remains_uncertain_or_needs_another", "What remains uncertain or needs another source?")}<textarea value={captureUncertainty} onChange={function (e) { setCaptureUncertainty(e.target.value.slice(0, 2000)); }} rows={3} maxLength={2000} style={{ display: 'block', width: '100%', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', font: 'inherit', fontSize: '12px' }} />
                   </label>
                 </div>
-                <label style={{ marginTop: '9px', display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: '#334155' }}>
+                <label style={{ marginTop: '9px', display: 'flex', alignItems: 'center', minHeight: '44px', gap: '8px', fontSize: '12px', color: '#334155' }}>
                   <input type="checkbox" checked={captureAsEvidence} onChange={function (e) { setCaptureAsEvidence(e.target.checked); }} />{_alloE2T("research_hub.ui.also_create_an_evidence_card_linked", "Also create an evidence card linked to this tool artifact.")}</label>
                 <div style={{ marginTop: '11px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-                  <button type="button" onClick={dismissPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.dismiss_artifact", "Dismiss artifact")}</button>
-                  <button type="button" data-capture-consent="true" disabled={captureNote.trim().length < 12} onClick={acceptPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: 0, background: captureNote.trim().length >= 12 ? '#0f766e' : '#e2e8f0', color: captureNote.trim().length >= 12 ? '#fff' : '#334155', fontWeight: 900, cursor: captureNote.trim().length >= 12 ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.approve_and_save_to_portfolio", "Approve and save to portfolio")}</button>
+                  <button type="button" className="rh-btn-sec" onClick={dismissPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.dismiss_artifact", "Dismiss artifact")}</button>
+                  <button type="button" data-capture-consent="true" disabled={captureNote.trim().length < 12 || !!journal.loadWarning} onClick={acceptPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: 0, background: captureNote.trim().length >= 12 && !journal.loadWarning ? '#0f766e' : '#e2e8f0', color: captureNote.trim().length >= 12 && !journal.loadWarning ? '#fff' : '#334155', fontWeight: 900, cursor: captureNote.trim().length >= 12 && !journal.loadWarning ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.approve_and_save_to_portfolio", "Approve and save to portfolio")}</button>
                 </div>
               </section>
             )}            <section
+              className="rh-card"
               data-research-command="true"
               data-help-key="research_hub_command_center"
               aria-labelledby="research-command-title"
@@ -3744,7 +4396,7 @@ function _alloE2T(key, fallback, params) {
             >
               <div style={{ padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: '16px' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><div style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.inquiry_command_center", "Inquiry command center")}</div><span aria-hidden="true" style={{ fontSize: '12px', fontWeight: 800, color: saveStatus === 'saved' ? '#047857' : '#1d4ed8' }}>{saveStatus === 'saved' ? _alloE2T("research_hub.ui.saved_2", "✓ Saved") : _alloE2T("research_hub.ui.saving", "• Saving...")}</span></div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><div style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.inquiry_command_center", "Inquiry command center")}</div><span aria-hidden="true" style={{ fontSize: '12px', fontWeight: 800, color: saveStatus === 'saved' ? '#047857' : saveStatus === 'read-only' ? '#92400e' : saveStatus === 'save unavailable' ? '#b91c1c' : '#1d4ed8' }}>{saveStatus === 'saved' ? _alloE2T("research_hub.ui.saved_2", "✓ Saved") : saveStatus === 'read-only' ? _alloE2T("research_hub.ui.read_only_recovery", "Read-only recovery") : saveStatus === 'save unavailable' ? _alloE2T("research_hub.ui.save_unavailable", "Save unavailable") : _alloE2T("research_hub.ui.saving", "• Saving...")}</span></div>
                   <h3 id="research-command-title" style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 900, color: '#0f172a' }}>{researchNextMove}</h3>
                   <p style={{ margin: '5px 0 0', fontSize: '13px', lineHeight: 1.55, color: '#475569' }}>{bt(_alloE2T("research_hub.ui.your_journal_travels_across_every_lane", "Your journal travels across every lane. Change lenses without losing evidence, models, sources, or revisions."))}</p>
                   <div style={{ marginTop: '12px', height: '8px', borderRadius: '999px', overflow: 'hidden', background: '#e0e7ff' }} role="progressbar" aria-label={_alloE2T("research_hub.ui.inquiry_progress", "Inquiry progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={researchProgress}>
@@ -3763,13 +4415,13 @@ function _alloE2T(key, fallback, params) {
                     { label: _alloE2T("research_hub.ui.idea_versions", "Idea versions"), value: (journal.modelSnapshots || []).length + (journal.framings || []).length + (journal.candidateConcepts || []).length },
                     { label: _alloE2T("research_hub.ui.revisions", "Revisions"), value: (journal.loopBacks || []).length },
                   ].map(function (metric) {
-                    return <div key={metric.label} style={{ borderRadius: '12px', border: '1px solid #ffffff', background: 'rgba(255,255,255,0.88)', padding: '10px', boxShadow: '0 2px 8px rgba(15,23,42,0.05)' }}><div style={{ fontSize: '18px', fontWeight: 900, color: '#1e293b' }}>{metric.value}</div><div style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#475569' }}>{metric.label}</div></div>;
+                    return <div key={metric.label} className="rh-subcard" style={{ borderRadius: '12px', border: '1px solid #ffffff', background: 'rgba(255,255,255,0.88)', padding: '10px', boxShadow: '0 2px 8px rgba(15,23,42,0.05)' }}><div style={{ fontSize: '18px', fontWeight: 900, color: '#1e293b' }}>{metric.value}</div><div style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#475569' }}>{metric.label}</div></div>;
                   })}
                 </div>
               </div>
             </section>
             {/* Inquiry-framing input — shared across all three lanes */}
-            <div style={{
+            <div className="rh-card" style={{
               padding: '12px 14px', borderRadius: '12px',
               background: '#f8fafc', border: '1px solid #e2e8f0',
               display: 'flex', flexDirection: 'column', gap: '8px',
@@ -3813,16 +4465,16 @@ function _alloE2T(key, fallback, params) {
                         'Why does this change when ',
                         'Whose perspectives are missing from ',
                       ].map(function (stem) {
-                        return <button key={stem} type="button" onClick={function () { setQuestionTitle(stem); }} style={{ minHeight: '44px', border: '1px solid #c7d2fe', borderRadius: '999px', background: '#eef2ff', color: '#3730a3', padding: '8px 12px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>{stem.trim() + '...'}</button>;
+                        return <button key={stem} type="button" className="rh-btn-sec" onClick={function () { setQuestionTitle(stem); }} style={{ minHeight: '44px', border: '1px solid #c7d2fe', borderRadius: '999px', background: '#eef2ff', color: '#3730a3', padding: '8px 12px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>{stem.trim() + '...'}</button>;
                       })}
                     </div>
                   </div>
                 )}
                 {researchQuestionText && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '10px', alignItems: 'center', borderRadius: '10px', background: researchQuestionReady === researchQuestionSignals.length ? '#ecfdf5' : '#ffffff', border: '1px solid ' + (researchQuestionReady === researchQuestionSignals.length ? '#a7f3d0' : '#e2e8f0'), padding: '8px 10px' }}>
+                  <div className="rh-subcard" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '10px', alignItems: 'center', borderRadius: '10px', background: researchQuestionReady === researchQuestionSignals.length ? '#ecfdf5' : '#ffffff', border: '1px solid ' + (researchQuestionReady === researchQuestionSignals.length ? '#a7f3d0' : '#e2e8f0'), padding: '8px 10px' }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                       {researchQuestionSignals.map(function (signal) {
-                        return <span key={signal.label} style={{ borderRadius: '999px', padding: '3px 7px', fontSize: '12px', fontWeight: 800, background: signal.met ? '#d1fae5' : '#f1f5f9', color: signal.met ? '#047857' : '#475569' }}><span aria-hidden="true">{signal.met ? '✓ ' : '○ '}</span>{signal.label}</span>;
+                        return <span key={signal.label} className="rh-callout" style={{ borderRadius: '999px', padding: '3px 7px', fontSize: '12px', fontWeight: 800, background: signal.met ? '#d1fae5' : '#f1f5f9', color: signal.met ? '#047857' : '#475569' }}><span aria-hidden="true">{signal.met ? '✓ ' : '○ '}</span>{signal.label}</span>;
                       })}
                     </div>
                     <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><div style={{ fontSize: '12px', fontWeight: 900, color: researchQuestionReady === 4 ? '#047857' : '#4338ca' }}>{researchQuestionReady === 4 ? _alloE2T("research_hub.ui.ready_to_investigate", "Ready to investigate") : researchQuestionReady + _alloE2T("research_hub.ui.4_signals", "/4 signals")}</div><div style={{ marginTop: '1px', fontSize: '12px', color: '#475569' }}>{researchQuestionWords + (" " + _alloE2T("research_hub.ui.words", "words -") + " ") + researchQuestionText.length + _alloE2T("research_hub.ui.240_characters", "/240 characters")}</div></div>
@@ -3833,7 +4485,7 @@ function _alloE2T(key, fallback, params) {
 
             {/* Suggestion-badge primitive demo banner — shows the convention
                 students will see throughout every lane. */}
-            <div style={{
+            <div className="rh-callout" style={{
               padding: '10px 12px', borderRadius: '12px',
               background: '#fffbeb', border: '1px solid #fcd34d',
               display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap',
@@ -3999,46 +4651,46 @@ function _alloE2T(key, fallback, params) {
               <div style={{ padding: '14px', borderTop: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: '8px' }}>
                   {[
-                    { icon: '📌', label: _alloE2T("research_hub.ui.evidence", "Evidence"), value: (journal.evidenceCards || []).length, detail: 'observations and records' },
-                    { icon: '🧰', label: _alloE2T("research_hub.ui.tool_artifacts_2", "Tool artifacts"), value: (journal.capturedArtifacts || []).length, detail: 'approved provenance captures' },
-                    { icon: '🧭', label: _alloE2T("research_hub.ui.episodes", "Episodes"), value: (journal.inquiryEpisodes || []).length, detail: 'documented method shifts' },
-                    { icon: '🔗', label: _alloE2T("research_hub.ui.sources", "Sources"), value: (journal.sources || []).length, detail: 'sources logged' },
-                    { icon: '💡', label: _alloE2T("research_hub.ui.ideas", "Ideas"), value: (journal.modelSnapshots || []).length + (journal.candidateConcepts || []).length + (journal.framings || []).length, detail: 'models, concepts, framings' },
-                    { icon: '💬', label: _alloE2T("research_hub.ui.positions", "Positions"), value: (journal.claims || []).length + (journal.designClaims || []).length + (journal.compositions || []).length, detail: 'claims and compositions' },
-                    { icon: '🔄', label: _alloE2T("research_hub.ui.revisions", "Revisions"), value: (journal.loopBacks || []).length, detail: 'documented loop-backs' },
+                    { icon: '📌', label: _alloE2T("research_hub.ui.evidence", "Evidence"), value: (journal.evidenceCards || []).length, detail: _alloE2T("research_hub.ui.metric_detail_evidence", "observations and records") },
+                    { icon: '🧰', label: _alloE2T("research_hub.ui.tool_artifacts_2", "Tool artifacts"), value: (journal.capturedArtifacts || []).length, detail: _alloE2T("research_hub.ui.metric_detail_artifacts", "approved provenance captures") },
+                    { icon: '🧭', label: _alloE2T("research_hub.ui.episodes", "Episodes"), value: (journal.inquiryEpisodes || []).length, detail: _alloE2T("research_hub.ui.metric_detail_episodes", "documented method shifts") },
+                    { icon: '🔗', label: _alloE2T("research_hub.ui.sources", "Sources"), value: (journal.sources || []).length, detail: _alloE2T("research_hub.ui.metric_detail_sources", "sources logged") },
+                    { icon: '💡', label: _alloE2T("research_hub.ui.ideas", "Ideas"), value: (journal.modelSnapshots || []).length + (journal.candidateConcepts || []).length + (journal.framings || []).length, detail: _alloE2T("research_hub.ui.metric_detail_ideas", "models, concepts, framings") },
+                    { icon: '💬', label: _alloE2T("research_hub.ui.positions", "Positions"), value: (journal.claims || []).length + (journal.designClaims || []).length + (journal.compositions || []).length, detail: _alloE2T("research_hub.ui.metric_detail_positions", "claims and compositions") },
+                    { icon: '🔄', label: _alloE2T("research_hub.ui.revisions", "Revisions"), value: (journal.loopBacks || []).length, detail: _alloE2T("research_hub.ui.metric_detail_revisions", "documented loop-backs") },
                   ].map(function (item) {
-                    return <div key={item.label} style={{ borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', padding: '10px' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span aria-hidden="true" style={{ fontSize: '17px' }}>{item.icon}</span><strong style={{ fontSize: '18px', color: '#1e293b' }}>{item.value}</strong></div><div style={{ marginTop: '3px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{item.label}</div><div style={{ marginTop: '1px', fontSize: '12px', color: '#475569' }}>{item.detail}</div></div>;
+                    return <div key={item.label} className="rh-subcard" style={{ borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', padding: '10px' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span aria-hidden="true" style={{ fontSize: '17px' }}>{item.icon}</span><strong style={{ fontSize: '18px', color: '#1e293b' }}>{item.value}</strong></div><div style={{ marginTop: '3px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{item.label}</div><div style={{ marginTop: '1px', fontSize: '12px', color: '#475569' }}>{item.detail}</div></div>;
                   })}
                 </div>
                 <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '8px' }}>
-                  <div style={{ borderRadius: '12px', border: '1px solid #e0e7ff', background: '#eef2ff', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.current_context", "Current context")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{(DEV_LEVELS.filter(function (l) { return l.key === journal.devLevel; })[0] || { long: journal.devLevel }).long + (" " + _alloE2T("research_hub.ui.reading_level", "reading level -") + " ") + (activeMethodPack ? activeMethodPack.label + ' / ' : '') + (activeLane ? activeLane.label : _alloE2T("research_hub.ui.no_workspace_selected", "No workspace selected"))}</div></div>
-                  <div style={{ borderRadius: '12px', border: '1px solid #ccfbf1', background: '#f0fdfa', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#0f766e' }}>{_alloE2T("research_hub.ui.portfolio_continuity", "Portfolio continuity")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{_alloE2T("research_hub.ui.everything_here_travels_with_you_when", "Everything here travels with you when you switch inquiry approaches or workspaces.")}</div></div>
-                  <div style={{ borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#b45309' }}>{_alloE2T("research_hub.ui.ai_questions", "AI questions")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{(journal.aiCallCount || 0) + ' of ' + MAX_AI_CALLS_PER_SESSION + (" " + _alloE2T("research_hub.ui.used_this_session_your_authored_work", "used this session - your authored work is not counted."))}</div></div>
+                  <div className="rh-callout" style={{ borderRadius: '12px', border: '1px solid #e0e7ff', background: '#eef2ff', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.current_context", "Current context")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{(DEV_LEVELS.filter(function (l) { return l.key === journal.devLevel; })[0] || { long: journal.devLevel }).long + (" " + _alloE2T("research_hub.ui.reading_level", "reading level -") + " ") + (activeMethodPack ? activeMethodPack.label + ' / ' : '') + (activeLane ? activeLane.label : _alloE2T("research_hub.ui.no_workspace_selected", "No workspace selected"))}</div></div>
+                  <div className="rh-callout" style={{ borderRadius: '12px', border: '1px solid #ccfbf1', background: '#f0fdfa', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#0f766e' }}>{_alloE2T("research_hub.ui.portfolio_continuity", "Portfolio continuity")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{_alloE2T("research_hub.ui.everything_here_travels_with_you_when", "Everything here travels with you when you switch inquiry approaches or workspaces.")}</div></div>
+                  <div className="rh-callout" style={{ borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', padding: '10px' }}><div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', color: '#b45309' }}>{_alloE2T("research_hub.ui.ai_questions", "AI questions")}</div><div style={{ marginTop: '4px', fontSize: '12px', color: '#334155' }}>{(journal.aiCallCount || 0) + ' of ' + MAX_AI_CALLS_PER_SESSION + (" " + _alloE2T("research_hub.ui.used_this_session_your_authored_work", "used this session - your authored work is not counted."))}</div></div>
                 </div>
-                <div data-research-storage-health="true" style={{ marginTop: '12px', padding: '9px 10px', borderRadius: '10px', border: '1px solid ' + (storageHealth.status === 'healthy' ? '#bfdbfe' : storageHealth.status === 'warning' ? '#fcd34d' : '#fca5a5'), background: storageHealth.status === 'healthy' ? '#eff6ff' : storageHealth.status === 'warning' ? '#fffbeb' : '#fef2f2', fontSize: '12px', color: '#334155' }}>
+                <div className="rh-callout" data-research-storage-health="true" style={{ marginTop: '12px', padding: '9px 10px', borderRadius: '10px', border: '1px solid ' + (storageHealth.status === 'healthy' ? '#bfdbfe' : storageHealth.status === 'warning' ? '#fcd34d' : '#fca5a5'), background: storageHealth.status === 'healthy' ? '#eff6ff' : storageHealth.status === 'warning' ? '#fffbeb' : '#fef2f2', fontSize: '12px', color: '#334155' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><strong>{_alloE2T("research_hub.ui.local_portfolio_storage", "Local portfolio storage")}</strong><span>{storageHealth.percent}{_alloE2T("research_hub.ui.of_the_4_mb_alloflow_safety", "% of the 4 MB AlloFlow safety budget")}</span></div>
                   <div role="progressbar" aria-label={_alloE2T("research_hub.ui.research_portfolio_local_storage", "Research portfolio local storage")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, storageHealth.percent)} style={{ marginTop: '5px', height: '6px', borderRadius: '999px', overflow: 'hidden', background: '#e2e8f0' }}><div style={{ width: Math.min(100, storageHealth.percent) + '%', height: '100%', background: storageHealth.status === 'healthy' ? '#2563eb' : storageHealth.status === 'warning' ? '#d97706' : '#dc2626' }} /></div>
                   {storageHealth.status !== 'healthy' && <div style={{ marginTop: '6px', color: storageHealth.status === 'warning' ? '#92400e' : '#991b1b' }}>{_alloE2T("research_hub.ui.download_the_portfolio_or_artifact_archive", "Download the portfolio or artifact archive now. Large audio and tool artifacts can exceed browser storage even when the interface remains open.")}</div>}
                   {saveStatus === 'save unavailable' && <div role="alert" style={{ marginTop: '6px', color: '#991b1b', fontWeight: 900 }}>{_alloE2T("research_hub.ui.the_latest_write_failed_saved_is", "The latest write failed. “Saved” is not being shown; download your portfolio before closing this page.")}</div>}
                 </div>
-                {legacyArtifacts.length > 0 && <details data-legacy-artifact-repair="true" style={{ marginTop: '9px', borderRadius: '10px', border: '1px solid #fcd34d', background: '#fffbeb' }}>
+                {legacyArtifacts.length > 0 && <details className="rh-callout" data-legacy-artifact-repair="true" style={{ marginTop: '9px', borderRadius: '10px', border: '1px solid #fcd34d', background: '#fffbeb' }}>
                   <summary style={{ cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', padding: '9px 10px', fontSize: '12px', fontWeight: 900, color: '#92400e' }}>{legacyArtifacts.length} {_alloE2T("research_hub.ui.legacy_tool_artifact_s_need_context", "legacy tool artifact(s) need context")}</summary>
-                  <div style={{ padding: '0 10px 10px', display: 'grid', gap: '8px' }}>{legacyArtifacts.map(function (artifact) { var draft = legacyDrafts[artifact.id] || ''; return <div key={artifact.id} style={{ padding: '8px', borderRadius: '8px', background: '#fff', border: '1px solid #fde68a' }}><strong style={{ fontSize: '12px', color: '#78350f' }}>{artifact.title || artifact.sourceToolName || _alloE2T("research_hub.ui.legacy_artifact", "Legacy artifact")}</strong><div style={{ marginTop: '3px', fontSize: '12px', color: '#92400e' }}>{_alloE2T("research_hub.ui.original_contract_version_license_or_receipt", "Original contract, version, license, or receipt data was not recorded. Do not reconstruct it from memory.")}</div>{artifact.legacyContextNote ? <div style={{ marginTop: '5px', fontSize: '12px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.learner_added_context", "Learner-added context:")}</strong> {artifact.legacyContextNote}</div> : <div style={{ marginTop: '6px' }}><textarea aria-label={(_alloE2T("research_hub.ui.context_for", "Context for") + " ") + (artifact.title || _alloE2T("research_hub.ui.legacy_artifact_2", "legacy artifact"))} value={draft} onChange={function (e) { var value = e.target.value.slice(0, 2000); setLegacyDrafts(function (prev) { return Object.assign({}, prev, { [artifact.id]: value }); }); }} rows={2} maxLength={2000} placeholder={_alloE2T("research_hub.ui.what_do_you_know_about_how", "What do you know about how you used this output? Leave unknown original metadata unknown.")} style={{ width: '100%', boxSizing: 'border-box', padding: '6px', borderRadius: '6px', border: '1px solid #d6d3d1', fontSize: '12px', fontFamily: 'inherit' }} /><button type="button" disabled={draft.trim().length < 12} onClick={function () { saveLegacyArtifactContext(artifact.id); }} style={{ marginTop: '5px', minHeight: '44px', padding: '8px 12px', borderRadius: '7px', border: 0, background: draft.trim().length >= 12 ? '#b45309' : '#e2e8f0', color: draft.trim().length >= 12 ? '#fff' : '#334155', fontWeight: 800, fontSize: '12px' }}>{_alloE2T("research_hub.ui.save_learner_context", "Save learner context")}</button></div>}</div>; })}</div>
-                </details>}                <section data-portfolio-import-recovery="true" data-help-key="research_hub_import_recovery" aria-labelledby="portfolio-import-title" style={{ marginTop: '12px', padding: '12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff' }}>
-                  <h4 id="portfolio-import-title" style={{ margin: 0, fontSize: '14px', color: '#1e3a8a' }}>{_alloE2T("research_hub.ui.import_and_recovery", "Import and recovery")}</h4>
+                  <div style={{ padding: '0 10px 10px', display: 'grid', gap: '8px' }}>{legacyArtifacts.map(function (artifact) { var draft = legacyDrafts[artifact.id] || ''; return <div key={artifact.id} className="rh-subcard" style={{ padding: '8px', borderRadius: '8px', background: '#fff', border: '1px solid #fde68a' }}><strong style={{ fontSize: '12px', color: '#78350f' }}>{artifact.title || artifact.sourceToolName || _alloE2T("research_hub.ui.legacy_artifact", "Legacy artifact")}</strong><div style={{ marginTop: '3px', fontSize: '12px', color: '#92400e' }}>{_alloE2T("research_hub.ui.original_contract_version_license_or_receipt", "Original contract, version, license, or receipt data was not recorded. Do not reconstruct it from memory.")}</div>{artifact.legacyContextNote ? <div style={{ marginTop: '5px', fontSize: '12px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.learner_added_context", "Learner-added context:")}</strong> {artifact.legacyContextNote}</div> : <div style={{ marginTop: '6px' }}><textarea aria-label={(_alloE2T("research_hub.ui.context_for", "Context for") + " ") + (artifact.title || _alloE2T("research_hub.ui.legacy_artifact_2", "legacy artifact"))} value={draft} onChange={function (e) { var value = e.target.value.slice(0, 2000); setLegacyDrafts(function (prev) { return Object.assign({}, prev, { [artifact.id]: value }); }); }} rows={2} maxLength={2000} placeholder={_alloE2T("research_hub.ui.what_do_you_know_about_how", "What do you know about how you used this output? Leave unknown original metadata unknown.")} style={{ width: '100%', boxSizing: 'border-box', padding: '6px', borderRadius: '6px', border: '1px solid #d6d3d1', fontSize: '12px', fontFamily: 'inherit' }} /><button type="button" disabled={draft.trim().length < 12} onClick={function () { saveLegacyArtifactContext(artifact.id); }} style={{ marginTop: '5px', minHeight: '44px', padding: '8px 12px', borderRadius: '7px', border: 0, background: draft.trim().length >= 12 ? '#b45309' : '#e2e8f0', color: draft.trim().length >= 12 ? '#fff' : '#334155', fontWeight: 800, fontSize: '12px' }}>{_alloE2T("research_hub.ui.save_learner_context", "Save learner context")}</button></div>}</div>; })}</div>
+                </details>}                <section className="rh-callout" data-portfolio-import-recovery="true" data-help-key="research_hub_import_recovery" aria-labelledby="portfolio-import-title" style={{ marginTop: '12px', padding: '12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff' }}>
+                  <h3 id="portfolio-import-title" style={{ margin: 0, fontSize: '14px', color: '#1e3a8a' }}>{_alloE2T("research_hub.ui.import_and_recovery", "Import and recovery")}</h3>
                   <p style={{ margin: '5px 0 10px', fontSize: '13px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("research_hub.ui.import_an_alloflow_portfolio_or_validated", "Import an AlloFlow portfolio or validated interoperability bundle. Nothing changes until you review the summary and choose merge or replace.")}</p>
                   <input ref={importInputRef} type="file" accept="application/json,.json,.jsonld" onChange={handlePortfolioFile} aria-label={_alloE2T("research_hub.ui.choose_an_alloflow_portfolio_json_file", "Choose an AlloFlow portfolio JSON file")} style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }} />
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     <button type="button" onClick={function () { if (importInputRef.current) importInputRef.current.click(); }} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: 0, background: '#1d4ed8', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.choose_portfolio_to_import", "Choose portfolio to import")}</button>
-                    <button type="button" disabled={!recoveryAvailable} onClick={restoreRecoveryPortfolio} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900, opacity: recoveryAvailable ? 1 : .55 }}>{_alloE2T("research_hub.ui.restore_recovery_snapshot", "Restore recovery snapshot")}</button>
+                    <button type="button" className="rh-btn-sec" disabled={!recoveryAvailable} onClick={restoreRecoveryPortfolio} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900, opacity: recoveryAvailable ? 1 : .55 }}>{_alloE2T("research_hub.ui.restore_recovery_snapshot", "Restore recovery snapshot")}</button>
                   </div>
                   {mediaStatus === 'missing' && <div role="alert" style={{ marginTop: '8px', color: '#991b1b', fontSize: '13px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.some_detached_media_could_not_be", "Some detached media could not be restored. Textual portfolio records remain available.")}</div>}
                   {mediaStatus === 'hydrated' && <div role="status" style={{ marginTop: '8px', color: '#166534', fontSize: '12px' }}>{_alloE2T("research_hub.ui.large_media_restored_from_protected_browser", "Large media restored from protected browser storage.")}</div>}
-                  {importPreview && <div role={importPreview.ok ? 'status' : 'alert'} data-import-preview="true" style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', background: importPreview.ok ? '#fff' : '#fef2f2', border: '1px solid ' + (importPreview.ok ? '#93c5fd' : '#fca5a5'), fontSize: '13px', lineHeight: 1.5 }}>
-                    {importPreview.ok ? <><strong>{_alloE2T("research_hub.ui.ready_to_import", "Ready to import:")} {importPreview.fileName || 'portfolio'}</strong><div>{importPreview.summary.question || _alloE2T("research_hub.ui.untitled_inquiry", "Untitled inquiry")} · {importPreview.summary.claims} {_alloE2T("research_hub.ui.claim_s", "claim(s) ·")} {importPreview.summary.evidence} {_alloE2T("research_hub.ui.evidence_record_s", "evidence record(s) ·")} {importPreview.summary.revisions} {_alloE2T("research_hub.ui.revision_s", "revision(s)")}</div><p style={{ margin: '6px 0' }}>{_alloE2T("research_hub.ui.merge_keeps_current_records_and_adds", "Merge keeps current records and adds new unique records. Replace uses the imported portfolio. Both choices save the current portfolio as a recovery snapshot first.")}</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button type="button" onClick={function () { applyPortfolioImport('merge'); }} style={{ minHeight: '44px', padding: '8px 12px', border: 0, borderRadius: '8px', background: '#166534', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.merge_portfolios", "Merge portfolios")}</button><button type="button" onClick={function () { applyPortfolioImport('replace'); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #b91c1c', borderRadius: '8px', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.replace_after_backup", "Replace after backup")}</button><button type="button" onClick={function () { setImportPreview(null); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button></div></> : <><strong>{_alloE2T("research_hub.ui.import_blocked", "Import blocked")}</strong><ul style={{ margin: '5px 0 0', paddingLeft: '20px' }}>{(importPreview.errors || []).map(function (error, index) { return <li key={index}>{error}</li>; })}</ul><button type="button" onClick={function () { setImportPreview(null); }} style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.dismiss", "Dismiss")}</button></>}
+                  {importPreview && <div className="rh-subcard" role={importPreview.ok ? 'status' : 'alert'} data-import-preview="true" style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', background: importPreview.ok ? '#fff' : '#fef2f2', border: '1px solid ' + (importPreview.ok ? '#93c5fd' : '#fca5a5'), fontSize: '13px', lineHeight: 1.5 }}>
+                    {importPreview.ok ? <><strong>{_alloE2T("research_hub.ui.ready_to_import", "Ready to import:")} {importPreview.fileName || 'portfolio'}</strong><div>{importPreview.summary.question || _alloE2T("research_hub.ui.untitled_inquiry", "Untitled inquiry")} · {importPreview.summary.claims} {_alloE2T("research_hub.ui.claim_s", "claim(s) ·")} {importPreview.summary.evidence} {_alloE2T("research_hub.ui.evidence_record_s", "evidence record(s) ·")} {importPreview.summary.revisions} {_alloE2T("research_hub.ui.revision_s", "revision(s)")}</div>{importDiff && <div data-import-diff="true" style={{ marginTop: '6px', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '12px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '6px' }}><div><strong>{_alloE2T("research_hub.ui.import_diff_current", "Current portfolio:")}</strong> {importDiff.curClaims} {_alloE2T("research_hub.ui.claim_s", "claim(s) ·")} {importDiff.curEvidence} {_alloE2T("research_hub.ui.evidence_record_s", "evidence record(s) ·")} {importDiff.curRevisions} {_alloE2T("research_hub.ui.revision_s", "revision(s)")}</div><div><strong>{_alloE2T("research_hub.ui.import_diff_merge_adds", "Merge adds:")}</strong> {'+' + importDiff.addClaims} {_alloE2T("research_hub.ui.claim_s", "claim(s) ·")} {'+' + importDiff.addEvidence} {_alloE2T("research_hub.ui.evidence_record_s", "evidence record(s) ·")} {'+' + importDiff.addRevisions} {_alloE2T("research_hub.ui.revision_s", "revision(s)")}</div></div>}<p style={{ margin: '6px 0' }}>{_alloE2T("research_hub.ui.merge_keeps_current_records_and_adds", "Merge keeps current records and adds new unique records. Replace uses the imported portfolio. Both choices save the current portfolio as a recovery snapshot first.")}</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button type="button" onClick={function () { applyPortfolioImport('merge'); }} style={{ minHeight: '44px', padding: '8px 12px', border: 0, borderRadius: '8px', background: '#166534', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.merge_portfolios", "Merge portfolios")}</button><button type="button" className="rh-btn-sec" onClick={function () { applyPortfolioImport('replace'); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #b91c1c', borderRadius: '8px', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.replace_after_backup", "Replace after backup")}</button><button type="button" className="rh-btn-sec" onClick={function () { setImportPreview(null); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button></div></> : <><strong>{_alloE2T("research_hub.ui.import_blocked", "Import blocked")}</strong><ul style={{ margin: '5px 0 0', paddingLeft: '20px' }}>{(importPreview.errors || []).map(function (error, index) { return <li key={index}>{error}</li>; })}</ul><button type="button" className="rh-btn-sec" onClick={function () { setImportPreview(null); }} style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.dismiss", "Dismiss")}</button></>}
                   </div>}
-                </section>                <details data-inquiry-evidence-audit="true" open={inquiryAudit.status === 'action_needed'} style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (inquiryAudit.status === 'ready' ? '#86efac' : inquiryAudit.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: inquiryAudit.status === 'ready' ? '#f0fdf4' : inquiryAudit.status === 'action_needed' ? '#fef2f2' : '#fffbeb' }}>
-                  <summary style={{ cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', padding: '10px 12px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.argument_evidence_audit", "Argument & evidence audit:")} {inquiryAudit.status === 'ready' ? 'ready' : inquiryAudit.counts.action + (" " + _alloE2T("research_hub.ui.action_2", "action /") + " ") + inquiryAudit.counts.review + ' review'}
+                </section>                <details className="rh-callout" data-inquiry-evidence-audit="true" open={auditOpen} onToggle={function (e) { setAuditOpen(!!(e && e.currentTarget && e.currentTarget.open)); }} style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (inquiryAudit.status === 'ready' ? '#86efac' : inquiryAudit.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: inquiryAudit.status === 'ready' ? '#f0fdf4' : inquiryAudit.status === 'action_needed' ? '#fef2f2' : '#fffbeb' }}>
+                  <summary style={{ cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', padding: '10px 12px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.argument_evidence_audit", "Argument & evidence audit:")} {inquiryAudit.status === 'ready' ? _alloE2T("research_hub.ui.audit_ready", "ready") : inquiryAudit.counts.action + (" " + _alloE2T("research_hub.ui.action_2", "action /") + " ") + inquiryAudit.counts.review + (" " + _alloE2T("research_hub.ui.review_label", "review"))}
                   </summary>
                   <div style={{ padding: '0 12px 12px', fontSize: '12px', color: '#475569' }}>
                     {inquiryAudit.issues.length ? (
@@ -4049,11 +4701,62 @@ function _alloE2T(key, fallback, params) {
                     <div style={{ marginTop: '7px', fontStyle: 'italic' }}>{_alloE2T("research_hub.ui.this_is_a_reasoning_check_not", "This is a reasoning check, not an automatic grade. The portfolio export includes the audit and integration-health receipt.")}</div>
                   </div>
                 </details>
-                <EvidenceGraphView graph={evidenceGraph} devLevel={journal.devLevel} onSaveRelationship={saveEvidenceRelationship} onRemoveRelationship={removeEvidenceRelationship} onDownloadGraph={downloadEvidenceGraph} onDownloadAnnotations={downloadWebAnnotations} onDownloadCitations={downloadCslCitations} onDownloadRoCrate={downloadRoCrate} onDownloadBundle={downloadInteroperabilityBundle} />                {integrationHealth.total > 0 && <div data-integration-health-summary="true" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '12px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.tool_integration_health", "Tool integration health:")}</strong> {integrationHealth.healthy} {_alloE2T("research_hub.ui.healthy", "healthy ·")} {integrationHealth.needsReview} {_alloE2T("research_hub.ui.review_3", "review ·")} {integrationHealth.actionNeeded} {_alloE2T("research_hub.ui.action_needed", "action needed.")}</div>}
+                <EvidenceGraphView graph={evidenceGraph} devLevel={journal.devLevel} citationCount={cslCitations.length} onSaveRelationship={saveEvidenceRelationship} onRemoveRelationship={removeEvidenceRelationship} onDownloadGraph={downloadEvidenceGraph} onDownloadAnnotations={downloadWebAnnotations} onDownloadCitations={downloadCslCitations} onDownloadRoCrate={downloadRoCrate} onDownloadBundle={downloadInteroperabilityBundle} />
+                <details className="rh-card" data-research-citations-preview="true" style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid #cbd5e1', background: '#ffffff' }}>
+                  <summary style={{ cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', padding: '10px 12px', fontSize: '13px', fontWeight: 900, color: '#1e293b', background: 'linear-gradient(90deg,#f8fafc,#eff6ff)' }}>
+                    <span aria-hidden="true">{'📚 '}</span>{_alloE2T("research_hub.ui.citations_preview_title", "References & citation completeness")} · {cslCitations.length}
+                  </summary>
+                  <div style={{ padding: '10px 12px 12px', fontSize: '12px', color: '#334155', display: 'grid', gap: '8px' }}>
+                    {cslCitations.length ? (
+                      <React.Fragment>
+                        <ol style={{ margin: 0, paddingLeft: '20px', display: 'grid', gap: '8px' }}>
+                          {cslCitations.map(function (entry, idx) {
+                            var fmt = formatCslReference(entry);
+                            return <li key={entry.id || idx} className="rh-subcard" style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc', lineHeight: 1.5 }}>
+                              <div>{fmt.text}</div>
+                              {fmt.missing.length > 0 && <div style={{ marginTop: '4px', color: '#92400e', fontWeight: 700 }}>{_alloE2T("research_hub.ui.citation_missing_fields", "Missing details to strengthen attribution: {fields}", { fields: fmt.missing.join(', ') })}</div>}
+                            </li>;
+                          })}
+                        </ol>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <button type="button" className="rh-btn-sec" onClick={copyBibliography} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '8px', border: '1px solid #0369a1', background: '#fff', color: '#0369a1', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.copy_bibliography", "Copy bibliography")}</button>
+                          {bibCopyStatus && <span role="status" aria-live="polite" style={{ fontSize: '12px', color: '#047857', fontWeight: 700 }}>{bibCopyStatus}</span>}
+                        </div>
+                      </React.Fragment>
+                    ) : (
+                      <div style={{ color: '#475569' }}>{_alloE2T("research_hub.ui.citations_empty", "Log sources or approve tool captures to preview formatted references and check bibliographic completeness.")}</div>
+                    )}
+                  </div>
+                </details>
+                <details className="rh-card" data-research-ethics-check="true" style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid #c7d2fe', background: '#ffffff' }}>
+                  <summary style={{ cursor: 'pointer', minHeight: '44px', boxSizing: 'border-box', padding: '10px 12px', fontSize: '13px', fontWeight: 900, color: '#1e293b', background: 'linear-gradient(90deg,#f8fafc,#f5f3ff)' }}>
+                    <span aria-hidden="true">{'🧭 '}</span>{_alloE2T("research_hub.ui.ethics_self_check_title", "Research ethics & integrity self-check")}
+                  </summary>
+                  <div style={{ padding: '10px 12px 12px', fontSize: '12px', color: '#334155', display: 'grid', gap: '8px' }}>
+                    <p style={{ margin: 0, color: '#475569', lineHeight: 1.5 }}>{bt(_alloE2T("research_hub.ui.ethics_self_check_intro", "A non-punitive reflection guide tailored to your reading band. Use it to spot next steps before sharing or presenting your work."))}</p>
+                    <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: '6px' }}>
+                      {ethicsChecks.map(function (item) {
+                        var badgeBg = item.status === 'checked' ? '#dcfce7' : item.status === 'review' ? '#fef3c7' : '#f1f5f9';
+                        var badgeFg = item.status === 'checked' ? '#166534' : item.status === 'review' ? '#92400e' : '#475569';
+                        var badgeTxt = item.status === 'checked' ? _alloE2T("research_hub.ui.ethics_status_done", "Evident") : item.status === 'review' ? _alloE2T("research_hub.ui.ethics_status_review", "Worth checking") : _alloE2T("research_hub.ui.ethics_status_open", "Upcoming");
+                        return <li key={item.id} className="rh-subcard" style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                            <strong style={{ color: '#0f172a' }}>{item.label}</strong>
+                            <span className="rh-callout" style={{ padding: '2px 8px', borderRadius: '999px', background: badgeBg, color: badgeFg, fontSize: '12px', fontWeight: 800 }}>{badgeTxt}</span>
+                          </div>
+                          <span style={{ color: '#475569', lineHeight: 1.45 }}>{item.detail}</span>
+                        </li>;
+                      })}
+                    </ul>
+                  </div>
+                </details>
+                {integrationHealth.total > 0 && <div className="rh-subcard" data-integration-health-summary="true" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '12px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.tool_integration_health", "Tool integration health:")}</strong> {integrationHealth.healthy} {_alloE2T("research_hub.ui.healthy", "healthy ·")} {integrationHealth.needsReview} {_alloE2T("research_hub.ui.review_3", "review ·")} {integrationHealth.actionNeeded} {_alloE2T("research_hub.ui.action_needed", "action needed.")}</div>}
                 <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-                  <button type="button" onClick={downloadToolArtifactArchive} disabled={!(journal.capturedArtifacts || []).length} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #0d9488', color: '#0f766e', fontWeight: 800, fontSize: '12px', cursor: (journal.capturedArtifacts || []).length ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.download_artifact_archive", "Download artifact archive")}</button>
-                  {artifactArchiveReady && <button type="button" data-remove-downloaded-artifacts="true" onClick={removeDownloadedToolArtifacts} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff7ed', border: '1px solid #ea580c', color: '#9a3412', fontWeight: 900, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.remove_downloaded_artifacts_from_this_device", "Remove downloaded artifacts from this device")}</button>}                  <button type="button" onClick={downloadInquiryPortfolio} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #818cf8', color: '#4338ca', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_portfolio_provenance", "Download portfolio + provenance")}</button>
-                  <button type="button" onClick={requestClearJournal} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #fca5a5', color: '#b91c1c', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{t('research_hub.journal_reset') || 'Reset this inquiry'}</button>
+                  <button type="button" className="rh-btn-sec" onClick={downloadToolArtifactArchive} disabled={!(journal.capturedArtifacts || []).length} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #0d9488', color: '#0f766e', fontWeight: 800, fontSize: '12px', cursor: (journal.capturedArtifacts || []).length ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.download_artifact_archive", "Download artifact archive")}</button>
+                  {artifactArchiveReady && <button type="button" className="rh-btn-sec" data-remove-downloaded-artifacts="true" onClick={removeDownloadedToolArtifacts} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff7ed', border: '1px solid #ea580c', color: '#9a3412', fontWeight: 900, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.remove_downloaded_artifacts_from_this_device", "Remove downloaded artifacts from this device")}</button>}
+                  <button type="button" className="rh-btn-sec" data-download-markdown-portfolio="true" onClick={downloadPortfolioMarkdown} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #6366f1', color: '#3730a3', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_markdown_summary", "Download Markdown summary (.md)")}</button>
+                  <button type="button" className="rh-btn-sec" onClick={downloadInquiryPortfolio} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #818cf8', color: '#4338ca', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_portfolio_provenance", "Download portfolio + provenance")}</button>
+                  <button type="button" className="rh-btn-sec" onClick={requestClearJournal} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #fca5a5', color: '#b91c1c', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{t('research_hub.journal_reset') || 'Reset this inquiry'}</button>
                 </div>
               </div>
             </details>
@@ -4076,9 +4779,10 @@ function _alloE2T(key, fallback, params) {
             </span>
           </div>
           {showResetConfirm && (
-            <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(15,23,42,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+            <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 310, background: 'rgba(15,23,42,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
               <div
                 ref={resetDialogRef}
+                tabIndex={-1}
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="research-hub-reset-title"
@@ -4106,7 +4810,7 @@ function _alloE2T(key, fallback, params) {
                 <h3 id="research-hub-reset-title" style={{ margin: 0, color: '#7f1d1d', fontSize: '18px' }}>{t('research_hub.reset_title') || 'Reset this inquiry?'}</h3>
                 <p id="research-hub-reset-description" style={{ margin: '12px 0 0', color: '#334155', lineHeight: 1.55 }}>{t('research_hub.confirm_reset') || 'All portfolio artifacts, sources, voice notes, method episodes, models, and AI history will be cleared. This cannot be undone.'}</p>
                 <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
-                  <button type="button" data-safe-default="true" onClick={closeResetDialog} style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 700 }}>{t('common.cancel') || 'Cancel'}</button>
+                  <button type="button" className="rh-btn-sec" data-safe-default="true" onClick={closeResetDialog} style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 700 }}>{t('common.cancel') || 'Cancel'}</button>
                   <button type="button" onClick={confirmClearJournal} style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '8px', border: 0, background: '#b91c1c', color: '#fff', fontWeight: 700 }}>{t('research_hub.journal_reset') || 'Reset this inquiry'}</button>
                 </div>
               </div>
@@ -4140,7 +4844,7 @@ function _alloE2T(key, fallback, params) {
       catch (e) {
         console.error('[ResearchHub] Educator view render error', e);
         return (
-          <div style={{ padding: '14px', borderRadius: '12px',
+          <div className="rh-callout" role="alert" style={{ padding: '14px', borderRadius: '12px',
             background: '#fef2f2', border: '1px solid #fca5a5',
             color: '#7f1d1d', fontSize: '12px' }}>
             {t('research_hub.educator_view_error') || 'The educator dashboard failed to render. Toggling back to student view.'}
@@ -4154,7 +4858,7 @@ function _alloE2T(key, fallback, params) {
       }
     }
     return (
-      <div style={{ padding: '14px', borderRadius: '12px',
+      <div className="rh-callout" role="status" style={{ padding: '14px', borderRadius: '12px',
         background: '#fffbeb', border: '1px solid #fcd34d',
         color: '#92400e', fontSize: '12px' }}>
         {t('research_hub.educator_view_missing') || 'No educator view registered yet. Load research_hub_educator_module.js to enable.'}
@@ -4202,7 +4906,7 @@ function _alloE2T(key, fallback, params) {
       catch (e) {
         console.error('[ResearchHub] Lane render error in', lane.id, e);
         return (
-          <div style={{
+          <div className="rh-callout" role="alert" style={{
             padding: '14px', borderRadius: '12px',
             background: '#fef2f2', border: '1px solid #fca5a5',
             color: '#7f1d1d', fontSize: '12px',
@@ -4273,6 +4977,9 @@ function _alloE2T(key, fallback, params) {
       buildEvidenceGraph: buildEvidenceGraph,
       buildW3CWebAnnotations: buildW3CWebAnnotations,
       buildCslJson: buildCslJson,
+      formatCslReference: formatCslReference,
+      buildInquiryPortfolioMarkdown: buildInquiryPortfolioMarkdown,
+      buildEthicsSelfCheck: buildEthicsSelfCheck,
       buildRoCrate: buildRoCrate,
       buildInteroperabilityBundle: buildInteroperabilityBundle,
       validateEvidenceGraph: validateEvidenceGraph,

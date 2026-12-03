@@ -4,18 +4,18 @@
     "packId": "gre-general-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "GRE General Test Content Overview (Shorter Format Public Specification)",
-    "itemCount": 220,
+    "itemCount": 320,
     "units": {
       "declaredCount": 6,
       "representedCount": 6,
       "missing": [],
       "itemsPerUnit": {
-        "verbal-text-completion": 40,
-        "verbal-sentence-equivalence": 30,
-        "verbal-reading-comprehension": 40,
-        "quant-arithmetic-algebra": 40,
-        "quant-geometry": 34,
-        "quant-data-analysis": 36
+        "verbal-text-completion": 58,
+        "verbal-sentence-equivalence": 44,
+        "verbal-reading-comprehension": 58,
+        "quant-arithmetic-algebra": 58,
+        "quant-geometry": 50,
+        "quant-data-analysis": 52
       }
     },
     "topics": {
@@ -26,53 +26,53 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 24,
-      "minItemsPerDeclaredTopic": 7,
-      "medianItemsPerDeclaredTopic": 9.5,
+      "minItemsPerDeclaredTopic": 10,
+      "medianItemsPerDeclaredTopic": 13.5,
       "itemsPerTopic": {
-        "V1.1": 10,
-        "V1.2": 10,
-        "V1.3": 10,
-        "V1.4": 10,
-        "V2.1": 8,
-        "V2.2": 8,
-        "V2.3": 7,
-        "V2.4": 7,
-        "V3.1": 10,
-        "V3.2": 10,
-        "V3.3": 10,
-        "V3.4": 10,
-        "Q1.1": 10,
-        "Q1.2": 10,
-        "Q1.3": 10,
-        "Q1.4": 10,
-        "Q2.1": 9,
-        "Q2.2": 9,
-        "Q2.3": 8,
-        "Q2.4": 8,
-        "Q3.1": 9,
-        "Q3.2": 9,
-        "Q3.3": 9,
-        "Q3.4": 9
+        "V1.1": 15,
+        "V1.2": 15,
+        "V1.3": 14,
+        "V1.4": 14,
+        "V2.1": 12,
+        "V2.2": 12,
+        "V2.3": 10,
+        "V2.4": 10,
+        "V3.1": 15,
+        "V3.2": 15,
+        "V3.3": 14,
+        "V3.4": 14,
+        "Q1.1": 15,
+        "Q1.2": 15,
+        "Q1.3": 14,
+        "Q1.4": 14,
+        "Q2.1": 13,
+        "Q2.2": 13,
+        "Q2.3": 12,
+        "Q2.4": 12,
+        "Q3.1": 13,
+        "Q3.2": 13,
+        "Q3.3": 13,
+        "Q3.4": 13
       }
     },
     "answerBalance": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 320,
       "counts": {
-        "0": 55,
-        "1": 55,
-        "2": 55,
-        "3": 55
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 320,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 13.6,
+      "keyLongestSharePercent": 17.2,
       "keyLongerByQuarterSharePercent": 0,
-      "distractorRationaleCount": 660,
-      "distinctDistractorRationaleCount": 660,
-      "repeatedDistractorRationaleSharePercent": 0.2,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 9,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
@@ -100,7 +100,7 @@
       "sectionsPerChapter": 4
     },
     "crossReferences": {
-      "checked": 1461,
+      "checked": 1974,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -123,25 +123,25 @@
       "id": "asset-identity",
       "status": "pass",
       "findingCount": 0,
-      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+      "description": "Pack/library identity, version, internal-preview state, batchSize 5, and companion cross-links are consistent."
     },
     {
       "id": "blueprint-and-domain-coverage",
       "status": "pass",
       "findingCount": 0,
-      "description": "All 6 GRE General domains (110 Verbal + 110 Quant = 220 items), all 24 topics, and all 6 skills are covered."
+      "description": "All 6 GRE General domains (160 Verbal + 160 Quant = 320 items), all 24 topics, and all 6 skills are covered."
     },
     {
       "id": "one-best-answer",
       "status": "pass",
       "findingCount": 0,
-      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [6,6,6,6] A-D balance, and choice-length parity."
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [80,80,80,80] / [6,6,6,6] A-D balance, and choice-length parity."
     },
     {
       "id": "math-verification",
       "status": "pass",
       "findingCount": 0,
-      "description": "At least 60 GRE Quantitative Reasoning items pass direct programmatic verification in Node with 0 failures."
+      "description": "At least 160 GRE Quantitative Reasoning items pass direct programmatic verification in Node with 0 failures."
     },
     {
       "id": "substantive-feedback",
@@ -195,7 +195,7 @@
       "id": "prompt-originality",
       "status": "pass",
       "findingCount": 0,
-      "description": "Zero internal or cross-pack (LSAT, MCAT, Digital SAT, ACT) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
+      "description": "Zero internal or cross-pack (9 admissions/AP peers) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
     },
     {
       "id": "blueprint-core-integrity",
@@ -211,34 +211,34 @@
     }
   ],
   "metrics": {
-    "itemCount": 220,
+    "itemCount": 320,
     "domainCount": 6,
     "officialTopicCount": 24,
     "topicCoveragePercent": 100,
-    "minItemsPerDeclaredTopic": 7,
+    "minItemsPerDeclaredTopic": 10,
     "unitCounts": {
-      "verbal-text-completion": 40,
-      "verbal-sentence-equivalence": 30,
-      "verbal-reading-comprehension": 40,
-      "quant-arithmetic-algebra": 40,
-      "quant-geometry": 34,
-      "quant-data-analysis": 36
+      "verbal-text-completion": 58,
+      "verbal-sentence-equivalence": 44,
+      "verbal-reading-comprehension": 58,
+      "quant-arithmetic-algebra": 58,
+      "quant-geometry": 50,
+      "quant-data-analysis": 52
     },
     "skillCounts": {
-      "GRE1": 40,
-      "GRE2": 30,
-      "GRE3": 40,
-      "GRE4": 40,
-      "GRE5": 34,
-      "GRE6": 36
+      "GRE1": 58,
+      "GRE2": 44,
+      "GRE3": 58,
+      "GRE4": 58,
+      "GRE5": 50,
+      "GRE6": 52
     },
     "answerCounts": {
-      "A": 55,
-      "B": 55,
-      "C": 55,
-      "D": 55
+      "A": 80,
+      "B": 80,
+      "C": 80,
+      "D": 80
     },
-    "verifiedMathRoutineCount": 110,
+    "verifiedMathRoutineCount": 160,
     "chapterCount": 6,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -258,14 +258,15 @@
     "workshopCount": 4,
     "studySessionCount": 10,
     "nearDuplicatePairCount": 0,
+    "crossPackPeersChecked": 9,
     "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "gluedWordCount": 0,
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
-    "learningLibrarySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
+    "packSha256": "028631d9b91fa3d18246add9c299eabf2d818ab1d58623d2ed4e611dac3275da",
+    "learningLibrarySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
     "officialBlueprintUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
     "officialOverviewUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html"
   },
@@ -274,15 +275,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
-      "deploySha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790"
+      "sourceSha256": "028631d9b91fa3d18246add9c299eabf2d818ab1d58623d2ed4e611dac3275da",
+      "deploySha256": "028631d9b91fa3d18246add9c299eabf2d818ab1d58623d2ed4e611dac3275da"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
-      "deploySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a"
+      "sourceSha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e",
+      "deploySha256": "05a6abe718687cf5a43188ec286195097b5205f87e82a600b117dee8b2e2ad9e"
     }
   ],
   "releaseBlockers": [

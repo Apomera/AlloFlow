@@ -6844,9 +6844,14 @@
         "act-s1-008",
         "act-s1-009",
         "act-s1-010",
-        "act-s1-011"
+        "act-s1-011",
+        "act-s1-221",
+        "act-s1-222",
+        "act-s1-223",
+        "act-s1-224",
+        "act-s1-225"
       ],
-      "recommendedAction": "Study Punctuation, Clause Boundaries, and Nonrestrictive Elements, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Punctuation, Clause Boundaries, and Nonrestrictive Elements, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-02",
@@ -6865,9 +6870,14 @@
         "act-s1-019",
         "act-s1-020",
         "act-s1-021",
-        "act-s1-022"
+        "act-s1-022",
+        "act-s1-226",
+        "act-s1-227",
+        "act-s1-228",
+        "act-s1-229",
+        "act-s1-230"
       ],
-      "recommendedAction": "Study Sentence Structure, Modifiers, and Parallel Construction, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Sentence Structure, Modifiers, and Parallel Construction, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-03",
@@ -6886,9 +6896,14 @@
         "act-s1-030",
         "act-s1-031",
         "act-s1-032",
-        "act-s1-033"
+        "act-s1-033",
+        "act-s1-231",
+        "act-s1-232",
+        "act-s1-233",
+        "act-s1-234",
+        "act-s1-235"
       ],
-      "recommendedAction": "Study Verb Tense, Subject-Verb Agreement, and Pronoun Clarity, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Verb Tense, Subject-Verb Agreement, and Pronoun Clarity, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-04",
@@ -6907,9 +6922,14 @@
         "act-s1-041",
         "act-s1-042",
         "act-s1-043",
-        "act-s1-044"
+        "act-s1-044",
+        "act-s1-236",
+        "act-s1-237",
+        "act-s1-238",
+        "act-s1-239",
+        "act-s1-240"
       ],
-      "recommendedAction": "Study Concision, Precision, Word Choice, and Style Consistency, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Concision, Precision, Word Choice, and Style Consistency, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-05",
@@ -6928,9 +6948,14 @@
         "act-s1-052",
         "act-s1-053",
         "act-s1-054",
-        "act-s1-055"
+        "act-s1-055",
+        "act-s1-241",
+        "act-s1-242",
+        "act-s1-243",
+        "act-s1-244",
+        "act-s1-245"
       ],
-      "recommendedAction": "Study Logical Transitions, Paragraph Cohesion, and Rhetorical Purpose, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Logical Transitions, Paragraph Cohesion, and Rhetorical Purpose, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-06",
@@ -6950,9 +6975,14 @@
         "act-s2-064",
         "act-s2-065",
         "act-s2-066",
-        "act-s2-067"
+        "act-s2-067",
+        "act-s2-246",
+        "act-s2-247",
+        "act-s2-248",
+        "act-s2-249",
+        "act-s2-250"
       ],
-      "recommendedAction": "Study Number Systems, Ratios, Percents, Complex Numbers, and Matrices, verify the worked matrix and inline check, and complete 12 aligned ACT practice items."
+      "recommendedAction": "Study Number Systems, Ratios, Percents, Complex Numbers, and Matrices, verify the worked matrix and inline check, and complete 17 aligned ACT practice items."
     },
     {
       "id": "act-route-07",
@@ -6972,9 +7002,14 @@
         "act-s2-076",
         "act-s2-077",
         "act-s2-078",
-        "act-s2-079"
+        "act-s2-079",
+        "act-s2-251",
+        "act-s2-252",
+        "act-s2-253",
+        "act-s2-254",
+        "act-s2-255"
       ],
-      "recommendedAction": "Study Linear Equations, Systems, Inequalities, and Absolute Value, verify the worked matrix and inline check, and complete 12 aligned ACT practice items."
+      "recommendedAction": "Study Linear Equations, Systems, Inequalities, and Absolute Value, verify the worked matrix and inline check, and complete 17 aligned ACT practice items."
     },
     {
       "id": "act-route-08",
@@ -6994,9 +7029,14 @@
         "act-s2-088",
         "act-s2-089",
         "act-s2-090",
-        "act-s2-091"
+        "act-s2-091",
+        "act-s2-256",
+        "act-s2-257",
+        "act-s2-258",
+        "act-s2-259",
+        "act-s2-260"
       ],
-      "recommendedAction": "Study Functions, Quadratics, Polynomials, Exponentials, and Logarithms, verify the worked matrix and inline check, and complete 12 aligned ACT practice items."
+      "recommendedAction": "Study Functions, Quadratics, Polynomials, Exponentials, and Logarithms, verify the worked matrix and inline check, and complete 17 aligned ACT practice items."
     },
     {
       "id": "act-route-09",
@@ -7016,9 +7056,14 @@
         "act-s2-100",
         "act-s2-101",
         "act-s2-102",
-        "act-s2-103"
+        "act-s2-103",
+        "act-s2-261",
+        "act-s2-262",
+        "act-s2-263",
+        "act-s2-264",
+        "act-s2-265"
       ],
-      "recommendedAction": "Study Plane, Coordinate, and Solid Geometry plus Trigonometry, verify the worked matrix and inline check, and complete 12 aligned ACT practice items."
+      "recommendedAction": "Study Plane, Coordinate, and Solid Geometry plus Trigonometry, verify the worked matrix and inline check, and complete 17 aligned ACT practice items."
     },
     {
       "id": "act-route-10",
@@ -7038,9 +7083,14 @@
         "act-s2-112",
         "act-s2-113",
         "act-s2-114",
-        "act-s2-115"
+        "act-s2-115",
+        "act-s2-266",
+        "act-s2-267",
+        "act-s2-268",
+        "act-s2-269",
+        "act-s2-270"
       ],
-      "recommendedAction": "Study Statistics, Probability, Combinatorics, and Applied Modeling, verify the worked matrix and inline check, and complete 12 aligned ACT practice items."
+      "recommendedAction": "Study Statistics, Probability, Combinatorics, and Applied Modeling, verify the worked matrix and inline check, and complete 17 aligned ACT practice items."
     },
     {
       "id": "act-route-11",
@@ -7058,9 +7108,14 @@
         "act-s3-122",
         "act-s3-123",
         "act-s3-124",
-        "act-s3-125"
+        "act-s3-125",
+        "act-s3-271",
+        "act-s3-272",
+        "act-s3-273",
+        "act-s3-274",
+        "act-s3-275"
       ],
-      "recommendedAction": "Study Central Claims, Main Ideas, and Objective Summarization, verify the worked matrix and inline check, and complete 10 aligned ACT practice items."
+      "recommendedAction": "Study Central Claims, Main Ideas, and Objective Summarization, verify the worked matrix and inline check, and complete 15 aligned ACT practice items."
     },
     {
       "id": "act-route-12",
@@ -7078,9 +7133,14 @@
         "act-s3-132",
         "act-s3-133",
         "act-s3-134",
-        "act-s3-135"
+        "act-s3-135",
+        "act-s3-276",
+        "act-s3-277",
+        "act-s3-278",
+        "act-s3-279",
+        "act-s3-280"
       ],
-      "recommendedAction": "Study Supporting Details, Logical Inferences, and Textual Evidence, verify the worked matrix and inline check, and complete 10 aligned ACT practice items."
+      "recommendedAction": "Study Supporting Details, Logical Inferences, and Textual Evidence, verify the worked matrix and inline check, and complete 15 aligned ACT practice items."
     },
     {
       "id": "act-route-13",
@@ -7098,9 +7158,14 @@
         "act-s3-142",
         "act-s3-143",
         "act-s3-144",
-        "act-s3-145"
+        "act-s3-145",
+        "act-s3-281",
+        "act-s3-282",
+        "act-s3-283",
+        "act-s3-284",
+        "act-s3-285"
       ],
-      "recommendedAction": "Study Vocabulary in Context, Figurative Language, and Tone, verify the worked matrix and inline check, and complete 10 aligned ACT practice items."
+      "recommendedAction": "Study Vocabulary in Context, Figurative Language, and Tone, verify the worked matrix and inline check, and complete 15 aligned ACT practice items."
     },
     {
       "id": "act-route-14",
@@ -7118,9 +7183,14 @@
         "act-s3-152",
         "act-s3-153",
         "act-s3-154",
-        "act-s3-155"
+        "act-s3-155",
+        "act-s3-286",
+        "act-s3-287",
+        "act-s3-288",
+        "act-s3-289",
+        "act-s3-290"
       ],
-      "recommendedAction": "Study Text Structure, Narrative Perspective, and Authorial Purpose, verify the worked matrix and inline check, and complete 10 aligned ACT practice items."
+      "recommendedAction": "Study Text Structure, Narrative Perspective, and Authorial Purpose, verify the worked matrix and inline check, and complete 15 aligned ACT practice items."
     },
     {
       "id": "act-route-15",
@@ -7138,9 +7208,14 @@
         "act-s3-162",
         "act-s3-163",
         "act-s3-164",
-        "act-s3-165"
+        "act-s3-165",
+        "act-s3-291",
+        "act-s3-292",
+        "act-s3-293",
+        "act-s3-294",
+        "act-s3-295"
       ],
-      "recommendedAction": "Study Paired-Passage Synthesis, Arguments, and Quantitative Text Integration, verify the worked matrix and inline check, and complete 10 aligned ACT practice items."
+      "recommendedAction": "Study Paired-Passage Synthesis, Arguments, and Quantitative Text Integration, verify the worked matrix and inline check, and complete 15 aligned ACT practice items."
     },
     {
       "id": "act-route-16",
@@ -7159,9 +7234,14 @@
         "act-s4-173",
         "act-s4-174",
         "act-s4-175",
-        "act-s4-176"
+        "act-s4-176",
+        "act-s4-296",
+        "act-s4-297",
+        "act-s4-298",
+        "act-s4-299",
+        "act-s4-300"
       ],
-      "recommendedAction": "Study Data Tables, Direct vs. Inverse Trends, and Linear Interpolation, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Data Tables, Direct vs. Inverse Trends, and Linear Interpolation, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-17",
@@ -7180,9 +7260,14 @@
         "act-s4-184",
         "act-s4-185",
         "act-s4-186",
-        "act-s4-187"
+        "act-s4-187",
+        "act-s4-301",
+        "act-s4-302",
+        "act-s4-303",
+        "act-s4-304",
+        "act-s4-305"
       ],
-      "recommendedAction": "Study Rate Calculations, Unit Scaling, Thresholds, and Extrapolation, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Rate Calculations, Unit Scaling, Thresholds, and Extrapolation, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-18",
@@ -7201,9 +7286,14 @@
         "act-s4-195",
         "act-s4-196",
         "act-s4-197",
-        "act-s4-198"
+        "act-s4-198",
+        "act-s4-306",
+        "act-s4-307",
+        "act-s4-308",
+        "act-s4-309",
+        "act-s4-310"
       ],
-      "recommendedAction": "Study Experimental Design, Variables, Controls, and Measurement Error, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Experimental Design, Variables, Controls, and Measurement Error, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-19",
@@ -7222,9 +7312,14 @@
         "act-s4-206",
         "act-s4-207",
         "act-s4-208",
-        "act-s4-209"
+        "act-s4-209",
+        "act-s4-311",
+        "act-s4-312",
+        "act-s4-313",
+        "act-s4-314",
+        "act-s4-315"
       ],
-      "recommendedAction": "Study Evaluating Hypotheses, Models, and New Experimental Evidence, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Evaluating Hypotheses, Models, and New Experimental Evidence, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     },
     {
       "id": "act-route-20",
@@ -7243,9 +7338,14 @@
         "act-s4-217",
         "act-s4-218",
         "act-s4-219",
-        "act-s4-220"
+        "act-s4-220",
+        "act-s4-316",
+        "act-s4-317",
+        "act-s4-318",
+        "act-s4-319",
+        "act-s4-320"
       ],
-      "recommendedAction": "Study Conflicting Viewpoints Comparison and Evidence-Based Arbitration, verify the worked matrix and inline check, and complete 11 aligned ACT practice items."
+      "recommendedAction": "Study Conflicting Viewpoints Comparison and Evidence-Based Arbitration, verify the worked matrix and inline check, and complete 16 aligned ACT practice items."
     }
   ],
   "studySessionPlans": [
@@ -7253,7 +7353,7 @@
       "id": "act-session-01",
       "domainId": "act-english",
       "chapterId": "act-ch-01",
-      "title": "Session 1: ACT English Core Foundations (55 Items)",
+      "title": "Session 1: ACT English Core Foundations (80 Items)",
       "durationMinutes": 55,
       "focus": "Master all 5 English chapter sections, inline checks, quick-reference rules, and targeted practice items.",
       "steps": [
@@ -7274,7 +7374,7 @@
       "id": "act-session-02",
       "domainId": "act-mathematics",
       "chapterId": "act-ch-02",
-      "title": "Session 2: ACT Mathematics Core Foundations (60 Items)",
+      "title": "Session 2: ACT Mathematics Core Foundations (85 Items)",
       "durationMinutes": 55,
       "focus": "Master all 5 Mathematics chapter sections, inline checks, quick-reference rules, and targeted practice items.",
       "steps": [
@@ -7295,7 +7395,7 @@
       "id": "act-session-03",
       "domainId": "act-reading",
       "chapterId": "act-ch-03",
-      "title": "Session 3: ACT Reading Core Foundations (50 Items)",
+      "title": "Session 3: ACT Reading Core Foundations (75 Items)",
       "durationMinutes": 55,
       "focus": "Master all 5 Reading chapter sections, inline checks, quick-reference rules, and targeted practice items.",
       "steps": [
@@ -7316,7 +7416,7 @@
       "id": "act-session-04",
       "domainId": "act-science",
       "chapterId": "act-ch-04",
-      "title": "Session 4: ACT Science Reasoning Core Foundations (55 Items)",
+      "title": "Session 4: ACT Science Reasoning Core Foundations (80 Items)",
       "durationMinutes": 55,
       "focus": "Master all 5 Science Reasoning chapter sections, inline checks, quick-reference rules, and targeted practice items.",
       "steps": [
@@ -7562,7 +7662,32 @@
         "act-s1-052",
         "act-s1-053",
         "act-s1-054",
-        "act-s1-055"
+        "act-s1-055",
+        "act-s1-221",
+        "act-s1-222",
+        "act-s1-223",
+        "act-s1-224",
+        "act-s1-225",
+        "act-s1-226",
+        "act-s1-227",
+        "act-s1-228",
+        "act-s1-229",
+        "act-s1-230",
+        "act-s1-231",
+        "act-s1-232",
+        "act-s1-233",
+        "act-s1-234",
+        "act-s1-235",
+        "act-s1-236",
+        "act-s1-237",
+        "act-s1-238",
+        "act-s1-239",
+        "act-s1-240",
+        "act-s1-241",
+        "act-s1-242",
+        "act-s1-243",
+        "act-s1-244",
+        "act-s1-245"
       ],
       "officialWeightRange": "20%-30%"
     },
@@ -7638,7 +7763,32 @@
         "act-s2-112",
         "act-s2-113",
         "act-s2-114",
-        "act-s2-115"
+        "act-s2-115",
+        "act-s2-246",
+        "act-s2-247",
+        "act-s2-248",
+        "act-s2-249",
+        "act-s2-250",
+        "act-s2-251",
+        "act-s2-252",
+        "act-s2-253",
+        "act-s2-254",
+        "act-s2-255",
+        "act-s2-256",
+        "act-s2-257",
+        "act-s2-258",
+        "act-s2-259",
+        "act-s2-260",
+        "act-s2-261",
+        "act-s2-262",
+        "act-s2-263",
+        "act-s2-264",
+        "act-s2-265",
+        "act-s2-266",
+        "act-s2-267",
+        "act-s2-268",
+        "act-s2-269",
+        "act-s2-270"
       ],
       "officialWeightRange": "25%-30%"
     },
@@ -7704,7 +7854,32 @@
         "act-s3-162",
         "act-s3-163",
         "act-s3-164",
-        "act-s3-165"
+        "act-s3-165",
+        "act-s3-271",
+        "act-s3-272",
+        "act-s3-273",
+        "act-s3-274",
+        "act-s3-275",
+        "act-s3-276",
+        "act-s3-277",
+        "act-s3-278",
+        "act-s3-279",
+        "act-s3-280",
+        "act-s3-281",
+        "act-s3-282",
+        "act-s3-283",
+        "act-s3-284",
+        "act-s3-285",
+        "act-s3-286",
+        "act-s3-287",
+        "act-s3-288",
+        "act-s3-289",
+        "act-s3-290",
+        "act-s3-291",
+        "act-s3-292",
+        "act-s3-293",
+        "act-s3-294",
+        "act-s3-295"
       ],
       "officialWeightRange": "20%-25%"
     },
@@ -7775,7 +7950,32 @@
         "act-s4-217",
         "act-s4-218",
         "act-s4-219",
-        "act-s4-220"
+        "act-s4-220",
+        "act-s4-296",
+        "act-s4-297",
+        "act-s4-298",
+        "act-s4-299",
+        "act-s4-300",
+        "act-s4-301",
+        "act-s4-302",
+        "act-s4-303",
+        "act-s4-304",
+        "act-s4-305",
+        "act-s4-306",
+        "act-s4-307",
+        "act-s4-308",
+        "act-s4-309",
+        "act-s4-310",
+        "act-s4-311",
+        "act-s4-312",
+        "act-s4-313",
+        "act-s4-314",
+        "act-s4-315",
+        "act-s4-316",
+        "act-s4-317",
+        "act-s4-318",
+        "act-s4-319",
+        "act-s4-320"
       ],
       "officialWeightRange": "20%-30%"
     }

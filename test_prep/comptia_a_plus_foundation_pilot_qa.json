@@ -5,18 +5,18 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 5,
     "unitCounts": {
-      "aplus-c1-mobile-network": 55,
-      "aplus-c1-hardware-cloud-tshoot": 55,
-      "aplus-c2-operating-systems": 40,
-      "aplus-c2-endpoint-security": 35,
-      "aplus-c2-software-ops": 35
+      "aplus-c1-mobile-network": 80,
+      "aplus-c1-hardware-cloud-tshoot": 80,
+      "aplus-c2-operating-systems": 60,
+      "aplus-c2-endpoint-security": 50,
+      "aplus-c2-software-ops": 50
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -30,35 +30,35 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedTechnicalRoutineCount": 49,
+    "verifiedTechnicalRoutineCount": 88,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "b917453a84c107e6b7423331a2325f704d921d7b2556677c2ff4c6d1d8587401",
-    "librarySha256": "e887d2b7ccabb1fb968de0755baeb80c241aa52a61b2e464053820f21c5d5f75"
+    "packSha256": "bd7ff9781ab8dadee0634a05a49d2a77419803a0ef7241b258cf85bd837a4d61",
+    "librarySha256": "e4a840bf132524be152ae4e53fa7f8723958002bccf9e947e2e9a9826f0eb533"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b917453a84c107e6b7423331a2325f704d921d7b2556677c2ff4c6d1d8587401",
-      "deploySha256": "b917453a84c107e6b7423331a2325f704d921d7b2556677c2ff4c6d1d8587401"
+      "sourceSha256": "bd7ff9781ab8dadee0634a05a49d2a77419803a0ef7241b258cf85bd837a4d61",
+      "deploySha256": "bd7ff9781ab8dadee0634a05a49d2a77419803a0ef7241b258cf85bd837a4d61"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "e887d2b7ccabb1fb968de0755baeb80c241aa52a61b2e464053820f21c5d5f75",
-      "deploySha256": "e887d2b7ccabb1fb968de0755baeb80c241aa52a61b2e464053820f21c5d5f75"
+      "sourceSha256": "e4a840bf132524be152ae4e53fa7f8723958002bccf9e947e2e9a9826f0eb533",
+      "deploySha256": "e4a840bf132524be152ae4e53fa7f8723958002bccf9e947e2e9a9826f0eb533"
     }
   ],
   "signals": [
@@ -70,13 +70,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 Core 1 & Core 2 domains (110 + 110 = 220 items), 44 banks, 20 topics, and 4 practices are covered.",
+      "description": "All 5 Core 1 & Core 2 domains (160 + 160 = 320 items), 64 banks, 20 topics, and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,13 +142,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 40 CompTIA A+ RAID/PSU/subnet/RAM/storage/CLI routines passes 100%.",
+      "description": "Programmatic Node verification of >= 80 CompTIA A+ RAID/PSU/subnet/RAM/storage/CLI routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within CompTIA A+ AND zero overlaps with Security+, AWS CLF-C02, AP CSP, or AP CSA.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within CompTIA A+ AND zero overlaps across 6 IT/Cloud/CS peer packs.",
       "status": "pass",
       "findingCount": 0
     },

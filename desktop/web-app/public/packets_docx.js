@@ -835,6 +835,62 @@
     });
   }
 
+  function buildBilingualGlossaryBoxXml(model, opts, d, contentW) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var raw = (o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary))
+      ? o.bilingualGlossary
+      : ((m.bilingualGlossary && typeof m.bilingualGlossary === 'object' && !Array.isArray(m.bilingualGlossary)) ? m.bilingualGlossary : null);
+    if (!raw) return '';
+    var prefLang = resolveBilingualLang(m, o);
+    var entries = [];
+    Object.keys(raw).slice(0, 24).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim();
+      var map = raw[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var codes = Object.keys(map).filter(function (c) {
+        return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+      });
+      if (!codes.length) return;
+      var useCodes = prefLang && codes.indexOf(prefLang) >= 0 ? [prefLang] : codes.slice(0, 3);
+      entries.push({
+        term: term,
+        pairs: useCodes.map(function (c) {
+          var lc = String(c).trim().toLowerCase();
+          return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+        }),
+      });
+    });
+    if (!entries.length) return '';
+    var colW = equalColWidths(contentW, 2);
+    var rows = [];
+    for (var i = 0; i < entries.length; i += 2) {
+      var rowCells = [];
+      for (var c = 0; c < 2; c++) {
+        var entry = entries[i + c];
+        if (!entry) {
+          rowCells.push(cellXml(pXml('', { before: 10, after: 10 }), colW[c], { padV: d.cellPadV, padH: d.cellPadH }));
+          continue;
+        }
+        var runs = [rXml(entry.term, { bold: true, sz: d.smallHp, color: '000000' }), rXml('  \u2014  ', { sz: d.smallHp, color: '444444' })];
+        entry.pairs.forEach(function (pair, pi) {
+          if (pi > 0) runs.push(rXml('  \u00b7  ', { sz: d.smallHp, color: '555555' }));
+          if (entry.pairs.length > 1) runs.push(rXml(pair.code.toUpperCase() + ': ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' }));
+          runs.push(rXml(pair.val, { sz: d.smallHp, color: '111111', rtl: pair.rtl }));
+        });
+        rowCells.push(cellXml(pXml(runs, { before: 15, after: 15, keepLines: true }), colW[c], { padV: d.cellPadV, padH: d.cellPadH }));
+      }
+      rows.push(rowXml(rowCells, { cantSplit: true }));
+    }
+    return sectionHeadXml('Key Vocabulary / Bilingual Glossary', '', d, false)
+      + tableXml(colW, rows, {
+        borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+        padV: d.cellPadV,
+        padH: d.cellPadH
+      });
+  }
+
   function answerKeyXml(headingText, keySections, d, contentW) {
     if (!keySections || !keySections.length) return '';
     var out = [];
@@ -3308,7 +3364,10 @@
         after: 100,
         keepNext: true
       }));
-    } else {
+    }
+
+    var mathGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (mathGlossXml) body.push(mathGlossXml); else {
       body.push(pXml('', { before: 40, after: 40 }));
     }
 
@@ -3693,6 +3752,11 @@
         after: 100,
         keepNext: true
       }));
+    }
+
+    if (m.mode !== 'probe' && o.mode !== 'probe') {
+      var mazeGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+      if (mazeGlossXml) body.push(mazeGlossXml);
     }
 
     // Optional Warm-up practice box
@@ -4222,6 +4286,9 @@
         keepNext: true
       }));
     }
+
+    var choiceGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (choiceGlossXml) body.push(choiceGlossXml);
 
     if (m.prompt && activity !== 'tiered_writing') {
       body.push(pXml([rXml(String(m.prompt).trim(), { bold: true, sz: d.bodyHp, color: '000000' })], {
@@ -5874,6 +5941,14 @@
       }));
     }
 
+    var hasExplicitGlossSection = sections.some(function (sec) {
+      return sec && typeof sec === 'object' && /bilingual glossary/i.test(String(sec.heading || sec.title || ''));
+    });
+    if (!hasExplicitGlossSection) {
+      var genGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+      if (genGlossXml) body.push(genGlossXml);
+    }
+
     var autoKeySections = [];
     var renderedAny = false;
 
@@ -6746,6 +6821,9 @@
       d,
       { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 100 }
     ));
+
+    var plGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    if (plGlossXml) body.push(plGlossXml);
 
     body.push(sectionHeadXml('Unit Stages & Progress Checklist', 'Check each box as you start, finish, and review feedback for every stage.', d, false));
 

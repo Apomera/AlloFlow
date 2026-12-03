@@ -44,6 +44,10 @@
     ar: 'Arabic',
     vi: 'Vietnamese',
     pt: 'Portuguese',
+    so: 'Somali',
+    ht: 'Haitian Creole',
+    sw: 'Swahili',
+    fa: 'Farsi / Dari',
   };
   function emptyAbout() {
     return {
@@ -56,8 +60,11 @@
   }
   function normalizeHomeLanguages(lesson, manifest) {
     var raw = [];
-    if (lesson && isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes)) {
-      raw = raw.concat(lesson.bilingual.codes);
+    if (lesson && isObject(lesson.bilingual)) {
+      if (Array.isArray(lesson.bilingual.codes)) raw = raw.concat(lesson.bilingual.codes);
+      if (Array.isArray(lesson.bilingual.languages)) raw = raw.concat(lesson.bilingual.languages);
+      if (Array.isArray(lesson.bilingual.langs)) raw = raw.concat(lesson.bilingual.langs);
+      if (isObject(lesson.bilingual.packs)) raw = raw.concat(Object.keys(lesson.bilingual.packs));
     }
     if (lesson && Array.isArray(lesson.homeLanguages)) {
       raw = raw.concat(lesson.homeLanguages);
@@ -72,6 +79,22 @@
     });
     return out;
   }
+  function countBilingualGlossaryTerms(lesson) {
+    if (!isObject(lesson)) return 0;
+    var raw = (isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary))
+      ? lesson.bilingual.glossary
+      : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
+    if (!raw) return 0;
+    var n = 0;
+    Object.keys(raw).forEach(function (term) {
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var entry = raw[term];
+      if (isObject(entry) && Object.keys(entry).some(function (k) { return typeof entry[k] === 'string' && entry[k].trim(); })) {
+        n++;
+      }
+    });
+    return n;
+  }
   function extractPacketAbout(lesson, manifest, codeOnly, fullText) {
     var L = isObject(lesson) ? lesson : null;
     var M = isObject(manifest) ? manifest : null;
@@ -79,7 +102,7 @@
     var mCheck = M && isObject(M.check) ? M.check : null;
     var code = typeof codeOnly === 'string' ? codeOnly : '';
     var html = typeof fullText === 'string' ? fullText : '';
-    return {
+    var about = {
       stationMode: Boolean((L && L.stationMode === true) || (M && M.stationMode === true)),
       homeLanguages: normalizeHomeLanguages(L, M),
       readAloudAccommodation: Boolean(L ? (lCheck && lCheck.readAloudAccommodation === true) : (mCheck && mCheck.readAloudAccommodation === true)),
@@ -92,6 +115,9 @@
         || /\bgroup\s*\(\s*['"]scan['"]/.test(code)
       ),
     };
+    var glossCount = countBilingualGlossaryTerms(L);
+    if (glossCount > 0) about.bilingualGlossaryCount = glossCount;
+    return about;
   }
   // Anything from a file that is shown is first made a short plain string.
   function show(value, max) {
@@ -1269,6 +1295,9 @@
     if (packetAbout.homeLanguages.length) {
       var langNames = packetAbout.homeLanguages.map(function (code) { return HOME_LANG_NAMES[code] || code; });
       plain.about.push('Offline home-language directions: ' + langNames.join(', ') + ' (Home-language directions: ' + packetAbout.homeLanguages.join(', ') + '; bundled inside the file, no internet translation).');
+    }
+    if (packetAbout.bilingualGlossaryCount > 0) {
+      plain.about.push('Offline bilingual glossary: ' + count(packetAbout.bilingualGlossaryCount, 'term') + ' embedded inside the file.');
     }
     if (packetAbout.stationMode) {
       plain.about.push('Shared-device station mode: on (Station Mode: on for shared devices; clears student work between turns and holds up to 15 encrypted QR codes in tab memory only, never saved to browser storage).');

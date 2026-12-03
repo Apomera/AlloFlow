@@ -13,14 +13,14 @@ const OPENSTAX_WRITING_URL = 'https://openstax.org/details/books/writing-guide';
 const ALLOWED_HOSTS = new Set(['satsuite.collegeboard.org', 'openstax.org']);
 
 const PSAT_UNITS = [
-  { id: 'psat-rw-craft-structure', unitNumber: 1, label: 'Domain 1 (R&W): Craft and Structure', shortLabel: 'Craft & Structure', weight: 0.125, officialWeightMin: 11, officialWeightMax: 15, targetItems: 25 },
-  { id: 'psat-rw-information-ideas', unitNumber: 2, label: 'Domain 2 (R&W): Information and Ideas', shortLabel: 'Information & Ideas', weight: 0.125, officialWeightMin: 11, officialWeightMax: 15, targetItems: 25 },
-  { id: 'psat-rw-standard-conventions', unitNumber: 3, label: 'Domain 3 (R&W): Standard English Conventions', shortLabel: 'English Conventions', weight: 0.125, officialWeightMin: 11, officialWeightMax: 15, targetItems: 25 },
-  { id: 'psat-rw-expression-ideas', unitNumber: 4, label: 'Domain 4 (R&W): Expression of Ideas', shortLabel: 'Expression of Ideas', weight: 0.125, officialWeightMin: 10, officialWeightMax: 14, targetItems: 25 },
-  { id: 'psat-math-algebra', unitNumber: 5, label: 'Domain 5 (Math): Algebra', shortLabel: 'Algebra', weight: 0.15, officialWeightMin: 14, officialWeightMax: 19, targetItems: 30 },
-  { id: 'psat-math-advanced', unitNumber: 6, label: 'Domain 6 (Math): Advanced Math', shortLabel: 'Advanced Math', weight: 0.125, officialWeightMin: 11, officialWeightMax: 18, targetItems: 25 },
-  { id: 'psat-math-problem-data', unitNumber: 7, label: 'Domain 7 (Math): Problem-Solving and Data Analysis', shortLabel: 'Problem-Solving & Data', weight: 0.125, officialWeightMin: 8, officialWeightMax: 14, targetItems: 25 },
-  { id: 'psat-math-geometry-trig', unitNumber: 8, label: 'Domain 8 (Math): Geometry and Trigonometry', shortLabel: 'Geometry & Trig', weight: 0.10, officialWeightMin: 6, officialWeightMax: 11, targetItems: 20 },
+  { id: 'psat-rw-craft-structure', unitNumber: 1, label: 'Domain 1 (R&W): Craft and Structure', shortLabel: 'Craft & Structure', weight: 38 / 300, officialWeightMin: 11, officialWeightMax: 15, targetItems: 38 },
+  { id: 'psat-rw-information-ideas', unitNumber: 2, label: 'Domain 2 (R&W): Information and Ideas', shortLabel: 'Information & Ideas', weight: 38 / 300, officialWeightMin: 11, officialWeightMax: 15, targetItems: 38 },
+  { id: 'psat-rw-standard-conventions', unitNumber: 3, label: 'Domain 3 (R&W): Standard English Conventions', shortLabel: 'English Conventions', weight: 37 / 300, officialWeightMin: 11, officialWeightMax: 15, targetItems: 37 },
+  { id: 'psat-rw-expression-ideas', unitNumber: 4, label: 'Domain 4 (R&W): Expression of Ideas', shortLabel: 'Expression of Ideas', weight: 37 / 300, officialWeightMin: 10, officialWeightMax: 14, targetItems: 37 },
+  { id: 'psat-math-algebra', unitNumber: 5, label: 'Domain 5 (Math): Algebra', shortLabel: 'Algebra', weight: 44 / 300, officialWeightMin: 14, officialWeightMax: 19, targetItems: 44 },
+  { id: 'psat-math-advanced', unitNumber: 6, label: 'Domain 6 (Math): Advanced Math', shortLabel: 'Advanced Math', weight: 38 / 300, officialWeightMin: 11, officialWeightMax: 18, targetItems: 38 },
+  { id: 'psat-math-problem-data', unitNumber: 7, label: 'Domain 7 (Math): Problem-Solving and Data Analysis', shortLabel: 'Problem-Solving & Data', weight: 37 / 300, officialWeightMin: 8, officialWeightMax: 14, targetItems: 37 },
+  { id: 'psat-math-geometry-trig', unitNumber: 8, label: 'Domain 8 (Math): Geometry and Trigonometry', shortLabel: 'Geometry & Trig', weight: 31 / 300, officialWeightMin: 6, officialWeightMax: 11, targetItems: 31 },
 ];
 
 const PSAT_PRACTICES = [
@@ -132,6 +132,11 @@ function verifyPsatCoreRoutines() {
     assertClose((220 * 10 - 720) / 2, 740, 1e-9, 'RW target for SI 220');
   });
   run('nmsc-scale-total-1520', () => assertClose(760 + 760, 1520, 1e-9, 'max total 1520'));
+  run('nmsc-marginal-rw-gain', () => assertClose(selectionIndex(710, 680) - selectionIndex(680, 680), 6, 1e-9, '+30 RW -> +6 SI'));
+  run('nmsc-min-rw-for-221', () => {
+    assertClose(selectionIndex(740, 720), 220, 1e-9, 'SI 740/720');
+    assertClose(selectionIndex(750, 720), 222, 1e-9, 'SI 750/720');
+  });
   return checks;
 }
 

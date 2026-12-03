@@ -85,6 +85,10 @@
     {
       "from": "../packets_vocab_bank_en.js",
       "to": "packets_vocab_bank_en.js"
+    },
+    {
+      "from": "../word_sounds_symbols",
+      "to": "word_sounds_symbols"
     }
   ],
   "asar": true,

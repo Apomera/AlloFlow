@@ -22,13 +22,23 @@ const {
 } = require('./act_blueprint.cjs');
 const { ACT_ITEMS_ENG_MATH } = require('./act_items_eng_math.cjs');
 const { ACT_ITEMS_READ_SCI } = require('./act_items_read_sci.cjs');
+const { ACT_ITEMS_WAVE1_ENG_MATH } = require('./act_items_wave1_eng_math.cjs');
+const { ACT_ITEMS_WAVE1_READ_SCI } = require('./act_items_wave1_read_sci.cjs');
 
 const root = path.resolve(__dirname, '..');
 const preMirrorMode = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'act_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'act_foundation_pilot_learning_library.json');
-const psatPackPath = path.join(root, 'test_prep', 'psat_nmsqt_foundation_pilot.json');
-const satPackPath = path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json');
+const siblingPacks = [
+  ['PSAT/NMSQT', path.join(root, 'test_prep', 'psat_nmsqt_foundation_pilot.json')],
+  ['Digital SAT', path.join(root, 'test_prep', 'digital_sat_foundation_pilot.json')],
+  ['MCAT', path.join(root, 'test_prep', 'mcat_foundation_pilot.json')],
+  ['DAT', path.join(root, 'test_prep', 'dat_foundation_pilot.json')],
+  ['AP Biology', path.join(root, 'test_prep', 'ap_biology_foundation_pilot.json')],
+  ['AP Chemistry', path.join(root, 'test_prep', 'ap_chemistry_foundation_pilot.json')],
+  ['AP Physics 1', path.join(root, 'test_prep', 'ap_physics_1_foundation_pilot.json')],
+  ['AP Statistics', path.join(root, 'test_prep', 'ap_statistics_foundation_pilot.json')],
+];
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'act_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'act_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'act_foundation_pilot_qa.json');
@@ -39,8 +49,8 @@ const expectedPractices = ACT_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 4 ACT Enhanced sections (55 English, 60 Math, 50 Reading, 55 Science = 220 items), 44 banks, 20 topics, and 4 practices are covered.'],
-  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 4 ACT Enhanced sections (80 English, 85 Math, 75 Reading, 80 Science = 320 items), 64 banks, 20 topics, and 4 practices are covered.'],
+  ['one-best-answer', 'Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and practice.'],
   ['library-inventory', 'All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 28 glossary, 6 playbooks, 4 workshops, 20 routes, 8 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.'],
@@ -51,8 +61,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['quantitative-verification', 'Programmatic Node verification of >= 45 ACT Math & Science-Data routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within ACT AND zero overlaps with PSAT/NMSQT or Digital SAT.'],
+  ['quantitative-verification', 'Programmatic Node verification of >= 135 ACT Math & Science-Data routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within ACT AND zero overlaps with Digital SAT, PSAT/NMSQT, MCAT, DAT, AP Bio, AP Chem, AP Physics 1, or AP Stats.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -172,9 +182,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 320) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 320 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 64) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 64 five-item banks, got ${(pack.sections || []).length}`);
   }
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const [uid, exp] of Object.entries(expectedUnitCounts)) {
@@ -237,8 +247,8 @@ function main() {
       addFinding('accessibility-boundary', 'hard', `${it.id} missing handsFreeContentCompatible=true or essentialVisual=false`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([80, 80, 80, 80])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [80,80,80,80] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -391,7 +401,7 @@ function main() {
 
   // 14. Programmatic verification of ACT Math & Science-Data routines directly in Node
   let verifiedRoutineCount = verifyActCoreRoutines().length;
-  for (const raw of [...ACT_ITEMS_ENG_MATH, ...ACT_ITEMS_READ_SCI]) {
+  for (const raw of [...ACT_ITEMS_ENG_MATH, ...ACT_ITEMS_READ_SCI, ...ACT_ITEMS_WAVE1_ENG_MATH, ...ACT_ITEMS_WAVE1_READ_SCI]) {
     if (typeof raw.mathCheck === 'function') {
       try {
         raw.mathCheck();
@@ -401,11 +411,11 @@ function main() {
       }
     }
   }
-  if (verifiedRoutineCount < 45) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 45 verified ACT Math & Science-Data routines, got ${verifiedRoutineCount}`);
+  if (verifiedRoutineCount < 135) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 135 verified ACT Math & Science-Data routines, got ${verifiedRoutineCount}`);
   }
 
-  // 15. Prompt originality within ACT AND vs PSAT/NMSQT & Digital SAT
+  // 15. Prompt originality within ACT AND vs Digital SAT, PSAT/NMSQT, MCAT, DAT, AP Bio, AP Chem, AP Physics 1, AP Stats
   const promptExact = new Map();
   for (let i = 0; i < items.length; i += 1) {
     const norm = normalizeText(items[i].prompt);
@@ -422,15 +432,17 @@ function main() {
   }
   let psatOverlaps = 0;
   let satOverlaps = 0;
-  for (const [label, sibPath] of [['PSAT/NMSQT', psatPackPath], ['Digital SAT', satPackPath]]) {
+  let crossPackOverlaps = 0;
+  for (const [label, sibPath] of siblingPacks) {
     if (!fs.existsSync(sibPath)) continue;
     const sibItems = JSON.parse(fs.readFileSync(sibPath, 'utf8')).items || [];
     for (const it of items) {
       const norm = normalizeText(it.prompt);
       for (const s of sibItems) {
         if (norm === normalizeText(s.prompt) || jaccardSimilarity(it.prompt, s.prompt) >= 0.80) {
+          crossPackOverlaps += 1;
           if (label === 'PSAT/NMSQT') psatOverlaps += 1;
-          else satOverlaps += 1;
+          if (label === 'Digital SAT') satOverlaps += 1;
           addFinding('prompt-originality', 'hard', `Overlap with ${label} (${s.id}): ${it.id}`);
           break;
         }
@@ -494,6 +506,7 @@ function main() {
       verifiedMathScienceRoutineCount: verifiedRoutineCount,
       psatOverlapCount: psatOverlaps,
       satOverlapCount: satOverlaps,
+      crossPackOverlapCount: crossPackOverlaps,
       answerDistribution: ansDist,
       hardFindingCount: hardFindings.length,
       totalFindingCount: findings.length,
@@ -520,7 +533,7 @@ function main() {
   }
 
   console.log(
-    `ACT Enhanced QA PASSED: ${items.length} items (Eng=${unitCounts['act-english']}, Math=${unitCounts['act-mathematics']}, Read=${unitCounts['act-reading']}, Sci=${unitCounts['act-science']}), ${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${verifiedRoutineCount} verified Math & Science routines, ${chapters.length} ch / ${report.summary.sectionCount} sec, KC tied ${(kcTiedRate * 100).toFixed(1)}%, PSAT overlaps=${psatOverlaps}, SAT overlaps=${satOverlaps}, 0 structural findings.`
+    `ACT Enhanced QA PASSED: ${items.length} items (Eng=${unitCounts['act-english']}, Math=${unitCounts['act-mathematics']}, Read=${unitCounts['act-reading']}, Sci=${unitCounts['act-science']}), ${OFFICIAL_TOPIC_IDS.length}/${OFFICIAL_TOPIC_IDS.length} topics, ${verifiedRoutineCount} verified Math & Science routines, ${chapters.length} ch / ${report.summary.sectionCount} sec, KC tied ${(kcTiedRate * 100).toFixed(1)}%, cross-pack overlaps=${crossPackOverlaps}, 0 structural findings.`
   );
   console.log(`Deployment parity: ${deploymentParity.map((d) => `${d.asset}:${d.status}`).join(', ')}`);
 }

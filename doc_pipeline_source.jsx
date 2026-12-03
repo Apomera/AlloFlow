@@ -51721,6 +51721,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     .alloflow-glossary-section tbody tr:hover { background-color: #ecfdf5 !important; box-shadow: inset 3px 0 0 #10b981; }
                     .alloflow-glossary-section tbody td { color: #1e293b !important; padding: 0.7rem 1rem !important; line-height: 1.55 !important; }
                     .alloflow-glossary-section tbody .gloss-term { font-weight: 700 !important; color: #047857 !important; letter-spacing: -0.01em; }
+                    .alloflow-glossary-section tbody .gloss-term-cell { overflow-wrap: break-word; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
                     .alloflow-glossary-section tbody .gloss-img-cell { background: #ffffff !important; }
                     .alloflow-glossary-section tbody .gloss-img-cell img { width: var(--gloss-img) !important; height: var(--gloss-img) !important; max-width: var(--gloss-img) !important; max-height: var(--gloss-img) !important; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: transform 0.18s ease, box-shadow 0.18s ease; }
                     .alloflow-glossary-section tbody tr:hover .gloss-img-cell img { box-shadow: 0 4px 12px rgba(16,185,129,0.25); }
@@ -51797,7 +51798,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <table class="alloflow-glossary-table" data-gloss-table>
                   <thead><tr>
                       ${hasAnyImages ? `<th scope="col" style="text-align: center; width: ${_glossImgPx + 24}px; max-width: 26%;">${_lblImage}</th>` : ''}
-                      <th scope="col" style="text-align: ${align}; width: 22%;">${_lblTerm}</th>
+                      <th scope="col" style="text-align: ${align}; width: ${hasAnyTranslations ? '24%' : '28%'};">${_lblTerm}</th>
                       <th scope="col" style="text-align: ${align};">${_lblDef}</th>
                       ${hasAnyTranslations ? `<th scope="col" style="text-align: ${align}; width: 22%;">${_lblTrans}</th>` : ''}
                   </tr></thead>
@@ -51805,7 +51806,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       ${item.data.map(gItem => `
                       <tr>
                           ${hasAnyImages ? `<td data-gloss-label="${_lblImage}" class="gloss-img-cell" style="text-align: center; vertical-align: middle;">${gItem.image ? `<img${isWorksheet ? '' : ' loading="lazy"'} src="${_escTxt(gItem.image)}" alt="${_escTxt(glossaryExportImageAlt(gItem))}"${glossaryExportImageAlt(gItem) ? '' : ' role="presentation"'} />` : ''}</td>` : ''}
-                          <td data-gloss-label="${_lblTerm}" style="text-align: ${align}">
+                          <td data-gloss-label="${_lblTerm}" class="gloss-term-cell" style="text-align: ${align}">
                             <strong class="gloss-term">${_glossTermHtml(gItem)}</strong>
                           </td>
                           <td data-gloss-label="${_lblDef}" style="text-align: ${align}">${_hideCell(_glossDefinitionHtml(gItem))}</td>
@@ -57750,10 +57751,10 @@ function projectStudentGuideData(data, mode) {
           <button type="button" id="alloflow-hud-save-jump" class="alloflow-hud-btn alloflow-hud-primary" hidden>${_rtSafe('hudSaveJump', 'Save')}</button>
         </div>`;
       const _readingToolsShellHtml = isWorksheet ? '' : `
-        <aside class="alloflow-reading-tools-shell expanded" aria-label="${_runtimeCopy.readingToolsLabel}">
+        <aside class="alloflow-reading-tools-shell" aria-label="${_runtimeCopy.readingToolsLabel}">
         <noscript><style>.alloflow-reading-tools-shell{display:none !important;}</style></noscript>
-        <button type="button" class="alloflow-tools-toggle" aria-expanded="true" aria-controls="alloflow-tools-panel">
-          <span>${_runtimeCopy.toolsLabel}</span><span class="alloflow-tools-toggle-icon" aria-hidden="true">▾</span>
+        <button type="button" class="alloflow-tools-toggle" aria-expanded="false" aria-controls="alloflow-tools-panel">
+          <span>${_runtimeCopy.toolsLabel}</span><span class="alloflow-tools-toggle-pill"><span class="alloflow-tools-toggle-state" data-open-label="${_rtSafe('toolsHide', 'Hide tools')}" data-closed-label="${_rtSafe('toolsShow', 'Show tools')}">${_rtSafe('toolsShow', 'Show tools')}</span><span class="alloflow-tools-toggle-icon" aria-hidden="true">▾</span></span>
         </button>
         ${_hudBarHtml}
         <div id="alloflow-tools-panel" class="alloflow-tools-panel">
@@ -58231,9 +58232,11 @@ function projectStudentGuideData(data, mode) {
           @media screen { html { scroll-padding-top: var(--alloflow-tools-h, 0px); } }
           .alloflow-toc a { display: block; padding: 10px 0; margin: -8px 0; }
           .alloflow-reading-tools-shell { position: sticky; top: 0; z-index: 9999; font-family: system-ui, -apple-system, sans-serif; }
-          .alloflow-tools-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 12px; background: rgba(255,255,255,0.97); color: #1e293b; border: 0; border-bottom: 1px solid #cbd5e1; font: 700 12px system-ui,-apple-system,sans-serif; cursor: pointer; }
-          .alloflow-tools-toggle:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
-          .alloflow-tools-toggle-icon { transition: transform 0.16s ease; }
+          .alloflow-tools-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; background: #eef2ff; color: #1e1b4b; border: 0; border-bottom: 1px solid #c7d2fe; font: 700 12px system-ui,-apple-system,sans-serif; cursor: pointer; transition: background 0.15s ease; }
+          .alloflow-tools-toggle:hover { background: #e0e7ff; }
+          .alloflow-tools-toggle:focus-visible { outline: 2px solid #4f46e5; outline-offset: -2px; }
+          .alloflow-tools-toggle-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #ffffff; color: #3730a3; border: 1px solid #818cf8; font-size: 12px; font-weight: 700; line-height: 1.25; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+          .alloflow-tools-toggle-icon { display: inline-block; transition: transform 0.16s ease; }
           .alloflow-reading-tools-shell:not(.expanded) .alloflow-tools-toggle-icon { transform: rotate(-90deg); }
           .alloflow-tools-panel { display: block; }
           /* The tray collapses at every width (2026-09-13); the choice is remembered per device. */
@@ -58737,6 +58740,7 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="dark"] .alloflow-toc li:hover { background: #334155 !important; }
           html[data-alloflow-theme="dark"] .alloflow-section-marker span:last-child { background: #1e293b !important; color: #ffffff !important; border-color: #64748b !important; }
           html[data-alloflow-theme="dark"] .alloflow-audio-downloads a { background: #38bdf8 !important; color: #082f49 !important; }
+          html[data-alloflow-theme="dark"] .alloflow-tools-toggle-pill { background: #0f172a !important; color: #e0e7ff !important; border-color: #818cf8 !important; }
           html[data-alloflow-theme="dark"] #alloflow-reader-line { background: rgba(250,204,21,0.24); border-color: #facc15; }
           html[data-alloflow-theme="dark"] .alloflow-reader-mask { background: rgba(2,6,23,0.64); }
           html[data-alloflow-theme="sepia"] .alloflow-tools-toggle,
@@ -58761,7 +58765,9 @@ function projectStudentGuideData(data, mode) {
           html[data-alloflow-theme="sepia"] .alloflow-toc li:hover { background: #ede0c4 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-section-marker span:last-child { background: #fdf6e3 !important; color: #5b4636 !important; border-color: #d4c5a0 !important; }
           html[data-alloflow-theme="sepia"] .alloflow-audio-downloads a { background: #6e5636 !important; color: #fdf6e3 !important; }
+          html[data-alloflow-theme="sepia"] .alloflow-tools-toggle-pill { background: #f5ecd9 !important; color: #4a3a2a !important; border-color: #b49a6c !important; }
           html[data-alloflow-theme="sepia"] .alloflow-reader-mask { background: rgba(74,58,42,0.38); }
+          html[data-alloflow-theme="hc"] .alloflow-tools-toggle-pill,
           html[data-alloflow-theme="hc"] .alloflow-tools-toggle,
           html[data-alloflow-theme="hc"] .alloflow-tools-panel,
           html[data-alloflow-theme="hc"] .alloflow-anno-colors,
@@ -59674,16 +59680,21 @@ function projectStudentGuideData(data, mode) {
           })();
         </script>
         <script>
-          // Reading Tools - collapsible tray. Open by default on wide screens, closed on
-          // narrow ones; a reader's own toggle is remembered on this device.
+          // Reading Tools - collapsible tray. Collapsed by default so documents open cleanly;
+          // a reader's own toggle is remembered on this device.
           (function () {
             var KEY = 'alloflow-reading-tools-open';
             var shell = document.querySelector('.alloflow-reading-tools-shell');
             var toggle = document.querySelector('.alloflow-tools-toggle');
             if (shell && toggle) {
+              var stateLabel = toggle.querySelector('.alloflow-tools-toggle-state');
               function setExpanded(v, remember) {
                 shell.classList.toggle('expanded', !!v);
                 toggle.setAttribute('aria-expanded', v ? 'true' : 'false');
+                if (stateLabel) {
+                  var labelText = stateLabel.getAttribute(v ? 'data-open-label' : 'data-closed-label');
+                  if (labelText) stateLabel.textContent = labelText;
+                }
                 if (remember) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
               }
               var saved = null;
@@ -59692,8 +59703,8 @@ function projectStudentGuideData(data, mode) {
               else {
                 try {
                   if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) setExpanded(false, false);
-                  else setExpanded(true, false);
-                } catch (e) { setExpanded(true, false); }
+                  else setExpanded(false, false);
+                } catch (e) { setExpanded(false, false); }
               }
               toggle.addEventListener('click', function () { setExpanded(!shell.classList.contains('expanded'), true); });
               var syncBarHeight = function () {

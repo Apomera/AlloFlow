@@ -27,6 +27,8 @@ const {
 } = require('./nclex_rn_blueprint.cjs');
 const { NCLEX_ITEMS_CARE_PROMO } = require('./nclex_rn_items_care_promo.cjs');
 const { NCLEX_ITEMS_PHYSIO } = require('./nclex_rn_items_physio.cjs');
+const { NCLEX_ITEMS_WAVE2_CARE_PROMO } = require('./nclex_rn_items_wave2_care_promo.cjs');
+const { NCLEX_ITEMS_WAVE2_PHYSIO } = require('./nclex_rn_items_wave2_physio.cjs');
 const { NCLEX_CHAPTER_SPECS, buildNclexDiagrams } = require('./nclex_rn_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -115,9 +117,9 @@ function placeKeyAt(choices, currentAnswerIndex, targetAnswerIndex) {
   return { choices: next, answerIndex: targetAnswerIndex };
 }
 
-// Programmatic clinical & pharmacology verification suite (>= 50 verified routines)
+// Programmatic clinical & pharmacology verification suite (>= 135 verified routines)
 function verifyNclexRoutines() {
-  const allRaw = [...NCLEX_ITEMS_CARE_PROMO, ...NCLEX_ITEMS_PHYSIO];
+  const allRaw = [...NCLEX_ITEMS_CARE_PROMO, ...NCLEX_ITEMS_PHYSIO, ...NCLEX_ITEMS_WAVE2_CARE_PROMO, ...NCLEX_ITEMS_WAVE2_PHYSIO];
   const itemChecks = allRaw
     .filter((it) => typeof it.verify === 'function')
     .map((it) => ({
@@ -277,12 +279,12 @@ function buildChapters() {
 }
 
 function buildItems(objectiveByTopic) {
-  const allRaw = [...NCLEX_ITEMS_CARE_PROMO, ...NCLEX_ITEMS_PHYSIO];
-  assert(allRaw.length === 240, `Expected exactly 240 NCLEX-RN items, found ${allRaw.length}.`);
+  const allRaw = [...NCLEX_ITEMS_CARE_PROMO, ...NCLEX_ITEMS_PHYSIO, ...NCLEX_ITEMS_WAVE2_CARE_PROMO, ...NCLEX_ITEMS_WAVE2_PHYSIO];
+  assert(allRaw.length === 340, `Expected exactly 340 NCLEX-RN items, found ${allRaw.length}.`);
 
   const verifiedChecks = verifyNclexRoutines();
   const failedChecks = verifiedChecks.filter((r) => !r.ok);
-  assert(verifiedChecks.length >= 50, `Expected >= 50 programmatically verified NCLEX-RN clinical routines, found ${verifiedChecks.length}.`);
+  assert(verifiedChecks.length >= 135, `Expected >= 135 programmatically verified NCLEX-RN clinical routines, found ${verifiedChecks.length}.`);
   assert(failedChecks.length === 0, `NCLEX-RN verification failed on ${failedChecks.length} routine(s): ${failedChecks.map((f) => f.prompt.slice(0, 60)).join(' | ')}`);
 
   return allRaw.map((spec, index) => {
@@ -429,7 +431,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'NCLEX-RN Next Generation (NGN) Foundation Pilot Learning Library',
-    description: `An independently authored text-accessible NCLEX-RN Next Generation (NGN) foundation library with 240 original items across all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; ${routineChecks.length} programmatically verified clinical/pharmacology routines), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 36 glossary terms, 6 misconception playbooks, 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops, 12 study sessions, and 6 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
+    description: `An independently authored text-accessible NCLEX-RN Next Generation (NGN) foundation library with 340 original items across all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; ${routineChecks.length} programmatically verified clinical/pharmacology routines), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 36 glossary terms, 6 misconception playbooks, 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops, 12 study sessions, and 6 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -450,7 +452,7 @@ function main() {
       ahaEccUrl: AHA_ECC_URL,
       ismpHighAlertUrl: ISMP_HIGH_ALERT_URL,
       pilotVersion: 'nclex-rn-foundation-v1',
-      pilotNote: `Foundation pilot only: 240 original text-accessible items across all 4 official NCSBN Client Needs categories (24/24 topics; ${routineChecks.length} Node-verified clinical/pharmacology routines), paired with 6 four-section chapters, full study layers, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
+      pilotNote: `Foundation pilot only: 340 original text-accessible items across all 4 official NCSBN Client Needs categories (24/24 topics; ${routineChecks.length} Node-verified clinical/pharmacology routines), paired with 6 four-section chapters, full study layers, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
       skills: NCLEX_SKILLS,
       learningObjectiveCatalogVersion: 'nclex-rn-foundation-v1',
       learningObjectiveCatalog,
@@ -546,7 +548,7 @@ function main() {
     id: PACK_ID,
     title: 'NCLEX-RN Next Generation (NGN) Independent Foundation Pilot',
     shortTitle: 'NCLEX-RN NGN',
-    description: `An independently authored, 100% text-accessible 240-question NCLEX-RN Next Generation (NGN) foundation pilot spanning all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; ${routineChecks.length} Node-verified dosage, IV drip, Parkland burn, ABG/anion-gap, MAP, Apgar, GCS, and drug-window routines), paired with a 6-chapter native learning library and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
+    description: `An independently authored, 100% text-accessible 340-question NCLEX-RN Next Generation (NGN) foundation pilot spanning all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; ${routineChecks.length} Node-verified dosage, IV drip, Parkland burn, ABG/anion-gap, MAP, Apgar, GCS, and drug-window routines), paired with a 6-chapter native learning library and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
     disclaimer: 'Independent, unofficial NCLEX-RN Next Generation (NGN) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by NCSBN. NCLEX and NCLEX-RN are registered trademarks of the National Council of State Boards of Nursing, Inc. Zero copyrighted exam items or official NGN case studies are reproduced, and practice results never constitute medical advice or predict official licensure outcomes.',
     credentialOwner: 'NCSBN (Independent Unofficial Practice)',
     portfolioCategories: ['workforce-vocational'],
@@ -557,6 +559,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     accent: 'emerald',
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
@@ -565,7 +568,7 @@ function main() {
     simulationTimeMinutes: 120,
     simulationLabel: 'Optional timed NCLEX-RN NGN clinical sampler',
     simulationNote: 'Independent 85-question mixed clinical judgment pacing drill (120 minutes across all 4 Client Needs categories). Not an official NCSBN CAT simulation or licensure pass predictor.',
-    contentReview: `Two hundred forty original text-accessible multiple-choice items across all 4 official NCSBN Client Needs categories (24/24 topics; ${routineChecks.length} programmatically verified clinical/pharmacology routines), plus 6 four-section chapters, 24 inline checks, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops. Independent licensed RN subject-expert, rights, accessibility, and psychometric review remain pending.`,
+    contentReview: `Three hundred forty original text-accessible multiple-choice items across all 4 official NCSBN Client Needs categories (24/24 topics; ${routineChecks.length} programmatically verified clinical/pharmacology routines), plus 6 four-section chapters, 24 inline checks, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops. Independent licensed RN subject-expert, rights, accessibility, and psychometric review remain pending.`,
     blueprintLabel: 'NCSBN NCLEX-RN Next Generation (NGN) Public Test Plan',
     blueprintEffective: `Public NCLEX-RN NGN Test Plan reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: NCSBN_TEST_PLAN_URL,
@@ -605,7 +608,7 @@ function main() {
       examModeReference: 'linear-timed-computer-based',
       officialSectionOne: 'Variable-length Computerized Adaptive Test (85-150 items, up to 5 hours) spanning Safe and Effective Care Environment, Health Promotion and Maintenance, Psychosocial Integrity, and Physiological Integrity plus NGN Clinical Judgment case studies.',
       officialSectionTwo: 'This independent linear foundation bank provides single-choice clinical judgment items and 4 unscored NGN 6-step case-study workshops; it does not run CAT or predict official licensure pass/fail results.',
-      pilotAlignment: `240-item text-accessible foundation bank across all 4 official NCSBN Client Needs categories (24/24 topics), 48 five-item banks, ${routineChecks.length} Node-verified clinical/pharmacology routines, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
+      pilotAlignment: `340-item text-accessible foundation bank across all 4 official NCSBN Client Needs categories (24/24 topics), 68 five-item banks, ${routineChecks.length} Node-verified clinical/pharmacology routines, and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.`,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       skills: NCLEX_SKILLS,

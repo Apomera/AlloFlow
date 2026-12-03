@@ -21,7 +21,7 @@ const LSAT_UNITS = [
     weight: 0.30,
     officialWeightMin: 30,
     officialWeightMax: 35,
-    targetItems: 60,
+    targetItems: 90,
   },
   {
     id: 'lsat-lr-assumptions-eval-parallel',
@@ -31,7 +31,7 @@ const LSAT_UNITS = [
     weight: 0.30,
     officialWeightMin: 30,
     officialWeightMax: 35,
-    targetItems: 60,
+    targetItems: 90,
   },
   {
     id: 'lsat-rc-single-passage',
@@ -41,7 +41,7 @@ const LSAT_UNITS = [
     weight: 0.25,
     officialWeightMin: 20,
     officialWeightMax: 28,
-    targetItems: 50,
+    targetItems: 75,
   },
   {
     id: 'lsat-rc-comparative',
@@ -51,7 +51,7 @@ const LSAT_UNITS = [
     weight: 0.15,
     officialWeightMin: 10,
     officialWeightMax: 18,
-    targetItems: 30,
+    targetItems: 45,
   },
 ];
 
@@ -184,6 +184,16 @@ function verifyLsatCoreLogicRoutines() {
       (d) => d.some((x) => !x),
       'all-vs-some-not'
     )],
+    ['quantifier-none-vs-some', () => assertQuantifierNegation(
+      sampleDomains,
+      (d) => d.every((x) => !x),
+      (d) => d.some(Boolean),
+      'none-vs-some'
+    )],
+    ['disjunctive-syllogism-valid', () => assertTautology(2, (p, q) => imp((p || q) && !p, q), 'disjunctive-syllogism')],
+    ['constructive-dilemma-valid', () => assertTautology(4, (p, q, r, s) => imp((p || q) && imp(p, r) && imp(q, s), r || s), 'constructive-dilemma')],
+    ['biconditional-two-way-equivalence', () => assertTautology(2, (p, q) => iff(iff(p, q), imp(p, q) && imp(q, p)), 'biconditional-equiv')],
+    ['conjunctive-antecedent-contrapositive', () => assertTautology(3, (p, q, r) => iff(imp(p && q, r), imp(!r, !p || !q)), 'conj-contrapositive')],
   ];
   for (const [, fn] of checks) fn();
   return checks.map(([name]) => name);

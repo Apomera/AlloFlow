@@ -4,17 +4,17 @@
     "packId": "comptia-security-plus-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "CompTIA Security+ (SY0-701) Public Exam Objectives",
-    "itemCount": 220,
+    "itemCount": 320,
     "units": {
       "declaredCount": 5,
       "representedCount": 5,
       "missing": [],
       "itemsPerUnit": {
-        "sy0-general-security-concepts": 35,
-        "sy0-threats-vulnerabilities-mitigations": 50,
-        "sy0-security-architecture": 40,
-        "sy0-security-operations": 55,
-        "sy0-program-management-oversight": 40
+        "sy0-general-security-concepts": 50,
+        "sy0-threats-vulnerabilities-mitigations": 75,
+        "sy0-security-architecture": 60,
+        "sy0-security-operations": 80,
+        "sy0-program-management-oversight": 55
       }
     },
     "topics": {
@@ -25,49 +25,49 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 20,
-      "minItemsPerDeclaredTopic": 8,
-      "medianItemsPerDeclaredTopic": 10,
+      "minItemsPerDeclaredTopic": 11,
+      "medianItemsPerDeclaredTopic": 15,
       "itemsPerTopic": {
-        "S1.1": 9,
-        "S1.2": 9,
-        "S1.3": 9,
-        "S1.4": 8,
-        "S2.1": 13,
-        "S2.2": 13,
-        "S2.3": 12,
-        "S2.4": 12,
-        "S3.1": 10,
-        "S3.2": 10,
-        "S3.3": 10,
-        "S3.4": 10,
-        "S4.1": 14,
-        "S4.2": 14,
-        "S4.3": 14,
-        "S4.4": 13,
-        "S5.1": 10,
-        "S5.2": 10,
-        "S5.3": 10,
-        "S5.4": 10
+        "S1.1": 13,
+        "S1.2": 13,
+        "S1.3": 13,
+        "S1.4": 11,
+        "S2.1": 20,
+        "S2.2": 19,
+        "S2.3": 18,
+        "S2.4": 18,
+        "S3.1": 15,
+        "S3.2": 15,
+        "S3.3": 15,
+        "S3.4": 15,
+        "S4.1": 21,
+        "S4.2": 20,
+        "S4.3": 20,
+        "S4.4": 19,
+        "S5.1": 14,
+        "S5.2": 14,
+        "S5.3": 14,
+        "S5.4": 13
       }
     },
     "answerBalance": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 320,
       "counts": {
-        "0": 55,
-        "1": 55,
-        "2": 55,
-        "3": 55
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 320,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 38.2,
+      "keyLongestSharePercent": 35,
       "keyLongerByQuarterSharePercent": 0,
-      "distractorRationaleCount": 660,
-      "distinctDistractorRationaleCount": 660,
-      "repeatedDistractorRationaleSharePercent": 0.2,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 1,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
@@ -95,7 +95,7 @@
       "sectionsPerChapter": 4
     },
     "crossReferences": {
-      "checked": 1483,
+      "checked": 1983,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -118,25 +118,25 @@
       "id": "asset-identity",
       "status": "pass",
       "findingCount": 0,
-      "description": "Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent."
+      "description": "Pack/library identity, version, batchSize=5, workforce-vocational category, and internal-preview boundaries are consistent."
     },
     {
       "id": "blueprint-and-domain-coverage",
       "status": "pass",
       "findingCount": 0,
-      "description": "All 5 official SY0-701 domains (35/50/40/55/40 = 220 items), all 20 topics, and all 5 skills are covered."
+      "description": "All 5 official SY0-701 domains (50/75/60/80/55 = 320 items), all 20 topics, and all 5 skills are covered."
     },
     {
       "id": "one-best-answer",
       "status": "pass",
       "findingCount": 0,
-      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [5,5,5,5] A-D balance, and choice-length parity."
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [80,80,80,80] / [5,5,5,5] A-D balance, and choice-length parity."
     },
     {
       "id": "technical-verification",
       "status": "pass",
       "findingCount": 0,
-      "description": "At least 40 Security+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures."
+      "description": "At least 80 Security+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures."
     },
     {
       "id": "substantive-feedback",
@@ -190,7 +190,7 @@
       "id": "prompt-originality",
       "status": "pass",
       "findingCount": 0,
-      "description": "Zero internal or cross-pack (AP CSP, AP CSA, A+, AWS CLF) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
+      "description": "Zero internal or cross-pack (AP CSP, AP CSA, A+, Network+, AWS CLF, Azure AZ-900) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
     },
     {
       "id": "blueprint-core-integrity",
@@ -206,32 +206,32 @@
     }
   ],
   "metrics": {
-    "itemCount": 220,
+    "itemCount": 320,
     "domainCount": 5,
     "officialTopicCount": 20,
     "topicCoveragePercent": 100,
-    "minItemsPerDeclaredTopic": 8,
+    "minItemsPerDeclaredTopic": 11,
     "unitCounts": {
-      "sy0-general-security-concepts": 35,
-      "sy0-threats-vulnerabilities-mitigations": 50,
-      "sy0-security-architecture": 40,
-      "sy0-security-operations": 55,
-      "sy0-program-management-oversight": 40
+      "sy0-general-security-concepts": 50,
+      "sy0-threats-vulnerabilities-mitigations": 75,
+      "sy0-security-architecture": 60,
+      "sy0-security-operations": 80,
+      "sy0-program-management-oversight": 55
     },
     "skillCounts": {
-      "SEC1": 35,
-      "SEC2": 50,
-      "SEC3": 40,
-      "SEC4": 55,
-      "SEC5": 40
+      "SEC1": 50,
+      "SEC2": 75,
+      "SEC3": 60,
+      "SEC4": 80,
+      "SEC5": 55
     },
     "answerCounts": {
-      "A": 55,
-      "B": 55,
-      "C": 55,
-      "D": 55
+      "A": 80,
+      "B": 80,
+      "C": 80,
+      "D": 80
     },
-    "verifiedRoutineCount": 50,
+    "verifiedRoutineCount": 87,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -251,14 +251,15 @@
     "workshopCount": 4,
     "studySessionCount": 10,
     "nearDuplicatePairCount": 0,
+    "crossPackPeersChecked": 6,
     "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "gluedWordCount": 0,
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
-    "learningLibrarySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
+    "packSha256": "1835feea5ab69a73e6fe7e7ab9c4d576912e40cab19c393a15627c7b69d8ea0d",
+    "learningLibrarySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
     "officialBlueprintUrl": "https://www.comptia.org/certifications/security",
     "officialOverviewUrl": "https://www.comptia.org/certifications/security"
   },
@@ -267,15 +268,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
-      "deploySha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f"
+      "sourceSha256": "1835feea5ab69a73e6fe7e7ab9c4d576912e40cab19c393a15627c7b69d8ea0d",
+      "deploySha256": "1835feea5ab69a73e6fe7e7ab9c4d576912e40cab19c393a15627c7b69d8ea0d"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
-      "deploySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18"
+      "sourceSha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2",
+      "deploySha256": "fff807d6048f4c7e58e0b30005c5d7b7d0b0d40b384ed9fa6e29755f12605ef2"
     }
   ],
   "releaseBlockers": [

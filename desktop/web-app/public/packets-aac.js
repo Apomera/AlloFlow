@@ -256,6 +256,12 @@
       if (st.quickBoard) meta.appendChild(el('span', 'template-tag', 'Quick Board'));
       meta.appendChild(el('span', 'template-tag', st.gridLayout));
       meta.appendChild(el('span', 'template-tag', st.audience));
+      var gCount = st.suggestedGlossary && typeof st.suggestedGlossary === 'object' ? Object.keys(st.suggestedGlossary).length : 0;
+      if (gCount > 0) {
+        var gTag = el('span', 'template-tag', gCount + '-term glossary');
+        gTag.setAttribute('data-aac-glossary-cue', String(gCount));
+        meta.appendChild(gTag);
+      }
       btn.appendChild(meta);
       btn.appendChild(el('span', 'template-name', st.name));
       btn.appendChild(el('span', 'template-summary', st.summary));
@@ -315,6 +321,8 @@
   function updateSupportsNow() {
     var parts = [];
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', ').toUpperCase());
+    var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
+    if (glossCount) parts.push(glossCount + (glossCount === 1 ? ' glossary term' : ' glossary terms'));
     if (state.stationMode) parts.push('Station Mode');
     if (String(state.qrPublicKey || '').trim()) parts.push('Sealed QR');
     if ($('supports-now')) $('supports-now').textContent = parts.length ? parts.join(' + ') : 'English only';
@@ -439,6 +447,29 @@
     if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
     var ho = window.AlloPacketHandoff;
     if ($('f-glossary') && ho && typeof ho.mountGlossaryEditor === 'function') ho.mountGlossaryEditor($('f-glossary'));
+    if ($('f-glossary') && ho && typeof ho.mountStarterGlossaryButton === 'function') {
+      ho.mountStarterGlossaryButton($('f-glossary'), {
+        buttonId: 'aac-load-starter-glossary',
+        getLabel: function (n) { return 'Load board glossary (' + n + ' terms)'; },
+        getGlossary: function () {
+          var st = aac.starterById(state.starterId);
+          return st && st.suggestedGlossary ? st.suggestedGlossary : null;
+        },
+        getSelectedLanguages: function () {
+          return Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [];
+        },
+        onLoad: function (_picked, loadedCodes, formatted, termCount) {
+          loadedCodes.forEach(function (c) {
+            if (state.homeLanguages.indexOf(c) < 0) state.homeLanguages.push(c);
+          });
+          state.glossaryText = formatted;
+          drawBilingualPills();
+          remember();
+          updateSupportsNow();
+          announce('Loaded ' + termCount + ' board glossary terms.');
+        },
+      });
+    }
     if ($('f-station-mode')) $('f-station-mode').checked = !!state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey || '';
     if ($('f-qr-key') && ho && typeof ho.mountQrKeyHelper === 'function') ho.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto || qrCrypto });
@@ -987,6 +1018,34 @@
       dl.appendChild(el('dt', '', pair[0]));
       dl.appendChild(el('dd', '', pair[1]));
     });
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+      window.AlloPacketHandoff.mountSummaryCopyButton(dl, {
+        id: 'aac-copy-summary',
+        announce: announce,
+        getText: function () {
+          if (!builtResult) return '';
+          var rawBytes = builtResult.bytes || (builtResult.html
+            ? (typeof TextEncoder === 'function' ? new TextEncoder().encode(builtResult.html).length : builtResult.html.length)
+            : 0);
+          var sizeTxt = rawBytes >= 1048576 ? (rawBytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(rawBytes / 1024)) + ' KB';
+          var langs = state.homeLanguages.length ? ('English + ' + state.homeLanguages.join(', ').toUpperCase()) : 'English only';
+          var lines = [
+            'AlloFlow Offline AAC Board \u2014 ' + (state.title || 'AAC Communication Board'),
+            'Layout: ' + state.gridLayout + ' Fitzgerald-key grid \u00b7 ' + builtResult.stats.folders + (builtResult.stats.folders === 1 ? ' folder' : ' folders') + ' \u00b7 ' + builtResult.stats.tiles + (builtResult.stats.tiles === 1 ? ' button' : ' buttons') + ' (' + sizeTxt + ')',
+            'Folders: ' + state.folders.map(function (f) { return f.name + ' (' + f.tiles.length + ')'; }).join(', '),
+            'Switch scanning: ' + (state.defaultScanMode === 'two_switch' ? 'Two-switch step-scan (plus 1-switch auto-scan)' : ('Auto-scan row-column (' + (state.defaultScanMs / 1000) + ' s pace, plus 2-switch mode)')),
+          ];
+          if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+            var tn = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
+            lines.push('Token strip: ' + tn + ' interactive stars (' + (state.tokenPrompt || 'I am working for...') + ')');
+          }
+          var glossN = Object.keys(parseGlossaryText(state.glossaryText)).length;
+          lines.push('Family directions: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Non-scored communication support');
+          lines.push('Runs offline with zero AI and zero network connections.');
+          return lines.join('\n');
+        },
+      });
+    }
   }
 
   function fileStem(title, learner) {
@@ -1507,7 +1566,7 @@
     if ($('f-token-prompt')) $('f-token-prompt').addEventListener('input', function () { state.tokenPrompt = $('f-token-prompt').value.trim().slice(0, 120) || 'I am working for...'; remember(); });
     if ($('f-token-reward')) $('f-token-reward').addEventListener('input', function () { state.tokenReward = $('f-token-reward').value.trim().slice(0, 60); remember(); });
 
-    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); });
+    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); updateSupportsNow(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; remember(); updateSupportsNow(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.trim(); remember(); updateSupportsNow(); });
 

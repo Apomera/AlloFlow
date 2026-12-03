@@ -23,6 +23,8 @@ const { APLUS_CHAPTER_SPECS, buildAplusDiagrams } = require('./comptia_a_plus_le
 const { buildAplusStudyLayers } = require('./comptia_a_plus_study_layers.cjs');
 const { APLUS_ITEMS_CORE1 } = require('./comptia_a_plus_items_core1.cjs');
 const { APLUS_ITEMS_CORE2 } = require('./comptia_a_plus_items_core2.cjs');
+const { APLUS_ITEMS_WAVE2_CORE1 } = require('./comptia_a_plus_items_wave2_core1.cjs');
+const { APLUS_ITEMS_WAVE2_CORE2 } = require('./comptia_a_plus_items_wave2_core2.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'comptia-a-plus-foundation-pilot';
@@ -220,10 +222,10 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items (Core 1 = 110 + Core 2 = 110) with exact [55,55,55,55] A-D balance
-  const rawItems = [...APLUS_ITEMS_CORE1, ...APLUS_ITEMS_CORE2];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 CompTIA A+ items, got ${rawItems.length} (Core1=${APLUS_ITEMS_CORE1.length}, Core2=${APLUS_ITEMS_CORE2.length}).`);
+  // 3. Build 320 Original Items (Core 1 = 160 + Core 2 = 160) preserving 220 original IDs/keys verbatim, exact [80,80,80,80] A-D balance
+  const rawItems = [...APLUS_ITEMS_CORE1, ...APLUS_ITEMS_CORE2, ...APLUS_ITEMS_WAVE2_CORE1, ...APLUS_ITEMS_WAVE2_CORE2];
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 CompTIA A+ items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -293,11 +295,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 40) {
-    throw new Error(`Expected >= 40 verified CompTIA A+ technical/math routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 80) {
+    throw new Error(`Expected >= 80 verified CompTIA A+ technical/math routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -346,6 +348,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent CompTIA A+ Core 1 and Core 2 foundation practice pack created natively for IT support certification preparation. CompTIA and CompTIA A+ are registered trademarks of the Computing Technology Industry Association (CompTIA), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.',
     officialBlueprintUrl: COMPTIA_OBJECTIVES_URL,
     officialCourseUrl: COMPTIA_APLUS_URL,
@@ -461,7 +464,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Core1=110, Core2=110), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Core1=160, Core2=160), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified CompTIA A+ technical/math routines.\n`
   );

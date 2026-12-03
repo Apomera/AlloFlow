@@ -1017,7 +1017,7 @@ function CanvasRecoveryDialogView(props) {
   }, _alloS2T("canvas_recovery.ui.import_project_file", "Import project file")))), isCanvas && /*#__PURE__*/React.createElement("input", {
     ref: canvasRecoveryImportInputRef,
     type: "file",
-    accept: ".json,application/json",
+    accept: ".json,.html,.htm,application/json,text/html",
     className: "hidden",
     tabIndex: -1,
     "aria-hidden": "true",

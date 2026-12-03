@@ -5,18 +5,18 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 5,
     "unitCounts": {
-      "dat-biology": 50,
-      "dat-gen-chem": 45,
-      "dat-org-chem": 45,
-      "dat-reading": 40,
-      "dat-quant": 40
+      "dat-biology": 70,
+      "dat-gen-chem": 65,
+      "dat-org-chem": 65,
+      "dat-reading": 60,
+      "dat-quant": 60
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -30,35 +30,35 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedChemBioQrRoutineCount": 93,
+    "verifiedChemBioQrRoutineCount": 147,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "859270ee84cf34e7efbf7bd82de4d82ded5556fbfdb01651643778054349f2a2",
-    "librarySha256": "a0c470f4a2a5e529aceb7173981943431c5f337134c5d5bc6650c574d1dea7f0"
+    "packSha256": "811b7edad8150be2faa952cf0c127ee9af42ceb8181c2d4ec762038cbc133513",
+    "librarySha256": "b5075c9b292bd5837ce465db46d0e2fd932ca4bdb853725ab36fbddab8349c11"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "859270ee84cf34e7efbf7bd82de4d82ded5556fbfdb01651643778054349f2a2",
-      "deploySha256": "859270ee84cf34e7efbf7bd82de4d82ded5556fbfdb01651643778054349f2a2"
+      "sourceSha256": "811b7edad8150be2faa952cf0c127ee9af42ceb8181c2d4ec762038cbc133513",
+      "deploySha256": "811b7edad8150be2faa952cf0c127ee9af42ceb8181c2d4ec762038cbc133513"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "a0c470f4a2a5e529aceb7173981943431c5f337134c5d5bc6650c574d1dea7f0",
-      "deploySha256": "a0c470f4a2a5e529aceb7173981943431c5f337134c5d5bc6650c574d1dea7f0"
+      "sourceSha256": "b5075c9b292bd5837ce465db46d0e2fd932ca4bdb853725ab36fbddab8349c11",
+      "deploySha256": "b5075c9b292bd5837ce465db46d0e2fd932ca4bdb853725ab36fbddab8349c11"
     }
   ],
   "signals": [
@@ -70,13 +70,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 text-accessible ADA DAT domains (Bio=50, GC=45, OC=45, RC=40, QR=40 = 220 items), 44 banks, 20 topics, and 4 practices are covered.",
+      "description": "All 5 text-accessible ADA DAT domains (Bio=70, GC=65, OC=65, RC=60, QR=60 = 320 items), 64 banks, 20 topics, and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,13 +142,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 50 DAT Chem/Bio/QR calculation routines passes 100%.",
+      "description": "Programmatic Node verification of >= 140 DAT Chem/Bio/QR calculation routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within DAT AND zero overlaps with MCAT, AP Bio, AP Chem, GMAT Focus, or GRE.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within DAT AND zero overlaps across 9 peer Admissions/Healthcare/AP packs.",
       "status": "pass",
       "findingCount": 0
     },

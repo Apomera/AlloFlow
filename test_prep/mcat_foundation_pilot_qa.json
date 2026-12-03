@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 240,
+    "itemCount": 340,
     "unitCount": 4,
     "unitCounts": {
-      "mcat-chem-phys": 60,
-      "mcat-cars": 60,
-      "mcat-bio-biochem": 60,
-      "mcat-psych-soc": 60
+      "mcat-chem-phys": 85,
+      "mcat-cars": 85,
+      "mcat-bio-biochem": 85,
+      "mcat-psych-soc": 85
     },
     "officialTopicCount": 20,
     "coveredTopicCount": 20,
-    "bankCount": 48,
+    "bankCount": 68,
     "chapterCount": 4,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
@@ -29,35 +29,35 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "verifiedStemRoutineCount": 81,
+    "verifiedStemRoutineCount": 138,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      60,
-      60,
-      60,
-      60
+      85,
+      85,
+      85,
+      85
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "2a3795d1cfb14a2f350f7169cc4a554fc65092bddc410013745ce5ae2731015e",
-    "librarySha256": "65b045aee0827d97ba41ad01b8c8dee291aa2033e1ca49fdecb5b95254422f2d"
+    "packSha256": "b442db8f07bd8c105f703d2217bcb492b4ddce1782040dec62c3307a165b1ee8",
+    "librarySha256": "1d80b06004ee0f84c140b80e8fe3c5d9ea3cb4a7edfa32b875427dadd7b25228"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "2a3795d1cfb14a2f350f7169cc4a554fc65092bddc410013745ce5ae2731015e",
-      "deploySha256": "2a3795d1cfb14a2f350f7169cc4a554fc65092bddc410013745ce5ae2731015e"
+      "sourceSha256": "b442db8f07bd8c105f703d2217bcb492b4ddce1782040dec62c3307a165b1ee8",
+      "deploySha256": "b442db8f07bd8c105f703d2217bcb492b4ddce1782040dec62c3307a165b1ee8"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "65b045aee0827d97ba41ad01b8c8dee291aa2033e1ca49fdecb5b95254422f2d",
-      "deploySha256": "65b045aee0827d97ba41ad01b8c8dee291aa2033e1ca49fdecb5b95254422f2d"
+      "sourceSha256": "1d80b06004ee0f84c140b80e8fe3c5d9ea3cb4a7edfa32b875427dadd7b25228",
+      "deploySha256": "1d80b06004ee0f84c140b80e8fe3c5d9ea3cb4a7edfa32b875427dadd7b25228"
     }
   ],
   "signals": [
@@ -69,13 +69,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 official AAMC MCAT sections (60 items each = 240 items), 48 banks, 20 topics, and 4 practices are covered.",
+      "description": "All 4 official AAMC MCAT sections (85 items each = 340 items), 68 banks, 20 topics (min 17/topic), and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [60,60,60,60] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [85,85,85,85] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -141,13 +141,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 55 MCAT STEM calculation routines passes 100%.",
+      "description": "Programmatic Node verification of >= 125 MCAT STEM/biochem/physics/psych-stats routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within MCAT AND zero overlaps with AP Bio/Chem/Physics/Psych, LSAT, or GRE.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within MCAT AND zero overlaps with DAT, NCLEX-RN, ATI TEAS 7, ACT, AP Bio/Chem/Physics/Psych, LSAT, or GRE.",
       "status": "pass",
       "findingCount": 0
     },

@@ -25,7 +25,7 @@ const MCAT_UNITS = [
     weight: 0.25,
     officialWeightMin: 25,
     officialWeightMax: 25,
-    targetItems: 60,
+    targetItems: 85,
   },
   {
     id: 'mcat-cars',
@@ -35,7 +35,7 @@ const MCAT_UNITS = [
     weight: 0.25,
     officialWeightMin: 25,
     officialWeightMax: 25,
-    targetItems: 60,
+    targetItems: 85,
   },
   {
     id: 'mcat-bio-biochem',
@@ -45,7 +45,7 @@ const MCAT_UNITS = [
     weight: 0.25,
     officialWeightMin: 25,
     officialWeightMax: 25,
-    targetItems: 60,
+    targetItems: 85,
   },
   {
     id: 'mcat-psych-soc',
@@ -55,7 +55,7 @@ const MCAT_UNITS = [
     weight: 0.25,
     officialWeightMin: 25,
     officialWeightMax: 25,
-    targetItems: 60,
+    targetItems: 85,
   },
 ];
 
@@ -215,6 +215,28 @@ function verifyMcatCoreRoutines() {
     ['weber-law-jnd', () => {
       // Weber fraction k = 0.05; at baseline 400 g, JND = 20 g
       assertClose(0.05 * 400, 20, 1e-9, 'weber-jnd');
+    }],
+    ['goldman-resting-potential', () => {
+      // Simplified GHK resting membrane potential (PK=1, PNa=0.04, [K+]i=140, [K+]o=4, [Na+]i=12, [Na+]o=145) -> -71.12 mV
+      const vm = 61.5 * Math.log10((1 * 4 + 0.04 * 145) / (1 * 140 + 0.04 * 12));
+      assertClose(vm, -71.118, 0.05, 'ghk-vm');
+    }],
+    ['bernoulli-stenosis-drop', () => {
+      // Horizontal Bernoulli: rho=1050, v1=0.4, v2=2.0 -> dP = 2016 Pa
+      assertClose(0.5 * 1050 * (4.0 - 0.16), 2016, 1e-9, 'bernoulli-dP');
+    }],
+    ['amino-acid-pI-basic-lys', () => {
+      // Lysine: pKa2=8.95, pKaR=10.53 -> pI = 9.74
+      assertClose((8.95 + 10.53) / 2, 9.74, 1e-9, 'lys-pI');
+    }],
+    ['lineweaver-burk-intercepts', () => {
+      // y-int = 0.025 -> Vmax = 40; x-int = -0.20 -> Km = 5.0; slope Km/Vmax = 0.125
+      assertClose((1 / 0.20) / (1 / 0.025), 0.125, 1e-9, 'lb-slope');
+    }],
+    ['epidemiology-or-nnt', () => {
+      // OR = (60*70)/(40*30) = 3.50; NNT = 1 / (0.12 - 0.08) = 25
+      assertClose((60 * 70) / (40 * 30), 3.50, 1e-9, 'epi-or');
+      assertClose(1 / (0.12 - 0.08), 25, 1e-9, 'epi-nnt');
     }],
   ];
   for (const [, fn] of checks) fn();

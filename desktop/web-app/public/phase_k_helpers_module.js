@@ -2038,7 +2038,10 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       currentLog.push(newLogEntry);
     }
   }
-  const filename = saveFileName.trim().endsWith(".json") ? saveFileName.trim() : `${saveFileName.trim()}.json`;
+  const wantHtml = deps.saveFormat === "html";
+  const isLessonOnlyScope = saveType === "teacher" && deps.teacherSaveScope === "lesson";
+  const trimmedBaseName = saveFileName.trim().replace(/\.(?:json|html|htm)$/i, "");
+  const filename = wantHtml ? `${trimmedBaseName || "AlloFlow-lesson"}.html` : saveFileName.trim().endsWith(".json") ? saveFileName.trim() : `${saveFileName.trim()}.json`;
   const resolvedBuilderDraft = saveType === "teacher" ? await Promise.resolve(deps.builderDraft || null) : null;
   if (!saveStillCurrent()) return cancelledSave;
   let dataStr = "";
@@ -2088,7 +2091,58 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
     selToolData,
     getFocusRatio
   });
-  if (saveType === "teacher") {
+  if (saveType === "teacher" && isLessonOnlyScope) {
+    const envelopeApi = typeof window !== "undefined" && window.AlloModules && window.AlloModules.LessonFileEnvelope;
+    const fallbackSanitizeHistory = (items) => {
+      const blockedTypes = /* @__PURE__ */ new Set(["fluency-record", "persona-reflection", "persona-summary", "persona-transcript", "persona-session", "persona-session-read-aloud", "storyforge-submission", "poettree-submission", "litlab-submission", "lingua-submission"]);
+      return (Array.isArray(items) ? items : []).reduce((acc, item) => {
+        if (!item || typeof item !== "object") return acc;
+        const type = String(item.type || "").trim().toLowerCase();
+        if (blockedTypes.has(type) || /-submission$/.test(type)) return acc;
+        const data = item.data && typeof item.data === "object" ? item.data : null;
+        if (data && (data.submissionCopy || data.isStudentSubmission)) return acc;
+        if (type === "adventure" && data && (data.kind === "student-story" || data.kind === "offline-adventure")) return acc;
+        if (data && !Array.isArray(data)) {
+          const needsScrub = type === "adventure" && Object.prototype.hasOwnProperty.call(data, "snapshot") || type === "word-sounds" && (data.audioRecording || data.studentAudio || data.attempts) || Object.prototype.hasOwnProperty.call(data, "studentResponses") || Object.prototype.hasOwnProperty.call(data, "learnerResponses");
+          if (needsScrub) {
+            const cleanData = Object.assign({}, data);
+            if (type === "adventure") delete cleanData.snapshot;
+            if (type === "word-sounds") {
+              delete cleanData.audioRecording;
+              delete cleanData.studentAudio;
+              delete cleanData.attempts;
+            }
+            delete cleanData.studentResponses;
+            delete cleanData.learnerResponses;
+            acc.push(Object.assign({}, item, { data: cleanData }));
+            return acc;
+          }
+        }
+        acc.push(item);
+        return acc;
+      }, []);
+    };
+    const lessonTitle = String(sourceTopic || "").trim() || trimmedBaseName.replace(/\s*-\s*AlloFlow lesson$/i, "").trim() || history[0] && history[0].title || "AlloFlow Lesson";
+    const lessonPayload = envelopeApi && typeof envelopeApi.buildLessonOnlyPayload === "function" ? envelopeApi.buildLessonOnlyPayload({
+      isIndependentMode,
+      sourceTopic: sourceTopic || lessonTitle,
+      title: lessonTitle,
+      gradeLevel,
+      language: leveledTextLanguage,
+      history,
+      selStations,
+      builderDraft: resolvedBuilderDraft || null
+    }) : {
+      mode: isIndependentMode ? "independent" : "teacher",
+      sourceTopic: String(sourceTopic || lessonTitle || ""),
+      allopack: { spec: "1.0", title: lessonTitle, gradeLevel: gradeLevel || null, language: leveledTextLanguage || null, createdAt: (/* @__PURE__ */ new Date()).toISOString() },
+      history: fallbackSanitizeHistory(history),
+      selStations: selStations || null,
+      builderDraft: resolvedBuilderDraft || null,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    dataStr = JSON.stringify(lessonPayload, null, 2);
+  } else if (saveType === "teacher") {
     dataStr = JSON.stringify({
       mode: isIndependentMode ? "independent" : "teacher",
       // Educator continuity: guided-tour resume point rides the project file
@@ -2400,7 +2454,33 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
     }
   }
   if (!saveStillCurrent()) return cancelledSave;
-  const blob = new Blob([dataStr], { type: "application/json" });
+  let downloadPayload = dataStr;
+  let downloadMime = "application/json";
+  let savedFormat = "json";
+  const saveKind = saveType === "student" ? "student" : isLessonOnlyScope ? "lesson" : "backup";
+  if (wantHtml) {
+    const envelopeApi = typeof window !== "undefined" && window.AlloModules && window.AlloModules.LessonFileEnvelope;
+    if (envelopeApi && typeof envelopeApi.build === "function") {
+      const displayTitle = isLessonOnlyScope && String(sourceTopic || "").trim() || trimmedBaseName.replace(/\s*-\s*AlloFlow lesson$/i, "").trim() || String(sourceTopic || "").trim() || Array.isArray(history) && history[0] && history[0].title || (saveKind === "student" ? "AlloFlow Student Project" : saveKind === "backup" ? "AlloFlow Teacher Backup" : "AlloFlow Lesson");
+      const targetAppUrl = typeof envelopeApi.resolveCurrentAppUrl === "function" ? envelopeApi.resolveCurrentAppUrl({
+        configuredAppUrl: deps.configuredAppUrl,
+        isHostUnreachable: deps.isHostUnreachable
+      }) : envelopeApi.DEFAULT_APP_URL;
+      downloadPayload = envelopeApi.build(dataStr, {
+        kind: saveKind,
+        title: displayTitle,
+        fileName: outName,
+        app: targetAppUrl,
+        launcher: envelopeApi.DEFAULT_LAUNCHER_URL,
+        appVersion: deps.appVersion || "1.26"
+      });
+      downloadMime = "text/html;charset=utf-8";
+      savedFormat = "html";
+    } else {
+      outName = outName.replace(/\.(?:html|htm)$/i, ".json");
+    }
+  }
+  const blob = new Blob([downloadPayload], { type: downloadMime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -2415,7 +2495,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
   try {
-    warnLog("[SaveFile] download " + (_clickErr ? "click THREW: " + (_clickErr.message || _clickErr) : "handed to the browser") + " \u2014 " + outName + " (" + dataStr.length + " chars, saveType=" + saveType + ", canvas=" + !!_isCanvasEnv + ", encrypted=" + /\.enc(\.|$)/i.test(outName) + ")");
+    warnLog("[SaveFile] download " + (_clickErr ? "click THREW: " + (_clickErr.message || _clickErr) : "handed to the browser") + " \u2014 " + outName + " (" + downloadPayload.length + " chars, format=" + savedFormat + ", saveType=" + saveType + ", scope=" + saveKind + ", canvas=" + !!_isCanvasEnv + ", encrypted=" + /\.enc(\.|$)/i.test(outName) + ")");
   } catch (_) {
   }
   if (_clickErr) {
@@ -2431,7 +2511,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
   setLastJsonFileSave(Date.now());
   setIsSaveActionPulsing(false);
   setShowSaveModal(false);
-  return { ok: true, confidential: !!(_hasVoice || _hasSelText), narration: "Project file saved to this device." };
+  return { ok: true, format: savedFormat, kind: saveKind, fileName: outName, confidential: !!(_hasVoice || _hasSelText), narration: "Project file saved to this device." };
 };
 const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) => {
   const { isPlaying, isPaused, isMuted, selectedVoice, voiceSpeed, voiceVolume, currentUiLanguage, leveledTextLanguage, selectedLanguages, gradeLevel, studentInterests, sourceTopic, sourceLength, sourceTone, textFormat, inputText, leveledTextCustomInstructions, standardsInput, targetStandards, dokLevel, history, generatedContent, pdfFixResult, fluencyAssessments, currentFluencyText, isFluencyRecording, fluencyAudioBlob, studentNickname, activeSessionCode, activeSessionAppId, appId, apiKey, studentResponses, studentReflections, socraticMessages, socraticInput, isSocraticThinking, socraticChatHistory, studentProjectSettings, persistedLessonDNA, isAutoConfigEnabled, resourceCount, fullPackTargetGroup, rosterKey, enableEmojiInline, isShowMeMode, flashcardIndex, flashcardLang, flashcardMode, standardDeckLang, playbackSessionRef, audioRef, isPlayingRef, playbackRateRef, persistentVoiceMapRef, lastReadTurnRef, projectFileInputRef, fluencyRecorderRef, fluencyChunksRef, fluencyStreamRef, setIsPlaying, setIsPaused, setPlayingContentId, setError, setSocraticMessages, setSocraticInput, setIsSocraticThinking, setSocraticChatHistory, setIsFluencyRecording, setFluencyAssessments, setFluencyAudioBlob, setCurrentFluencyText, setStudentReflections, setInputText, setIsExtracting, setGenerationStep, setIsProcessing, setActiveView, setGeneratedContent, setHistory, setSelectedLanguages, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callTTS, cleanJson, safeJsonParse, fetchTTSBytes, addBlobUrl, stopPlayback, splitTextToSentences, sanitizeTruncatedCitations, normalizeResourceLinks, extractSourceTextForProcessing, getReadableContent, handleGenerate, handleScoreUpdate, flyToElement, getStageElementId, detectClimaxArchetype, pcmToWav, pcmToMp3, storageDB, AVAILABLE_VOICES, SOCRATIC_SYSTEM_PROMPT, _isCanvasEnv, _ttsState, personaState, adventureState, glossaryAudioCache, playingContentId, aiSafetyFlags, focusData, gameCompletions, globalPoints, isCanvas, labelChallengeResults, pasteEvents, wordSoundsHistory, adventureChanceMode, adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureInputMode, adventureLanguageMode, completedActivities, escapeRoomState, externalCBMScores, fidelityLog, flashcardEngagement, interventionLogs, isIndependentMode, phonemeMastery, pointHistory, probeHistory, saveFileName, saveType, studentProgressLog, surveyResponses, timeOnTask, wordSoundsAudioLibrary, wordSoundsBadges, wordSoundsConfusionPatterns, wordSoundsDailyProgress, wordSoundsFamilies, wordSoundsScore, focusMode, latestGlossary, toFocusText, personaReflectionInput, fluencyStatus, fluencyTimeLimit, selectedGrammarErrors, audioBufferRef, activeBlobUrlsRef, alloBotRef, isSystemAudioActiveRef, lastHandleSpeakRef, playbackTimeoutRef, recognitionRef, fluencyStartTimeRef, setIsGeneratingAudio, setPlaybackState, setDoc, setIsProgressSyncing, setLastProgressSync, setIsSaveActionPulsing, setLastJsonFileSave, setShowSaveModal, setStudentProgressLog, setIsGradingReflection, setIsPersonaReflectionOpen, setPersonaReflectionInput, setPersonaState, setReflectionFeedback, setShowReadThisPage, setFluencyFeedback, setFluencyResult, setFluencyStatus, setFluencyTimeRemaining, setFluencyTranscript, setShowFluencyConfetti, setSelectedGrammarErrors, releaseBlob, getSideBySideContent, playSequence: playSequence2, sessionCounter, SafetyContentChecker, db, doc, getFocusRatio, MathSymbol, getDefaultTitle, handleRestoreView, highlightGlossaryTerms, playSound, handleAiSafetyFlag, analyzeFluencyWithGemini, calculateLocalFluencyMetrics, applyGlobalCitations, chunkText, stickers, generationSignal } = deps;

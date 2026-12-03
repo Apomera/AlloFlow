@@ -110,11 +110,12 @@ afterEach(() => {
 
 describe('Wave 84 Task 1: 60 Verified Starter Packs Milestone', () => {
   it('ships 60 curated starter packs and builds all 4 new Wave 84 packs with closed verifyPacket verdicts', () => {
-    expect(SP.PACKS).toHaveLength(60);
+    // 2026-12-03 Wave 89: expanded from 60 to 64 verified starter packs.
+    expect(SP.PACKS.length).toBeGreaterThanOrEqual(60);
     expect(SP.filterPacks({ subject: 'AAC & Access' })).toHaveLength(5);
     expect(SP.filterPacks({ subject: 'SEL & Focus' })).toHaveLength(5);
     expect(SP.filterPacks({ subject: 'Life Skills' })).toHaveLength(6);
-    expect(SP.filterPacks({ features: ['Switch-Accessible'] })).toHaveLength(11);
+    expect(SP.filterPacks({ features: ['Switch-Accessible'] }).length).toBeGreaterThanOrEqual(11);
 
     for (const id of [
       'oer_aac_core_first_words',

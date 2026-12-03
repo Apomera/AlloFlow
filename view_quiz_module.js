@@ -15927,8 +15927,50 @@ function QuizViewContent(props) {
   }[deliverySettings.feedbackTiming] || '';
   var drawerQuality = qualityReviewPanel && assessmentAudit.ready ? qualityReviewPanel : null;
   var canExportQti = isTeacherMode && !isIndependentMode && typeof handleExportQTI === 'function';
+  var canDownloadQuizPortfolio = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && Array.isArray(assessmentData.questions) && assessmentData.questions.length > 0;
+  var handleDownloadQuizPortfolio = function (forceIncludeKey) {
+    if (!canDownloadQuizPortfolio) return;
+    var workingDraft = draftNamespace ? _quizReadWorkingDraft(draftNamespace) : null;
+    var respObj = {};
+    if (attemptReceipt && Array.isArray(attemptReceipt.items)) {
+      respObj.assessmentSubmitted = attemptReceipt;
+    } else if (workingDraft) {
+      respObj.assessmentDraft = _quizBuildAttemptProgress ? workingDraft : workingDraft;
+    }
+    var teacherMayReveal = Boolean(isTeacherMode && (forceIncludeKey === true || showQuizAnswers));
+    var studentFeedbackAllowed = Boolean(!gradedMode && attemptReceipt && ((attemptReceipt.feedbackTiming || deliverySettings.feedbackTiming) !== 'teacher-release' && deliverySettings.feedbackTiming !== 'teacher-release' || feedbackReleased));
+    var html = _quizBuildPortfolioHtml({
+      title: generatedContent?.title || assessmentData.title || 'Quiz Study Portfolio',
+      studentName: props.studentName || '',
+      data: assessmentData,
+      responses: respObj,
+      mcqAnswers: studentMcqAnswers,
+      reflectionAnswers: reflectionAnswers,
+      includeAnswerKey: teacherMayReveal,
+      allowStudentFeedback: studentFeedbackAllowed
+    });
+    var slug = String(generatedContent?.title || assessmentData.title || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'quiz';
+    try {
+      var blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'quiz-portfolio-' + slug + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1000);
+      if (typeof props.addToast === 'function') props.addToast(quizCopy('quiz.portfolio_downloaded', 'Quiz portfolio HTML downloaded.'), 'success');
+    } catch (_) {}
+  };
   var canPreviewAsStudent = typeof props._onPreviewAsStudent === 'function';
-  var drawerTools = canExportQti || canPreviewAsStudent ? /*#__PURE__*/React.createElement("div", {
+  var drawerTools = canExportQti || canPreviewAsStudent || canDownloadQuizPortfolio ? /*#__PURE__*/React.createElement("div", {
     "data-assessment-drawer-tools": true,
     className: "flex flex-wrap gap-2"
   }, canPreviewAsStudent && /*#__PURE__*/React.createElement("button", {
@@ -15945,7 +15987,15 @@ function QuizViewContent(props) {
   }, /*#__PURE__*/React.createElement(FolderDown, {
     size: 14,
     "aria-hidden": "true"
-  }), " ", t('quiz.export_qti_btn'))) : null;
+  }), " ", t('quiz.export_qti_btn')), canDownloadQuizPortfolio && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-quiz-download-portfolio": "true",
+    onClick: function () {
+      handleDownloadQuizPortfolio(false);
+    },
+    className: "flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none",
+    title: quizCopy('quiz.download_portfolio_tip', 'Download an offline-safe HTML study/results portfolio')
+  }, "📄 ", quizCopy('quiz.download_portfolio', 'Portfolio HTML'))) : null;
   var settingsDrawer = drawerQuality || deliverySettingsPanel || drawerTools ? /*#__PURE__*/React.createElement("section", {
     "data-assessment-settings-drawer": true,
     className: "rounded-xl border border-slate-300 bg-white"
@@ -17256,7 +17306,16 @@ function QuizViewContent(props) {
       restartError: restartError,
       copy: quizT,
       includedInSubmitWork: !!recordResponsesRef.current
-    }), gradedMode ? /*#__PURE__*/React.createElement("p", {
+    }), canDownloadQuizPortfolio && /*#__PURE__*/React.createElement("div", {
+      className: "flex justify-end"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-quiz-download-portfolio": "true",
+      onClick: function () {
+        handleDownloadQuizPortfolio(false);
+      },
+      className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-50 transition-colors motion-reduce:transition-none"
+    }, "📄 ", quizCopy('quiz.download_portfolio', 'Download Study Portfolio (HTML)'))), gradedMode ? /*#__PURE__*/React.createElement("p", {
       "data-assessment-graded-waiting": true,
       role: "status",
       className: "rounded-xl border border-slate-300 bg-white p-4 text-slate-800"
@@ -19214,6 +19273,214 @@ QuizView.keyQuality = Object.freeze({
     }).data, items, meta);
   },
   isGraded: _quizIsGraded
+});
+function _quizEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function _quizAuditResponses(data, responses, extra) {
+  var cfg = extra && typeof extra === 'object' ? extra : {};
+  var safeData = data && typeof data === 'object' ? data : {};
+  var questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
+  var resp = responses && typeof responses === 'object' ? responses : {};
+  var mcqAnswers = cfg.mcqAnswers && typeof cfg.mcqAnswers === 'object' ? cfg.mcqAnswers : {};
+  var snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
+  var snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
+  var norm = function (v) {
+    return String(v == null ? '' : v).trim().toLowerCase();
+  };
+  var resolveOptIdx = function (opts, cand) {
+    if (!Array.isArray(opts) || !opts.length || cand === undefined || cand === null) return -1;
+    if (typeof cand === 'number' && Number.isInteger(cand)) return cand >= 0 && cand < opts.length ? cand : -1;
+    var s = String(cand).trim();
+    if (!s) return -1;
+    var low = norm(s);
+    var byText = opts.findIndex(function (o) {
+      return norm(o && typeof o === 'object' ? o.text || o.label || o.value : o) === low;
+    });
+    if (byText >= 0) return byText;
+    if (/^[A-Za-z]$/.test(s)) {
+      var li = s.toUpperCase().charCodeAt(0) - 65;
+      if (li >= 0 && li < opts.length) return li;
+    }
+    if (/^\d+$/.test(s)) {
+      var ni = Number(s);
+      if (ni >= 0 && ni < opts.length) return ni;
+    }
+    return -1;
+  };
+  var answeredCount = 0;
+  var autoScoredCount = 0;
+  var correctCount = 0;
+  var rows = questions.map(function (q, idx) {
+    var qType = String(q.type || 'mcq');
+    var opts = Array.isArray(q.options) ? q.options : [];
+    var snapRow = snapItems ? snapItems.find(function (it) {
+      return it && Number(it.questionIndex) === idx;
+    }) || snapItems[idx] : null;
+    var legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : Object.prototype.hasOwnProperty.call(mcqAnswers, idx) ? mcqAnswers[idx] : undefined;
+    var studentDisplay = '';
+    var answered = false;
+    var status = 'unanswered'; // 'correct' | 'incorrect' | 'recorded' | 'unanswered'
+    var keyText = '';
+    if (qType === 'mcq' && opts.length) {
+      var keyCand = q.correctIndex !== undefined && q.correctIndex !== null ? q.correctIndex : q.correct !== undefined && q.correct !== null ? q.correct : q.correctAnswer;
+      var expIdx = resolveOptIdx(opts, keyCand);
+      keyText = expIdx >= 0 ? _quizPlain(opts[expIdx]) : _quizPlain(q.correctAnswer || '');
+      var chosenIdx = -1;
+      if (snapRow && snapRow.answered && snapRow.answer) {
+        chosenIdx = typeof snapRow.answer.optionIndex === 'number' ? snapRow.answer.optionIndex : resolveOptIdx(opts, snapRow.answer.optionText);
+        studentDisplay = chosenIdx >= 0 ? _quizPlain(opts[chosenIdx]) : _quizPlain(snapRow.answer.optionText || '');
+        answered = Boolean(studentDisplay);
+      } else if (legacyVal !== undefined && legacyVal !== null && legacyVal !== '') {
+        chosenIdx = resolveOptIdx(opts, legacyVal);
+        studentDisplay = chosenIdx >= 0 ? _quizPlain(opts[chosenIdx]) : _quizPlain(legacyVal);
+        answered = Boolean(studentDisplay);
+      }
+      if (answered) {
+        autoScoredCount += 1;
+        if (expIdx >= 0 && chosenIdx === expIdx || keyText && norm(studentDisplay) === norm(keyText)) {
+          status = 'correct';
+          correctCount += 1;
+        } else {
+          status = 'incorrect';
+        }
+      }
+    } else if (qType === 'multi-select' && opts.length) {
+      var expRaw = Array.isArray(q.correctIndices) ? q.correctIndices : Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
+      var expArr = expRaw.map(function (c) {
+        return resolveOptIdx(opts, c);
+      }).filter(function (n) {
+        return n >= 0;
+      }).sort(function (a, b) {
+        return a - b;
+      });
+      keyText = expArr.map(function (i) {
+        return _quizPlain(opts[i]);
+      }).join('; ');
+      var chosenArr = snapRow && snapRow.answered && Array.isArray(snapRow.answer?.selectedIndices) ? snapRow.answer.selectedIndices.map(Number).filter(function (n) {
+        return Number.isInteger(n) && n >= 0;
+      }).sort(function (a, b) {
+        return a - b;
+      }) : Array.isArray(legacyVal) ? legacyVal.map(function (c) {
+        return resolveOptIdx(opts, c);
+      }).filter(function (n) {
+        return n >= 0;
+      }).sort(function (a, b) {
+        return a - b;
+      }) : [];
+      if (chosenArr.length) {
+        answered = true;
+        studentDisplay = chosenArr.map(function (i) {
+          return _quizPlain(opts[i]);
+        }).join('; ');
+        autoScoredCount += 1;
+        var match = expArr.length > 0 && expArr.length === chosenArr.length && expArr.every(function (v, i) {
+          return v === chosenArr[i];
+        });
+        status = match ? 'correct' : 'incorrect';
+        if (match) correctCount += 1;
+      }
+    } else {
+      keyText = _quizPlain(q.expectedAnswer || q.expectedFill || q.correctAnswer || q.answer || q.sampleAnswer || '');
+      var rawText = '';
+      if (snapRow && snapRow.answered && snapRow.answer) {
+        rawText = typeof snapRow.answer.text === 'string' ? snapRow.answer.text : snapRow.answer.value != null ? String(snapRow.answer.value) : typeof snapRow.answer === 'string' ? snapRow.answer : JSON.stringify(snapRow.answer);
+      } else if (typeof legacyVal === 'string' || typeof legacyVal === 'number') {
+        rawText = String(legacyVal);
+      } else if (legacyVal && typeof legacyVal === 'object') {
+        rawText = String(legacyVal.text || legacyVal.response || legacyVal.value || '');
+      }
+      studentDisplay = String(rawText || '').trim();
+      answered = Boolean(studentDisplay);
+      if (answered) {
+        var accepted = [q.expectedFill, q.correctAnswer, q.answer, q.correctValue].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter(function (v) {
+          return v !== undefined && v !== null && String(v).trim() !== '';
+        }).map(norm);
+        if (qType === 'fill-in-blank' && accepted.length) {
+          autoScoredCount += 1;
+          if (accepted.includes(norm(studentDisplay))) {
+            status = 'correct';
+            correctCount += 1;
+          } else {
+            status = 'incorrect';
+          }
+        } else {
+          status = 'recorded';
+        }
+      }
+    }
+    if (answered) answeredCount += 1;
+    return {
+      index: idx,
+      type: qType,
+      question: _quizPlain(q.question || ''),
+      studentAnswer: studentDisplay,
+      answered: answered,
+      status: status,
+      answerKey: keyText,
+      explanation: _quizPlain(_quizStudentExplanation(q, true) || '')
+    };
+  });
+  var refList = Array.isArray(safeData.reflections) ? safeData.reflections : safeData.reflection ? [safeData.reflection] : [];
+  var refAns = cfg.reflectionAnswers && typeof cfg.reflectionAnswers === 'object' ? cfg.reflectionAnswers : {};
+  var reflections = refList.filter(Boolean).map(function (r, idx) {
+    var promptText = typeof r === 'string' ? r : String(r.text || r.prompt || r.question || '');
+    var entry = refAns[idx] || {};
+    var responseText = String(entry.submittedText || entry.draft || '').trim();
+    return {
+      prompt: _quizPlain(promptText),
+      response: responseText
+    };
+  });
+  return {
+    totalQuestions: rows.length,
+    answeredCount: answeredCount,
+    autoScoredCount: autoScoredCount,
+    correctCount: correctCount,
+    scorePct: autoScoredCount > 0 ? Math.round(correctCount / autoScoredCount * 100) : null,
+    rows: rows,
+    reflections: reflections
+  };
+}
+function _quizBuildPortfolioHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : _quizAuditResponses(cfg.data, cfg.responses, {
+    mcqAnswers: cfg.mcqAnswers,
+    reflectionAnswers: cfg.reflectionAnswers
+  });
+  var title = String(cfg.title || 'Quiz Study Portfolio');
+  var studentName = String(cfg.studentName || '').trim();
+  var includeAnswerKey = cfg.includeAnswerKey === true;
+  var allowStudentFeedback = cfg.allowStudentFeedback === true;
+  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var esc = _quizEscapeHtml;
+  var exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>' : '';
+  var itemsHtml = audit.rows.map(function (row) {
+    var revealKey = includeAnswerKey || allowStudentFeedback && row.answered;
+    var badgeCls = revealKey ? row.status : row.answered ? 'recorded' : 'unanswered';
+    var badgeTxt = revealKey ? row.status === 'correct' ? 'Correct' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered' : row.answered ? 'Answered' : 'Unanswered';
+    var keyHtml = revealKey && (row.answerKey || row.explanation) ? '<div class="key">' + (row.answerKey ? '<p><strong>Answer Guide:</strong> ' + esc(row.answerKey) + '</p>' : '') + (row.explanation ? '<p><strong>Explanation:</strong> ' + esc(row.explanation) + '</p>' : '') + '</div>' : !includeAnswerKey ? '<p class="muted">Answer guide withheld until submitted or released by your teacher.</p>' : '';
+    return '<section class="card"><div class="row-head"><h2>' + (row.index + 1) + '. ' + esc(row.question) + '</h2><span class="badge ' + esc(badgeCls) + '">' + esc(badgeTxt) + '</span></div>' + '<div class="ans"><strong>Student Response:</strong><div class="ans-body">' + (row.studentAnswer ? esc(row.studentAnswer) : '<em>(No response entered.)</em>') + '</div></div>' + keyHtml + '</section>';
+  }).join('');
+  var reflectionsHtml = audit.reflections.length ? '<section class="card"><h2>Reflections</h2>' + audit.reflections.map(function (r, idx) {
+    return '<div class="ref"><p><strong>' + (idx + 1) + '. ' + esc(r.prompt) + '</strong></p><div class="ans-body">' + (r.response ? esc(r.response) : '<em>(No reflection written.)</em>') + '</div></div>';
+  }).join('') + '</section>' : '';
+  var showScoreSummary = (includeAnswerKey || allowStudentFeedback) && audit.scorePct !== null;
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>Quiz Portfolio: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#134e4a}h2{font-size:15px;margin:0;color:#1e293b}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;white-space:nowrap}.badge.correct{background:#dcfce7;color:#166534;border-color:#86efac}.badge.incorrect{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.badge.recorded{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.ans{background:#f8fafc;border-left:3px solid #0d9488;padding:9px 12px;border-radius:6px;font-size:13px}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;color:#065f46}.key p{margin:2px 0}.ref{border-top:1px solid #e2e8f0;padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:#64748b;font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>' + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '') + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>' + '</div></header>' + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml + '<footer>Generated by AlloFlow Quiz &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
+QuizView.helpers = Object.freeze({
+  quizAuditResponses: _quizAuditResponses,
+  quizBuildPortfolioHtml: _quizBuildPortfolioHtml
 });
 
   window.AlloModules = window.AlloModules || {};

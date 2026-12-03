@@ -1070,6 +1070,17 @@ function LessonTeachingScriptPanel(props) {
         popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main></body></html>');
         popup.document.close(); try { popup.focus(); popup.print(); } catch (_) {}
         if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
+      } else if (kind === 'html') {
+        const html = _ltsBuildScriptHtml(exportVersion, { isDraft: !!draft });
+        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        const timer = setTimeout(() => { URL.revokeObjectURL(url); downloads.current.delete(url); }, 1000);
+        downloads.current.set(url, timer);
+        const link = document.createElement('a');
+        const safeFileBase = _ltsText(version.title).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 100) || 'teaching-script';
+        link.href = url; link.download = safeFileBase + (draft ? '-draft' : '') + '.html';
+        document.body.appendChild(link);
+        try { link.click(); } finally { link.remove(); }
+        if (mounted.current) setNotice(tr('html_downloaded', 'Printable HTML script downloaded.'));
       } else {
         const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
         const timer = setTimeout(() => { URL.revokeObjectURL(url); downloads.current.delete(url); }, 1000);
@@ -1332,6 +1343,7 @@ function LessonTeachingScriptPanel(props) {
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('copy')}>{tr('copy', 'Copy text')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('download')}>{tr('download', 'Download text')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('print')}>{tr('print_script', 'Print script')}</button>
+            <button type="button" data-teaching-script-download-html="true" className={buttonClass} disabled={saving || busy || typeof document === 'undefined' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function'} onClick={() => exportText('html')}>📄 Download HTML</button>
           </div>
           <p className="text-sm text-slate-700">{tr('history_retention', 'Script versions are kept until you delete them. Deleting a version also removes its saved audio.')}</p>
           {!draft && typeof props.onDeleteTeachingScript === 'function' && <div className="no-print space-y-2">
@@ -1518,3 +1530,63 @@ function LessonTeachingScriptPanel(props) {
     </section>
   );
 }
+
+function _ltsEscapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function _ltsBuildScriptHtml(version, opts) {
+  const v = (version && typeof version === 'object') ? version : {};
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const esc = _ltsEscapeHtml;
+  const title = _ltsText(cfg.title || v.title) || 'Teaching Script';
+  const steps = Array.isArray(v.steps) ? v.steps.filter(s => s && typeof s === 'object') : [];
+  const totalMinutes = Number.isFinite(Number(v.durationMinutes))
+    ? Number(v.durationMinutes)
+    : steps.reduce((sum, s) => sum + (Number.isFinite(Number(s.minutes)) ? Number(s.minutes) : 0), 0);
+  const grade = _ltsText(cfg.grade || v.inputSnapshot?.settings?.grade);
+  const subject = _ltsText(cfg.subject || v.inputSnapshot?.settings?.subject);
+  const exportedDate = (() => { try { return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
+
+  const stepCards = steps.length > 0 ? steps.map((step, idx) => {
+    const mins = Number.isFinite(Number(step.minutes)) ? `${Number(step.minutes)} min` : '';
+    const rows = [
+      ['Teacher Says', step.teacherSays],
+      ['Learners Do', step.studentDoes],
+      ['Check for Understanding', step.checkQuestion],
+      ['Possible Learner Response', step.possibleResponse],
+      ['If Learners Need Support', step.ifStruggling],
+      ['If Learners Are Ready to Go Further', step.ifReady],
+    ].filter(([, val]) => _ltsText(val).trim());
+    return `<article class="step">`
+      + `<div class="step-head"><h2>${idx + 1}. ${esc(_ltsText(step.title) || 'Step ' + (idx + 1))}</h2>${mins ? `<span class="pill">${esc(mins)}</span>` : ''}</div>`
+      + rows.map(([label, val]) => `<div class="field"><strong>${esc(label)}:</strong> <p>${esc(_ltsText(val))}</p></div>`).join('')
+      + `</article>`;
+  }).join('') : '<p class="muted">No script steps recorded.</p>';
+
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">`
+    + `<title>${esc(title)}</title>`
+    + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.draft{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:14px}.step{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid}.step-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px}.step-head h2{margin:0;font-size:15px;color:#312e81}.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.field{margin-bottom:6px;font-size:13px}.field strong{color:#334155;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.field p{margin:2px 0 0;white-space:pre-wrap}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>`
+    + `</head><body>`
+    + `<header><h1>${esc(title)}</h1><div class="meta">`
+    + (totalMinutes > 0 ? `<span><strong>Total Time:</strong> ${totalMinutes} min</span>` : '')
+    + `<span><strong>Steps:</strong> ${steps.length}</span>`
+    + (grade ? `<span><strong>Grade:</strong> ${esc(grade)}</span>` : '')
+    + (subject ? `<span><strong>Subject:</strong> ${esc(subject)}</span>` : '')
+    + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '')
+    + `</div></header>`
+    + (cfg.isDraft ? `<div class="draft">UNSAVED DRAFT — review and save inside AlloFlow before teaching.</div>` : '')
+    + `<main>${stepCards}</main>`
+    + `<footer>Generated by AlloFlow Teaching Script &bull; Offline-safe CSP HTML Export</footer>`
+    + `</body></html>`;
+}
+
+LessonTeachingScriptView.helpers = Object.freeze({
+  buildScriptHtml: _ltsBuildScriptHtml,
+});

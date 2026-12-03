@@ -3,8 +3,8 @@
 
 // Builder for the GMAT Focus Edition Independent Foundation Pilot Pack (gmat-focus-foundation-pilot)
 // and its companion Native Learning Library (gmat-focus-foundation-pilot-learning-library).
-// 220 original text-accessible items (75 Quantitative Reasoning, 70 Verbal Reasoning [CR + RC only],
-// 75 Data Insights), exact [55,55,55,55] A-D balance, 44 five-item banks, >= 60 verified Quant/DI routines.
+// 320 original text-accessible items (110 Quantitative Reasoning, 100 Verbal Reasoning [CR + RC only],
+// 110 Data Insights), exact [80,80,80,80] A-D balance, 64 five-item banks, >= 225 verified Quant/DI routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -24,6 +24,8 @@ const { GMAT_CHAPTER_SPECS, buildGmatDiagrams } = require('./gmat_focus_lessons.
 const { buildGmatStudyLayers } = require('./gmat_focus_study_layers.cjs');
 const { GMAT_ITEMS_QUANT_DI } = require('./gmat_focus_items_quant_di.cjs');
 const { GMAT_ITEMS_VERBAL } = require('./gmat_focus_items_verbal.cjs');
+const { GMAT_ITEMS_WAVE2_QUANT_DI } = require('./gmat_focus_items_wave2_quant_di.cjs');
+const { GMAT_ITEMS_WAVE2_VERBAL } = require('./gmat_focus_items_wave2_verbal.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'gmat-focus-foundation-pilot';
@@ -222,12 +224,21 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items (75 Quant + 70 Verbal + 75 DI) with exact [55,55,55,55] A-D balance
+  // 3. Build 320 Original Items (110 Quant + 100 Verbal + 110 DI) preserving original 001-220 IDs & exact [80,80,80,80] balance
   const quantItems = GMAT_ITEMS_QUANT_DI.filter((it) => it.unit === 1);
   const diItems = GMAT_ITEMS_QUANT_DI.filter((it) => it.unit === 3);
-  const rawItems = [...quantItems, ...GMAT_ITEMS_VERBAL, ...diItems];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 GMAT Focus items, got ${rawItems.length} (Q=${quantItems.length}, V=${GMAT_ITEMS_VERBAL.length}, DI=${diItems.length}).`);
+  const wave2Quant = GMAT_ITEMS_WAVE2_QUANT_DI.filter((it) => it.unit === 1);
+  const wave2Di = GMAT_ITEMS_WAVE2_QUANT_DI.filter((it) => it.unit === 3);
+  const rawItems = [
+    ...quantItems,
+    ...GMAT_ITEMS_VERBAL,
+    ...diItems,
+    ...wave2Quant,
+    ...GMAT_ITEMS_WAVE2_VERBAL,
+    ...wave2Di,
+  ];
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 GMAT Focus items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -297,11 +308,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 60) {
-    throw new Error(`Expected >= 60 verified GMAT Focus Quant/DI routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 225) {
+    throw new Error(`Expected >= 225 verified GMAT Focus Quant/DI routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -338,6 +349,7 @@ function main() {
   const pack = {
     schemaVersion: 1,
     itemSchemaVersion: 2,
+    batchSize: 5,
     id: PACK_ID,
     title: 'GMAT Focus Edition Independent Foundation Pilot',
     shortTitle: 'GMAT Focus',
@@ -464,7 +476,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Q=75, V=70, DI=75), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Q=${domainCounts['gmat-quant']}, V=${domainCounts['gmat-verbal']}, DI=${domainCounts['gmat-data-insights']}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified GMAT Focus Quant/DI routines.\n`
   );

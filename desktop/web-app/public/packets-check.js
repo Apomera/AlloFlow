@@ -778,6 +778,30 @@
       host.appendChild(el('dt', '', row[0]));
       host.appendChild(el('dd', '', row[1]));
     });
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+      window.AlloPacketHandoff.mountSummaryCopyButton(host, {
+        id: 'chk-copy-summary',
+        getText: function () {
+          if (!built) return '';
+          var langs = Array.isArray(state.homeLanguages) ? state.homeLanguages.filter(Boolean).map(function (c) { return String(c).toUpperCase(); }) : [];
+          var langTxt = langs.length ? langs.join(', ') : 'English only';
+          var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+          var timeTxt = built.limit ? capital(minutes(built.limit)) : built.usual ? 'Untimed' : 'No clock';
+          var lines = [
+            'AlloFlow Math Check \u2014 ' + (built.title || 'Math Check'),
+            'Summary: ' + count(built.items, built.item) + ' \u00b7 ' + timeTxt + ' \u00b7 ' + fileSize(built.bytes),
+          ];
+          (built.baseRows || []).forEach(function (pair) {
+            lines.push(pair[0] + ': ' + pair[1]);
+          });
+          if (state.learner) lines.push('Code name: ' + state.learner);
+          if (built.name) lines.push('File: ' + built.name);
+          lines.push('Home languages: ' + langTxt + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          lines.push('Runs offline in any browser with no internet connection.');
+          return lines.join('\n');
+        },
+      });
+    }
   }
   function drawPreviewNote(todo) {
     var box = $('summary'), note = $('preview-note');
@@ -851,12 +875,13 @@
       if (chkPlBtn) chkPlBtn.hidden = false;
     }
     if (chkActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      var readyTime = limit ? minutes(limit) : usual ? 'Untimed' : 'No clock';
       window.AlloPacketHandoff.renderReadinessBar(chkActionsRow, {
         bytes: built.bytes,
         homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages : [],
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(items, item),
+        extra: count(items, item) + ' \u00b7 ' + readyTime,
       });
     }
     // The paper copy comes from the same lesson, under the file's title. If it cannot be drawn, there is no print button.

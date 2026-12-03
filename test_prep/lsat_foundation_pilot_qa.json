@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 200,
+    "itemCount": 300,
     "unitCount": 4,
     "unitCounts": {
-      "lsat-lr-structure-flaw-inference": 60,
-      "lsat-lr-assumptions-eval-parallel": 60,
-      "lsat-rc-single-passage": 50,
-      "lsat-rc-comparative": 30
+      "lsat-lr-structure-flaw-inference": 90,
+      "lsat-lr-assumptions-eval-parallel": 90,
+      "lsat-rc-single-passage": 75,
+      "lsat-rc-comparative": 45
     },
     "officialTopicCount": 16,
     "coveredTopicCount": 16,
-    "bankCount": 40,
+    "bankCount": 60,
     "chapterCount": 4,
     "sectionCount": 16,
     "knowledgeCheckCount": 16,
@@ -29,36 +29,36 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 16,
     "workshopCount": 4,
-    "verifiedFormalLogicRoutineCount": 47,
+    "verifiedFormalLogicRoutineCount": 82,
     "deprecatedLogicGamesCount": 0,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "f7d8edbcc28a29d76effba286e578d0d39636be8cf44b3e2dc0cbff13cf3f00d",
-    "librarySha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42"
+    "packSha256": "4b0869ce6e0809ee4bd3c80830e3f88cb4de7f2f169f84a53e230e650178c103",
+    "librarySha256": "713b5581b32e4f3d5ee25b1ab8e1ed34b83a5ccfed97508786955a78b7ff2856"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "f7d8edbcc28a29d76effba286e578d0d39636be8cf44b3e2dc0cbff13cf3f00d",
-      "deploySha256": "f7d8edbcc28a29d76effba286e578d0d39636be8cf44b3e2dc0cbff13cf3f00d"
+      "sourceSha256": "4b0869ce6e0809ee4bd3c80830e3f88cb4de7f2f169f84a53e230e650178c103",
+      "deploySha256": "4b0869ce6e0809ee4bd3c80830e3f88cb4de7f2f169f84a53e230e650178c103"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42",
-      "deploySha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42"
+      "sourceSha256": "713b5581b32e4f3d5ee25b1ab8e1ed34b83a5ccfed97508786955a78b7ff2856",
+      "deploySha256": "713b5581b32e4f3d5ee25b1ab8e1ed34b83a5ccfed97508786955a78b7ff2856"
     }
   ],
   "signals": [
@@ -70,13 +70,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 Post-August 2024 LSAT sections (LR-Struct 60, LR-Assump 60, RC-Single 50, RC-Comp 30 = 200 items), 40 banks, 16 topics, 4 practices, and 0 deprecated Logic Games are verified.",
+      "description": "All 4 Post-August 2024 LSAT sections (LR-Struct 90, LR-Assump 90, RC-Single 75, RC-Comp 45 = 300 items), 60 banks, 16 topics, 4 practices, and 0 deprecated Logic Games are verified.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [50,50,50,50] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -142,13 +142,13 @@
     },
     {
       "id": "formal-logic-verification",
-      "description": "Programmatic Node verification of >= 25 formal-logic truth-table, contrapositive, and quantifier-negation checks passes 100%.",
+      "description": "Programmatic Node verification of >= 75 formal-logic truth-table, contrapositive, and quantifier-negation checks passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within LSAT AND zero overlaps with MCAT or GRE General.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within LSAT AND zero overlaps across 7 peer Admissions/AP packs.",
       "status": "pass",
       "findingCount": 0
     },

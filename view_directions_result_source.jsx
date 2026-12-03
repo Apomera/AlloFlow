@@ -127,6 +127,78 @@ function _ensureDirectionsResultA11yCss() {
   document.head.appendChild(style);
 }
 
+function directionsEscapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function directionsAuditChecklist(opts) {
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const goals = (Array.isArray(cfg.goals) ? cfg.goals : []).filter(g => g && typeof g === 'object' && !g.missing);
+  const doneGoals = goals.filter(g => !!g.done).length;
+  const totalGoals = goals.length;
+  const completionPct = totalGoals > 0 ? Math.round((doneGoals / totalGoals) * 100) : 0;
+  const stations = (Array.isArray(cfg.stations) ? cfg.stations : []).filter(s => s && typeof s === 'object');
+  const visitedStations = stations.filter(s => !!s.visited).length;
+  const choices = (cfg.choiceBoard && Array.isArray(cfg.choiceBoard.items)) ? cfg.choiceBoard.items.filter(Boolean) : [];
+  return {
+    title: String(cfg.title || 'Directions Checklist').trim() || 'Directions Checklist',
+    bodyText: String(cfg.bodyText || '').trim(),
+    goals,
+    totalGoals,
+    doneGoals,
+    completionPct,
+    stations,
+    stationCount: stations.length,
+    visitedStations,
+    choices,
+    choiceCount: choices.length,
+  };
+}
+
+function directionsBuildChecklistHtml(opts) {
+  const audit = directionsAuditChecklist(opts);
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const esc = directionsEscapeHtml;
+  const studentName = String(cfg.studentName || '').trim();
+  const exportedDate = (() => { try { return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
+  const goalsHtml = audit.goals.length
+    ? '<section class="card"><h2>Goals &amp; Checklist (' + audit.doneGoals + '/' + audit.totalGoals + ' · ' + audit.completionPct + '%)</h2><ul class="goals">'
+      + audit.goals.map(g => '<li class="' + (g.done ? 'done' : 'open') + '"><span class="box">' + (g.done ? '&#9745;' : '&#9744;') + '</span><span>' + esc(g.label || '') + (g.progressText && !g.done ? ' <em>(' + esc(g.progressText) + ')</em>' : '') + '</span></li>').join('')
+      + '</ul></section>'
+    : '';
+  const choicesHtml = audit.choices.length
+    ? '<section class="card"><h2>' + esc((cfg.choiceBoard && cfg.choiceBoard.title) || 'Activity Choices') + '</h2>'
+      + (cfg.choiceBoard && cfg.choiceBoard.prompt ? '<p class="prompt">' + esc(cfg.choiceBoard.prompt) + '</p>' : '')
+      + '<ul>' + audit.choices.map(c => '<li><strong>' + esc(c.label || '') + '</strong>' + (c.typeLabel ? ' (' + esc(c.typeLabel) + ')' : '') + (c.description ? ' &mdash; ' + esc(c.description) : '') + '</li>').join('') + '</ul></section>'
+    : '';
+  const stationsHtml = audit.stations.length
+    ? '<section class="card"><h2>Stations (' + audit.visitedStations + '/' + audit.stationCount + ' visited)</h2><ul>'
+      + audit.stations.map(s => '<li>' + (s.visited ? '&#10003; ' : '&#9675; ') + '<strong>' + esc(s.title || s.typeLabel || 'Station') + '</strong>' + (s.typeLabel ? ' &middot; ' + esc(s.typeLabel) : '') + '</li>').join('')
+      + '</ul></section>'
+    : '';
+  const bodyHtml = audit.bodyText
+    ? '<section class="card"><h2>Directions</h2><p class="body">' + esc(audit.bodyText).replace(/\r?\n/g, '<br>') + '</p></section>'
+    : '';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<title>' + esc(audit.title) + '</title>'
+    + '<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#78350f}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#b45309}.body{margin:0;white-space:pre-wrap;font-size:14px}.goals{list-style:none;padding:0;margin:0}.goals li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.goals li.done{color:#047857;text-decoration:line-through}.box{font-size:16px;line-height:1.2}.prompt{font-size:13px;color:#475569;margin:0 0 8px}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>'
+    + '</head><body>'
+    + '<header><h1>' + esc(audit.title) + '</h1><div class="meta">'
+    + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '')
+    + (audit.totalGoals > 0 ? '<span><strong>Progress:</strong> ' + audit.doneGoals + '/' + audit.totalGoals + ' (' + audit.completionPct + '%)</span>' : '')
+    + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '')
+    + '</div></header>'
+    + bodyHtml + goalsHtml + choicesHtml + stationsHtml
+    + '<footer>Generated by AlloFlow Clear Directions &bull; Offline-safe CSP HTML Checklist</footer>'
+    + '</body></html>';
+}
+
 function DirectionsResultView({
   t,
   title,
@@ -377,6 +449,30 @@ function DirectionsResultView({
     }
   };
 
+  const canDownloadChecklist = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  const downloadDirectionsChecklist = () => {
+    if (!canDownloadChecklist) return;
+    try {
+      const html = directionsBuildChecklistHtml({
+        title: resolvedTitle,
+        bodyText: htmlToPlainText(trustedBodyHtml),
+        goals,
+        choiceBoard,
+        stations,
+      });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = String(resolvedTitle || 'directions').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 48) || 'directions';
+      a.download = `${slug}_checklist.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      Promise.resolve().then(() => { try { URL.revokeObjectURL(url); } catch (_) {} });
+    } catch (_) {}
+  };
+
   return (
     <div data-directions-result="true" data-help-key="directions_result_panel" className="max-w-2xl mx-auto p-4">
       <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5">
@@ -393,6 +489,17 @@ function DirectionsResultView({
           >
             {isSpeaking ? '⏹️ ' + text('stopListening', 'Stop') : '🔊 ' + text('listen', 'Listen')}
           </button>
+          {canDownloadChecklist && (
+            <button
+              type="button"
+              data-directions-download-html="true"
+              onClick={downloadDirectionsChecklist}
+              aria-label="Download offline HTML checklist"
+              className="min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 text-slate-700 bg-white border-slate-300 hover:bg-slate-50 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+            >
+              📄 Checklist HTML
+            </button>
+          )}
           {stations.length > 0 && (
             <button
               type="button"
@@ -705,3 +812,7 @@ function DirectionsResultView({
     </div>
   );
 }
+DirectionsResultView.helpers = Object.freeze({
+  directionsAuditChecklist,
+  directionsBuildChecklistHtml,
+});

@@ -447,6 +447,10 @@
       '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: ' + den.metaSize + '; white-space: nowrap; }',
       'h1.ws-title { margin: 0 0 4px; font-size: ' + den.titleSize + '; color: #000000; }',
       'p.ws-directions { margin: 0; font-size: ' + den.dirSize + '; color: #000000; }',
+      '.paper-glossary { margin: 10px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.paper-glossary-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
+      '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.9em; }',
+      '.paper-glossary-item { margin: 0; break-inside: avoid; }',
       '.ws-grid { display: grid; grid-template-columns: repeat(' + cols + ', 1fr); gap: ' + den.gridGap + '; margin-top: 14px; }',
       '.ws-item { display: flex; align-items: baseline; gap: 6px; padding: ' + den.itemPad + '; border-bottom: 1px solid #808080; font-size: ' + den.itemSize + '; break-inside: avoid; font-variant-numeric: tabular-nums lining-nums; }',
       '.ws-item-vertical { flex-direction: column; align-items: center; border: 1px solid #808080; padding: ' + den.cardPad + '; }',
@@ -494,6 +498,10 @@
     body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
     if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
     body.push('</header>');
+    if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+      var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
+      if (wsGlossHtml) body.push(wsGlossHtml);
+    }
 
     if (scaffolded) {
       body.push('<div class="ws-scaffold-list">');
@@ -588,7 +596,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], wsReflection: false }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -596,6 +604,99 @@
       if (/^[a-z]{2,8}$/.test(code) && out.indexOf(code) < 0) out.push(code);
     });
     return out;
+  }
+  function cleanGlossaryObj(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var map = raw[rawTerm];
+      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = {};
+      Object.keys(map).slice(0, 12).forEach(function (code) {
+        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
+        var lc = String(code).trim().toLowerCase();
+        var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+      });
+      if (Object.keys(kept).length) out[term] = kept;
+    });
+    return out;
+  }
+  function parseGlossaryText(text) {
+    var out = {};
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').slice(0, 60).forEach(function (rawLine) {
+      var parts = rawLine.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parts.length < 2) return;
+      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      var map = {};
+      parts.slice(1).forEach(function (pair) {
+        var idx = pair.indexOf(':');
+        if (idx <= 0) return;
+        var code = pair.slice(0, idx).trim().toLowerCase();
+        var val = pair.slice(idx + 1).replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (/^[a-z]{2,8}$/.test(code) && val) map[code] = val;
+      });
+      if (Object.keys(map).length) out[term] = map;
+    });
+    return out;
+  }
+  function formatGlossaryText(glossary) {
+    var clean = cleanGlossaryObj(glossary);
+    return Object.keys(clean).map(function (term) {
+      var map = clean[term];
+      var pairs = Object.keys(map).map(function (code) { return code + ':' + map[code]; });
+      return [term].concat(pairs).join(' | ');
+    }).join('\n');
+  }
+  var MATH_STARTER_GLOSSARIES = {
+    add: {
+      Add: { es: 'Sumar', ar: '\u062c\u0645\u0639' },
+      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
+      Plus: { es: 'M\u00e1s', ar: '\u0632\u0627\u0626\u062f' },
+      Total: { es: 'Total', ar: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a' },
+      'Make ten': { es: 'Formar diez', ar: '\u062a\u0643\u0648\u064a\u0646 \u0639\u0634\u0631\u0629' },
+      Doubles: { es: 'Dobles', ar: '\u0627\u0644\u0645\u0636\u0627\u0639\u0641\u0627\u062a' },
+    },
+    sub: {
+      Subtract: { es: 'Restar', ar: '\u0637\u0631\u062d' },
+      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
+      Minus: { es: 'Menos', ar: '\u0646\u0627\u0642\u0635' },
+      'Take away': { es: 'Quitar', ar: '\u0625\u0632\u0627\u0644\u0629' },
+      'Count back': { es: 'Contar hacia atr\u00e1s', ar: '\u0627\u0644\u0639\u062f \u062a\u0646\u0627\u0632\u0644\u064a\u0627' },
+      'Related fact': { es: 'Operaci\u00f3n relacionada', ar: '\u062d\u0642\u064a\u0642\u0629 \u0645\u0631\u062a\u0628\u0637\u0629' },
+    },
+    mul: {
+      Multiply: { es: 'Multiplicar', ar: '\u0636\u0631\u0628' },
+      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
+      Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
+      'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629' },
+      Array: { es: 'Matriz', ar: '\u0645\u0635\u0641\u0648\u0641\u0629' },
+      'Skip count': { es: 'Contar de salto en salto', ar: '\u0627\u0644\u0639\u062f \u0627\u0644\u0642\u0641\u0632\u064a' },
+    },
+    div: {
+      Divide: { es: 'Dividir', ar: '\u0642\u0633\u0645\u0629' },
+      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
+      'Share equally': { es: 'Repartir en partes iguales', ar: '\u0627\u0644\u062a\u0642\u0633\u064a\u0645 \u0628\u0627\u0644\u062a\u0633\u0627\u0648\u064a' },
+      Divisor: { es: 'Divisor', ar: '\u0627\u0644\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u064a\u0647' },
+      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
+      Inverse: { es: 'Inverso', ar: '\u0639\u0643\u0633\u064a' },
+    },
+    own: {
+      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
+      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
+      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
+      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
+      Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
+    },
+  };
+  function activeMathStarterGlossary() {
+    var k = state && state.kind;
+    if (k && Object.prototype.hasOwnProperty.call(MATH_STARTER_GLOSSARIES, k)) return MATH_STARTER_GLOSSARIES[k];
+    return MATH_STARTER_GLOSSARIES.own;
   }
   var FALLBACK_BI_LANGS = [
     { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
@@ -620,6 +721,31 @@
     });
     var sb = window.AlloPacketStationBilingual;
     if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    var glossInput = $('f-glossary');
+    if (glossInput) {
+      var glossText = formatGlossaryText(state && state.bilingualGlossary);
+      if (doc.activeElement !== glossInput && glossInput.value !== glossText) glossInput.value = glossText;
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') {
+        window.AlloPacketHandoff.mountGlossaryEditor(glossInput);
+      }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStarterGlossaryButton === 'function') {
+        window.AlloPacketHandoff.mountStarterGlossaryButton(glossInput, {
+          buttonId: 'mp-load-starter-glossary',
+          getLabel: function (n) { return 'Load math glossary (' + n + ' terms)'; },
+          getGlossary: activeMathStarterGlossary,
+          getSelectedLanguages: function () { return cleanHomeLanguages(state && state.homeLanguages); },
+          onLoad: function (picked, loadedCodes) {
+            var cur = cleanHomeLanguages(state && state.homeLanguages);
+            loadedCodes.forEach(function (c) { if (cur.indexOf(c) < 0) cur.push(c); });
+            state.homeLanguages = cur;
+            state.bilingualGlossary = cleanGlossaryObj(picked);
+            syncStationBilingualUi();
+            remember();
+            if (step === 3) makeSoon(30);
+          },
+        });
+      }
+    }
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -675,7 +801,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), wsReflection: !!state.wsReflection }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -754,6 +880,7 @@
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
+    if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
       Object.keys(saved.known).forEach(function (source) {
         var keys = saved.known[source];
@@ -1218,7 +1345,9 @@
       if (state.stationMode) pktOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
-      if ((pktOpts.stationMode || pktOpts.homeLanguages) && window.AlloPacketStationBilingual) {
+      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      if (Object.keys(glossObj).length) pktOpts.bilingualGlossary = glossObj;
+      if ((pktOpts.stationMode || pktOpts.homeLanguages || pktOpts.bilingualGlossary) && window.AlloPacketStationBilingual) {
         pktOpts.stationBilingual = window.AlloPacketStationBilingual;
       }
       result = builder.buildMathPracticePacket(pktOpts);
@@ -1314,6 +1443,30 @@
       host.appendChild(el('dt', '', row[0]));
       host.appendChild(el('dd', '', row[1]));
     });
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSummaryCopyButton === 'function') {
+      window.AlloPacketHandoff.mountSummaryCopyButton(host, {
+        id: 'mp-copy-summary',
+        getText: function () {
+          if (!built) return '';
+          var langs = cleanHomeLanguages(state.homeLanguages);
+          var langTxt = langs.length ? langs.join(', ').toUpperCase() : 'English only';
+          var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+          var lines = [
+            'AlloFlow Math Practice \u2014 ' + ((built.lesson && built.lesson.title) || state.title || 'Math Practice'),
+            'Summary: ' + capital(count(built.cards, 'card')) + ' \u00b7 No clock \u00b7 ' + fileSize(built.bytes),
+          ];
+          (built.summaryBase || []).forEach(function (pair) {
+            lines.push(pair[0] + ': ' + pair[1]);
+          });
+          if (built.codeName) lines.push('Code name: ' + built.codeName);
+          lines.push('File: ' + (built.name || 'math-practice.html'));
+          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
+          lines.push('Runs offline in any browser with no internet connection.');
+          return lines.join('\n');
+        },
+      });
+    }
   }
   function applySingleCodeName() {
     if (!built || !built.baseHtml) return;
@@ -1346,12 +1499,15 @@
       if (mpPlBtn) mpPlBtn.hidden = false;
     }
     if (mpActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      var mpMethod = state.method === 'rehearsal' ? 'Rehearsal' : 'Cover, copy, compare';
+      var mpGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(mpActionsRow, {
         bytes: built.bytes,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(built.cards, 'card'),
+        extra: count(built.cards, 'card') + ' \u00b7 ' + mpMethod
+          + (mpGlossCount ? (' \u00b7 ' + mpGlossCount + (mpGlossCount === 1 ? ' glossary term' : ' glossary terms')) : ''),
       });
     }
   }
@@ -1421,6 +1577,10 @@
     sheet.appendChild(el('p', 'paper-how', recallSheet
       ? '1. Read each fact and write the answer from memory. 2. Compare your answers with the teacher answer key on the separate sheet. 3. Write any missed fact once on the right.'
       : '1. Look at the fact on the left and say it to yourself. 2. Fold or cover the left column. 3. Write the answer from memory in the middle column. 4. Uncover and compare. If it does not match, write the whole fact once on the right.'));
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+      var mpGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(doc, cleanGlossaryObj(state && state.bilingualGlossary), { homeLanguages: cleanHomeLanguages(state && state.homeLanguages) });
+      if (mpGlossCard) sheet.appendChild(mpGlossCard);
+    }
 
     var table = el('table', 'paper-ccc');
     var thead = el('thead'), headRow = el('tr');
@@ -1717,6 +1877,7 @@
   function downloadWorksheet() {
     if (!built) return;
     var opts = mathWorksheetOpts();
+    var wsGloss = cleanGlossaryObj(state && state.bilingualGlossary);
     var html = buildMathWorksheetHtml({
       title: built.title,
       facts: worksheetFactsFromBuilt(),
@@ -1728,6 +1889,8 @@
       form: opts.form,
       includeAnswerKey: opts.includeAnswerKey,
       selfReflection: opts.selfReflection,
+      homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
+      bilingualGlossary: Object.keys(wsGloss).length ? wsGloss : undefined,
     });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-math-worksheet.html');
@@ -1742,6 +1905,7 @@
     };
     var opts = mathWorksheetOpts();
     var orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, built.title);
+    var docxGloss = cleanGlossaryObj(state && state.bilingualGlossary);
     Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
       var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
@@ -1759,6 +1923,8 @@
         facts: worksheetFactsWithAids(orderedFacts, opts.scaffolded),
         answerKeyOn: opts.includeAnswerKey,
         selfReflection: opts.selfReflection,
+        homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
+        bilingualGlossary: Object.keys(docxGloss).length ? docxGloss : undefined,
       };
       var prep = opts.scaffolded
         ? (typeof docxMod.prepareImagesAsync === 'function'
@@ -2184,7 +2350,8 @@
     fresh.recallFirst = !!recallFirst;
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
-    if ((fresh.stationMode || fresh.homeLanguages.length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
+    if ((fresh.stationMode || fresh.homeLanguages.length || Object.keys(fresh.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     if (got.kind === OWN) {
       fresh.facts = got.facts;
       if (got.method === 'rehearsal') fresh.known[OWN] = got.known.slice();
@@ -2225,6 +2392,7 @@
       if (bi && typeof bi === 'object') {
         var langs = Array.isArray(bi.languages) ? bi.languages : (Array.isArray(bi.langs) ? bi.langs : (Array.isArray(bi.codes) ? bi.codes : (bi.packs && typeof bi.packs === 'object' ? Object.keys(bi.packs) : [])));
         extraReopen.homeLanguages = cleanHomeLanguages(langs);
+        if (bi.glossary && typeof bi.glossary === 'object') extraReopen.bilingualGlossary = cleanGlossaryObj(bi.glossary);
       }
     } catch (_) { recallFirst = false; }
     applyReopen(reopenKit.readMath(text, { verify: window.AlloPacketVerify, builder: builder, codeName: builder.codeName }), String(name || 'the file').slice(0, 120), rawBytes, recallFirst, extraReopen);
@@ -2529,6 +2697,11 @@
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
       remember();
       if (step === 3) makeSoon(30);
+    });
+    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () {
+      state.bilingualGlossary = parseGlossaryText(this.value);
+      remember();
+      if (step === 3) makeSoon(180);
     });
     mountStationBilingualUi();
     $('f-batch-names').addEventListener('input', function () { setText('batch-problem', ''); applySingleCodeName(); drawBatch(); });

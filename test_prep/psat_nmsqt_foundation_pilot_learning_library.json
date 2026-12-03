@@ -6229,9 +6229,16 @@
         "psat-d1-010",
         "psat-d1-011",
         "psat-d1-012",
-        "psat-d1-013"
+        "psat-d1-013",
+        "psat-d1-201",
+        "psat-d1-202",
+        "psat-d1-203",
+        "psat-d1-204",
+        "psat-d1-205",
+        "psat-d1-206",
+        "psat-d1-207"
       ],
-      "recommendedAction": "Study Words in Context and Precision in Short Academic Passages, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Words in Context and Precision in Short Academic Passages, verify the inline check, and complete 20 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-02",
@@ -6251,9 +6258,15 @@
         "psat-d1-022",
         "psat-d1-023",
         "psat-d1-024",
-        "psat-d1-025"
+        "psat-d1-025",
+        "psat-d1-208",
+        "psat-d1-209",
+        "psat-d1-210",
+        "psat-d1-211",
+        "psat-d1-212",
+        "psat-d1-213"
       ],
-      "recommendedAction": "Study Text Structure, Purpose, and Cross-Text Connections, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Text Structure, Purpose, and Cross-Text Connections, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-03",
@@ -6274,9 +6287,16 @@
         "psat-d2-035",
         "psat-d2-036",
         "psat-d2-037",
-        "psat-d2-038"
+        "psat-d2-038",
+        "psat-d2-214",
+        "psat-d2-215",
+        "psat-d2-216",
+        "psat-d2-217",
+        "psat-d2-218",
+        "psat-d2-219",
+        "psat-d2-220"
       ],
-      "recommendedAction": "Study Central Ideas, Key Details, and Logical Inferences, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Central Ideas, Key Details, and Logical Inferences, verify the inline check, and complete 20 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-04",
@@ -6296,9 +6316,15 @@
         "psat-d2-047",
         "psat-d2-048",
         "psat-d2-049",
-        "psat-d2-050"
+        "psat-d2-050",
+        "psat-d2-221",
+        "psat-d2-222",
+        "psat-d2-223",
+        "psat-d2-224",
+        "psat-d2-225",
+        "psat-d2-226"
       ],
-      "recommendedAction": "Study Command of Textual and Quantitative Evidence, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Command of Textual and Quantitative Evidence, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-05",
@@ -6319,9 +6345,15 @@
         "psat-d3-060",
         "psat-d3-061",
         "psat-d3-062",
-        "psat-d3-063"
+        "psat-d3-063",
+        "psat-d3-227",
+        "psat-d3-228",
+        "psat-d3-229",
+        "psat-d3-230",
+        "psat-d3-231",
+        "psat-d3-232"
       ],
-      "recommendedAction": "Study Clause Boundaries, Semicolons, Colons, and Nonessential Elements, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Clause Boundaries, Semicolons, Colons, and Nonessential Elements, verify the inline check, and complete 19 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-06",
@@ -6341,9 +6373,15 @@
         "psat-d3-072",
         "psat-d3-073",
         "psat-d3-074",
-        "psat-d3-075"
+        "psat-d3-075",
+        "psat-d3-233",
+        "psat-d3-234",
+        "psat-d3-235",
+        "psat-d3-236",
+        "psat-d3-237",
+        "psat-d3-238"
       ],
-      "recommendedAction": "Study Verb Forms, Subject-Verb Agreement, Pronouns, and Modifiers, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Verb Forms, Subject-Verb Agreement, Pronouns, and Modifiers, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-07",
@@ -6364,9 +6402,15 @@
         "psat-d4-085",
         "psat-d4-086",
         "psat-d4-087",
-        "psat-d4-088"
+        "psat-d4-088",
+        "psat-d4-239",
+        "psat-d4-240",
+        "psat-d4-241",
+        "psat-d4-242",
+        "psat-d4-243",
+        "psat-d4-244"
       ],
-      "recommendedAction": "Study Logical Transitions in Concise Academic Prose, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Logical Transitions in Concise Academic Prose, verify the inline check, and complete 19 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-08",
@@ -6386,9 +6430,15 @@
         "psat-d4-097",
         "psat-d4-098",
         "psat-d4-099",
-        "psat-d4-100"
+        "psat-d4-100",
+        "psat-d4-245",
+        "psat-d4-246",
+        "psat-d4-247",
+        "psat-d4-248",
+        "psat-d4-249",
+        "psat-d4-250"
       ],
-      "recommendedAction": "Study Rhetorical Synthesis from Student Research Notes, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Rhetorical Synthesis from Student Research Notes, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-09",
@@ -6409,9 +6459,16 @@
         "psat-d5-111",
         "psat-d5-112",
         "psat-d5-113",
-        "psat-d5-114"
+        "psat-d5-114",
+        "psat-d5-251",
+        "psat-d5-252",
+        "psat-d5-253",
+        "psat-d5-254",
+        "psat-d5-255",
+        "psat-d5-256",
+        "psat-d5-257"
       ],
-      "recommendedAction": "Study Linear Equations, Functions, and Real-World Rate Interpretation, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Linear Equations, Functions, and Real-World Rate Interpretation, verify the inline check, and complete 20 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-10",
@@ -6436,9 +6493,16 @@
         "psat-d5-127",
         "psat-d5-128",
         "psat-d5-129",
-        "psat-d5-130"
+        "psat-d5-130",
+        "psat-d5-258",
+        "psat-d5-259",
+        "psat-d5-260",
+        "psat-d5-261",
+        "psat-d5-262",
+        "psat-d5-263",
+        "psat-d5-264"
       ],
-      "recommendedAction": "Study Linear Systems and Two-Variable Inequality Constraints, verify the inline check, and complete 17 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Linear Systems and Two-Variable Inequality Constraints, verify the inline check, and complete 24 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-11",
@@ -6459,9 +6523,16 @@
         "psat-d6-140",
         "psat-d6-141",
         "psat-d6-142",
-        "psat-d6-143"
+        "psat-d6-143",
+        "psat-d6-265",
+        "psat-d6-266",
+        "psat-d6-267",
+        "psat-d6-268",
+        "psat-d6-269",
+        "psat-d6-270",
+        "psat-d6-271"
       ],
-      "recommendedAction": "Study Quadratics, Factoring, and Equivalent Polynomial/Rational Forms, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Quadratics, Factoring, and Equivalent Polynomial/Rational Forms, verify the inline check, and complete 20 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-12",
@@ -6481,9 +6552,15 @@
         "psat-d6-152",
         "psat-d6-153",
         "psat-d6-154",
-        "psat-d6-155"
+        "psat-d6-155",
+        "psat-d6-272",
+        "psat-d6-273",
+        "psat-d6-274",
+        "psat-d6-275",
+        "psat-d6-276",
+        "psat-d6-277"
       ],
-      "recommendedAction": "Study Exponential Growth/Decay Models, Fractional Exponents, and Graph Shifts, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Exponential Growth/Decay Models, Fractional Exponents, and Graph Shifts, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-13",
@@ -6504,9 +6581,15 @@
         "psat-d7-165",
         "psat-d7-166",
         "psat-d7-167",
-        "psat-d7-168"
+        "psat-d7-168",
+        "psat-d7-278",
+        "psat-d7-279",
+        "psat-d7-280",
+        "psat-d7-281",
+        "psat-d7-282",
+        "psat-d7-283"
       ],
-      "recommendedAction": "Study Ratios, Rates, Multi-Step Unit Conversions, and Percent Modeling, verify the inline check, and complete 13 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Ratios, Rates, Multi-Step Unit Conversions, and Percent Modeling, verify the inline check, and complete 19 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-14",
@@ -6526,9 +6609,15 @@
         "psat-d7-177",
         "psat-d7-178",
         "psat-d7-179",
-        "psat-d7-180"
+        "psat-d7-180",
+        "psat-d7-284",
+        "psat-d7-285",
+        "psat-d7-286",
+        "psat-d7-287",
+        "psat-d7-288",
+        "psat-d7-289"
       ],
-      "recommendedAction": "Study Distributions, Scatterplots, Probability, and Survey Inference, verify the inline check, and complete 12 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Distributions, Scatterplots, Probability, and Survey Inference, verify the inline check, and complete 18 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-15",
@@ -6546,9 +6635,15 @@
         "psat-d8-187",
         "psat-d8-188",
         "psat-d8-189",
-        "psat-d8-190"
+        "psat-d8-190",
+        "psat-d8-290",
+        "psat-d8-291",
+        "psat-d8-292",
+        "psat-d8-293",
+        "psat-d8-294",
+        "psat-d8-295"
       ],
-      "recommendedAction": "Study Lines, Angles, Similar Triangles, Polygons, and Solid Area/Volume, verify the inline check, and complete 10 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Lines, Angles, Similar Triangles, Polygons, and Solid Area/Volume, verify the inline check, and complete 16 aligned PSAT/NMSQT practice items."
     },
     {
       "id": "psat-route-16",
@@ -6566,9 +6661,14 @@
         "psat-d8-197",
         "psat-d8-198",
         "psat-d8-199",
-        "psat-d8-200"
+        "psat-d8-200",
+        "psat-d8-296",
+        "psat-d8-297",
+        "psat-d8-298",
+        "psat-d8-299",
+        "psat-d8-300"
       ],
-      "recommendedAction": "Study Right-Triangle Trigonometry, Co-Functions, Radians, and Circle Equations, verify the inline check, and complete 10 aligned PSAT/NMSQT practice items."
+      "recommendedAction": "Study Right-Triangle Trigonometry, Co-Functions, Radians, and Circle Equations, verify the inline check, and complete 15 aligned PSAT/NMSQT practice items."
     }
   ],
   "studySessionPlans": [
@@ -6578,11 +6678,11 @@
       "chapterId": "psat-ch-01",
       "title": "Session 1: Domain 1 (R&W): Craft and Structure Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Craft & Structure (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Craft & Structure (38 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 1 (R&W): Craft and Structure and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 38 domain-aligned items logging any misread clues or target-quantity slips.",
         "Close with the domain quick-reference card, 2 flashcards, and memory aid."
       ],
       "sectionIds": [
@@ -6596,11 +6696,11 @@
       "chapterId": "psat-ch-02",
       "title": "Session 2: Domain 2 (R&W): Information and Ideas Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Information & Ideas (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Information & Ideas (38 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 2 (R&W): Information and Ideas and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 38 domain-aligned items logging any misread clues or target-quantity slips.",
         "Finish with integrated planning workshop (psat-ws-02) and domain flashcards."
       ],
       "sectionIds": [
@@ -6614,11 +6714,11 @@
       "chapterId": "psat-ch-03",
       "title": "Session 3: Domain 3 (R&W): Standard English Conventions Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across English Conventions (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across English Conventions (37 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 3 (R&W): Standard English Conventions and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 37 domain-aligned items logging any misread clues or target-quantity slips.",
         "Close with the domain quick-reference card, 2 flashcards, and memory aid."
       ],
       "sectionIds": [
@@ -6632,11 +6732,11 @@
       "chapterId": "psat-ch-04",
       "title": "Session 4: Domain 4 (R&W): Expression of Ideas Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Expression of Ideas (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Expression of Ideas (37 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 4 (R&W): Expression of Ideas and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 37 domain-aligned items logging any misread clues or target-quantity slips.",
         "Close with the domain quick-reference card, 2 flashcards, and memory aid."
       ],
       "sectionIds": [
@@ -6650,11 +6750,11 @@
       "chapterId": "psat-ch-05",
       "title": "Session 5: Domain 5 (Math): Algebra Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Algebra (30 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Algebra (44 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 5 (Math): Algebra and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 30 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 44 domain-aligned items logging any misread clues or target-quantity slips.",
         "Finish with integrated planning workshop (psat-ws-03) and domain flashcards."
       ],
       "sectionIds": [
@@ -6668,11 +6768,11 @@
       "chapterId": "psat-ch-06",
       "title": "Session 6: Domain 6 (Math): Advanced Math Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Advanced Math (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Advanced Math (38 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 6 (Math): Advanced Math and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 38 domain-aligned items logging any misread clues or target-quantity slips.",
         "Close with the domain quick-reference card, 2 flashcards, and memory aid."
       ],
       "sectionIds": [
@@ -6686,11 +6786,11 @@
       "chapterId": "psat-ch-07",
       "title": "Session 7: Domain 7 (Math): Problem-Solving and Data Analysis Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Problem-Solving & Data (25 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Problem-Solving & Data (37 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 7 (Math): Problem-Solving and Data Analysis and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 25 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 37 domain-aligned items logging any misread clues or target-quantity slips.",
         "Finish with integrated planning workshop (psat-ws-01) and domain flashcards."
       ],
       "sectionIds": [
@@ -6704,11 +6804,11 @@
       "chapterId": "psat-ch-08",
       "title": "Session 8: Domain 8 (Math): Geometry and Trigonometry Adaptive Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Build speed and accuracy across Geometry & Trig (20 original items) under digital adaptive timing.",
+      "focus": "Build speed and accuracy across Geometry & Trig (31 original items) under digital adaptive timing.",
       "steps": [
         "Study both sections of Domain 8 (Math): Geometry and Trigonometry and review the 4-node workflow diagram.",
         "Complete both inline section knowledge checks without peeking at rationales.",
-        "Drill 20 domain-aligned items logging any misread clues or target-quantity slips.",
+        "Drill 31 domain-aligned items logging any misread clues or target-quantity slips.",
         "Finish with integrated planning workshop (psat-ws-04) and domain flashcards."
       ],
       "sectionIds": [
@@ -6898,7 +6998,20 @@
         "psat-d1-022",
         "psat-d1-023",
         "psat-d1-024",
-        "psat-d1-025"
+        "psat-d1-025",
+        "psat-d1-201",
+        "psat-d1-202",
+        "psat-d1-203",
+        "psat-d1-204",
+        "psat-d1-205",
+        "psat-d1-206",
+        "psat-d1-207",
+        "psat-d1-208",
+        "psat-d1-209",
+        "psat-d1-210",
+        "psat-d1-211",
+        "psat-d1-212",
+        "psat-d1-213"
       ],
       "officialWeightRange": "11%-15%"
     },
@@ -6936,7 +7049,20 @@
         "psat-d2-047",
         "psat-d2-048",
         "psat-d2-049",
-        "psat-d2-050"
+        "psat-d2-050",
+        "psat-d2-214",
+        "psat-d2-215",
+        "psat-d2-216",
+        "psat-d2-217",
+        "psat-d2-218",
+        "psat-d2-219",
+        "psat-d2-220",
+        "psat-d2-221",
+        "psat-d2-222",
+        "psat-d2-223",
+        "psat-d2-224",
+        "psat-d2-225",
+        "psat-d2-226"
       ],
       "officialWeightRange": "11%-15%"
     },
@@ -6974,7 +7100,19 @@
         "psat-d3-072",
         "psat-d3-073",
         "psat-d3-074",
-        "psat-d3-075"
+        "psat-d3-075",
+        "psat-d3-227",
+        "psat-d3-228",
+        "psat-d3-229",
+        "psat-d3-230",
+        "psat-d3-231",
+        "psat-d3-232",
+        "psat-d3-233",
+        "psat-d3-234",
+        "psat-d3-235",
+        "psat-d3-236",
+        "psat-d3-237",
+        "psat-d3-238"
       ],
       "officialWeightRange": "11%-15%"
     },
@@ -7012,7 +7150,19 @@
         "psat-d4-097",
         "psat-d4-098",
         "psat-d4-099",
-        "psat-d4-100"
+        "psat-d4-100",
+        "psat-d4-239",
+        "psat-d4-240",
+        "psat-d4-241",
+        "psat-d4-242",
+        "psat-d4-243",
+        "psat-d4-244",
+        "psat-d4-245",
+        "psat-d4-246",
+        "psat-d4-247",
+        "psat-d4-248",
+        "psat-d4-249",
+        "psat-d4-250"
       ],
       "officialWeightRange": "10%-14%"
     },
@@ -7055,7 +7205,21 @@
         "psat-d5-127",
         "psat-d5-128",
         "psat-d5-129",
-        "psat-d5-130"
+        "psat-d5-130",
+        "psat-d5-251",
+        "psat-d5-252",
+        "psat-d5-253",
+        "psat-d5-254",
+        "psat-d5-255",
+        "psat-d5-256",
+        "psat-d5-257",
+        "psat-d5-258",
+        "psat-d5-259",
+        "psat-d5-260",
+        "psat-d5-261",
+        "psat-d5-262",
+        "psat-d5-263",
+        "psat-d5-264"
       ],
       "officialWeightRange": "14%-19%"
     },
@@ -7093,7 +7257,20 @@
         "psat-d6-152",
         "psat-d6-153",
         "psat-d6-154",
-        "psat-d6-155"
+        "psat-d6-155",
+        "psat-d6-265",
+        "psat-d6-266",
+        "psat-d6-267",
+        "psat-d6-268",
+        "psat-d6-269",
+        "psat-d6-270",
+        "psat-d6-271",
+        "psat-d6-272",
+        "psat-d6-273",
+        "psat-d6-274",
+        "psat-d6-275",
+        "psat-d6-276",
+        "psat-d6-277"
       ],
       "officialWeightRange": "11%-18%"
     },
@@ -7131,7 +7308,19 @@
         "psat-d7-177",
         "psat-d7-178",
         "psat-d7-179",
-        "psat-d7-180"
+        "psat-d7-180",
+        "psat-d7-278",
+        "psat-d7-279",
+        "psat-d7-280",
+        "psat-d7-281",
+        "psat-d7-282",
+        "psat-d7-283",
+        "psat-d7-284",
+        "psat-d7-285",
+        "psat-d7-286",
+        "psat-d7-287",
+        "psat-d7-288",
+        "psat-d7-289"
       ],
       "officialWeightRange": "8%-14%"
     },
@@ -7164,7 +7353,18 @@
         "psat-d8-197",
         "psat-d8-198",
         "psat-d8-199",
-        "psat-d8-200"
+        "psat-d8-200",
+        "psat-d8-290",
+        "psat-d8-291",
+        "psat-d8-292",
+        "psat-d8-293",
+        "psat-d8-294",
+        "psat-d8-295",
+        "psat-d8-296",
+        "psat-d8-297",
+        "psat-d8-298",
+        "psat-d8-299",
+        "psat-d8-300"
       ],
       "officialWeightRange": "6%-11%"
     }

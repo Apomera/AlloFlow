@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds the CompTIA Security+ (SY0-701) Independent Foundation Pilot pack (220 original text-accessible items)
+// Builds the CompTIA Security+ (SY0-701) Independent Foundation Pilot pack (320 original text-accessible items)
 // and its companion native Learning Library (5 chapters / 20 sections / 20 KCs / 20 flashcards /
 // 5 memory aids / 5 diagrams / 5 quickRef / 30 glossary / 6 playbooks / 4 PBQ & IR workshops).
 
@@ -23,6 +23,7 @@ const {
 } = require('./comptia_security_plus_blueprint.cjs');
 const { SECPLUS_ITEMS_D1_D3 } = require('./comptia_security_plus_items_d1_d3.cjs');
 const { SECPLUS_ITEMS_D4_D5 } = require('./comptia_security_plus_items_d4_d5.cjs');
+const { SECPLUS_ITEMS_WAVE1 } = require('./comptia_security_plus_items_wave1.cjs');
 const { SECPLUS_CHAPTER_SPECS, buildSecPlusDiagrams } = require('./comptia_security_plus_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -44,7 +45,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-12-01';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 11x over 220 items -> exact 55 / 55 / 55 / 55 A-D balance.
+// Repeated 16x over 320 items -> exact 80 / 80 / 80 / 80 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Exact [5, 5, 5, 5] balanced non-cyclic targets for the 20 inline knowledge checks
@@ -112,7 +113,7 @@ function placeKeyAt(choices, currentAnswerIndex, targetAnswerIndex) {
 }
 
 function verifySecurityPlusRoutines() {
-  const allRaw = [...SECPLUS_ITEMS_D1_D3, ...SECPLUS_ITEMS_D4_D5];
+  const allRaw = [...SECPLUS_ITEMS_D1_D3, ...SECPLUS_ITEMS_D4_D5, ...SECPLUS_ITEMS_WAVE1];
   return allRaw
     .filter((it) => typeof it.verify === 'function')
     .map((it) => ({
@@ -245,12 +246,12 @@ function buildChapters() {
 }
 
 function buildItems(objectiveByTopic) {
-  const allRaw = [...SECPLUS_ITEMS_D1_D3, ...SECPLUS_ITEMS_D4_D5];
-  assert(allRaw.length === 220, `Expected exactly 220 Security+ items, found ${allRaw.length}.`);
+  const allRaw = [...SECPLUS_ITEMS_D1_D3, ...SECPLUS_ITEMS_D4_D5, ...SECPLUS_ITEMS_WAVE1];
+  assert(allRaw.length === 320, `Expected exactly 320 Security+ items, found ${allRaw.length}.`);
 
   const verifiedChecks = verifySecurityPlusRoutines();
   const failedChecks = verifiedChecks.filter((r) => !r.ok);
-  assert(verifiedChecks.length >= 40, `Expected >= 40 programmatically verified Security+ routines, found ${verifiedChecks.length}.`);
+  assert(verifiedChecks.length >= 80, `Expected >= 80 programmatically verified Security+ routines, found ${verifiedChecks.length}.`);
   assert(failedChecks.length === 0, `Security+ verification failed on ${failedChecks.length} item(s): ${failedChecks.map((f) => f.prompt.slice(0, 60)).join(' | ')}`);
 
   return allRaw.map((spec, index) => {
@@ -397,7 +398,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'CompTIA Security+ (SY0-701) Foundation Pilot Learning Library',
-    description: `An independently authored text-accessible CompTIA Security+ (SY0-701) foundation library with 220 original items across all 5 official domains (20/20 topics; ${routineChecks.length} programmatically verified quantitative and technical routines), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored PBQ & Incident Response workshops, 10 study sessions, and 5 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
+    description: `An independently authored text-accessible CompTIA Security+ (SY0-701) foundation library with 320 original items across all 5 official domains (20/20 topics; ${routineChecks.length} programmatically verified quantitative and technical routines), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored PBQ & Incident Response workshops, 10 study sessions, and 5 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -415,7 +416,7 @@ function main() {
       nistIrUrl: NIST_800_61_URL,
       nistZtaUrl: NIST_800_207_URL,
       pilotVersion: 'comptia-security-plus-foundation-v1',
-      pilotNote: `Foundation pilot only: 220 original text-accessible items across all 5 official SY0-701 domains (20/20 topics; ${routineChecks.length} Node-verified quantitative/technical routines), paired with 5 four-section chapters, full study layers, and 4 unscored PBQ & Incident Response workshops.`,
+      pilotNote: `Foundation pilot only: 320 original text-accessible items across all 5 official SY0-701 domains (20/20 topics; ${routineChecks.length} Node-verified quantitative/technical routines), paired with 5 four-section chapters, full study layers, and 4 unscored PBQ & Incident Response workshops.`,
       skills: SECPLUS_SKILLS,
       learningObjectiveCatalogVersion: 'comptia-security-plus-foundation-v1',
       learningObjectiveCatalog,
@@ -511,7 +512,7 @@ function main() {
     id: PACK_ID,
     title: 'CompTIA Security+ (SY0-701) Independent Foundation Pilot',
     shortTitle: 'CompTIA Security+ SY0-701',
-    description: `An independently authored, 100% text-accessible 220-question CompTIA Security+ (SY0-701) foundation pilot spanning all 5 official domains (20/20 topics; ${routineChecks.length} Node-verified CIDR, ALE/ROI, availability, CVSS, port, and cryptography routines), paired with a 5-chapter native learning library and 4 unscored PBQ & Incident Response workshops.`,
+    description: `An independently authored, 100% text-accessible 320-question CompTIA Security+ (SY0-701) foundation pilot spanning all 5 official domains (20/20 topics; ${routineChecks.length} Node-verified CIDR, ALE/ROI, availability, CVSS, port, and cryptography routines), paired with a 5-chapter native learning library and 4 unscored PBQ & Incident Response workshops.`,
     disclaimer: 'Independent, unofficial CompTIA Security+ (SY0-701) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Security+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.',
     credentialOwner: 'CompTIA (Independent Unofficial Practice)',
     portfolioCategories: ['workforce-vocational'],
@@ -524,13 +525,14 @@ function main() {
     calibrated: false,
     accent: 'emerald',
     itemSchemaVersion: 2,
+    batchSize: 5,
     responseTypes: ['single-choice'],
     examModes: ['linear-timed-computer-based'],
     simulationItemCount: 75,
     simulationTimeMinutes: 90,
     simulationLabel: 'Optional timed CompTIA Security+ (SY0-701) sampler',
     simulationNote: 'Independent 75-question mixed SY0-701 pacing drill (90 minutes across all 5 domains). Not an official CompTIA exam form or 100-900 score predictor.',
-    contentReview: `Two hundred twenty original text-accessible multiple-choice items across all 5 official SY0-701 domains (20/20 topics; ${routineChecks.length} programmatically verified quantitative/technical routines), plus 5 four-section chapters, 20 inline checks, and 4 unscored PBQ & Incident Response workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
+    contentReview: `Three hundred twenty original text-accessible multiple-choice items across all 5 official SY0-701 domains (20/20 topics; ${routineChecks.length} programmatically verified quantitative/technical routines), plus 5 four-section chapters, 20 inline checks, and 4 unscored PBQ & Incident Response workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
     blueprintLabel: 'CompTIA Security+ (SY0-701) Public Exam Objectives',
     blueprintEffective: `Public SY0-701 exam objectives reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: COMPTIA_SECPLUS_URL,
@@ -570,7 +572,7 @@ function main() {
       examModeReference: 'linear-timed-computer-based',
       officialSectionOne: 'Maximum 90 questions (multiple-choice and performance-based) in 90 minutes across 5 domains: General Security Concepts (12%), Threats/Vulnerabilities/Mitigations (22%), Security Architecture (18%), Security Operations (28%), and Security Program Management & Oversight (20%).',
       officialSectionTwo: 'Passing benchmark on the official exam is 750 on a 100-900 scale; this independent practice bank does not estimate or predict scaled scores.',
-      pilotAlignment: `220-item text-accessible foundation bank across all 5 SY0-701 domains (20/20 topics), 44 five-item banks, ${routineChecks.length} Node-verified technical/quantitative routines, and 4 unscored PBQ & Incident Response workshops.`,
+      pilotAlignment: `320-item text-accessible foundation bank across all 5 SY0-701 domains (20/20 topics), 64 five-item banks, ${routineChecks.length} Node-verified technical/quantitative routines, and 4 unscored PBQ & Incident Response workshops.`,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       skills: SECPLUS_SKILLS,

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds the Digital SAT Independent Foundation Pilot pack (240 original text-accessible items)
+// Builds the Digital SAT Independent Foundation Pilot pack (340 original text-accessible items)
 // and its companion native Learning Library (8 chapters / 24 sections / 24 KCs / 24 flashcards /
 // 8 memory aids / 8 diagrams / 8 quickRef / 32 glossary / 6 playbooks / 4 workshops).
 
@@ -22,6 +22,8 @@ const {
 } = require('./digital_sat_blueprint.cjs');
 const { DSAT_ITEMS_RW } = require('./digital_sat_items_rw.cjs');
 const { DSAT_ITEMS_MATH, verifyDigitalSatMath } = require('./digital_sat_items_math.cjs');
+const { DSAT_ITEMS_RW_WAVE1 } = require('./digital_sat_items_rw_wave1.cjs');
+const { DSAT_ITEMS_MATH_WAVE1 } = require('./digital_sat_items_math_wave1.cjs');
 const { DSAT_CHAPTER_SPECS, buildDsatDiagrams } = require('./digital_sat_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -43,7 +45,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-11-28';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 12x over 240 items -> exact 60 / 60 / 60 / 60 A-D balance.
+// Repeated 17x over 340 items -> exact 85 / 85 / 85 / 85 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Exact [6, 6, 6, 6] balanced non-cyclic targets for the 24 inline knowledge checks
@@ -232,12 +234,13 @@ function buildChapters() {
 }
 
 function buildItems(objectiveByTopic) {
-  const allRaw = [...DSAT_ITEMS_RW, ...DSAT_ITEMS_MATH];
-  assert(allRaw.length === 240, `Expected exactly 240 Digital SAT items (120 RW + 120 Math), found ${allRaw.length}.`);
+  // Append Wave 1 after the original 240 items so 100% of existing IDs (dsat-d1-001..dsat-d8-240) remain preserved.
+  const allRaw = [...DSAT_ITEMS_RW, ...DSAT_ITEMS_MATH, ...DSAT_ITEMS_RW_WAVE1, ...DSAT_ITEMS_MATH_WAVE1];
+  assert(allRaw.length === 340, `Expected exactly 340 Digital SAT items (170 RW + 170 Math), found ${allRaw.length}.`);
 
   const mathResults = verifyDigitalSatMath();
   const failedMath = mathResults.filter((r) => !r.ok);
-  assert(mathResults.length >= 60, `Expected >= 60 programmatically verified Math routines, found ${mathResults.length}.`);
+  assert(mathResults.length >= 169, `Expected >= 169 programmatically verified Math routines, found ${mathResults.length}.`);
   assert(failedMath.length === 0, `Math verification failed on ${failedMath.length} item(s): ${failedMath.map((f) => f.prompt.slice(0, 60)).join(' | ')}`);
 
   return allRaw.map((spec, index) => {
@@ -384,7 +387,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'Digital SAT Foundation Pilot Learning Library',
-    description: `An independently authored text-accessible Digital SAT foundation library with 240 original items across all 8 official content domains (120 Reading & Writing + 120 Math; ${mathChecks.length} programmatically verified math routines), paired with 8 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 8 memory aids, 8 quick-reference cards, 32 glossary terms, 6 misconception playbooks, 4 unscored Digital SAT strategy workshops, 10 study sessions, and 8 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
+    description: `An independently authored text-accessible Digital SAT foundation library with 340 original items across all 8 official content domains (170 Reading & Writing + 170 Math; ${mathChecks.length} programmatically verified math routines), paired with 8 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 8 memory aids, 8 quick-reference cards, 32 glossary terms, 6 misconception playbooks, 4 unscored Digital SAT strategy workshops, 10 study sessions, and 8 accessible diagrams. Unofficial, unreleased, and non-predictive.`,
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -400,7 +403,7 @@ function main() {
       officialReadingWritingUrl: SAT_RW_URL,
       officialMathUrl: SAT_MATH_URL,
       pilotVersion: 'digital-sat-foundation-v1',
-      pilotNote: `Foundation pilot only: 240 original text-accessible items across all 8 official Digital SAT domains (30/domain, 10/topic across 24 topics; ${mathChecks.length} Node-verified math routines), paired with 8 three-section chapters, full study layers, and 4 unscored strategy workshops.`,
+      pilotNote: `Foundation pilot only: 340 original text-accessible items across all 8 official Digital SAT domains (42-43/domain, 14-15/topic across 24 topics; ${mathChecks.length} Node-verified math routines), paired with 8 three-section chapters, full study layers, and 4 unscored strategy workshops.`,
       skills: DSAT_SKILLS,
       learningObjectiveCatalogVersion: 'digital-sat-foundation-v1',
       learningObjectiveCatalog,
@@ -496,7 +499,7 @@ function main() {
     id: PACK_ID,
     title: 'Digital SAT Independent Foundation Pilot',
     shortTitle: 'Digital SAT Pilot',
-    description: `An independently authored, 100% text-accessible 240-question Digital SAT foundation pilot spanning all 8 official content domains (120 Reading & Writing + 120 Math; ${mathChecks.length} Node-verified math routines), paired with an 8-chapter native learning library and 4 unscored Digital SAT strategy workshops.`,
+    description: `An independently authored, 100% text-accessible 340-question Digital SAT foundation pilot spanning all 8 official content domains (170 Reading & Writing + 170 Math; ${mathChecks.length} Node-verified math routines), paired with an 8-chapter native learning library and 4 unscored Digital SAT strategy workshops.`,
     disclaimer: 'Independent, unofficial Digital SAT preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. SAT is a registered trademark of College Board. Zero copyrighted passages or Bluebook items are reproduced, and practice results never predict official 400-1600 scaled scores.',
     credentialOwner: 'College Board (Independent Unofficial Practice)',
     version: VERSION,
@@ -508,13 +511,25 @@ function main() {
     calibrated: false,
     accent: 'indigo',
     itemSchemaVersion: 2,
+    batchSize: 5,
     responseTypes: ['single-choice'],
     examModes: ['multistage-adaptive-digital'],
     simulationItemCount: 44,
     simulationTimeMinutes: 64,
+    simulationDomainCounts: {
+      'craft-and-structure': 6,
+      'information-and-ideas': 6,
+      'standard-english-conventions': 5,
+      'expression-of-ideas': 5,
+      algebra: 6,
+      'advanced-math': 6,
+      'problem-solving-and-data-analysis': 5,
+      'geometry-and-trigonometry': 5,
+    },
+    simulationDomainCountsBasis: 'Balanced 22 Reading & Writing + 22 Math sampler across all 8 Digital SAT domains (6+6+5+5 RW, 6+6+5+5 Math = 44 items).',
     simulationLabel: 'Optional timed mixed Digital SAT sampler',
     simulationNote: 'Independent 44-question mixed RW + Math pacing drill (64 minutes). Not an official adaptive Bluebook form or 400-1600 score predictor.',
-    contentReview: `Two hundred forty original text-accessible multiple-choice items across all 8 official Digital SAT domains (30/domain, 10/topic across 24 topics; ${mathChecks.length} programmatically verified math routines), plus 8 three-section chapters, 24 inline checks, and 4 unscored strategy workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
+    contentReview: `Three hundred forty original text-accessible multiple-choice items across all 8 official Digital SAT domains (42-43/domain, 14-15/topic across 24 topics; ${mathChecks.length} programmatically verified math routines), plus 8 three-section chapters, 24 inline checks, and 4 unscored strategy workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.`,
     blueprintLabel: 'Assessment Framework for the Digital SAT Suite (Public Specification)',
     blueprintEffective: `Public Digital SAT framework reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: SAT_FRAMEWORK_URL,
@@ -554,7 +569,7 @@ function main() {
       examModeReference: 'multistage-adaptive-digital',
       officialSectionOne: 'Reading and Writing: 54 questions in 64 minutes across two 32-minute adaptive modules (Craft & Structure, Information & Ideas, Standard English Conventions, Expression of Ideas).',
       officialSectionTwo: 'Math: 44 questions in 70 minutes across two 35-minute adaptive modules with built-in graphing calculator (Algebra, Advanced Math, Problem-Solving & Data Analysis, Geometry & Trigonometry).',
-      pilotAlignment: `240-item text-accessible foundation bank across all 8 domains (30/domain, 10/topic across 24 topics), 48 five-item banks, ${mathChecks.length} Node-verified math routines, and 4 unscored strategy workshops.`,
+      pilotAlignment: `340-item text-accessible foundation bank across all 8 domains (42-43/domain, 14-15/topic across 24 topics), 68 five-item banks, ${mathChecks.length} Node-verified math routines, and 4 unscored strategy workshops.`,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       skills: DSAT_SKILLS,

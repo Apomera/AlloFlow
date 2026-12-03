@@ -3,9 +3,9 @@
 
 // Builder for the DAT (Dental Admission Test) Independent Foundation Pilot Pack (dat-foundation-pilot)
 // and its companion Native Learning Library (dat-foundation-pilot-learning-library).
-// 220 original text-accessible items (50 Biology, 45 General Chemistry, 45 Organic Chemistry,
-// 40 Reading Comprehension, 40 Quantitative Reasoning), exact [55,55,55,55] A-D balance,
-// 44 five-item banks, >= 50 programmatically verified Chem/Bio/QR calculation routines.
+// 320 original text-accessible items (70 Biology, 65 General Chemistry, 65 Organic Chemistry,
+// 60 Reading Comprehension, 60 Quantitative Reasoning), exact [80,80,80,80] A-D balance,
+// 64 five-item banks (batchSize: 5), >= 140 programmatically verified Chem/Bio/QR calculation routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -25,6 +25,8 @@ const { DAT_CHAPTER_SPECS, buildDatDiagrams } = require('./dat_lessons.cjs');
 const { buildDatStudyLayers } = require('./dat_study_layers.cjs');
 const { DAT_ITEMS_SNS } = require('./dat_items_sns.cjs');
 const { DAT_ITEMS_RC_QR } = require('./dat_items_rc_qr.cjs');
+const { DAT_ITEMS_WAVE2_SNS } = require('./dat_items_wave2_sns.cjs');
+const { DAT_ITEMS_WAVE2_RC_QR } = require('./dat_items_wave2_rc_qr.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'dat-foundation-pilot';
@@ -222,10 +224,10 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items with exact [55,55,55,55] A-D balance
-  const rawItems = [...DAT_ITEMS_SNS, ...DAT_ITEMS_RC_QR];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 DAT items, got ${rawItems.length} (SNS=${DAT_ITEMS_SNS.length}, RC_QR=${DAT_ITEMS_RC_QR.length}).`);
+  // 3. Build 320 Original Items preserving original 220 IDs/keys verbatim + Wave 2 100 items, exact [80,80,80,80] A-D balance
+  const rawItems = [...DAT_ITEMS_SNS, ...DAT_ITEMS_RC_QR, ...DAT_ITEMS_WAVE2_SNS, ...DAT_ITEMS_WAVE2_RC_QR];
+  if (rawItems.length !== 320) {
+    throw new Error(`Expected 320 DAT items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -295,11 +297,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 50) {
-    throw new Error(`Expected >= 50 verified DAT Chem/Bio/QR routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 140) {
+    throw new Error(`Expected >= 140 verified DAT Chem/Bio/QR routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 64 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -347,6 +349,7 @@ function main() {
     releaseEligible: false,
     officialItem: false,
     calibrated: false,
+    batchSize: 5,
     disclaimer: 'Unofficial independent DAT (Dental Admission Test) foundation practice pack created natively for pre-dental educational preparation. DAT is a registered trademark of the American Dental Association (ADA), which is not affiliated with, sponsoring, or endorsing this resource; visual Perceptual Ability (PAT) strategy is covered via text-accessible workshops, and scores are not official or predictive.',
     officialBlueprintUrl: ADA_DAT_OVERVIEW_URL,
     officialCourseUrl: ADA_DAT_PREPARE_URL,
@@ -462,7 +465,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Bio=50, GC=45, OC=45, RC=40, QR=40), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (Bio=70, GC=65, OC=65, RC=60, QR=60), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified DAT Chem/Bio/QR routines.\n`
   );

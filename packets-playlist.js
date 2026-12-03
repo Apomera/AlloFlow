@@ -211,6 +211,12 @@
       card.setAttribute('aria-pressed', state.arcId === arc.id ? 'true' : 'false');
       var meta = el('span', 'arc-meta');
       meta.appendChild(el('span', 'arc-tag', arc.stageIds.length + ' stages'));
+      var glossN = arc.suggestedGlossary && typeof arc.suggestedGlossary === 'object' ? Object.keys(arc.suggestedGlossary).length : 0;
+      if (glossN > 0) {
+        var gTag = el('span', 'arc-tag', glossN + '-term glossary');
+        gTag.setAttribute('data-arc-glossary-cue', String(glossN));
+        meta.appendChild(gTag);
+      }
       meta.appendChild(el('span', '', arc.gradeBand + ' \u00b7 ' + arc.subject));
       card.appendChild(meta);
       card.appendChild(el('span', 'arc-name', arc.name));
@@ -231,8 +237,9 @@
     inp.id = 'pl-stage-filter';
     inp.maxLength = 50;
     inp.autocomplete = 'off';
-    inp.placeholder = 'Filter ' + builder.STAGE_CATALOG.length + ' stages (e.g. circuits, civics, K-2, SEL)';
+    inp.placeholder = 'Filter ' + builder.STAGE_CATALOG.length + ' stages (e.g. circuits, civics, K-2, SEL) (press /)';
     inp.setAttribute('aria-label', 'Filter stage catalog by skill, subject, or grade band');
+    inp.setAttribute('aria-keyshortcuts', '/');
     var clearBtn = el('button', 'btn btn-text btn-small', 'Clear filter');
     clearBtn.type = 'button';
     clearBtn.id = 'pl-stage-filter-clear';
@@ -263,6 +270,16 @@
     sel.parentNode.insertBefore(inp, sel);
     sel.parentNode.insertBefore(clearBtn, sel);
     sel.parentNode.insertBefore(note, sel);
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var t = ev.target;
+      var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (inp.disabled || inp.hidden || (inp.closest && inp.closest('[hidden]'))) return;
+      ev.preventDefault();
+      if (typeof inp.focus === 'function') inp.focus();
+      if (typeof inp.select === 'function') inp.select();
+    });
   }
 
   function drawAddStageSelect() {
@@ -346,9 +363,37 @@
     var parts = [];
     parts.push(state.adaptiveScaffold ? 'Adaptive hints on' : 'Adaptive hints off');
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', '));
+    var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
+    if (glossCount) parts.push(glossCount + (glossCount === 1 ? ' glossary term' : ' glossary terms'));
     if (state.stationMode) parts.push('Station Mode');
     if (state.qrPublicKey && state.qrPublicKey.trim()) parts.push('Sealed QR');
     setText('supports-now', parts.join(' \u00b7 '));
+  }
+
+  function syncArcGlossaryButton() {
+    var handoff = window.AlloPacketHandoff;
+    if (!handoff || typeof handoff.mountStarterGlossaryButton !== 'function' || !$('f-glossary')) return;
+    handoff.mountStarterGlossaryButton($('f-glossary'), {
+      buttonId: 'pl-load-arc-glossary',
+      getGlossary: function () {
+        var arc = builder.arcById(state.arcId) || builder.STARTER_ARCS[0];
+        return arc && arc.suggestedGlossary ? arc.suggestedGlossary : null;
+      },
+      getSelectedLanguages: function () {
+        return Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [];
+      },
+      onLoad: function (_picked, loadedCodes, formatted, termCount) {
+        loadedCodes.forEach(function (c) {
+          if (state.homeLanguages.indexOf(c) < 0) state.homeLanguages.push(c);
+        });
+        state.glossaryText = formatted;
+        drawBilingualPills();
+        remember();
+        updateSupportsSummary();
+        var curArc = builder.arcById(state.arcId) || builder.STARTER_ARCS[0];
+        announce('Loaded ' + termCount + ' unit glossary terms for ' + ((curArc && curArc.title) || 'this unit') + '.');
+      },
+    });
   }
 
   function drawStageList(focusTarget) {
@@ -381,6 +426,8 @@
       var upBtn = el('button', 'btn btn-small', 'Move up');
       upBtn.type = 'button';
       upBtn.setAttribute('data-stage-up', String(idx));
+      upBtn.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp');
+      upBtn.title = 'Move up (Alt+Up)';
       upBtn.disabled = idx === 0;
       upBtn.addEventListener('click', function () {
         if (idx <= 0) return;
@@ -390,12 +437,14 @@
         state.arcId = '';
         remember();
         drawStageList({ idx: idx - 1, role: idx - 1 === 0 ? 'down' : 'up' });
-        announce('Moved stage ' + st.label + ' to position ' + idx + '.');
+        announce('Moved stage ' + st.label + ' to stage ' + idx + ' of ' + state.stages.length + '.');
       });
 
       var downBtn = el('button', 'btn btn-small', 'Move down');
       downBtn.type = 'button';
       downBtn.setAttribute('data-stage-down', String(idx));
+      downBtn.setAttribute('aria-keyshortcuts', 'Alt+ArrowDown');
+      downBtn.title = 'Move down (Alt+Down)';
       downBtn.disabled = idx >= count - 1;
       downBtn.addEventListener('click', function () {
         if (idx >= state.stages.length - 1) return;
@@ -405,7 +454,18 @@
         state.arcId = '';
         remember();
         drawStageList({ idx: idx + 1, role: idx + 1 >= state.stages.length - 1 ? 'up' : 'down' });
-        announce('Moved stage ' + st.label + ' to position ' + (idx + 2) + '.');
+        announce('Moved stage ' + st.label + ' to stage ' + (idx + 2) + ' of ' + state.stages.length + '.');
+      });
+
+      li.addEventListener('keydown', function (ev) {
+        if (!ev || !ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (ev.key === 'ArrowUp' && !upBtn.disabled) {
+          ev.preventDefault();
+          upBtn.click();
+        } else if (ev.key === 'ArrowDown' && !downBtn.disabled) {
+          ev.preventDefault();
+          downBtn.click();
+        }
       });
 
       var remBtn = el('button', 'btn btn-small', 'Remove');
@@ -504,6 +564,7 @@
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
+    syncArcGlossaryButton();
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -736,6 +797,10 @@
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
     sheet.appendChild(el('p', 'paper-pl-intro', supportsLine));
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+      var plGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, parseGlossaryText(state.glossaryText), { homeLanguages: state.homeLanguages });
+      if (plGlossCard) sheet.appendChild(plGlossCard);
+    }
 
     var list = el('ol', 'paper-pl-stages');
     result.stages.forEach(function (st, idx) {
@@ -848,6 +913,7 @@
       }),
       adaptiveScaffold: !!state.adaptiveScaffold,
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+      bilingualGlossary: Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
       stationMode: !!state.stationMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
@@ -997,7 +1063,8 @@
     });
     lines.push('');
     var langs = state && Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.join(', ').toUpperCase() : 'English only';
-    lines.push('Home languages: ' + langs + ' \u00b7 Mastery branching: ' + (state && state.adaptiveScaffold ? 'On' : 'Off') + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
+    var glossN = Object.keys(parseGlossaryText(state && state.glossaryText)).length;
+    lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Mastery branching: ' + (state && state.adaptiveScaffold ? 'On' : 'Off') + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');
   }
@@ -1462,7 +1529,7 @@
     }
 
     $('f-adaptive').addEventListener('change', function (e) { state.adaptiveScaffold = !!e.target.checked; remember(); updateSupportsSummary(); });
-    $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); });
+    $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); updateSupportsSummary(); });
     $('f-qr-key').addEventListener('input', function (e) { state.qrPublicKey = e.target.value; remember(); updateSupportsSummary(); });
     $('f-station-mode').addEventListener('change', function (e) { state.stationMode = !!e.target.checked; remember(); updateSupportsSummary(); });
 

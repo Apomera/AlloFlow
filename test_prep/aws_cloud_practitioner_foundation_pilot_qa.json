@@ -5,17 +5,17 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 320,
     "unitCount": 4,
     "unitCounts": {
-      "aws-d1-cloud-concepts": 52,
-      "aws-d2-security-compliance": 66,
-      "aws-d3-cloud-tech-services": 74,
-      "aws-d4-billing-pricing-support": 28
+      "aws-d1-cloud-concepts": 76,
+      "aws-d2-security-compliance": 96,
+      "aws-d3-cloud-tech-services": 108,
+      "aws-d4-billing-pricing-support": 40
     },
     "officialTopicCount": 16,
     "coveredTopicCount": 16,
-    "bankCount": 44,
+    "bankCount": 64,
     "chapterCount": 4,
     "sectionCount": 16,
     "knowledgeCheckCount": 16,
@@ -29,53 +29,53 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 16,
     "workshopCount": 4,
-    "verifiedTechnicalRoutineCount": 47,
+    "verifiedTechnicalRoutineCount": 87,
     "crossPackOverlapCount": 0,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      80,
+      80,
+      80,
+      80
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "8ec539f60076fb580e9e43fd23e25841f060890b39742d23bf2da4db70705ddb",
-    "librarySha256": "27f85160630a1a8d75e45eed49e6f119140cdde77f0eb14a7d965171ab727ede"
+    "packSha256": "286590f3200b3416abae73c966c53efc294e21aeaa71767aca5e4a86684bd8ae",
+    "librarySha256": "6be99b9c805b3915921070ea402ceb965c94bbed5258035b7164febac9c6dc96"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "8ec539f60076fb580e9e43fd23e25841f060890b39742d23bf2da4db70705ddb",
-      "deploySha256": "8ec539f60076fb580e9e43fd23e25841f060890b39742d23bf2da4db70705ddb"
+      "sourceSha256": "286590f3200b3416abae73c966c53efc294e21aeaa71767aca5e4a86684bd8ae",
+      "deploySha256": "286590f3200b3416abae73c966c53efc294e21aeaa71767aca5e4a86684bd8ae"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "27f85160630a1a8d75e45eed49e6f119140cdde77f0eb14a7d965171ab727ede",
-      "deploySha256": "27f85160630a1a8d75e45eed49e6f119140cdde77f0eb14a7d965171ab727ede"
+      "sourceSha256": "6be99b9c805b3915921070ea402ceb965c94bbed5258035b7164febac9c6dc96",
+      "deploySha256": "6be99b9c805b3915921070ea402ceb965c94bbed5258035b7164febac9c6dc96"
     }
   ],
   "signals": [
     {
       "id": "asset-identity",
-      "description": "Pack/library identity, workforce-vocational category, items parity, version, and companion cross-links are consistent.",
+      "description": "Pack/library identity, workforce-vocational category, items parity, version, batchSize=5, and companion cross-links are consistent.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 4 official CLF-C02 domains (D1=52, D2=66, D3=74, D4=28 = 220 items), 44 banks, 16 topics, and 4 practices are covered.",
+      "description": "All 4 official CLF-C02 domains (D1=76, D2=96, D3=108, D4=40 = 320 items), 64 banks, 16 topics, and 4 practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every item and KC has 4 distinct choices, valid key, exact [55,55,55,55] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [80,80,80,80] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -141,13 +141,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic Node verification of >= 40 AWS pricing/SLA/CIDR/Shared Responsibility routines passes 100%.",
+      "description": "Programmatic Node verification of >= 80 AWS pricing/SLA/CIDR/Shared Responsibility routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AWS CLF-C02 AND zero overlaps with CompTIA A+, Security+, AP CSP, or AP CSA.",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AWS CLF-C02 AND zero overlaps with Azure AZ-900, CompTIA Security+, CompTIA A+, CompTIA Network+, PMI PMP/CAPM, AP CSP, or AP CSA.",
       "status": "pass",
       "findingCount": 0
     },

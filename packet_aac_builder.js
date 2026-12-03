@@ -81,6 +81,14 @@
       summary: 'High-frequency Fitzgerald-key 4x4 Core board plus an 8-button Needs fringe tab.',
       title: 'Core 16 Communication Board',
       lang: 'en',
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f' },
+        Go: { es: 'Ir', ar: '\u0627\u0630\u0647\u0628' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+      },
       folders: [
         {
           id: 'core',
@@ -130,6 +138,14 @@
       summary: 'Core starters plus Classroom Participation and Sensory Breaks tabs for group lessons and partner work.',
       title: 'Classroom Communication Board',
       lang: 'en',
+      suggestedGlossary: {
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+        Question: { es: 'Pregunta', ar: '\u0633\u0624\u0627\u0644' },
+        Turn: { es: 'Turno', ar: '\u062f\u0648\u0631' },
+        Listen: { es: 'Escuchar', ar: '\u0627\u0633\u062a\u0645\u0639' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+      },
       folders: [
         {
           id: 'core',
@@ -194,6 +210,14 @@
       summary: 'Everyday routines at home: Core words, Home & Body Needs, and Food & Drink.',
       title: 'Home & Daily Needs Board',
       lang: 'en',
+      suggestedGlossary: {
+        Eat: { es: 'Comer', ar: '\u0623\u0643\u0644' },
+        Drink: { es: 'Beber', ar: '\u0634\u0631\u0628' },
+        Water: { es: 'Agua', ar: '\u0645\u0627\u0621' },
+        Bathroom: { es: 'Ba\u00f1o', ar: '\u062d\u0645\u0627\u0645' },
+        Sleep: { es: 'Dormir', ar: '\u0646\u0648\u0645' },
+        Home: { es: 'Casa', ar: '\u0645\u0646\u0632\u0644' },
+      },
       folders: [
         {
           id: 'core',
@@ -258,6 +282,14 @@
       summary: 'Large 3x3 targets for naming feelings, requesting sensory tools, and building calm I-statements.',
       title: 'Feelings & Sensory Board',
       lang: 'en',
+      suggestedGlossary: {
+        Calm: { es: 'Calma', ar: '\u0647\u0627\u062f\u0626' },
+        Quiet: { es: 'Silencio', ar: '\u0647\u062f\u0648\u0621' },
+        Loud: { es: 'Fuerte', ar: '\u0635\u0648\u062a \u0639\u0627\u0644\u064d' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Tired: { es: 'Cansado', ar: '\u0645\u062a\u0639\u0628' },
+        Ready: { es: 'Listo', ar: '\u062c\u0627\u0647\u0632' },
+      },
       folders: [
         {
           id: 'feelings',
@@ -318,6 +350,14 @@
       title: 'Bilingual Core Board (EN / ES)',
       lang: 'en',
       defaultHomeLanguages: ['es'],
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f' },
+        Please: { es: 'Por favor', ar: '\u0645\u0646 \u0641\u0636\u0644\u0643' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+      },
       folders: [
         {
           id: 'core_en',
@@ -414,6 +454,7 @@
         title: s.title,
         lang: s.lang || 'en',
         defaultHomeLanguages: Array.isArray(s.defaultHomeLanguages) ? s.defaultHomeLanguages.slice() : [],
+        suggestedGlossary: s.suggestedGlossary && typeof s.suggestedGlossary === 'object' ? JSON.parse(JSON.stringify(s.suggestedGlossary)) : {},
         folders: normalizeFolders(s.folders),
       };
     });
@@ -433,6 +474,14 @@
       title: 'Token Economy \u2014 I Am Working For...',
       lang: 'en',
       defaultHomeLanguages: [],
+      suggestedGlossary: {
+        Star: { es: 'Estrella', ar: '\u0646\u062c\u0645\u0629' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Choice: { es: 'Elecci\u00f3n', ar: '\u0627\u062e\u062a\u064a\u0627\u0631' },
+        Ready: { es: 'Listo', ar: '\u062c\u0627\u0647\u0632' },
+        Music: { es: 'M\u00fasica', ar: '\u0645\u0648\u0633\u064a\u0642\u0649' },
+        Book: { es: 'Libro', ar: '\u0643\u062a\u0627\u0628' },
+      },
       folders: [
         {
           id: 'token_choices',
@@ -476,6 +525,14 @@
       title: 'Sensory Needs Quick Board',
       lang: 'en',
       defaultHomeLanguages: [],
+      suggestedGlossary: {
+        Loud: { es: 'Muy fuerte', ar: '\u0635\u0648\u062a \u0639\u0627\u0644\u064d' },
+        Headphones: { es: 'Aud\u00edfonos', ar: '\u0633\u0645\u0627\u0639\u0627\u062a' },
+        Bright: { es: 'Muy brillante', ar: '\u0633\u0627\u0637\u0639 \u062c\u062f\u0627\u064b' },
+        Break: { es: 'Descanso', ar: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629' },
+        Quiet: { es: 'Lugar tranquilo', ar: '\u0645\u0643\u0627\u0646 \u0647\u0627\u062f\u0626' },
+        Water: { es: 'Agua', ar: '\u0645\u0627\u0621' },
+      },
       folders: [
         {
           id: 'sensory_needs',
@@ -506,6 +563,14 @@
       title: 'Communication Repair Quick Board',
       lang: 'en',
       defaultHomeLanguages: [],
+      suggestedGlossary: {
+        Again: { es: 'Otra vez', ar: '\u0645\u0631\u0629 \u0623\u062e\u0631\u0649' },
+        Wait: { es: 'Espera', ar: '\u0627\u0646\u062a\u0638\u0631' },
+        Time: { es: 'M\u00e1s tiempo', ar: '\u0648\u0642\u062a \u0623\u0643\u062b\u0631' },
+        Show: { es: 'Mu\u00e9strame', ar: '\u0623\u0631\u0646\u064a' },
+        Help: { es: 'Ay\u00fadame', ar: '\u0633\u0627\u0639\u062f\u0646\u064a' },
+        Understand: { es: 'Entender', ar: '\u0623\u0641\u0647\u0645' },
+      },
       folders: [
         {
           id: 'comm_repair',
@@ -530,6 +595,7 @@
     return QUICK_BOARDS.map(function (s) {
       return Object.assign({}, s, {
         defaultHomeLanguages: Array.isArray(s.defaultHomeLanguages) ? s.defaultHomeLanguages.slice() : [],
+        suggestedGlossary: s.suggestedGlossary && typeof s.suggestedGlossary === 'object' ? JSON.parse(JSON.stringify(s.suggestedGlossary)) : {},
         folders: normalizeFolders(s.folders),
       });
     });

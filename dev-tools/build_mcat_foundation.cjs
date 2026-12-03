@@ -3,8 +3,8 @@
 
 // Builder for the MCAT Independent Foundation Pilot Pack (mcat-foundation-pilot)
 // and its companion Native Learning Library (mcat-foundation-pilot-learning-library).
-// 240 original text-accessible items (60 Chem/Phys, 60 CARS, 60 Bio/Biochem, 60 Psych/Soc),
-// exact [60,60,60,60] A-D balance, 48 five-item banks, >= 55 programmatically verified MCAT STEM routines.
+// 340 original text-accessible items (85 Chem/Phys, 85 CARS, 85 Bio/Biochem, 85 Psych/Soc),
+// exact [85,85,85,85] A-D balance, 68 five-item banks, >= 125 programmatically verified MCAT STEM routines.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -24,6 +24,8 @@ const { MCAT_CHAPTER_SPECS, buildMcatDiagrams } = require('./mcat_lessons.cjs');
 const { buildMcatStudyLayers } = require('./mcat_study_layers.cjs');
 const { MCAT_ITEMS_CP_CARS } = require('./mcat_items_cp_cars.cjs');
 const { MCAT_ITEMS_BB_PS } = require('./mcat_items_bb_ps.cjs');
+const { MCAT_ITEMS_WAVE1_CP_CARS } = require('./mcat_items_wave1_cp_cars.cjs');
+const { MCAT_ITEMS_WAVE1_BB_PS } = require('./mcat_items_wave1_bb_ps.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'mcat-foundation-pilot';
@@ -221,10 +223,15 @@ function main() {
     return obj;
   });
 
-  // 3. Build 240 Original Items with exact [60,60,60,60] non-cyclic A-D balance
-  const rawItems = [...MCAT_ITEMS_CP_CARS, ...MCAT_ITEMS_BB_PS];
-  if (rawItems.length !== 240) {
-    throw new Error(`Expected 240 MCAT items, got ${rawItems.length}.`);
+  // 3. Build 340 Original Items with exact [85,85,85,85] non-cyclic A-D balance
+  const rawItems = [
+    ...MCAT_ITEMS_CP_CARS,
+    ...MCAT_ITEMS_BB_PS,
+    ...MCAT_ITEMS_WAVE1_CP_CARS,
+    ...MCAT_ITEMS_WAVE1_BB_PS,
+  ];
+  if (rawItems.length !== 340) {
+    throw new Error(`Expected 340 MCAT items, got ${rawItems.length}.`);
   }
 
   let itemMathChecks = 0;
@@ -294,11 +301,11 @@ function main() {
   });
 
   const totalVerifiedRoutines = coreChecks.length + itemMathChecks;
-  if (totalVerifiedRoutines < 55) {
-    throw new Error(`Expected >= 55 verified MCAT STEM routines, got ${totalVerifiedRoutines}.`);
+  if (totalVerifiedRoutines < 125) {
+    throw new Error(`Expected >= 125 verified MCAT STEM routines, got ${totalVerifiedRoutines}.`);
   }
 
-  // 4. Build 48 Five-Item Practice Banks
+  // 4. Build 68 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;
@@ -335,6 +342,7 @@ function main() {
   const pack = {
     schemaVersion: 1,
     itemSchemaVersion: 2,
+    batchSize: 5,
     id: PACK_ID,
     title: 'MCAT Independent Foundation Pilot',
     shortTitle: 'MCAT',
@@ -461,7 +469,7 @@ function main() {
   writeGeneratedFile(libraryPath, JSON.stringify(library, null, 2) + '\n');
 
   process.stdout.write(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items (CP=60, CARS=60, BB=60, PS=60), ` +
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items (CP=${domainCounts['mcat-chem-phys']}, CARS=${domainCounts['mcat-cars']}, BB=${domainCounts['mcat-bio-biochem']}, PS=${domainCounts['mcat-psych-soc']}), ` +
     `${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ` +
     `${totalVerifiedRoutines} verified MCAT STEM routines.\n`
   );

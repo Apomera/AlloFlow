@@ -26,7 +26,7 @@ const APLUS_UNITS = [
     weight: 0.25,
     officialWeightMin: 22,
     officialWeightMax: 28,
-    targetItems: 55,
+    targetItems: 80,
   },
   {
     id: 'aplus-c1-hardware-cloud-tshoot',
@@ -36,7 +36,7 @@ const APLUS_UNITS = [
     weight: 0.25,
     officialWeightMin: 22,
     officialWeightMax: 28,
-    targetItems: 55,
+    targetItems: 80,
   },
   {
     id: 'aplus-c2-operating-systems',
@@ -46,7 +46,7 @@ const APLUS_UNITS = [
     weight: 0.18,
     officialWeightMin: 16,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'aplus-c2-endpoint-security',
@@ -56,7 +56,7 @@ const APLUS_UNITS = [
     weight: 0.16,
     officialWeightMin: 14,
     officialWeightMax: 19,
-    targetItems: 35,
+    targetItems: 50,
   },
   {
     id: 'aplus-c2-software-ops',
@@ -66,7 +66,7 @@ const APLUS_UNITS = [
     weight: 0.16,
     officialWeightMin: 14,
     officialWeightMax: 19,
-    targetItems: 35,
+    targetItems: 50,
   },
 ];
 

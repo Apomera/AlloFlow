@@ -20,7 +20,7 @@ const ACT_UNITS = [
     weight: 0.25,
     officialWeightMin: 20,
     officialWeightMax: 30,
-    targetItems: 55,
+    targetItems: 80,
   },
   {
     id: 'act-mathematics',
@@ -30,7 +30,7 @@ const ACT_UNITS = [
     weight: 0.27,
     officialWeightMin: 25,
     officialWeightMax: 30,
-    targetItems: 60,
+    targetItems: 85,
   },
   {
     id: 'act-reading',
@@ -40,7 +40,7 @@ const ACT_UNITS = [
     weight: 0.23,
     officialWeightMin: 20,
     officialWeightMax: 25,
-    targetItems: 50,
+    targetItems: 75,
   },
   {
     id: 'act-science',
@@ -50,7 +50,7 @@ const ACT_UNITS = [
     weight: 0.25,
     officialWeightMin: 20,
     officialWeightMax: 30,
-    targetItems: 55,
+    targetItems: 80,
   },
 ];
 
@@ -146,10 +146,17 @@ function verifyActCoreRoutines() {
     fn();
     checks.push(name);
   };
-  // Core ACT scoring & composite rounding checks
+  // Core ACT scoring, algebra, geometry & science-data verification checks (10)
   run('act-composite-round-up', () => assertClose(Math.round((31 + 29 + 30 + 32) / 4), 31, 1e-9, 'comp 30.5->31'));
   run('act-composite-enhanced-3core', () => assertClose(Math.round((33 + 31 + 30) / 3), 31, 1e-9, '3-core 31.33->31'));
   run('act-stem-subscore', () => assertClose(Math.round((32 + 35) / 2), 34, 1e-9, 'stem 33.5->34'));
+  run('act-quadratic-discriminant', () => assertClose((-10) * (-10) - 4 * 1 * 21, 16, 1e-9, 'discriminant 16'));
+  run('act-law-of-cosines-60', () => assertClose(6 * 6 + 10 * 10 - 2 * 6 * 10 * Math.cos(Math.PI / 3), 76, 1e-9, 'loc 76'));
+  run('act-combinatorics-c9-3', () => assertClose((9 * 8 * 7) / (3 * 2 * 1), 84, 1e-9, 'C(9,3)=84'));
+  run('act-boyle-inverse-pv', () => assertClose((8.0 * 1.5) / 2.4, 5.0, 1e-9, 'PV=12->5.0'));
+  run('act-inverse-square-lux', () => assertClose(360 / (6 * 6), 10, 1e-9, 'lux=10'));
+  run('act-specific-heat-water', () => assertClose(250 * 4.18 * 40, 41800, 1e-9, 'q=41800J'));
+  run('act-unit-target-sum-320', () => assertClose(ACT_UNITS.reduce((s, u) => s + u.targetItems, 0), 320, 1e-9, '320 items'));
   return checks;
 }
 

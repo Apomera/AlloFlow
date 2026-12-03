@@ -4,20 +4,20 @@
     "packId": "digital-sat-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "Assessment Framework for the Digital SAT Suite (Public Specification)",
-    "itemCount": 240,
+    "itemCount": 340,
     "units": {
       "declaredCount": 8,
       "representedCount": 8,
       "missing": [],
       "itemsPerUnit": {
-        "craft-and-structure": 30,
-        "information-and-ideas": 30,
-        "standard-english-conventions": 30,
-        "expression-of-ideas": 30,
-        "algebra": 30,
-        "advanced-math": 30,
-        "problem-solving-and-data-analysis": 30,
-        "geometry-and-trigonometry": 30
+        "craft-and-structure": 43,
+        "information-and-ideas": 43,
+        "standard-english-conventions": 42,
+        "expression-of-ideas": 42,
+        "algebra": 43,
+        "advanced-math": 43,
+        "problem-solving-and-data-analysis": 42,
+        "geometry-and-trigonometry": 42
       }
     },
     "topics": {
@@ -28,52 +28,52 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 24,
-      "minItemsPerDeclaredTopic": 10,
-      "medianItemsPerDeclaredTopic": 10,
+      "minItemsPerDeclaredTopic": 14,
+      "medianItemsPerDeclaredTopic": 14,
       "itemsPerTopic": {
-        "RW1.1": 10,
-        "RW1.2": 10,
-        "RW1.3": 10,
-        "RW2.1": 10,
-        "RW2.2": 10,
-        "RW2.3": 10,
-        "RW3.1": 10,
-        "RW3.2": 10,
-        "RW3.3": 10,
-        "RW4.1": 10,
-        "RW4.2": 10,
-        "RW4.3": 10,
-        "M1.1": 10,
-        "M1.2": 10,
-        "M1.3": 10,
-        "M2.1": 10,
-        "M2.2": 10,
-        "M2.3": 10,
-        "M3.1": 10,
-        "M3.2": 10,
-        "M3.3": 10,
-        "M4.1": 10,
-        "M4.2": 10,
-        "M4.3": 10
+        "RW1.1": 15,
+        "RW1.2": 14,
+        "RW1.3": 14,
+        "RW2.1": 15,
+        "RW2.2": 14,
+        "RW2.3": 14,
+        "RW3.1": 14,
+        "RW3.2": 14,
+        "RW3.3": 14,
+        "RW4.1": 14,
+        "RW4.2": 14,
+        "RW4.3": 14,
+        "M1.1": 15,
+        "M1.2": 14,
+        "M1.3": 14,
+        "M2.1": 15,
+        "M2.2": 14,
+        "M2.3": 14,
+        "M3.1": 14,
+        "M3.2": 14,
+        "M3.3": 14,
+        "M4.1": 14,
+        "M4.2": 14,
+        "M4.3": 14
       }
     },
     "answerBalance": {
-      "keyedItemCount": 240,
+      "keyedItemCount": 340,
       "counts": {
-        "0": 60,
-        "1": 60,
-        "2": 60,
-        "3": 60
+        "0": 85,
+        "1": 85,
+        "2": 85,
+        "3": 85
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 240,
+      "keyedItemCount": 340,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 14.2,
+      "keyLongestSharePercent": 15.3,
       "keyLongerByQuarterSharePercent": 0,
-      "distractorRationaleCount": 720,
-      "distinctDistractorRationaleCount": 720,
+      "distractorRationaleCount": 1020,
+      "distinctDistractorRationaleCount": 1020,
       "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 2,
       "advisories": [],
@@ -102,7 +102,7 @@
       "sectionsPerChapter": 3
     },
     "crossReferences": {
-      "checked": 1540,
+      "checked": 2040,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -131,19 +131,19 @@
       "id": "blueprint-and-domain-coverage",
       "status": "pass",
       "findingCount": 0,
-      "description": "All 8 official Digital SAT domains (30 each: 120 RW + 120 Math), all 24 topics (10/topic), and all 6 skills are covered."
+      "description": "All 8 official Digital SAT domains (42-43 each: 170 RW + 170 Math), all 24 topics (14-15/topic), and all 6 skills are covered."
     },
     {
       "id": "one-best-answer",
       "status": "pass",
       "findingCount": 0,
-      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [60,60,60,60] / [6,6,6,6] A-D balance, and choice-length parity."
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [85,85,85,85] / [6,6,6,6] A-D balance, and choice-length parity."
     },
     {
       "id": "math-verification",
       "status": "pass",
       "findingCount": 0,
-      "description": "At least 60 Digital SAT Math items pass direct programmatic verification in Node with 0 failures."
+      "description": "At least 169 Digital SAT Math items pass direct programmatic verification in Node with 0 failures."
     },
     {
       "id": "substantive-feedback",
@@ -197,7 +197,7 @@
       "id": "prompt-originality",
       "status": "pass",
       "findingCount": 0,
-      "description": "Zero exact or high-similarity (Jaccard >= 0.80) duplicate prompt pairs exist."
+      "description": "Zero exact or high-similarity (Jaccard >= 0.80) duplicate prompt pairs exist within Digital SAT or across 8 admissions/AP peers."
     },
     {
       "id": "blueprint-core-integrity",
@@ -213,36 +213,36 @@
     }
   ],
   "metrics": {
-    "itemCount": 240,
+    "itemCount": 340,
     "domainCount": 8,
     "officialTopicCount": 24,
     "topicCoveragePercent": 100,
-    "minItemsPerDeclaredTopic": 10,
+    "minItemsPerDeclaredTopic": 14,
     "unitCounts": {
-      "craft-and-structure": 30,
-      "information-and-ideas": 30,
-      "standard-english-conventions": 30,
-      "expression-of-ideas": 30,
-      "algebra": 30,
-      "advanced-math": 30,
-      "problem-solving-and-data-analysis": 30,
-      "geometry-and-trigonometry": 30
+      "craft-and-structure": 43,
+      "information-and-ideas": 43,
+      "standard-english-conventions": 42,
+      "expression-of-ideas": 42,
+      "algebra": 43,
+      "advanced-math": 43,
+      "problem-solving-and-data-analysis": 42,
+      "geometry-and-trigonometry": 42
     },
     "skillCounts": {
-      "DSAT1": 30,
-      "DSAT2": 30,
-      "DSAT3": 60,
-      "DSAT4": 60,
-      "DSAT5": 30,
-      "DSAT6": 30
+      "DSAT1": 43,
+      "DSAT2": 43,
+      "DSAT3": 84,
+      "DSAT4": 86,
+      "DSAT5": 42,
+      "DSAT6": 42
     },
     "answerCounts": {
-      "A": 60,
-      "B": 60,
-      "C": 60,
-      "D": 60
+      "A": 85,
+      "B": 85,
+      "C": 85,
+      "D": 85
     },
-    "verifiedMathRoutineCount": 119,
+    "verifiedMathRoutineCount": 169,
     "chapterCount": 8,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -262,13 +262,15 @@
     "workshopCount": 4,
     "studySessionCount": 10,
     "nearDuplicatePairCount": 0,
+    "crossPackPeersChecked": 8,
+    "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "gluedWordCount": 0,
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
-    "learningLibrarySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
+    "packSha256": "50f17a17b286e358072d0c428e469973d32b2a3762ecf8bd3a3b11bdda4de505",
+    "learningLibrarySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
     "officialBlueprintUrl": "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
     "officialOverviewUrl": "https://satsuite.collegeboard.org/sat/whats-on-the-test"
   },
@@ -277,15 +279,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
-      "deploySha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59"
+      "sourceSha256": "50f17a17b286e358072d0c428e469973d32b2a3762ecf8bd3a3b11bdda4de505",
+      "deploySha256": "50f17a17b286e358072d0c428e469973d32b2a3762ecf8bd3a3b11bdda4de505"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
-      "deploySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93"
+      "sourceSha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5",
+      "deploySha256": "b58d0c9e6ea482e15e38f05aa74946f23e150009bc10a299806c03bef8c067d5"
     }
   ],
   "releaseBlockers": [
