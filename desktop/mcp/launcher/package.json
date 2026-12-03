@@ -10,7 +10,7 @@
   "homepage": "https://apomera.github.io/AlloFlow/remediation.html",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Apomera/AlloFlow.git",
+    "url": "git+https://github.com/Apomera/AlloFlow.git",
     "directory": "desktop/mcp/launcher"
   },
   "bugs": {
@@ -32,7 +32,7 @@
     "node": ">=22.12.0"
   },
   "bin": {
-    "alloflow-remediation-mcp": "./bin/alloflow-remediation-mcp.cjs"
+    "alloflow-remediation-mcp": "bin/alloflow-remediation-mcp.cjs"
   },
   "main": "./lib/bundle_manager.cjs",
   "files": [
