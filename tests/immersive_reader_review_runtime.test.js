@@ -127,7 +127,7 @@ describe('Karaoke asynchronous playback ownership',()=>{
    return {status:url?'ready':'missing',url:url||null,source:url?(lane==='student'?'human-student':'human-teacher'):null};
   });
   const raw={get:vi.fn(()=> 'blob:first-only'),has:()=>true,sourceOf:()=> 'human-teacher'};
-  const hear=()=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes('Hear my reading'));
+  const hear=()=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes('Play my take'));
   try {
    window.__alloInspectReadAloudAudio=inspect;M.KaraokeAudioStore={current:raw,studentCurrent:raw};
    karaoke({sentenceList:list,getAudioUrl:null});await flush();
@@ -136,7 +136,7 @@ describe('Karaoke asynchronous playback ownership',()=>{
    key(document,'ArrowRight');await flush();
    expect(host.textContent).toContain('Sentence 2 / 2');
    expect(host.textContent).not.toContain('Teacher recording');
-   expect(host.textContent).toContain('Record this sentence');expect(hear()).toBeUndefined();
+   expect(host.textContent).toContain('Practice this sentence');expect(hear()).toBeUndefined();
    takes.set('student:1','blob:student-second');
    key(document,'ArrowLeft');key(document,'ArrowRight');await flush();
    click(hear());expect(audios.at(-1).src).toBe('blob:student-second');
@@ -200,7 +200,7 @@ describe('Karaoke asynchronous playback ownership',()=>{
  it('releases a late microphone grant after unmount without starting a recorder',async()=>{
   let grant;const stop=vi.fn();Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:vi.fn(()=>new Promise(r=>grant=r))}});
   const constructor=vi.fn();vi.stubGlobal('MediaRecorder',constructor);karaoke();
-  click([...host.querySelectorAll('button')].find(b=>b.textContent.includes('Record this sentence')));
+  click([...host.querySelectorAll('button')].find(b=>b.textContent.includes('Practice this sentence')));
   act(()=>root.unmount());root=null;grant({getTracks:()=>[{stop}]});await flush();
   expect(stop).toHaveBeenCalledOnce();expect(constructor).not.toHaveBeenCalled();
  });
@@ -208,7 +208,7 @@ describe('Karaoke asynchronous playback ownership',()=>{
   const stop=vi.fn(),save=vi.fn();window.__alloStoreStudentSentenceAudio=save;
   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop}]})}});
   let recorder;vi.stubGlobal('MediaRecorder',class{constructor(){recorder=this;this.state='inactive';this.mimeType='audio/webm';}start(){this.state='recording';}stop(){this.state='inactive';this.ondataavailable?.({data:new Blob(['voice'])});this.onstop?.();}});
-  karaoke();click([...host.querySelectorAll('button')].find(b=>b.textContent.includes('Record this sentence')));await flush();expect(recorder.state).toBe('recording');
+  karaoke();click([...host.querySelectorAll('button')].find(b=>b.textContent.includes('Practice this sentence')));await flush();expect(recorder.state).toBe('recording');
   act(()=>root.unmount());root=null;await flush();expect(stop).toHaveBeenCalled();expect(recorder.state).toBe('inactive');expect(save).not.toHaveBeenCalled();
  });
 });
@@ -220,9 +220,12 @@ describe('Reader controls and word accessibility',()=>{
   expect(document.activeElement).toBe(wide);expect(wide.isConnected).toBe(true);expect(wide.getAttribute('aria-pressed')).toBe('true');
  });
  it('shows the selected colour preset and supports collapsing settings',()=>{
-  M.ToolbarHarness=ToolbarHarness;render('ToolbarHarness');const select=host.querySelector('select[aria-label="Color preset"]');expect(select.value).toBe('warm');
+  M.ToolbarHarness=ToolbarHarness;render('ToolbarHarness');
+  const toggle=host.querySelector('[data-immersive-reading-settings]');click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');expect(host.querySelector('#immersive-appearance-panel').hidden).toBe(false);
+  const select=host.querySelector('select[aria-label="Reading theme"]');expect(select.value).toBe('warm');
   act(()=>{select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));});expect(select.value).toBe('dark');
-  const toggle=host.querySelector('[aria-controls="immersive-reader-settings"]');click(toggle);expect(toggle.getAttribute('aria-expanded')).toBe('false');expect(host.querySelector('#immersive-reader-settings').hidden).toBe(true);
+  click(toggle);expect(toggle.getAttribute('aria-expanded')).toBe('false');expect(host.querySelector('#immersive-appearance-panel').hidden).toBe(true);
  });
  it('lets keyboard users activate words and preserves custom heading colour',()=>{
   const onClick=vi.fn();render('ImmersiveWord',{wordData:{text:'Heading',pos:'header2'},settings,onClick});

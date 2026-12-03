@@ -103,10 +103,12 @@ describe('the page as a file', () => {
     // 2026-11-18 (owner): the front door opens the maker set to practice or to a check.
     // 2026-11-23 (owner, front-door review): one Vocabulary box with two plain links as buttons. Each shows one word and
     // keeps the name its card had as its own name (aria-label).
-    // 2026-11-27 (Item 2.8): goal picker also links to packets-vocab.html#practice-mode; check the Vocabulary subject box explicitly.
-    expect([...front.querySelectorAll('.door-subjects a[href^="packets-vocab.html"]')].map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href')]))
-      .toEqual([['Practice', 'Make vocabulary practice', 'packets-vocab.html#practice-mode'], ['Check', 'Make a vocabulary check', 'packets-vocab.html#check-mode']]);
-    expect(front.querySelector('.door-subjects a[href^="packets-vocab.html"]').closest('.door-subject').querySelector('h3').textContent).toBe('Vocabulary');
+    // 2026-12-02: front door consolidated subject boxes into the goal picker (.goal-grid), keeping both #practice-mode and #check-mode links.
+    const vocabLinks = [...front.querySelectorAll('.goal-grid a[href^="packets-vocab.html"]')];
+    expect(vocabLinks.map((a) => a.getAttribute('href')))
+      .toEqual(['packets-vocab.html#practice-mode', 'packets-vocab.html#check-mode']);
+    expect(vocabLinks[0].textContent).toContain('Vocabulary');
+    expect(vocabLinks[1].textContent).toContain('Vocabulary check');
     expect(front.querySelector('.verify').textContent).toContain('packet_vocab_builder.js');
   });
 });

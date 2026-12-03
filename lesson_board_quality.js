@@ -21,18 +21,41 @@ export function boardQuality(board, source) {
   if (repeated.length) items.push({ level: 'warn', code: 'repeat', count: repeated.length, stops: repeated });
   const giveaways = locations.filter(node => answerInInstruction(node)).map(node => node.id);
   if (giveaways.length) items.push({ level: 'warn', code: 'giveaway', count: giveaways.length, stops: giveaways });
+  const hintLeaks = locations.filter(node => hintLeaksAnswer(node)).map(node => node.id);
+  if (hintLeaks.length) items.push({ level: 'warn', code: 'hint_leak', count: hintLeaks.length, stops: hintLeaks });
+  const duplicateHints = locations.filter(node => Array.isArray(node.hints) && node.hints.length >= 2 && String(node.hints[0] || '').trim().toLowerCase() === String(node.hints[1] || '').trim().toLowerCase() && String(node.hints[0] || '').trim()).map(node => node.id);
+  if (duplicateHints.length) items.push({ level: 'info', code: 'duplicate_hints', count: duplicateHints.length, stops: duplicateHints });
+  const lazyExplanations = locations.filter(node => String(node.explanation || '').trim() && String(node.explanation || '').trim().toLowerCase() === String(node.sourceQuote || '').trim().toLowerCase()).map(node => node.id);
+  if (lazyExplanations.length) items.push({ level: 'info', code: 'lazy_explanation', count: lazyExplanations.length, stops: lazyExplanations });
+  if (locations.length >= 6 && new Set(locations.map(node => node.kind)).size < 2) items.push({ level: 'info', code: 'monotony', count: locations.length, stops: locations.map(node => node.id) });
   return items;
 }
 // Six-letter stems let "collecting" match "Collection" without matching short common words.
 const stems = text => (String(text || '').toLowerCase().match(/[a-zÀ-ɏ]{4,}/g) || []).map(word => word.slice(0, 6));
 const named = (text, instruction) => { const words = stems(text); return words.length > 0 && words.every(word => instruction.includes(word)); };
-// An order task that names two of its items, or a choice whose key alone echoes the
-// instruction, can be answered from the wording instead of the lesson.
+// An order task that names two of its items, a choice/settings stop whose key alone
+// echoes the instruction, or a spatial stop that spells out pairs can be answered from wording alone.
 export function answerInInstruction(node) {
   const instruction = String(node?.instruction || '').toLowerCase();
   if (node?.kind === 'order' && Array.isArray(node.items)) return node.items.filter(item => named(item, instruction)).length >= 2;
   if (node?.kind === 'choice' && Array.isArray(node.options) && Number.isInteger(node.answer)) return named(node.options[node.answer], instruction) && node.options.every((option, index) => index === node.answer || !named(option, instruction));
+  if (node?.kind === 'settings' && Array.isArray(node.controls)) {
+    return node.controls.some(control => Array.isArray(control?.options) && Number.isInteger(control.answer) && named(control.options[control.answer], instruction) && control.options.every((option, index) => index === control.answer || !named(option, instruction)));
+  }
   return false;
+}
+export function hintLeaksAnswer(node) {
+  if (!Array.isArray(node?.hints) || !node.hints.length) return false;
+  const quote = String(node.sourceQuote || '').trim().toLowerCase();
+  return node.hints.some(raw => {
+    const hint = String(raw || '').trim().toLowerCase();
+    if (!hint) return false;
+    if (quote && hint === quote) return true;
+    if (node.kind === 'choice' && Array.isArray(node.options) && Number.isInteger(node.answer)) {
+      return named(node.options[node.answer], hint) && node.options.every((option, index) => index === node.answer || !named(option, hint));
+    }
+    return false;
+  });
 }
 // Spreads correct answers across positions in a fixed, board-specific order.
 // Numeric option sets (scales, measurements) keep their natural order.

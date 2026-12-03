@@ -64,7 +64,8 @@ describe('Deterministic board repair', () => {
     const result = h.healBoard(b, source), heater = result.board.locations[0];
     expect(e.validateBoard(result.board, source)).toEqual([]);
     expect(heater).toMatchObject({ id: 'heating-station', kind: 'choice', answer: 1, reward: [3, 0], icon: 'water' });
-    expect(heater.hints).toEqual(['Think about heat.', source]);
+    expect(heater.hints).toEqual(['Think about heat.', 'Review the lesson evidence after this hint and match the exact relationship.']);
+    expect(heater.hints[1]).not.toBe(source);
     expect(result.board.locations[2].answer).toBe(0);
     expect(result.board.locations[5].order).toEqual([2, 3, 0, 1]);
     expect(result.board.starts).toContain('heating-station');

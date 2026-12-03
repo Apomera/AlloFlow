@@ -4,18 +4,18 @@
     "packId": "ap-spanish-language-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "AP Spanish Language and Culture Course and Exam Description, Public Course Framework V.1",
-    "itemCount": 220,
+    "itemCount": 340,
     "units": {
       "declaredCount": 6,
       "representedCount": 6,
       "missing": [],
       "itemsPerUnit": {
-        "families-in-different-societies": 37,
-        "language-and-culture-on-identity": 37,
-        "influences-of-beauty-and-art": 37,
-        "science-and-technology-in-our-lives": 37,
-        "factors-impacting-quality-of-life": 36,
-        "environmental-political-societal-challenges": 36
+        "families-in-different-societies": 57,
+        "language-and-culture-on-identity": 57,
+        "influences-of-beauty-and-art": 57,
+        "science-and-technology-in-our-lives": 57,
+        "factors-impacting-quality-of-life": 56,
+        "environmental-political-societal-challenges": 56
       }
     },
     "topics": {
@@ -26,65 +26,65 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 36,
-      "minItemsPerDeclaredTopic": 6,
-      "medianItemsPerDeclaredTopic": 6,
+      "minItemsPerDeclaredTopic": 9,
+      "medianItemsPerDeclaredTopic": 9,
       "itemsPerTopic": {
-        "1.1": 7,
-        "1.2": 6,
-        "1.3": 6,
-        "1.4": 6,
-        "1.5": 6,
-        "1.6": 6,
-        "2.1": 7,
-        "2.2": 6,
-        "2.3": 6,
-        "2.4": 6,
-        "2.5": 6,
-        "2.6": 6,
-        "3.1": 7,
-        "3.2": 6,
-        "3.3": 6,
-        "3.4": 6,
-        "3.5": 6,
-        "3.6": 6,
-        "4.1": 7,
-        "4.2": 6,
-        "4.3": 6,
-        "4.4": 6,
-        "4.5": 6,
-        "4.6": 6,
-        "5.1": 6,
-        "5.2": 6,
-        "5.3": 6,
-        "5.4": 6,
-        "5.5": 6,
-        "5.6": 6,
-        "6.1": 6,
-        "6.2": 6,
-        "6.3": 6,
-        "6.4": 6,
-        "6.5": 6,
-        "6.6": 6
+        "1.1": 10,
+        "1.2": 10,
+        "1.3": 10,
+        "1.4": 9,
+        "1.5": 9,
+        "1.6": 9,
+        "2.1": 10,
+        "2.2": 10,
+        "2.3": 10,
+        "2.4": 9,
+        "2.5": 9,
+        "2.6": 9,
+        "3.1": 10,
+        "3.2": 10,
+        "3.3": 10,
+        "3.4": 9,
+        "3.5": 9,
+        "3.6": 9,
+        "4.1": 10,
+        "4.2": 10,
+        "4.3": 10,
+        "4.4": 9,
+        "4.5": 9,
+        "4.6": 9,
+        "5.1": 10,
+        "5.2": 10,
+        "5.3": 9,
+        "5.4": 9,
+        "5.5": 9,
+        "5.6": 9,
+        "6.1": 10,
+        "6.2": 10,
+        "6.3": 9,
+        "6.4": 9,
+        "6.5": 9,
+        "6.6": 9
       }
     },
     "answerBalance": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 340,
       "counts": {
-        "0": 55,
-        "1": 55,
-        "2": 55,
-        "3": 55
+        "0": 85,
+        "1": 85,
+        "2": 85,
+        "3": 85
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 340,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 39.5,
+      "keyLongestSharePercent": 50.6,
       "keyLongerByQuarterSharePercent": 0,
-      "distractorRationaleCount": 660,
-      "distinctDistractorRationaleCount": 660,
-      "repeatedDistractorRationaleSharePercent": 0.2,
+      "distractorRationaleCount": 1020,
+      "distinctDistractorRationaleCount": 1020,
+      "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 1,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
@@ -112,7 +112,7 @@
       "sectionsPerChapter": 4
     },
     "crossReferences": {
-      "checked": 905,
+      "checked": 1145,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -237,31 +237,31 @@
     }
   ],
   "metrics": {
-    "itemCount": 220,
+    "itemCount": 340,
     "unitCount": 6,
     "officialTopicCount": 36,
     "topicCoveragePercent": 100,
-    "minItemsPerDeclaredTopic": 6,
+    "minItemsPerDeclaredTopic": 9,
     "unitCounts": {
-      "families-in-different-societies": 37,
-      "language-and-culture-on-identity": 37,
-      "influences-of-beauty-and-art": 37,
-      "science-and-technology-in-our-lives": 37,
-      "factors-impacting-quality-of-life": 36,
-      "environmental-political-societal-challenges": 36
+      "families-in-different-societies": 57,
+      "language-and-culture-on-identity": 57,
+      "influences-of-beauty-and-art": 57,
+      "science-and-technology-in-our-lives": 57,
+      "factors-impacting-quality-of-life": 56,
+      "environmental-political-societal-challenges": 56
     },
     "skillCounts": {
-      "SPL1": 70,
-      "SPL2": 71,
-      "SPL3": 42,
-      "SPL4": 37
+      "SPL1": 106,
+      "SPL2": 105,
+      "SPL3": 70,
+      "SPL4": 59
     },
     "skillCountCovered": 4,
     "answerCounts": {
-      "A": 55,
-      "B": 55,
-      "C": 55,
-      "D": 55
+      "A": 85,
+      "B": 85,
+      "C": 85,
+      "D": 85
     },
     "chapterCount": 6,
     "sectionCount": 24,
@@ -294,8 +294,8 @@
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "b7b605392c56d0d80a743a0127ce7fa47b0068a71f410a607fb6a5d7d98b58d3",
-    "learningLibrarySha256": "d7c715756c45b70cf31349cf37ec49f6efd6e9cce65e6b98ce0e6cd4237363b0",
+    "packSha256": "dd2ab1fd7083e36c0bc0a3dbf763e599e9ec0ff50691e58353508ff7ed6f5328",
+    "learningLibrarySha256": "e0970dcfb698e6b90dee8669b63eb4cf9226a8837c4d87aefc08b27537da80a6",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-spanish-language-and-culture",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-spanish-language-and-culture/exam"
@@ -305,15 +305,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b7b605392c56d0d80a743a0127ce7fa47b0068a71f410a607fb6a5d7d98b58d3",
-      "deploySha256": "b7b605392c56d0d80a743a0127ce7fa47b0068a71f410a607fb6a5d7d98b58d3"
+      "sourceSha256": "dd2ab1fd7083e36c0bc0a3dbf763e599e9ec0ff50691e58353508ff7ed6f5328",
+      "deploySha256": "dd2ab1fd7083e36c0bc0a3dbf763e599e9ec0ff50691e58353508ff7ed6f5328"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "d7c715756c45b70cf31349cf37ec49f6efd6e9cce65e6b98ce0e6cd4237363b0",
-      "deploySha256": "d7c715756c45b70cf31349cf37ec49f6efd6e9cce65e6b98ce0e6cd4237363b0"
+      "sourceSha256": "e0970dcfb698e6b90dee8669b63eb4cf9226a8837c4d87aefc08b27537da80a6",
+      "deploySha256": "e0970dcfb698e6b90dee8669b63eb4cf9226a8837c4d87aefc08b27537da80a6"
     }
   ],
   "releaseBlockers": [

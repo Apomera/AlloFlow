@@ -50,14 +50,18 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n y completa cada actividad. Puedes tomar tu tiempo y revisar tu trabajo.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement et compl\u00e8te chaque activit\u00e9. Tu peux prendre ton temps et v\u00e9rifier ton travail.' },
     zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5e76\u5b8c\u6210\u6bcf\u4e00\u9879\u4efb\u52a1\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002' },
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u0646\u0634\u0627\u0637. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 v\u00e0 ho\u00e0n th\u00e0nh t\u1eebng ho\u1ea1t \u0111\u1ed9ng. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.' },
-    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.' }
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Si taxaddar leh u akhri oo dhammee hawl kasta. Waqti qaado oo dib u eeg shaqadaada.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'Li ak atansyon epi konplete chak aktivite. Ou ka pran tan ou epi verifye travay ou.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Soma kwa makini na ukamilishe kila zoezi. Unaweza kuchukua muda wako na kukagua kazi yako.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0641\u0639\u0627\u0644\u06cc\u062a \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.' }
   };
 
   function wsEsc(val) {
@@ -120,7 +124,7 @@
       return {
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: wsNormalizeBilingualLang(bi),
       };
     } catch (_) {
       return empty;
@@ -185,6 +189,9 @@
       sampleId: first.id,
       jsonText: JSON.stringify(first.artifact, null, 2),
       kindOverride: 'auto',
+      bundleResourceIndex: 0,
+      bundleDomainId: 'all',
+      bundleMaxItems: 20,
       title: first.artifact.title,
       mode: 'practice',
       form: 'Form A',
@@ -246,21 +253,80 @@
       btn.addEventListener('click', function () {
         state.sampleId = s.id;
         state.kindOverride = 'auto';
+        state.bundleResourceIndex = 0;
+        state.bundleDomainId = 'all';
+        state.bundleMaxItems = 20;
         state.jsonText = JSON.stringify(s.artifact, null, 2);
-        state.title = s.artifact.title || s.name;
         if ($('f-json')) $('f-json').value = state.jsonText;
+        var insp = inspectLive();
+        state.title = (insp && insp.ok && insp.title) ? insp.title : (s.artifact.title || s.name);
         remember();
         drawSamples();
-        inspectLive();
         announce('Loaded sample activity: ' + s.name);
       });
       host.appendChild(btn);
     });
   }
 
+  function renderBundlePicker(insp) {
+    var panel = $('bundle-picker');
+    var heading = $('bundle-heading');
+    var packRow = $('bundle-allopack-row');
+    var tpRow = $('bundle-testprep-row');
+    var resSel = $('f-bundle-resource');
+    var domSel = $('f-bundle-domain');
+    var limSel = $('f-bundle-limit');
+    if (!panel) return;
+    var b = insp && insp.bundle ? insp.bundle : null;
+    if (!b) {
+      panel.hidden = true;
+      if (packRow) packRow.hidden = true;
+      if (tpRow) tpRow.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    if (b.bundleKind === 'allopack') {
+      if (heading) heading.textContent = 'AlloPack bundle: "' + b.packTitle + '" (' + b.resources.length + ' compilable resources).';
+      if (packRow) packRow.hidden = false;
+      if (tpRow) tpRow.hidden = true;
+      if (resSel) {
+        resSel.textContent = '';
+        (b.resources || []).forEach(function (r) {
+          var opt = el('option', '', (r.index + 1) + '. ' + (KIND_LABELS[r.kind] || r.kind) + ' — ' + r.title + ' (' + r.unitCount + ')');
+          opt.value = String(r.index);
+          if (r.index === b.selectedIndex) opt.selected = true;
+          resSel.appendChild(opt);
+        });
+        resSel.value = String(b.selectedIndex || 0);
+      }
+    } else if (b.bundleKind === 'test_prep') {
+      if (heading) heading.textContent = 'Test Prep question bank: "' + b.packTitle + '" (' + b.totalItems + ' total questions across ' + (b.domains || []).length + ' domains).';
+      if (packRow) packRow.hidden = true;
+      if (tpRow) tpRow.hidden = false;
+      if (domSel) {
+        domSel.textContent = '';
+        var allOpt = el('option', '', 'All domains (' + b.totalItems + ' questions)');
+        allOpt.value = 'all';
+        domSel.appendChild(allOpt);
+        (b.domains || []).forEach(function (d) {
+          var opt = el('option', '', d.label + ' (' + d.count + ')');
+          opt.value = d.id;
+          domSel.appendChild(opt);
+        });
+        domSel.value = b.selectedDomain || 'all';
+      }
+      if (limSel) limSel.value = String(b.maxItems || 20);
+    }
+  }
+
   function inspectLive() {
     var forced = state.kindOverride && state.kindOverride !== 'auto' ? state.kindOverride : '';
-    lastInspected = compiler.inspectArtifact(state.jsonText, forced);
+    lastInspected = compiler.inspectArtifact(state.jsonText, forced, {
+      resourceIndex: Number(state.bundleResourceIndex) || 0,
+      domainId: state.bundleDomainId || 'all',
+      maxItems: Number(state.bundleMaxItems) || 20,
+    });
+    renderBundlePicker(lastInspected);
     var det = $('step-1-detect');
     if (det) {
       if (lastInspected.ok) {
@@ -307,7 +373,7 @@
     host.textContent = '';
     var codes = bilingual && Array.isArray(bilingual.SUPPORTED_LANGUAGES)
       ? bilingual.SUPPORTED_LANGUAGES
-      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
     var map = (bilingual && bilingual.LANGUAGES) || {};
     codes.forEach(function (code) {
       var info = map[code] || { code: code, name: code.toUpperCase(), nativeName: '' };
@@ -325,12 +391,14 @@
         }
         remember();
         updateSupportsNow();
+        if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', '', info.name + (info.nativeName ? ' (' + info.nativeName + ')' : '')));
       host.appendChild(lbl);
     });
     updateSupportsNow();
+    if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
   }
 
   function updateSupportsNow() {
@@ -375,9 +443,10 @@
     syncModeUi();
     drawBilingualPills();
     if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
+    var ho = window.AlloPacketHandoff || handoff;
+    if ($('f-glossary') && ho && typeof ho.mountGlossaryEditor === 'function') ho.mountGlossaryEditor($('f-glossary'));
     if ($('f-station-mode')) $('f-station-mode').checked = !!state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey || '';
-    var ho = window.AlloPacketHandoff || handoff;
     if ($('f-qr-key') && ho && typeof ho.mountQrKeyHelper === 'function') ho.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto || qrCrypto });
     updateSupportsNow();
   }
@@ -1379,6 +1448,9 @@
       builtResult = compiler.compileActivityPacket({
         artifact: state.jsonText,
         kind: state.kindOverride !== 'auto' ? state.kindOverride : undefined,
+        resourceIndex: Number(state.bundleResourceIndex) || 0,
+        domainId: state.bundleDomainId || 'all',
+        maxItems: Number(state.bundleMaxItems) || 20,
         title: state.title || undefined,
         mode: state.mode,
         form: state.form || 'Form A',
@@ -1429,13 +1501,106 @@
         }
       }
       if ($('save')) $('save').hidden = false;
+      var actionsRow = document.querySelector('#step-3 .actions-file');
+      var hoPl = window.AlloPacketHandoff || handoff;
+      if (actionsRow && hoPl && typeof hoPl.mountAddToPlaylistButton === 'function') {
+        var plBtn = hoPl.mountAddToPlaylistButton(actionsRow, function () {
+          if (!builtResult || !builtResult.html) return null;
+          return {
+            name: fileStem(state.title, '') + '.html',
+            bytes: toArrayBuffer(null, builtResult.html),
+          };
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
+      if (actionsRow && hoPl && typeof hoPl.renderReadinessBar === 'function') {
+        var byteLen = (builtResult && typeof builtResult.bytes === 'number' && builtResult.bytes > 0)
+          ? builtResult.bytes
+          : (builtResult && builtResult.html
+            ? (typeof TextEncoder === 'function' ? new TextEncoder().encode(builtResult.html).length : builtResult.html.length)
+            : 0);
+        var modeChip = builtResult && builtResult.mode === 'probe' ? 'Check' : 'Practice';
+        var itemCount = builtResult && typeof builtResult.unitCount === 'number' ? builtResult.unitCount : 0;
+        var extraChip = itemCount
+          ? (itemCount + ' ' + (itemCount === 1 ? 'item' : 'items') + ' \u00b7 ' + modeChip)
+          : modeChip;
+        hoPl.renderReadinessBar(actionsRow, {
+          bytes: byteLen,
+          extra: extraChip,
+          homeLanguages: state.homeLanguages,
+          stationMode: !!state.stationMode,
+          qrSealed: !!(state.qrPublicKey && state.qrPublicKey.trim()),
+        });
+      }
       renderSummaryRows();
+      mountCompileCopyButton();
       drawPaperSheet(builtResult, lastInspected);
       if ($('making-said')) $('making-said').textContent = 'The offline packet is ready.';
     } catch (err) {
       if (making) making.hidden = true;
       buildProblem(err);
     }
+  }
+
+  function formatCompileSummaryText() {
+    if (!builtResult) return '';
+    var sr = builtResult.stripReport || { promptFieldsStripped: [], urlsStripped: 0, externalImagesConverted: 0 };
+    var kb = Math.max(1, Math.round((builtResult.html ? builtResult.html.length : 0) / 1024));
+    var lines = [];
+    lines.push('AlloFlow Compiled Offline Packet \u2014 ' + (state.title || builtResult.title || 'Offline Activity'));
+    lines.push('Activity: ' + (KIND_LABELS[builtResult.kind] || builtResult.kind) + ' (' + builtResult.unitCount + ' items/parts)');
+    lines.push('Mode: ' + (builtResult.mode === 'probe' ? 'Check (scrambled answers, one try)' : 'Practice / exploration'));
+    lines.push('File size: ~' + kb + ' KB (single offline .html, 0 network connections)');
+    lines.push('Sanitizer: ' + (sr.promptFieldsStripped ? sr.promptFieldsStripped.length : 0) + ' prompt/model fields stripped, ' + (sr.urlsStripped || 0) + ' web addresses stripped, ' + (sr.externalImagesConverted || 0) + ' external images converted');
+    lines.push('Languages: ' + (state.homeLanguages.length ? ('English + ' + state.homeLanguages.join(', ').toUpperCase()) : 'English'));
+    lines.push('Options: ' + (state.stationMode ? 'Station Mode on' : 'Standard') + (String(state.qrPublicKey || '').trim() ? ' + Sealed QR enabled' : ''));
+    return lines.join('\n');
+  }
+
+  function mountCompileCopyButton() {
+    var dl = $('summary-rows');
+    if (!dl || !dl.parentNode || $('compile-copy-summary')) return;
+    var wrap = el('p', 'row');
+    wrap.id = 'compile-copy-row';
+    var btn = el('button', 'btn btn-text btn-small', 'Copy compile summary');
+    btn.type = 'button';
+    btn.id = 'compile-copy-summary';
+    btn.setAttribute('data-copy-compile-summary', '1');
+    var said = el('span', 'hint', '');
+    said.id = 'compile-copy-said';
+    said.setAttribute('role', 'status');
+    btn.addEventListener('click', function () {
+      var text = formatCompileSummaryText();
+      if (!text) return;
+      var onCopied = function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy compile summary'; }, 2000);
+        said.textContent = 'Copied compile summary to clipboard.';
+        announce('Copied compile summary to clipboard.');
+      };
+      var execFallback = function () {
+        try {
+          if (document.body && typeof document.execCommand === 'function') {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        said.textContent = 'Could not copy compile summary on this browser.';
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(said);
+    dl.parentNode.insertBefore(wrap, dl.nextSibling);
   }
 
   function renderSummaryRows() {
@@ -1592,6 +1757,8 @@
     reader.onload = function () {
       state.sampleId = '';
       state.kindOverride = 'auto';
+      state.bundleResourceIndex = 0;
+      state.bundleDomainId = 'all';
       state.jsonText = String(reader.result || '');
       if ($('f-json')) $('f-json').value = state.jsonText;
       var insp = inspectLive();
@@ -1664,6 +1831,9 @@
       sampleId: '',
       jsonText: res.artifact ? JSON.stringify(res.artifact, null, 2) : '',
       kindOverride: res.kind || 'auto',
+      bundleResourceIndex: 0,
+      bundleDomainId: 'all',
+      bundleMaxItems: 20,
       title: res.title,
       mode: res.mode,
       form: res.form || 'Form A',
@@ -1710,6 +1880,8 @@
         var payload = (draft.artifact && typeof draft.artifact === 'object') ? draft.artifact : draft;
         state.sampleId = '';
         state.kindOverride = 'auto';
+        state.bundleResourceIndex = 0;
+        state.bundleDomainId = 'all';
         state.jsonText = JSON.stringify(payload, null, 2);
         var insp = inspectLive();
         if (insp.ok) state.title = draft.title || insp.title;
@@ -1759,11 +1931,32 @@
 
     if ($('f-json')) $('f-json').addEventListener('input', function () {
       state.sampleId = '';
+      state.bundleResourceIndex = 0;
+      state.bundleDomainId = 'all';
       state.jsonText = $('f-json').value;
       var insp = inspectLive();
       if (insp.ok) state.title = insp.title;
       remember();
       drawSamples();
+    });
+    if ($('f-bundle-resource')) $('f-bundle-resource').addEventListener('change', function () {
+      state.bundleResourceIndex = Math.max(0, Number($('f-bundle-resource').value) || 0);
+      state.kindOverride = 'auto';
+      var insp = inspectLive();
+      if (insp.ok) state.title = insp.title;
+      remember();
+    });
+    if ($('f-bundle-domain')) $('f-bundle-domain').addEventListener('change', function () {
+      state.bundleDomainId = $('f-bundle-domain').value || 'all';
+      var insp = inspectLive();
+      if (insp.ok) state.title = insp.title;
+      remember();
+    });
+    if ($('f-bundle-limit')) $('f-bundle-limit').addEventListener('change', function () {
+      state.bundleMaxItems = Math.max(1, Math.min(30, Number($('f-bundle-limit').value) || 20));
+      var insp = inspectLive();
+      if (insp.ok) state.title = insp.title;
+      remember();
     });
 
     if ($('json-choose') && $('json-file')) {

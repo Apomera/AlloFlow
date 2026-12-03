@@ -13,6 +13,7 @@ const source = fs.readFileSync(SOURCE, 'utf-8');
 const outputCode =
 `(function() {
 'use strict';
+if (typeof window === 'undefined') return;
 if (window.AlloModules && window.AlloModules.CmapHandlersModule) { console.log('[CDN] CmapHandlersModule already loaded, skipping'); return; }
 ${source}
 window.AlloModules.CmapHandlersModule = true;

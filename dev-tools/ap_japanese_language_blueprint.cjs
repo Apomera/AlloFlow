@@ -27,7 +27,7 @@ const JAPANESE_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-ja-u2',
@@ -37,7 +37,7 @@ const JAPANESE_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-ja-u3',
@@ -47,7 +47,7 @@ const JAPANESE_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-ja-u4',
@@ -57,7 +57,7 @@ const JAPANESE_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-ja-u5',
@@ -67,7 +67,7 @@ const JAPANESE_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 50,
   },
   {
     id: 'ap-ja-u6',
@@ -77,7 +77,7 @@ const JAPANESE_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 50,
   },
 ];
 
@@ -199,7 +199,7 @@ function verifyJapaneseFramework() {
 
   const unitSum = JAPANESE_UNITS.reduce((s, u) => s + u.targetItems, 0);
   const topicsPerUnit = [1, 2, 3, 4, 5, 6].map((u) => TOPIC_SPECS.filter((t) => t.unit === u).length);
-  assertCheck('unit-item-sum', JAPANESE_UNITS.length === 6 && unitSum === 220, `6 units totaling ${unitSum} items`);
+  assertCheck('unit-item-sum', JAPANESE_UNITS.length === 6 && unitSum === 300, `6 units totaling ${unitSum} items`);
   assertCheck('topic-count-distribution', OFFICIAL_TOPIC_IDS.length === 36 && topicsPerUnit.every((c) => c === 6), `36 topics [${topicsPerUnit.join(',')}]`);
 
   // Clean UTF-8 Japanese hiragana + katakana + kanji verification

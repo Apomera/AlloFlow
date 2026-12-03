@@ -39,6 +39,16 @@ const _resolveReaderFont = (propFont, fallback = _DEFAULT_READER_FONT) => {
 const _readSavedWideText = () => {
     try { return localStorage.getItem('allo_immersive_wide_text') === '1'; } catch (_) { return false; }
 };
+const _defaultOverlayTheme = (readingTheme) => {
+    let rt = readingTheme;
+    if (!rt && typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        try { rt = window.__alloReadingSettings.get()?.readingTheme; } catch (_) {}
+    }
+    if (rt === 'highContrast') return 'highContrast';
+    if (rt === 'dark') return 'dark';
+    if (rt === 'sepia') return 'sepia';
+    return 'warm';
+};
 const _formatRemainingTime = (remainingWords, wpm) => {
     const words = Math.max(0, Number(remainingWords) || 0);
     if (!words) return '';
@@ -302,9 +312,12 @@ const useOverlayDialogFocus = (isOpen) => {
 var _lazyIcon = function(name) { return function(props) { var I = window.AlloIcons && window.AlloIcons[name]; return I ? React.createElement(I, props) : null; }; };
 var ArrowLeft = _lazyIcon('ArrowLeft');
 var ArrowRight = _lazyIcon('ArrowRight');
+var ArrowUp = _lazyIcon('ArrowUp');
 var BookOpen = _lazyIcon('BookOpen');
+var ChevronDown = _lazyIcon('ChevronDown');
 var ChevronLeft = _lazyIcon('ChevronLeft');
 var ChevronRight = _lazyIcon('ChevronRight');
+var ChevronUp = _lazyIcon('ChevronUp');
 var Ear = _lazyIcon('Ear');
 var List = _lazyIcon('List');
 var Loader2 = _lazyIcon('Loader2');
@@ -323,7 +336,7 @@ var Zap = _lazyIcon('Zap');
 // derived as (60000 / wpm) * chunkSize so throughput stays constant when the
 // user widens the window.
 // ============================================================================
-const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, onClose, isOpen }) => {
+const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, readingTheme, onClose, isOpen }) => {
     const { t } = useContext(LanguageContext);
     const dialogRef = useOverlayDialogFocus(isOpen);
     const isRtlPassage = useMemo(() => _isRtlText(text, language), [text, language]);
@@ -364,13 +377,17 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
         });
     }, []);
     const [theme, setThemeState] = useState(() => {
-        try { const v = localStorage.getItem('allo_focus_theme'); return ['warm', 'dark', 'sepia'].includes(v) ? v : 'warm'; } catch { return 'warm'; }
+        try { const v = localStorage.getItem('allo_focus_theme'); return ['warm', 'dark', 'sepia', 'highContrast'].includes(v) ? v : _defaultOverlayTheme(readingTheme); } catch { return _defaultOverlayTheme(readingTheme); }
     });
     const setTheme = useCallback((next) => {
-        const val = ['warm', 'dark', 'sepia'].includes(next) ? next : 'warm';
+        const val = ['warm', 'dark', 'sepia', 'highContrast'].includes(next) ? next : 'warm';
         setThemeState(val);
         try { localStorage.setItem('allo_focus_theme', val); } catch (_) {}
     }, []);
+    useEffect(() => {
+        try { if (localStorage.getItem('allo_focus_theme')) return; } catch (_) {}
+        setThemeState(_defaultOverlayTheme(readingTheme));
+    }, [readingTheme, isOpen]);
     const [focusColor, setFocusColorState] = useState(() => {
         try { const v = localStorage.getItem('allo_focus_color'); return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#dc2626'; } catch { return '#dc2626'; }
     });
@@ -399,9 +416,10 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
     }, []);
     useEffect(() => () => { if (announceTimerRef.current) clearTimeout(announceTimerRef.current); }, []);
     const themes = {
-        warm: { bg: '#fdfbf7', strong: '#111827', light: '#6b7280', accent: '#4f46e5', panel: 'rgba(255,255,255,0.85)' },
-        dark: { bg: '#0f172a', strong: '#f1f5f9', light: '#94a3b8', accent: '#818cf8', panel: 'rgba(15,23,42,0.85)' },
-        sepia: { bg: '#f4ecd8', strong: '#3b2a1a', light: '#6b5335', accent: '#b45309', panel: 'rgba(244,236,216,0.85)' }
+        warm: { bg: '#fdfbf7', strong: '#111827', light: '#6b7280', accent: '#4f46e5', accentText: '#ffffff', panel: 'rgba(255,255,255,0.85)' },
+        dark: { bg: '#0f172a', strong: '#f1f5f9', light: '#94a3b8', accent: '#818cf8', accentText: '#0f172a', panel: 'rgba(15,23,42,0.85)' },
+        sepia: { bg: '#f4ecd8', strong: '#3b2a1a', light: '#6b5335', accent: '#b45309', accentText: '#ffffff', panel: 'rgba(244,236,216,0.85)' },
+        highContrast: { bg: '#000000', strong: '#ffff00', light: '#fef08a', accent: '#facc15', accentText: '#000000', panel: '#000000' }
     };
     const c = themes[theme] || themes.warm;
     const colorOptions = [
@@ -607,7 +625,7 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
     };
 
     return (
-        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="focus-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg }}>
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="focus-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg }}>
             <a href="#focus-reader-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('focus-reader-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
@@ -615,34 +633,35 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
                         <ArrowLeft size={22} aria-hidden="true" />
                     </button>
                     <div className="flex flex-col">
-                        <h2 id="focus-reader-dialog-title" className="font-bold text-base" style={{ color: c.strong }}>{safeT(t, 'immersive.focus_mode', 'Focus Mode')}</h2>
+                        <h2 id="focus-reader-dialog-title" className="font-bold text-base" style={{ color: c.strong }}>{safeT(t, 'immersive.word_pacer', 'Word Pacer')}</h2>
                         <span className="text-xs" style={{ color: c.light }}>
-                            {chunks.length ? chunkIdx + 1 : 0} / {chunks.length} · {rsvp ? _alloW2T("immersive_reader.ui.single_word_rsvp", "single-word RSVP") : _alloW2T("immersive_reader.ui.word_chunks_bold_assist", "{v1}-word chunks · bold-assist", { v1: chunkSize })}{timeLeftLabel ? <> · <span data-focus-time-left="">{timeLeftLabel}</span></> : null}
+                            {chunks.length ? chunkIdx + 1 : 0} / {chunks.length} · {rsvp ? safeT(t, 'immersive.single_word_pace', '1 word at a time') : safeT(t, 'immersive.multi_word_pace', '{count} words at a time · bold start').replace('{count}', String(chunkSize))}{timeLeftLabel ? <> · <span data-focus-time-left="">{timeLeftLabel}</span></> : null}
                         </span>
                     </div>
                 </div>
                 <div className="flex items-center gap-4 flex-wrap text-xs font-bold" style={{ color: c.strong }}>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.light }}>WORDS</span>
+                        <span style={{ color: c.light }}>{safeT(t, 'immersive.words_label', 'Words')}</span>
                         <input aria-label={safeT(t, 'immersive.words_per_chunk_aria', 'Words per chunk')} aria-valuetext={chunkSize === 1 ? _alloW2T("immersive_reader.ui.1_word_rsvp", "1 word (RSVP)") : _alloW2T("immersive_reader.ui.words_per_chunk", "{v1} words per chunk", { v1: chunkSize })} type="range" min="1" max="6" value={chunkSize} onChange={e => setChunkSize(parseInt(e.target.value))} className="w-16 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-4 text-end">{chunkSize}</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.light }}>SPEED</span>
+                        <span style={{ color: c.light }}>{safeT(t, 'common.speed', 'Speed')}</span>
                         <input aria-label={safeT(t, 'common.speed', 'Words per minute')} aria-valuetext={_alloW2T("immersive_reader.ui.words_per_minute", "{v1} words per minute", { v1: wpm })} type="range" min="100" max="900" step="25" value={wpm} onChange={e => setWpm(parseInt(e.target.value))} className="w-28 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-16 text-end" title={_alloW2T("immersive_reader.ui.presentation_pace_not_a_fluency_score", "Presentation pace, not a fluency score. Word boundaries vary by language.")}>{wpm} {_alloW2T("immersive_reader.ui.wpm", "wpm")}</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.light }}>{_alloW2T("immersive_reader.ui.size", "SIZE")}</span>
+                        <span style={{ color: c.light }}>{safeT(t, 'settings.text.size', 'Size')}</span>
                         <input data-focus-size-control="" aria-label={safeT(t, 'immersive.focus_size_aria', 'Text size')} aria-valuetext={`${focusSize}%`} type="range" min="80" max="180" step="10" value={focusSize} onChange={e => updateFocusSize(parseInt(e.target.value, 10))} className="w-20 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-11 text-end" data-focus-size-out="">{focusSize}%</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.light }}>THEME</span>
+                        <span style={{ color: c.light }}>{_alloW2T("immersive_reader.ui.theme", "Theme")}</span>
                         <select aria-label={_alloW2T("immersive_reader.ui.theme", "Theme")} value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ borderColor: c.light, background: c.bg, color: c.strong }}>
                             <option value="warm">{_alloW2T("immersive_reader.ui.warm", "☀ Warm")}</option>
                             <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
                             <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
+                            <option value="highContrast">{safeT(t, 'immersive.theme_contrast', '◐ Contrast')}</option>
                         </select>
                     </label>
                     <button type="button"
@@ -656,14 +675,14 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
                     </button>
                     {rsvp && (
                         <div className="flex items-center gap-2">
-                            <span style={{ color: c.light }}>FOCUS</span>
-                            <div className="flex gap-1" role="group" aria-label={safeT(t, 'immersive.focus_color_group', 'Focus letter color')}>
+                            <span style={{ color: c.light }}>{safeT(t, 'immersive.anchor_color', 'Anchor color')}</span>
+                            <div className="flex gap-1" role="group" aria-label={safeT(t, 'immersive.focus_color_group', 'Anchor letter color')}>
                                 {colorOptions.map(opt => (
                                     <button type="button"
                                         key={opt.value}
                                         onClick={() => setFocusColor(opt.value)}
                                         aria-pressed={focusColor === opt.value}
-                                        aria-label={_alloW2T("immersive_reader.ui.focus_color", "Focus color {v1}", { v1: opt.name })}
+                                        aria-label={_alloW2T("immersive_reader.ui.focus_color", "Anchor color {v1}", { v1: opt.name })}
                                         className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${focusColor === opt.value ? 'scale-110' : 'border-transparent'}`}
                                         style={{ backgroundColor: opt.value, borderColor: focusColor === opt.value ? c.strong : 'transparent' }}
                                         title={opt.name}
@@ -718,7 +737,7 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
                 </button>
                 <button type="button" onClick={handlePlayToggle} disabled={!chunks.length} aria-pressed={isPlaying}
                     className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-2 text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style={{ color: '#ffffff', borderColor: c.accent, backgroundColor: c.accent }}>
+                    style={{ color: c.accentText || '#ffffff', borderColor: c.accent, backgroundColor: c.accent }}>
                     {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {isPlaying ? safeT(t, 'common.pause', 'Pause') : safeT(t, 'common.play', 'Play')}
                 </button>
                 <button type="button" onClick={() => moveChunk(1)} disabled={!chunks.length || chunkIdx >= chunks.length - 1}
@@ -741,13 +760,13 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, o
     );
 });
 
-const ImmersiveToggleButton = React.memo(({ active, onClick, settingKey, toggleSetting, title, children, activeColor = "bg-indigo-600 text-white", ...props }) => (
+const ImmersiveToggleButton = React.memo(({ active, onClick, settingKey, toggleSetting, title, children, activeColor = "bg-indigo-600 text-white", inactiveClass = "bg-slate-100 text-slate-600 hover:bg-slate-200", ...props }) => (
     <button type="button"
       onClick={settingKey ? () => toggleSetting(settingKey) : onClick}
       title={title}
       aria-pressed={!!active}
       className={`min-h-11 px-2.5 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait ${
-        active ? activeColor : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        active ? activeColor : inactiveClass
       }`}
       {...props}
     >
@@ -764,8 +783,21 @@ function _irAiUsable(kind, fn) {
   return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
 }
 
-const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackRate, setPlaybackRate, lineHeight, setLineHeight, letterSpacing, setLetterSpacing , isSpeedReaderActive, onToggleSpeedReader, isChunkReaderActive, onToggleChunkReader, chunkReaderIdx, setChunkReaderIdx, chunkReaderAutoPlay, setChunkReaderAutoPlay, chunkReaderSpeed, setChunkReaderSpeed, totalSentences, interactionMode, setInteractionMode, isBionicReaderActive, onToggleBionicReader, isCrawlReaderActive, onToggleCrawlReader, isKaraokeOverlayActive, onToggleKaraokeOverlay, chunkReaderReadAlong, onToggleChunkReaderReadAlong, chunkReaderMood, setChunkReaderMood, onGeneratePOS, isGeneratingPOS, posReady, posOnDevice, onGenerateSyllables, isGeneratingSyllables, syllablesReady, syllablesOnDevice, isFocusReaderActive, onToggleFocusReader, picturesOnTap, onTogglePicturesOnTap }) => {
-  // Back-compat: if the parent hasn't upgraded to the unified Focus Mode prop
+const _IMMERSIVE_THEME_FALLBACK = {
+  default: { bgColor: '#ffffff', fontColor: '#1e293b', label: 'Default' },
+  warm: { bgColor: '#fff1e6', fontColor: '#432714', label: 'Warm' },
+  sepia: { bgColor: '#f3eadb', fontColor: '#2a1f13', label: 'Sepia' },
+  dark: { bgColor: '#1a1a2e', fontColor: '#e2e8f0', label: 'Dark' },
+  highContrast: { bgColor: '#000000', fontColor: '#ffff00', label: 'Contrast' },
+  blue: { bgColor: '#eef5fc', fontColor: '#16304b', label: 'Blue' },
+  green: { bgColor: '#eef7ec', fontColor: '#123f21', label: 'Green' },
+  rose: { bgColor: '#fdf0f4', fontColor: '#561530', label: 'Rose' },
+  dyslexia: { bgColor: '#fcf8e4', fontColor: '#3f3b31', label: 'Easy Read' },
+  dim: { bgColor: '#adb3bd', fontColor: '#000000', label: 'Dim' },
+};
+
+const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackRate, setPlaybackRate, lineHeight, setLineHeight, letterSpacing, setLetterSpacing , isSpeedReaderActive, onToggleSpeedReader, isChunkReaderActive, onToggleChunkReader, chunkReaderIdx, setChunkReaderIdx, chunkReaderAutoPlay, setChunkReaderAutoPlay, chunkReaderSpeed, setChunkReaderSpeed, totalSentences, interactionMode, setInteractionMode, isBionicReaderActive, onToggleBionicReader, isCrawlReaderActive, onToggleCrawlReader, isKaraokeOverlayActive, onToggleKaraokeOverlay, chunkReaderReadAlong, onToggleChunkReaderReadAlong, chunkReaderMood, setChunkReaderMood, onGeneratePOS, isGeneratingPOS, posReady, posOnDevice, onGenerateSyllables, isGeneratingSyllables, syllablesReady, syllablesOnDevice, isFocusReaderActive, onToggleFocusReader, picturesOnTap, onTogglePicturesOnTap, readingTheme }) => {
+  // Back-compat: if the parent hasn't upgraded to the unified Word Pacer prop
   // yet, synthesize it from the two legacy props (Speed Read and Chunk Stream).
   const focusReaderActive = (typeof isFocusReaderActive === 'boolean')
     ? isFocusReaderActive
@@ -774,35 +806,55 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     || onToggleSpeedReader
     || onToggleBionicReader;
   const { t } = useContext(LanguageContext);
-                const presets = {
-                  'warm': { bgColor: '#fdfbf7', fontColor: '#1e293b' },
-                  'dark': { bgColor: '#1a1a2e', fontColor: '#e2e8f0' },
-                  'high-contrast': { bgColor: '#000000', fontColor: '#ffff00' },
-                  'sepia': { bgColor: '#f4ecd8', fontColor: '#5c4033' },
-                  'blue-wash': { bgColor: '#d6eaf8', fontColor: '#1b2631' },
-                  'green-tint': { bgColor: '#e8f5e9', fontColor: '#1b5e20' },
-                  'rose': { bgColor: '#fce4ec', fontColor: '#880e4f' },
-                };
 
-  const [settingsExpanded, setSettingsExpanded] = useState(true);
-  const toggleSetting = useCallback((key) => setSettings(prev => {
-    const nextVal = !prev[key];
-    if (key === 'wideText') { try { localStorage.setItem('allo_immersive_wide_text', nextVal ? '1' : '0'); } catch (_) {} }
-    return { ...prev, [key]: nextVal };
-  }), [setSettings]);
-  // POS buttons trigger lazy Gemini tagging the first time any of them is pressed.
-  // Subsequent presses (after `posReady` flips true) are a plain toggle. If POS
-  // generation is in-flight, we still toggle the setting so the color turns on
-  // immediately and starts highlighting the moment tagging finishes — the user
-  // doesn't have to click again.
-  // Tagged text already present keeps the toggles; otherwise they need usable AI.
+  const fontLib = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary) || null;
+  const hasSharedReadingSettings = !!(fontLib && typeof fontLib.readingSettingsAvailable === 'function' && fontLib.readingSettingsAvailable() && typeof fontLib.openReadingSettings === 'function');
+  const [openMenu, setOpenMenu] = useState(null);
+  const toolbarRef = useRef(null);
+  const modeBtnRef = useRef(null);
+  const aidsBtnRef = useRef(null);
+  const appearanceBtnRef = useRef(null);
+  const readingSettingsHandleRef = useRef(null);
+
+  useEffect(() => () => {
+    try { readingSettingsHandleRef.current?.close?.(false); } catch (_) {}
+    readingSettingsHandleRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    if (!openMenu) return undefined;
+    const onPointerDown = (e) => {
+      if (toolbarRef.current && !toolbarRef.current.contains(e.target)) setOpenMenu(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [openMenu]);
+
+  const handlePanelKeyDown = useCallback((e, openerRef) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    setOpenMenu(null);
+    try { openerRef?.current?.focus?.(); } catch (_) {}
+  }, []);
+
+  const toggleSetting = useCallback((key) => {
+    if (typeof setSettings !== 'function') return;
+    setSettings(prev => {
+      const nextVal = !prev[key];
+      if (key === 'wideText') { try { localStorage.setItem('allo_immersive_wide_text', nextVal ? '1' : '0'); } catch (_) {} }
+      return { ...prev, [key]: nextVal };
+    });
+  }, [setSettings]);
+
   const _irAiOk = _irAiUsable('text', typeof window !== 'undefined' ? window.callGemini : null);
   const posAvailable = !!posReady || !!posOnDevice || _irAiOk;
-  const syllablesAvailable = !!syllablesReady || !!syllablesOnDevice || !!posReady || _irAiOk;
+  const hasGlobalSyllables = typeof window !== 'undefined' && typeof window.__alloSetSyllables === 'function';
+  const syllablesAvailable = !!syllablesReady || !!syllablesOnDevice || !!posReady || _irAiOk || hasGlobalSyllables;
+
   const handlePosToggle = useCallback((settingKey) => {
     if (!posAvailable) return;
     if (!posReady && onGeneratePOS && !isGeneratingPOS) {
-      // Fire-and-forget: flip the color immediately, and revert if generation rejects.
       try {
         Promise.resolve(onGeneratePOS()).catch(err => {
           console.warn('[Immersive] POS gen failed:', err);
@@ -815,355 +867,754 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     }
     toggleSetting(settingKey);
   }, [posAvailable, posReady, onGeneratePOS, isGeneratingPOS, toggleSetting]);
-  // Syllable toggle: same lazy-generation pattern as POS, but falls back to the
-  // POS generator when a dedicated syllable handler isn't provided — the POS
-  // Gemini prompt already adds syllable markers, so one call populates both.
+
   const handleSyllableToggle = useCallback(() => {
+    const nextVal = !settings.showSyllables;
+    if (hasGlobalSyllables) {
+      try { window.__alloSetSyllables(nextVal); } catch (_) {}
+    }
     const gen = onGenerateSyllables || onGeneratePOS;
     const ready = syllablesReady || posReady;
     const busy = isGeneratingSyllables || isGeneratingPOS;
-    if (!ready && gen && !busy) {
+    if (nextVal && !ready && gen && !busy) {
       try {
         Promise.resolve(gen()).catch(err => {
           console.warn('[Immersive] Syllable gen failed:', err);
-          toggleSetting('showSyllables');
+          if (!hasGlobalSyllables) toggleSetting('showSyllables');
         });
       } catch (err) {
         console.warn('[Immersive] Syllable gen failed:', err);
-        return;
+        if (!hasGlobalSyllables) return;
       }
     }
     toggleSetting('showSyllables');
-  }, [onGenerateSyllables, onGeneratePOS, syllablesReady, posReady, isGeneratingSyllables, isGeneratingPOS, toggleSetting]);
+  }, [settings.showSyllables, hasGlobalSyllables, onGenerateSyllables, onGeneratePOS, syllablesReady, posReady, isGeneratingSyllables, isGeneratingPOS, toggleSetting]);
+
+  const activeModeLabel = isKaraokeOverlayActive
+    ? safeT(t, 'immersive.audio_read_along', 'Audio Read-Along')
+    : focusReaderActive
+      ? safeT(t, 'immersive.word_pacer', 'Word Pacer')
+      : isCrawlReaderActive
+        ? safeT(t, 'immersive.teleprompter', 'Teleprompter')
+        : isChunkReaderActive
+          ? safeT(t, 'immersive.sentence_stepper', 'Sentence stepper')
+          : null;
+
+  const activeAidsCount = [
+    !!settings.wideText,
+    !!settings.showSyllables,
+    !!settings.showNouns,
+    !!settings.showVerbs,
+    !!settings.showAdjectives,
+    !!settings.showAdverbs,
+    !!picturesOnTap,
+    interactionMode === 'define' || interactionMode === 'phonics',
+  ].filter(Boolean).length;
+
+  const themePalettes = useMemo(() => {
+    const shared = fontLib && fontLib.READING_THEME_PALETTES;
+    const out = {};
+    Object.keys(_IMMERSIVE_THEME_FALLBACK).forEach(key => {
+      const fb = _IMMERSIVE_THEME_FALLBACK[key];
+      const sp = shared && shared[key];
+      out[key] = { bgColor: sp ? sp.bg : fb.bgColor, fontColor: sp ? sp.fg : fb.fontColor, label: fb.label };
+    });
+    return out;
+  }, [fontLib]);
+
+  const activeFallbackTheme = useMemo(() => {
+    if (readingTheme && themePalettes[readingTheme]) return readingTheme;
+    const matched = Object.keys(themePalettes).find(k => themePalettes[k].bgColor === settings.bgColor && themePalettes[k].fontColor === settings.fontColor);
+    if (matched) return matched;
+    if (settings.bgColor === '#fdfbf7') return 'warm';
+    return 'default';
+  }, [readingTheme, themePalettes, settings.bgColor, settings.fontColor]);
+
+  const [globalAidSummary, setGlobalAidSummary] = useState([]);
+  useEffect(() => {
+    const readSummary = () => {
+      const g = (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? window.__alloReadingSettings.get()
+        : null;
+      const items = [];
+      if (g ? g.bionic : settings.bionic) items.push(safeT(t, 'settings.text.bionic', 'Bionic Reading'));
+      if (g && g.readingRuler) items.push(safeT(t, 'reading_settings.ruler', 'Reading ruler'));
+      if (g && g.colorOverlay && g.colorOverlay !== 'none') items.push(safeT(t, 'reading_settings.overlay', 'Color overlay'));
+      setGlobalAidSummary(items);
+    };
+    readSummary();
+    const api = typeof window !== 'undefined' ? window.__alloReadingSettings : null;
+    const unsub = api && typeof api.subscribe === 'function' ? api.subscribe(readSummary) : null;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', readSummary);
+    }
+    return () => {
+      if (typeof unsub === 'function') { try { unsub(); } catch (_) {} }
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', readSummary);
+      }
+    };
+  }, [settings.bionic, t]);
+
+  const isHighContrastToolbar = readingTheme === 'highContrast'
+    || (String(settings.bgColor || '').toLowerCase() === '#000000' && String(settings.fontColor || '').toLowerCase() === '#ffff00');
+  const isDarkToolbar = !isHighContrastToolbar && (readingTheme === 'dark' || (typeof _isDarkHex === 'function' && _isDarkHex(settings.bgColor)));
+  const toolbarTone = isHighContrastToolbar ? 'high-contrast' : isDarkToolbar ? 'dark' : 'light';
+  const barSurfaceClass = isHighContrastToolbar
+    ? 'bg-black border-b-2 border-yellow-400 text-yellow-300'
+    : isDarkToolbar
+      ? 'bg-slate-900 border-b border-slate-700 text-slate-100'
+      : 'bg-white border-b border-slate-200 text-slate-800';
+  const neutralBtnClass = isHighContrastToolbar
+    ? 'bg-black text-yellow-300 border border-yellow-400 hover:bg-yellow-400 hover:text-black'
+    : isDarkToolbar
+      ? 'bg-slate-800 text-slate-100 border border-slate-600 hover:bg-slate-700'
+      : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+  const titleTextClass = isHighContrastToolbar ? 'text-yellow-300' : isDarkToolbar ? 'text-slate-100' : 'text-slate-800';
+  const panelDividerClass = isHighContrastToolbar ? 'border-yellow-400/70' : isDarkToolbar ? 'border-slate-700' : 'border-slate-200';
+  const sectionHeadingClass = isHighContrastToolbar ? 'text-yellow-300' : isDarkToolbar ? 'text-slate-300' : 'text-slate-600';
+  const cardInactiveClass = isHighContrastToolbar
+    ? 'bg-black border-yellow-400 text-yellow-300 hover:bg-yellow-400/15'
+    : isDarkToolbar
+      ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+      : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100';
+  const cardDescClass = isHighContrastToolbar ? 'text-yellow-200' : isDarkToolbar ? 'text-slate-300' : 'text-slate-600';
+  const selectControlClass = isHighContrastToolbar
+    ? 'bg-black border-yellow-400 text-yellow-300 hover:bg-yellow-400/15'
+    : isDarkToolbar
+      ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+      : 'bg-slate-100 border-slate-400 text-slate-700 hover:bg-slate-200';
+
+  const handleOpenReadingSettings = useCallback((e) => {
+    if (hasSharedReadingSettings) {
+      setOpenMenu(null);
+      readingSettingsHandleRef.current = fontLib.openReadingSettings({
+        opener: e.currentTarget,
+        t,
+        onClose: () => { readingSettingsHandleRef.current = null; },
+      });
+      return;
+    }
+    setOpenMenu(prev => prev === 'appearance' ? null : 'appearance');
+  }, [hasSharedReadingSettings, fontLib, t]);
+
+  const activeTapModeLabel = interactionMode === 'define'
+    ? safeT(t, 'immersive.word_meaning', safeT(t, 'immersive.define', 'Word meaning'))
+    : interactionMode === 'phonics'
+      ? safeT(t, 'immersive.word_sounds', safeT(t, 'immersive.sounds', 'Word sounds'))
+      : null;
+
+  const readingSettingsTitle = globalAidSummary.length > 0
+    ? `${safeT(t, 'reading_settings.title', 'Reading settings')} (${globalAidSummary.join(', ')})`
+    : safeT(t, 'reading_settings.title', 'Reading settings');
+
   return (
-    <div data-immersive-toolbar className="sticky top-0 z-[220] p-3 bg-white border-b border-slate-200 shadow-sm shrink-0">
+    <div ref={toolbarRef} data-immersive-toolbar data-toolbar-theme={toolbarTone} className={`sticky top-0 z-[220] px-3 py-2 shadow-sm shrink-0 transition-colors motion-reduce:transition-none ${barSurfaceClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-bold text-slate-800 text-sm">{safeT(t, 'immersive.title', 'Immersive Reader')}</h2>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setSettingsExpanded(value => !value)} aria-expanded={settingsExpanded} aria-controls="immersive-reader-settings" className="min-h-11 px-3 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><Settings2 size={14} aria-hidden="true" className="inline me-1"/>{safeT(t, 'common.settings', 'Settings')}</button>
-      <button type="button" aria-label={safeT(t, 'immersive.close', 'Close Immersive Reader')}
-        onClick={onClose}
-        title={safeT(t, 'immersive.close', 'Close Immersive Reader')}
-        className="min-h-11 min-w-11 shrink-0 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-      >
-        <X size={18} aria-hidden="true" />
-      </button>
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={safeT(t, 'immersive.back_to_text', 'Back to text')}
+            title={safeT(t, 'immersive.close', 'Close Immersive Reader')}
+            className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>{safeT(t, 'immersive.back_to_text', 'Back to text')}</span>
+          </button>
+          <h2 className={`font-bold text-sm truncate ${titleTextClass}`}>{safeT(t, 'immersive.title', 'Immersive Reader')}</h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {setInteractionMode && activeTapModeLabel && openMenu !== 'aids' && (
+            <button
+              type="button"
+              data-immersive-active-tap-pill={interactionMode}
+              onClick={() => setInteractionMode('read')}
+              title={safeT(t, 'immersive.tap_mode_badge_reset', 'Return tap-a-word to Listen')}
+              aria-label={`${activeTapModeLabel} — ${safeT(t, 'immersive.tap_mode_badge_reset', 'Return tap-a-word to Listen')}`}
+              className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
+                interactionMode === 'define'
+                  ? 'bg-yellow-400 text-slate-950 hover:bg-yellow-300'
+                  : 'bg-emerald-700 text-white hover:bg-emerald-800'
+              }`}
+            >
+              {interactionMode === 'define' ? <BookOpen size={13} aria-hidden="true" /> : <Ear size={13} aria-hidden="true" />}
+              <span>{activeTapModeLabel}</span>
+              <span aria-hidden="true" className="ms-0.5 font-black">×</span>
+            </button>
+          )}
+
+          <button
+            ref={modeBtnRef}
+            type="button"
+            data-immersive-menu="mode"
+            data-help-key="immersive_reading_mode"
+            onClick={() => setOpenMenu(prev => prev === 'mode' ? null : 'mode')}
+            aria-expanded={openMenu === 'mode'}
+            aria-controls="immersive-reading-mode-panel"
+            className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
+              openMenu === 'mode' || activeModeLabel
+                ? (isHighContrastToolbar ? 'bg-yellow-400 text-black border border-yellow-400' : 'bg-indigo-600 text-white shadow-sm')
+                : neutralBtnClass
+            }`}
+          >
+            <BookOpen size={14} aria-hidden="true" />
+            <span>{activeModeLabel || safeT(t, 'immersive.reading_mode', 'Reading mode')}</span>
+            {openMenu === 'mode' ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+          </button>
+
+          <button
+            ref={aidsBtnRef}
+            type="button"
+            data-immersive-menu="aids"
+            data-help-key="immersive_word_grammar"
+            onClick={() => setOpenMenu(prev => prev === 'aids' ? null : 'aids')}
+            aria-expanded={openMenu === 'aids'}
+            aria-controls="immersive-word-grammar-panel"
+            className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
+              openMenu === 'aids' || activeAidsCount > 0
+                ? (isHighContrastToolbar
+                    ? 'bg-yellow-400 text-black border border-yellow-400'
+                    : isDarkToolbar
+                      ? 'bg-indigo-900 text-indigo-100 border border-indigo-400'
+                      : 'bg-indigo-50 text-indigo-800 border border-indigo-200')
+                : neutralBtnClass
+            }`}
+          >
+            <Settings2 size={14} aria-hidden="true" />
+            <span>{safeT(t, 'immersive.word_grammar', 'Word & grammar')}</span>
+            {activeAidsCount > 0 && (
+              <span className={`inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold tabular-nums ${isHighContrastToolbar ? 'bg-black text-yellow-300' : 'bg-indigo-600 text-white'}`}>{activeAidsCount}</span>
+            )}
+            {openMenu === 'aids' ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+          </button>
+
+          <button
+            ref={appearanceBtnRef}
+            type="button"
+            data-immersive-reading-settings=""
+            data-help-key="immersive_reading_settings"
+            data-reading-settings-active-count={globalAidSummary.length || undefined}
+            onClick={handleOpenReadingSettings}
+            aria-haspopup={hasSharedReadingSettings ? 'dialog' : undefined}
+            aria-expanded={hasSharedReadingSettings ? undefined : openMenu === 'appearance'}
+            aria-controls={hasSharedReadingSettings ? undefined : 'immersive-appearance-panel'}
+            title={readingSettingsTitle}
+            className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
+              openMenu === 'appearance'
+                ? (isHighContrastToolbar ? 'bg-yellow-400 text-black border border-yellow-400' : 'bg-indigo-600 text-white shadow-sm')
+                : neutralBtnClass
+            }`}
+          >
+            <span aria-hidden="true" className="font-serif font-extrabold text-sm leading-none">Aa</span>
+            <span>{safeT(t, 'reading_settings.title', 'Reading settings')}</span>
+            {globalAidSummary.length > 0 && (
+              <span
+                aria-hidden="true"
+                className={`inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold tabular-nums ${
+                  isHighContrastToolbar ? 'bg-yellow-400 text-black' : 'bg-indigo-600 text-white'
+                }`}
+              >
+                {globalAidSummary.length}
+              </span>
+            )}
+          </button>
         </div>
       </div>
-      <div id="immersive-reader-settings" hidden={!settingsExpanded} className={settingsExpanded ? "flex flex-wrap items-center gap-3 max-h-[35vh] overflow-y-auto mt-2 pb-2" : "hidden"}>
-        <span className="text-xs font-bold text-slate-600 uppercase tracking-wider flex flex-wrap items-center gap-2 min-w-0">
-            <Settings2 size={14} aria-hidden="true"/> {safeT(t, 'immersive.title', 'Immersive Reader')}
-        </span>
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-slate-700">{safeT(t, 'immersive.text_size', 'Text Size')}</span>
-            <div className="flex items-center gap-1.5">
-                <span className="text-xs text-slate-600" aria-hidden="true">A</span>
-                <input aria-label={safeT(t, 'immersive.text_size', 'Text size')}
-                    type="range"
-                    min="12"
-                    max="48"
-                    value={settings.textSize}
-                    aria-valuetext={`${settings.textSize}px`}
-                    onChange={(e) => setSettings(prev => ({...prev, textSize: parseInt(e.target.value)}))}
-                    className="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-                    title={safeT(t, 'immersive.text_size', 'Text size')}
-                />
-                <span className="text-sm font-bold text-slate-700" aria-hidden="true">A</span>
-                <span className="text-xs font-semibold text-slate-600 tabular-nums min-w-[2.5rem]" aria-hidden="true">{settings.textSize}px</span>
+
+      {/* Disclosure Panel 1: Reading mode */}
+      <div
+        id="immersive-reading-mode-panel"
+        data-immersive-panel="mode"
+        hidden={openMenu !== 'mode'}
+        onKeyDown={(e) => handlePanelKeyDown(e, modeBtnRef)}
+        className={openMenu === 'mode' ? `mt-2 pt-2.5 pb-1 border-t ${panelDividerClass} max-h-[60vh] overflow-y-auto` : 'hidden'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-immersive-mode-option="full"
+            aria-pressed={!isChunkReaderActive && !isKaraokeOverlayActive && !focusReaderActive && !isCrawlReaderActive}
+            onClick={() => {
+              if (isChunkReaderActive && typeof onToggleChunkReader === 'function') onToggleChunkReader();
+              setOpenMenu(null);
+            }}
+            className={`min-h-11 text-start p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
+              !isChunkReaderActive && !isKaraokeOverlayActive && !focusReaderActive && !isCrawlReaderActive
+                ? (isHighContrastToolbar ? 'bg-yellow-400 border-yellow-400 text-black' : isDarkToolbar ? 'bg-indigo-950 border-indigo-400 text-indigo-100' : 'bg-indigo-50 border-indigo-400 text-indigo-950')
+                : cardInactiveClass
+            }`}
+          >
+            <div className="flex items-center gap-1.5 text-xs font-bold">
+              <BookOpen size={14} aria-hidden="true" className="shrink-0" />
+              <span>{safeT(t, 'immersive.mode_full_page', 'Full page')}</span>
             </div>
+            <div className={`text-xs mt-0.5 leading-snug ${!isChunkReaderActive && !isKaraokeOverlayActive && !focusReaderActive && !isCrawlReaderActive && isHighContrastToolbar ? 'text-black' : cardDescClass}`}>{safeT(t, 'immersive.mode_full_page_desc', 'Read the whole passage with tap-a-word and grammar aids')}</div>
+          </button>
+
+          {typeof onToggleChunkReader === 'function' && (
+            <button
+              type="button"
+              data-immersive-mode-option="stepper"
+              data-help-key="immersive_chunk_reader"
+              aria-pressed={!!isChunkReaderActive}
+              onClick={() => {
+                onToggleChunkReader();
+                setOpenMenu(null);
+              }}
+              className={`min-h-11 text-start p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
+                isChunkReaderActive
+                  ? (isHighContrastToolbar ? 'bg-yellow-400 border-yellow-400 text-black' : isDarkToolbar ? 'bg-emerald-950 border-emerald-400 text-emerald-100' : 'bg-emerald-50 border-emerald-500 text-emerald-950')
+                  : cardInactiveClass
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <List size={14} aria-hidden="true" className="shrink-0" />
+                <span>{safeT(t, 'immersive.sentence_stepper', safeT(t, 'immersive.chunk_read', 'Sentence stepper'))}</span>
+              </div>
+              <div className={`text-xs mt-0.5 leading-snug ${isChunkReaderActive && isHighContrastToolbar ? 'text-black' : cardDescClass}`}>{safeT(t, 'immersive.sentence_stepper_desc', 'One sentence at a time on this page — keeps grammar & word tap active')}</div>
+            </button>
+          )}
+
+          {typeof onToggleKaraokeOverlay === 'function' && (
+            <button
+              type="button"
+              data-immersive-mode-option="read-along"
+              data-help-key="immersive_karaoke_overlay"
+              aria-pressed={!!isKaraokeOverlayActive}
+              title={safeT(t, 'immersive.focus_reader_title', 'Audio Read-Along — full-screen narrated view with sentence highlighting and practice recording')}
+              onClick={() => {
+                setOpenMenu(null);
+                onToggleKaraokeOverlay();
+              }}
+              className={`min-h-11 text-start p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2 ${
+                isKaraokeOverlayActive
+                  ? (isHighContrastToolbar ? 'bg-yellow-400 border-yellow-400 text-black' : isDarkToolbar ? 'bg-fuchsia-950 border-fuchsia-400 text-fuchsia-100' : 'bg-fuchsia-50 border-fuchsia-500 text-fuchsia-950')
+                  : cardInactiveClass
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <Volume2 size={14} aria-hidden="true" className="shrink-0" />
+                <span>{safeT(t, 'immersive.audio_read_along', safeT(t, 'immersive.focus_reader', 'Audio Read-Along'))}</span>
+              </div>
+              <div className={`text-xs mt-0.5 leading-snug ${isKaraokeOverlayActive && isHighContrastToolbar ? 'text-black' : cardDescClass}`}>{safeT(t, 'immersive.audio_read_along_desc', 'Full-screen narrated view with word highlighting and practice recording')}</div>
+            </button>
+          )}
+
+          {typeof toggleFocusReader === 'function' && (
+            <button
+              type="button"
+              data-immersive-mode-option="word-pacer"
+              data-help-key="immersive_focus_mode"
+              aria-pressed={!!focusReaderActive}
+              title={safeT(t, 'immersive.focus_mode_title', 'Word Pacer — flash 1–6 words at your pace with an optional anchor letter')}
+              onClick={() => {
+                setOpenMenu(null);
+                toggleFocusReader();
+              }}
+              className={`min-h-11 text-start p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 ${
+                focusReaderActive
+                  ? (isHighContrastToolbar ? 'bg-yellow-400 border-yellow-400 text-black' : isDarkToolbar ? 'bg-sky-950 border-sky-400 text-sky-100' : 'bg-sky-50 border-sky-500 text-sky-950')
+                  : cardInactiveClass
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <Zap size={14} aria-hidden="true" className="shrink-0" />
+                <span>{safeT(t, 'immersive.word_pacer', safeT(t, 'immersive.focus_mode', 'Word Pacer'))}</span>
+              </div>
+              <div className={`text-xs mt-0.5 leading-snug ${focusReaderActive && isHighContrastToolbar ? 'text-black' : cardDescClass}`}>{safeT(t, 'immersive.word_pacer_desc', 'Flash 1–6 words at your pace with an optional anchor letter')}</div>
+            </button>
+          )}
+
+          {typeof onToggleCrawlReader === 'function' && (
+            <button
+              type="button"
+              data-immersive-mode-option="teleprompter"
+              data-help-key="immersive_perspective_crawl"
+              aria-pressed={!!isCrawlReaderActive}
+              title={safeT(t, 'immersive.teleprompter', safeT(t, 'immersive.cinematic_crawl', 'Teleprompter'))}
+              onClick={() => {
+                setOpenMenu(null);
+                onToggleCrawlReader();
+              }}
+              className={`min-h-11 text-start p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 ${
+                isCrawlReaderActive
+                  ? (isHighContrastToolbar ? 'bg-yellow-400 border-yellow-400 text-black' : isDarkToolbar ? 'bg-amber-950 border-amber-400 text-amber-100' : 'bg-amber-50 border-amber-500 text-amber-950')
+                  : cardInactiveClass
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <ArrowUp size={14} aria-hidden="true" className="shrink-0" />
+                <span>{safeT(t, 'immersive.teleprompter', safeT(t, 'immersive.cinematic_crawl', 'Teleprompter'))}</span>
+              </div>
+              <div className={`text-xs mt-0.5 leading-snug ${isCrawlReaderActive && isHighContrastToolbar ? 'text-black' : cardDescClass}`}>{safeT(t, 'immersive.teleprompter_desc', 'Steady upward scrolling text for hands-free reading')}</div>
+            </button>
+          )}
         </div>
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <ImmersiveToggleButton toggleSetting={toggleSetting}
+      </div>
+
+      {/* Disclosure Panel 2: Word & grammar */}
+      <div
+        id="immersive-word-grammar-panel"
+        data-immersive-panel="aids"
+        hidden={openMenu !== 'aids'}
+        onKeyDown={(e) => handlePanelKeyDown(e, aidsBtnRef)}
+        className={openMenu === 'aids' ? `mt-2 pt-2.5 pb-1 border-t ${panelDividerClass} max-h-[60vh] overflow-y-auto flex flex-col gap-3` : 'hidden'}
+      >
+        {setInteractionMode && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={safeT(t, 'immersive.tap_mode', 'Tap a word to')}>
+            <span className={`text-xs font-bold uppercase tracking-wider min-w-[7rem] ${sectionHeadingClass}`}>{safeT(t, 'immersive.tap_mode', 'Tap a word to')}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setInteractionMode('read')}
+                aria-pressed={interactionMode !== 'define' && interactionMode !== 'phonics'}
+                title={safeT(t, 'immersive.tap_speak', 'Tap a word to hear it read aloud')}
+                className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${interactionMode !== 'define' && interactionMode !== 'phonics' ? 'bg-indigo-600 text-white shadow-sm' : neutralBtnClass}`}
+              >
+                <Volume2 size={12} aria-hidden="true" /> {safeT(t, 'immersive.listen', safeT(t, 'immersive.speak', 'Listen'))}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInteractionMode('define')}
+                aria-pressed={interactionMode === 'define'}
+                title={safeT(t, 'immersive.tap_define', 'Tap a word to see its meaning and picture')}
+                className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${interactionMode === 'define' ? 'bg-yellow-400 text-slate-900 shadow-sm' : neutralBtnClass}`}
+              >
+                <BookOpen size={12} aria-hidden="true" /> {safeT(t, 'immersive.word_meaning', safeT(t, 'immersive.define', 'Word meaning'))}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInteractionMode('phonics')}
+                aria-pressed={interactionMode === 'phonics'}
+                title={safeT(t, 'immersive.tap_phonics', 'Tap a word to hear syllables and pronunciation')}
+                className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${interactionMode === 'phonics' ? 'bg-emerald-700 text-white shadow-sm' : neutralBtnClass}`}
+              >
+                <Ear size={12} aria-hidden="true" /> {safeT(t, 'immersive.word_sounds', safeT(t, 'immersive.sounds', 'Word sounds'))}
+              </button>
+              {typeof onTogglePicturesOnTap === 'function' && (
+                <button
+                  type="button"
+                  data-pictures-on-tap-toggle
+                  onClick={onTogglePicturesOnTap}
+                  aria-pressed={!!picturesOnTap}
+                  title={safeT(t, 'immersive.pictures_on_tap_title', 'Show an offline picture when you tap a word (no AI)')}
+                  className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${picturesOnTap ? 'bg-sky-700 text-white shadow-sm' : neutralBtnClass}`}
+                >
+                  {safeT(t, 'immersive.pictures_on_tap', 'Picture on tap')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-xs font-bold uppercase tracking-wider min-w-[7rem] ${sectionHeadingClass}`}>{safeT(t, 'immersive.syllables', 'Syllables')} &amp; {safeT(t, 'immersive.wide_text', 'Wide spacing')}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {syllablesAvailable && (
+              <ImmersiveToggleButton
+                toggleSetting={toggleSetting}
+                active={settings.showSyllables}
+                onClick={handleSyllableToggle}
+                inactiveClass={neutralBtnClass}
+                title={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady)) ? _alloW2T("immersive_reader.ui.generating_syllable_markers", "Generating syllable markers…") : safeT(t, 'immersive.toggle_syllables', 'Toggle syllable breaks')}
+                data-help-key="immersive_syllables"
+                disabled={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady && !posReady)) && !settings.showSyllables}
+              >
+                {safeT(t, 'immersive.syllables', 'Syllables')}{(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady && !posReady)) && settings.showSyllables ? ' …' : ''}
+              </ImmersiveToggleButton>
+            )}
+            <ImmersiveToggleButton
+              toggleSetting={toggleSetting}
               active={settings.wideText}
               settingKey="wideText"
-              title={safeT(t, 'immersive.toggle_spacing', 'Toggle wide text spacing')}
+              inactiveClass={neutralBtnClass}
+              title={safeT(t, 'immersive.toggle_spacing', 'Toggle wide letter and word spacing')}
               data-help-key="immersive_wide_text"
             >
-              {safeT(t, 'immersive.wide_text', 'Wide Text')}
+              {safeT(t, 'immersive.wide_text', 'Wide spacing')}
             </ImmersiveToggleButton>
-            {syllablesAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.showSyllables}
-              onClick={handleSyllableToggle}
-              title={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady)) ? _alloW2T("immersive_reader.ui.generating_syllable_markers", "Generating syllable markers…") : safeT(t, 'immersive.toggle_syllables', 'Toggle syllable breaks')}
-              data-help-key="immersive_syllables"
-              disabled={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady && !posReady)) && !settings.showSyllables}
-            >
-              {safeT(t, 'immersive.syllables', 'Syllables')}{(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady && !posReady)) && settings.showSyllables ? ' …' : ''}
-            </ImmersiveToggleButton>}
-            <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.lineFocus}
-              settingKey="lineFocus"
-              title={safeT(t, 'immersive.toggle_line_focus', 'Toggle line focus')}
-              data-help-key="immersive_line_focus"
-            >
-              {safeT(t, 'immersive.line_focus', 'Line Focus')}
-            </ImmersiveToggleButton>
-            {toggleFocusReader && (
-              <ImmersiveToggleButton toggleSetting={toggleSetting}
-                active={!!focusReaderActive}
-                onClick={toggleFocusReader}
-                title={safeT(t, 'immersive.focus_mode_title', 'Focus Mode — single-word RSVP or multi-word chunks with bold-assist (drag the WORDS slider once open)')}
-                activeColor="bg-sky-700 text-white"
-                data-help-key="immersive_focus_mode"
-              >
-                <Zap size={14} aria-hidden="true" className="me-1 inline"/> {safeT(t, 'immersive.focus_mode', 'Focus Mode')}
-              </ImmersiveToggleButton>
-            )}
-            <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={isChunkReaderActive}
-              onClick={onToggleChunkReader}
-              title={safeT(t, 'immersive.chunk_read', 'Chunk Read')}
-              activeColor="bg-emerald-700 text-white"
-              data-help-key="immersive_chunk_reader"
-            >
-              <List size={14} aria-hidden="true" className="me-1 inline"/> {safeT(t, 'immersive.chunk_read', 'Chunk Read')}
-            </ImmersiveToggleButton>
-            {onToggleCrawlReader && (
-              <ImmersiveToggleButton toggleSetting={toggleSetting}
-                active={!!isCrawlReaderActive}
-                onClick={onToggleCrawlReader}
-                title={safeT(t, 'immersive.cinematic_crawl', 'Cinematic Crawl — receding-perspective scroll')}
-                activeColor="bg-amber-500 text-slate-900"
-                data-help-key="immersive_perspective_crawl"
-              >
-                <Zap size={14} aria-hidden="true" className="me-1 inline"/> {safeT(t, 'immersive.cinematic_crawl', 'Crawl')}
-              </ImmersiveToggleButton>
-            )}
-            {onToggleKaraokeOverlay && (
-              <ImmersiveToggleButton toggleSetting={toggleSetting}
-                active={!!isKaraokeOverlayActive}
-                onClick={onToggleKaraokeOverlay}
-                title={safeT(t, 'immersive.focus_reader_title', 'Focus Reader — full-screen read-along with sentence-sweep visuals')}
-                activeColor="bg-fuchsia-600 text-white"
-                data-help-key="immersive_karaoke_overlay"
-                aria-pressed={!!isKaraokeOverlayActive}
-              >
-                <Volume2 size={14} aria-hidden="true" className="me-1 inline"/> {safeT(t, 'immersive.focus_reader', 'Focus Reader')}
-              </ImmersiveToggleButton>
-            )}
+          </div>
         </div>
-        {setInteractionMode && (
-          <>
-          <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-          <div className="flex flex-wrap items-center gap-1 shrink-0 bg-slate-100 rounded-full p-0.5" role="group" aria-label={safeT(t, 'immersive.tap_mode', 'Tap action')}>
-            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider px-2">{safeT(t, 'immersive.tap_mode', 'Tap')}</span>
-            <button type="button"
-              onClick={() => setInteractionMode('read')}
-              aria-pressed={interactionMode !== 'define' && interactionMode !== 'phonics'}
-              title={safeT(t, 'immersive.tap_speak', 'Tap a word to hear it')}
-              className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none ${interactionMode !== 'define' && interactionMode !== 'phonics' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
-            >
-              <Volume2 size={12} aria-hidden="true"/> {safeT(t, 'immersive.speak', 'Speak')}
-            </button>
-            <button type="button"
-              onClick={() => setInteractionMode('define')}
-              aria-pressed={interactionMode === 'define'}
-              title={safeT(t, 'immersive.tap_define', 'Tap a word to see its definition and picture')}
-              className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none ${interactionMode === 'define' ? 'bg-yellow-400 text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
-            >
-              <BookOpen size={12} aria-hidden="true"/> {safeT(t, 'immersive.define', 'Define')}
-            </button>
-            <button type="button"
-              onClick={() => setInteractionMode('phonics')}
-              aria-pressed={interactionMode === 'phonics'}
-              title={safeT(t, 'immersive.tap_phonics', 'Tap a word to hear syllables and pronunciation')}
-              className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none ${interactionMode === 'phonics' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
-            >
-              <Ear size={12} aria-hidden="true"/> {safeT(t, 'immersive.sounds', 'Sounds')}
-            </button>
-            {typeof onTogglePicturesOnTap === 'function' && (
-              <button type="button"
-                data-pictures-on-tap-toggle
-                onClick={onTogglePicturesOnTap}
-                aria-pressed={!!picturesOnTap}
-                title={safeT(t, 'immersive.pictures_on_tap_title', 'Show an offline picture when you tap a word (no AI)')}
-                className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none ${picturesOnTap ? 'bg-sky-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-xs font-bold uppercase tracking-wider min-w-[7rem] ${sectionHeadingClass}`}>{safeT(t, 'immersive.grammar_label', 'Grammar')}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {posAvailable && (
+              <ImmersiveToggleButton
+                toggleSetting={toggleSetting}
+                active={settings.showNouns}
+                onClick={() => handlePosToggle('showNouns')}
+                inactiveClass={neutralBtnClass}
+                title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_nouns', 'Highlight nouns')}
+                activeColor="bg-blue-700 text-white"
+                disabled={isGeneratingPOS && !posReady && !settings.showNouns}
               >
-                {safeT(t, 'immersive.pictures_on_tap', 'Pictures on tap')}
-              </button>
+                {safeT(t, 'immersive.nouns', 'Nouns')}{isGeneratingPOS && settings.showNouns ? ' …' : ''}
+              </ImmersiveToggleButton>
             )}
-          </div>
-          </>
-        )}
-        {isChunkReaderActive && (
-          <>
-          <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <button type="button" aria-label={safeT(t, 'common.previous', 'Previous')} onClick={() => setChunkReaderIdx(Math.max(0, chunkReaderIdx - 1))} disabled={chunkReaderIdx <= 0} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.previous', 'Previous') + (" " + _alloW2T("immersive_reader.ui.home", "(← / Home)"))}><ChevronLeft size={14} aria-hidden="true"/></button>
-            <span className="text-xs font-bold text-slate-600 tabular-nums min-w-[3rem] text-center">{totalSentences > 0 ? chunkReaderIdx + 1 : 0} / {totalSentences}</span>
-            <button type="button" aria-label={safeT(t, 'common.next', 'Next')} onClick={() => setChunkReaderIdx(Math.min(totalSentences - 1, chunkReaderIdx + 1))} disabled={chunkReaderIdx >= totalSentences - 1} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.next', 'Next') + (" " + _alloW2T("immersive_reader.ui.end", "(→ / End)"))}><ChevronRight size={14} aria-hidden="true"/></button>
-            <div className="h-4 w-px bg-slate-200"></div>
-            <button type="button" onClick={() => setChunkReaderAutoPlay(!chunkReaderAutoPlay)} aria-pressed={!!chunkReaderAutoPlay} aria-label={chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto play")} className={`min-h-11 min-w-11 px-2 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderAutoPlay ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} title={(chunkReaderAutoPlay ? safeT(t, 'common.pause', 'Pause') : safeT(t, 'common.auto_play', 'Auto')) + (" " + _alloW2T("immersive_reader.ui.space_esc_exits_enter_skips_typewriter", "(Space) · Esc exits · Enter skips typewriter reveal"))}>
-              {chunkReaderAutoPlay ? <Pause size={12} className="inline"/> : <Play size={12} className="inline"/>}
-            </button>
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-slate-600">1s</span>
-              <input type="range" min="1000" max="8000" step="500" value={chunkReaderSpeed} aria-valuetext={_alloW2T("immersive_reader.ui.seconds_per_sentence", "{v1} seconds per sentence", { v1: (chunkReaderSpeed/1000).toFixed(1) })} onChange={(e) => setChunkReaderSpeed(parseInt(e.target.value))} disabled={!!chunkReaderReadAlong} className={`w-14 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? 'opacity-30' : ''}`} title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.disabled_while_read_along_is_on", "Disabled while Read Along is on — audio length drives the pace") : `${(chunkReaderSpeed/1000).toFixed(1)}s`} aria-label={safeT(t, 'immersive.speed', 'Chunk speed')}/>
-              <span className="text-xs text-slate-600 tabular-nums">{(chunkReaderSpeed/1000).toFixed(1)}s</span>
-            </div>
-            {onToggleChunkReaderReadAlong && (
-              <>
-                <div className="h-4 w-px bg-slate-200"></div>
-                <button type="button"
-                  onClick={onToggleChunkReaderReadAlong}
-                  aria-pressed={!!chunkReaderReadAlong}
-                  title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.read_along_off_return_to_timer", "Read-along OFF: return to timer-based advance") : _alloW2T("immersive_reader.ui.read_along_on_play_each_sentence", "Read-along ON: play each sentence with a colored gradient that sweeps across the text in sync with the audio")}
-                  className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderReadAlong ? 'bg-fuchsia-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                  data-help-key="immersive_chunk_read_along"
-                >
-                  <Volume2 size={12} className="inline"/> {safeT(t, 'immersive.read_along', 'Read Along')}
-                </button>
-              </>
+            {posAvailable && (
+              <ImmersiveToggleButton
+                toggleSetting={toggleSetting}
+                active={settings.showVerbs}
+                onClick={() => handlePosToggle('showVerbs')}
+                inactiveClass={neutralBtnClass}
+                title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_verbs', 'Highlight verbs')}
+                activeColor="bg-red-700 text-white"
+                disabled={isGeneratingPOS && !posReady && !settings.showVerbs}
+              >
+                {safeT(t, 'immersive.verbs', 'Verbs')}{isGeneratingPOS && settings.showVerbs ? ' …' : ''}
+              </ImmersiveToggleButton>
             )}
-            {setChunkReaderMood && (
-              <>
-                <div className="h-4 w-px bg-slate-200"></div>
-                <label className="flex items-center gap-1">
-                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{safeT(t, 'immersive.chunk_mood_label', 'Mood')}</span>
-                  <select
-                    aria-label={safeT(t, 'immersive.chunk_mood', 'Chunk Read animation mood')}
-                    value={chunkReaderMood || 'highlight'}
-                    onChange={e => setChunkReaderMood(e.target.value)}
-                    title={safeT(t, 'immersive.chunk_mood_tooltip', 'Animation mood for active chunk · Enter skips typewriter reveal')}
-                    className="min-h-11 text-xs font-bold rounded-full px-3 py-1 border border-slate-300 bg-slate-100 text-slate-700 cursor-pointer hover:bg-slate-200"
-                    data-help-key="immersive_chunk_mood"
-                  >
-                    <option value="highlight">{_alloW2T("immersive_reader.ui.sweep", "✨ Sweep")}</option>
-                    <option value="typewriter">{_alloW2T("immersive_reader.ui.typewriter", "⌨️ Typewriter")}</option>
-                    <option value="popin">{_alloW2T("immersive_reader.ui.pop_in", "🎈 Pop-In")}</option>
-                    <option value="pulse">{_alloW2T("immersive_reader.ui.pulse", "💗 Pulse")}</option>
-                  </select>
-                </label>
-              </>
+            {posAvailable && (
+              <ImmersiveToggleButton
+                toggleSetting={toggleSetting}
+                active={settings.showAdjectives}
+                onClick={() => handlePosToggle('showAdjectives')}
+                inactiveClass={neutralBtnClass}
+                title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adjectives', 'Highlight adjectives')}
+                activeColor="bg-green-700 text-white"
+                disabled={isGeneratingPOS && !posReady && !settings.showAdjectives}
+              >
+                {safeT(t, 'immersive.adjectives', 'Adjectives')}{isGeneratingPOS && settings.showAdjectives ? ' …' : ''}
+              </ImmersiveToggleButton>
             )}
-          </div>
-          </>
-        )}
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-slate-600">{safeT(t, 'immersive.grammar_label', 'Grammar')}</span>
-            {/* POS toggle buttons — on first press, kick off lazy Gemini tagging.
-                When tagging is in-flight we show a subtle spinner suffix so the
-                user knows why highlights haven't appeared yet. The toggled-on
-                color flips immediately so the button state doesn't appear stuck. */}
-            {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.showNouns}
-              onClick={() => handlePosToggle('showNouns')}
-              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_nouns', 'Highlight nouns')}
-              activeColor="bg-blue-700 text-white"
-              disabled={isGeneratingPOS && !posReady && !settings.showNouns}
-            >
-              {safeT(t, 'immersive.nouns', 'Nouns')}{isGeneratingPOS && settings.showNouns ? ' …' : ''}
-            </ImmersiveToggleButton>}
-            {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.showVerbs}
-              onClick={() => handlePosToggle('showVerbs')}
-              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_verbs', 'Highlight verbs')}
-              activeColor="bg-red-700 text-white"
-              disabled={isGeneratingPOS && !posReady && !settings.showVerbs}
-            >
-              {safeT(t, 'immersive.verbs', 'Verbs')}{isGeneratingPOS && settings.showVerbs ? ' …' : ''}
-            </ImmersiveToggleButton>}
-            {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.showAdjectives}
-              onClick={() => handlePosToggle('showAdjectives')}
-              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adjectives', 'Highlight adjectives')}
-              activeColor="bg-green-700 text-white"
-              disabled={isGeneratingPOS && !posReady && !settings.showAdjectives}
-            >
-              {safeT(t, 'immersive.adjectives', 'Adjectives')}{isGeneratingPOS && settings.showAdjectives ? ' …' : ''}
-            </ImmersiveToggleButton>}
-            {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
-              active={settings.showAdverbs}
-              onClick={() => handlePosToggle('showAdverbs')}
-              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adverbs', 'Highlight adverbs')}
-              activeColor="bg-purple-700 text-white"
-              disabled={isGeneratingPOS && !posReady && !settings.showAdverbs}
-            >
-              {safeT(t, 'immersive.adverbs', 'Adverbs')}{isGeneratingPOS && settings.showAdverbs ? ' …' : ''}
-            </ImmersiveToggleButton>}
-            {(onGeneratePOS || onGenerateSyllables) && !posAvailable && !syllablesAvailable && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' && (
+            {posAvailable && (
+              <ImmersiveToggleButton
+                toggleSetting={toggleSetting}
+                active={settings.showAdverbs}
+                onClick={() => handlePosToggle('showAdverbs')}
+                inactiveClass={neutralBtnClass}
+                title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adverbs', 'Highlight adverbs')}
+                activeColor="bg-purple-700 text-white"
+                disabled={isGeneratingPOS && !posReady && !settings.showAdverbs}
+              >
+                {safeT(t, 'immersive.adverbs', 'Adverbs')}{isGeneratingPOS && settings.showAdverbs ? ' …' : ''}
+              </ImmersiveToggleButton>
+            )}
+            {(onGeneratePOS || onGenerateSyllables) && !posAvailable && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' && (
               React.createElement(window.AlloAiSetupNotice, { kind: 'text', t, compact: true })
             )}
+          </div>
         </div>
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        {/* Font picker — Lexend and OpenDyslexic are the dyslexia-friendly options
-            that Aaron specifically flagged as important. The empty value means
-            "inherit from the surrounding theme" so we don't force a font on
-            readers who are happy with the default. */}
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-slate-600">{safeT(t, 'immersive.font', 'Font')}</span>
+      </div>
+
+      {/* Disclosure Panel 3 (standalone fallback when shared Reading Settings is absent) */}
+      {!hasSharedReadingSettings && (
+        <div
+          id="immersive-appearance-panel"
+          data-immersive-panel="appearance"
+          hidden={openMenu !== 'appearance'}
+          onKeyDown={(e) => handlePanelKeyDown(e, appearanceBtnRef)}
+          className={openMenu === 'appearance' ? `mt-2 pt-2.5 pb-1 border-t ${panelDividerClass} flex flex-wrap items-center gap-3` : 'hidden'}
+        >
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className={`text-xs font-bold ${titleTextClass}`}>{safeT(t, 'immersive.text_size', 'Text Size')}</span>
+            <div className="flex items-center gap-1.5">
+              <span className={`text-xs ${sectionHeadingClass}`} aria-hidden="true">A</span>
+              <input
+                aria-label={safeT(t, 'immersive.text_size', 'Text size')}
+                type="range"
+                min="12"
+                max="48"
+                value={settings.textSize || 18}
+                aria-valuetext={`${settings.textSize || 18}px`}
+                onChange={(e) => typeof setSettings === 'function' && setSettings(prev => ({ ...prev, textSize: parseInt(e.target.value, 10) }))}
+                className="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                title={safeT(t, 'immersive.text_size', 'Text size')}
+              />
+              <span className={`text-sm font-bold ${titleTextClass}`} aria-hidden="true">A</span>
+              <span className={`text-xs font-semibold tabular-nums min-w-[2.5rem] ${sectionHeadingClass}`} aria-hidden="true">{settings.textSize || 18}px</span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className={`text-xs font-bold ${sectionHeadingClass}`}>{safeT(t, 'immersive.font', 'Font')}</span>
             <select
               aria-label={safeT(t, 'immersive.font_family', 'Font family')}
               value={settings.fontFamily || ''}
               onChange={(e) => {
                 const nextFont = e.target.value;
                 try { localStorage.setItem('allo_immersive_font_family', nextFont || ''); } catch (_) {}
-                setSettings(prev => ({ ...prev, fontFamily: nextFont }));
+                if (typeof setSettings === 'function') setSettings(prev => ({ ...prev, fontFamily: nextFont }));
               }}
-              className="min-h-11 text-xs bg-slate-100 border border-slate-400 rounded-full px-3 py-1 cursor-pointer hover:bg-slate-200 transition-all motion-reduce:transition-none font-medium text-slate-700"
+              className={`min-h-11 text-xs border rounded-full px-3 py-1 cursor-pointer transition-all motion-reduce:transition-none font-medium ${selectControlClass}`}
               data-help-key="immersive_font_family"
             >
-                <option value="">{_alloW2T("immersive_reader.ui.default", "Default")}</option>
-                <option value="'Lexend', system-ui, sans-serif">{safeT(t, 'immersive.font_lexend', 'Lexend (readable)')}</option>
-                <option value="'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif">{_alloW2T("immersive_reader.ui.opendyslexic", "OpenDyslexic")}</option>
-                <option value="'Atkinson Hyperlegible', system-ui, sans-serif">{safeT(t, 'immersive.font_atkinson', 'Atkinson Hyperlegible')}</option>
-                <option value="Georgia, 'Iowan Old Style', serif">{safeT(t, 'immersive.font_serif_georgia', 'Serif (Georgia)')}</option>
-                <option value="'Inter', system-ui, sans-serif">{safeT(t, 'immersive.font_sans_inter', 'Sans (Inter)')}</option>
-                <option value="'Comic Sans MS', 'Comic Neue', cursive">{safeT(t, 'immersive.font_comic_sans', 'Comic Sans')}</option>
-                <option value="ui-monospace, 'SF Mono', Consolas, monospace">{_alloW2T("immersive_reader.ui.monospace", "Monospace")}</option>
+              <option value="">{_alloW2T("immersive_reader.ui.default", "Default")}</option>
+              <option value="'Lexend', system-ui, sans-serif">{safeT(t, 'immersive.font_lexend', 'Lexend (readable)')}</option>
+              <option value="'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif">{_alloW2T("immersive_reader.ui.opendyslexic", "OpenDyslexic")}</option>
+              <option value="'Atkinson Hyperlegible', system-ui, sans-serif">{safeT(t, 'immersive.font_atkinson', 'Atkinson Hyperlegible')}</option>
+              <option value="Georgia, 'Iowan Old Style', serif">{safeT(t, 'immersive.font_serif_georgia', 'Serif (Georgia)')}</option>
+              <option value="'Inter', system-ui, sans-serif">{safeT(t, 'immersive.font_sans_inter', 'Sans (Inter)')}</option>
+              <option value="'Comic Sans MS', 'Comic Neue', cursive">{safeT(t, 'immersive.font_comic_sans', 'Comic Sans')}</option>
+              <option value="ui-monospace, 'SF Mono', Consolas, monospace">{_alloW2T("immersive_reader.ui.monospace", "Monospace")}</option>
             </select>
-        </div>
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        <div className="flex flex-wrap items-center gap-2 min-w-0 relative">
-            <span className="text-xs font-bold text-slate-600">{safeT(t, 'immersive.colors', 'Colors')}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className={`text-xs font-bold ${sectionHeadingClass}`}>{safeT(t, 'header.reading_theme_aria', 'Reading theme')}</span>
             <select
-              aria-label={safeT(t, 'immersive.color_preset', 'Color preset')}
-              value={Object.keys(presets).find(key => presets[key].bgColor === settings.bgColor && presets[key].fontColor === settings.fontColor) || ''}
+              aria-label={safeT(t, 'header.reading_theme_aria', 'Reading theme')}
+              value={activeFallbackTheme}
               onChange={(e) => {
-                if (presets[e.target.value]) {
-                  setSettings(prev => ({...prev, ...presets[e.target.value]}));
+                const chosen = themePalettes[e.target.value];
+                if (chosen && typeof setSettings === 'function') {
+                  setSettings(prev => ({ ...prev, bgColor: chosen.bgColor, fontColor: chosen.fontColor }));
                 }
               }}
-              className="min-h-11 text-xs bg-slate-100 border border-slate-400 rounded-full px-3 py-1 cursor-pointer hover:bg-slate-200 transition-all motion-reduce:transition-none font-medium text-slate-600"
+              className={`min-h-11 text-xs border rounded-full px-3 py-1 cursor-pointer transition-all motion-reduce:transition-none font-medium ${selectControlClass}`}
             >
-              <option value="" disabled>{safeT(t, 'immersive.custom_colors', 'Custom colors')}</option>
-              <option value="warm">{_alloW2T("immersive_reader.ui.warm_2", "☀️ Warm")}</option>
-              <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
-              <option value="high-contrast">{_alloW2T("immersive_reader.ui.high_contrast", "◼️ High Contrast")}</option>
-              <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
-              <option value="blue-wash">{_alloW2T("immersive_reader.ui.blue_wash", "💧 Blue Wash")}</option>
-              <option value="green-tint">{_alloW2T("immersive_reader.ui.green_tint", "🌿 Green Tint")}</option>
-              <option value="rose">{_alloW2T("immersive_reader.ui.rose", "🌸 Rose")}</option>
+              {Object.keys(themePalettes).map(key => (
+                <option key={key} value={key}>{themePalettes[key].label}</option>
+              ))}
             </select>
-            <div className="flex items-center gap-2">
-              <label className="flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
-                <span>{safeT(t, 'immersive.bg', 'Bg')}</span>
-                <input type="color" value={settings.bgColor || '#fdfbf7'} onChange={(e) => setSettings(prev => ({...prev, bgColor: e.target.value}))} className="w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none" style={{backgroundColor: settings.bgColor}} aria-label={safeT(t, 'immersive.bg_color', 'Background color')}/>
-              </label>
-              <label className="flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
-                <span>{safeT(t, 'immersive.text', 'Text')}</span>
-                <input type="color" value={settings.fontColor || '#1e293b'} onChange={(e) => setSettings(prev => ({...prev, fontColor: e.target.value}))} className="w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none" style={{backgroundColor: settings.fontColor}} aria-label={safeT(t, 'immersive.text_color', 'Text color')}/>
-              </label>
-            </div>
-        </div>
-        <div className="h-4 w-px bg-slate-300 shrink-0"></div>
-        <button
-          type="button"
-          data-immersive-reset-style=""
-          onClick={() => {
-            try { localStorage.removeItem('allo_immersive_font_family'); localStorage.removeItem('allo_immersive_wide_text'); } catch (_) {}
-            setSettings(prev => ({ ...prev, textSize: 18, wideText: false, lineFocus: false, fontFamily: '', bgColor: '#fdfbf7', fontColor: '#1e293b' }));
-          }}
-          title={safeT(t, 'immersive.reset_style_title', 'Reset text size, spacing, font, and colors to defaults')}
-          className="min-h-11 px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-        >
-          <span aria-hidden="true">↺ </span>{safeT(t, 'immersive.reset_style', 'Reset style')}
-        </button>
-      </div>
+          </div>
 
+          <button
+            type="button"
+            data-immersive-reset-style=""
+            onClick={() => {
+              try { localStorage.removeItem('allo_immersive_font_family'); localStorage.removeItem('allo_immersive_wide_text'); } catch (_) {}
+              if (typeof setSettings === 'function') {
+                setSettings(prev => ({ ...prev, textSize: 18, wideText: false, lineFocus: false, fontFamily: '', bgColor: '#ffffff', fontColor: '#1e293b' }));
+              }
+            }}
+            title={safeT(t, 'immersive.reset_style_title', 'Reset text size, spacing, font, and colors to defaults')}
+            className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
+          >
+            <span aria-hidden="true">↺ </span>{safeT(t, 'immersive.reset_style', 'Reset style')}
+          </button>
+        </div>
+      )}
+
+      {/* Contextual Row 2: Sentence stepper controls (only when Sentence stepper is active) */}
+      {isChunkReaderActive && (
+        <div data-immersive-stepper-bar className={`mt-2 pt-2 border-t ${panelDividerClass} flex flex-wrap items-center gap-2 min-w-0`}>
+          <span className={`text-xs font-bold rounded-full px-2.5 py-1 border ${isHighContrastToolbar ? 'bg-yellow-400 text-black border-yellow-400' : isDarkToolbar ? 'bg-emerald-950 text-emerald-200 border-emerald-500' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>
+            {safeT(t, 'immersive.sentence_stepper', 'Sentence stepper')}
+          </span>
+          <button
+            type="button"
+            aria-label={safeT(t, 'common.previous', 'Previous')}
+            onClick={() => setChunkReaderIdx(Math.max(0, chunkReaderIdx - 1))}
+            disabled={chunkReaderIdx <= 0}
+            className={`min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full disabled:opacity-30 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
+            title={safeT(t, 'common.previous', 'Previous') + (" " + _alloW2T("immersive_reader.ui.home", "(← / Home)"))}
+          >
+            <ChevronLeft size={14} aria-hidden="true" />
+          </button>
+          <span className={`text-xs font-bold tabular-nums min-w-[3rem] text-center ${titleTextClass}`}>{totalSentences > 0 ? chunkReaderIdx + 1 : 0} / {totalSentences}</span>
+          <button
+            type="button"
+            aria-label={safeT(t, 'common.next', 'Next')}
+            onClick={() => setChunkReaderIdx(Math.min(totalSentences - 1, chunkReaderIdx + 1))}
+            disabled={chunkReaderIdx >= totalSentences - 1}
+            className={`min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full disabled:opacity-30 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
+            title={safeT(t, 'common.next', 'Next') + (" " + _alloW2T("immersive_reader.ui.end", "(→ / End)"))}
+          >
+            <ChevronRight size={14} aria-hidden="true" />
+          </button>
+          <div className={`h-4 w-px ${isDarkToolbar ? 'bg-slate-700' : isHighContrastToolbar ? 'bg-yellow-400' : 'bg-slate-200'}`} aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => setChunkReaderAutoPlay(!chunkReaderAutoPlay)}
+            aria-pressed={!!chunkReaderAutoPlay}
+            aria-label={chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto play")}
+            className={`min-h-11 min-w-11 px-2 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderAutoPlay ? 'bg-emerald-700 text-white' : neutralBtnClass}`}
+            title={(chunkReaderAutoPlay ? safeT(t, 'common.pause', 'Pause') : safeT(t, 'common.auto_play', 'Auto')) + (" " + _alloW2T("immersive_reader.ui.space_esc_exits_enter_skips_typewriter", "(Space) · Esc exits · Enter skips typewriter reveal"))}
+          >
+            {chunkReaderAutoPlay ? <Pause size={12} aria-hidden="true" className="inline" /> : <Play size={12} aria-hidden="true" className="inline" />}
+          </button>
+          <div className="flex items-center gap-1">
+            <span className={`text-xs ${sectionHeadingClass}`} aria-hidden="true">1s</span>
+            <input
+              type="range"
+              min="1000"
+              max="8000"
+              step="500"
+              value={chunkReaderSpeed}
+              aria-valuetext={_alloW2T("immersive_reader.ui.seconds_per_sentence", "{v1} seconds per sentence", { v1: (chunkReaderSpeed / 1000).toFixed(1) })}
+              onChange={(e) => setChunkReaderSpeed(parseInt(e.target.value, 10))}
+              disabled={!!chunkReaderReadAlong}
+              className={`w-16 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? 'opacity-30' : ''}`}
+              title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.disabled_while_read_along_is_on", "Disabled while Sync audio is on — audio length drives the pace") : `${(chunkReaderSpeed / 1000).toFixed(1)}s`}
+              aria-label={safeT(t, 'immersive.speed', 'Chunk speed')}
+            />
+            <span className={`text-xs tabular-nums ${sectionHeadingClass}`}>{(chunkReaderSpeed / 1000).toFixed(1)}s</span>
+          </div>
+          {onToggleChunkReaderReadAlong && (
+            <>
+              <div className={`h-4 w-px ${isDarkToolbar ? 'bg-slate-700' : isHighContrastToolbar ? 'bg-yellow-400' : 'bg-slate-200'}`} aria-hidden="true" />
+              <button
+                type="button"
+                onClick={onToggleChunkReaderReadAlong}
+                aria-pressed={!!chunkReaderReadAlong}
+                title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.read_along_off_return_to_timer", "Sync audio OFF: return to timer-based advance") : _alloW2T("immersive_reader.ui.read_along_on_play_each_sentence", "Sync audio ON: play each sentence with a colored gradient that sweeps across the text in sync with the audio")}
+                className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? 'bg-fuchsia-600 text-white shadow-sm' : neutralBtnClass}`}
+                data-help-key="immersive_chunk_read_along"
+              >
+                <Volume2 size={12} aria-hidden="true" className="inline" /> {safeT(t, 'immersive.sync_audio', safeT(t, 'immersive.read_along', 'Sync audio'))}
+              </button>
+            </>
+          )}
+          {setChunkReaderMood && (
+            <>
+              <div className={`h-4 w-px ${isDarkToolbar ? 'bg-slate-700' : isHighContrastToolbar ? 'bg-yellow-400' : 'bg-slate-200'}`} aria-hidden="true" />
+              <label className="flex items-center gap-1">
+                <span className={`text-xs font-bold uppercase tracking-wider ${sectionHeadingClass}`}>{safeT(t, 'immersive.reveal_style', safeT(t, 'immersive.chunk_mood_label', 'Reveal style'))}</span>
+                <select
+                  aria-label={safeT(t, 'immersive.chunk_mood', 'Sentence reveal style')}
+                  value={chunkReaderMood || 'highlight'}
+                  onChange={e => setChunkReaderMood(e.target.value)}
+                  title={safeT(t, 'immersive.chunk_mood_tooltip', 'Reveal animation for active sentence · Enter skips typewriter reveal')}
+                  className={`min-h-11 text-xs font-bold rounded-full px-3 py-1 border cursor-pointer ${isHighContrastToolbar ? 'bg-black text-yellow-300 border-yellow-400' : isDarkToolbar ? 'bg-slate-800 text-slate-100 border-slate-600' : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                  data-help-key="immersive_chunk_mood"
+                >
+                  <option value="highlight">{_alloW2T("immersive_reader.ui.sweep", "✨ Sweep")}</option>
+                  <option value="typewriter">{_alloW2T("immersive_reader.ui.typewriter", "⌨️ Typewriter")}</option>
+                  <option value="popin">{_alloW2T("immersive_reader.ui.pop_in", "🎈 Pop-In")}</option>
+                  <option value="pulse">{_alloW2T("immersive_reader.ui.pulse", "💗 Pulse")}</option>
+                </select>
+              </label>
+            </>
+          )}
+          {typeof onToggleChunkReader === 'function' && (
+            <button
+              type="button"
+              onClick={onToggleChunkReader}
+              className={`ms-auto min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
+            >
+              {safeT(t, 'immersive.mode_full_page', 'Full page')}
+            </button>
+          )}
+          <span data-immersive-stepper-hint className={`hidden xl:inline text-xs ${cardDescClass}`}>
+            {safeT(t, 'immersive.stepper_shortcuts_hint', '← → step · Space auto-play · Enter skip · Esc exits')}
+          </span>
+        </div>
+      )}
+
+      {/* Contextual Grammar color key (shown when 1+ POS highlights are active and Word & grammar is closed) */}
+      {openMenu !== 'aids' && (settings.showNouns || settings.showVerbs || settings.showAdjectives || settings.showAdverbs) && (() => {
+        const legendItems = [
+          settings.showNouns && { key: 'noun', label: safeT(t, 'immersive.nouns', 'Nouns'), dot: 'bg-blue-600', chip: isHighContrastToolbar ? 'border-yellow-400 bg-black text-yellow-300' : isDarkToolbar ? 'border-blue-400/60 bg-blue-950 text-blue-100' : 'border-blue-300 bg-blue-50 text-blue-900' },
+          settings.showVerbs && { key: 'verb', label: safeT(t, 'immersive.verbs', 'Verbs'), dot: 'bg-red-600', chip: isHighContrastToolbar ? 'border-yellow-400 bg-black text-yellow-300' : isDarkToolbar ? 'border-red-400/60 bg-red-950 text-red-100' : 'border-red-300 bg-red-50 text-red-900' },
+          settings.showAdjectives && { key: 'adj', label: safeT(t, 'immersive.adjectives', 'Adjectives'), dot: 'bg-green-600', chip: isHighContrastToolbar ? 'border-yellow-400 bg-black text-yellow-300' : isDarkToolbar ? 'border-green-400/60 bg-green-950 text-green-100' : 'border-green-300 bg-green-50 text-green-900' },
+          settings.showAdverbs && { key: 'adv', label: safeT(t, 'immersive.adverbs', 'Adverbs'), dot: 'bg-purple-600', chip: isHighContrastToolbar ? 'border-yellow-400 bg-black text-yellow-300' : isDarkToolbar ? 'border-purple-400/60 bg-purple-950 text-purple-100' : 'border-purple-300 bg-purple-50 text-purple-900' },
+        ].filter(Boolean);
+        return (
+          <div data-immersive-grammar-legend role="group" aria-label={safeT(t, 'immersive.grammar_key', 'Grammar color key')} className={`mt-2 pt-2 border-t ${panelDividerClass} flex flex-wrap items-center gap-1.5`}>
+            <span className={`text-xs font-bold uppercase tracking-wider me-1 ${sectionHeadingClass}`}>{safeT(t, 'immersive.grammar_key', 'Grammar key')}</span>
+            {legendItems.map(item => (
+              <span key={item.key} data-grammar-legend-item={item.key} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${item.chip}`}>
+                <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 rounded-full ${item.dot}`} />
+                <span>{item.label}</span>
+              </span>
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 });
@@ -1242,7 +1693,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         setFlatMode(prev => {
             const next = !prev;
             writeCrawlPreference('allo_crawl_flat', next ? '1' : '0');
-            announceCrawl(next ? 'Flat teleprompter view' : '3D tilted crawl');
+            announceCrawl(next ? 'Flat teleprompter view' : '3D tilt view');
             return next;
         });
     }, [announceCrawl]);
@@ -1486,7 +1937,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
             else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
-            else if (e.key === 'r' || e.key === 'R') { resetCrawl(); setIsPlaying(true); announceCrawl('Crawl restarted'); }
+            else if (e.key === 'r' || e.key === 'R') { resetCrawl(); setIsPlaying(true); announceCrawl('Teleprompter restarted'); }
             else if (e.key === 'm' || e.key === 'M') setAmbientOn(a => { const next = !a; announceCrawl(next ? 'Ambient pad on' : 'Ambient pad muted'); return next; });
             else if (e.key === '+' || e.key === '=') { e.preventDefault(); updateCrawlSize(s => { const next = Math.min(180, s + 10); announceCrawl(`Text size ${next}%`); return next; }); }
             else if (e.key === '-' || e.key === '_') { e.preventDefault(); updateCrawlSize(s => { const next = Math.max(80, s - 10); announceCrawl(`Text size ${next}%`); return next; }); }
@@ -1541,22 +1992,22 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                     <button type="button" data-help-key="perspective_crawl_exit_btn" onClick={onClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: p.text }}>
                         <ArrowLeft size={22} aria-hidden="true" />
                     </button>
-                    <h2 id="perspective-crawl-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.cinematic_crawl', 'Cinematic Crawl')}</h2>
+                    <h2 id="perspective-crawl-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.teleprompter', 'Teleprompter')}</h2>
                     {crawlTimeLeft && <span data-crawl-time-left="" className="text-xs font-mono" style={{ opacity: 0.82 }}>{crawlTimeLeft}</span>}
                 </div>
                 <div className="flex items-center gap-3 text-sm font-bold flex-wrap">
                     <label className="flex items-center gap-2">
-                        <span style={{ opacity: 0.88 }}>SPEED</span>
-                        <input data-help-key="perspective_crawl_speed_control" aria-label={safeT(t, 'immersive.crawl_speed_aria', 'Crawl speed')} aria-valuetext={_alloW2T("immersive_reader.ui.pixels_per_second", "{v1} pixels per second", { v1: speedPxPerSec })} type="range" min="10" max="140" value={speedPxPerSec} onChange={e => setSpeedPxPerSec(parseInt(e.target.value))} className="w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                        <span style={{ opacity: 0.88 }}>{safeT(t, 'common.speed', 'Speed')}</span>
+                        <input data-help-key="perspective_crawl_speed_control" aria-label={safeT(t, 'immersive.teleprompter_speed_aria', 'Teleprompter speed')} aria-valuetext={_alloW2T("immersive_reader.ui.pixels_per_second", "{v1} pixels per second", { v1: speedPxPerSec })} type="range" min="10" max="140" value={speedPxPerSec} onChange={e => setSpeedPxPerSec(parseInt(e.target.value))} className="w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-16 text-end">{speedPxPerSec}px/s</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ opacity: 0.88 }}>{_alloW2T("immersive_reader.ui.size", "SIZE")}</span>
+                        <span style={{ opacity: 0.88 }}>{safeT(t, 'settings.text.size', 'Size')}</span>
                         <input data-help-key="perspective_crawl_size_control" data-crawl-size-control="" aria-label={safeT(t, 'immersive.crawl_size_aria', 'Text size')} aria-valuetext={`${crawlSize}%`} type="range" min="80" max="180" step="10" value={crawlSize} onChange={e => updateCrawlSize(parseInt(e.target.value, 10))} className="w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-12 text-end" data-crawl-size-out="">{crawlSize}%</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ opacity: 0.88 }}>{_alloW2T("immersive_reader.ui.palette", "PALETTE")}</span>
+                        <span style={{ opacity: 0.88 }}>{safeT(t, 'immersive.palette_label', 'Palette')}</span>
                         <select data-help-key="perspective_crawl_palette_select" aria-label={safeT(t, 'a11y.fab_open_palette', 'Color palette')} value={palette} onChange={e => setPalette(e.target.value)} className="min-h-11 text-sm rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ borderColor: p.text, background: p.bg, color: p.text }}>
                             <option value="gold">{_alloW2T("immersive_reader.ui.golden", "Golden")}</option>
                             <option value="teal">{_alloW2T("immersive_reader.ui.aqua", "Aqua")}</option>
@@ -1567,7 +2018,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                         data-crawl-flat-toggle=""
                         onClick={toggleFlatMode}
                         aria-pressed={flatMode}
-                        title={flatMode ? 'Flat teleprompter view (no 3D tilt) — click for 3D crawl' : '3D tilted crawl — click for flat teleprompter view'}
+                        title={flatMode ? 'Flat teleprompter view (no 3D tilt) — click for 3D tilt' : '3D tilt view — click for flat teleprompter view'}
                         className="min-h-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                         style={{ background: flatMode ? p.text + '33' : p.text + '22', color: p.text }}
                     >
@@ -1587,7 +2038,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                     <button type="button" data-help-key="perspective_crawl_play_pause_btn" onClick={togglePlay} aria-label={isPlaying ? _alloW2T("immersive_reader.ui.pause", "Pause") : _alloW2T("immersive_reader.ui.play", "Play")} className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
                         {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
                     </button>
-                    <button type="button" data-help-key="perspective_crawl_restart_btn" onClick={() => { resetCrawl(); setIsPlaying(true); }} aria-label={safeT(t, 'a11y.restart_crawl', 'Restart crawl')} className="min-h-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
+                    <button type="button" data-help-key="perspective_crawl_restart_btn" onClick={() => { resetCrawl(); setIsPlaying(true); }} aria-label={safeT(t, 'immersive.restart_teleprompter', 'Restart teleprompter')} className="min-h-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
                         <span aria-hidden="true">↺ </span>{safeT(t, 'common.restart', 'Restart')}
                     </button>
                 </div>
@@ -1606,7 +2057,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => { if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); } }}
-                aria-pressed={isPlaying} aria-label={isPlaying ? _alloW2T("immersive_reader.ui.pause_crawl", "Pause crawl") : _alloW2T("immersive_reader.ui.play_crawl", "Play crawl")}
+                aria-pressed={isPlaying} aria-label={isPlaying ? safeT(t, 'immersive.pause_teleprompter', 'Pause teleprompter') : safeT(t, 'immersive.play_teleprompter', 'Play teleprompter')}
             >
                 {/* Starfield backdrop — three layered box-shadow dot fields drifting at
                     different rates for parallax. Rendered behind the text so we get a
@@ -1711,7 +2162,7 @@ const karaokeTrace = (event, detail) => {
 // falls back to the device voice and the next Play starts FRESH. 20s: real
 // generation lands in 2–8s; nobody in a classroom waits 45.
 const KARAOKE_RESOLVE_WATCHDOG_MS = 20000;
-const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice, language, sentenceLanguages, fontFamily, wideText, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
+const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice, language, sentenceLanguages, fontFamily, wideText, readingTheme, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
     const { t } = useContext(LanguageContext);
     const dialogRef = useOverlayDialogFocus(isOpen);
     const [sentences, setSentences] = useState([]);
@@ -1852,13 +2303,17 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     const [autoAdvance, setAutoAdvance] = useState(true);
     autoAdvanceRef.current = autoAdvance;
     const [theme, setThemeState] = useState(() => {
-        try { const v = localStorage.getItem('allo_karaoke_theme'); return ['warm', 'dark', 'sepia'].includes(v) ? v : 'warm'; } catch { return 'warm'; }
+        try { const v = localStorage.getItem('allo_karaoke_theme'); return ['warm', 'dark', 'sepia', 'highContrast'].includes(v) ? v : _defaultOverlayTheme(readingTheme); } catch { return _defaultOverlayTheme(readingTheme); }
     });
     const setTheme = useCallback((next) => {
-        const val = ['warm', 'dark', 'sepia'].includes(next) ? next : 'warm';
+        const val = ['warm', 'dark', 'sepia', 'highContrast'].includes(next) ? next : 'warm';
         setThemeState(val);
         try { localStorage.setItem('allo_karaoke_theme', val); } catch (_) {}
     }, []);
+    useEffect(() => {
+        try { if (localStorage.getItem('allo_karaoke_theme')) return; } catch (_) {}
+        setThemeState(_defaultOverlayTheme(readingTheme));
+    }, [readingTheme, isOpen]);
     // Playback speed multiplier applied to both Gemini audio (audio.playbackRate)
     // and the browser-speechSynthesis fallback (utterance.rate). 1.0 is the
     // default natural pace; 0.75 is helpful for ELL and early readers, 1.5 for
@@ -1885,7 +2340,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     const themes = {
         warm: { bg: '#fdfbf7', ink: '#111827', dim: '#5b6472', sweep: '#b45309', accent: '#fde68a' },
         dark: { bg: '#0f172a', ink: '#f1f5f9', dim: '#b5c0d0', sweep: '#a5b4fc', accent: '#6b21a8' },
-        sepia: { bg: '#f4ecd8', ink: '#3b2a1a', dim: '#70573b', sweep: '#c2410c', accent: '#fdba74' }
+        sepia: { bg: '#f4ecd8', ink: '#3b2a1a', dim: '#70573b', sweep: '#c2410c', accent: '#fdba74' },
+        highContrast: { bg: '#000000', ink: '#ffff00', dim: '#fef08a', sweep: '#ffffff', accent: '#3f3f46' }
     };
     const c = themes[theme] || themes.warm;
     const audioRef = useRef(null);
@@ -3376,7 +3832,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
 
 
     return (
-        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="karaoke-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg, color: c.ink, overflowWrap: 'anywhere' }}>
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="karaoke-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg, color: c.ink, overflowWrap: 'anywhere' }}>
             <style>{`@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`}</style>
             <a href="#karaoke-reading-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap">
@@ -3385,7 +3841,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         <ArrowLeft size={22} aria-hidden="true" />
                     </button>
                     <div className="flex min-w-0 flex-col">
-                        <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.focus_reader', 'Focus Reader')}</h2>
+                        <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.audio_read_along', 'Audio Read-Along')}</h2>
                         <span className="text-xs" style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.sentence", "Sentence")} {sentences.length > 0 ? sentenceIdx + 1 : 0} / {sentences.length}{karaokeTimeLeft ? <span data-karaoke-time-left=""> · {karaokeTimeLeft}</span> : null} {_alloW2T("immersive_reader.ui.read_along_sweep", "· read-along sweep")}{teacherTake?.url && teacherTake.source === 'human-teacher' ? ' · 🎤 ' + safeT(t, 'immersive.teacher_recording', 'Teacher recording') : ''}</span>
                         {playbackNotice ? (
                             <span className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold max-w-xl" role="status" aria-live="polite" style={{ color: c.sweep }}>
@@ -3487,7 +3943,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                                 style={{ background: recording ? '#dc2626' : 'transparent', color: recording ? '#fff' : c.ink, border: `1px solid ${recording ? '#dc2626' : c.dim + '55'}` }}
                             >
                                 {recording ? `⏹ ${safeT(t, 'immersive.stop_recording', 'Stop recording')}`
-                                    : '🎤 ' + (hasStudentTake ? safeT(t, 'immersive.record_reading', 'Record my reading') : safeT(t, 'immersive.record_this_sentence', 'Record this sentence'))}
+                                    : '🎤 ' + safeT(t, 'immersive.practice_sentence', 'Practice this sentence')}
                             </button>
                             {hasStudentTake && <button type="button"
                                 disabled={!!recordingDraftRef.current} onClick={() => { if (!recordingDraftRef.current && !protectRecordingTransition()) playStudentTake(); }}
@@ -3495,7 +3951,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                                 className="min-h-11 px-3 py-1 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1"
                                 style={{ background: 'transparent', color: c.ink, border: `1px solid ${c.dim}55`, opacity: hasStudentTake ? 1 : 0.5 }}
                             >
-                                {'▶'} {safeT(t, 'immersive.hear_my_reading', 'Hear my reading')}
+                                {'▶'} {safeT(t, 'immersive.hear_my_take', 'Play my take')}
                             </button>}
                         </div>
                     )}
@@ -3504,8 +3960,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         <button type="button" className="mt-2 min-h-11 rounded border px-3" onClick={cancelRecordingPermission}>{safeT(t, 'immersive.cancel_microphone_request', 'Cancel microphone request')}</button>
                     </div>}
                     {recordingCloseRequested && <div ref={recordingClosePanelRef} tabIndex={-1} data-recording-close-pending className="basis-full rounded-lg border p-3 text-sm" style={{ color: c.ink, borderColor: c.dim }}>
-                        <p role="status">{recordingSaveState ? safeT(t, 'immersive.recording_close_unsaved', 'Save or discard this recording before closing Read Along.') : recording ? safeT(t, 'immersive.recording_finishing_close', 'Finishing your recording before closing…') : safeT(t, 'immersive.recording_no_take_close', 'No take was available to save. Review the recording message, then close Read Along.')}</p>
-                        <button type="button" className="mt-2 min-h-11 rounded border px-3" onClick={cancelRecordingClose}>{safeT(t, 'immersive.keep_read_along_open', 'Keep Read Along open')}</button>
+                        <p role="status">{recordingSaveState ? safeT(t, 'immersive.recording_close_unsaved', 'Save or discard this recording before closing Audio Read-Along.') : recording ? safeT(t, 'immersive.recording_finishing_close', 'Finishing your recording before closing…') : safeT(t, 'immersive.recording_no_take_close', 'No take was available to save. Review the recording message, then close Audio Read-Along.')}</p>
+                        <button type="button" className="mt-2 min-h-11 rounded border px-3" onClick={cancelRecordingClose}>{safeT(t, 'immersive.keep_read_along_open', 'Keep Audio Read-Along open')}</button>
                     </div>}
                     {recordingTransitionNotice && <p role="status" className="basis-full text-sm">{recordingTransitionNotice}</p>}
                     {recordingSaveState && <div ref={recordingRecoveryRef} tabIndex={-1} data-recording-save-state={recordingSaveState} className="basis-full rounded-lg border p-3 text-sm" style={{ color: c.ink, borderColor: c.dim }}>
@@ -3527,7 +3983,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         picks it up on the next sentence since speechSynthesis
                         rate is locked once speak() fires. */}
                     <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1" role="group" aria-label={safeT(t, 'immersive.playback_speed_aria', 'Playback speed')}>
-                        <span style={{ color: c.dim }}>SPEED</span>
+                        <span style={{ color: c.dim }}>{safeT(t, 'common.speed', 'Speed')}</span>
                         {[0.75, 1, 1.25, 1.5].map(rate => (
                             <button type="button"
                                 key={rate}
@@ -3547,16 +4003,17 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         ))}
                     </div>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.size", "SIZE")}</span>
+                        <span style={{ color: c.dim }}>{safeT(t, 'settings.text.size', 'Size')}</span>
                         <input data-karaoke-size-control="" aria-label={safeT(t, 'immersive.karaoke_size_aria', 'Text size')} aria-valuetext={`${karaokeSize}%`} type="range" min="80" max="180" step="10" value={karaokeSize} onChange={e => updateKaraokeSize(parseInt(e.target.value, 10))} className="w-20 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-11 text-end" data-karaoke-size-out="">{karaokeSize}%</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ color: c.dim }}>THEME</span>
+                        <span style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.theme", "Theme")}</span>
                         <select aria-label={_alloW2T("immersive_reader.ui.theme", "Theme")} value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border" style={{ borderColor: c.ink, background: c.bg, color: c.ink }}>
                             <option value="warm">{_alloW2T("immersive_reader.ui.warm_2", "☀️ Warm")}</option>
                             <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
                             <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
+                            <option value="highContrast">{safeT(t, 'immersive.theme_contrast', '◐ Contrast')}</option>
                         </select>
                     </label>
                     {isAudioLoading && (
@@ -3674,16 +4131,31 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
     }, [listeningPlace]);
     const dialog = useOverlayDialogFocus(start === null);
     if (start !== null) return <KaraokePlaybackOverlay {...props} initialSentence={start} onListeningPosition={remember} />;
-    return <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="listening-place-title" tabIndex={-1} data-immersive-reader="true"
+    const placeTheme = _defaultOverlayTheme(props.readingTheme);
+    const placeTone = placeTheme === 'highContrast' ? 'high-contrast' : placeTheme === 'dark' ? 'dark' : 'light';
+    const cardClass = placeTone === 'high-contrast'
+        ? 'w-full max-w-md rounded-2xl bg-black border-2 border-yellow-400 p-6 text-yellow-300 shadow-xl'
+        : placeTone === 'dark'
+            ? 'w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 text-slate-100 shadow-xl'
+            : 'w-full max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-xl';
+    const primaryBtnClass = placeTone === 'high-contrast'
+        ? 'min-h-11 rounded-lg bg-yellow-400 px-4 font-bold text-black'
+        : 'min-h-11 rounded-lg bg-indigo-700 px-4 font-semibold text-white';
+    const secondaryBtnClass = placeTone === 'high-contrast'
+        ? 'min-h-11 rounded-lg border border-yellow-400 px-4 text-yellow-300'
+        : placeTone === 'dark'
+            ? 'min-h-11 rounded-lg border border-slate-500 px-4 text-slate-100'
+            : 'min-h-11 rounded-lg border border-slate-400 px-4';
+    return <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="listening-place-title" tabIndex={-1} data-immersive-reader="true" data-listening-place-theme={placeTone}
         onKeyDown={event => { if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); } }}
         className="fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-slate-950/75 p-4">
-        <section className="w-full max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
+        <section className={cardClass}>
             <h2 id="listening-place-title" className="text-xl font-bold">{safeT(t, 'immersive.listening_place', 'Your listening place')}</h2>
             <p className="my-3 line-clamp-3" dir="auto">{props.sentenceList[saved]}</p>
             <div className="flex flex-wrap gap-2">
-                <button type="button" className="min-h-11 rounded-lg bg-indigo-700 px-4 font-semibold text-white" onClick={() => setStart(saved)}>{safeT(t, 'immersive.continue_sentence', 'Continue at sentence {number}').replace('{number}', String(saved + 1))}</button>
-                <button type="button" className="min-h-11 rounded-lg border border-slate-400 px-4" onClick={() => { remember(0); setStart(0); }}>{safeT(t, 'immersive.start_over', 'Start over')}</button>
-                <button type="button" className="min-h-11 rounded-lg px-4" onClick={props.onClose}>{safeT(t, 'common.close', 'Close')}</button>
+                <button type="button" className={primaryBtnClass} onClick={() => setStart(saved)}>{safeT(t, 'immersive.continue_sentence', 'Continue at sentence {number}').replace('{number}', String(saved + 1))}</button>
+                <button type="button" className={secondaryBtnClass} onClick={() => { remember(0); setStart(0); }}>{safeT(t, 'immersive.start_over', 'Start over')}</button>
+                <button type="button" className={secondaryBtnClass} onClick={props.onClose}>{safeT(t, 'common.close', 'Close')}</button>
             </div>
         </section>
     </div>;
@@ -3720,6 +4192,7 @@ const _POS_LABELS = { noun: 'Noun', verb: 'Verb', adj: 'Adjective', adv: 'Adverb
 const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => {
     const { t } = useContext(LanguageContext);
     const isWordInteractive = !!onClick && /[\p{L}\p{N}]/u.test(wordData.text || '');
+    const isBionicMode = !!settings.bionic && wordData.pos !== 'markdown' && wordData.pos !== 'newline';
     const isSyllableMode = settings.showSyllables && wordData.pos !== 'markdown' && wordData.pos !== 'newline';
     const isDarkBg = _isDarkHex(settings.bgColor);
     const isPosHighlighted = (wordData.pos === 'noun' && settings.showNouns) ||
@@ -3729,21 +4202,78 @@ const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => 
     const getPosLabel = (posCode) => {
         return safeT(t, `immersive.pos.${posCode}`, _POS_LABELS[posCode] || posCode);
     };
+    const renderBionicSlice = (raw, offset, boldLen, extraClass) => {
+        if (!isBionicMode || boldLen <= 0) return <span className={extraClass || undefined}>{raw}</span>;
+        const end = offset + raw.length;
+        if (end <= boldLen) return <b className={`font-bold font-inherit ${extraClass || ''}`.trim()}>{raw}</b>;
+        if (offset >= boldLen) return <span className={`font-normal opacity-85 font-inherit ${extraClass || ''}`.trim()}>{raw}</span>;
+        const cut = boldLen - offset;
+        return (
+            <span className={extraClass || undefined}>
+                <b className="font-bold font-inherit">{raw.slice(0, cut)}</b>
+                <span className="font-normal opacity-85 font-inherit">{raw.slice(cut)}</span>
+            </span>
+        );
+    };
     let content = wordData.text;
+    const rawWord = String(wordData.text || '');
+    const wordPartsMatch = isBionicMode ? /^([^\p{L}]*)([\p{L}]+)([\s\S]*)$/u.exec(rawWord) : null;
+    const bionicBoldLen = wordPartsMatch && wordPartsMatch[2].length >= 2
+        ? (wordPartsMatch[2].length <= 3 ? Math.max(1, wordPartsMatch[2].length - 1) : Math.ceil(wordPartsMatch[2].length * 0.45))
+        : 0;
+    const bionicLeadLen = wordPartsMatch ? wordPartsMatch[1].length : 0;
     if (isSyllableMode) {
-        const syllables = wordData.syllables || [wordData.text];
+        let syllables = Array.isArray(wordData.syllables) && wordData.syllables.length > 1 ? wordData.syllables : null;
+        if (!syllables && typeof window !== 'undefined' && typeof window.__alloSplitSyllables === 'function') {
+            const sylMatch = /^([^\p{L}]*)([\p{L}]+)([\s\S]*)$/u.exec(rawWord);
+            if (sylMatch && sylMatch[2]) {
+                const split = window.__alloSplitSyllables(sylMatch[2], settings.language);
+                if (Array.isArray(split) && split.length > 1) {
+                    syllables = split.slice();
+                    if (sylMatch[1]) syllables[0] = sylMatch[1] + syllables[0];
+                    if (sylMatch[3]) syllables[syllables.length - 1] = syllables[syllables.length - 1] + sylMatch[3];
+                }
+            }
+        }
+        syllables = syllables || wordData.syllables || [wordData.text];
         if (syllables.length > 1) {
             const altSyllableClass = isDarkBg ? "text-rose-300" : "text-rose-600";
             const dotClass = isPosHighlighted ? 'opacity-65' : (isDarkBg ? 'text-slate-300' : 'text-slate-600');
-            content = syllables.map((syl, idx) => (
-                <span key={idx}>
-                    <span className={!isPosHighlighted && idx % 2 !== 0 ? altSyllableClass : ""}>{syl}</span>
-                    {idx < syllables.length - 1 && (
-                        <span className={`font-black ${dotClass}`} style={{ marginInline: '0.08em' }} aria-hidden="true">·</span>
-                    )}
+            let sylOffset = 0;
+            content = syllables.map((syl, idx) => {
+                const startOffset = sylOffset;
+                sylOffset += syl.length;
+                const sylColorClass = !isPosHighlighted && idx % 2 !== 0 ? altSyllableClass : "";
+                return (
+                    <span key={idx}>
+                        {isBionicMode && bionicBoldLen > 0
+                            ? renderBionicSlice(syl, startOffset - bionicLeadLen, bionicBoldLen, sylColorClass)
+                            : <span className={sylColorClass}>{syl}</span>}
+                        {idx < syllables.length - 1 && (
+                            <span className={`font-black ${dotClass}`} style={{ marginInline: '0.08em' }} aria-hidden="true">·</span>
+                        )}
+                    </span>
+                );
+            });
+        } else if (isBionicMode && bionicBoldLen > 0) {
+            content = (
+                <span data-allo-bionic-word="1">
+                    {wordPartsMatch[1] || null}
+                    <b className="font-bold font-inherit">{wordPartsMatch[2].slice(0, bionicBoldLen)}</b>
+                    <span className="font-normal opacity-85 font-inherit">{wordPartsMatch[2].slice(bionicBoldLen)}</span>
+                    {wordPartsMatch[3] || null}
                 </span>
-            ));
+            );
         }
+    } else if (isBionicMode && bionicBoldLen > 0) {
+        content = (
+            <span data-allo-bionic-word="1">
+                {wordPartsMatch[1] || null}
+                <b className="font-bold font-inherit">{wordPartsMatch[2].slice(0, bionicBoldLen)}</b>
+                <span className="font-normal opacity-85 font-inherit">{wordPartsMatch[2].slice(bionicBoldLen)}</span>
+                {wordPartsMatch[3] || null}
+            </span>
+        );
     }
     let className = "inline transition-all duration-200 cursor-pointer ";
     if (isActive) {

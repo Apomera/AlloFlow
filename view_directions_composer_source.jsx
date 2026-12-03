@@ -100,7 +100,7 @@ function DirectionsComposerView({
     if (doc && doc.body) {
       for (let branch = dialog; branch && branch !== doc.body && branch.parentElement; branch = branch.parentElement) {
         Array.from(branch.parentElement.children).forEach(node => {
-          if (node === branch || seenNodes.has(node) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(node.tagName) || (typeof node.matches === 'function' && node.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+          if (node === branch || seenNodes.has(node) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(node.tagName) || (typeof node.matches === 'function' && node.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
           seenNodes.add(node);
           backgroundState.push({
             node,
@@ -124,12 +124,14 @@ function DirectionsComposerView({
     const trap = { root: dialog };
     stack.push(trap);
     const onKeyDown = e => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!isTrapActive(stack, trap, dialog)) return;
       if (previewOpenRef.current) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
+        if (typeof stopDirSpeechRef.current === 'function') stopDirSpeechRef.current();
         setShowDirectionsComposer(false);
         return;
       }
@@ -186,6 +188,7 @@ function DirectionsComposerView({
     const initial = focusable[0] || dialog;
     if (initial && typeof initial.focus === 'function') initial.focus();
     const onKeyDown = e => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!isTrapActive(stack, trap, dialog)) return;
       if (e.key === 'Escape') {
@@ -265,17 +268,133 @@ function DirectionsComposerView({
       try { composerDialogRef.current?.querySelector('textarea[data-help-key="directions_body"]')?.focus(); } catch (_) {}
     }, 0);
   };
+  const dirMountedRef = React.useRef(true);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = str => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isDirGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopDirSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (dirMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopDirSpeechRef = React.useRef(stopDirSpeech);
+  stopDirSpeechRef.current = stopDirSpeech;
+  React.useEffect(() => {
+    dirMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isDirGlobalMuted()) stopDirSpeech(); };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (dirMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      dirMountedRef.current = false;
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopDirSpeech();
+    };
+  }, [stopDirSpeech]);
+  const openDirReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const toggleDirSpeech = () => {
+    if (speakingRef.current) { stopDirSpeech(); return; }
+    if (isDirGlobalMuted()) return;
+    // Strictly static privacy-safe guidance: never speaks teacher draft title, body, due text, goals, or pack resource names.
+    const text = [
+      (t('directions.title') || 'Lesson Directions') + '.',
+      t('directions.subtitle') || 'Student-facing. Students see this first — in class, on homework QRs, and on the take-home shelf.',
+      tr('directions.listen_guide', 'Write or draft clear steps, optionally enable a choice board or self-check goals, preview how it looks for students, then add it to your pack. Draft text is not read aloud.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (dirMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (dirMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenDirReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
+  const handleDirClose = () => { stopDirSpeech(); setShowDirectionsComposer(false); };
   return (
-<div role="presentation" className="fixed inset-0 z-[395] bg-black/40 flex items-center justify-center p-4" onKeyDown={e => { if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null; const expectedRoot = showDirectionsChoicePreview ? previewDialogRef.current : composerDialogRef.current; if (Array.isArray(stack) && stack.length > 0 && expectedRoot && stack[stack.length - 1]?.root !== expectedRoot) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (showDirectionsChoicePreview) { setShowDirectionsChoicePreview(false); } else { setShowDirectionsComposer(false); } } }}>
-          <div ref={composerDialogRef} tabIndex={-1} data-directions-composer="true" data-help-key="directions_composer" role="dialog" aria-modal="true" aria-label={t('directions.title') || 'Lesson Directions'} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-4 flex flex-col overflow-hidden" style={{ maxHeight: 'calc(100dvh - 2rem)' }}>
-            <div className="flex items-center gap-2 mb-1">
-              <ClipboardList size={18} className="text-amber-600" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-slate-800 flex-1">{t('directions.title') || 'Lesson Directions'}</h2>
-              <button type="button" onClick={() => setShowDirectionsComposer(false)} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 p-1 rounded-lg transition-all motion-reduce:transition-none"><X size={16} aria-hidden="true" /></button>
+<div role="presentation" className="fixed inset-0 z-[395] bg-black/40 flex items-center justify-center p-4" onKeyDown={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null; const expectedRoot = showDirectionsChoicePreview ? previewDialogRef.current : composerDialogRef.current; if (Array.isArray(stack) && stack.length > 0 && expectedRoot && stack[stack.length - 1]?.root !== expectedRoot) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (showDirectionsChoicePreview) { setShowDirectionsChoicePreview(false); } else { handleDirClose(); } } }}>
+          <div ref={composerDialogRef} tabIndex={-1} data-directions-composer="true" data-help-key="directions_composer" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} role="dialog" aria-modal="true" aria-label={t('directions.title') || 'Lesson Directions'} aria-describedby="directions-composer-subtitle" className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-4 flex flex-col overflow-hidden" style={{ maxHeight: 'calc(100dvh - 2rem)' }}>
+            <div className="flex items-center gap-1.5 mb-1">
+              <ClipboardList size={18} className="text-amber-600 shrink-0" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-slate-800 flex-1 min-w-0 truncate">{t('directions.title') || 'Lesson Directions'}</h2>
+              {canOpenDirReadingSettings && (
+                <button type="button" data-directions-reading-settings="true" data-help-key="directions_composer_reading_settings" aria-haspopup="dialog" onClick={openDirReadingSettings} aria-label={tr('reading_settings.title', 'Reading settings')} title={tr('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+              )}
+              <button type="button" data-directions-listen="true" data-help-key="directions_composer_listen" aria-pressed={isSpeaking} onClick={toggleDirSpeech} className={'min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}</button>
+              <button type="button" onClick={handleDirClose} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 p-1 rounded-lg transition-all motion-reduce:transition-none"><X size={16} aria-hidden="true" /></button>
             </div>
-            <p className="text-xs text-slate-600 mb-2">{t('directions.subtitle') || 'Student-facing. Students see this first — in class, on homework QRs, and on the take-home shelf.'}</p>
+            <p id="directions-composer-subtitle" className="text-xs text-slate-600 mb-2">{bt(t('directions.subtitle') || 'Student-facing. Students see this first — in class, on homework QRs, and on the take-home shelf.')}</p>
             <div className="space-y-2 min-h-0 flex-1 overflow-y-auto pr-1" data-directions-scroll>
-              <input data-help-key="directions_title" autoFocus value={mbDirectionsDraft?.title || ''} onChange={e => setMbDirectionsDraft(p => ({ ...(p || {}), title: e.target.value }))} placeholder={t('directions.title_placeholder') || "Title (e.g. Tonight's homework)"} aria-label={t('directions.title_aria') || 'Directions title'} className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" />
+              <input data-help-key="directions_title" autoFocus value={mbDirectionsDraft?.title || ''} onChange={e => setMbDirectionsDraft(p => ({ ...(p || {}), title: e.target.value }))} placeholder={t('directions.title_placeholder') || "Title (e.g. Tonight's homework)"} aria-label={t('directions.title_aria') || 'Directions title'} className="w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" />
               <textarea data-help-key="directions_body" value={mbDirectionsDraft?.body || ''} onChange={e => setMbDirectionsDraft(p => ({ ...(p || {}), body: e.target.value }))} placeholder={t('directions.body_placeholder') || 'Directions for students: the steps, and what finished work looks like.'} aria-label={t('directions.body_aria') || 'Directions for students'} rows={6} className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" />
               <div data-directions-format-bar="true" className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('directions.format_tools_aria', 'Quick formatting helpers')}>
@@ -307,16 +426,16 @@ function DirectionsComposerView({
                   )}
                 </div>
                 {bodyWordCount > 0 && (
-                  <span data-directions-body-stats="true" className="text-[11px] font-semibold text-slate-600">
+                  <span data-directions-body-stats="true" className="text-xs font-semibold text-slate-600">
                     {bodyStepCount > 0
                       ? tr('directions.body_stats_steps', '{words} words · {steps} steps', { words: bodyWordCount, steps: bodyStepCount })
                       : tr('directions.body_stats_words', '{words} words', { words: bodyWordCount })}
                   </span>
                 )}
               </div>
-              <input data-help-key="directions_due" value={mbDirectionsDraft?.due || ''} onChange={e => setMbDirectionsDraft(p => ({ ...(p || {}), due: e.target.value }))} placeholder={t('directions.due_placeholder') || 'Due (optional, e.g. Friday)'} aria-label={t('directions.due_aria') || 'Due date'} className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" />
+              <input data-help-key="directions_due" value={mbDirectionsDraft?.due || ''} onChange={e => setMbDirectionsDraft(p => ({ ...(p || {}), due: e.target.value }))} placeholder={t('directions.due_placeholder') || 'Due (optional, e.g. Friday)'} aria-label={t('directions.due_aria') || 'Due date'} className="w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" />
               <details className="rounded-lg border border-slate-200 bg-slate-50 p-2" data-directions-preview>
-                <summary className="cursor-pointer text-xs font-bold text-indigo-800">{previewLabel && previewLabel !== 'common.preview' ? previewLabel : 'Preview'}</summary>
+                <summary className="min-h-11 inline-flex items-center cursor-pointer text-xs font-bold text-indigo-800">{previewLabel && previewLabel !== 'common.preview' ? previewLabel : 'Preview'}</summary>
                 {directionsPreviewHtml
                   ? <div className="mt-3 text-sm text-slate-800 break-words" dangerouslySetInnerHTML={{ __html: (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') ? window.sanitizeHtml(directionsPreviewHtml) : '' }} />
                   : <p className="mt-2 text-xs text-slate-600">{t('directions.body_placeholder') || 'Write directions to preview them here.'}</p>}
@@ -495,10 +614,10 @@ function DirectionsComposerView({
                     )}
                     {showDirectionsChoicePreview && (
                       <div role="presentation" className="fixed inset-0 z-[410] flex items-center justify-center bg-black/50 p-4"
-                        onMouseDown={e => { previewBackdropDownRef.current = (e.target === e.currentTarget); }}
-                        onClick={e => { const allow = previewBackdropDownRef.current !== false; previewBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) setShowDirectionsChoicePreview(false); }}
-                        onKeyDown={e => { if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null; if (Array.isArray(stack) && stack.length > 0 && previewDialogRef.current && stack[stack.length - 1]?.root !== previewDialogRef.current) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setShowDirectionsChoicePreview(false); } }}>
-                        <div ref={previewDialogRef} tabIndex={-1} data-directions-composer="true" role="dialog" aria-modal="true" aria-labelledby="directions-choice-preview-title" className="allo-docsuite max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-slate-50 p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+                        onMouseDown={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; previewBackdropDownRef.current = (e.target === e.currentTarget); }}
+                        onClick={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = previewBackdropDownRef.current !== false; previewBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) setShowDirectionsChoicePreview(false); }}
+                        onKeyDown={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null; if (Array.isArray(stack) && stack.length > 0 && previewDialogRef.current && stack[stack.length - 1]?.root !== previewDialogRef.current) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setShowDirectionsChoicePreview(false); } }}>
+                        <div ref={previewDialogRef} tabIndex={-1} data-directions-composer="true" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} role="dialog" aria-modal="true" aria-labelledby="directions-choice-preview-title" className="allo-docsuite max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-slate-50 p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
                           <div className="mb-3 flex items-start gap-3">
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">{tr('directions.student_preview_badge', 'Student preview')}</p>
@@ -544,7 +663,7 @@ function DirectionsComposerView({
                   <div key={o.id} className="mb-1">
                   <div className="flex items-center gap-1.5">
                     <span className={'text-xs font-bold uppercase rounded px-1 py-0.5 flex-shrink-0 ' + (o.kind === 'xp' ? 'bg-indigo-50 text-indigo-700' : (o.kind === 'game' ? 'bg-emerald-50 text-emerald-700' : (o.kind === 'manual' ? 'bg-slate-100 text-slate-600' : 'bg-sky-50 text-sky-700')))}>{o.kind === 'manual' ? (t('directions.kind_manual') || 'self-check') : (o.kind === 'visited' ? (t('directions.kind_visited') || 'opened') : (o.kind === 'responded' ? (t('directions.kind_responded') || 'answered') : (o.kind === 'completed' ? (t('directions.kind_completed') || 'finished') : (o.kind === 'time' ? (t('directions.kind_time') || 'time') : o.kind))))}</span>
-                    <input value={o.label} onChange={e => setMbDirectionsDraft(p => { const list = [...((p && p.objectives) || [])]; list[oi] = { ...list[oi], label: e.target.value }; return { ...(p || {}), objectives: list }; })} aria-label={t('directions.objective_label') || 'Goal label'} className="flex-1 min-w-0 min-h-6 text-xs border border-slate-300 rounded p-1 bg-white text-slate-800" />
+                    <input value={o.label} onChange={e => setMbDirectionsDraft(p => { const list = [...((p && p.objectives) || [])]; list[oi] = { ...list[oi], label: e.target.value }; return { ...(p || {}), objectives: list }; })} aria-label={t('directions.objective_label') || 'Goal label'} className="flex-1 min-w-0 min-h-11 text-xs border border-slate-300 rounded px-2 py-1 bg-white text-slate-800" />
                     {o.kind === 'xp' && <input type="number" min="1" max="1000" aria-invalid={xpInvalid ? 'true' : undefined} aria-describedby={xpInvalid ? `dir-xp-err-${o.id}` : undefined} value={xpRaw !== null ? xpRaw : (o.amount ?? 25)} onChange={e => {
                       const raw = e.target.value;
                       const key = o.id + ':xp';
@@ -560,7 +679,7 @@ function DirectionsComposerView({
                       const amt = raw === '' ? (o.amount || 25) : Math.max(1, Math.min(1000, Number.isFinite(parsed) ? Math.round(parsed) : 1));
                       setNumDrafts(prev => { const next = { ...prev }; delete next[key]; return next; });
                       setMbDirectionsDraft(p => { const list = [...((p && p.objectives) || [])]; if (list[oi]) list[oi] = { ...list[oi], amount: amt }; return { ...(p || {}), objectives: list }; });
-                    }} aria-label={t('directions.xp_amount') || 'XP amount'} className={'w-16 min-h-6 text-xs border rounded p-1 bg-white text-slate-800 flex-shrink-0 ' + (xpInvalid ? 'border-rose-600' : 'border-slate-300')} />}
+                    }} aria-label={t('directions.xp_amount') || 'XP amount'} className={'w-16 min-h-11 text-xs border rounded px-2 py-1 bg-white text-slate-800 flex-shrink-0 ' + (xpInvalid ? 'border-rose-600' : 'border-slate-300')} />}
                     {o.kind === 'time' && <input type="number" min="1" max="240" aria-invalid={timeInvalid ? 'true' : undefined} aria-describedby={timeInvalid ? `dir-time-err-${o.id}` : undefined} value={timeRaw !== null ? timeRaw : (o.minutes ?? 10)} onChange={e => {
                       const raw = e.target.value;
                       const key = o.id + ':time';
@@ -576,7 +695,7 @@ function DirectionsComposerView({
                       const mins = raw === '' ? (o.minutes || 10) : Math.max(1, Math.min(240, Number.isFinite(parsed) ? Math.round(parsed) : 1));
                       setNumDrafts(prev => { const next = { ...prev }; delete next[key]; return next; });
                       setMbDirectionsDraft(p => { const list = [...((p && p.objectives) || [])]; if (list[oi]) list[oi] = { ...list[oi], minutes: mins }; return { ...(p || {}), objectives: list }; });
-                    }} aria-label={t('directions.time_minutes') || 'Minutes'} className={'w-16 min-h-6 text-xs border rounded p-1 bg-white text-slate-800 flex-shrink-0 ' + (timeInvalid ? 'border-rose-600' : 'border-slate-300')} />}
+                    }} aria-label={t('directions.time_minutes') || 'Minutes'} className={'w-16 min-h-11 text-xs border rounded px-2 py-1 bg-white text-slate-800 flex-shrink-0 ' + (timeInvalid ? 'border-rose-600' : 'border-slate-300')} />}
                     <button type="button" onClick={() => setMbDirectionsDraft(p => ({ ...(p || {}), objectives: ((p && p.objectives) || []).filter(x => x.id !== o.id) }))} aria-label={t('directions.remove_objective') || 'Remove goal'} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-rose-600 p-0.5 flex-shrink-0"><X size={12} aria-hidden="true" /></button>
                   </div>
                   {xpInvalid && <p id={`dir-xp-err-${o.id}`} role="alert" className="mt-0.5 text-xs font-bold text-rose-700">{t('directions.xp_range_error') || 'Enter XP between 1 and 1000.'}</p>}
@@ -600,7 +719,7 @@ function DirectionsComposerView({
                     }}
                     placeholder={t('directions.goal_write_placeholder') || 'Write a goal in your own words…'}
                     aria-label={t('directions.goal_write_label') || 'Write a goal'}
-                    className="flex-1 min-w-0 text-xs border border-slate-300 rounded p-1.5 bg-white text-slate-800"
+                    className="flex-1 min-w-0 min-h-11 text-xs border border-slate-300 rounded px-2 py-1.5 bg-white text-slate-800"
                   />
                   <button
                     type="button"
@@ -610,7 +729,7 @@ function DirectionsComposerView({
                       setMbDirectionsGoalText('');
                     }}
                     disabled={!mbDirectionsGoalText.trim()}
-                    className="min-h-11 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 hover:border-slate-400 rounded px-2 py-1 transition-all motion-reduce:transition-none disabled:opacity-40 flex-shrink-0"
+                    className="min-h-11 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 hover:border-slate-400 rounded px-2.5 py-1 transition-all motion-reduce:transition-none disabled:opacity-60 flex-shrink-0"
                   >+ {t('directions.goal_add') || 'Add'}</button>
                 </div>
                 {/* Auto-checking goals are DERIVED from the resource, never a fixed
@@ -622,7 +741,7 @@ function DirectionsComposerView({
                     id="dir-goal-res"
                     value={mbDirectionsGoalRes}
                     onChange={e => setMbDirectionsGoalRes(e.target.value)}
-                    className="w-full text-xs border border-slate-300 rounded p-1.5 bg-white text-slate-800"
+                    className="w-full min-h-11 text-xs border border-slate-300 rounded px-2 py-1.5 bg-white text-slate-800"
                   >
                     <option value="">{safeGoalResources.length ? (t('directions.goal_pick_resource') || 'Pick something in this pack…') : (t('directions.goal_no_resources') || 'No pack resources yet')}</option>
                     {safeGoalResources.map(it => (
@@ -666,7 +785,7 @@ function DirectionsComposerView({
                 )}
               </div>
               <button type="button" data-help-key="directions_draft" onClick={deriveDirectionsDraft} disabled={directionsDeriving || !!draftAiDoor?.disabled} title={draftAiDoor?.title || undefined} className="min-h-11 w-full flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 transition-all motion-reduce:transition-none disabled:opacity-60">
-                <Sparkles size={13} /> {directionsDeriving ? (t('directions.drafting') || 'Drafting…') : (t('directions.draft_for_me') || 'Draft for me (from lesson plan + pack)')}
+                <Sparkles size={13} aria-hidden="true" /> {directionsDeriving ? (t('directions.drafting') || 'Drafting…') : (t('directions.draft_for_me') || 'Draft for me (from lesson plan + pack)')}
               </button>
             </div>
             <div className="pt-3 shrink-0 bg-white">
@@ -689,7 +808,10 @@ function _ensureDirectionsComposerA11yCss() {
   st.textContent =
     '[data-directions-composer="true"] button,[data-directions-composer="true"] a,[data-directions-composer="true"] input,[data-directions-composer="true"] select,[data-directions-composer="true"] textarea,[data-directions-composer="true"] summary{touch-action:manipulation;}' +
     '[data-directions-composer="true"] button:focus-visible,[data-directions-composer="true"] a:focus-visible,[data-directions-composer="true"] input:focus-visible,[data-directions-composer="true"] select:focus-visible,[data-directions-composer="true"] textarea:focus-visible,[data-directions-composer="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-directions-composer="true"] button:focus-visible,[data-directions-composer="true"] a:focus-visible,[data-directions-composer="true"] input:focus-visible,[data-directions-composer="true"] select:focus-visible,[data-directions-composer="true"] textarea:focus-visible,[data-directions-composer="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.theme-contrast [data-directions-composer="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important;}' +
+    '[data-directions-composer="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #ffffff) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit);}' +
+    '[data-directions-composer="true"][data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white,.bg-slate-50){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important;}' +
+    '@media (forced-colors: active){[data-directions-composer="true"][role="dialog"]{border:2px solid CanvasText !important;}[data-directions-composer="true"] button:focus-visible,[data-directions-composer="true"] a:focus-visible,[data-directions-composer="true"] input:focus-visible,[data-directions-composer="true"] select:focus-visible,[data-directions-composer="true"] textarea:focus-visible,[data-directions-composer="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){[data-directions-composer="true"],[data-directions-composer="true"] *,[data-directions-composer="true"] *::before,[data-directions-composer="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }

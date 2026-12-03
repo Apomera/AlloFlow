@@ -913,6 +913,9 @@ const handleLoadProject = (e, deps) => {
                         hideStudentAiFeatures: rawData.settings.hideStudentAiFeatures ?? false,
                         allowDictation: rawData.settings.allowDictation ?? true,
                         allowSocraticTutor: rawData.settings.allowSocraticTutor ?? true,
+                        socraticCustomInstructions: typeof rawData.settings.socraticCustomInstructions === 'string' ? rawData.settings.socraticCustomInstructions.slice(0, 4000) : '',
+                        socraticRigorMode: ['supportive', 'standard', 'honors'].includes(rawData.settings.socraticRigorMode) ? rawData.settings.socraticRigorMode : 'standard',
+                        socraticAssessmentGuard: ['strict', 'guided'].includes(rawData.settings.socraticAssessmentGuard) ? rawData.settings.socraticAssessmentGuard : 'strict',
                         allowFreeResponse: rawData.settings.allowFreeResponse ?? true,
                         allowPersonaFreeResponse: rawData.settings.allowPersonaFreeResponse ?? true,
                         adventureMinXP: rawData.settings.adventureMinXP ?? 0,
@@ -936,6 +939,7 @@ const handleLoadProject = (e, deps) => {
                         if (defs.instructions !== undefined) setAdventureCustomInstructions(defs.instructions || '');
                         if (defs.chanceMode !== undefined) setAdventureChanceMode(!!defs.chanceMode);
                         if (defs.freeResponse !== undefined) setAdventureFreeResponseEnabled(!!defs.freeResponse);
+                        if (defs.rigorConfig && typeof defs.rigorConfig === 'object' && typeof deps.setAdventureRigorConfig === 'function') deps.setAdventureRigorConfig(defs.rigorConfig);
                         if (defs.typingPace !== undefined) setAdventureTypingPaceEnabled(!!defs.typingPace);
                         if (defs.sceneReadingPractice !== undefined) setAdventureFluencyEnabled(!!defs.sceneReadingPractice);
                         if (defs.consistentCharacters !== undefined) setAdventureConsistentCharacters(!!defs.consistentCharacters);
@@ -949,11 +953,20 @@ const handleLoadProject = (e, deps) => {
                         if (defs.enableFactionResources !== undefined) setEnableFactionResources(!!defs.enableFactionResources);
                         if (defs.factionResourceMode) setFactionResourceMode(defs.factionResourceMode);
                     }
+                    if (rawData.settings.defaultPersonaConfig && typeof rawData.settings.defaultPersonaConfig === 'object') {
+                        const pdefs = rawData.settings.defaultPersonaConfig;
+                        if (['accessible', 'standard', 'honors'].includes(pdefs.rigorLevel) && typeof deps.setPersonaRigorLevel === 'function') deps.setPersonaRigorLevel(pdefs.rigorLevel);
+                        if (['content_only', 'coaching_0', 'light_10'].includes(pdefs.conventionsPolicy) && typeof deps.setPersonaConventionsPolicy === 'function') deps.setPersonaConventionsPolicy(pdefs.conventionsPolicy);
+                        if (['summary_only', 'post_turn_tip'].includes(pdefs.choiceCoachingMode) && typeof deps.setPersonaChoiceCoachingMode === 'function') deps.setPersonaChoiceCoachingMode(pdefs.choiceCoachingMode);
+                    }
                 } else {
                     setStudentProjectSettings({
                         hideStudentAiFeatures: false,
                         allowDictation: true,
                         allowSocraticTutor: true,
+                        socraticCustomInstructions: '',
+                        socraticRigorMode: 'standard',
+                        socraticAssessmentGuard: 'strict',
                         allowFreeResponse: true,
                         allowPersonaFreeResponse: true,
                         adventureMinXP: 0,
@@ -971,6 +984,15 @@ const handleLoadProject = (e, deps) => {
                     });
                 }
                 const savedNickname = rawData.studentNickname || rawData.settings?.nickname;
+                if (rawData.adventureRigorConfig && typeof rawData.adventureRigorConfig === 'object' && typeof deps.setAdventureRigorConfig === 'function') {
+                    deps.setAdventureRigorConfig(rawData.adventureRigorConfig);
+                }
+                if (rawData.personaRigorConfig && typeof rawData.personaRigorConfig === 'object') {
+                    const pcfg = rawData.personaRigorConfig;
+                    if (['accessible', 'standard', 'honors'].includes(pcfg.rigorLevel) && typeof deps.setPersonaRigorLevel === 'function') deps.setPersonaRigorLevel(pcfg.rigorLevel);
+                    if (['content_only', 'coaching_0', 'light_10'].includes(pcfg.conventionsPolicy) && typeof deps.setPersonaConventionsPolicy === 'function') deps.setPersonaConventionsPolicy(pcfg.conventionsPolicy);
+                    if (['summary_only', 'post_turn_tip'].includes(pcfg.choiceCoachingMode) && typeof deps.setPersonaChoiceCoachingMode === 'function') deps.setPersonaChoiceCoachingMode(pcfg.choiceCoachingMode);
+                }
                 if (rawData.mode === 'student' && rawData.studentFileId) _alloStudentFileId(savedNickname, rawData.studentFileId);
                 if (savedNickname) {
                     setStudentNickname(savedNickname);
@@ -998,6 +1020,13 @@ const handleLoadProject = (e, deps) => {
                              history: snapshot.history || [],
                              readingSource: snapshot.readingSource || null,
                              readingMode: snapshot.readingMode || prev.readingMode,
+                             rigorConfig: (snapshot.rigorConfig && typeof snapshot.rigorConfig === 'object') ? snapshot.rigorConfig : prev.rigorConfig,
+                             activeRubric: (snapshot.activeRubric && typeof snapshot.activeRubric === 'object') ? snapshot.activeRubric : null,
+                             frozenGradeLevel: snapshot.frozenGradeLevel || null,
+                             frozenStandardsContext: (snapshot.frozenStandardsContext && typeof snapshot.frozenStandardsContext === 'object') ? snapshot.frozenStandardsContext : null,
+                             recentTaskArchetypes: Array.isArray(snapshot.recentTaskArchetypes) ? snapshot.recentTaskArchetypes.slice(-8) : [],
+                             pendingReview: null,
+                             preflightWarning: null,
                              systemResources: Array.isArray(snapshot.systemResources) ? snapshot.systemResources : (prev.systemResources || []),
                              characters: Array.isArray(snapshot.characters) ? snapshot.characters : (prev.characters || []),
                              isCastConfirmed: snapshot.isCastConfirmed ?? prev.isCastConfirmed,

@@ -272,7 +272,7 @@
     if (!out.version) out.notes.push(seed == null ? 'The file does not say which version it is (A, B or C), so version A is chosen.'
       : 'The file was made with a version this page does not have, so version A is chosen. The new file will have a different mix.');
 
-    out.pictures = isObject(lesson.pictures) && isObject(lesson.images) && Object.keys(lesson.images).length > 0;
+    out.pictures = (isObject(lesson.pictures) || blocks.some(function (b) { return b.activity === 'decoding'; })) && isObject(lesson.images) && Object.keys(lesson.images).length > 0;
     // Letter Trace (2026-11-13): which letters its items trace. Capital and lowercase unless every item traces one kind.
     var traced = [];
     kept.filter(function (block) { return block.activity === 'letter_tracing'; }).forEach(function (block) {
@@ -326,6 +326,14 @@
         var set = { sounds: sounds };
         var spelling = spellingOf(blocks, word, sounds);
         if (spelling) set.spelling = spelling;
+        itemsOf(blocks, null, word).some(function (item) {
+          if (item.soundConfirmedBy === 'teacher') {
+            set.confirmedBy = 'teacher';
+            if (typeof item.soundConfirmedAt === 'string' && item.soundConfirmedAt) set.confirmedAt = item.soundConfirmedAt;
+            return true;
+          }
+          return false;
+        });
         entry(word).sounds = set;
       });
       list(mine.recordings).forEach(function (word) {

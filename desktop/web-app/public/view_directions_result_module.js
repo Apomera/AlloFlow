@@ -355,6 +355,7 @@ function DirectionsResultView({
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-directions-result": "true",
+    "data-help-key": "directions_result_panel",
     className: "max-w-2xl mx-auto p-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5"
@@ -375,15 +376,18 @@ function DirectionsResultView({
     className: `min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isSpeaking ? 'text-rose-900 bg-rose-100 border-rose-300 hover:bg-rose-200' : 'text-amber-900 bg-amber-50 border-amber-300 hover:bg-amber-100'}`
   }, isSpeaking ? '⏹️ ' + text('stopListening', 'Stop') : '🔊 ' + text('listen', 'Listen')), stations.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "directions_quest_map",
     onClick: onToggleMap,
     "aria-pressed": showMap,
+    title: (showMap ? text('mapHide', 'Hide map') : text('mapShow', 'Quest map')) + ' (' + text('mapSummary', 'Interactive station map') + ')',
     className: `min-h-11 text-xs font-bold border rounded-lg px-2 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${showMap ? 'text-white bg-indigo-600 border-indigo-600 hover:bg-indigo-700' : 'text-indigo-700 bg-indigo-50 border-indigo-200 hover:border-indigo-400'}`
   }, "\uD83D\uDDFA\uFE0F ", showMap ? text('mapHide', 'Hide map') : text('mapShow', 'Quest map'))), showMap && stations.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-quest-map-card": "true",
     className: "mb-4 overflow-x-auto rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-amber-50/40 p-2"
   }, /*#__PURE__*/React.createElement("svg", {
     role: "group",
     "aria-label": mapAriaLabel,
-    viewBox: '0 0 ' + mapWidth + ' ' + (goals.length ? 178 : 118),
+    viewBox: '0 0 ' + mapWidth + ' ' + (goals.length ? 186 : 126),
     style: {
       minWidth: mapWidth * 0.75 + 'px'
     },
@@ -436,9 +440,9 @@ function DirectionsResultView({
     "aria-hidden": "true"
   }, "\uD83D\uDEA9"), /*#__PURE__*/React.createElement("text", {
     x: "34",
-    y: "92",
+    y: "93",
     textAnchor: "middle",
-    fontSize: "7.5",
+    fontSize: "9",
     fill: "currentColor",
     className: "text-amber-800",
     fontWeight: "bold"
@@ -491,19 +495,21 @@ function DirectionsResultView({
       y: y + 4,
       textAnchor: "middle",
       fontSize: "11",
+      fill: station.visited ? '#065f46' : '#1e293b',
+      fontWeight: station.visited ? 'bold' : 'normal',
       "aria-hidden": "true"
     }, station.visited ? '✓' : station.icon), /*#__PURE__*/React.createElement("text", {
       x: x,
-      y: y + 26,
+      y: y + 27,
       textAnchor: "middle",
-      fontSize: "7",
+      fontSize: "8.5",
       fill: "currentColor",
       className: "text-slate-600"
     }, (station.title || station.typeLabel).slice(0, 14)), /*#__PURE__*/React.createElement("text", {
       x: x,
-      y: y + 34,
+      y: y + 37,
       textAnchor: "middle",
-      fontSize: "6",
+      fontSize: "7.5",
       fill: "currentColor",
       className: isNext ? 'text-amber-800' : 'text-slate-600',
       fontWeight: isNext ? 'bold' : 'normal'
@@ -511,19 +517,19 @@ function DirectionsResultView({
   }), goals.map((goal, index) => /*#__PURE__*/React.createElement("g", {
     key: 'g' + goal.id
   }, /*#__PURE__*/React.createElement("rect", {
-    x: goalX(index) - 34,
-    y: 140,
-    width: "68",
-    height: "20",
-    rx: "10",
+    x: goalX(index) - 38,
+    y: 147,
+    width: "76",
+    height: "22",
+    rx: "11",
     fill: goal.done ? '#d1fae5' : '#ffffff',
     stroke: goal.done ? '#059669' : '#cbd5e1',
     strokeWidth: "1.5"
   }), /*#__PURE__*/React.createElement("text", {
     x: goalX(index),
-    y: 153,
+    y: 161,
     textAnchor: "middle",
-    fontSize: "7.5",
+    fontSize: "8.5",
     fill: goal.done ? '#065f46' : '#475569',
     fontWeight: goal.done ? 'bold' : 'normal'
   }, (goal.done ? '✓ ' : '') + goal.label.slice(0, 14)))))), stations.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -625,6 +631,7 @@ function DirectionsResultView({
   })))))), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-600"
   }, bt(choiceBoard.items.length > 1 ? text('choiceHint', 'Choose one activity to begin. You can return here and choose another card later.', 300) : text('directions.single_choice_hint', 'Open the remaining activity, or ask your teacher for an updated board.', 300)))), goals.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "directions_goals",
     className: "border-t border-amber-100 pt-3",
     role: "group",
     "aria-label": text('yourGoals', 'Your goals')

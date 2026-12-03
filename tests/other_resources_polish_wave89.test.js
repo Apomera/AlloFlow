@@ -250,7 +250,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('3. view_persona_chat_module.js: 4-way mirror, 68/68 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_persona_chat_module.js');
     const audit = auditModuleAst('view_persona_chat_module.js');
-    expect(audit.reactBtnTotal).toBe(68);
+    expect(audit.reactBtnTotal).toBe(87);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -346,7 +346,7 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('4. view_lesson_teaching_script_module.js: 4-way mirror, 44/44 typed buttons, scoped WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('view_lesson_teaching_script_module.js');
     const audit = auditModuleAst('view_lesson_teaching_script_module.js');
-    expect(audit.reactBtnTotal).toBe(44);
+    expect(audit.reactBtnTotal).toBe(46);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

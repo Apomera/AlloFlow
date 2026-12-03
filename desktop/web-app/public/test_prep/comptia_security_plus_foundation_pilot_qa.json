@@ -1,0 +1,287 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "comptia-security-plus-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "CompTIA Security+ (SY0-701) Public Exam Objectives",
+    "itemCount": 220,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "sy0-general-security-concepts": 35,
+        "sy0-threats-vulnerabilities-mitigations": 50,
+        "sy0-security-architecture": 40,
+        "sy0-security-operations": 55,
+        "sy0-program-management-oversight": 40
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 8,
+      "medianItemsPerDeclaredTopic": 10,
+      "itemsPerTopic": {
+        "S1.1": 9,
+        "S1.2": 9,
+        "S1.3": 9,
+        "S1.4": 8,
+        "S2.1": 13,
+        "S2.2": 13,
+        "S2.3": 12,
+        "S2.4": 12,
+        "S3.1": 10,
+        "S3.2": 10,
+        "S3.3": 10,
+        "S3.4": 10,
+        "S4.1": 14,
+        "S4.2": 14,
+        "S4.3": 14,
+        "S4.4": 13,
+        "S5.1": 10,
+        "S5.2": 10,
+        "S5.3": 10,
+        "S5.4": 10
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 220,
+      "counts": {
+        "0": 55,
+        "1": 55,
+        "2": 55,
+        "3": 55
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 220,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 38.2,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 660,
+      "distinctDistractorRationaleCount": 660,
+      "repeatedDistractorRationaleSharePercent": 0.2,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1483,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "comptia-security-plus-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "packId": "comptia-security-plus-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent."
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 5 official SY0-701 domains (35/50/40/55/40 = 220 items), all 20 topics, and all 5 skills are covered."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [5,5,5,5] A-D balance, and choice-length parity."
+    },
+    {
+      "id": "technical-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "At least 40 Security+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and skill."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers match declared summary counts (5 ch, 20 sec, 20 KCs, 20 flashcards >= 80c, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 10 sessions)."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 workshops satisfy all uniqueness and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references (CompTIA, NIST, OWASP) and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Unofficial, non-affiliated CompTIA disclaimer and zero copyrighted exam content flags remain intact."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero internal or cross-pack (AP CSP, AP CSA, A+, AWS CLF) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 220,
+    "domainCount": 5,
+    "officialTopicCount": 20,
+    "topicCoveragePercent": 100,
+    "minItemsPerDeclaredTopic": 8,
+    "unitCounts": {
+      "sy0-general-security-concepts": 35,
+      "sy0-threats-vulnerabilities-mitigations": 50,
+      "sy0-security-architecture": 40,
+      "sy0-security-operations": 55,
+      "sy0-program-management-oversight": 40
+    },
+    "skillCounts": {
+      "SEC1": 35,
+      "SEC2": 50,
+      "SEC3": 40,
+      "SEC4": 55,
+      "SEC5": 40
+    },
+    "answerCounts": {
+      "A": 55,
+      "B": 55,
+      "C": 55,
+      "D": 55
+    },
+    "verifiedRoutineCount": 50,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDist": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "memoryAidCount": 5,
+    "diagramCount": 5,
+    "quickReferenceCount": 5,
+    "glossaryTermCount": 30,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 4,
+    "studySessionCount": 10,
+    "nearDuplicatePairCount": 0,
+    "crossPackOverlapCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
+    "learningLibrarySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
+    "officialBlueprintUrl": "https://www.comptia.org/certifications/security",
+    "officialOverviewUrl": "https://www.comptia.org/certifications/security"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
+      "deploySha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
+      "deploySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent CompTIA Security+ (SY0-701) cybersecurity subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and exam-objective reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

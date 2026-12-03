@@ -52,9 +52,14 @@ describe('Priority 2.1, 2.2, 2.3, 2.8 — Packets front door, standards, and pac
       expect(p, id).toBeTruthy();
       expect(p.appHome).toMatch(/^https:\/\/alloflow\.dev\/[a-z0-9-]+$/);
     }
+    // 2026-12-01 (Decision 2): retired the contradictory "Also in the full app" / "Make an offline file anyway" split on packets.html while preserving starter pack appHome/goDeeper links.
     const front = read('packets.html');
-    expect(front).toContain('Also in the full app');
-    expect(front).toContain('Make an offline file anyway');
+    expect(front).not.toContain('Also in the full app');
+    expect(front).not.toContain('Make an offline file anyway');
+    expect(front).toContain('packets-life-skills.html');
+    expect(front).toContain('packets-manipulatives.html');
+    expect(front).toContain('packets-choice.html');
+    expect(front).toContain('packets-sel.html');
   });
 
   it('2.3: puts standards tags on all 10 core packs and 6 core makers with zero banned wording', () => {
@@ -77,10 +82,11 @@ describe('Priority 2.1, 2.2, 2.3, 2.8 — Packets front door, standards, and pac
     }
   });
 
-  it('2.8: puts the 6-core + 6-folded goal-first picker on packets.html with zero extra JS', () => {
+  it('2.8: puts the 9-goal picker on packets.html with zero extra JS', () => {
     const front = read('packets.html');
     expect(front).toContain('What should students do?');
-    expect(front).toContain('class="goal-more"');
+    // 2026-12-01 (Phase 2 hub simplification): retired #goal-more so all 9 core goals sit in one clean .goal-grid.
+    expect(front).not.toContain('class="goal-more"');
     expect(front).toContain('Or start from a ready pack');
     const scripts = front.match(/<script\b[^>]*>/gi) || [];
     expect(scripts).toEqual(['<script src="packets-page.js" defer>']);

@@ -613,6 +613,113 @@ const LargeFileTranscriptionModal = React.memo(({
         if (typeof onBackendChange === 'function') onBackendChange(next);
     };
 
+    const lfMountedRef = React.useRef(true);
+    const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+    const bt = (str) => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+    const [readingTheme, setReadingTheme] = React.useState(() => {
+        try {
+            return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+                ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+                : 'default';
+        } catch (_) { return 'default'; }
+    });
+    const [rsReady, setRsReady] = React.useState(() => {
+        try {
+            return typeof window !== 'undefined' && (
+                (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+                !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+            );
+        } catch (_) { return false; }
+    });
+    const [isSpeaking, setIsSpeaking] = React.useState(false);
+    const speakingRef = React.useRef(false);
+    const isLfGlobalMuted = () => {
+        if (typeof window === 'undefined') return false;
+        if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+        return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+    };
+    const stopLfSpeech = React.useCallback(() => {
+        speakingRef.current = false;
+        if (lfMountedRef.current) setIsSpeaking(false);
+        try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+    }, []);
+    const stopLfSpeechRef = React.useRef(stopLfSpeech);
+    stopLfSpeechRef.current = stopLfSpeech;
+    React.useEffect(() => {
+        lfMountedRef.current = true;
+        const syncRs = () => {
+            try {
+                if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+                    setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+                }
+                const avail = typeof window !== 'undefined' && (
+                    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+                    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+                );
+                setRsReady(avail);
+            } catch (_) {}
+        };
+        const onMute = () => { if (isLfGlobalMuted()) stopLfSpeech(); };
+        const onSpeechState = (ev) => {
+            if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+                speakingRef.current = false;
+                if (lfMountedRef.current) setIsSpeaking(false);
+            }
+        };
+        syncRs();
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('alloflow:reading-settings-changed', syncRs);
+            window.addEventListener('alloflow:module-registry-changed', syncRs);
+            window.addEventListener('alloflow-mute-changed', onMute);
+            window.addEventListener('allo-speech-state', onSpeechState);
+        }
+        return () => {
+            lfMountedRef.current = false;
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+                window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+                window.removeEventListener('alloflow:module-registry-changed', syncRs);
+                window.removeEventListener('alloflow-mute-changed', onMute);
+                window.removeEventListener('allo-speech-state', onSpeechState);
+            }
+            if (speakingRef.current) stopLfSpeech();
+        };
+    }, [stopLfSpeech]);
+    const openLfReadingSettings = () => {
+        try {
+            if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
+            if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+        } catch (_) {}
+    };
+    const toggleLfSpeech = () => {
+        if (speakingRef.current) { stopLfSpeech(); return; }
+        if (isLfGlobalMuted()) return;
+        // Strictly static FERPA-safe guidance: never speaks file.name, live status, or transcript text.
+        const text = _alloE2T('large_file.listen_guide', 'Large media files are split into four-minute chunks for reliable transcription. Choose Local Whisper to keep audio privately on this device, or optional Gemini Audio when configured. File names are never read aloud.');
+        speakingRef.current = true;
+        setIsSpeaking(true);
+        try {
+            if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+                const p = window.AlloSpeechPlayer.speak(text, {
+                    onEnd: () => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); },
+                    onError: () => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); },
+                });
+                if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); });
+                return;
+            }
+            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+                window.speechSynthesis.cancel();
+                const u = new window.SpeechSynthesisUtterance(text);
+                u.onend = () => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); };
+                u.onerror = () => { speakingRef.current = false; if (lfMountedRef.current) setIsSpeaking(false); };
+                window.speechSynthesis.speak(u);
+                return;
+            }
+        } catch (_) {}
+        speakingRef.current = false;
+        if (lfMountedRef.current) setIsSpeaking(false);
+    };
+    const canOpenLfReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
     const isVisible = Boolean(isOpen && file);
 
     React.useEffect(() => {
@@ -620,7 +727,7 @@ const LargeFileTranscriptionModal = React.memo(({
         if (document.head && typeof document.getElementById === 'function' && typeof document.createElement === 'function' && !document.getElementById('large-file-module-a11y')) {
             const st = document.createElement('style');
             st.id = 'large-file-module-a11y';
-            st.textContent = "[data-large-file-modal] button,[data-large-file-modal] [role='button'],[data-large-file-modal] a,[data-large-file-modal] input,[data-large-file-modal] select,[data-large-file-modal] textarea{touch-action:manipulation;}[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-large-file-modal] *,[data-large-file-modal] *::before,[data-large-file-modal] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}";
+            st.textContent = "[data-large-file-modal] button,[data-large-file-modal] [role='button'],[data-large-file-modal] a,[data-large-file-modal] input,[data-large-file-modal] select,[data-large-file-modal] textarea,[data-large-file-modal] summary{touch-action:manipulation;}[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible,[data-large-file-modal] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}.theme-contrast [data-large-file-modal] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important;}[data-large-file-modal][data-reading-theme]:not([data-reading-theme='default']){background:var(--allo-rt-bg, #ffffff) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit);}[data-large-file-modal][data-reading-theme]:not([data-reading-theme='default']) :is(.bg-white,.bg-slate-50,.bg-amber-50){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important;}@media (forced-colors: active){[data-large-file-modal][role='dialog']{border:2px solid CanvasText !important;}[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible,[data-large-file-modal] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-large-file-modal] *,[data-large-file-modal] *::before,[data-large-file-modal] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}";
             document.head.appendChild(st);
         }
         const dialog = dialogRef.current;
@@ -648,12 +755,14 @@ const LargeFileTranscriptionModal = React.memo(({
         });
         (getFocusable()[0] || dialog).focus();
         const onKeyDown = (event) => {
+            if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
             if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (!isTopTrap()) return;
             if (event.key === 'Escape') {
                 if (!processingRef.current) {
                     event.preventDefault();
                     event.stopPropagation();
+                    if (typeof stopLfSpeechRef.current === 'function') stopLfSpeechRef.current();
                     if (typeof closeRef.current === 'function') closeRef.current();
                 }
                 return;
@@ -700,12 +809,12 @@ const LargeFileTranscriptionModal = React.memo(({
                 ref={dialogRef}
                 tabIndex={-1}
                 className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-indigo-100 transition-all animate-in zoom-in-95 duration-200 motion-reduce:animate-none motion-reduce:transition-none"
-                data-large-file-modal="true" role="dialog" aria-modal="true" aria-labelledby="large-file-modal-title" aria-describedby="large-file-description" aria-busy={isProcessing} onClick={e => e.stopPropagation()}
+                data-large-file-modal="true" data-help-key="large_file_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} role="dialog" aria-modal="true" aria-labelledby="large-file-modal-title" aria-describedby="large-file-description" aria-busy={isProcessing} onClick={e => e.stopPropagation()}
             >
                 <button
                     type="button"
                     aria-label={t?.('common.close') || 'Close'}
-                    onClick={onClose} data-help-key="dashboard_close_btn"
+                    onClick={() => { stopLfSpeech(); onClose(); }} data-help-key="dashboard_close_btn"
                     disabled={isProcessing}
                     className="absolute top-4 right-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -724,20 +833,42 @@ const LargeFileTranscriptionModal = React.memo(({
                         <p className="text-sm text-slate-600 font-medium break-words">{file.name || _alloE2T("large_file.ui.untitled_media_file", "Untitled media file")}</p>
                     </div>
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                    {canOpenLfReadingSettings && (
+                        <button
+                            type="button"
+                            data-large-file-reading-settings="true"
+                            data-help-key="large_file_reading_settings"
+                            aria-haspopup="dialog"
+                            onClick={openLfReadingSettings}
+                            aria-label={_alloE2T('reading_settings.title', 'Reading settings')}
+                            title={_alloE2T('reading_settings.title', 'Reading settings')}
+                            className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600"
+                        >{_alloE2T('reading_settings.abbr', 'Aa')}</button>
+                    )}
+                    <button
+                        type="button"
+                        data-large-file-listen="true"
+                        data-help-key="large_file_listen"
+                        aria-pressed={isSpeaking}
+                        onClick={toggleLfSpeech}
+                        className={`min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 ${isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+                    >{isSpeaking ? _alloE2T('common.stop', 'Stop') : _alloE2T('common.listen', 'Listen')}</button>
+                </div>
                 <div id="large-file-description" className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
                     <p className="text-sm text-amber-800 leading-relaxed">
-                        {isVideo
+                        {bt(isVideo
                             ? (t?.('large_file.description_video') ||
                                 `This video is ${fileSizeMB} MB. The audio will be extracted and split into ~${estimatedChunks} smaller 4-minute chunks for transcription, then combined.`)
                             : (t?.('large_file.description') ||
-                                `This file is ${fileSizeMB} MB and exceeds the 20MB limit for direct transcription. It will be split into ~${estimatedChunks} smaller 4-minute chunks and transcribed separately, then combined.`)}
+                                `This file is ${fileSizeMB} MB and exceeds the 20MB limit for direct transcription. It will be split into ~${estimatedChunks} smaller 4-minute chunks and transcribed separately, then combined.`))}
                     </p>
                 </div>
                 <fieldset className="mb-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2" disabled={isProcessing}>
                     <legend className="px-1 text-xs font-bold uppercase tracking-wider text-slate-700">
                         {t?.('large_file.engine_legend') || 'Transcription Engine'}
                     </legend>
-                    <label className={`flex items-start gap-2.5 rounded-lg border p-2.5 cursor-pointer ${backend === 'whisper' ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 bg-white'} ${iosCanvas ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                    <label className={`min-h-11 flex items-start gap-2.5 rounded-lg border p-2.5 cursor-pointer ${backend === 'whisper' ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 bg-white'} ${iosCanvas ? 'opacity-60 cursor-not-allowed' : ''}`}>
                         <input
                             type="radio"
                             name="large-file-backend"
@@ -750,7 +881,7 @@ const LargeFileTranscriptionModal = React.memo(({
                         <span className="text-xs leading-snug text-slate-800">
                             <strong className="block text-slate-900">{_alloE2T("large_file.ui.local_whisper_default_private_offline", "Local Whisper (Default · Private & Offline)")}</strong>{_alloE2T("large_file.ui.runs_on_your_device_audio_never", "Runs on your device; audio never leaves your device and uses no API key.")}</span>
                     </label>
-                    <label className={`flex items-start gap-2.5 rounded-lg border p-2.5 ${canGemini ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'} ${backend === 'gemini' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}>
+                    <label className={`min-h-11 flex items-start gap-2.5 rounded-lg border p-2.5 ${canGemini ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'} ${backend === 'gemini' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}>
                         <input
                             type="radio"
                             name="large-file-backend"
@@ -777,7 +908,7 @@ const LargeFileTranscriptionModal = React.memo(({
                         <strong>{_alloE2T("large_file.ui.iphone_ipad_canvas_notice", "iPhone/iPad Canvas notice:")}</strong> {_alloE2T("large_file.ui.local_whisper_is_paused_inside_gemini", "Local Whisper is paused inside Gemini Canvas to prevent page reloads. Use Gemini Audio here or open AlloFlow in a desktop browser.")}</div>
                 )}
                 <details data-testid="large-file-engine-guide" className="mb-4 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
-                    <summary className="cursor-pointer font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">{_alloE2T("large_file.ui.strengths_of_local_whisper_vs_gemini", "Strengths of Local Whisper vs. Gemini — and why use both")}</summary>
+                    <summary className="min-h-11 flex items-center cursor-pointer font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">{_alloE2T("large_file.ui.strengths_of_local_whisper_vs_gemini", "Strengths of Local Whisper vs. Gemini — and why use both")}</summary>
                     <div className="mt-2 space-y-2 leading-relaxed">
                         <p><strong>{_alloE2T("large_file.ui.local_whisper", "Local Whisper:")}</strong> {_alloE2T("large_file.ui.private_audio_never_leaves_your_device", "Private (audio never leaves your device), works offline after a one-time download, costs zero API quota, and handles long verbatim recordings reliably.")}</p>
                         <p><strong>{_alloE2T("large_file.ui.gemini_audio", "Gemini Audio:")}</strong> {_alloE2T("large_file.ui.no_model_download_stronger_on_domain", "No model download; stronger on domain vocabulary, proper nouns, accented speech, noisy classrooms, and punctuation.")}</p>
@@ -843,4 +974,4 @@ if (typeof window !== 'undefined') {
     window.AlloModules.LargeFileHandler = LargeFileHandler;
     window.AlloModules.LargeFileTranscriptionModal = LargeFileTranscriptionModal;
 }
-console.log('[LargeFileModule] LargeFileHandler + LargeFileTranscriptionModal registered.');
+if (typeof console !== 'undefined' && console.log) console.log('[LargeFileModule] LargeFileHandler + LargeFileTranscriptionModal registered.');

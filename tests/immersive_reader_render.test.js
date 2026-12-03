@@ -51,7 +51,7 @@ describe('immersive reader overlays render without ReferenceError', () => {
       onClose: () => {},
       isOpen: true,
     });
-    expect(html).toContain('Focus Mode');
+    expect(html).toContain('Word Pacer');
   });
 
   it('KaraokeReaderOverlay (student, non-teacher) mounts and wires hasStudentTake', () => {

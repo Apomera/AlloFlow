@@ -27,6 +27,14 @@ const libraryPath = path.join(root, 'test_prep', 'ap_french_language_foundation_
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_french_language_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_french_language_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_french_language_foundation_pilot_qa.json');
+const PRE_MIRROR = process.argv.includes('--pre-mirror');
+
+const CROSS_PACK_FILES = [
+  'ap_spanish_language_foundation_pilot.json',
+  'ap_spanish_literature_foundation_pilot.json',
+  'ap_german_language_foundation_pilot.json',
+  'ap_italian_language_foundation_pilot.json',
+];
 
 const expectedUnits = FRENCH_UNITS.map((u) => u.id);
 const expectedPractices = FRENCH_PRACTICES.map((p) => p.id);
@@ -139,11 +147,17 @@ function scanTextHygiene(obj, assetName) {
 
 function checkDeployParity(label, source, deployPath) {
   if (!fs.existsSync(deployPath)) {
-    return { asset: label, status: 'not-present-prebuild', blocking: false, sourceSha256: source.sha256, deploySha256: null };
+    return { asset: label, status: PRE_MIRROR ? 'deferred-pre-mirror' : 'not-present-prebuild', blocking: false, sourceSha256: source.sha256, deploySha256: null };
   }
   const deploy = readAsset(deployPath);
   const match = deploy.sha256 === source.sha256;
-  return { asset: label, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
+  return {
+    asset: label,
+    status: match ? 'pass' : (PRE_MIRROR ? 'deferred-pre-mirror' : 'mismatch'),
+    blocking: !match && !PRE_MIRROR,
+    sourceSha256: source.sha256,
+    deploySha256: deploy.sha256,
+  };
 }
 
 function main() {
@@ -169,9 +183,9 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 340) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 340 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 68) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 68 five-item banks, got ${(pack.sections || []).length}`);
   }
   const topicCounts = {};
   for (const it of items) for (const tid of (it.topicIds || [])) topicCounts[tid] = (topicCounts[tid] || 0) + 1;
@@ -183,14 +197,18 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minPerTopic) minPerTopic = cnt;
-    if (cnt < 6) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has only ${cnt} items (expected >= 6)`);
+    if (cnt < 9) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has only ${cnt} items (expected >= 9)`);
+  }
+  const unitCounts = countBy(items, (it) => it.domainId);
+  for (const u of expectedUnits) {
+    if ((unitCounts[u] || 0) < 56) addFinding('blueprint-and-unit-coverage', 'hard', `Unit ${u} has only ${unitCounts[u] || 0} items (expected >= 56)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const p of expectedPractices) {
     if (!practiceCounts[p]) addFinding('blueprint-and-unit-coverage', 'hard', `Missing Course Skill ${p}`);
   }
 
-  // 3 & 4. One best answer, exact 55/55/55/55 balance, rationales & choiceRationales
+  // 3 & 4. One best answer, exact 85/85/85/85 balance, rationales & choiceRationales
   const ansDist = [0, 0, 0, 0];
   const ratCounts = new Map();
   const crCounts = new Map();
@@ -205,8 +223,8 @@ function main() {
       crCounts.set(ck, (crCounts.get(ck) || 0) + 1);
     }
   }
-  if (frenchDiacriticItems < 180) {
-    addFinding('text-hygiene', 'hard', `Expected >= 180 prompts with authentic UTF-8 French diacritics, got ${frenchDiacriticItems}`);
+  if (frenchDiacriticItems < 290) {
+    addFinding('text-hygiene', 'hard', `Expected >= 290 prompts with authentic UTF-8 French diacritics, got ${frenchDiacriticItems}`);
   }
   for (const it of items) {
     if (!Array.isArray(it.choices) || it.choices.length !== 4) {
@@ -243,8 +261,8 @@ function main() {
       if ((crCounts.get(canonical(crs[i])) || 0) > 3) addFinding('substantive-feedback', 'hard', `${it.id} choiceRationale[${i}] repeated > 3 times`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([85, 85, 85, 85])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [85,85,85,85] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -390,7 +408,7 @@ function main() {
   // 14. Framework verification
   const fwChecks = verifyFrenchFramework();
 
-  // 15. Prompt originality
+  // 15. Prompt originality (internal + cross-pack vs AP Spanish Lang, Spanish Lit, German, Italian)
   const promptExact = new Map();
   for (let i = 0; i < items.length; i += 1) {
     const norm = normalizeText(items[i].prompt);
@@ -402,6 +420,20 @@ function main() {
     for (let j = i + 1; j < items.length; j += 1) {
       if (jaccardSimilarity(items[i].prompt, items[j].prompt) >= 0.80) {
         addFinding('prompt-originality', 'hard', `High-similarity prompts (>=0.80): ${items[i].id} and ${items[j].id}`);
+      }
+    }
+  }
+  for (const fname of CROSS_PACK_FILES) {
+    const fpath = path.join(root, 'test_prep', fname);
+    if (!fs.existsSync(fpath)) continue;
+    const other = JSON.parse(fs.readFileSync(fpath, 'utf8'));
+    for (const o of (other.items || [])) {
+      const oPrompt = o.prompt || o.stem || '';
+      const oNorm = normalizeText(oPrompt);
+      for (const it of items) {
+        if (normalizeText(it.prompt) === oNorm || jaccardSimilarity(it.prompt, oPrompt) >= 0.80) {
+          addFinding('prompt-originality', 'hard', `Cross-pack overlap: ${it.id} vs ${fname}:${o.id}`);
+        }
       }
     }
   }

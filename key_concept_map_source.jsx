@@ -37,6 +37,85 @@ const _kcmT = (t, key, fallback) => {
     } catch (_) { return fallback; }
 };
 
+// Safe text extractor so null/undefined or malformed object payloads ({ text, title, label })
+// never throw React #31 ("Objects are not valid as a React child").
+const _kcmSafeText = (v) => {
+    if (v == null || typeof v === 'boolean') return '';
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+    if (typeof v === 'object') {
+        const candidate = v.text ?? v.title ?? v.label ?? v.term ?? v.detail ?? v.name;
+        return typeof candidate === 'string' ? candidate : (typeof candidate === 'number' && Number.isFinite(candidate) ? String(candidate) : '');
+    }
+    return '';
+};
+
+const _kcmSafeBranch = (b) => (b && typeof b === 'object' && !Array.isArray(b)) ? b : { title: '', items: [] };
+
+const _kcmBranchTitle = (b) => _kcmSafeText(b && b.title).trim();
+
+const _kcmBranchItems = (b) => (b && Array.isArray(b.items)) ? b.items : [];
+
+const _kcmExtractConnections = (b, bi, branches) => {
+    if (!b || typeof b !== 'object') return [];
+    const raw = Array.isArray(b.connectsTo) ? b.connectsTo : (Array.isArray(b.connections) ? b.connections : []);
+    if (!raw.length) return [];
+    const out = [];
+    const seen = new Set();
+    raw.forEach((entry) => {
+        let targetIdx = -1;
+        let label = '';
+        let targetSpec = entry;
+        if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+            targetSpec = entry.target ?? entry.to ?? entry.branchIndex ?? entry.index ?? entry.id ?? '';
+            label = _kcmSafeText(entry.label ?? entry.relation ?? entry.reason).trim();
+        }
+        if (typeof targetSpec === 'number' && Number.isInteger(targetSpec)) {
+            targetIdx = targetSpec;
+        } else if (typeof targetSpec === 'string') {
+            const trimmed = targetSpec.trim();
+            if (/^b(\d+)$/i.test(trimmed)) {
+                targetIdx = Number(trimmed.slice(1));
+            } else if (/^\d+$/.test(trimmed)) {
+                targetIdx = Number(trimmed);
+            } else if (trimmed) {
+                const lower = trimmed.toLowerCase();
+                targetIdx = branches.findIndex((cand) => _kcmBranchTitle(cand).toLowerCase() === lower);
+            }
+        }
+        if (targetIdx < 0 || targetIdx >= branches.length || targetIdx === bi) return;
+        const dedupeKey = `${targetIdx}|${label.toLowerCase()}`;
+        if (seen.has(dedupeKey)) return;
+        seen.add(dedupeKey);
+        out.push({
+            targetIdx,
+            targetTitle: _kcmBranchTitle(branches[targetIdx]),
+            label,
+        });
+    });
+    return out;
+};
+
+const _kcmContentFingerprint = (mainStr, mainEnStr, branches) => {
+    const parts = [mainStr, mainEnStr, String(branches.length)];
+    for (let i = 0; i < branches.length; i++) {
+        const b = branches[i];
+        const title = _kcmBranchTitle(b);
+        const items = _kcmBranchItems(b);
+        const itemSample = items.map((it) => _kcmSafeText(it)).join('\u001f');
+        const connLen = (b && Array.isArray(b.connectsTo)) ? b.connectsTo.length : ((b && Array.isArray(b.connections)) ? b.connections.length : 0);
+        parts.push(`${title}\u001e${items.length}\u001e${connLen}\u001e${itemSample}`);
+    }
+    return parts.join('\u001d');
+};
+
+const _kcmIsImeOrModifier = (e) => {
+    if (!e) return true;
+    if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return true;
+    if (e.ctrlKey || e.metaKey || e.altKey) return true;
+    return false;
+};
+
 // ── Accessible spine ────────────────────────────────────────────────────────
 // Every other organizer view (Throughline, ConceptGraph3D, Memory Palace) treats a
 // linear reading order as its accessible source of truth. This view had none: the
@@ -55,13 +134,14 @@ const _kcmT = (t, key, fallback) => {
 // count), not every item. The items are already reachable in the cards, so
 // repeating them here would double the reading length for no new information.
 const _deriveSpine = (main, branches) => {
-    const list = Array.isArray(branches) ? branches : [];
+    const list = Array.isArray(branches) ? branches.map(_kcmSafeBranch) : [];
+    const mainStr = _kcmSafeText(main);
     const countOf = (b) => (b && Array.isArray(b.items)) ? b.items.length : 0;
     const engine = (typeof window !== 'undefined') && window.AlloModules && window.AlloModules.ConceptGraphEngine;
 
     if (engine && typeof engine.adaptGenerated === 'function' && typeof engine.deriveOutline === 'function') {
         try {
-            const graph = engine.adaptGenerated({ main, branches: list, structureType: 'Key Concept Map' });
+            const graph = engine.adaptGenerated({ main: mainStr, branches: list, structureType: 'Key Concept Map' });
             const byId = Object.create(null);
             graph.nodes.forEach((n) => { byId[n.id] = n; });
             const derived = engine.deriveOutline(graph);
@@ -73,10 +153,13 @@ const _deriveSpine = (main, branches) => {
                 // adaptGenerated names branch nodes 'b<index>' — recover the index so the
                 // spine's detail counts stay aligned with the source branch.
                 const bi = (n.type === 'branch' && /^b(\d+)$/.test(n.id)) ? Number(n.id.slice(1)) : -1;
+                const rawTitle = bi >= 0 ? _kcmBranchTitle(list[bi]) : '';
+                const rawLabel = bi >= 0 ? (rawTitle || _kcmSafeText(n.label)) : _kcmSafeText(n.label);
                 rows.push({
                     id: n.id,
                     type: n.type,
-                    label: n.label || '',
+                    branchIdx: bi,
+                    label: rawLabel,
                     items: bi >= 0 ? countOf(list[bi]) : 0,
                 });
             });
@@ -84,12 +167,13 @@ const _deriveSpine = (main, branches) => {
         } catch (_) { /* fall through to document order */ }
     }
 
-    const rows = [{ id: 'root', type: 'main', label: main == null ? '' : String(main), items: 0 }];
+    const rows = [{ id: 'root', type: 'main', branchIdx: -1, label: mainStr, items: 0 }];
     list.forEach((b, bi) => {
         rows.push({
             id: 'b' + bi,
             type: 'branch',
-            label: (b && b.title != null) ? String(b.title) : '',
+            branchIdx: bi,
+            label: _kcmBranchTitle(b),
             items: countOf(b),
         });
     });
@@ -101,37 +185,145 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
     const centerRef = useRef(null);
     const leftRefs = useRef([]);
     const rightRefs = useRef([]);
+    const cardFocusRefs = useRef([]);
+    const prevLayoutSigRef = useRef('');
     const [lines, setLines] = useState([]);
     const [dims, setDims] = useState({ w: 0, h: 0 });
     const [focusedBranch, setFocusedBranch] = useState(null);
+    const [activeCardIdx, setActiveCardIdx] = useState(null);
     const [studyMode, setStudyMode] = useState(false);
+    const [recallMode, setRecallMode] = useState('details'); // 'details' | 'titles'
     const [revealedBranches, setRevealedBranches] = useState(() => new Set());
+    const [confidentBranches, setConfidentBranches] = useState(() => new Set());
+    const [liveAnnouncement, setLiveAnnouncement] = useState('');
     const uidRef = useRef(null);
     if (uidRef.current == null) uidRef.current = ++_kcmInstanceSeq;
     const uid = uidRef.current;
 
-    const safeBranches = Array.isArray(branches) ? branches : [];
+    const mainStr = _kcmSafeText(main);
+    const mainEnStr = _kcmSafeText(main_en);
+    const rawBranches = Array.isArray(branches) ? branches : [];
+    const safeBranches = React.useMemo(() => rawBranches.map(_kcmSafeBranch), [rawBranches]);
+    const contentFingerprint = React.useMemo(
+        () => _kcmContentFingerprint(mainStr, mainEnStr, safeBranches),
+        [mainStr, mainEnStr, safeBranches]
+    );
+
     const mid = Math.ceil(safeBranches.length / 2);
     const left = safeBranches.slice(0, mid);
     const right = safeBranches.slice(mid);
 
+    const branchConnections = React.useMemo(
+        () => safeBranches.map((b, bi) => _kcmExtractConnections(b, bi, safeBranches)),
+        [safeBranches]
+    );
+    const allCrossLinks = React.useMemo(() => {
+        const links = [];
+        branchConnections.forEach((conns, fromIdx) => {
+            conns.forEach((c) => {
+                links.push({
+                    fromIdx,
+                    fromTitle: _kcmBranchTitle(safeBranches[fromIdx]),
+                    toIdx: c.targetIdx,
+                    toTitle: c.targetTitle,
+                    label: c.label,
+                });
+            });
+        });
+        return links;
+    }, [branchConnections, safeBranches]);
+
+    // Reset local study/focus state ONLY when map content actually changes (not on parent re-renders
+    // passing a fresh array reference with identical main + branches).
     React.useEffect(() => {
         setFocusedBranch(null);
+        setActiveCardIdx(null);
         setStudyMode(false);
+        setRecallMode('details');
         setRevealedBranches(new Set());
-    }, [main, branches]);
+        setConfidentBranches(new Set());
+        setLiveAnnouncement('');
+    }, [contentFingerprint]);
+
+    const branchWord = _kcmT(t, 'a11y.branch', 'Branch');
+    const detailsWord = _kcmT(t, 'a11y.details', 'details');
 
     const toggleRevealBranch = (bi) => {
         setRevealedBranches((prev) => {
             const next = new Set(prev);
-            if (next.has(bi)) next.delete(bi);
-            else next.add(bi);
+            const willReveal = !next.has(bi);
+            if (willReveal) next.add(bi);
+            else next.delete(bi);
+            const bTitle = _kcmBranchTitle(safeBranches[bi]);
+            const label = bTitle ? `${branchWord} ${bi + 1}: ${bTitle}` : `${branchWord} ${bi + 1}`;
+            setLiveAnnouncement(
+                willReveal
+                    ? `${_kcmT(t, 'concept_map.announced_revealed', 'Revealed')} ${label}`
+                    : `${_kcmT(t, 'concept_map.announced_hidden', 'Hidden')} ${label}`
+            );
             return next;
         });
     };
 
-    const spine = React.useMemo(() => _deriveSpine(main, safeBranches), [main, safeBranches]);
-    const branchWord = _kcmT(t, 'a11y.branch', 'Branch');
+    const toggleConfidentBranch = (bi) => {
+        setConfidentBranches((prev) => {
+            const next = new Set(prev);
+            const marked = !next.has(bi);
+            if (marked) next.add(bi);
+            else next.delete(bi);
+            setLiveAnnouncement(
+                `${_kcmT(t, 'concept_map.confident_progress', 'Confident')}: ${next.size}/${safeBranches.length}`
+            );
+            return next;
+        });
+    };
+
+    const focusBranchByIndex = (bi) => {
+        setFocusedBranch((prev) => {
+            const next = prev === bi ? null : bi;
+            if (next === null) {
+                setLiveAnnouncement(_kcmT(t, 'concept_map.announced_focus_all', 'Showing all branches'));
+            } else {
+                const isTitleMasked = studyMode && recallMode === 'titles' && !revealedBranches.has(next);
+                const bTitle = isTitleMasked ? '' : _kcmBranchTitle(safeBranches[next]);
+                setLiveAnnouncement(
+                    `${_kcmT(t, 'concept_map.announced_focused', 'Focused on')} ${bTitle ? `${branchWord} ${next + 1}: ${bTitle}` : `${branchWord} ${next + 1}`}`
+                );
+            }
+            return next;
+        });
+    };
+
+    const handleCardKeyDown = (e, bi) => {
+        if (_kcmIsImeOrModifier(e)) return;
+        if (e.target !== e.currentTarget) return;
+        const count = safeBranches.length;
+        if (!count) return;
+        let targetIdx = null;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            targetIdx = (bi + 1) % count;
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            targetIdx = (bi - 1 + count) % count;
+        } else if (e.key === 'Home') {
+            targetIdx = 0;
+        } else if (e.key === 'End') {
+            targetIdx = count - 1;
+        } else if (e.key === 'Escape' && focusedBranch !== null) {
+            e.preventDefault();
+            setFocusedBranch(null);
+            setLiveAnnouncement(_kcmT(t, 'concept_map.announced_focus_all', 'Showing all branches'));
+            return;
+        }
+        if (targetIdx !== null) {
+            e.preventDefault();
+            const targetEl = cardFocusRefs.current[targetIdx];
+            if (targetEl && typeof targetEl.focus === 'function') {
+                targetEl.focus();
+            }
+        }
+    };
+
+    const spine = React.useMemo(() => _deriveSpine(mainStr, safeBranches), [mainStr, safeBranches]);
 
     React.useLayoutEffect(() => {
         const compute = () => {
@@ -139,6 +331,8 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             const center = centerRef.current;
             if (!c || !center) return;
             const cRect = c.getBoundingClientRect();
+            // Skip transient zero-size frames (hidden tab / print layout switch) so valid geometry stays intact.
+            if (cRect.width === 0 || cRect.height === 0) return;
             const centerRect = center.getBoundingClientRect();
             const centerX = centerRect.left + centerRect.width / 2 - cRect.left;
             const centerY = centerRect.top + centerRect.height / 2 - cRect.top;
@@ -161,11 +355,17 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 const midX = (bubbleX + cardX) / 2;
                 const cp1x = midX, cp1y = bubbleY;
                 const cp2x = midX, cp2y = cardY;
+                // Control-polygon upper bound for cubic Bezier length (prevents clipping on ultra-wide monitors).
+                const polyLen = Math.hypot(cp1x - bubbleX, cp1y - bubbleY)
+                    + Math.hypot(cp2x - cp1x, cp2y - cp1y)
+                    + Math.hypot(cardX - cp2x, cardY - cp2y);
+                const pathLen = Math.max(120, Math.ceil(polyLen + 32));
                 newLines.push({
                     key: side + '-' + idx,
                     branchIdx,
                     d: `M ${bubbleX} ${bubbleY} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${cardX} ${cardY}`,
                     bubbleX, bubbleY, cardX, cardY,
+                    pathLen,
                     accent: _conceptAccentFor(branchIdx),
                     // Stagger the draw animation so lines appear one after another left→right.
                     delayMs: 120 + branchIdx * 110,
@@ -173,8 +373,12 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             };
             leftRefs.current.length = left.length;
             rightRefs.current.length = right.length;
+            cardFocusRefs.current.length = safeBranches.length;
             leftRefs.current.forEach((el, i) => buildLine(el, 'left', i, i));
             rightRefs.current.forEach((el, i) => buildLine(el, 'right', i, i + mid));
+            const sig = `${Math.round(cRect.width)}x${Math.round(cRect.height)}|` + newLines.map((l) => `${l.key}:${Math.round(l.bubbleX)},${Math.round(l.bubbleY)},${Math.round(l.cardX)},${Math.round(l.cardY)}`).join(';');
+            if (sig === prevLayoutSigRef.current) return;
+            prevLayoutSigRef.current = sig;
             setLines(newLines);
             setDims({ w: cRect.width, h: cRect.height });
         };
@@ -182,51 +386,163 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
         compute();
         const rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(compute) : null;
         const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(compute) : null;
-        if (ro && containerRef.current) ro.observe(containerRef.current);
+        if (ro) {
+            if (containerRef.current) ro.observe(containerRef.current);
+            if (centerRef.current) ro.observe(centerRef.current);
+            leftRefs.current.forEach((el) => { if (el) ro.observe(el); });
+            rightRefs.current.forEach((el) => { if (el) ro.observe(el); });
+        }
         if (typeof window !== 'undefined') window.addEventListener('resize', compute);
         return () => {
             if (rafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
             if (ro) ro.disconnect();
             if (typeof window !== 'undefined') window.removeEventListener('resize', compute);
         };
-    }, [safeBranches.length, main, main_en, mid, studyMode, revealedBranches.size]);
+    }, [safeBranches.length, contentFingerprint, mid, studyMode, recallMode, revealedBranches.size, confidentBranches.size]);
 
     const allRevealed = safeBranches.length > 0 && revealedBranches.size >= safeBranches.length;
+    const allConfident = safeBranches.length > 0 && confidentBranches.size >= safeBranches.length;
+
+    const renderBranchFooter = (bi, conns, isRevealed) => {
+        const showConfToggle = studyMode && isRevealed;
+        const showLinkPrompt = (focusedBranch === bi) || (studyMode && isRevealed);
+        const showConns = conns.length > 0 && !(studyMode && recallMode === 'titles' && !isRevealed);
+        if (!showConfToggle && !showLinkPrompt && !showConns) return null;
+        return (
+            <div className="mt-2 pt-2 border-t border-slate-200/80 px-3 pb-2.5 space-y-1.5 text-left bg-slate-50/80 rounded-b-2xl">
+                {showConns && (
+                    <div data-kcm-connections={bi} className="flex flex-wrap items-center gap-1">
+                        <span className="text-[11px] font-bold text-slate-700">
+                            {_kcmT(t, 'concept_map.connects_to_label', 'Connects to')}:
+                        </span>
+                        {conns.map((c, ci) => {
+                            const targetLabel = c.targetTitle || `${branchWord} ${c.targetIdx + 1}`;
+                            return (
+                                <span
+                                    key={`${c.targetIdx}-${ci}`}
+                                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-900"
+                                >
+                                    <span aria-hidden="true">→</span>
+                                    <span>{c.label ? `${c.label}: ${targetLabel}` : targetLabel}</span>
+                                </span>
+                            );
+                        })}
+                    </div>
+                )}
+                {showLinkPrompt && (
+                    <p data-kcm-link-prompt={bi} className="text-[11px] italic text-slate-700 leading-snug">
+                        {conns.length > 0
+                            ? _kcmT(t, 'concept_map.explain_cross_link_prompt', 'Explain in your own words how this branch connects to the central idea and linked branches.')
+                            : _kcmT(t, 'concept_map.explain_link_prompt', 'Explain in your own words how this branch connects to the central idea.')}
+                    </p>
+                )}
+                {showConfToggle && (
+                    <label
+                        data-kcm-confidence-toggle={bi}
+                        className="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none"
+                    >
+                        <input
+                            type="checkbox"
+                            checked={confidentBranches.has(bi)}
+                            onChange={() => toggleConfidentBranch(bi)}
+                            className="h-4 w-4 rounded border-indigo-400 text-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                        />
+                        <span>{_kcmT(t, 'concept_map.got_it', 'Got it — I recalled this')}</span>
+                    </label>
+                )}
+            </div>
+        );
+    };
+
     const renderBranchCardContent = (b, bi, accent) => {
-        if (!studyMode || revealedBranches.has(bi)) {
-            return typeof BranchItem === 'function' ? <BranchItem branch={b} bIdx={bi} /> : null;
+        const isRevealed = !studyMode || revealedBranches.has(bi);
+        const conns = branchConnections[bi] || [];
+        if (isRevealed) {
+            return (
+                <div className="rounded-2xl overflow-hidden">
+                    {typeof BranchItem === 'function' ? <BranchItem branch={b} bIdx={bi} /> : null}
+                    {renderBranchFooter(bi, conns, true)}
+                </div>
+            );
         }
-        const detailCount = Array.isArray(b && b.items) ? b.items.length : 0;
+        const items = _kcmBranchItems(b);
+        const detailCount = items.length;
+        const bTitle = _kcmBranchTitle(b);
+        const isReverseTitleMode = recallMode === 'titles';
         return (
             <div
                 data-kcm-masked-branch={bi}
+                data-kcm-recall-mode={recallMode}
                 className="rounded-2xl border-2 bg-white p-4 shadow-sm text-left space-y-2.5"
                 style={{ borderColor: accent.border }}
             >
-                <div className="font-bold text-sm text-slate-800 pr-6">{b && b.title ? b.title : `${branchWord} ${bi + 1}`}</div>
-                {detailCount > 0 && (
-                    <p className="text-xs text-slate-600">
-                        {detailCount} {_kcmT(t, 'a11y.details', 'details')}
-                    </p>
+                {isReverseTitleMode ? (
+                    <>
+                        <div className="font-bold text-sm text-indigo-900 pr-6">
+                            {_kcmT(t, 'concept_map.hidden_branch_title', 'Identify this branch')}
+                        </div>
+                        {detailCount > 0 ? (
+                            <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700">
+                                {items.slice(0, 4).map((it, ii) => {
+                                    const txt = _kcmSafeText(it).trim();
+                                    return txt ? <li key={ii}>{txt}</li> : null;
+                                })}
+                                {detailCount > 4 && (
+                                    <li className="italic text-slate-600">
+                                        {`+${detailCount - 4} ${_kcmT(t, 'concept_map.more_clues', 'more clues')}`}
+                                    </li>
+                                )}
+                            </ul>
+                        ) : (
+                            <p className="text-xs text-slate-700">
+                                {_kcmT(t, 'concept_map.recall_title_hint', 'Recall which main branch belongs here.')}
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <div className="font-bold text-sm text-slate-800 pr-6">{bTitle || `${branchWord} ${bi + 1}`}</div>
+                        {detailCount > 0 && (
+                            <p className="text-xs text-slate-700">
+                                {detailCount} {detailsWord}
+                            </p>
+                        )}
+                        <p className="text-xs text-slate-700">
+                            {_kcmT(t, 'concept_map.recall_prompt_details', 'Pause and recall the key ideas before revealing.')}
+                        </p>
+                    </>
                 )}
                 <button
                     type="button"
                     data-kcm-reveal-branch={bi}
                     onClick={() => toggleRevealBranch(bi)}
-                    className="min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    className="min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                 >
                     <span aria-hidden="true">👁</span>
-                    <span>{_kcmT(t, 'concept_map.reveal_details', 'Reveal details')}</span>
+                    <span>
+                        {isReverseTitleMode
+                            ? _kcmT(t, 'concept_map.reveal_title', 'Reveal branch title')
+                            : _kcmT(t, 'concept_map.reveal_details', 'Reveal details')}
+                    </span>
                 </button>
+                {renderBranchFooter(bi, conns, false)}
             </div>
         );
+    };
+
+    const getCardStyle = (bi, accent) => {
+        const isActive = activeCardIdx === bi || focusedBranch === bi;
+        return {
+            boxShadow: isActive ? `0 0 0 4px ${accent.ring}` : `0 0 0 0 ${accent.ring}`,
+            '--tw-ring-color': accent.border,
+        };
     };
 
     return (
         <div
             data-key-concept-map="true"
             role="group"
-            aria-label={`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${main || ''}`}
+            aria-label={`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${mainStr}`}
             className="max-w-7xl mx-auto my-8 px-4"
         >
             {/* Accessible spine — see _deriveSpine. First in DOM so the main concept is
@@ -234,13 +550,18 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 prevents. Visually hidden only; it is real text, not an aria-label, so it
                 survives translation and copy/paste. */}
             <div className="sr-only">
-                <p>{`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${main || ''}${main_en ? ` (${main_en})` : ''}. ${safeBranches.length} ${_kcmT(t, 'a11y.branches', 'branches')}.`}</p>
+                <p>{`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${mainStr}${mainEnStr ? ` (${mainEnStr})` : ''}. ${safeBranches.length} ${_kcmT(t, 'a11y.branches', 'branches')}.`}</p>
                 <ol>
-                    {spine.filter(r => r.type === 'branch').map((r, i) => (
-                        <li key={r.id}>
-                            {`${branchWord} ${i + 1}: ${r.label}${r.items ? ` (${r.items} ${_kcmT(t, 'a11y.details', 'details')})` : ''}`}
-                        </li>
-                    ))}
+                    {spine.filter(r => r.type === 'branch').map((r, i) => {
+                        const cleanLabel = (r.label || '').trim();
+                        const fallbackHeading = `${branchWord} ${i + 1}`;
+                        const hasDistinctTitle = Boolean(cleanLabel) && cleanLabel.toLowerCase() !== fallbackHeading.toLowerCase();
+                        return (
+                            <li key={r.id}>
+                                {`${branchWord} ${i + 1}${hasDistinctTitle ? `: ${cleanLabel}` : ''}${r.items ? ` (${r.items} ${detailsWord})` : ''}`}
+                            </li>
+                        );
+                    })}
                 </ol>
             </div>
 
@@ -271,8 +592,14 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         outline: 2px solid Highlight !important;
                         outline-offset: 2px !important;
                     }
+                    [data-key-concept-map="true"] .alloflow-concept-line-primary {
+                        stroke: CanvasText !important;
+                    }
+                    [data-key-concept-map="true"] .alloflow-concept-bubble {
+                        border-color: CanvasText !important;
+                    }
                 }
-                /* With the animation removed, the inline start state (dash offset 2000,
+                /* With the animation removed, the inline start state (dash offset,
                     opacity 0) would stick and hide every line and dot — show the end state. */
                 @media (prefers-reduced-motion: reduce) {
                     [data-key-concept-map="true"], [data-key-concept-map="true"] * {
@@ -283,7 +610,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         animation: none !important;
                         transition: none !important;
                     }
-                    .alloflow-concept-line-primary { stroke-dasharray: none !important; }
+                    .alloflow-concept-line-primary { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
                     .alloflow-concept-endpoint { opacity: 1 !important; }
                 }
                 .reduce-motion .alloflow-concept-line-primary,
@@ -292,12 +619,13 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     animation: none !important;
                     transition: none !important;
                 }
-                .reduce-motion .alloflow-concept-line-primary { stroke-dasharray: none !important; }
+                .reduce-motion .alloflow-concept-line-primary { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
                 .reduce-motion .alloflow-concept-endpoint { opacity: 1 !important; }
                 @media print {
                     .alloflow-concept-line-primary, .alloflow-concept-endpoint, .alloflow-concept-bubble {
                         animation: none !important;
                         stroke-dasharray: none !important;
+                        stroke-dashoffset: 0 !important;
                     }
                     .alloflow-concept-endpoint { opacity: 1 !important; }
                     .alloflow-concept-bubble {
@@ -306,40 +634,48 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 }
             `}</style>
 
-            {/* Soft radial backdrop — subtle "halo" behind the whole map, reinforces the center */}
-            {safeBranches.length >= 2 && (
+            {/* Study & Focus Toolbar — Focus controls appear for 2+ branches; Self-test works from 1+ branches */}
+            {safeBranches.length >= 1 && (
                 <div data-kcm-toolbar className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2">
-                    <div role="group" aria-label={_kcmT(t, 'concept_map.focus_branch_aria', 'Focus a branch')} className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-indigo-900 mr-1">{_kcmT(t, 'concept_map.focus_label', 'Focus')}:</span>
-                        <button
-                            type="button"
-                            data-kcm-focus-all
-                            aria-pressed={focusedBranch === null}
-                            onClick={() => setFocusedBranch(null)}
-                            className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${focusedBranch === null ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-100'}`}
-                        >
-                            {_kcmT(t, 'common.all', 'All')}
-                        </button>
-                        {safeBranches.map((b, bi) => {
-                            const accent = _conceptAccentFor(bi);
-                            const isActive = focusedBranch === bi;
-                            return (
-                                <button
-                                    key={bi}
-                                    type="button"
-                                    data-kcm-focus-branch={bi}
-                                    aria-pressed={isActive}
-                                    aria-label={`${branchWord} ${bi + 1}: ${(b && b.title) || ''}`}
-                                    title={(b && b.title) || `${branchWord} ${bi + 1}`}
-                                    onClick={() => setFocusedBranch(prev => (prev === bi ? null : bi))}
-                                    className={'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-xs font-black border-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isActive ? 'text-white' : 'bg-white text-slate-800 hover:bg-slate-50')}
-                                    style={isActive ? { backgroundColor: accent.badge, borderColor: accent.badge } : { borderColor: accent.border }}
-                                >
-                                    {bi + 1}
-                                </button>
-                            );
-                        })}
-                    </div>
+                    {safeBranches.length >= 2 ? (
+                        <div role="group" aria-label={_kcmT(t, 'concept_map.focus_branch_aria', 'Focus a branch')} className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-bold text-indigo-900 mr-1">{_kcmT(t, 'concept_map.focus_label', 'Focus')}:</span>
+                            <button
+                                type="button"
+                                data-kcm-focus-all
+                                aria-pressed={focusedBranch === null}
+                                onClick={() => {
+                                    setFocusedBranch(null);
+                                    setLiveAnnouncement(_kcmT(t, 'concept_map.announced_focus_all', 'Showing all branches'));
+                                }}
+                                className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${focusedBranch === null ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-100'}`}
+                            >
+                                {_kcmT(t, 'common.all', 'All')}
+                            </button>
+                            {safeBranches.map((b, bi) => {
+                                const accent = _conceptAccentFor(bi);
+                                const isActive = focusedBranch === bi;
+                                const isTitleMasked = studyMode && recallMode === 'titles' && !revealedBranches.has(bi);
+                                const bTitle = isTitleMasked ? '' : _kcmBranchTitle(b);
+                                const focusAria = bTitle ? `${branchWord} ${bi + 1}: ${bTitle}` : `${branchWord} ${bi + 1}`;
+                                return (
+                                    <button
+                                        key={bi}
+                                        type="button"
+                                        data-kcm-focus-branch={bi}
+                                        aria-pressed={isActive}
+                                        aria-label={focusAria}
+                                        title={bTitle || `${branchWord} ${bi + 1}`}
+                                        onClick={() => focusBranchByIndex(bi)}
+                                        className={'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-xs font-black border-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isActive ? 'text-white' : 'bg-white text-slate-800 hover:bg-slate-50')}
+                                        style={isActive ? { backgroundColor: accent.badge, borderColor: accent.badge } : { borderColor: accent.border }}
+                                    >
+                                        {bi + 1}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ) : <div />}
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
@@ -347,8 +683,15 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             aria-pressed={studyMode}
                             onClick={() => {
                                 setStudyMode((prev) => {
-                                    if (!prev) setRevealedBranches(new Set());
-                                    return !prev;
+                                    const next = !prev;
+                                    if (next) {
+                                        setRevealedBranches(new Set());
+                                        setConfidentBranches(new Set());
+                                        setLiveAnnouncement(_kcmT(t, 'concept_map.announced_study_on', 'Self-test mode on'));
+                                    } else {
+                                        setLiveAnnouncement(_kcmT(t, 'concept_map.announced_study_off', 'Self-test mode off'));
+                                    }
+                                    return next;
                                 });
                             }}
                             className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${studyMode ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-100'}`}
@@ -357,16 +700,54 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             <span>{studyMode ? _kcmT(t, 'concept_map.exit_self_test', 'Exit self-test') : _kcmT(t, 'concept_map.self_test', 'Self-test')}</span>
                         </button>
                         {studyMode && (
-                            <button
-                                type="button"
-                                data-kcm-reveal-all
-                                onClick={() => setRevealedBranches(allRevealed ? new Set() : new Set(safeBranches.map((_, bi) => bi)))}
-                                className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                            >
-                                {allRevealed
-                                    ? _kcmT(t, 'concept_map.hide_all', 'Hide all')
-                                    : `${_kcmT(t, 'concept_map.reveal_all', 'Reveal all')} (${revealedBranches.size}/${safeBranches.length})`}
-                            </button>
+                            <>
+                                <select
+                                    data-kcm-recall-mode
+                                    aria-label={_kcmT(t, 'concept_map.recall_mode_aria', 'Self-test recall mode')}
+                                    value={recallMode}
+                                    onChange={(e) => {
+                                        const mode = e.target.value === 'titles' ? 'titles' : 'details';
+                                        setRecallMode(mode);
+                                        setRevealedBranches(new Set());
+                                        setConfidentBranches(new Set());
+                                        setLiveAnnouncement(
+                                            mode === 'titles'
+                                                ? _kcmT(t, 'concept_map.recall_titles', 'Recall branch titles')
+                                                : _kcmT(t, 'concept_map.recall_details', 'Recall details')
+                                        );
+                                    }}
+                                    className="min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 text-xs font-bold text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >
+                                    <option value="details">{_kcmT(t, 'concept_map.recall_details', 'Recall details')}</option>
+                                    <option value="titles">{_kcmT(t, 'concept_map.recall_titles', 'Recall branch titles')}</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    data-kcm-reveal-all
+                                    onClick={() => {
+                                        const nextRevealed = allRevealed ? new Set() : new Set(safeBranches.map((_, bi) => bi));
+                                        setRevealedBranches(nextRevealed);
+                                        setLiveAnnouncement(
+                                            allRevealed
+                                                ? _kcmT(t, 'concept_map.hide_all', 'Hide all')
+                                                : _kcmT(t, 'concept_map.reveal_all', 'Reveal all')
+                                        );
+                                    }}
+                                    className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >
+                                    {allRevealed
+                                        ? _kcmT(t, 'concept_map.hide_all', 'Hide all')
+                                        : `${_kcmT(t, 'concept_map.reveal_all', 'Reveal all')} (${revealedBranches.size}/${safeBranches.length})`}
+                                </button>
+                                <span
+                                    data-kcm-confidence-count
+                                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold border ${allConfident ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-800 border-indigo-200'}`}
+                                >
+                                    {allConfident
+                                        ? `✓ ${_kcmT(t, 'concept_map.all_confident', 'All branches recalled!')}`
+                                        : `${confidentBranches.size}/${safeBranches.length} ${_kcmT(t, 'concept_map.confident_progress', 'Confident')}`}
+                                </span>
+                            </>
                         )}
                     </div>
                 </div>
@@ -430,7 +811,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     <g key={l.key} style={{ opacity: dimmed ? 0.16 : 1, transition: 'opacity 180ms ease' }}>
                         {/* Soft outer glow — always drawn in full */}
                         <path d={l.d} fill="none" stroke="#c7d2fe" strokeWidth={highlighted ? 8 : 6} strokeLinecap="round" opacity={0.35} filter={`url(#alloflow-concept-line-glow-${uid})`} />
-                        {/* Primary stroke — animated draw-in */}
+                        {/* Primary stroke — animated draw-in with exact per-path length */}
                         <path
                             d={l.d}
                             fill="none"
@@ -439,9 +820,10 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             strokeLinecap="round"
                             className="alloflow-concept-line-primary"
                             style={{
-                                strokeDasharray: '2000 2000',
+                                '--allo-draw-len': String(l.pathLen),
+                                strokeDasharray: `${l.pathLen} ${l.pathLen}`,
                                 animation: `alloflow-concept-draw 0.9s ease-out ${l.delayMs}ms forwards`,
-                                strokeDashoffset: 2000,
+                                strokeDashoffset: l.pathLen,
                             }}
                         />
                         {/* Endpoint dot at the card — color matches the card's accent badge */}
@@ -483,22 +865,35 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 {left.map((b, i) => {
                     const a = _conceptAccentFor(i);
                     const dimmed = focusedBranch !== null && focusedBranch !== i;
+                    const isTitleMasked = studyMode && recallMode === 'titles' && !revealedBranches.has(i);
+                    const bTitle = isTitleMasked ? '' : _kcmBranchTitle(b);
                     return (
                         <div
                             key={i}
                             ref={el => { leftRefs.current[i] = el; }}
-                            className={`flex items-center justify-end group w-full transition-opacity motion-reduce:transition-none ${dimmed ? 'opacity-35' : 'opacity-100'}`}
+                            className={`flex items-center justify-end group w-full transition-opacity motion-reduce:transition-none ${dimmed ? 'opacity-60' : 'opacity-100'}`}
                         >
                             <div
+                                ref={el => { cardFocusRefs.current[i] = el; }}
                                 tabIndex={0}
                                 role="group"
-                                aria-label={`${branchWord} ${i + 1}: ${(b && b.title) || ''}`}
+                                aria-label={bTitle ? `${branchWord} ${i + 1}: ${bTitle}` : `${branchWord} ${i + 1}`}
                                 className="w-full max-w-xs relative rounded-2xl transition-all motion-reduce:transition-none duration-200 hover:scale-[1.02] motion-reduce:hover:scale-100 focus-visible:outline-none focus-visible:ring-4"
-                                style={{ boxShadow: `0 0 0 0 ${a.ring}`, '--tw-ring-color': a.border }}
-                                onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 0 0 4px ${a.ring}`; }}
-                                onMouseLeave={(e) => { if (typeof document !== 'undefined' && document.activeElement && (e.currentTarget === document.activeElement || e.currentTarget.contains(document.activeElement))) return; e.currentTarget.style.boxShadow = `0 0 0 0 ${a.ring}`; }}
-                                onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 4px ${a.ring}`; }}
-                                onBlur={(e) => { if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return; e.currentTarget.style.boxShadow = `0 0 0 0 ${a.ring}`; }}
+                                style={getCardStyle(i, a)}
+                                onClick={(e) => {
+                                    if (dimmed && e.target === e.currentTarget) focusBranchByIndex(i);
+                                }}
+                                onKeyDown={(e) => handleCardKeyDown(e, i)}
+                                onMouseEnter={() => setActiveCardIdx(i)}
+                                onMouseLeave={(e) => {
+                                    if (typeof document !== 'undefined' && document.activeElement && (e.currentTarget === document.activeElement || e.currentTarget.contains(document.activeElement))) return;
+                                    setActiveCardIdx((prev) => (prev === i ? null : prev));
+                                }}
+                                onFocus={() => setActiveCardIdx(i)}
+                                onBlur={(e) => {
+                                    if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+                                    setActiveCardIdx((prev) => (prev === i ? null : prev));
+                                }}
                             >
                                 <div
                                     className="absolute -top-3 -right-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
@@ -523,7 +918,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 <div
                     ref={centerRef}
                     aria-hidden="true"
-                    className="alloflow-concept-bubble relative w-52 h-52 rounded-full flex flex-col items-center justify-center text-center border-[6px] border-white transition-transform motion-reduce:transition-none duration-500 hover:scale-105 motion-reduce:hover:scale-100"
+                    className="alloflow-concept-bubble relative min-w-52 min-h-52 max-w-[16rem] p-3 rounded-full flex flex-col items-center justify-center text-center border-[6px] border-white transition-transform motion-reduce:transition-none duration-500 hover:scale-105 motion-reduce:hover:scale-100"
                     style={{
                         background: 'radial-gradient(circle at 30% 30%, #4f46e5 0%, #4338ca 50%, #312e81 100%)',
                         boxShadow: '0 0 50px rgba(99,102,241,0.45), 0 10px 30px rgba(67,56,202,0.25), inset 0 -10px 30px rgba(30,27,75,0.25)',
@@ -531,9 +926,9 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     }}
                 >
                     <h3 className="font-black text-white text-base leading-tight relative z-10 drop-shadow-lg line-clamp-4 px-3">
-                        {main}
+                        {mainStr}
                     </h3>
-                    {main_en && <p className="text-[11px] text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3">({main_en})</p>}
+                    {mainEnStr && <p className="text-[11px] text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3">({mainEnStr})</p>}
                 </div>
             </div>
 
@@ -543,22 +938,35 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     const idx = i + mid;
                     const a = _conceptAccentFor(idx);
                     const dimmed = focusedBranch !== null && focusedBranch !== idx;
+                    const isTitleMasked = studyMode && recallMode === 'titles' && !revealedBranches.has(idx);
+                    const bTitle = isTitleMasked ? '' : _kcmBranchTitle(b);
                     return (
                         <div
                             key={idx}
                             ref={el => { rightRefs.current[i] = el; }}
-                            className={`flex items-center justify-start group w-full transition-opacity motion-reduce:transition-none ${dimmed ? 'opacity-35' : 'opacity-100'}`}
+                            className={`flex items-center justify-start group w-full transition-opacity motion-reduce:transition-none ${dimmed ? 'opacity-60' : 'opacity-100'}`}
                         >
                             <div
+                                ref={el => { cardFocusRefs.current[idx] = el; }}
                                 tabIndex={0}
                                 role="group"
-                                aria-label={`${branchWord} ${idx + 1}: ${(b && b.title) || ''}`}
+                                aria-label={bTitle ? `${branchWord} ${idx + 1}: ${bTitle}` : `${branchWord} ${idx + 1}`}
                                 className="w-full max-w-xs relative rounded-2xl transition-all motion-reduce:transition-none duration-200 hover:scale-[1.02] motion-reduce:hover:scale-100 focus-visible:outline-none focus-visible:ring-4"
-                                style={{ boxShadow: `0 0 0 0 ${a.ring}`, '--tw-ring-color': a.border }}
-                                onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 0 0 4px ${a.ring}`; }}
-                                onMouseLeave={(e) => { if (typeof document !== 'undefined' && document.activeElement && (e.currentTarget === document.activeElement || e.currentTarget.contains(document.activeElement))) return; e.currentTarget.style.boxShadow = `0 0 0 0 ${a.ring}`; }}
-                                onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 4px ${a.ring}`; }}
-                                onBlur={(e) => { if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return; e.currentTarget.style.boxShadow = `0 0 0 0 ${a.ring}`; }}
+                                style={getCardStyle(idx, a)}
+                                onClick={(e) => {
+                                    if (dimmed && e.target === e.currentTarget) focusBranchByIndex(idx);
+                                }}
+                                onKeyDown={(e) => handleCardKeyDown(e, idx)}
+                                onMouseEnter={() => setActiveCardIdx(idx)}
+                                onMouseLeave={(e) => {
+                                    if (typeof document !== 'undefined' && document.activeElement && (e.currentTarget === document.activeElement || e.currentTarget.contains(document.activeElement))) return;
+                                    setActiveCardIdx((prev) => (prev === idx ? null : prev));
+                                }}
+                                onFocus={() => setActiveCardIdx(idx)}
+                                onBlur={(e) => {
+                                    if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+                                    setActiveCardIdx((prev) => (prev === idx ? null : prev));
+                                }}
                             >
                                 <div
                                     className="absolute -top-3 -left-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
@@ -574,6 +982,75 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 })}
             </div>
             </div>
+
+            {/* UDL Visible Linear Outline & Connections Study Sheet (non-spatial accessible view) */}
+            {safeBranches.length > 0 && (
+                <details
+                    data-kcm-outline-drawer
+                    className="mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-left shadow-sm"
+                >
+                    <summary className="min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-indigo-900 select-none">
+                        <span>{_kcmT(t, 'concept_map.linear_outline_toggle', 'Linear outline & connections')}</span>
+                        <span className="text-slate-600 font-semibold">
+                            {`${safeBranches.length} ${_kcmT(t, 'a11y.branches', 'branches')}${allCrossLinks.length ? ` • ${allCrossLinks.length} ${_kcmT(t, 'concept_map.connections_count_label', 'links')}` : ''}`}
+                        </span>
+                    </summary>
+                    <div className="mt-3 pt-3 border-t border-slate-200 space-y-3 text-xs text-slate-800">
+                        <p className="font-bold text-indigo-950">
+                            {`${_kcmT(t, 'concept_map.central_idea_label', 'Central idea')}: ${mainStr}${mainEnStr ? ` (${mainEnStr})` : ''}`}
+                        </p>
+                        <ol className="space-y-2 list-decimal pl-5">
+                            {spine.filter((r) => r.type === 'branch').map((r, si) => {
+                                const bi = r.branchIdx >= 0 ? r.branchIdx : si;
+                                const b = safeBranches[bi];
+                                const isRevealed = !studyMode || revealedBranches.has(bi);
+                                const hideTitle = studyMode && recallMode === 'titles' && !isRevealed;
+                                const hideDetails = studyMode && recallMode === 'details' && !isRevealed;
+                                const bTitle = hideTitle ? _kcmT(t, 'concept_map.hidden_branch_title', 'Identify this branch') : (_kcmBranchTitle(b) || `${branchWord} ${bi + 1}`);
+                                const items = _kcmBranchItems(b);
+                                return (
+                                    <li key={r.id} className="space-y-1">
+                                        <span className="font-bold text-slate-900">{bTitle}</span>
+                                        {hideDetails ? (
+                                            <p className="italic text-slate-600">
+                                                {_kcmT(t, 'concept_map.details_hidden_self_test', 'Details hidden while self-test is active.')}
+                                            </p>
+                                        ) : (
+                                            items.length > 0 && (
+                                                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                                                    {items.map((it, ii) => {
+                                                        const txt = _kcmSafeText(it).trim();
+                                                        return txt ? <li key={ii}>{txt}</li> : null;
+                                                    })}
+                                                </ul>
+                                            )
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                        {allCrossLinks.length > 0 && !(studyMode && !allRevealed && recallMode === 'titles') && (
+                            <div className="pt-2 border-t border-slate-200 space-y-1">
+                                <p className="font-bold text-indigo-900">
+                                    {_kcmT(t, 'concept_map.cross_links_heading', 'Cross-branch connections')}
+                                </p>
+                                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                                    {allCrossLinks.map((lnk, li) => (
+                                        <li key={li}>
+                                            {`${lnk.fromTitle || `${branchWord} ${lnk.fromIdx + 1}`} → ${lnk.label ? `${lnk.label}: ` : ''}${lnk.toTitle || `${branchWord} ${lnk.toIdx + 1}`}`}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                </details>
+            )}
+
+            {/* Live region placed AFTER the accessible spine so querySelector('.sr-only') stays pinned to the spine */}
+            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                {liveAnnouncement}
+            </div>
         </div>
     );
 });
@@ -584,4 +1061,3 @@ if (typeof window !== 'undefined') {
     window.AlloModules = window.AlloModules || {};
     window.AlloModules.KeyConceptMapView = KeyConceptMapView;
 }
-console.log('[KeyConceptMapModule] KeyConceptMapView registered.');

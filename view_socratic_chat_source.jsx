@@ -39,8 +39,11 @@ function _ensureSocraticChatA11yCss() {
 function SocraticChat({
   alloBotRef = null,
   chatStyles = {},
+  dokLevel = '',
+  handleSaveOfflineSocraticTakeaway = null,
   handleSetShowSocraticChatToFalse,
   handleSocraticSubmit,
+  handleSocraticTeachBackCheck = null,
   handleToggleIsSocraticExpanded,
   handleToggleSocraticAutoRead,
   handleToggleSocraticAutoSend,
@@ -62,7 +65,11 @@ function SocraticChat({
   socraticMessages,
   socraticPosition,
   socraticScrollRef,
+  socraticSourceText = '',
+  socraticTopic = '',
+  studentNickname = '',
   t,
+  targetStandards = [],
   warnLog,
 }) {
   const noop = () => null;
@@ -253,6 +260,135 @@ function SocraticChat({
     }
   }, [socraticAiAvailable]);
   const safeMessages = Array.isArray(socraticMessages) ? socraticMessages.filter(m => m && typeof m === 'object') : [];
+  const hasConversationTurns = safeMessages.some(m => !m.isWelcome);
+  const rigorApi = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.SocraticRigor : null;
+  const indexedSource = React.useMemo(() => {
+    const raw = String(socraticSourceText || '').trim();
+    if (!raw) return { paragraphs: [], numberedText: '' };
+    if (rigorApi && typeof rigorApi.indexSourceParagraphs === 'function') return rigorApi.indexSourceParagraphs(raw);
+    return {
+      paragraphs: raw.split(/\n{2,}/).map((txt, idx) => ({ index: idx + 1, tag: '¶' + (idx + 1), text: txt.trim() })).filter(p => p.text).slice(0, 12),
+      numberedText: ''
+    };
+  }, [socraticSourceText, rigorApi]);
+  const [showSourceDrawer, setShowSourceDrawer] = React.useState(false);
+  const [hintStepState, setHintStepState] = React.useState(1);
+  const [showTeachBack, setShowTeachBack] = React.useState(false);
+  const [teachBackDraft, setTeachBackDraft] = React.useState('');
+  const [teachBackBusy, setTeachBackBusy] = React.useState(false);
+  const [teachBackResult, setTeachBackResult] = React.useState(null);
+  const [teachBackError, setTeachBackError] = React.useState('');
+  const [teachBackRevMeta, setTeachBackRevMeta] = React.useState(null);
+  const [offlineNoteDraft, setOfflineNoteDraft] = React.useState('');
+  const [offlineNoteStatus, setOfflineNoteStatus] = React.useState('');
+
+  const _downloadStudySheet = (opts) => {
+    if (!rigorApi || typeof rigorApi.buildSocraticStudySheetHtml !== 'function') return;
+    const html = rigorApi.buildSocraticStudySheetHtml({
+      studentName: studentNickname || 'Student',
+      topic: opts.topic || socraticTopic || 'Lesson Study Check-In',
+      kind: opts.kind || 'teach-back',
+      explanation: opts.explanation || '',
+      score: opts.score,
+      proficiencyBand: opts.proficiencyBand,
+      criteria: opts.criteria,
+      evidenceCheck: opts.evidenceCheck,
+      feedback: opts.feedback,
+      nextStep: opts.nextStep,
+      revisionCount: opts.revisionCount,
+      revisionDelta: opts.revisionDelta,
+      targetStandards,
+      dokLevel
+    });
+    const slug = String(opts.topic || socraticTopic || 'study-sheet').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'study-sheet';
+    const filename = `socratic-study-sheet-${slug}.html`;
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
+        window.safeDownloadBlob(blob, filename);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  };
+
+  const handleRequestHintStep = () => {
+    if (!socraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
+    const nextStep = Math.min(4, hintStepState + 1);
+    setHintStepState(nextStep);
+    handleSocraticSubmit({
+      text: socraticLabel('socratic.hint_step_prompt', 'Can you give me a smaller Step {step} hint?', { step: nextStep }),
+      hintStep: nextStep
+    });
+  };
+
+  const handleRequestSourceClue = () => {
+    if (!socraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
+    const clueStep = Math.max(2, hintStepState);
+    setHintStepState(clueStep);
+    handleSocraticSubmit({
+      text: socraticLabel('socratic.source_clue_prompt', 'Which part of the lesson passage gives a clue for this?'),
+      hintStep: clueStep,
+      clueFocus: true
+    });
+  };
+
+  const handleRunTeachBackCheck = async () => {
+    if (teachBackBusy || !socraticAiAvailable || typeof handleSocraticTeachBackCheck !== 'function') return;
+    const clean = String(teachBackDraft || '').trim();
+    if (clean.length < 6) {
+      setTeachBackError('Write at least one sentence in your own words before checking.');
+      return;
+    }
+    setTeachBackBusy(true);
+    setTeachBackError('');
+    try {
+      const res = await handleSocraticTeachBackCheck(clean, teachBackRevMeta || {});
+      if (res && res.error) {
+        setTeachBackError(res.error);
+      } else if (res) {
+        setTeachBackResult(res);
+        setTeachBackRevMeta(null);
+      }
+    } catch (_) {
+      setTeachBackError('Could not complete the mastery check right now. Your draft is still here.');
+    } finally {
+      setTeachBackBusy(false);
+    }
+  };
+
+  const handleSaveOfflineNote = () => {
+    const clean = String(offlineNoteDraft || '').trim();
+    if (clean.length < 4) {
+      setOfflineNoteStatus('Write a brief takeaway before saving.');
+      return;
+    }
+    if (typeof handleSaveOfflineSocraticTakeaway === 'function') {
+      const res = handleSaveOfflineSocraticTakeaway(clean);
+      if (res && res.error) setOfflineNoteStatus(res.error);
+      else setOfflineNoteStatus('Saved to your work! You can also download a printable study sheet below.');
+    } else {
+      setOfflineNoteStatus('Ready — download your printable study sheet below.');
+    }
+  };
+
+  const offlinePrompts = React.useMemo(() => {
+    if (rigorApi && typeof rigorApi.buildOfflineStudyPrompts === 'function') {
+      return rigorApi.buildOfflineStudyPrompts(indexedSource.paragraphs, socraticTopic);
+    }
+    return [
+      'Explain the main idea of this lesson in 1–2 sentences using your own words.',
+      'Which specific detail or example from the reading supports that idea?',
+      'Write one question you still want to ask your teacher or classmate.'
+    ];
+  }, [rigorApi, indexedSource.paragraphs, socraticTopic]);
 
   return (
     <div
@@ -349,11 +485,72 @@ function SocraticChat({
           </div>
         )}
         {!socraticAiAvailable && (
-          <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
-            {socraticLabel('socratic.ai_unavailable', 'AI tutor is currently unavailable (AI is off or locked). Existing messages remain readable below.')}
+          <div className="space-y-2.5" data-socratic-offline-guide>
+            <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+              {socraticLabel('socratic.ai_unavailable', 'AI tutor is currently unavailable (AI is off or locked). Existing messages remain readable below.')}
+            </div>
+            <div className="rounded-xl border border-teal-200 bg-white p-3 text-xs text-slate-800 space-y-2 shadow-sm">
+              <div className="font-black uppercase tracking-wider text-teal-900">Zero-AI Self-Check Study Guide</div>
+              <ol className="list-decimal pl-4 space-y-1 text-slate-700 leading-relaxed">
+                {offlinePrompts.map((promptItem, pIdx) => <li key={pIdx}>{bt(promptItem)}</li>)}
+              </ol>
+              {indexedSource.paragraphs.length > 0 && (
+                <details className="rounded-lg border border-teal-100 bg-teal-50/60 p-2">
+                  <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-0.5">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</summary>
+                  <div className="mt-1.5 max-h-32 overflow-y-auto space-y-1.5 custom-scrollbar">
+                    {indexedSource.paragraphs.slice(0, 6).map(para => (
+                      <p key={para.index} className="leading-relaxed text-slate-700">
+                        <span className="mr-1 inline-block rounded bg-teal-100 px-1 font-mono text-[10px] font-bold text-teal-900">{para.tag}</span>
+                        {para.text}
+                      </p>
+                    ))}
+                  </div>
+                </details>
+              )}
+              <label className="block space-y-1">
+                <span className="font-bold text-slate-800">My Own-Words Study Takeaway</span>
+                <textarea
+                  data-socratic-offline-input
+                  rows={3}
+                  maxLength={2500}
+                  value={offlineNoteDraft}
+                  onChange={(e) => { setOfflineNoteDraft(e.target.value); if (offlineNoteStatus) setOfflineNoteStatus(''); }}
+                  placeholder="Write your main takeaway and cite a [¶1] detail..."
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-socratic-offline-save
+                  onClick={handleSaveOfflineNote}
+                  disabled={!offlineNoteDraft.trim()}
+                  className="min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                >
+                  Save Study Note
+                </button>
+                {rigorApi && typeof rigorApi.buildSocraticStudySheetHtml === 'function' && (
+                  <button
+                    type="button"
+                    data-socratic-offline-download
+                    disabled={!offlineNoteDraft.trim()}
+                    onClick={() => _downloadStudySheet({
+                      kind: 'offline-study-note',
+                      topic: socraticTopic || 'Lesson Study Note',
+                      explanation: offlineNoteDraft.trim(),
+                      evidenceCheck: typeof rigorApi.verifyTeachBackEvidence === 'function' ? rigorApi.verifyTeachBackEvidence(offlineNoteDraft, socraticSourceText) : null
+                    })}
+                    className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                  >
+                    Download Study Sheet
+                  </button>
+                )}
+              </div>
+              {offlineNoteStatus && <p role="status" className="text-[11px] font-semibold text-teal-800">{offlineNoteStatus}</p>}
+            </div>
           </div>
         )}
-        {safeMessages.length === 0 && !isSocraticThinking && (
+        {!hasConversationTurns && !isSocraticThinking && (
           <div className={`${_modelBubble} p-3 rounded-xl text-xs leading-relaxed opacity-95`}>
             <p>{socraticLabel('socratic.empty_welcome', 'Ask a question about this lesson or share your thinking to get a guiding prompt.')}</p>
             {socraticAiAvailable && typeof setSocraticInput === 'function' && (
@@ -383,7 +580,27 @@ function SocraticChat({
         {safeMessages.map((msg, i) => (
           <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
             <div className={`max-w-[90%] p-2.5 rounded-xl text-xs shadow-sm leading-relaxed ${msg.role === 'user' ? `${_userBubble} rounded-br-none` : `${_modelBubble} rounded-bl-none`}`}>
+              {msg.role !== 'user' && (msg.hintLabel || msg.leakGuarded) && (
+                <div className="mb-1 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                  {msg.hintLabel && <span data-socratic-hint-badge className="rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-teal-800">{msg.hintLabel}</span>}
+                  {msg.leakGuarded && <span data-socratic-guard-badge className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-900">Guided reasoning</span>}
+                </div>
+              )}
               <div>{msg.role === 'user' ? bt(msg.text) : (typeof renderFormattedText === 'function' ? renderFormattedText(msg.text) : bt(msg.text))}</div>
+              {msg.role !== 'user' && Array.isArray(msg.preflightStarters) && msg.preflightStarters.length > 0 && socraticAiAvailable && typeof setSocraticInput === 'function' && (
+                <div className="mt-2 flex flex-col gap-1" data-socratic-preflight-starters>
+                  {msg.preflightStarters.map((st, sIdx) => (
+                    <button
+                      key={sIdx}
+                      type="button"
+                      onClick={() => { setSocraticInput(st); try { socraticInputRef.current?.focus(); } catch (_) {} }}
+                      className="min-h-9 w-full text-left rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              )}
               {msg.role !== 'user' && msg.text && (
                 <div className="mt-1.5 flex justify-end">
                   <button
@@ -409,6 +626,179 @@ function SocraticChat({
           </div>
         )}
       </div>
+      {socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && (
+        <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-[11px] text-slate-800 space-y-1.5 custom-scrollbar">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
+            <button type="button" onClick={() => setShowSourceDrawer(false)} className="rounded border border-teal-300 bg-white px-2 py-0.5 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+          </div>
+          {indexedSource.paragraphs.slice(0, 8).map(para => (
+            <div key={para.index} className="flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100">
+              <p className="min-w-0 flex-1 leading-relaxed">
+                <span className="mr-1 inline-block rounded bg-teal-100 px-1 font-mono font-bold text-teal-900">{para.tag}</span>
+                {para.text}
+              </p>
+              {typeof setSocraticInput === 'function' && (
+                <button type="button" data-socratic-cite-para={para.index} onClick={() => {
+                  const cur = String(socraticInput || '').trimEnd();
+                  setSocraticInput(((cur ? cur + ' ' : '') + '[' + para.tag + '] ').slice(0, 2000));
+                  try { socraticInputRef.current?.focus(); } catch (_) {}
+                }} className="shrink-0 rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-bold text-teal-900 hover:bg-teal-100">
+                  Cite
+                </button>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+      {socraticAiAvailable && showTeachBack && (
+        <section data-socratic-teachback-panel aria-label="Explain it back mastery check" className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
+            <button type="button" onClick={() => setShowTeachBack(false)} className="rounded border border-teal-300 bg-white px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Close</button>
+          </div>
+          {teachBackResult ? (
+            <div className="space-y-2" data-socratic-teachback-result>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-teal-700 px-2.5 py-0.5 font-black text-white">{teachBackResult.score}/100 · {teachBackResult.proficiencyBand}</span>
+                {Number.isFinite(Number(teachBackResult.revisionDelta)) && (
+                  <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900">
+                    Revision {teachBackResult.revisionDelta >= 0 ? '+' : ''}{teachBackResult.revisionDelta} pts
+                  </span>
+                )}
+                {teachBackResult.evidenceCheck && (
+                  <span className={`rounded-full border px-2 py-0.5 font-bold ${teachBackResult.evidenceCheck.hasGroundedEvidence ? 'border-teal-300 bg-white text-teal-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+                    {teachBackResult.evidenceCheck.hasGroundedEvidence ? '✓ Lesson evidence' : 'Add a ¶N clue or example'}
+                  </span>
+                )}
+              </div>
+              {teachBackResult.criteria && (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[['Accuracy', teachBackResult.criteria.accuracy], ['Evidence', teachBackResult.criteria.evidence], ['Clarity', teachBackResult.criteria.clarity]].map(([lbl, cObj]) => cObj ? (
+                    <div key={lbl} className="rounded-lg border border-slate-200 bg-white p-1.5">
+                      <div className="flex justify-between text-[11px] font-bold"><span>{lbl}</span><span className="text-teal-800">{cObj.score}/4</span></div>
+                      <div className="mt-1 h-1 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-teal-600" style={{ width: `${(cObj.score / 4) * 100}%` }} /></div>
+                    </div>
+                  ) : null)}
+                </div>
+              )}
+              <p className="rounded-lg border border-slate-200 bg-white p-2 leading-relaxed">{teachBackResult.feedback}</p>
+              {teachBackResult.nextStep && <p className="text-[11px] text-teal-950"><strong>Next step:</strong> {teachBackResult.nextStep}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                {teachBackResult.canRevise && (
+                  <button
+                    type="button"
+                    data-socratic-teachback-revise
+                    onClick={() => {
+                      setTeachBackRevMeta({
+                        itemId: teachBackResult.itemId,
+                        priorScore: teachBackResult.score,
+                        priorNextStep: teachBackResult.nextStep,
+                        revisionCount: Number(teachBackResult.revisionCount || 0) + 1
+                      });
+                      setTeachBackResult(null);
+                    }}
+                    className="min-h-9 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+                  >
+                    Revise explanation
+                  </button>
+                )}
+                {rigorApi && typeof rigorApi.buildSocraticStudySheetHtml === 'function' && (
+                  <button
+                    type="button"
+                    data-socratic-download-study
+                    onClick={() => _downloadStudySheet({
+                      kind: 'teach-back',
+                      topic: teachBackResult.topic || socraticTopic,
+                      explanation: teachBackResult.explanation || teachBackDraft,
+                      score: teachBackResult.score,
+                      proficiencyBand: teachBackResult.proficiencyBand,
+                      criteria: teachBackResult.criteria,
+                      evidenceCheck: teachBackResult.evidenceCheck,
+                      feedback: teachBackResult.feedback,
+                      nextStep: teachBackResult.nextStep,
+                      revisionCount: teachBackResult.revisionCount,
+                      revisionDelta: teachBackResult.revisionDelta
+                    })}
+                    className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
+                  >
+                    Download Study Sheet
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-[11px] leading-relaxed text-teal-950">
+                Explain the main idea in your own words and include a lesson detail or <span className="font-mono font-bold">[¶1]</span> clue. Spelling/grammar are never penalized.
+              </p>
+              <textarea
+                data-socratic-teachback-input
+                rows={3}
+                maxLength={2500}
+                value={teachBackDraft}
+                onChange={(e) => { setTeachBackDraft(e.target.value); if (teachBackError) setTeachBackError(''); }}
+                placeholder="In my own words, this works because..."
+                className="w-full rounded-lg border border-teal-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              />
+              {teachBackError && <p role="alert" className="text-[11px] font-semibold text-rose-800">{teachBackError}</p>}
+              <button
+                type="button"
+                data-socratic-teachback-submit
+                disabled={teachBackBusy || !teachBackDraft.trim() || typeof handleSocraticTeachBackCheck !== 'function'}
+                onClick={handleRunTeachBackCheck}
+                className="min-h-9 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+              >
+                {teachBackBusy ? 'Checking…' : 'Check my explanation'}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+      {socraticAiAvailable && (
+        <div data-socratic-scaffold-bar className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-slate-50 px-2.5 py-1.5">
+          <button
+            type="button"
+            data-socratic-action="hint"
+            disabled={isSocraticThinking}
+            onClick={handleRequestHintStep}
+            className="min-h-8 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+          >
+            Smaller hint ({hintStepState}/4)
+          </button>
+          <button
+            type="button"
+            data-socratic-action="source-clue"
+            disabled={isSocraticThinking}
+            onClick={handleRequestSourceClue}
+            className="min-h-8 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-[11px] font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+          >
+            Passage clue
+          </button>
+          {indexedSource.paragraphs.length > 0 && (
+            <button
+              type="button"
+              data-socratic-source-toggle
+              aria-expanded={showSourceDrawer}
+              onClick={() => setShowSourceDrawer(v => !v)}
+              className={`min-h-8 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+            >
+              ¶1–¶{indexedSource.paragraphs.length}
+            </button>
+          )}
+          {typeof handleSocraticTeachBackCheck === 'function' && (
+            <button
+              type="button"
+              data-socratic-action="teach-back"
+              aria-expanded={showTeachBack}
+              onClick={() => setShowTeachBack(v => !v)}
+              className={`min-h-8 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
+            >
+              Explain it back
+            </button>
+          )}
+        </div>
+      )}
       <form hidden={!socraticAiAvailable} className={`p-3 ${_inputArea} ${socraticAiAvailable ? 'flex' : 'hidden'} gap-2 shrink-0`} onSubmit={handleSubmitForm}>
         <button
           type="button"

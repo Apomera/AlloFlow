@@ -199,3 +199,67 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
   .ws-ie-sec-actions .ws-ie-move { flex: 1 1 auto; }
   .ws-ie-toggle { margin-left: 0; }
 }
+
+/* Unified Math Practice / Math Check mode switcher (2026-12-01) */
+.math-mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin: 0.85rem 0 1rem; }
+.math-mode-tab { display: grid; gap: 0.15rem; padding: 0.7rem 0.9rem; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; min-height: 3.5rem; }
+.math-mode-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+.math-mode-tab.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.math-mode-tab strong { font-size: 1rem; color: var(--ink); }
+.math-mode-tab span { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 29.99rem) { .math-mode-switch { grid-template-columns: 1fr; } }
+
+/* Shared pure-DOM visual item-card editor synced with pipe-delimited bulk textareas */
+.pipe-editor { display: grid; gap: 0.6rem; margin-top: 0.45rem; }
+.pipe-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pipe-editor-list { display: grid; gap: 0.55rem; }
+.pipe-card { padding: 0.7rem 0.85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); display: grid; gap: 0.5rem; }
+.pipe-card-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.pipe-card-num { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.pipe-card-actions { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; }
+.pipe-card-fields { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+@media (min-width: 38rem) { .pipe-card-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pipe-cell { display: grid; gap: 0.2rem; font-size: 0.875rem; color: var(--ink); }
+.pipe-cell-wide { grid-column: 1 / -1; }
+.pipe-cell-label { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.pipe-cell input { width: 100%; min-height: 2.4rem; padding: 0.35rem 0.6rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; }
+.pipe-cell input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pipe-bulk-fold { margin-top: 0.2rem; }
+.pipe-bulk-fold textarea { margin-top: 0.45rem; }
+@media (forced-colors: active) { .pipe-card, .pipe-cell input { border-color: CanvasText; } }
+
+/* Live preview of selected offline home-language directions (Wave 71) */
+.bi-preview { display: grid; gap: 0.5rem; margin-top: 0.65rem; padding: 0.7rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
+.bi-preview[hidden] { display: none; }
+.bi-preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.bi-preview-head { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.bi-copy-btn { min-height: 2rem; padding: 0.15rem 0.5rem; margin: 0; }
+.bi-preview-item { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.bi-preview-item[dir="rtl"] { text-align: right; }
+.bi-preview-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; font-size: 0.875rem; color: var(--ink); }
+.bi-preview-rtl { display: inline-block; padding: 0.05rem 0.4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: var(--muted); background: var(--bg); }
+.bi-preview-copy { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
+@media (forced-colors: active) { .bi-preview, .bi-preview-item { border-color: CanvasText; } }
+
+/* Compact live export readiness bar above .actions-file (Wave 72) */
+.readiness-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.75rem 0 0.25rem; }
+.readiness-bar[hidden] { display: none; }
+.readiness-chip { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.35; }
+.readiness-chip.is-accent { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+@media (forced-colors: active) { .readiness-chip, .readiness-chip.is-accent { border-color: CanvasText; } }
+
+/* Vocabulary Step 1 quick-add word row and live meaning preview (Wave 72) */
+.v-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0.55rem; }
+.v-quick-row input { flex: 1 1 14rem; min-width: 0; min-height: 2.5rem; padding: 0.35rem 0.65rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; }
+.v-quick-row input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.v-def-preview { display: block; flex: 1 0 100%; margin-top: 0.15rem; font-size: 0.85rem; color: var(--muted); }
+.v-word-rm { margin-left: auto; }
+
+/* Symbol Runner removable custom symbol chips (Wave 74) */
+.sr-chip-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; padding: 0; }
+.sr-chip-list[hidden] { display: none; }
+.sr-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.25rem 0.15rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; }
+.sr-chip button { min-width: 1.75rem; min-height: 1.75rem; padding: 0 0.35rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.sr-chip button:hover { background: var(--accent-soft); color: var(--ink); }
+.sr-chip button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (forced-colors: active) { .sr-chip { border-color: CanvasText; } }

@@ -99,6 +99,30 @@ const mcatBuildPath = path.join(root, 'dev-tools', 'build_mcat_foundation.cjs');
 const mcatQaScriptPath = path.join(root, 'dev-tools', 'qa_mcat_foundation.cjs');
 const lsatBuildPath = path.join(root, 'dev-tools', 'build_lsat_foundation.cjs');
 const lsatQaScriptPath = path.join(root, 'dev-tools', 'qa_lsat_foundation.cjs');
+const greGeneralBuildPath = path.join(root, 'dev-tools', 'build_gre_general_foundation.cjs');
+const greGeneralQaScriptPath = path.join(root, 'dev-tools', 'qa_gre_general_foundation.cjs');
+const gmatFocusBuildPath = path.join(root, 'dev-tools', 'build_gmat_focus_foundation.cjs');
+const gmatFocusQaScriptPath = path.join(root, 'dev-tools', 'qa_gmat_focus_foundation.cjs');
+const datBuildPath = path.join(root, 'dev-tools', 'build_dat_foundation.cjs');
+const datQaScriptPath = path.join(root, 'dev-tools', 'qa_dat_foundation.cjs');
+const comptiaSecurityPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_security_plus_foundation.cjs');
+const comptiaSecurityPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_security_plus_foundation.cjs');
+const comptiaAPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_a_plus_foundation.cjs');
+const comptiaAPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_a_plus_foundation.cjs');
+const awsCloudPractitionerBuildPath = path.join(root, 'dev-tools', 'build_aws_cloud_practitioner_foundation.cjs');
+const awsCloudPractitionerQaScriptPath = path.join(root, 'dev-tools', 'qa_aws_cloud_practitioner_foundation.cjs');
+const comptiaNetworkPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_network_plus_foundation.cjs');
+const comptiaNetworkPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_network_plus_foundation.cjs');
+const pmiProjectManagementBuildPath = path.join(root, 'dev-tools', 'build_pmi_project_management_foundation.cjs');
+const pmiProjectManagementQaScriptPath = path.join(root, 'dev-tools', 'qa_pmi_project_management_foundation.cjs');
+const azureFundamentalsBuildPath = path.join(root, 'dev-tools', 'build_azure_fundamentals_foundation.cjs');
+const azureFundamentalsQaScriptPath = path.join(root, 'dev-tools', 'qa_azure_fundamentals_foundation.cjs');
+const nclexRnBuildPath = path.join(root, 'dev-tools', 'build_nclex_rn_foundation.cjs');
+const nclexRnQaScriptPath = path.join(root, 'dev-tools', 'qa_nclex_rn_foundation.cjs');
+const teas7BuildPath = path.join(root, 'dev-tools', 'build_teas_7_foundation.cjs');
+const teas7QaScriptPath = path.join(root, 'dev-tools', 'qa_teas_7_foundation.cjs');
+const nremtEmtBuildPath = path.join(root, 'dev-tools', 'build_nremt_emt_foundation.cjs');
+const nremtEmtQaScriptPath = path.join(root, 'dev-tools', 'qa_nremt_emt_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -490,6 +514,18 @@ if (manifestOnly) {
   if (!fs.existsSync(psatNmsqtBuildPath) || !fs.existsSync(psatNmsqtQaScriptPath)) fail('PSAT/NMSQT foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(mcatBuildPath) || !fs.existsSync(mcatQaScriptPath)) fail('MCAT foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(lsatBuildPath) || !fs.existsSync(lsatQaScriptPath)) fail('LSAT foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(greGeneralBuildPath) || !fs.existsSync(greGeneralQaScriptPath)) fail('GRE General foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(gmatFocusBuildPath) || !fs.existsSync(gmatFocusQaScriptPath)) fail('GMAT Focus foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(datBuildPath) || !fs.existsSync(datQaScriptPath)) fail('DAT foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(comptiaSecurityPlusBuildPath) || !fs.existsSync(comptiaSecurityPlusQaScriptPath)) fail('CompTIA Security+ foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(comptiaAPlusBuildPath) || !fs.existsSync(comptiaAPlusQaScriptPath)) fail('CompTIA A+ foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(awsCloudPractitionerBuildPath) || !fs.existsSync(awsCloudPractitionerQaScriptPath)) fail('AWS Cloud Practitioner foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(comptiaNetworkPlusBuildPath) || !fs.existsSync(comptiaNetworkPlusQaScriptPath)) fail('CompTIA Network+ foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(pmiProjectManagementBuildPath) || !fs.existsSync(pmiProjectManagementQaScriptPath)) fail('PMI Project Management foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(azureFundamentalsBuildPath) || !fs.existsSync(azureFundamentalsQaScriptPath)) fail('Microsoft Azure Fundamentals foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(nclexRnBuildPath) || !fs.existsSync(nclexRnQaScriptPath)) fail('NCLEX-RN NGN foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(teas7BuildPath) || !fs.existsSync(teas7QaScriptPath)) fail('ATI TEAS 7 foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(nremtEmtBuildPath) || !fs.existsSync(nremtEmtQaScriptPath)) fail('NREMT EMT-Basic foundation pilot builder/QA generator is missing.');
   execFileSync(process.execPath, [epppPartOnePackBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [epppNativeQaScriptPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apBiologyBuildPath], { cwd: root, stdio: 'inherit' });
@@ -536,6 +572,18 @@ if (manifestOnly) {
   execFileSync(process.execPath, [psatNmsqtBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [mcatBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [lsatBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [greGeneralBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [gmatFocusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [datBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaSecurityPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaAPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [awsCloudPractitionerBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaNetworkPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [pmiProjectManagementBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [azureFundamentalsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nclexRnBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [teas7BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nremtEmtBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -720,6 +768,54 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'lsat-foundation-pilot')) {
     if (!fs.existsSync(lsatQaScriptPath)) fail('LSAT QA generator is missing.');
     execFileSync(process.execPath, [lsatQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'gre-general-foundation-pilot')) {
+    if (!fs.existsSync(greGeneralQaScriptPath)) fail('GRE General QA generator is missing.');
+    execFileSync(process.execPath, [greGeneralQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'gmat-focus-foundation-pilot')) {
+    if (!fs.existsSync(gmatFocusQaScriptPath)) fail('GMAT Focus QA generator is missing.');
+    execFileSync(process.execPath, [gmatFocusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'dat-foundation-pilot')) {
+    if (!fs.existsSync(datQaScriptPath)) fail('DAT QA generator is missing.');
+    execFileSync(process.execPath, [datQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-security-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaSecurityPlusQaScriptPath)) fail('CompTIA Security+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaSecurityPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-a-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaAPlusQaScriptPath)) fail('CompTIA A+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaAPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'aws-cloud-practitioner-foundation-pilot')) {
+    if (!fs.existsSync(awsCloudPractitionerQaScriptPath)) fail('AWS Cloud Practitioner QA generator is missing.');
+    execFileSync(process.execPath, [awsCloudPractitionerQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-network-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaNetworkPlusQaScriptPath)) fail('CompTIA Network+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaNetworkPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'pmi-project-management-foundation-pilot')) {
+    if (!fs.existsSync(pmiProjectManagementQaScriptPath)) fail('PMI Project Management QA generator is missing.');
+    execFileSync(process.execPath, [pmiProjectManagementQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'azure-fundamentals-foundation-pilot')) {
+    if (!fs.existsSync(azureFundamentalsQaScriptPath)) fail('Microsoft Azure Fundamentals QA generator is missing.');
+    execFileSync(process.execPath, [azureFundamentalsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nclex-rn-foundation-pilot')) {
+    if (!fs.existsSync(nclexRnQaScriptPath)) fail('NCLEX-RN NGN QA generator is missing.');
+    execFileSync(process.execPath, [nclexRnQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'teas-7-foundation-pilot')) {
+    if (!fs.existsSync(teas7QaScriptPath)) fail('ATI TEAS 7 QA generator is missing.');
+    execFileSync(process.execPath, [teas7QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nremt-emt-foundation-pilot')) {
+    if (!fs.existsSync(nremtEmtQaScriptPath)) fail('NREMT EMT-Basic QA generator is missing.');
+    execFileSync(process.execPath, [nremtEmtQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
   rebuildFinished = true;

@@ -991,9 +991,120 @@
       };
     }
 
+    function copyQrPlainText(payload, onCopied, onFail) {
+      var execFallback = function () {
+        try {
+          if (doc.body && typeof doc.execCommand === 'function') {
+            var ta = doc.createElement('textarea');
+            ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            doc.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        onFail();
+      };
+      try {
+        if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
+          root.navigator.clipboard.writeText(payload).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    }
+
+    function copyCollectedCodeNames(btn) {
+      var names = [];
+      var seen = Object.create(null);
+      collected.forEach(function (row) {
+        var r = row && row.result;
+        var nm = String((r && (r.learnerName || r.learner)) || '').replace(/\s+/g, ' ').trim();
+        if (!nm) return;
+        var low = nm.toLowerCase();
+        if (seen[low]) return;
+        seen[low] = true;
+        names.push(nm);
+      });
+      if (!names.length) {
+        setStatus(collectStatus, 'No student code names were recorded in the collected results yet.', 'warn');
+        return;
+      }
+      copyQrPlainText(names.join('\n'), function () {
+        if (btn) {
+          btn.textContent = 'Copied';
+          root.setTimeout(function () { btn.textContent = 'Copy scanned code names'; }, 2000);
+        }
+        setStatus(collectStatus, 'Copied ' + names.length + ' scanned ' + (names.length === 1 ? 'code name' : 'code names') + ' to clipboard.', 'ok');
+      }, function () {
+        setStatus(collectStatus, 'Could not copy scanned code names on this browser.', 'warn');
+      });
+    }
+
+    function formatCollectedSummary() {
+      if (!collected.length) return '';
+      var lines = [];
+      lines.push('Sealed QR scan summary \u2014 ' + collected.length + (collected.length === 1 ? ' result' : ' results'));
+      collected.forEach(function (row, idx) {
+        var res = row && row.result ? row.result : {};
+        var who = String(res.learnerName || res.learner || '(No name)').replace(/\s+/g, ' ').trim();
+        var isCheck = !!(res.packet && res.packet.mode === 'check');
+        var fileLabel = res.lessonTitle || res.lessonId || 'File';
+        var focus = focusSummary(res);
+        lines.push((idx + 1) + '. ' + who + ' \u2014 ' + fileLabel + ' (' + (isCheck ? 'Check' : 'Practice') + '): ' + summarizeResult(res) + (focus && focus !== 'None' ? (' | Review: ' + focus) : ''));
+      });
+      lines.push('Code names only. Unlocked locally in this browser tab without AI.');
+      return lines.join('\n');
+    }
+
+    function copyCollectedSummary(btn) {
+      var payload = formatCollectedSummary();
+      if (!payload) return;
+      copyQrPlainText(payload, function () {
+        if (btn) {
+          btn.textContent = 'Copied';
+          root.setTimeout(function () { btn.textContent = 'Copy scan summary'; }, 2000);
+        }
+        setStatus(collectStatus, 'Copied scan summary for ' + collected.length + (collected.length === 1 ? ' result' : ' results') + ' to clipboard.', 'ok');
+      }, function () {
+        setStatus(collectStatus, 'Could not copy scan summary on this browser.', 'warn');
+      });
+    }
+
+    function mountCopyCollectedNamesButton() {
+      if (!collectedWrap) return;
+      var actions = collectedWrap.querySelector('.qr-collected-head .qr-actions');
+      var clearBtn = $('clear-collected');
+      if (!actions) return;
+      if (!$('copy-collected-names')) {
+        var btn = makeEl('button', {
+          type: 'button',
+          id: 'copy-collected-names',
+          class: 'btn',
+          'data-copy-collected-names': '1',
+          on: { click: function () { copyCollectedCodeNames(btn); } },
+          text: 'Copy scanned code names',
+        });
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(btn, clearBtn);
+        else actions.appendChild(btn);
+      }
+      if (!$('copy-collected-summary')) {
+        var sumBtn = makeEl('button', {
+          type: 'button',
+          id: 'copy-collected-summary',
+          class: 'btn',
+          'data-copy-collected-summary': '1',
+          on: { click: function () { copyCollectedSummary(sumBtn); } },
+          text: 'Copy scan summary',
+        });
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(sumBtn, clearBtn);
+        else actions.appendChild(sumBtn);
+      }
+    }
+
     function renderCollected() {
       saveCollectedSession();
       clearNode(collectedBody);
+      mountCopyCollectedNamesButton();
       if (!collected.length) {
         collectedWrap.hidden = true;
         collectedCount.textContent = '';
@@ -1588,7 +1699,13 @@
       try { unlockPwInput.focus(); } catch (_) {}
     }
 
+    var keyfileFold = $('qr-keyfile-fold');
+    if (keyfileFold && root.location && /^#(?:seal-batch|step-key|step-seal)$/i.test(root.location.hash)) {
+      keyfileFold.open = true;
+    }
+
     if (root.location && root.location.hash === '#seal-batch' && HANDOFF && typeof HANDOFF.take === 'function') {
+      if (keyfileFold) keyfileFold.open = true;
       try {
         if (root.history && typeof root.history.replaceState === 'function') {
           root.history.replaceState(null, '', root.location.pathname + root.location.search);
@@ -1603,7 +1720,7 @@
         if (activeKey && !activeKey.sample) {
           flushPendingSealHandoff();
         } else {
-          setStatus(sealStatus, 'Received ' + pendingSealHandoff.name + ' ready for your class key. Make or load a teacher key in step 1 to attach your key automatically.', 'ok');
+          setStatus(sealStatus, 'Received ' + pendingSealHandoff.name + ' ready for your class key. Make or load a teacher key above to attach your key automatically.', 'ok');
         }
       }).catch(function () {});
     }

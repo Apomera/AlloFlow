@@ -657,6 +657,7 @@ function FabStack(props) {
   const _win = typeof window !== 'undefined' ? window : null;
   const AlignJustify = (_win && _win.AlignJustify) || noop;
   const Clock = (_win && _win.Clock) || noop;
+  const Ear = (_win && (_win.Ear || (_win.AlloIcons && _win.AlloIcons.Ear))) || noop;
   const Eye = (_win && _win.Eye) || noop;
   const Gamepad2 = (_win && _win.Gamepad2) || noop;
   const HelpCircle = (_win && _win.HelpCircle) || noop;
@@ -861,7 +862,7 @@ function FabStack(props) {
       if (typeof setIsLineFocusMode === 'function') setIsLineFocusMode(false);
       if (typeof setFocusedParagraphIndex === 'function') setFocusedParagraphIndex(null);
     }
-    setAidResetNotice(toolLabel('student_tools.aids_reset_notice', 'Focus aids turned off.'));
+    setAidResetNotice(toolLabel('student_tools.aids_reset_notice', 'Reading aids turned off.'));
   };
   React.useEffect(() => {
     if (activeFocusAidCount > 0 && aidResetNotice) setAidResetNotice('');
@@ -1161,12 +1162,24 @@ function FabStack(props) {
                       onClick={() => { setInteractionMode('define'); stopPlayback(); setSelectionMenu(null); setRevisionData(null); }}
                       className={`alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${interactionMode === 'define' ? 'bg-yellow-100 text-yellow-900 ring-2 ring-yellow-500' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
                       title={t('simplified.tip_define')}
-                      aria-label={t('simplified.define_mode')}
+                      aria-label={toolLabel('simplified.word_meaning', 'Word meaning')}
                       aria-pressed={interactionMode === 'define'}
                       data-help-key="tool_define_mode"
                     >
                       <span className="alloflow-student-tool-icon" aria-hidden="true"><Search size={18} /></span>
-                      <span className="min-w-0 text-xs font-bold leading-tight">{t('simplified.define_mode')}</span>
+                      <span className="min-w-0 text-xs font-bold leading-tight">{toolLabel('simplified.word_meaning', 'Word meaning')}</span>
+                    </button>
+                    <button type="button"
+                      data-student-tool="true"
+                      onClick={() => { setInteractionMode('phonics'); stopPlayback(); setSelectionMenu(null); setRevisionData(null); setIsFluencyMode(false); }}
+                      className={`alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${interactionMode === 'phonics' ? 'bg-emerald-100 text-emerald-900 ring-2 ring-emerald-500' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                      title={toolLabel('simplified.phonics_hint', 'Select a word to hear its sounds.')}
+                      aria-label={toolLabel('simplified.word_sounds', 'Word sounds')}
+                      aria-pressed={interactionMode === 'phonics'}
+                      data-help-key="tool_phonics_mode"
+                    >
+                      <span className="alloflow-student-tool-icon" aria-hidden="true"><Ear size={18} /></span>
+                      <span className="min-w-0 text-xs font-bold leading-tight">{toolLabel('simplified.word_sounds', 'Word sounds')}</span>
                     </button>
                     {/* Explain mode is all AI calls (see view_simplified); withheld when student AI is hidden or locked. */}
                     {!explainModeHidden && <button type="button"
@@ -1188,7 +1201,7 @@ function FabStack(props) {
 
               <section className="alloflow-student-tools-section px-4 py-3" aria-labelledby="alloflow-student-tools-focus-heading">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 id="alloflow-student-tools-focus-heading" className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">{t('student_tools.focus') || 'Focus'}</h3>
+                  <h3 id="alloflow-student-tools-focus-heading" className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">{toolLabel('student_tools.focus', 'Reading aids')}</h3>
                   {activeFocusAidCount > 0 && (
                     <button
                       type="button"
@@ -1304,14 +1317,14 @@ function FabStack(props) {
                         setFocusedParagraphIndex(null);
                       }}
                       className={`alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${isLineFocusMode ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
-                      title={t('student_tools.paragraph_focus') || 'Paragraph focus'}
-                      aria-label={t('student_tools.paragraph_focus') || 'Paragraph focus'}
+                      title={toolLabel('student_tools.paragraph_focus', 'Paragraph spotlight')}
+                      aria-label={toolLabel('student_tools.paragraph_focus', 'Paragraph spotlight')}
                       aria-pressed={isLineFocusMode}
                       data-help-key="fab_line_focus"
                       aria-describedby="student-tools-paragraph-focus-hint"
                     >
                       <span className="alloflow-student-tool-icon" aria-hidden="true"><AlignJustify size={18} /></span>
-                      <span className="min-w-0 flex-1 text-xs font-bold leading-tight"><span className="block">{t('student_tools.paragraph_focus') || 'Paragraph focus'}</span><span id="student-tools-paragraph-focus-hint" className="mt-1 block text-xs font-normal">{t('student_tools.paragraph_focus_hint') || 'Keeps the active paragraph clear'}</span></span>
+                      <span className="min-w-0 flex-1 text-xs font-bold leading-tight"><span className="block">{toolLabel('student_tools.paragraph_focus', 'Paragraph spotlight')}</span><span id="student-tools-paragraph-focus-hint" className="mt-1 block text-xs font-normal">{toolLabel('student_tools.paragraph_focus_hint', 'Highlight one paragraph at a time and dim the rest')}</span></span>
                       {isLineFocusMode && <span className="shrink-0 rounded-full bg-indigo-700 px-1.5 py-0.5 text-xs font-black text-white" aria-hidden="true">ON</span>}
                     </button>
                   )}
@@ -1342,11 +1355,11 @@ function FabStack(props) {
                         onClick={handleSetIsSyntaxGameToTrue}
                         className="alloflow-student-tool border-orange-200 bg-orange-100 text-orange-900 shadow-sm transition-colors hover:bg-orange-200 motion-reduce:transition-none"
                         title={t('simplified.tip_scramble')}
-                        aria-label={t('games.syntax.title')}
+                        aria-label={toolLabel('simplified.practice_sentences', 'Sentence scramble')}
                         data-help-key="tool_syntax_game"
                       >
                         <span className="alloflow-student-tool-icon" aria-hidden="true"><Gamepad2 size={18} /></span>
-                        <span className="min-w-0 text-xs font-bold leading-tight">{t('games.syntax.title')}</span>
+                        <span className="min-w-0 text-xs font-bold leading-tight">{toolLabel('simplified.practice_sentences', 'Sentence scramble')}</span>
                       </button>
                     )}
                     {(isTeacherMode || safeStudentSettings.allowDictation) && (

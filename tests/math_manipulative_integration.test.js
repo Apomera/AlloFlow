@@ -114,13 +114,13 @@ it('opens, checks and resets a real base-ten task without reusing previous work'
  }),React.createElement(Lab,{data,setData}));}
  await mount(App);
  const button=text=>[...host.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
- await act(async()=>button('Open base10').click());
+ await act(async()=>button('Open Base-10 Blocks').click());
  expect(latest._manipulatives.mode).toBe('blocks');expect(latest._manipulatives.b10.ones).toBe(0);
  const add=[...host.querySelectorAll('button')].find(b=>/Add one block to.*[Oo]nes/.test(b.getAttribute('aria-label')||''));
  await act(async()=>add.click());
  await act(async()=>button('Check My Manipulative').click());
  expect(input).toHaveBeenCalled();expect(toast.mock.calls.at(-1)[1]).toBe('success');
- await act(async()=>button('Open base10').click());
+ await act(async()=>button('Open Base-10 Blocks').click());
  expect(latest._manipulatives.b10.ones).toBe(0);
  await act(async()=>button('Check My Manipulative').click());
  expect(toast.mock.calls.at(-1)[1]).not.toBe('success');

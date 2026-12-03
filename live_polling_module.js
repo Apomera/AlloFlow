@@ -139,7 +139,10 @@
       case 'lte': return typeof response === 'number' && typeof v === 'number' && response <= v;
       case 'gte': return typeof response === 'number' && typeof v === 'number' && response >= v;
       case 'between': return Array.isArray(v) && v.length === 2
-        && typeof response === 'number' && response >= v[0] && response <= v[1];
+        && typeof v[0] === 'number' && typeof v[1] === 'number'
+        && Number.isFinite(v[0]) && Number.isFinite(v[1])
+        && typeof response === 'number' && Number.isFinite(response)
+        && response >= v[0] && response <= v[1];
       case 'in': return Array.isArray(v) && v.indexOf(response) !== -1;
       default: return false;
     }
@@ -213,13 +216,19 @@
     if (max < min) { const tmp = min; min = max; max = tmp; }
     if (max === min) max = Math.min(20, min + 1);
     const labels = {};
-    String(labelText || '').split(/\r?\n/).forEach((line, idx) => {
+    let positionalIdx = 0;
+    String(labelText || '').split(/\r?\n/).forEach((line) => {
       const trimmed = line.trim();
       if (!trimmed) return;
-      const m = trimmed.match(/^(\d+)\s*(?:=|:|-|\u2013|\u2014)\s*(.+)$/);
-      if (m) labels[String(clampInt(m[1], min, min, max))] = m[2].trim();
-      else {
-        const value = min + idx;
+      const m = trimmed.match(/^(-?\d+)\s*(?:=|:|-|\u2013|\u2014)\s*(.+)$/);
+      if (m) {
+        const parsed = Number(m[1]);
+        if (Number.isInteger(parsed) && parsed >= min && parsed <= max) {
+          labels[String(parsed)] = m[2].trim();
+        }
+      } else {
+        const value = min + positionalIdx;
+        positionalIdx += 1;
         if (value <= max) labels[String(value)] = trimmed;
       }
     });
@@ -1181,7 +1190,7 @@
     const incomplete = new Set();
     let invited = 0;
     let responses = 0;
-    const timeline = polls.map(function (entry) {
+    const timeline = polls.map(function (entry, index) {
       const poll = entry.poll || {};
       const audienceUids = Array.isArray(entry.audienceUids) ? entry.audienceUids.map(String) : [];
       const responseRows = uniqueResponsesForSummary(entry.responses || []);
@@ -1191,7 +1200,7 @@
       invited += audienceCount;
       responses += responseRows.length;
       return {
-        id: String(poll.id || entry.endedAt || ('poll-' + timeline.length)),
+        id: String(poll.id || entry.endedAt || ('poll-' + index)),
         kind: liveActivityKindLabel(poll.type === 'mcq' ? 'multiple_choice' : poll.type === 'freetext' ? 'free_text' : poll.type),
         phase: entry.active ? 'collecting' : 'closed',
         responded: responseRows.length,
@@ -1230,7 +1239,7 @@
       unresolvedCount: queue.length,
       helpRequestCount: queue.filter(function (item) { return item && item.reason === 'help'; }).length,
       deliveryFailureCount: queue.filter(function (item) { return item && item.reason === 'failed'; }).length,
-      pendingQuestionCount: qaQuestions.filter(function (question) { return question && question.status === 'pending'; }).length,
+      pendingQuestionCount: qaQuestions.filter(function (question) { return question && (question.status === 'held' || question.status === 'pending'); }).length,
       durationMs: Math.max(0, now - sessionStartedAt),
       timeline: timeline.sort(function (a, b) { return (b.startedAt || b.endedAt) - (a.startedAt || a.endedAt); }).slice(0, 20),
     };
@@ -1700,7 +1709,7 @@
           : getSessionQaUpvoteCount(upvotesByQuestion, questionId),
         0,
         0,
-        SESSION_QA_MAX_QUESTIONS
+        250
       )),
       featuredAt: Number(featuredAt || question.featuredAt) || Date.now(),
     };
@@ -1767,7 +1776,7 @@
         createdAt: Number(question.createdAt) || 0,
         updatedAt: Number(question.updatedAt) || 0,
         upvoteCount: status === 'approved'
-          ? clampInt(question.upvoteCount, 0, 0, SESSION_QA_MAX_QUESTIONS)
+          ? clampInt(question.upvoteCount, 0, 0, 250)
           : 0,
         upvotedByViewer: status === 'approved' && question.upvotedByViewer === true,
         own: own,
@@ -2290,6 +2299,14 @@
       const allowed = this._allowedUids;
       for (const uid of this.responseReceipts.keys()) if (!allowed.has(uid)) this.responseReceipts.delete(uid);
       for (const uid of this.deliveredFeedback.keys()) if (!allowed.has(uid)) this.deliveredFeedback.delete(uid);
+      for (const uid of this.pendingCheckIns.keys()) if (!allowed.has(uid)) this.pendingCheckIns.delete(uid);
+      if (this.confirmedResponses) {
+        for (const key of Array.from(this.confirmedResponses.keys())) {
+          let pair = null;
+          try { pair = JSON.parse(key); } catch (_) {}
+          if (Array.isArray(pair) && !allowed.has(String(pair[0]))) this.confirmedResponses.delete(key);
+        }
+      }
       if (this.activeAudienceUids) {
         this.activeAudienceUids = new Set(Array.from(this.activeAudienceUids).filter(function (uid) {
           return allowed.has(uid);
@@ -2345,7 +2362,7 @@
         if (payload.withdrawn === true) return poll.type === 'wordcloud';
         if (poll.type === 'rating') return typeof response === 'number' && getRatingValues(normalizeRatingScale(poll)).includes(response);
         if (poll.type === 'mcq') return typeof response === 'string' && (poll.options || []).includes(response);
-        if (poll.type === 'wordcloud' || poll.type === 'open' || poll.type === 'feedback' || isFeedbackPoll(poll)) {
+        if (poll.type === 'wordcloud' || poll.type === 'freetext' || poll.type === 'open' || poll.type === 'feedback' || isFeedbackPoll(poll)) {
           return typeof response === 'string'
             && response.length <= (isFeedbackPoll(poll) ? FEEDBACK_RESPONSE_MAX_LENGTH : LIVE_POLL_DRAFT_MAX_CHARS)
             && !!response.trim()
@@ -2439,8 +2456,11 @@
       const peersRef = signalingCollectionRef(this.sessionCode, this.signalingPath);
       if (!peersRef) throw new Error('LivePolling: cannot resolve signaling collection');
       this.collectionUnsub = fb.onSnapshot(peersRef, (snap) => {
-        if (this._stopped) return;
-        snap.docChanges().forEach((change) => {
+        if (this._stopped || !snap) return;
+        const changes = typeof snap.docChanges === 'function'
+          ? snap.docChanges()
+          : (Array.isArray(snap.docs) ? snap.docs.map((doc) => ({ type: 'added', doc })) : []);
+        changes.forEach((change) => {
           if (change.type === 'removed') return;
           const uid = change.doc.id;
           if (!this._isUidAllowed(uid)) return;
@@ -2473,13 +2493,14 @@
       const pc = new RTCPeerConnection(getRtcConfig());
       const codename = (typeof offerData.codename === 'string' && offerData.codename.slice(0, 64)) || 'Guest';
       const initialIce = Array.isArray(offerData.iceFromGuest) ? offerData.iceFromGuest.slice(0, 64) : [];
-      const peerRecord = { pc, dc: null, signalingRef, codename, sentIce: [], offerSdp: (offerData.offer && offerData.offer.sdp) || null, remoteDescSet: false, pendingIce: initialIce };
+      const peerRecord = { pc, dc: null, signalingRef, codename, sentIce: [], offerSdp: (offerData.offer && offerData.offer.sdp) || null, remoteDescSet: false, pendingIce: initialIce, addedIceCount: 0, disconnectTimer: null };
       this.peers.set(uid, peerRecord);
 
       pc.onicecandidate = (e) => {
         if (
           !e.candidate || this._stopped || !this._isUidAllowed(uid)
           || this.peers.get(uid) !== peerRecord
+          || pc.connectionState === 'connected'
           || peerRecord.sentIce.length >= 64
         ) return;
         peerRecord.sentIce.push(e.candidate.toJSON());
@@ -2577,6 +2598,7 @@
       pc.onconnectionstatechange = () => {
         if (this.peers.get(uid) !== peerRecord) return;
         if (pc.connectionState === 'connected') {
+          if (peerRecord.disconnectTimer) { clearTimeout(peerRecord.disconnectTimer); peerRecord.disconnectTimer = null; }
           setTimeout(() => {
             if (
               this._stopped || !this._isUidAllowed(uid)
@@ -2584,7 +2606,17 @@
             ) return;
             fb.deleteDoc(signalingRef).catch(() => {});
           }, 750);
-        } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed' || pc.connectionState === 'disconnected') {
+        } else if (pc.connectionState === 'disconnected') {
+          if (!peerRecord.disconnectTimer) {
+            peerRecord.disconnectTimer = setTimeout(() => {
+              peerRecord.disconnectTimer = null;
+              if (this.peers.get(uid) === peerRecord && pc.connectionState === 'disconnected') {
+                this._cleanupPeer(uid, peerRecord);
+              }
+            }, 4000);
+          }
+        } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          if (peerRecord.disconnectTimer) { clearTimeout(peerRecord.disconnectTimer); peerRecord.disconnectTimer = null; }
           this._cleanupPeer(uid, peerRecord);
         }
       };
@@ -2596,6 +2628,7 @@
         if (Array.isArray(peerRecord.pendingIce) && peerRecord.pendingIce.length) {
           const queued = peerRecord.pendingIce.slice(0, 64);
           peerRecord.pendingIce = [];
+          peerRecord.addedIceCount = queued.length;
           queued.forEach((c) => {
             try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); } catch (_) {}
           });
@@ -2618,20 +2651,24 @@
         peer.pendingIce = bounded;
         return;
       }
-      bounded.forEach((c) => {
+      const startIdx = Math.max(0, Number(peer.addedIceCount) || 0);
+      if (bounded.length <= startIdx) return;
+      const fresh = bounded.slice(startIdx);
+      peer.addedIceCount = bounded.length;
+      fresh.forEach((c) => {
         try { peer.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); } catch (_) {}
       });
     }
 
     broadcastPoll(poll, audienceUids) {
       if (!poll || !poll.id) return;
-      if (this.activePeerShowcase) this.closePeerShowcase(this.activePeerShowcase.roundId);
-      if (!this.activePoll || this.activePoll.id !== poll.id) { this.responseReceipts.clear(); this.deliveredFeedback.clear(); }
+      const isNewPoll = !this.activePoll || this.activePoll.id !== poll.id;
+      if (isNewPoll && this.activePeerShowcase) this.closePeerShowcase(this.activePeerShowcase.roundId);
+      if (isNewPoll) { this.responseReceipts.clear(); this.deliveredFeedback.clear(); this.pendingCheckIns.clear(); }
       if (this.confirmResponses) poll = Object.assign({}, poll, { responseReceipts: 1 });
       this.activePoll = poll;
       this.activeAudienceUids = Array.isArray(audienceUids) ? new Set(audienceUids) : null;
-      this.activePollResults = null;
-      this.pendingCheckIns.clear();
+      if (isNewPoll || poll.submissionsLocked !== true) this.activePollResults = null;
       const msg = JSON.stringify({ type: 'poll', payload: poll });
       const clear = JSON.stringify({ type: 'closePoll', payload: {} });
       this.peers.forEach((peer, uid) => {
@@ -2722,7 +2759,6 @@
       });
       this.activePeerShowcase = null;
       this.peerShowcaseAudienceUids = null;
-      this.pendingCheckIns.clear();
       return true;
     }
 
@@ -2822,11 +2858,15 @@
         updatedAt: Date.now(),
       });
       this._commitSessionQaState(next);
-      return this._broadcastSessionQaFeatured();
+      if (!normalizedId) return this._broadcastSessionQaFeatured();
+      return question
+        ? sanitizeFeaturedQaPacket(question, next.upvotesByQuestion, next.updatedAt)
+        : null;
     }
 
     _receiveSessionQaQuestion(uid, codename, payload) {
-      const next = submitSessionQaQuestion(this.sessionQaState, {
+      const prev = this.sessionQaState;
+      const next = submitSessionQaQuestion(prev, {
         ownerUid: uid,
         codename: codename,
         text: payload && payload.text,
@@ -2836,8 +2876,23 @@
         const added = next.questions[next.questions.length - 1];
         this.onSessionQaQuestion(uid, codename, added);
       } else {
-        // Return the authoritative lock/limit state to rejected or duplicate
-        // senders so their UI never relies on optimistic local state.
+        // Return the authoritative lock/limit state + explicit rejection reason
+        // so students know why their question was not accepted.
+        const questions = Array.isArray(prev && prev.questions) ? prev.questions : [];
+        const clientId = normalizeSessionQaId(payload && payload.clientQuestionId, SESSION_QA_CLIENT_ID_MAX_LENGTH);
+        const isDuplicate = !!(clientId && questions.some((q) => q && q.ownerUid === uid && q.clientQuestionId === clientId));
+        if (!isDuplicate) {
+          let reason = 'unavailable';
+          if (!prev || prev.enabled !== true) reason = 'disabled';
+          else if (prev.submissionsLocked === true) reason = 'locked';
+          else if (questions.length >= SESSION_QA_MAX_QUESTIONS) reason = 'max-questions';
+          else if (questions.filter((q) => q && q.ownerUid === uid).length >= SESSION_QA_MAX_PER_AUTHOR) reason = 'max-per-author';
+          else if (!normalizeSessionQaQuestionText(payload && payload.text)) reason = 'invalid';
+          const peer = this.peers.get(uid);
+          if (peer && peer.dc && peer.dc.readyState === 'open') {
+            try { peer.dc.send(JSON.stringify({ type: 'sessionQaRejected', payload: { reason: reason } })); } catch (err) {}
+          }
+        }
         this._sendSessionQaStateToPeer(uid);
       }
     }
@@ -2902,6 +2957,7 @@
     _cleanupPeer(uid, expectedPeer) {
       const peer = this.peers.get(uid);
       if (!peer || (expectedPeer && peer !== expectedPeer)) return;
+      if (peer.disconnectTimer) { clearTimeout(peer.disconnectTimer); peer.disconnectTimer = null; }
       this.peers.delete(uid);
       try { if (peer.pc) peer.pc.close(); } catch (err) {}
       // Deliberately do NOT delete the signaling doc here. A reconnecting
@@ -2939,6 +2995,8 @@
       this.activePeerShowcase = null;
       this.peerShowcaseAudienceUids = null;
       this.sessionQaState = createSessionQaState();
+      this.pendingCheckIns.clear();
+      if (this.confirmedResponses) this.confirmedResponses.clear();
       this.responseReceipts.clear(); this.deliveredFeedback.clear();
       const teardown = () => {
         const uids = Array.from(this.peers.keys());
@@ -2977,6 +3035,7 @@
       this.onPeerShowcaseClose = config.onPeerShowcaseClose || (() => {});
       this.onSessionQaState = config.onSessionQaState || (() => {});
       this.onSessionQaFeatured = config.onSessionQaFeatured || (() => {});
+      this.onSessionQaRejected = config.onSessionQaRejected || (() => {});
       this.onFeedback = config.onFeedback || (() => {});
       this.onCheckIn = config.onCheckIn || (() => {});
       this.onConnected = config.onConnected || (() => {});
@@ -2989,6 +3048,10 @@
       this.signalingRef = null;
       this.signalingUnsub = null;
       this.sentIce = [];
+      this._offerCommitted = false;
+      this._remoteDescSet = false;
+      this._pendingHostIce = [];
+      this._addedHostIceCount = 0;
       this._connected = false;
       this._timeoutHandle = null;
     }
@@ -3005,11 +3068,18 @@
       const dc = pc.createDataChannel('polling', { ordered: true });
       this.pc = pc;
       this.dc = dc;
+      this.sentIce = [];
+      this._offerCommitted = false;
+      this._remoteDescSet = false;
+      this._pendingHostIce = [];
+      this._addedHostIceCount = 0;
 
       pc.onicecandidate = (e) => {
-        if (this.pc !== pc || !e.candidate || this.sentIce.length >= 64) return;
+        if (this.pc !== pc || !e.candidate || pc.connectionState === 'connected' || this.sentIce.length >= 64) return;
         this.sentIce.push(e.candidate.toJSON());
-        fb.setDoc(signalingRef, { iceFromGuest: this.sentIce }, { merge: true }).catch(() => {});
+        if (this._offerCommitted) {
+          fb.setDoc(signalingRef, { iceFromGuest: this.sentIce }, { merge: true }).catch(() => {});
+        }
       };
 
       dc.onopen = () => {
@@ -3057,6 +3127,9 @@
           else if (parsed.type === 'sessionQaFeatured') {
             this.onSessionQaFeatured(sanitizeFeaturedQaPacket(parsed.payload));
           }
+          else if (parsed.type === 'sessionQaRejected') {
+            this.onSessionQaRejected(parsed.payload && typeof parsed.payload === 'object' ? parsed.payload : {});
+          }
           else if (parsed.type === 'feedback') {
             const packet = sanitizeFeedbackPacket(parsed.payload, parsed.payload && parsed.payload.pollId);
             if (packet) this.onFeedback(packet);
@@ -3089,12 +3162,19 @@
         if (this.pc !== pc) return;
         await pc.setLocalDescription(offer);
         if (this.pc !== pc) return;
+        const initialIceCount = this.sentIce.length;
         await fb.setDoc(signalingRef, {
           offer: { type: offer.type, sdp: offer.sdp },
           codename: String(this.codename || 'Guest').slice(0, 64),
+          iceFromGuest: this.sentIce.slice(),
           createdAt: Date.now(),
           expiresAt: new Date(Date.now() + SIGNALING_TTL_MS),
         });
+        if (this.pc !== pc) return;
+        this._offerCommitted = true;
+        if (this.sentIce.length > initialIceCount && pc.connectionState !== 'connected') {
+          fb.setDoc(signalingRef, { iceFromGuest: this.sentIce.slice() }, { merge: true }).catch(() => {});
+        }
       } catch (err) {
         if (this.pc !== pc) return;
         console.warn('[LivePolling guest] setup failed:', err && err.message);
@@ -3103,17 +3183,39 @@
       }
 
       if (this.pc !== pc) return;
+      const flushHostIce = () => {
+        if (this.pc !== pc || !this._remoteDescSet) return;
+        const pending = this._pendingHostIce.slice(0, 64);
+        this._pendingHostIce = [];
+        pending.forEach((c) => {
+          try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); } catch (_) {}
+        });
+      };
       this.signalingUnsub = fb.onSnapshot(signalingRef, (snap) => {
         if (this.pc !== pc) return;
         const data = (snap && snap.data && snap.data()) || null;
         if (!data) return;
         if (isValidSdpDesc(data.answer, 'answer') && pc.signalingState === 'have-local-offer') {
-          pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+          pc.setRemoteDescription(new RTCSessionDescription(data.answer)).then(() => {
+            if (this.pc !== pc) return;
+            this._remoteDescSet = true;
+            flushHostIce();
+          }).catch(() => {});
         }
         if (Array.isArray(data.iceFromHost)) {
-          data.iceFromHost.slice(0, 64).forEach((c) => {
-            try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); } catch (_) {}
-          });
+          const bounded = data.iceFromHost.slice(0, 64);
+          const startIdx = Math.max(0, Number(this._addedHostIceCount) || 0);
+          if (bounded.length > startIdx) {
+            const fresh = bounded.slice(startIdx);
+            this._addedHostIceCount = bounded.length;
+            if (!this._remoteDescSet) {
+              this._pendingHostIce = this._pendingHostIce.concat(fresh).slice(0, 64);
+            } else {
+              fresh.forEach((c) => {
+                try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); } catch (_) {}
+              });
+            }
+          }
         }
       }, (err) => {
         console.warn('[LivePolling guest] signaling subscribe error:', err && err.message);
@@ -3282,6 +3384,10 @@
       this.signalingRef = null;
       this._connected = false;
       this.sentIce = [];
+      this._offerCommitted = false;
+      this._remoteDescSet = false;
+      this._pendingHostIce = [];
+      this._addedHostIceCount = 0;
       if (signalingRef) {
         const fb = getFb();
         if (fb) fb.deleteDoc(signalingRef).catch(() => {});
@@ -3339,7 +3445,7 @@
     st.textContent =
       '[data-live-polling-root] button,[data-live-polling-root] [role="button"],[data-live-polling-root] summary,[data-live-polling-root] a,[data-live-polling-root] input,[data-live-polling-root] select,[data-live-polling-root] textarea,[data-live-command-center] button,[data-live-command-center] [role="button"],[data-live-command-center] summary,[data-live-command-center] a,[data-live-command-center] input,[data-live-command-center] select,[data-live-command-center] textarea{touch-action:manipulation;}' +
       '[data-live-polling-root] button:focus-visible,[data-live-polling-root] [role="button"]:focus-visible,[data-live-polling-root] summary:focus-visible,[data-live-polling-root] a:focus-visible,[data-live-polling-root] input:focus-visible,[data-live-polling-root] select:focus-visible,[data-live-polling-root] textarea:focus-visible,[data-live-command-center] button:focus-visible,[data-live-command-center] [role="button"]:focus-visible,[data-live-command-center] summary:focus-visible,[data-live-command-center] a:focus-visible,[data-live-command-center] input:focus-visible,[data-live-command-center] select:focus-visible,[data-live-command-center] textarea:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}' +
-      '@media (forced-colors: active){[data-live-polling-root] button:focus-visible,[data-live-polling-root] [role="button"]:focus-visible,[data-live-polling-root] summary:focus-visible,[data-live-polling-root] a:focus-visible,[data-live-polling-root] input:focus-visible,[data-live-polling-root] select:focus-visible,[data-live-polling-root] textarea:focus-visible,[data-live-command-center] button:focus-visible,[data-live-command-center] [role="button"]:focus-visible,[data-live-command-center] summary:focus-visible,[data-live-command-center] a:focus-visible,[data-live-command-center] input:focus-visible,[data-live-command-center] select:focus-visible,[data-live-command-center] textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+      '@media (forced-colors: active){[data-live-polling-root] button:focus-visible,[data-live-polling-root] [role="button"]:focus-visible,[data-live-polling-root] summary:focus-visible,[data-live-polling-root] a:focus-visible,[data-live-polling-root] input:focus-visible,[data-live-polling-root] select:focus-visible,[data-live-polling-root] textarea:focus-visible,[data-live-command-center] button:focus-visible,[data-live-command-center] [role="button"]:focus-visible,[data-live-command-center] summary:focus-visible,[data-live-command-center] a:focus-visible,[data-live-command-center] input:focus-visible,[data-live-command-center] select:focus-visible,[data-live-command-center] textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px;}[data-live-polling-progress-fill],[data-live-polling-bar],[data-live-polling-conn-dot]{background:Highlight !important;forced-color-adjust:none;}[data-live-polling-root] [aria-pressed="true"],[data-live-polling-root] [aria-checked="true"],[data-live-command-center] [aria-pressed="true"],[data-live-command-center] [aria-checked="true"]{outline:2px solid Highlight !important;outline-offset:2px;}}' +
       '@media (prefers-reduced-motion: reduce){[data-live-polling-root] *,[data-live-polling-root] *::before,[data-live-polling-root] *::after,[data-live-command-center] *,[data-live-command-center] *::before,[data-live-command-center] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
     document.head.appendChild(st);
   }
@@ -3420,7 +3526,7 @@
       var trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
       var trap = { root: dialog };
       trapStack.push(trap);
-      var selector = 'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      var selector = 'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
       var getFocusable = function () {
         return Array.prototype.slice.call(dialog.querySelectorAll(selector)).filter(function (el) {
           if (!el || (el.closest && el.closest('[hidden], [aria-hidden="true"], [inert]'))) return false;
@@ -3502,7 +3608,7 @@
         'aria-label': item.label + ': ' + count,
         title: item.label + ' — ' + count,
         style: { color: stableWordCloudColor(item.value || item.label), fontSize: size, fontWeight: strength >= 0.75 ? 850 : 700, lineHeight: 1.05, overflowWrap: 'anywhere' }
-      }, item.label, count > 1 ? ce('small', { 'aria-hidden': 'true', style: { marginLeft: 3, fontSize: '0.55em', opacity: 0.7 } }, '×' + count) : null);
+      }, item.label, count > 1 ? ce('small', { 'aria-hidden': 'true', style: { marginLeft: 3, fontSize: '0.55em', color: '#475569' } }, '×' + count) : null);
     }));
   };
 
@@ -3612,8 +3718,13 @@
     const state = props.state && typeof props.state === 'object'
       ? props.state
       : createSessionQaState({ enabled: true });
+    const projectorSafe = !!props.projectorSafe;
+    const statusFilter = props.statusFilter || 'all';
     const questions = Array.isArray(state.questions) ? state.questions : [];
-    const rows = sortSessionQaQuestions(questions, props.sortMode, state.upvotesByQuestion);
+    const sortedRows = sortSessionQaQuestions(questions, props.sortMode, state.upvotesByQuestion);
+    const rows = statusFilter === 'all'
+      ? sortedRows
+      : sortedRows.filter(function (q) { return normalizeSessionQaStatus(q && q.status) === statusFilter; });
     const counts = questions.reduce(function (out, question) {
       const status = normalizeSessionQaStatus(question && question.status);
       out[status] = (out[status] || 0) + 1;
@@ -3635,7 +3746,7 @@
           type: 'button',
           onClick: function () { props.onSetLocked(!state.submissionsLocked); },
           'aria-pressed': state.submissionsLocked,
-          style: { minHeight: 40, padding: '0.35rem 0.65rem', border: '1px solid ' + (state.submissionsLocked ? '#b91c1c' : '#0284c7'), borderRadius: 6, background: 'white', color: state.submissionsLocked ? '#b91c1c' : '#0369a1', fontWeight: 800, cursor: 'pointer' }
+          style: { minHeight: 44, padding: '0.35rem 0.65rem', border: '1px solid ' + (state.submissionsLocked ? '#b91c1c' : '#0284c7'), borderRadius: 6, background: 'white', color: state.submissionsLocked ? '#b91c1c' : '#0369a1', fontWeight: 800, cursor: 'pointer' }
         }, state.submissionsLocked ? tr('Open questions') : tr('Lock questions'))
       ),
       featured ? ce('div', { style: { marginTop: 8, padding: '0.5rem', borderRadius: 7, background: '#fef3c7', border: '1px solid #f59e0b' } },
@@ -3644,7 +3755,7 @@
         ce('button', {
           type: 'button',
           onClick: function () { props.onFeature(null); },
-          style: { marginTop: 5, minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #d97706', borderRadius: 5, background: 'white', color: '#92400e', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
+          style: { marginTop: 5, minHeight: 44, padding: '0.25rem 0.6rem', border: '1px solid #d97706', borderRadius: 5, background: 'white', color: '#92400e', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
         }, tr('Unfeature'))
       ) : null,
       ce('div', { style: { marginTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
@@ -3654,17 +3765,31 @@
           ce('span', null, tr('Dismissed:') + ' ' + counts.dismissed),
           ce('span', null, tr('Archived:') + ' ' + counts.archived)
         ),
-        ce('div', { role: 'group', 'aria-label': tr('Sort teacher Q&A'), style: { display: 'flex', gap: 4 } },
-          ['latest', 'top'].map(function (mode) {
-            const selected = props.sortMode === mode;
-            return ce('button', {
-              key: mode,
-              type: 'button',
-              onClick: function () { props.onSortMode(mode); },
-              'aria-pressed': selected,
-              style: { minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #7dd3fc', borderRadius: 5, background: selected ? '#e0f2fe' : 'white', color: '#075985', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
-            }, mode === 'top' ? tr('Top voted') : tr('Latest'));
-          })
+        ce('div', { style: { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' } },
+          props.onStatusFilter ? ce('select', {
+            value: statusFilter,
+            onChange: function (event) { props.onStatusFilter(event.target.value); },
+            'aria-label': tr('Filter Q&A by status'),
+            style: { minHeight: 44, padding: '0.25rem 0.45rem', border: '1px solid #7dd3fc', borderRadius: 5, background: 'white', color: '#0f172a', fontWeight: 750, fontSize: '0.72rem' }
+          },
+            ce('option', { value: 'all' }, tr('All') + ' (' + questions.length + ')'),
+            ce('option', { value: 'held' }, tr('Held') + ' (' + counts.held + ')'),
+            ce('option', { value: 'approved' }, tr('Approved') + ' (' + counts.approved + ')'),
+            ce('option', { value: 'dismissed' }, tr('Dismissed') + ' (' + counts.dismissed + ')'),
+            ce('option', { value: 'archived' }, tr('Archived') + ' (' + counts.archived + ')')
+          ) : null,
+          ce('div', { role: 'group', 'aria-label': tr('Sort teacher Q&A'), style: { display: 'flex', gap: 4 } },
+            ['latest', 'top'].map(function (mode) {
+              const selected = props.sortMode === mode;
+              return ce('button', {
+                key: mode,
+                type: 'button',
+                onClick: function () { props.onSortMode(mode); },
+                'aria-pressed': selected,
+                style: { minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #7dd3fc', borderRadius: 5, background: selected ? '#e0f2fe' : 'white', color: '#075985', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
+              }, mode === 'top' ? tr('Top voted') : tr('Latest'));
+            })
+          )
         )
       ),
       rows.length ? ce('div', { role: 'list', 'aria-label': tr('Student questions for moderation'), style: { display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', marginTop: 8 } },
@@ -3672,10 +3797,11 @@
           const status = normalizeSessionQaStatus(question.status);
           const voteCount = getSessionQaUpvoteCount(state.upvotesByQuestion, question.questionId);
           const isFeatured = state.featuredQuestionId === question.questionId;
+          const authorLabel = projectorSafe ? tr('Anonymous student') : (question.codename || tr('Student'));
           return ce('div', { key: question.questionId, role: 'listitem', style: { padding: '0.5rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: 7 } },
             ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
               ce('div', { style: { minWidth: 0 } },
-                ce('strong', { style: { display: 'block', color: '#075985', fontSize: '0.7rem' } }, question.codename || tr('Student')),
+                ce('strong', { style: { display: 'block', color: '#075985', fontSize: '0.7rem' } }, authorLabel),
                 ce('div', { style: { marginTop: 2, color: '#1e293b', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: '0.8rem' } }, question.text)
               ),
               ce('span', { style: { color: '#475569', whiteSpace: 'nowrap', fontSize: '0.7rem', fontWeight: 800 } }, '▲ ' + voteCount)
@@ -3684,12 +3810,12 @@
               status === 'archived' ? ce('button', {
                 type: 'button',
                 onClick: function () { props.onModerate(question.questionId, 'restore'); },
-                style: { minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #0284c7', borderRadius: 5, background: 'white', color: '#0369a1', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
+                style: { minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #0284c7', borderRadius: 5, background: 'white', color: '#0369a1', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
               }, tr('Restore')) : ce('select', {
                 value: status === 'held' ? 'hold' : status === 'approved' ? 'approve' : 'dismiss',
                 onChange: function (event) { props.onModerate(question.questionId, event.target.value); },
-                'aria-label': tr('Moderation for') + ' ' + (question.codename || tr('student question')),
-                style: { minHeight: 36, padding: '0.25rem 0.4rem', border: '1px solid #cbd5e1', borderRadius: 5, background: status === 'approved' ? '#dcfce7' : status === 'dismissed' ? '#f1f5f9' : '#fff7ed', fontWeight: 800, fontSize: '0.7rem' }
+                'aria-label': tr('Moderation for') + ' ' + authorLabel,
+                style: { minHeight: 44, padding: '0.25rem 0.45rem', border: '1px solid #cbd5e1', borderRadius: 5, background: status === 'approved' ? '#dcfce7' : status === 'dismissed' ? '#f1f5f9' : '#fff7ed', fontWeight: 800, fontSize: '0.72rem' }
               },
                 ce('option', { value: 'hold' }, tr('Hold')),
                 ce('option', { value: 'approve' }, tr('Approve')),
@@ -3698,17 +3824,18 @@
               status !== 'archived' ? ce('button', {
                 type: 'button',
                 onClick: function () { props.onModerate(question.questionId, 'archive'); },
-                style: { minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
+                style: { minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
               }, tr('Archive')) : null,
               status === 'approved' ? ce('button', {
                 type: 'button',
+                'aria-pressed': isFeatured,
                 onClick: function () { props.onFeature(isFeatured ? null : question.questionId); },
-                style: { minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #d97706', borderRadius: 5, background: isFeatured ? '#fef3c7' : 'white', color: '#92400e', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
+                style: { minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #d97706', borderRadius: 5, background: isFeatured ? '#fef3c7' : 'white', color: '#92400e', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
               }, isFeatured ? tr('Unfeature') : tr('Feature')) : null
             )
           );
         })
-      ) : ce('p', { style: { margin: '0.65rem 0 0', padding: '0.55rem', borderRadius: 6, background: 'white', color: '#64748b', fontSize: '0.76rem' } }, tr('No questions yet. Students can ask once their direct connection is ready.'))
+      ) : ce('p', { style: { margin: '0.65rem 0 0', padding: '0.55rem', borderRadius: 6, background: 'white', color: '#475569', fontSize: '0.76rem' } }, questions.length ? tr('No questions match this status filter.') : tr('No questions yet. Students can ask once their direct connection is ready.'))
     );
   };
 
@@ -3778,6 +3905,10 @@
     const [pollType, setPollType] = R.useState('rating');
     const [pollPrompt, setPollPrompt] = R.useState('');
     const [pollOptions, setPollOptions] = R.useState('Option A\nOption B\nOption C');
+    const [mcqCorrectOption, setMcqCorrectOption] = R.useState('');
+    const [projectorSafe, setProjectorSafe] = R.useState(false);
+    const [sessionQaFilter, setSessionQaFilter] = R.useState('all');
+    const [fallbackImportNotice, setFallbackImportNotice] = R.useState({ kind: '', text: '' });
     const [ratingMin, setRatingMin] = R.useState(1);
     const [ratingMax, setRatingMax] = R.useState(5);
     const [ratingLabels, setRatingLabels] = R.useState('1 = Not yet\n2 = A little\n3 = Somewhat\n4 = Mostly\n5 = Very well');
@@ -4064,6 +4195,9 @@
               const groupId = evaluateRoutingRules(poll.routingRules, payload.response);
               if (groupId) {
                 routedToGroupId = groupId;
+                routingByPollRef.current = Object.assign({}, routingByPollRef.current, {
+                  [poll.id]: Object.assign({}, routingByPollRef.current[poll.id] || {}, { [uid]: groupId }),
+                });
                 const ref = sessionDocRef(sessionCode);
                 const writer = (typeof window !== 'undefined') && window.__alloWriteToSession;
                 if (ref && typeof writer === 'function') {
@@ -4199,7 +4333,8 @@
           retainedAudienceUids
         ));
         const summary = buildPollResultsSummary(activePoll, eligibleResponses, retainedAudienceUids.length, {
-          wordCloudModeration: wordCloudModerationByPoll[activePoll.id] || {}
+          wordCloudModeration: wordCloudModerationByPoll[activePoll.id] || {},
+          wordCloudAliases: wordCloudAliasesByPoll[activePoll.id] || {}
         });
         hostRef.current.broadcastPollResults(activePoll.id, summary);
       }
@@ -4277,6 +4412,7 @@
       setRoutingByPoll(function (prev) { const n = Object.assign({}, prev); n[poll.id] = {}; return n; });
       setWordCloudModerationByPoll(function (prev) { const n = Object.assign({}, prev); n[poll.id] = {}; return n; });
       setWordCloudAliasesByPoll(function (prev) { const n = Object.assign({}, prev); n[poll.id] = {}; return n; });
+      setWordCloudRenameDrafts({});
       setFreeTextModerationByPoll(function (prev) { const n = Object.assign({}, prev); n[poll.id] = {}; return n; });
       setWordCloudClusterSuggestions([]); setWordCloudClusterBusy(false); setWordCloudClusterNotice('');
       setPeerShowcaseRound(null);
@@ -4296,14 +4432,16 @@
       }
       const validRules = selectLivePollingRoutingRules(composerRules, routingGroups);
       const startedAt = Date.now();
+      const mcqOpts = pollType === 'mcq' ? composerValidation.options : null;
+      const validCorrectIdx = mcqOpts && mcqCorrectOption ? mcqOpts.indexOf(mcqCorrectOption) : -1;
       const poll = {
         id: 'poll-' + startedAt,
         startedAt: startedAt,
         type: pollType,
         prompt: composerValidation.prompt,
-        options: pollType === 'mcq'
-          ? composerValidation.options
-          : null,
+        options: mcqOpts,
+        correctIndex: validCorrectIdx >= 0 ? validCorrectIdx : null,
+        correctOption: validCorrectIdx >= 0 ? mcqOpts[validCorrectIdx] : null,
         routingRules: (pollType === 'rating' || pollType === 'mcq') ? validRules : [],
         scale: pollType === 'rating' ? buildRatingScale(ratingMin, ratingMax, ratingLabels) : null,
         afterSubmitMode: (pollType === 'freetext' && feedbackEnabled) || pollType === 'wordcloud' ? 'wait' : afterSubmitMode,
@@ -4313,6 +4451,7 @@
           maxAttempts: 2,
         },
       };
+      setFallbackImportNotice({ kind: '', text: '' });
       const audienceUids = resolveLivePollingAudienceUids(
         guests,
         roster,
@@ -4339,6 +4478,10 @@
       setCheckInsByUid({});
       setPeerShowcaseRound(null);
       setActiveParticipantUids([]);
+      setWordCloudRenameDrafts({});
+      setWordCloudClusterSuggestions([]);
+      setWordCloudClusterBusy(false);
+      setWordCloudClusterNotice('');
       setComposerExpanded(true);
       setPendingEndAction(null);
       if (closePanelAfter && typeof setTimeout === 'function') setTimeout(onClose, 0);
@@ -4368,7 +4511,13 @@
       const type = ['rating', 'mcq', 'freetext', 'wordcloud'].indexOf(poll.type) >= 0 ? poll.type : 'rating';
       setPollType(type);
       setPollPrompt(normalizeBoundedText(poll.prompt, LIVE_POLL_PROMPT_MAX_LENGTH));
-      if (type === 'mcq') setPollOptions(normalizeLivePollChoices(poll.options || []).join('\n'));
+      if (type === 'mcq') {
+        const opts = normalizeLivePollChoices(poll.options || []);
+        setPollOptions(opts.join('\n'));
+        setMcqCorrectOption(poll.correctOption && opts.indexOf(poll.correctOption) >= 0 ? poll.correctOption : '');
+      } else {
+        setMcqCorrectOption('');
+      }
       if (type === 'rating') {
         const scale = normalizeRatingScale(poll);
         setRatingMin(scale.min);
@@ -4397,6 +4546,9 @@
         id: 'poll-' + startedAt,
         startedAt: startedAt,
         submissionsLocked: false,
+        routingRules: (entry.poll.type === 'rating' || entry.poll.type === 'mcq')
+          ? selectLivePollingRoutingRules(entry.poll.routingRules || [], routingGroups)
+          : [],
         relaunchOf: String(entry.poll.id || '').slice(0, LIVE_CHECK_IN_ID_MAX_LENGTH),
       });
       return activatePollForAudience(poll, incompleteUids);
@@ -4435,24 +4587,109 @@
         const pending = props.onOpenAlloSheet(envelope);
         if (pending === false || pending == null) throw new Error(tr('AlloSheet could not open. Allow pop-ups and try again.'));
         Promise.resolve(pending).then(function () {
+          if (!lpMountedRef.current) return;
           setAlloSheetReviewOpen(false);
           setAlloSheetFeedback({ kind: '', text: '' });
         }).catch(function (error) {
+          if (!lpMountedRef.current) return;
           setAlloSheetFeedback({ kind: 'error', text: error && error.message ? error.message : tr('AlloSheet could not finish the review.') });
-        }).finally(function () { setAlloSheetBusy(false); });
+        }).finally(function () { if (lpMountedRef.current) setAlloSheetBusy(false); });
       } catch (error) {
-        setAlloSheetFeedback({ kind: 'error', text: error && error.message ? error.message : tr('AlloSheet could not open these tables.') });
-        setAlloSheetBusy(false);
+        if (lpMountedRef.current) {
+          setAlloSheetFeedback({ kind: 'error', text: error && error.message ? error.message : tr('AlloSheet could not open these tables.') });
+          setAlloSheetBusy(false);
+        }
       }
     };
 
-    const setWordCloudCollectionLocked = function (locked) {
-      if (!hostRef.current || !activePoll || activePoll.type !== 'wordcloud') return false;
+    const setPollCollectionLocked = function (locked) {
+      if (!hostRef.current || !activePoll) return false;
       const nextPoll = Object.assign({}, activePoll, { submissionsLocked: !!locked });
       activePollRef.current = nextPoll;
       hostRef.current.broadcastPoll(nextPoll, activeParticipantUids);
       setActivePoll(nextPoll);
       return true;
+    };
+    const handleImportFallbackResponse = function (event) {
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
+      if (input) input.value = '';
+      if (!file || !activePoll) return;
+      if (file.size > 131072) {
+        setFallbackImportNotice({ kind: 'error', text: tr('That file is too large for a single poll response.') });
+        return;
+      }
+      const targetPoll = activePoll;
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (!lpMountedRef.current || !activePollRef.current || activePollRef.current.id !== targetPoll.id) return;
+        const parsed = safeJsonParse(String(reader.result || ''), null);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          setFallbackImportNotice({ kind: 'error', text: tr('Could not read that response file. Choose a JSON file exported from a student device.') });
+          return;
+        }
+        if (parsed.pollId && parsed.pollId !== targetPoll.id) {
+          setFallbackImportNotice({ kind: 'error', text: tr('This response file belongs to a different poll.') });
+          return;
+        }
+        const rawResp = parsed.response;
+        let valid = false;
+        let normalizedResp = rawResp;
+        if (targetPoll.type === 'rating') {
+          const num = Number(rawResp);
+          valid = Number.isFinite(num) && getRatingValues(normalizeRatingScale(targetPoll)).includes(num);
+          normalizedResp = num;
+        } else if (targetPoll.type === 'mcq') {
+          valid = typeof rawResp === 'string' && (targetPoll.options || []).includes(rawResp);
+        } else if (targetPoll.type === 'wordcloud') {
+          normalizedResp = normalizeWordCloudTerm(rawResp);
+          valid = !!normalizedResp;
+        } else {
+          normalizedResp = normalizeBoundedText(rawResp, isFeedbackPoll(targetPoll) ? FEEDBACK_RESPONSE_MAX_LENGTH : LIVE_POLL_DRAFT_MAX_CHARS);
+          valid = !!normalizedResp;
+        }
+        if (!valid) {
+          setFallbackImportNotice({ kind: 'error', text: tr('The response in that file does not match this poll.') });
+          return;
+        }
+        const safeCodename = normalizeBoundedText(parsed.codename || 'Imported guest', 64) || 'Imported guest';
+        const matchedUid = Object.keys(roster).find(function (uid) {
+          return roster[uid] && String(roster[uid].name || '').trim().toLowerCase() === safeCodename.toLowerCase();
+        });
+        const uid = matchedUid || ('import-' + safeCodename.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 48));
+        const entry = {
+          uid: uid,
+          codename: safeCodename,
+          response: normalizedResp,
+          timestamp: Math.min(MAX_LIVE_TIMESTAMP_MS, Math.max(0, Number(parsed.timestamp) || Date.now())),
+          routedToGroupId: null,
+          attempt: 1,
+        };
+        setActiveParticipantUids(function (prev) { return prev.indexOf(uid) >= 0 ? prev : prev.concat([uid]); });
+        setResponses(function (prev) {
+          const next = Object.assign({}, prev);
+          next[targetPoll.id] = isFeedbackPoll(targetPoll)
+            ? upsertFeedbackResponse(next[targetPoll.id], entry)
+            : upsertPollResponse(next[targetPoll.id], entry);
+          return next;
+        });
+        setResponseStatusByPoll(function (prev) {
+          const next = Object.assign({}, prev);
+          next[targetPoll.id] = Object.assign({}, next[targetPoll.id] || {}, { [uid]: 'submitted' });
+          return next;
+        });
+        setFallbackImportNotice({ kind: 'success', text: tr('Imported offline response from') + ' ' + safeCodename + '.' });
+      };
+      reader.onerror = function () {
+        if (lpMountedRef.current) setFallbackImportNotice({ kind: 'error', text: tr('Could not read that file. Try again.') });
+      };
+      try { reader.readAsText(file); } catch (_) {
+        setFallbackImportNotice({ kind: 'error', text: tr('Could not read that file. Try again.') });
+      }
+    };
+    const setWordCloudCollectionLocked = function (locked) {
+      if (!activePoll || activePoll.type !== 'wordcloud') return false;
+      return setPollCollectionLocked(locked);
     };
     const shareResults = function () {
       if (!hostRef.current || !activePoll || isFeedbackPoll(activePoll)) return;
@@ -4787,6 +5024,7 @@
         if (onSendToStudents) result = await Promise.resolve(onSendToStudents(uids, followUpResourceId));
         else if (onSendToStudent) result = await Promise.all(uids.map(function (uid) { return Promise.resolve(onSendToStudent(uid, followUpResourceId)); }));
         else throw new Error('delivery unavailable');
+        if (!lpMountedRef.current) return;
         if (result && result.pendingConfirmation) {
           setBulkStudentActionNotice({ kind: 'info', text: tr('Complete the resource confirmation, then return to the selected students.') });
         } else {
@@ -4798,9 +5036,10 @@
           });
         }
       } catch (err) {
+        if (!lpMountedRef.current) return;
         setBulkStudentActionNotice({ kind: 'error', text: tr('The resource could not be assigned to the selected students. Try again.') });
       } finally {
-        setBulkStudentActionBusy('');
+        if (lpMountedRef.current) setBulkStudentActionBusy('');
       }
     };
     const updateTeacherActionState = function (item, status, snoozedUntil) {
@@ -4826,6 +5065,7 @@
       setActionQueueNotice({ kind: '', text: '' });
       try {
         const result = await Promise.resolve(onSendToStudent(item.uid, followUpResourceId));
+        if (!lpMountedRef.current) return;
         if (result && result.pendingConfirmation) {
           setActionQueueNotice({ kind: 'info', text: tr('Complete the resource confirmation, then return to this queue.') });
           return;
@@ -4834,9 +5074,10 @@
         markTeacherActionReviewed(item);
         setActionQueueNotice({ kind: 'success', text: tr('Resource sent to') + ' ' + item.name + '.' });
       } catch (err) {
+        if (!lpMountedRef.current) return;
         setActionQueueNotice({ kind: 'error', text: tr('The resource could not be sent. Check the session connection and try again.') });
       } finally {
-        setActionQueueBusyUid('');
+        if (lpMountedRef.current) setActionQueueBusyUid('');
       }
     };
     const sendCheckInToIncomplete = function () {
@@ -4856,6 +5097,7 @@
         if (onSendToStudents) result = await Promise.resolve(onSendToStudents(activeIncompleteUids, followUpResourceId));
         else if (onSendToStudent) result = await Promise.all(activeIncompleteUids.map(function (uid) { return Promise.resolve(onSendToStudent(uid, followUpResourceId)); }));
         else throw new Error('delivery unavailable');
+        if (!lpMountedRef.current) return;
         if (result && result.pendingConfirmation) {
           setActionQueueNotice({ kind: 'info', text: tr('Complete the resource confirmation, then return to this follow-up.') });
           return;
@@ -4863,8 +5105,9 @@
         if (result === false || (Array.isArray(result) && result.some(function (item) { return item === false || (item && Number(item.failed) > 0); })) || (result && !Array.isArray(result) && Number(result.failed) > 0)) throw new Error('delivery rejected');
         setActionQueueNotice({ kind: 'success', text: tr('Resource sent to incomplete students.') });
       } catch (err) {
+        if (!lpMountedRef.current) return;
         setActionQueueNotice({ kind: 'error', text: tr('The resource could not be sent to every incomplete student. Review connection status and retry.') });
-      } finally { setActionQueueBusyUid(''); }
+      } finally { if (lpMountedRef.current) setActionQueueBusyUid(''); }
     };
     const jumpToLiveWorkspaceSection = function (sectionId) {
       if (!sectionId || !hostDialogRef.current) return;
@@ -4924,10 +5167,16 @@
       if (!label) return;
       const targetKey = wordCloudTermKey(label);
       if (isUnsafePropKey(targetKey)) return;
+      const matchingItem = wordCloudTermsForActive.find(function (item) { return item && item.value === String(key); });
+      const keysToRemap = matchingItem && Array.isArray(matchingItem.sourceKeys) && matchingItem.sourceKeys.length
+        ? matchingItem.sourceKeys.concat([String(key)])
+        : [String(key)];
       setWordCloudAliasesByPoll(function (prev) {
         const next = Object.assign({}, prev);
         const forPoll = Object.assign(Object.create(null), ownGet(next, activePoll.id, null) || {});
-        forPoll[String(key)] = label;
+        keysToRemap.forEach(function (sourceKey) {
+          if (sourceKey && !isUnsafePropKey(String(sourceKey))) forPoll[String(sourceKey)] = label;
+        });
         next[activePoll.id] = forPoll;
         return next;
       });
@@ -4937,6 +5186,12 @@
         const curStatus = ownGet(forPoll, key, null);
         if (curStatus && !ownGet(forPoll, targetKey, null)) forPoll[targetKey] = curStatus;
         next[activePoll.id] = forPoll;
+        return next;
+      });
+      setWordCloudRenameDrafts(function (prev) {
+        if (!prev || !Object.prototype.hasOwnProperty.call(prev, key)) return prev;
+        const next = Object.assign(Object.create(null), prev);
+        delete next[key];
         return next;
       });
       setLastSharedResultsAt(null);
@@ -5114,10 +5369,11 @@
       setFeedbackBulkBusy(true);
       try {
         for (let i = 0; i < feedbackParticipants.length; i++) {
+          if (!lpMountedRef.current) break;
           if (feedbackParticipants[i].responseEntry) await generateFeedbackForUid(feedbackParticipants[i].uid);
         }
       } finally {
-        setFeedbackBulkBusy(false);
+        if (lpMountedRef.current) setFeedbackBulkBusy(false);
       }
     };
     const changeFeedbackDraft = function (uid, value) {
@@ -5287,7 +5543,7 @@
           ),
           ce('fieldset', { style: { margin: '1rem 0 0', border: '1px solid #cbd5e1', borderRadius: 8, padding: '0.75rem' } },
             ce('legend', { style: { padding: '0 0.35rem', color: '#0f172a', fontSize: '0.78rem', fontWeight: 900 } }, tr('Tables to copy')),
-            datasetOptions.map(function (entry) { return ce('label', { key: entry[0], style: { display: 'flex', gap: 8, alignItems: 'flex-start', margin: '0.45rem 0', color: '#334155', fontSize: '0.78rem' } }, ce('input', { type: 'checkbox', 'aria-label': entry[1] + ' for AlloSheet', checked: !!alloSheetDatasets[entry[0]], disabled: alloSheetBusy, onChange: function () { toggleAlloSheetDataset(entry[0]); }, style: { marginTop: 2 } }), ce('span', null, ce('strong', null, entry[1]), ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.7rem', lineHeight: 1.35 } }, entry[2]))); })
+            datasetOptions.map(function (entry) { return ce('label', { key: entry[0], style: { display: 'flex', gap: 8, alignItems: 'flex-start', margin: '0.45rem 0', color: '#334155', fontSize: '0.78rem' } }, ce('input', { type: 'checkbox', 'aria-label': entry[1] + ' ' + tr('for AlloSheet'), checked: !!alloSheetDatasets[entry[0]], disabled: alloSheetBusy, onChange: function () { toggleAlloSheetDataset(entry[0]); }, style: { marginTop: 2 } }), ce('span', null, ce('strong', null, entry[1]), ce('span', { style: { display: 'block', color: '#475569', fontSize: '0.7rem', lineHeight: 1.35 } }, entry[2]))); })
           ),
           ce('label', { style: { display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: '0.8rem', color: '#334155', fontSize: '0.78rem' } },
             ce('input', { type: 'checkbox', 'aria-label': tr('Include teacher-authored choice labels in AlloSheet'), checked: alloSheetIncludeChoiceLabels, disabled: alloSheetBusy, onChange: function (event) { setAlloSheetIncludeChoiceLabels(event.target.checked); }, style: { marginTop: 2 } }),
@@ -5337,12 +5593,25 @@
             completedPolls.length ? ce('option', { value: 'recent' }, tr('Recent polls') + ' (' + completedPolls.length + ')') : null,
             ce('option', { value: 'wrap-up' }, tr('Session wrap-up'))
           ),
+          ce('label', {
+            style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.3rem 0.65rem', border: '1px solid ' + (projectorSafe ? '#4338ca' : '#94a3b8'), borderRadius: 6, background: projectorSafe ? '#eef2ff' : 'white', color: projectorSafe ? '#312e81' : '#0f172a', fontWeight: 750, fontSize: '0.74rem', cursor: 'pointer', userSelect: 'none' }
+          },
+            ce('input', {
+              type: 'checkbox',
+              role: 'switch',
+              checked: projectorSafe,
+              onChange: function (event) { setProjectorSafe(!!event.target.checked); },
+              'aria-label': tr('Project anonymous view'),
+              style: { width: 16, height: 16, cursor: 'pointer' }
+            }),
+            tr('Project anonymous view')
+          ),
           ce('button', { type: 'button', onClick: openAlloSheetReview, disabled: !activePoll && completedPolls.length === 0, 'aria-label': tr('Review Live Polling aggregates in AlloSheet'), style: { minHeight: 44, padding: '0.4rem 0.7rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: '#1d4ed8', cursor: (!activePoll && completedPolls.length === 0) ? 'default' : 'pointer', fontWeight: 800, fontSize: '0.76rem' } }, tr('Open in AlloSheet')),
                     ce('button', { ref: hostCloseRef, type: 'button', onClick: requestPanelClose, style: { minWidth: 44, minHeight: 44, background: '#f1f5f9', border: 'none', padding: '0.4rem 0.8rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600 } }, tr('Close'))
         ),
         ce('p', { id: 'live-polling-host-description', style: { fontSize: '0.85rem', color: '#475569', margin: '0 0 0.75rem 0' } }, tr('Connected:') + ' ',
           ce('strong', null, guests.length), ' ' + (guests.length === 1 ? tr('guest') : tr('guests')),
-          guests.length > 0 ? ' (' + guests.map(function (g) { return g.codename; }).join(', ') + ')' : ''
+          !projectorSafe && guests.length > 0 ? ' (' + guests.map(function (g) { return g.codename; }).join(', ') + ')' : ''
         ),
         ce('section', { 'aria-label': tr('Live session connection health'), style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: '0.8rem', padding: '0.6rem 0.7rem', border: '1px solid ' + (transportHealth.status === 'attention' ? '#fecaca' : transportHealth.status === 'healthy' ? '#bbf7d0' : '#fde68a'), borderRadius: 9, background: transportHealth.status === 'attention' ? '#fef2f2' : transportHealth.status === 'healthy' ? '#f0fdf4' : '#fffbeb' } },
           ce('div', { style: { minWidth: 0 } },
@@ -5409,7 +5678,7 @@
               })
             )
           ) : null,
-          teacherActionQueue.length ? ce('section', { 'aria-labelledby': 'live-teacher-action-queue-title', style: { marginTop: 9, padding: '0.7rem', border: '1px solid #c4b5fd', borderRadius: 9, background: '#faf5ff' } },
+          !projectorSafe && teacherActionQueue.length ? ce('section', { 'aria-labelledby': 'live-teacher-action-queue-title', style: { marginTop: 9, padding: '0.7rem', border: '1px solid #c4b5fd', borderRadius: 9, background: '#faf5ff' } },
             ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' } },
               ce('div', null,
                 ce('h4', { id: 'live-teacher-action-queue-title', style: { margin: 0, color: '#5b21b6', fontSize: '0.82rem' } }, tr('Teacher action queue') + ' (' + teacherActionQueue.length + ')'),
@@ -5420,12 +5689,12 @@
                   const count = teacherActionCounts[reason] || 0;
                   return count ? ce('span', { key: reason, style: { padding: '0.18rem 0.38rem', border: '1px solid #ddd6fe', borderRadius: 999, background: 'white', color: reason === 'help' || reason === 'failed' ? '#b91c1c' : '#5b21b6', fontSize: '0.64rem', fontWeight: 900 } }, count + ' ' + tr(reason)) : null;
                 }),
-                reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { minHeight: 36, padding: '0.25rem 0.45rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.64rem', cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
+                reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { minHeight: 44, padding: '0.25rem 0.5rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
               )
             ),
             onSendToStudent && resources.length ? ce('label', { style: { display: 'block', marginTop: 7, color: '#581c87', fontSize: '0.67rem', fontWeight: 850 } },
               tr('Follow-up resource for queue actions'),
-              ce('select', { value: followUpResourceId, onChange: function (event) { setFollowUpResourceId(event.target.value); }, 'aria-label': tr('Select a follow-up resource for the teacher action queue'), style: { display: 'block', width: '100%', minHeight: 42, marginTop: 3, padding: '0.38rem 0.5rem', border: '1px solid #c4b5fd', borderRadius: 6, background: 'white', color: '#1e293b' } },
+              ce('select', { value: followUpResourceId, onChange: function (event) { setFollowUpResourceId(event.target.value); }, 'aria-label': tr('Select a follow-up resource for the teacher action queue'), style: { display: 'block', width: '100%', minHeight: 44, marginTop: 3, padding: '0.38rem 0.5rem', border: '1px solid #c4b5fd', borderRadius: 6, background: 'white', color: '#1e293b' } },
                 ce('option', { value: '' }, tr('Select a resource (optional)')),
                 resources.slice(0, 250).map(function (resource) { return ce('option', { key: resource.id, value: resource.id }, resource.title || resource.label || resource.id); })
               )
@@ -5440,29 +5709,29 @@
                 return ce('div', { key: item.key, role: 'listitem', style: { padding: '0.55rem', border: '1px solid #ddd6fe', borderRadius: 7, background: 'white' } },
                   ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 6, alignItems: 'center' } },
                     ce('strong', { style: { display: 'block', color: '#1e293b', fontSize: '0.76rem' } }, item.name),
-                    ce('span', { style: { color: item.waitMs >= 120000 ? '#b91c1c' : '#64748b', fontSize: '0.63rem', fontWeight: 900, whiteSpace: 'nowrap' } }, tr('Waiting') + ' ' + formatLiveElapsed(item.waitMs))
+                    ce('span', { style: { color: item.waitMs >= 120000 ? '#b91c1c' : '#475569', fontSize: '0.63rem', fontWeight: 900, whiteSpace: 'nowrap' } }, tr('Waiting') + ' ' + formatLiveElapsed(item.waitMs))
                   ),
                   ce('span', { style: { display: 'block', marginTop: 2, color: item.reason === 'help' || item.reason === 'failed' ? '#b91c1c' : '#6b21a8', fontSize: '0.67rem', fontWeight: 900 } }, reasonLabel),
                   item.actionStatus === 'claimed' ? ce('span', { style: { display: 'inline-block', marginTop: 3, padding: '0.14rem 0.34rem', borderRadius: 999, background: '#ede9fe', color: '#5b21b6', fontSize: '0.61rem', fontWeight: 900 } }, tr('Claimed')) : null,
-                  ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.64rem' } }, tr(item.activity)),
+                  ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.64rem' } }, tr(item.activity)),
                   ce('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 } },
-                    item.connected && row ? ce('button', { type: 'button', disabled: checkInPending, onClick: function () { sendTeacherCheckIn(row); updateTeacherActionState(item, 'claimed'); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: checkInPending ? '#94a3b8' : '#6d28d9', fontWeight: 850, fontSize: '0.65rem', cursor: checkInPending ? 'default' : 'pointer' } }, checkInPending ? tr('Check-in sent') : tr('Check in')) : null,
-                    onSendToStudent && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: function () { sendTeacherActionResource(item); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #2563eb', borderRadius: 5, background: '#eff6ff', color: resourceBusy ? '#94a3b8' : '#1d4ed8', fontWeight: 850, fontSize: '0.65rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, resourceBusy ? tr('Sending...') : tr('Send resource')) : null,
-                    ce('button', { type: 'button', onClick: function () { updateTeacherActionState(item, item.actionStatus === 'claimed' ? 'open' : 'claimed'); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #7c3aed', borderRadius: 5, background: item.actionStatus === 'claimed' ? '#ede9fe' : 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.65rem', cursor: 'pointer' } }, item.actionStatus === 'claimed' ? tr('Release') : tr('Claim')),
-                    ce('button', { type: 'button', onClick: function () { updateTeacherActionState(item, 'snoozed', Date.now() + 120000); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.65rem', cursor: 'pointer' } }, tr('Snooze 2m')),
-                    ce('button', { type: 'button', onClick: function () { focusTeacherActionStudents(item); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.65rem', cursor: 'pointer' } }, tr('View student')),
-                    ce('button', { type: 'button', onClick: function () { markTeacherActionReviewed(item); }, style: { minHeight: 38, padding: '0.3rem 0.5rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, fontSize: '0.65rem', cursor: 'pointer' } }, tr('Resolve'))
+                    item.connected && row ? ce('button', { type: 'button', disabled: checkInPending, onClick: function () { sendTeacherCheckIn(row); updateTeacherActionState(item, 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: checkInPending ? '#475569' : '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: checkInPending ? 'default' : 'pointer' } }, checkInPending ? tr('Check-in sent') : tr('Check in')) : null,
+                    onSendToStudent && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: function () { sendTeacherActionResource(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #2563eb', borderRadius: 5, background: '#eff6ff', color: resourceBusy ? '#475569' : '#1d4ed8', fontWeight: 850, fontSize: '0.68rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, resourceBusy ? tr('Sending...') : tr('Send resource')) : null,
+                    ce('button', { type: 'button', 'aria-pressed': item.actionStatus === 'claimed', onClick: function () { updateTeacherActionState(item, item.actionStatus === 'claimed' ? 'open' : 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: item.actionStatus === 'claimed' ? '#ede9fe' : 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, item.actionStatus === 'claimed' ? tr('Release') : tr('Claim')),
+                    ce('button', { type: 'button', onClick: function () { updateTeacherActionState(item, 'snoozed', Date.now() + 120000); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Snooze 2m')),
+                    ce('button', { type: 'button', onClick: function () { focusTeacherActionStudents(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('View student')),
+                    ce('button', { type: 'button', onClick: function () { markTeacherActionReviewed(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Resolve'))
                   )
                 );
               })
             ),
             teacherActionQueue.length > 8 ? ce('p', { style: { margin: '0.45rem 0 0', color: '#6b21a8', fontSize: '0.67rem', fontWeight: 800 } }, tr('{n} more students are available in the filtered activity table.', { n: teacherActionQueue.length - 8 })) : null,
-            actionQueueNotice.text ? ce('p', { role: actionQueueNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': 'polite', style: { margin: '0.45rem 0 0', color: actionQueueNotice.kind === 'error' ? '#b91c1c' : '#166534', fontSize: '0.7rem', fontWeight: 850 } }, actionQueueNotice.text) : null
-          ) : studentActivityRows.length ? ce('div', { role: 'status', style: { marginTop: 9, padding: '0.5rem 0.6rem', border: '1px solid #bbf7d0', borderRadius: 7, background: '#f0fdf4', color: '#166534', fontSize: '0.7rem', fontWeight: 850 } },
+            actionQueueNotice.text ? ce('p', { role: actionQueueNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': actionQueueNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '0.45rem 0 0', color: actionQueueNotice.kind === 'error' ? '#b91c1c' : '#166534', fontSize: '0.7rem', fontWeight: 850 } }, actionQueueNotice.text) : null
+          ) : !projectorSafe && studentActivityRows.length ? ce('div', { role: 'status', style: { marginTop: 9, padding: '0.5rem 0.6rem', border: '1px solid #bbf7d0', borderRadius: 7, background: '#f0fdf4', color: '#166534', fontSize: '0.7rem', fontWeight: 850 } },
             tr('Teacher action queue is clear.'),
-            reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { display: 'block', minHeight: 40, marginTop: 5, padding: '0.3rem 0.5rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
-          ) : null,
-          ce('div', { id: 'live-student-activity-details', hidden: !studentActivityExpanded },
+            reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { display: 'block', minHeight: 44, marginTop: 5, padding: '0.3rem 0.55rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
+          ) : projectorSafe ? ce('p', { role: 'status', style: { margin: '9px 0 0', padding: '0.55rem', borderRadius: 7, border: '1px solid #c7d2fe', background: 'white', color: '#312e81', fontSize: '0.74rem', fontWeight: 750 } }, tr('Projecting anonymous view — named student roster, check-ins, and action queue are hidden.')) : null,
+          ce('div', { id: 'live-student-activity-details', hidden: !studentActivityExpanded || projectorSafe },
           studentActivityRows.length ? ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: 6, marginTop: 9 }, role: 'group', 'aria-label': tr('Filter student activity') },
             [
               { id: 'all', label: tr('All students') },
@@ -5526,7 +5795,7 @@
               ),
               ce('button', { type: 'button', onClick: sendResourceToSelectedStudents, disabled: !followUpResourceId || !!bulkStudentActionBusy, style: { minHeight: 40, padding: '0.35rem 0.6rem', border: '1px solid #2563eb', borderRadius: 6, background: '#eff6ff', color: followUpResourceId && !bulkStudentActionBusy ? '#1d4ed8' : '#94a3b8', fontWeight: 850, fontSize: '0.68rem', cursor: followUpResourceId && !bulkStudentActionBusy ? 'pointer' : 'default' } }, bulkStudentActionBusy ? tr('Sending...') : tr('Assign resource'))
             ) : null,
-            bulkStudentActionNotice.text ? ce('p', { role: bulkStudentActionNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': 'polite', style: { margin: '0.4rem 0 0', color: bulkStudentActionNotice.kind === 'error' ? '#b91c1c' : bulkStudentActionNotice.kind === 'info' ? '#1d4ed8' : '#166534', fontSize: '0.68rem', fontWeight: 800 } }, bulkStudentActionNotice.text) : null
+            bulkStudentActionNotice.text ? ce('p', { role: bulkStudentActionNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': bulkStudentActionNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '0.4rem 0 0', color: bulkStudentActionNotice.kind === 'error' ? '#b91c1c' : bulkStudentActionNotice.kind === 'info' ? '#1d4ed8' : '#166534', fontSize: '0.68rem', fontWeight: 800 } }, bulkStudentActionNotice.text) : null
           ) : null,
           visibleStudentActivityRows.length ? ce('div', { role: 'region', 'aria-label': tr('Scrollable live student activity table'), tabIndex: 0, style: { marginTop: 8, maxHeight: 'min(42dvh, 520px)', overflow: 'auto', border: '1px solid #dbeafe', borderRadius: 8, background: 'white' } },
             ce('table', { 'aria-label': tr('Live student activity status'), style: { width: '100%', minWidth: 1100, borderCollapse: 'collapse', fontSize: '0.75rem' } },
@@ -5583,8 +5852,8 @@
                       type: 'button', disabled: checkInPending,
                       onClick: function () { sendTeacherCheckIn(row); },
                       'aria-label': (checkInForCurrentSupport && checkIn.status === 'help' ? tr('Check in again with') : tr('Check in with')) + ' ' + row.name,
-                      style: { minHeight: 40, padding: '0.3rem 0.55rem', border: '1px solid ' + (checkInForCurrentSupport && checkIn.status === 'help' ? '#dc2626' : '#2563eb'), borderRadius: 6, background: 'white', color: checkInPending ? '#94a3b8' : checkInForCurrentSupport && checkIn.status === 'help' ? '#b91c1c' : '#1d4ed8', cursor: checkInPending ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.68rem' }
-                    }, checkInPending ? tr('Check-in sent') : checkInForCurrentSupport && checkIn.status === 'help' ? tr('Needs help - check again') : tr('Check in')) : ce('span', { style: { color: '#94a3b8', fontSize: '0.67rem' } }, row.connected ? tr('No check-in needed') : tr('Reconnect needed')),
+                      style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid ' + (checkInForCurrentSupport && checkIn.status === 'help' ? '#dc2626' : '#2563eb'), borderRadius: 6, background: 'white', color: checkInPending ? '#475569' : checkInForCurrentSupport && checkIn.status === 'help' ? '#b91c1c' : '#1d4ed8', cursor: checkInPending ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.68rem' }
+                    }, checkInPending ? tr('Check-in sent') : checkInForCurrentSupport && checkIn.status === 'help' ? tr('Needs help - check again') : tr('Check in')) : ce('span', { style: { color: '#475569', fontSize: '0.67rem' } }, row.connected ? tr('No check-in needed') : tr('Reconnect needed')),
                     checkInForCurrentSupport && checkIn.status === 'working' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#166534', fontSize: '0.65rem', fontWeight: 850 } }, tr('Student says they are working')) : null,
                     checkInForCurrentSupport && checkIn.status === 'help' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#b91c1c', fontSize: '0.65rem', fontWeight: 850 } }, tr('Student asked for help')) : null
                   ),
@@ -5604,13 +5873,16 @@
               }))
             ),
             visibleStudentActivityRows.length > studentActivityVisibleLimit ? ce('button', { type: 'button', onClick: function () { setStudentActivityVisibleLimit(function (limit) { return limit + 50; }); }, style: { width: '100%', minHeight: 44, border: 'none', borderTop: '1px solid #dbeafe', background: '#eff6ff', color: '#1d4ed8', fontWeight: 850, cursor: 'pointer' } }, tr('Show 50 more students') + ' (' + (visibleStudentActivityRows.length - studentActivityVisibleLimit) + ' ' + tr('remaining') + ')') : null
-          ) : ce('p', { style: { margin: '0.6rem 0 0', color: '#64748b', fontSize: '0.75rem' } }, studentActivityRows.length ? tr('No students match this activity filter.') : tr('Students will appear here when they join the session.'))
+          ) : ce('p', { style: { margin: '0.6rem 0 0', color: '#475569', fontSize: '0.75rem' } }, studentActivityRows.length ? tr('No students match this activity filter.') : tr('Students will appear here when they join the session.'))
           )
         ),
         ce('div', { className: 'live-command-center-workspace' },
         sessionQaOptIn ? ce('div', { 'data-live-workspace-section': 'questions', tabIndex: -1, style: { scrollMarginTop: 76 } }, ce(SessionQaHostPanel, {
           state: sessionQaState,
           sortMode: sessionQaSortMode,
+          statusFilter: sessionQaFilter,
+          projectorSafe: projectorSafe,
+          onStatusFilter: setSessionQaFilter,
           onSortMode: setSessionQaSortMode,
           onSetLocked: setSessionQaLocked,
           onModerate: moderateSessionQa,
@@ -5624,16 +5896,24 @@
               onClick: function () { setComposerExpanded(function (value) { return !value; }); },
               'aria-expanded': composerExpanded,
               'aria-controls': 'live-poll-composer-details',
-              style: { minHeight: 40, padding: '0.38rem 0.62rem', border: '1px solid #cbd5e1', borderRadius: 7, background: 'white', color: '#334155', fontWeight: 850, cursor: 'pointer', fontSize: '0.72rem' }
+              style: { minHeight: 44, padding: '0.38rem 0.62rem', border: '1px solid #cbd5e1', borderRadius: 7, background: 'white', color: '#334155', fontWeight: 850, cursor: 'pointer', fontSize: '0.72rem' }
             }, composerExpanded ? tr('Collapse') : tr('Compose a poll'))
           ),
           composerExpanded ? ce('div', { id: 'live-poll-composer-details' },
-          ce('div', { style: { display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' } },
+          ce('div', { role: 'group', 'aria-label': tr('Poll type'), style: { display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' } },
             ['rating', 'mcq', 'freetext', 'wordcloud'].map(function (t) {
               return ce('button', {
           type: 'button',
-                key: t, onClick: function () { setPollType(t); },
-                style: { padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (pollType === t ? '#1e3a8a' : '#cbd5e1'), background: pollType === t ? '#1e3a8a' : 'white', color: pollType === t ? 'white' : '#0f172a', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }
+                key: t,
+                'aria-pressed': pollType === t,
+                onClick: function () {
+                  if (t !== pollType) {
+                    setPollType(t);
+                    setComposerRules([]);
+                    if (t !== 'mcq') setMcqCorrectOption('');
+                  }
+                },
+                style: { minHeight: 44, padding: '0.35rem 0.75rem', borderRadius: 6, border: '1px solid ' + (pollType === t ? '#1e3a8a' : '#cbd5e1'), background: pollType === t ? '#1e3a8a' : 'white', color: pollType === t ? 'white' : '#0f172a', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }
               }, t === 'rating' ? tr('Rating 1–5') : t === 'mcq' ? tr('Multiple choice') : t === 'wordcloud' ? tr('Word cloud') : tr('Free text'));
             })
           ),
@@ -5702,12 +5982,24 @@
               ce('input', { type: 'number', value: ratingMax, min: 1, max: 20, onChange: function (e) { setRatingMax(clampInt(e.target.value, 5, 1, 20)); }, 'aria-label': tr('Rating scale maximum'), style: { display: 'block', marginTop: 3, width: '100%', padding: '0.4rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' } })
             ),
             ce('label', { style: { gridColumn: '1 / -1', fontSize: '0.75rem', color: '#475569', fontWeight: 700 } }, tr('Optional labels, one per line'),
-              ce('textarea', { value: ratingLabels, onChange: function (e) { setRatingLabels(e.target.value); }, 'aria-label': tr('Rating labels'), placeholder: '1 = Not yet\n5 = Very well', rows: 3, style: { display: 'block', marginTop: 3, width: '100%', padding: '0.45rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box', fontFamily: 'inherit', fontSize: '0.8rem' } })
+              ce('textarea', { value: ratingLabels, onChange: function (e) { setRatingLabels(e.target.value); }, 'aria-label': tr('Rating labels'), placeholder: tr('1 = Not yet\n5 = Very well'), rows: 3, style: { display: 'block', marginTop: 3, width: '100%', padding: '0.45rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box', fontFamily: 'inherit', fontSize: '0.8rem' } })
             )
           ) : null,
           pollType === 'mcq' ? ce('div', { style: { marginBottom: 8 } },
             ce('textarea', { value: pollOptions, maxLength: (LIVE_POLL_CHOICE_MAX_LENGTH + 1) * LIVE_POLL_MAX_CHOICES, onChange: function (e) { setPollOptions(e.target.value); }, 'aria-label': tr('Choices (one per line)'), 'aria-describedby': 'live-poll-choice-count', placeholder: tr('One choice per line'), rows: 4, style: { width: '100%', padding: '0.5rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box', fontFamily: 'inherit' } }),
-            ce('div', { id: 'live-poll-choice-count', style: { marginTop: 2, color: composerValidation.options.length >= 2 ? '#166534' : '#b45309', fontSize: '0.66rem', textAlign: 'right', fontWeight: 750 } }, composerValidation.options.length + ' / ' + LIVE_POLL_MAX_CHOICES + ' ' + tr('different choices'))
+            ce('div', { id: 'live-poll-choice-count', style: { marginTop: 2, color: composerValidation.options.length >= 2 ? '#166534' : '#b45309', fontSize: '0.66rem', textAlign: 'right', fontWeight: 750 } }, composerValidation.options.length + ' / ' + LIVE_POLL_MAX_CHOICES + ' ' + tr('different choices')),
+            composerValidation.options.length >= 2 ? ce('label', { style: { display: 'block', marginTop: 6, fontSize: '0.74rem', color: '#475569', fontWeight: 700 } },
+              tr('Target answer (optional, teacher-only)'),
+              ce('select', {
+                value: composerValidation.options.indexOf(mcqCorrectOption) >= 0 ? mcqCorrectOption : '',
+                onChange: function (e) { setMcqCorrectOption(e.target.value); },
+                'aria-label': tr('Optional target answer for misconception insights'),
+                style: { display: 'block', marginTop: 3, width: '100%', minHeight: 44, padding: '0.4rem', border: '1px solid #cbd5e1', borderRadius: 6, background: 'white', color: '#0f172a' }
+              },
+                ce('option', { value: '' }, tr('No single right answer (opinion / check-in)')),
+                composerValidation.options.map(function (opt) { return ce('option', { key: opt, value: opt }, opt); })
+              )
+            ) : null
           ) : null,
           pollType === 'freetext' && feedbackEnabled ? ce('p', { style: { margin: '0 0 8px 0', color: '#475569', fontSize: '0.72rem' } }, tr('The response remains open while the teacher reviews and sends feedback.')) : ce('label', { style: { display: 'block', fontSize: '0.75rem', color: '#475569', fontWeight: 700, marginBottom: 8 } }, tr('After a student submits'),
             ce('select', { value: afterSubmitMode, onChange: function (e) { setAfterSubmitMode(e.target.value); }, 'aria-label': tr('After submit behavior'), style: { display: 'block', marginTop: 3, width: '100%', padding: '0.45rem', border: '1px solid #cbd5e1', borderRadius: 6, background: 'white', color: '#0f172a' } },
@@ -5719,9 +6011,10 @@
           (pollType === 'rating' || pollType === 'mcq') ? ce('div', { style: { marginBottom: 8 } },
             ce('button', {
           type: 'button',
+              'aria-expanded': showRoutingPanel,
               onClick: function () { setShowRoutingPanel(function (v) { return !v; }); },
-              style: { background: 'none', border: 'none', color: '#1e3a8a', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }
-            }, showRoutingPanel ? '▾' : '▸', ' ' + tr('Routing rules') + ' ', ce('span', { style: { fontWeight: 400, color: '#64748b' } }, '(' + composerRules.length + ' ' + (composerRules.length === 1 ? tr('rule') : tr('rules')) + ')'))
+              style: { minHeight: 44, background: 'none', border: 'none', color: '#1e3a8a', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', padding: '0.25rem 0', display: 'flex', alignItems: 'center', gap: 4 }
+            }, showRoutingPanel ? '▾' : '▸', ' ' + tr('Routing rules') + ' ', ce('span', { style: { fontWeight: 400, color: '#475569' } }, '(' + composerRules.length + ' ' + (composerRules.length === 1 ? tr('rule') : tr('rules')) + ')'))
           ) : null,
           ((pollType === 'rating' || pollType === 'mcq') && showRoutingPanel) ? ce('div', { style: { background: 'white', border: '1px dashed #c7d2fe', borderRadius: 6, padding: '0.6rem', marginBottom: 8 } },
             ce('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '0 0 0.5rem 0', lineHeight: 1.4 } },
@@ -5731,8 +6024,8 @@
             ),
             // Group quick-create row
             ce('div', { style: { display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center' } },
-              ce('input', { type: 'text', value: newGroupName, onChange: function (e) { setNewGroupName(e.target.value); }, placeholder: tr('New group name (e.g., Pirate Crew)'), 'aria-label': tr('New group name'), style: { flex: 1, padding: '0.35rem 0.5rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } }),
-              ce('button', { ref: groupNameTriggerRef, type: 'button', onClick: addGroup, disabled: !newGroupName.trim(), style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 4, border: '1px solid #059669', background: !newGroupName.trim() ? '#f1f5f9' : '#059669', color: !newGroupName.trim() ? '#94a3b8' : 'white', cursor: !newGroupName.trim() ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, tr('+ Add group'))
+              ce('input', { type: 'text', value: newGroupName, onChange: function (e) { setNewGroupName(e.target.value); }, placeholder: tr('New group name (e.g., Pirate Crew)'), 'aria-label': tr('New group name'), style: { flex: 1, minHeight: 44, padding: '0.35rem 0.5rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } }),
+              ce('button', { ref: groupNameTriggerRef, type: 'button', onClick: addGroup, disabled: !newGroupName.trim(), style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 4, border: '1px solid #047857', background: !newGroupName.trim() ? '#f1f5f9' : '#047857', color: !newGroupName.trim() ? '#475569' : 'white', cursor: !newGroupName.trim() ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, tr('+ Add group'))
             ),
             routingGroups.length === 0 ? ce('p', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: '0 0 0.5rem 0' } }, tr('Create at least one group above to start adding routing rules.')) : null,
             // Rules list
@@ -5740,18 +6033,21 @@
               composerRules.map(function (rule) {
                 const isMcq = pollType === 'mcq';
                 const opts = pollOptions.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+                const scale = buildRatingScale(ratingMin, ratingMax, ratingLabels);
+                const curMin = Array.isArray(rule.when.value) && typeof rule.when.value[0] === 'number' && Number.isFinite(rule.when.value[0]) ? rule.when.value[0] : scale.min;
+                const curMax = Array.isArray(rule.when.value) && typeof rule.when.value[1] === 'number' && Number.isFinite(rule.when.value[1]) ? rule.when.value[1] : scale.max;
                 const valueInput = isMcq
                   ? ce('select', {
                       value: rule.when.value, 'aria-label': tr('Choice'), onChange: function (e) { updateRule(rule.id, { when: { value: e.target.value } }); },
-                      style: { padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' }
+                      style: { minHeight: 44, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' }
                     }, opts.map(function (opt) { return ce('option', { key: opt, value: opt }, opt); }))
                   : (rule.when.predicate === 'between'
                       ? ce('span', { style: { display: 'inline-flex', gap: 4 } },
-                          ce('input', { type: 'number', value: (rule.when.value && rule.when.value[0]) || buildRatingScale(ratingMin, ratingMax, ratingLabels).min, min: buildRatingScale(ratingMin, ratingMax, ratingLabels).min, max: buildRatingScale(ratingMin, ratingMax, ratingLabels).max, 'aria-label': 'Range min', onChange: function (e) { const scale = buildRatingScale(ratingMin, ratingMax, ratingLabels); const v = Math.max(scale.min, Math.min(scale.max, Number(e.target.value) || scale.min)); updateRule(rule.id, { when: { value: [v, (rule.when.value && rule.when.value[1]) || scale.max] } }); }, style: { width: 50, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } }),
+                          ce('input', { type: 'number', value: curMin, min: scale.min, max: scale.max, 'aria-label': tr('Range min'), onChange: function (e) { const raw = Number(e.target.value); const v = Math.max(scale.min, Math.min(scale.max, Number.isFinite(raw) ? raw : scale.min)); updateRule(rule.id, { when: { value: [v, Math.max(v, curMax)] } }); }, style: { width: 56, minHeight: 44, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } }),
                           ce('span', { style: { alignSelf: 'center', fontSize: '0.75rem' } }, tr('to')),
-                          ce('input', { type: 'number', value: (rule.when.value && rule.when.value[1]) || buildRatingScale(ratingMin, ratingMax, ratingLabels).max, min: buildRatingScale(ratingMin, ratingMax, ratingLabels).min, max: buildRatingScale(ratingMin, ratingMax, ratingLabels).max, 'aria-label': 'Range max', onChange: function (e) { const scale = buildRatingScale(ratingMin, ratingMax, ratingLabels); const v = Math.max(scale.min, Math.min(scale.max, Number(e.target.value) || scale.max)); updateRule(rule.id, { when: { value: [(rule.when.value && rule.when.value[0]) || scale.min, v] } }); }, style: { width: 50, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } })
+                          ce('input', { type: 'number', value: curMax, min: scale.min, max: scale.max, 'aria-label': tr('Range max'), onChange: function (e) { const raw = Number(e.target.value); const v = Math.max(scale.min, Math.min(scale.max, Number.isFinite(raw) ? raw : scale.max)); updateRule(rule.id, { when: { value: [Math.min(curMin, v), v] } }); }, style: { width: 56, minHeight: 44, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } })
                         )
-                      : ce('input', { type: 'number', value: rule.when.value, min: buildRatingScale(ratingMin, ratingMax, ratingLabels).min, max: buildRatingScale(ratingMin, ratingMax, ratingLabels).max, 'aria-label': 'Rating value', onChange: function (e) { const scale = buildRatingScale(ratingMin, ratingMax, ratingLabels); updateRule(rule.id, { when: { value: Math.max(scale.min, Math.min(scale.max, Number(e.target.value) || scale.min)) } }); }, style: { width: 60, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } })
+                      : ce('input', { type: 'number', value: typeof rule.when.value === 'number' && Number.isFinite(rule.when.value) ? rule.when.value : scale.min, min: scale.min, max: scale.max, 'aria-label': tr('Rating value'), onChange: function (e) { const raw = Number(e.target.value); updateRule(rule.id, { when: { value: Math.max(scale.min, Math.min(scale.max, Number.isFinite(raw) ? raw : scale.min)) } }); }, style: { width: 64, minHeight: 44, padding: '0.3rem', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: '0.8rem' } })
                     );
                 return ce('div', { key: rule.id, style: { display: 'flex', alignItems: 'center', gap: 6, padding: '0.4rem', background: '#f8fafc', borderRadius: 4, fontSize: '0.8rem', flexWrap: 'wrap' } },
                   ce('span', { style: { color: '#64748b' } }, tr('When')),
@@ -5812,17 +6108,24 @@
               ce('div', { style: { fontWeight: 600, marginTop: 2 } }, activePoll.prompt)
             ),
             ce('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' } },
-              activePoll.type === 'wordcloud' ? ce('button', { type: 'button', onClick: function () { setWordCloudCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 40, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')) : null,
-              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', onClick: shareResults, disabled: !canShareActiveResults, style: { padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#94a3b8' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
-              ce('button', { type: 'button', onClick: requestClosePoll, style: { minHeight: 40, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b91c1c', background: 'white', color: '#b91c1c', cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, tr('End poll'))
+              ce('button', { type: 'button', 'aria-pressed': !!activePoll.submissionsLocked, onClick: function () { setPollCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')),
+              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', onClick: shareResults, disabled: !canShareActiveResults, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#475569' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
+              ce('button', { type: 'button', onClick: requestClosePoll, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b91c1c', background: 'white', color: '#b91c1c', cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, tr('End poll'))
             )
           ),
-          ce('div', { style: { marginTop: '0.6rem', fontSize: '0.85rem' } },
-            ce('strong', null, uniqueActiveResponses.length), ' / ', responseGoalBase + ' ' + tr('responded'),
-            lastSharedResultsAt ? ce('span', { style: { marginLeft: 8, color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 700 } }, tr('Results shared')) : null
+          ce('div', { style: { marginTop: '0.6rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
+            ce('span', null,
+              ce('strong', null, uniqueActiveResponses.length), ' / ', responseGoalBase + ' ' + tr('responded'),
+              lastSharedResultsAt ? ce('span', { style: { marginLeft: 8, color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 700 } }, tr('Results shared')) : null
+            ),
+            ce('label', { style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.25rem 0.6rem', border: '1px dashed #64748b', borderRadius: 6, background: 'white', color: '#334155', fontSize: '0.72rem', fontWeight: 750, cursor: 'pointer' } },
+              tr('Import offline response (.json)'),
+              ce('input', { type: 'file', accept: '.json,application/json', onChange: handleImportFallbackResponse, 'aria-label': tr('Import offline student poll response JSON file'), style: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' } })
+            )
           ),
+          fallbackImportNotice.text ? ce('p', { role: fallbackImportNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': fallbackImportNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '4px 0 0', fontSize: '0.72rem', fontWeight: 750, color: fallbackImportNotice.kind === 'error' ? '#b91c1c' : '#166534' } }, fallbackImportNotice.text) : null,
           ce('div', { style: { marginTop: 8, height: 8, borderRadius: 999, background: '#dbeafe', overflow: 'hidden' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': responsePercent, 'aria-label': tr('Poll response progress') },
-            ce('div', { style: { width: responsePercent + '%', height: '100%', background: responsePercent >= 100 ? '#16a34a' : '#2563eb', transition: 'width 180ms ease' } })
+            ce('div', { 'data-live-polling-progress-fill': 'true', style: { width: responsePercent + '%', height: '100%', background: responsePercent >= 100 ? '#16a34a' : '#2563eb', transition: 'width 180ms ease' } })
           ),
           activeIncompleteUids.length ? ce('section', { 'aria-label': tr('Follow up with incomplete students'), style: { marginTop: 9, padding: '0.6rem', border: '1px solid #fcd34d', borderRadius: 8, background: '#fffbeb' } },
             ce('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
@@ -5986,19 +6289,46 @@
               visibleWordCloudTerms.length > wordCloudVisibleLimit ? ce('button', { type: 'button', onClick: function () { setWordCloudVisibleLimit(function (limit) { return limit + 60; }); }, style: { minHeight: 44, border: '1px solid #fed7aa', borderRadius: 6, background: '#fff7ed', color: '#9a3412', fontWeight: 850, cursor: 'pointer' } }, tr('Show 60 more terms') + ' (' + (visibleWordCloudTerms.length - wordCloudVisibleLimit) + ' ' + tr('remaining') + ')') : null
             ) : wordCloudTermsForActive.length > 0 ? ce('p', { role: 'status', style: { margin: 0, padding: '0.55rem', borderRadius: 6, background: '#fff7ed', color: '#9a3412', fontSize: '0.76rem', fontWeight: 750 } }, tr('No submitted terms match this moderation filter.')) : null
           ) : null,
-          !activeFeedbackConfig.enabled && activePoll.type !== 'wordcloud' && summaryForActive && summaryForActive.items && summaryForActive.items.length > 0 ? ce('div', { style: { marginTop: 10, background: 'rgba(255,255,255,0.72)', border: '1px solid #dbeafe', borderRadius: 8, padding: '0.55rem', display: 'flex', flexDirection: 'column', gap: 6 } },
-            ce('div', { style: { fontSize: '0.74rem', color: '#1e3a8a', fontWeight: 800, textTransform: 'uppercase' } }, tr('Anonymous summary')),
-            summaryForActive.items.map(function (item, i) {
-              const pct = Math.max(0, Math.min(100, Number(item.percent) || 0));
-              return ce('div', { key: String(item.value || item.label || i), style: { display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) minmax(120px, 2fr) auto', gap: 8, alignItems: 'center', fontSize: '0.78rem', color: '#0f172a' } },
-                ce('span', { style: { fontWeight: 700, overflowWrap: 'anywhere' } }, item.label || String(item.value || tr('Response'))),
-                ce('span', { style: { height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' } },
-                  ce('span', { style: { display: 'block', width: pct + '%', height: '100%', background: '#2563eb' } })
-                ),
-                ce('span', { style: { color: '#475569', fontVariantNumeric: 'tabular-nums' } }, (Number(item.count) || 0) + ' / ' + pct + '%')
-              );
-            })
-          ) : null,
+          !activeFeedbackConfig.enabled && activePoll.type !== 'wordcloud' && summaryForActive && summaryForActive.items && summaryForActive.items.length > 0 ? (function () {
+            const ratingNums = activePoll.type === 'rating'
+              ? uniqueActiveResponses.map(function (r) { return Number(r && r.response); }).filter(function (n) { return Number.isFinite(n); }).sort(function (a, b) { return a - b; })
+              : [];
+            const ratingMean = ratingNums.length ? (ratingNums.reduce(function (s, n) { return s + n; }, 0) / ratingNums.length).toFixed(1) : null;
+            const ratingMid = ratingNums.length ? Math.floor(ratingNums.length / 2) : 0;
+            const ratingMedian = ratingNums.length
+              ? (ratingNums.length % 2 === 1 ? String(ratingNums[ratingMid]) : ((ratingNums[ratingMid - 1] + ratingNums[ratingMid]) / 2).toFixed(1))
+              : null;
+            const ratingScaleForStats = activePoll.type === 'rating' ? normalizeRatingScale(activePoll) : null;
+            const lowEndCutoff = ratingScaleForStats ? ratingScaleForStats.min + 1 : 2;
+            const lowEndCount = ratingNums.filter(function (n) { return n <= lowEndCutoff; }).length;
+            const topDistractor = (activePoll.type === 'mcq' && activePoll.correctOption && uniqueActiveResponses.length > 0)
+              ? summaryForActive.items
+                .filter(function (item) { return String(item.value) !== String(activePoll.correctOption) && Number(item.percent) >= 25; })
+                .sort(function (a, b) { return (Number(b.count) || 0) - (Number(a.count) || 0); })[0] || null
+              : null;
+            return ce('div', { style: { marginTop: 10, background: 'rgba(255,255,255,0.84)', border: '1px solid #dbeafe', borderRadius: 8, padding: '0.55rem', display: 'flex', flexDirection: 'column', gap: 6 } },
+              ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+                ce('div', { style: { fontSize: '0.74rem', color: '#1e3a8a', fontWeight: 800, textTransform: 'uppercase' } }, tr('Anonymous summary')),
+                ratingNums.length > 0 ? ce('div', { style: { fontSize: '0.72rem', color: '#334155', fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
+                  tr('Mean') + ': ' + ratingMean + ' · ' + tr('Median') + ': ' + ratingMedian + (lowEndCount > 0 ? ' · ' + lowEndCount + ' ≤ ' + lowEndCutoff : '')
+                ) : null
+              ),
+              summaryForActive.items.map(function (item, i) {
+                const pct = Math.max(0, Math.min(100, Number(item.percent) || 0));
+                const isTarget = !projectorSafe && activePoll.type === 'mcq' && activePoll.correctOption && String(item.value) === String(activePoll.correctOption);
+                return ce('div', { key: String(item.value || item.label || i), style: { display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) minmax(120px, 2fr) auto', gap: 8, alignItems: 'center', fontSize: '0.78rem', color: '#0f172a' } },
+                  ce('span', { style: { fontWeight: 700, overflowWrap: 'anywhere', color: isTarget ? '#166534' : '#0f172a' } }, (isTarget ? '✓ ' : '') + (item.label || String(item.value || tr('Response')))),
+                  ce('span', { style: { height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' } },
+                    ce('span', { 'data-live-polling-bar': 'true', style: { display: 'block', width: pct + '%', height: '100%', background: isTarget ? '#16a34a' : '#2563eb' } })
+                  ),
+                  ce('span', { style: { color: '#475569', fontVariantNumeric: 'tabular-nums' } }, (Number(item.count) || 0) + ' / ' + pct + '%')
+                );
+              }),
+              !projectorSafe && topDistractor ? ce('p', { role: 'status', style: { margin: '4px 0 0', padding: '0.45rem 0.55rem', borderRadius: 6, background: '#fffbeb', border: '1px solid #fcd34d', color: '#78350f', fontSize: '0.72rem', fontWeight: 750, lineHeight: 1.4 } },
+                tr('Common misconception: {pct}% chose "{choice}". Consider contrasting it with "{target}".', { pct: topDistractor.percent, choice: topDistractor.label, target: activePoll.correctOption })
+              ) : null
+            );
+          })() : null,
           // Aggregate routing summary (teacher-only; counts per group)
           activePoll && Array.isArray(activePoll.routingRules) && activePoll.routingRules.length > 0
             ? (function () {
@@ -6042,18 +6372,19 @@
               })
             ),
             ce('div', { role: 'list', style: { display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 260, overflowY: 'auto', marginTop: 7 } },
-              peerShowcaseReviewRows.map(function (row) {
+              peerShowcaseReviewRows.map(function (row, rowIdx) {
+                const rowAuthorLabel = projectorSafe ? (tr('Response') + ' ' + String.fromCharCode(65 + (rowIdx % 26))) : row.codename;
                 return ce('div', { key: row.uid, role: 'listitem', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 7, alignItems: 'center', padding: '0.45rem 0.5rem', border: '1px solid #e2e8f0', borderRadius: 7, background: 'white' } },
                   ce('div', { style: { minWidth: 0 } },
-                    ce('strong', { style: { display: 'block', color: '#1e3a8a', fontSize: '0.73rem' } }, row.codename),
+                    ce('strong', { style: { display: 'block', color: '#1e3a8a', fontSize: '0.73rem' } }, rowAuthorLabel),
                     ce('div', { style: { marginTop: 2, color: '#1e293b', fontSize: '0.78rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, row.response)
                   ),
                   ce('select', {
                     value: row.status,
                     disabled: !!peerShowcaseRound,
                     onChange: function (e) { setFreeTextResponseStatus(row.uid, e.target.value); },
-                    'aria-label': tr('Moderation for') + ' ' + row.codename,
-                    style: { padding: '0.3rem 0.4rem', borderRadius: 5, border: '1px solid #cbd5e1', background: row.status === 'approved' ? '#dcfce7' : row.status === 'hidden' ? '#f1f5f9' : '#fff7ed', fontSize: '0.72rem', fontWeight: 800 }
+                    'aria-label': tr('Moderation for') + ' ' + rowAuthorLabel,
+                    style: { minHeight: 44, padding: '0.3rem 0.45rem', borderRadius: 5, border: '1px solid #cbd5e1', background: row.status === 'approved' ? '#dcfce7' : row.status === 'hidden' ? '#f1f5f9' : '#fff7ed', fontSize: '0.72rem', fontWeight: 800 }
                   },
                     ce('option', { value: 'pending' }, tr('Hold')),
                     ce('option', { value: 'approved' }, tr('Approve')),
@@ -6066,27 +6397,29 @@
           type: 'button',
               onClick: startPeerShowcase,
               disabled: approvedPeerShowcaseRows.length < PEER_SHOWCASE_MIN_CANDIDATES,
-              style: { width: '100%', marginTop: 7, padding: '0.5rem', border: 'none', borderRadius: 6, background: approvedPeerShowcaseRows.length >= PEER_SHOWCASE_MIN_CANDIDATES ? '#4f46e5' : '#cbd5e1', color: 'white', fontWeight: 900, cursor: approvedPeerShowcaseRows.length >= PEER_SHOWCASE_MIN_CANDIDATES ? 'pointer' : 'default' }
+              style: { width: '100%', minHeight: 44, marginTop: 7, padding: '0.5rem', border: 'none', borderRadius: 6, background: approvedPeerShowcaseRows.length >= PEER_SHOWCASE_MIN_CANDIDATES ? '#4f46e5' : '#cbd5e1', color: 'white', fontWeight: 900, cursor: approvedPeerShowcaseRows.length >= PEER_SHOWCASE_MIN_CANDIDATES ? 'pointer' : 'default' }
             }, tr('Open anonymous peer vote')) : null,
             peerShowcaseRound && peerShowcaseRound.phase === 'voting' ? ce('div', { style: { marginTop: 8, padding: '0.55rem', borderRadius: 7, background: '#eef2ff' } },
               ce('p', { role: 'status', style: { margin: 0, color: '#312e81', fontSize: '0.76rem', fontWeight: 800 } }, Object.keys(peerVotesForActiveRound).length + ' ' + tr('votes received. Candidate totals stay hidden until you close voting.')),
               ce('div', { style: { display: 'flex', gap: 6, marginTop: 6 } },
-                ce('button', { type: 'button', onClick: finishPeerShowcase, style: { flex: 1, padding: '0.45rem', border: 'none', borderRadius: 6, background: '#4f46e5', color: 'white', fontWeight: 900, cursor: 'pointer' } }, tr('Close voting and reveal')),
-                ce('button', { type: 'button', onClick: cancelPeerShowcase, style: { padding: '0.45rem 0.7rem', border: '1px solid #a5b4fc', borderRadius: 6, background: 'white', color: '#4338ca', fontWeight: 800, cursor: 'pointer' } }, tr('Cancel'))
+                ce('button', { type: 'button', onClick: finishPeerShowcase, style: { flex: 1, minHeight: 44, padding: '0.45rem', border: 'none', borderRadius: 6, background: '#4f46e5', color: 'white', fontWeight: 900, cursor: 'pointer' } }, tr('Close voting and reveal')),
+                ce('button', { type: 'button', onClick: cancelPeerShowcase, style: { minHeight: 44, padding: '0.45rem 0.7rem', border: '1px solid #a5b4fc', borderRadius: 6, background: 'white', color: '#4338ca', fontWeight: 800, cursor: 'pointer' } }, tr('Cancel'))
               )
             ) : null,
             peerShowcaseRound && peerShowcaseRound.phase === 'results' && peerShowcaseRound.results ? ce('div', { style: { marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 } },
               ce('strong', { style: { color: '#312e81', fontSize: '0.76rem' } }, peerShowcaseRound.results.votesCast + ' ' + tr('votes cast')),
-              peerShowcaseRound.results.candidates.map(function (candidate) {
+              peerShowcaseRound.results.candidates.map(function (candidate, cIdx) {
+                return Object.assign({}, candidate, { _letterLabel: tr('Response') + ' ' + String.fromCharCode(65 + (cIdx % 26)), _origIdx: cIdx });
+              }).sort(function (a, b) { return (Number(b.count) || 0) - (Number(a.count) || 0) || a._origIdx - b._origIdx; }).map(function (candidate) {
                 const internal = peerShowcaseRound.candidates.find(function (item) { return item.candidateId === candidate.candidateId; }) || {};
                 const owner = guests.find(function (item) { return item.uid === internal.ownerUid; }) || roster[internal.ownerUid] || {};
                 const ownerGroupId = roster[internal.ownerUid] && roster[internal.ownerUid].groupId;
                 return ce('div', { key: candidate.candidateId, style: { padding: '0.5rem', border: '1px solid #c7d2fe', borderRadius: 7, background: 'white' } },
                   ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: '#1e293b', fontSize: '0.78rem' } },
-                    ce('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, candidate.response),
+                    ce('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, ce('strong', { style: { color: '#4338ca', marginRight: 6 } }, candidate._letterLabel + ':'), candidate.response),
                     ce('strong', { style: { color: '#4338ca', whiteSpace: 'nowrap' } }, candidate.count + ' / ' + candidate.percent + '%')
                   ),
-                  ce('div', { style: { marginTop: 4, color: '#64748b', fontSize: '0.66rem' } }, tr('Teacher view - author:') + ' ' + (owner.codename || owner.name || tr('Student'))),
+                  !projectorSafe ? ce('div', { style: { marginTop: 4, color: '#475569', fontSize: '0.68rem' } }, tr('Teacher view - author:') + ' ' + (owner.codename || owner.name || tr('Student'))) : null,
                   onUsePeerShowcaseResponse ? ce('button', {
           type: 'button',
                     onClick: function () {
@@ -6098,17 +6431,17 @@
                         percent: candidate.percent,
                       });
                     },
-                    style: { marginTop: 4, padding: '0.25rem 0.4rem', border: '1px solid #34d399', borderRadius: 5, background: '#ecfdf5', color: '#065f46', fontSize: '0.64rem', fontWeight: 900, cursor: 'pointer' }
+                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #34d399', borderRadius: 5, background: '#ecfdf5', color: '#065f46', fontSize: '0.68rem', fontWeight: 900, cursor: 'pointer' }
                   }, tr('Use as Adventure action')) : null,
-                  followUpResourceId && onSendToStudent ? ce('button', {
+                  !projectorSafe && followUpResourceId && onSendToStudent ? ce('button', {
           type: 'button',
                     onClick: function () { onSendToStudent(internal.ownerUid, followUpResourceId); },
-                    style: { marginTop: 4, padding: '0.25rem 0.4rem', border: '1px solid #a5b4fc', borderRadius: 5, background: '#eef2ff', color: '#3730a3', fontSize: '0.64rem', fontWeight: 800, cursor: 'pointer' }
+                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: '#eef2ff', color: '#3730a3', fontSize: '0.68rem', fontWeight: 800, cursor: 'pointer' }
                   }, tr('Send follow-up to author')) : null,
-                  followUpResourceId && ownerGroupId && onSendToGroup ? ce('button', {
+                  !projectorSafe && followUpResourceId && ownerGroupId && onSendToGroup ? ce('button', {
           type: 'button',
                     onClick: function () { onSendToGroup(ownerGroupId, followUpResourceId); },
-                    style: { marginTop: 4, marginLeft: 4, padding: '0.25rem 0.4rem', border: '1px solid #a5b4fc', borderRadius: 5, background: 'white', color: '#3730a3', fontSize: '0.64rem', fontWeight: 800, cursor: 'pointer' }
+                    style: { marginTop: 4, marginLeft: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: 'white', color: '#3730a3', fontSize: '0.68rem', fontWeight: 800, cursor: 'pointer' }
                   }, tr('Send to author group')) : null
                 );
               }),
@@ -6116,16 +6449,16 @@
                 value: followUpResourceId,
                 onChange: function (e) { setFollowUpResourceId(e.target.value); },
                 'aria-label': tr('Peer showcase follow-up resource'),
-                style: { padding: '0.4rem', border: '1px solid #c7d2fe', borderRadius: 6, background: 'white', fontSize: '0.72rem' }
+                style: { minHeight: 44, padding: '0.4rem', border: '1px solid #c7d2fe', borderRadius: 6, background: 'white', fontSize: '0.72rem' }
               },
                 ce('option', { value: '' }, tr('Choose an optional follow-up resource')),
                 resources.map(function (resource) { return ce('option', { key: resource.id, value: resource.id }, resource.title || resource.label || resource.type || resource.id); })
               ) : null,
-              ce('button', { type: 'button', onClick: cancelPeerShowcase, style: { padding: '0.4rem', border: '1px solid #a5b4fc', borderRadius: 6, background: 'white', color: '#4338ca', fontWeight: 800, cursor: 'pointer' } }, tr('Close showcase'))
+              ce('button', { type: 'button', onClick: cancelPeerShowcase, style: { minHeight: 44, padding: '0.4rem', border: '1px solid #a5b4fc', borderRadius: 6, background: 'white', color: '#4338ca', fontWeight: 800, cursor: 'pointer' } }, tr('Close showcase'))
             ) : null,
-            ce('p', { style: { margin: '0.45rem 0 0', color: '#64748b', fontSize: '0.65rem', lineHeight: 1.35 } }, tr('Candidate text is shared only after teacher approval. Votes and author identities remain on the teacher device.'))
+            ce('p', { style: { margin: '0.45rem 0 0', color: '#475569', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('Candidate text is shared only after teacher approval. Votes and author identities remain on the teacher device.'))
           ) : null,
-          !activeFeedbackConfig.enabled && activePoll.type !== 'wordcloud' && activePoll.type !== 'freetext' && uniqueActiveResponses.length > 0 ? ce('ul', { style: { listStyle: 'none', padding: 0, margin: '0.5rem 0 0 0', maxHeight: 240, overflow: 'auto' } },
+          !projectorSafe && !activeFeedbackConfig.enabled && activePoll.type !== 'wordcloud' && activePoll.type !== 'freetext' && uniqueActiveResponses.length > 0 ? ce('ul', { style: { listStyle: 'none', padding: 0, margin: '0.5rem 0 0 0', maxHeight: 240, overflow: 'auto' } },
             uniqueActiveResponses.map(function (r, i) {
               const display = typeof r.response === 'object' ? JSON.stringify(r.response) : String(r.response);
               return ce('li', { key: i, style: { padding: '0.4rem 0.6rem', background: 'white', borderRadius: 4, marginBottom: 4, fontSize: '0.85rem', borderLeft: '3px solid #1e3a8a', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
@@ -6224,7 +6557,7 @@
 
     pendingGroupName !== null ? ce('div', {
       role: 'presentation',
-      onClick: function (event) { if (event.target === event.currentTarget) cancelPendingGroupName(); },
+      onMouseDown: function (event) { if (event.target === event.currentTarget) cancelPendingGroupName(); },
       style: { position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,23,42,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }
     },
       ce('div', {
@@ -6268,9 +6601,12 @@
     const guestRef = R.useRef(null);
     const pollDialogRef = R.useRef(null);
     const resultsDialogRef = R.useRef(null);
+    const peerShowcaseDialogRef = R.useRef(null);
+    const sessionQaDialogRef = R.useRef(null);
     const identity = sessionCode + ":" + userUid;
     const pollOwnerRef = R.useRef(identity);
     const latestPollIdRef = R.useRef(null);
+    const peerShowcaseIdRef = R.useRef(null);
     const activePollPacketRef = R.useRef(null);
     const pendingResponseRef = R.useRef(null);
     const receiptTimerRef = R.useRef(null);
@@ -6318,7 +6654,7 @@
 
     R.useEffect(function () {
       if (enabled && pollOwnerRef.current === identity) return;
-      pollOwnerRef.current = null; latestPollIdRef.current = null; studentPollIdRef.current = null;
+      pollOwnerRef.current = null; latestPollIdRef.current = null; studentPollIdRef.current = null; peerShowcaseIdRef.current = null;
       activePollPacketRef.current = null; pendingResponseRef.current = null; setDeliveryState('idle'); setRetryExhausted(false);
       if (receiptTimerRef.current) { clearTimeout(receiptTimerRef.current); receiptTimerRef.current = null; }
       setActivePoll(null); setSharedResults(null); setPeerShowcase(null); setPeerVoteResults(null);
@@ -6465,29 +6801,29 @@
         onResponseState: function (packet) { if (!disposed) receiveConfirmation(packet, true); },
         onPollClose: function (payload) {
           if (disposed) return;
-          setActivePoll(function (current) {
-            if (!shouldApplyPollClose(current, payload)) return current;
-            if (current) clearLivePollDraft(sessionCode, userUid, current.id);
-            activePollPacketRef.current = null; pendingResponseRef.current = null; setDeliveryState('idle');
-            if (receiptTimerRef.current) { clearTimeout(receiptTimerRef.current); receiptTimerRef.current = null; }
-            setSubmitted(false);
-            setResponseValue('');
-            setSubmittedResponse('');
-            setStudentFeedback(null);
-            setTeacherCheckIn(null);
-            setHelpRequested(false);
-            helpRequestedRef.current = false;
-            helpActivityIdRef.current = '';
-            setPollMinimized(false);
-            setCurrentAttempt(1);
-            studentPollIdRef.current = null;
-            statusSentRef.current = '';
-            setSubmitNotice(null);
-            setPeerShowcase(null);
-            setPeerVoteSelection('');
-            setPeerVoteSubmitted(false);
-            return null;
-          });
+          const current = activePollPacketRef.current;
+          if (!shouldApplyPollClose(current, payload)) return;
+          if (current) clearLivePollDraft(sessionCode, userUid, current.id);
+          activePollPacketRef.current = null; pendingResponseRef.current = null; setDeliveryState('idle');
+          if (receiptTimerRef.current) { clearTimeout(receiptTimerRef.current); receiptTimerRef.current = null; }
+          setActivePoll(null);
+          setSubmitted(false);
+          setResponseValue('');
+          setSubmittedResponse('');
+          setStudentFeedback(null);
+          setTeacherCheckIn(null);
+          setHelpRequested(false);
+          helpRequestedRef.current = false;
+          helpActivityIdRef.current = '';
+          setPollMinimized(false);
+          setCurrentAttempt(1);
+          studentPollIdRef.current = null;
+          statusSentRef.current = '';
+          setSubmitNotice(null);
+          setPeerShowcase(null);
+          peerShowcaseIdRef.current = null;
+          setPeerVoteSelection('');
+          setPeerVoteSubmitted(false);
         },
         onPollResults: function (summary) {
           if (disposed || !summary || (latestPollIdRef.current && summary.pollId !== latestPollIdRef.current)) return;
@@ -6501,32 +6837,33 @@
           helpRequestedRef.current = false;
           helpActivityIdRef.current = '';
           setPollMinimized(false);
+          peerShowcaseIdRef.current = null;
           setPeerShowcase(null); setPeerVoteSelection(''); setPeerVoteSubmitted(false);
           studentPollIdRef.current = null; statusSentRef.current = ''; setSubmitNotice(null);
         },
         onPeerShowcase: function (round) {
           if (disposed) return;
-          setPeerShowcase(function (current) {
-            if (!current || current.roundId !== round.roundId) {
-              setPeerVoteSelection('');
-              setPeerVoteSubmitted(false);
-            }
-            return round;
-          });
+          const isNewRound = !peerShowcaseIdRef.current || peerShowcaseIdRef.current !== (round && round.roundId);
+          peerShowcaseIdRef.current = (round && round.roundId) || null;
+          if (isNewRound) {
+            setPeerVoteSelection('');
+            setPeerVoteSubmitted(false);
+          }
+          setPeerShowcase(round);
           setPeerVoteResults(null);
           setSharedResults(null);
         },
         onPeerVoteResults: function (results) {
           if (disposed) return;
+          peerShowcaseIdRef.current = null;
           setPeerVoteResults(results);
           setPeerShowcase(null);
         },
         onPeerShowcaseClose: function (payload) {
           if (disposed) return;
-          setPeerShowcase(function (current) {
-            if (current && payload && payload.roundId && current.roundId !== payload.roundId) return current;
-            return null;
-          });
+          if (peerShowcaseIdRef.current && payload && payload.roundId && peerShowcaseIdRef.current !== payload.roundId) return;
+          peerShowcaseIdRef.current = null;
+          setPeerShowcase(null);
           setPeerVoteSelection('');
           setPeerVoteSubmitted(false);
         },
@@ -6543,16 +6880,25 @@
             return current ? Object.assign({}, current, { featuredQuestion: packet || null }) : current;
           });
         },
+        onSessionQaRejected: function (payload) {
+          if (disposed || !sessionQaOptIn) return;
+          const reason = payload && payload.reason;
+          setSessionQaNotice(
+            reason === 'locked' ? tr('The teacher paused new questions before your question arrived.')
+              : reason === 'max-per-author' ? tr('You have reached the question limit for this session.')
+              : reason === 'max-questions' ? tr('This session Q&A queue is full.')
+              : reason === 'disabled' ? tr('Live Q&A is currently turned off.')
+              : tr('Your question could not be accepted right now.')
+          );
+        },
         onFeedback: function (packet) {
           if (disposed) return;
-          setActivePoll(function (current) {
-            if (current && current.id === packet.pollId && isFeedbackPoll(current)) {
-              const draft = readLivePollDraft(sessionCode, userUid, current.id);
-              setStudentFeedback(packet);
-              if (!draft || (draft.attempt || 1) <= packet.attempt) setSubmitted(true);
-            }
-            return current;
-          });
+          const current = activePollPacketRef.current;
+          if (current && current.id === packet.pollId && isFeedbackPoll(current)) {
+            const draft = readLivePollDraft(sessionCode, userUid, current.id);
+            setStudentFeedback(packet);
+            if (!draft || (draft.attempt || 1) <= packet.attempt) setSubmitted(true);
+          }
         },
         onCheckIn: function (packet) {
           if (disposed) return;
@@ -6580,6 +6926,7 @@
           helpRequestedRef.current = false;
           helpActivityIdRef.current = '';
           setCurrentAttempt(1);
+          peerShowcaseIdRef.current = null;
           setPeerShowcase(null);
           setPeerVoteSelection('');
           setPeerVoteSubmitted(false);
@@ -6671,19 +7018,21 @@
                   ce('span', null, (Number(item.count) || 0) + ' (' + percent + '%)')
                 ),
                 ce('div', { style: { height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' } },
-                  ce('div', { style: { width: percent + '%', height: '100%', background: '#2563eb' } })
+                  ce('div', { 'data-live-polling-bar': 'true', style: { width: percent + '%', height: '100%', background: '#2563eb' } })
                 )
               );
             })
           ) : null,
-          summary && summary.freeTextSuppressed ? ce('p', { style: { fontSize: '0.78rem', color: '#64748b', margin: '0 0 0.8rem 0' } }, tr('Free-text answers stay private on the teacher device; only the response count is shared.')) : null,
-          ce('button', { type: 'button', onClick: function () { setSharedResults(null); }, style: { padding: '0.6rem 1.2rem', borderRadius: 6, border: 'none', background: '#1e3a8a', color: 'white', cursor: 'pointer', fontWeight: 700, width: '100%' } }, tr('Close results'))
+          summary && summary.freeTextSuppressed ? ce('p', { style: { fontSize: '0.78rem', color: '#475569', margin: '0 0 0.8rem 0' } }, tr('Free-text answers stay private on the teacher device; only the response count is shared.')) : null,
+          ce('button', { type: 'button', onClick: function () { setSharedResults(null); }, style: { minHeight: 44, padding: '0.6rem 1.2rem', borderRadius: 6, border: 'none', background: '#1e3a8a', color: 'white', cursor: 'pointer', fontWeight: 700, width: '100%' } }, tr('Close results'))
         )
       );
     };
 
     const renderPeerVoteResults = function (results) {
-      const candidates = Array.isArray(results && results.candidates) ? results.candidates : [];
+      const candidates = (Array.isArray(results && results.candidates) ? results.candidates : []).map(function (candidate, cIdx) {
+        return Object.assign({}, candidate, { _letterLabel: tr('Response') + ' ' + String.fromCharCode(65 + (cIdx % 26)), _origIdx: cIdx });
+      }).sort(function (a, b) { return (Number(b.count) || 0) - (Number(a.count) || 0) || a._origIdx - b._origIdx; });
       return ce('div', {
         'data-live-polling-root': 'true',
         ref: resultsDialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Peer voting results'),
@@ -6692,26 +7041,30 @@
         ce('div', { style: { background: 'white', maxWidth: 620, width: '100%', maxHeight: '88vh', overflowY: 'auto', borderRadius: 12, padding: '1.25rem', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' } },
           ce('div', { style: { color: '#4338ca', fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase' } }, tr('Anonymous peer showcase')),
           ce('h2', { style: { margin: '0.25rem 0', color: '#0f172a', fontSize: '1.08rem' } }, (results && results.criterion) || tr('Peer voting results')),
-          ce('p', { style: { margin: '0 0 0.75rem', color: '#64748b', fontSize: '0.78rem' } }, (Number(results && results.votesCast) || 0) + ' ' + tr('votes cast. Discuss the reasoning, not who wrote it.')),
+          ce('p', { style: { margin: '0 0 0.75rem', color: '#475569', fontSize: '0.78rem' } }, (Number(results && results.votesCast) || 0) + ' ' + tr('votes cast. Discuss the reasoning, not who wrote it.')),
           ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 7 } },
             candidates.map(function (candidate) {
               return ce('div', { key: candidate.candidateId, style: { padding: '0.65rem', border: '1px solid #c7d2fe', borderRadius: 8, background: '#f8fafc' } },
+                ce('div', { style: { color: '#4338ca', fontSize: '0.72rem', fontWeight: 900, marginBottom: 3 } }, candidate._letterLabel),
                 ce('div', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#1e293b', fontSize: '0.84rem' } }, candidate.response),
                 ce('div', { style: { marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 } },
                   ce('span', { style: { flex: 1, height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' } },
-                    ce('span', { style: { display: 'block', width: (Number(candidate.percent) || 0) + '%', height: '100%', background: '#6366f1' } })
+                    ce('span', { 'data-live-polling-bar': 'true', style: { display: 'block', width: (Number(candidate.percent) || 0) + '%', height: '100%', background: '#6366f1' } })
                   ),
                   ce('strong', { style: { color: '#4338ca', fontSize: '0.75rem', whiteSpace: 'nowrap' } }, (Number(candidate.count) || 0) + ' / ' + (Number(candidate.percent) || 0) + '%')
                 )
               );
             })
           ),
-          ce('button', { type: 'button', onClick: function () { setPeerVoteResults(null); }, style: { marginTop: 10, width: '100%', padding: '0.55rem', border: 'none', borderRadius: 6, background: '#4338ca', color: 'white', fontWeight: 900, cursor: 'pointer' } }, tr('Close results'))
+          ce('button', { type: 'button', onClick: function () { setPeerVoteResults(null); }, style: { marginTop: 10, minHeight: 44, width: '100%', padding: '0.55rem', border: 'none', borderRadius: 6, background: '#4338ca', color: 'white', fontWeight: 900, cursor: 'pointer' } }, tr('Close results'))
         )
       );
     };
     const renderPeerShowcase = function (round) {
       const candidates = Array.isArray(round && round.candidates) ? round.candidates : [];
+      const selectableIndices = candidates.map(function (c, i) { return c && !c.own ? i : -1; }).filter(function (i) { return i >= 0; });
+      const firstSelectableIdx = selectableIndices.length ? selectableIndices[0] : -1;
+      const hasValidSelection = selectableIndices.some(function (i) { return candidates[i].candidateId === peerVoteSelection; });
       const canSendVote = !!(peerVoteSelection && guestRef.current && connectionState === 'connected');
       const sendVote = function () {
         if (!canSendVote) return;
@@ -6719,48 +7072,58 @@
       };
       return ce('div', {
         'data-live-polling-root': 'true',
+        ref: peerShowcaseDialogRef,
+        tabIndex: -1,
         role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Anonymous peer showcase'),
         style: { position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }
       },
         ce('div', { style: { background: 'white', maxWidth: 620, width: '100%', maxHeight: '88vh', overflowY: 'auto', borderRadius: 12, padding: '1.25rem', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' } },
           ce('div', { style: { color: '#4338ca', fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase' } }, tr('Anonymous peer showcase')),
           ce('h2', { style: { margin: '0.25rem 0', color: '#0f172a', fontSize: '1.08rem' } }, round.criterion),
-          ce('p', { style: { margin: '0 0 0.75rem', color: '#64748b', fontSize: '0.78rem' } }, tr('Choose the response that best meets the criterion. You may update your vote until the teacher closes voting.')),
+          ce('p', { style: { margin: '0 0 0.75rem', color: '#475569', fontSize: '0.78rem' } }, tr('Choose the response that best meets the criterion. You may update your vote until the teacher closes voting.')),
           ce('div', { role: 'radiogroup', 'aria-label': tr('Peer showcase responses'), style: { display: 'flex', flexDirection: 'column', gap: 7 } },
-            candidates.map(function (candidate) {
+            candidates.map(function (candidate, idx) {
               const selected = peerVoteSelection === candidate.candidateId;
+              const letterLabel = tr('Response') + ' ' + String.fromCharCode(65 + (idx % 26));
+              const radioTabIndex = candidate.own ? -1 : (selected || (!hasValidSelection && idx === firstSelectableIdx) ? 0 : -1);
+              const onRadioKeyDown = function (event) {
+                if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].indexOf(event.key) < 0 || !selectableIndices.length) return;
+                event.preventDefault();
+                const pos = selectableIndices.indexOf(idx);
+                const delta = (event.key === 'ArrowDown' || event.key === 'ArrowRight') ? 1 : -1;
+                const nextIdx = selectableIndices[pos >= 0 ? (pos + delta + selectableIndices.length) % selectableIndices.length : 0];
+                const nextCand = candidates[nextIdx];
+                if (nextCand) {
+                  setPeerVoteSelection(nextCand.candidateId);
+                  setPeerVoteSubmitted(false);
+                  const group = event.currentTarget && event.currentTarget.parentElement;
+                  const radios = group ? group.querySelectorAll('[role="radio"]') : null;
+                  if (radios && radios[nextIdx] && typeof radios[nextIdx].focus === 'function') radios[nextIdx].focus();
+                }
+              };
               return ce('button', {
                 key: candidate.candidateId,
                 type: 'button',
                 role: 'radio',
                 'aria-checked': selected,
+                tabIndex: radioTabIndex,
                 disabled: candidate.own,
                 onClick: function () { if (!candidate.own) { setPeerVoteSelection(candidate.candidateId); setPeerVoteSubmitted(false); } },
-                style: { textAlign: 'left', padding: '0.7rem', border: '2px solid ' + (selected ? '#4f46e5' : '#cbd5e1'), borderRadius: 8, background: candidate.own ? '#f8fafc' : selected ? '#eef2ff' : 'white', color: candidate.own ? '#64748b' : '#1e293b', cursor: candidate.own ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }
+                onKeyDown: onRadioKeyDown,
+                style: { minHeight: 44, textAlign: 'left', padding: '0.7rem', border: '2px solid ' + (selected ? '#4f46e5' : '#cbd5e1'), borderRadius: 8, background: candidate.own ? '#f8fafc' : selected ? '#eef2ff' : 'white', color: candidate.own ? '#475569' : '#1e293b', cursor: candidate.own ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }
               },
+                ce('strong', { style: { display: 'block', marginBottom: 3, color: '#4338ca', fontSize: '0.72rem' } }, letterLabel),
                 ce('span', { style: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: '0.84rem' } }, candidate.response),
-                candidate.own ? ce('small', { style: { display: 'block', marginTop: 4, color: '#64748b', fontWeight: 800 } }, tr('Your response - choose a classmate idea.')) : null
+                candidate.own ? ce('small', { style: { display: 'block', marginTop: 4, color: '#475569', fontWeight: 800 } }, tr('Your response - choose a classmate idea.')) : null
               );
             })
           ),
-          ce('button', { type: 'button', onClick: sendVote, disabled: !canSendVote, style: { marginTop: 10, width: '100%', padding: '0.55rem', border: 'none', borderRadius: 6, background: canSendVote ? '#4f46e5' : '#cbd5e1', color: 'white', fontWeight: 900, cursor: canSendVote ? 'pointer' : 'default' } }, peerVoteSubmitted ? tr('Update vote') : tr('Submit vote')),
+          ce('button', { type: 'button', onClick: sendVote, disabled: !canSendVote, style: { marginTop: 10, minHeight: 44, width: '100%', padding: '0.55rem', border: 'none', borderRadius: 6, background: canSendVote ? '#4f46e5' : '#cbd5e1', color: 'white', fontWeight: 900, cursor: canSendVote ? 'pointer' : 'default' } }, peerVoteSubmitted ? tr('Update vote') : tr('Submit vote')),
           peerVoteSubmitted ? ce('p', { role: 'status', style: { margin: '0.5rem 0 0', color: '#166534', fontSize: '0.75rem', fontWeight: 800 } }, tr('Vote recorded. Totals will appear when the teacher closes voting.')) : null,
           connectionState !== 'connected' ? ce('p', { role: 'status', style: { margin: '0.5rem 0 0', color: '#b45309', fontSize: '0.72rem' } }, tr('Reconnect to cast or update your vote.')) : null
         )
       );
-    };
-
-
-    const renderSessionQaLauncher = function () {
-      const approvedCount = sessionQaState && Array.isArray(sessionQaState.questions)
-        ? sessionQaState.questions.filter(function (question) { return question.status === 'approved'; }).length
-        : 0;
-      return ce('button', {
-        type: 'button',
-        onClick: function () { setSessionQaViewOpen(true); setSessionQaNotice(null); },
-        'aria-label': tr('Open live questions and answers'),
-        style: { position: 'fixed', right: '1rem', bottom: '1rem', zIndex: 9998, minHeight: 44, padding: '0.6rem 0.9rem', border: '1px solid #0284c7', borderRadius: 999, background: '#0369a1', color: 'white', boxShadow: '0 8px 24px rgba(15,23,42,0.25)', fontWeight: 900, cursor: 'pointer' }
-      }, tr('Ask / Q&A') + (approvedCount ? ' · ' + approvedCount : ''));
     };
 
     const renderSessionQaView = function () {
@@ -6792,12 +7155,18 @@
       };
       return ce('div', {
         'data-live-polling-root': 'true',
-        role: 'dialog',
-        'aria-modal': 'true',
-        'aria-label': tr('Live questions and answers'),
+        role: 'presentation',
+        onMouseDown: function (event) { if (event.target === event.currentTarget) { setSessionQaViewOpen(false); setSessionQaNotice(null); } },
         style: { position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 10002, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }
       },
-        ce('div', { style: { background: 'white', maxWidth: 620, width: '100%', maxHeight: '88vh', overflowY: 'auto', borderRadius: 12, padding: '1.1rem', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' } },
+        ce('div', {
+          ref: sessionQaDialogRef,
+          tabIndex: -1,
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': tr('Live questions and answers'),
+          style: { background: 'white', maxWidth: 620, width: '100%', maxHeight: '88vh', overflowY: 'auto', borderRadius: 12, padding: '1.1rem', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' }
+        },
           ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 } },
             ce('div', null,
               ce('div', { style: { color: '#0369a1', fontSize: '0.7rem', fontWeight: 900, textTransform: 'uppercase' } }, tr('Anonymous class Q&A')),
@@ -6831,7 +7200,7 @@
               disabled: !canAsk,
               style: { width: '100%', minHeight: 44, marginTop: 6, border: 'none', borderRadius: 6, background: canAsk ? '#0369a1' : '#cbd5e1', color: 'white', fontWeight: 900, cursor: canAsk ? 'pointer' : 'default' }
             }, packet.submissionsLocked ? tr('Questions paused') : tr('Send for teacher review')),
-            ce('p', { style: { margin: '0.4rem 0 0', color: '#64748b', fontSize: '0.7rem', lineHeight: 1.35 } }, tr('Your question is private until the teacher approves it. Approved questions appear without names.')),
+            ce('p', { style: { margin: '0.4rem 0 0', color: '#475569', fontSize: '0.7rem', lineHeight: 1.35 } }, tr('Your question is private until the teacher approves it. Approved questions appear without names.')),
             connectionState !== 'connected' ? ce('p', { role: 'status', style: { margin: '0.4rem 0 0', color: '#b45309', fontSize: '0.7rem', fontWeight: 800, lineHeight: 1.35 } }, tr('Direct connection unavailable - reconnecting. New questions remain in this browser until the connection returns; nothing is uploaded as a fallback.')) : null
           ),
           sessionQaNotice ? ce('p', { role: 'status', style: { margin: '0.55rem 0 0', color: '#075985', fontSize: '0.75rem', fontWeight: 800 } }, sessionQaNotice) : null,
@@ -6845,7 +7214,7 @@
                   type: 'button',
                   onClick: function () { setSessionQaSortMode(mode); },
                   'aria-pressed': selected,
-                  style: { minHeight: 36, padding: '0.25rem 0.5rem', border: '1px solid #7dd3fc', borderRadius: 5, background: selected ? '#e0f2fe' : 'white', color: '#075985', fontWeight: 800, cursor: 'pointer', fontSize: '0.7rem' }
+                  style: { minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #7dd3fc', borderRadius: 5, background: selected ? '#e0f2fe' : 'white', color: '#075985', fontWeight: 800, cursor: 'pointer', fontSize: '0.72rem' }
                 }, mode === 'top' ? tr('Top voted') : tr('Latest'));
               })
             )
@@ -6856,16 +7225,16 @@
               return ce('div', { key: question.questionId, role: 'listitem', style: { padding: '0.65rem', border: '1px solid ' + (question.featured ? '#f59e0b' : '#e2e8f0'), borderRadius: 8, background: question.featured ? '#fffbeb' : 'white' } },
                 ce('div', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#1e293b', fontSize: '0.84rem' } }, question.text),
                 approved ? ce('div', { style: { marginTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 } },
-                  ce('span', { style: { color: '#64748b', fontSize: '0.68rem', fontWeight: 800 } }, question.own ? tr('Your approved question') : tr('Anonymous class question')),
+                  ce('span', { style: { color: '#475569', fontSize: '0.68rem', fontWeight: 800 } }, question.own ? tr('Your approved question') : tr('Anonymous class question')),
                   ce('button', {
                     type: 'button',
                     disabled: question.own || connectionState !== 'connected',
                     onClick: function () { setUpvote(question); },
                     'aria-pressed': question.upvotedByViewer,
                     'aria-label': question.upvotedByViewer ? tr('Remove anonymous upvote') : tr('Upvote anonymous question'),
-                    style: { minHeight: 40, padding: '0.3rem 0.6rem', border: '1px solid #38bdf8', borderRadius: 999, background: question.upvotedByViewer ? '#e0f2fe' : 'white', color: question.own ? '#94a3b8' : '#075985', fontWeight: 900, cursor: question.own ? 'default' : 'pointer' }
+                    style: { minHeight: 44, padding: '0.3rem 0.65rem', border: '1px solid #38bdf8', borderRadius: 999, background: question.upvotedByViewer ? '#e0f2fe' : 'white', color: question.own ? '#475569' : '#075985', fontWeight: 900, cursor: question.own ? 'default' : 'pointer' }
                   }, '▲ ' + question.upvoteCount)
-                ) : ce('div', { style: { marginTop: 5, color: question.status === 'dismissed' ? '#64748b' : '#b45309', fontSize: '0.7rem', fontWeight: 800 } }, question.status === 'dismissed' ? tr('Your question was dismissed.') : tr('Your question is held for teacher review.'))
+                ) : ce('div', { style: { marginTop: 5, color: question.status === 'dismissed' ? '#475569' : '#b45309', fontSize: '0.7rem', fontWeight: 800 } }, question.status === 'dismissed' ? tr('Your question was dismissed.') : tr('Your question is held for teacher review.'))
               );
             })
           ) : ce('p', { style: { margin: '0.65rem 0 0', padding: '0.6rem', borderRadius: 7, background: '#f8fafc', color: '#475569', fontSize: '0.76rem' } }, tr('No approved questions yet.'))
@@ -6947,16 +7316,26 @@
 
     const renderLiveSupportTray = function () {
       const qaAvailable = !!(sessionQaOptIn && sessionQaState && sessionQaState.enabled);
+      const qaApprovedCount = qaAvailable && Array.isArray(sessionQaState.questions)
+        ? sessionQaState.questions.filter(function (question) { return question && question.status === 'approved'; }).length
+        : 0;
+      const qaFeatured = qaAvailable && sessionQaState.featuredQuestion ? sessionQaState.featuredQuestion : null;
       const connectionLabel = connectionState === 'offline' ? tr('Offline') : connectionState === 'connected' ? tr('Connected') : connectionState === 'failed' ? tr('Direct connection unavailable') : connectionState === 'reconnecting' ? tr('Reconnecting') : tr('Connecting');
-      if (!supportTrayExpanded) return ce('aside', { 'aria-label': tr('Live session support'), style: { position: 'fixed', right: 'max(0.75rem, env(safe-area-inset-right))', bottom: 'max(0.75rem, env(safe-area-inset-bottom))', zIndex: 9998, width: 'min(420px, calc(100vw - 1.5rem))', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', padding: '0.5rem', border: '1px solid #c4b5fd', borderRadius: 999, background: 'rgba(255,255,255,0.98)', boxShadow: '0 10px 28px rgba(15,23,42,0.22)' } },
-        ce('span', { role: 'status', 'aria-label': connectionLabel, title: guestTransportLabel + ' - ' + connectionLabel, style: { width: 10, height: 10, flex: '0 0 10px', borderRadius: 999, background: connectionState === 'connected' ? '#16a34a' : connectionState === 'failed' ? '#dc2626' : '#f59e0b' } }),
+      if (!supportTrayExpanded) return ce('aside', { 'data-live-polling-root': 'true', 'aria-label': tr('Live session support'), style: { position: 'fixed', right: 'max(0.75rem, env(safe-area-inset-right))', bottom: 'max(0.75rem, env(safe-area-inset-bottom))', zIndex: 9998, width: 'min(440px, calc(100vw - 1.5rem))', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', padding: '0.5rem', border: '1px solid #c4b5fd', borderRadius: 999, background: 'rgba(255,255,255,0.98)', boxShadow: '0 10px 28px rgba(15,23,42,0.22)' } },
+        ce('span', { 'data-live-polling-conn-dot': 'true', role: 'status', 'aria-label': connectionLabel, title: guestTransportLabel + ' - ' + connectionLabel, style: { width: 10, height: 10, flex: '0 0 10px', borderRadius: 999, background: connectionState === 'connected' ? '#16a34a' : connectionState === 'failed' ? '#dc2626' : '#f59e0b' } }),
         connectionState !== 'connected' ? ce('span', { style: { color: '#92400e', fontSize: '0.72rem', fontWeight: 850 } }, connectionLabel) : null,
         ce('strong', { style: { color: '#312e81', fontSize: '0.72rem' } }, activePoll ? (activePoll.submissionsLocked ? tr('Teacher reviewing') : confirmationPending ? tr('Awaiting confirmation') : submitted ? tr(deliveryState === 'confirmed' ? 'Received by teacher' : 'Response sent') : tr('Activity ready')) : tr('Live session')),
         ce('span', { title: tr('Your teacher sees activity and progress signals, not your screen.'), style: { color: '#475569', fontSize: '0.61rem', fontWeight: 800 } }, tr('Activity visible · screen private')),
         helpRequested ? ce('span', { style: { padding: '0.15rem 0.35rem', borderRadius: 999, background: '#fee2e2', color: '#991b1b', fontSize: '0.61rem', fontWeight: 900 } }, tr('Help requested')) : null,
         connectionState !== 'connected' && connectionState !== 'offline' ? ce('button', { type: 'button', disabled: connectionState === 'connecting', onClick: retryConnection, style: { minHeight: 44, border: '1px solid #b45309', borderRadius: 999, color: '#92400e', background: 'white', padding: '0.3rem 0.6rem', fontWeight: 800 } }, tr('Retry connection')) : null,
-        activePoll ? ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 40, marginLeft: 'auto', padding: '0.3rem 0.55rem', border: '1px solid #2563eb', borderRadius: 999, background: 'white', color: '#1d4ed8', fontWeight: 900, fontSize: '0.66rem', cursor: 'pointer' } }, tr('Open activity')) : null,
-        ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(true); }, 'aria-expanded': false, style: { minWidth: 40, minHeight: 40, marginLeft: activePoll ? 0 : 'auto', border: '1px solid #7c3aed', borderRadius: 999, background: '#f5f3ff', color: '#6d28d9', fontWeight: 900, fontSize: '0.66rem', cursor: 'pointer' } }, teacherCheckInForCurrentSupport ? tr('Check in') : tr('Support'))
+        qaAvailable ? ce('button', {
+          type: 'button',
+          onClick: function () { setSessionQaViewOpen(true); setSessionQaNotice(null); },
+          'aria-label': qaFeatured ? tr('Open featured live Q&A question') : tr('Open live questions and answers'),
+          style: { minHeight: 44, padding: '0.3rem 0.65rem', border: '1px solid ' + (qaFeatured ? '#d97706' : '#0284c7'), borderRadius: 999, background: qaFeatured ? '#fef3c7' : '#e0f2fe', color: qaFeatured ? '#92400e' : '#075985', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' }
+        }, qaFeatured ? tr('★ Featured Q&A') : (tr('Ask / Q&A') + (qaApprovedCount ? ' · ' + qaApprovedCount : ''))) : null,
+        activePoll ? ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 44, marginLeft: 'auto', padding: '0.3rem 0.6rem', border: '1px solid #2563eb', borderRadius: 999, background: 'white', color: '#1d4ed8', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Open activity')) : null,
+        ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(true); }, 'aria-expanded': false, style: { minWidth: 44, minHeight: 44, marginLeft: (activePoll || qaAvailable) ? 0 : 'auto', border: '1px solid #7c3aed', borderRadius: 999, background: '#f5f3ff', color: '#6d28d9', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' } }, teacherCheckInForCurrentSupport ? tr('Check in') : tr('Support'))
       );
       return ce('aside', { 'data-live-polling-root': 'true', 'aria-label': tr('Live session support'), style: { position: 'fixed', right: 'max(0.75rem, env(safe-area-inset-right))', bottom: 'max(0.75rem, env(safe-area-inset-bottom))', zIndex: 9998, width: 'min(360px, calc(100vw - 1.5rem))', boxSizing: 'border-box', padding: '0.75rem', border: '1px solid #c4b5fd', borderRadius: 12, background: 'rgba(255,255,255,0.98)', boxShadow: '0 14px 36px rgba(15,23,42,0.24)' } },
         ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 } },
@@ -6964,7 +7343,7 @@
             ce('strong', { style: { display: 'block', color: '#312e81', fontSize: '0.82rem' } }, tr('Live session')),
             ce('span', { role: 'status', 'aria-live': 'polite', style: { color: connectionState === 'connected' ? '#166534' : connectionState === 'failed' ? '#b91c1c' : '#b45309', fontSize: '0.63rem', fontWeight: 900 } }, guestTransportLabel + ' · ' + connectionLabel)
           ),
-          ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(false); }, 'aria-expanded': true, 'aria-label': tr('Collapse live session support'), style: { minWidth: 40, minHeight: 40, border: '1px solid #c4b5fd', borderRadius: 999, background: 'white', color: '#6d28d9', fontWeight: 900, cursor: 'pointer' } }, tr('Collapse'))
+          ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(false); }, 'aria-expanded': true, 'aria-label': tr('Collapse live session support'), style: { minWidth: 44, minHeight: 44, border: '1px solid #c4b5fd', borderRadius: 999, background: 'white', color: '#6d28d9', fontWeight: 900, cursor: 'pointer' } }, tr('Collapse'))
         ),
         renderConnectionRecovery(), renderResponseDelivery(),
         activePoll ? ce('section', { style: { marginTop: 7, padding: '0.55rem', border: '1px solid #bfdbfe', borderRadius: 7, background: '#eff6ff' } },
@@ -6972,9 +7351,9 @@
           ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.68rem', lineHeight: 1.35, overflowWrap: 'anywhere' } }, activePoll.prompt),
           !submitted ? ce('span', { style: { display: 'block', marginTop: 3, color: '#1d4ed8', fontSize: '0.64rem', fontWeight: 800 } }, tr('Your draft is saved only in this browser session.')) : null,
           ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 44, width: '100%', marginTop: 6, padding: '0.4rem 0.6rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: '#1d4ed8', fontWeight: 900, cursor: 'pointer' } }, submitted ? tr('Return to activity') : tr('Continue activity'))
-        ) : ce('p', { style: { margin: '0.5rem 0 0', color: '#64748b', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('No poll is open. You can still request private support or respond to a teacher check-in.')),
-        teacherCheckInForCurrentSupport ? ce('section', { role: 'status', 'aria-live': 'assertive', 'aria-label': tr('Private teacher check-in'), style: { marginTop: 7, padding: '0.55rem', border: '2px solid #7c3aed', borderRadius: 7, background: '#f5f3ff', color: '#4c1d95' } },
-          ce('strong', { style: { display: 'block', fontSize: '0.72rem' } }, tr('Your teacher is checking in privately.')),
+        ) : ce('p', { style: { margin: '0.5rem 0 0', color: '#475569', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('No poll is open. You can still request private support or respond to a teacher check-in.')),
+        teacherCheckInForCurrentSupport ? ce('section', { 'aria-label': tr('Private teacher check-in'), style: { marginTop: 7, padding: '0.55rem', border: '2px solid #7c3aed', borderRadius: 7, background: '#f5f3ff', color: '#4c1d95' } },
+          ce('strong', { role: 'status', 'aria-live': 'assertive', style: { display: 'block', fontSize: '0.72rem' } }, tr('Your teacher is checking in privately.')),
           ce('p', { style: { margin: '0.25rem 0 0', fontSize: '0.67rem', lineHeight: 1.35 } }, teacherCheckIn.status === 'received' ? tr('Share only whether you are continuing or would like support.') : teacherCheckIn.status === 'help' ? tr('Your teacher can see that you would like help.') : tr('Your teacher can see that you are working.')),
           teacherCheckIn.status === 'received' ? ce('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 6 } },
             ce('button', { type: 'button', onClick: function () { answerTeacherCheckIn('working'); }, disabled: connectionState !== 'connected', style: { minHeight: 44, padding: '0.35rem', border: '1px solid #16a34a', borderRadius: 6, background: 'white', color: '#166534', fontWeight: 850 } }, tr("I'm working")),
@@ -6983,7 +7362,7 @@
         ) : null,
         renderStudentPrivacyNotice(),
         ce('div', { style: { display: 'grid', gridTemplateColumns: qaAvailable ? '1fr 1fr' : '1fr', gap: 5, marginTop: 7 } },
-          ce('button', { type: 'button', onClick: toggleHelpRequest, disabled: connectionState !== 'connected', 'aria-pressed': helpRequested, style: { minHeight: 44, padding: '0.4rem', border: '1px solid ' + (helpRequested ? '#dc2626' : '#7c3aed'), borderRadius: 6, background: helpRequested ? '#fef2f2' : 'white', color: connectionState === 'connected' ? (helpRequested ? '#b91c1c' : '#6d28d9') : '#94a3b8', fontWeight: 900, cursor: connectionState === 'connected' ? 'pointer' : 'default' } }, helpRequested ? tr('Cancel help request') : tr('Request help')),
+          ce('button', { type: 'button', onClick: toggleHelpRequest, disabled: connectionState !== 'connected', 'aria-pressed': helpRequested, style: { minHeight: 44, padding: '0.4rem', border: '1px solid ' + (helpRequested ? '#dc2626' : '#7c3aed'), borderRadius: 6, background: helpRequested ? '#fef2f2' : 'white', color: connectionState === 'connected' ? (helpRequested ? '#b91c1c' : '#6d28d9') : '#475569', fontWeight: 900, cursor: connectionState === 'connected' ? 'pointer' : 'default' } }, helpRequested ? tr('Cancel help request') : tr('Request help')),
           qaAvailable ? ce('button', { type: 'button', onClick: function () { setSessionQaViewOpen(true); setSessionQaNotice(null); }, style: { minHeight: 44, padding: '0.4rem', border: '1px solid #38bdf8', borderRadius: 6, background: 'white', color: '#075985', fontWeight: 900, cursor: 'pointer' } }, tr('Ask / Q&A')) : null
         ),
         submitNotice ? ce('p', { role: 'status', 'aria-live': 'polite', style: { margin: '0.5rem 0 0', color: '#92400e', fontSize: '0.67rem', lineHeight: 1.35 } }, submitNotice) : null
@@ -6991,7 +7370,11 @@
     };
 
     const pollDialogVisible = !!(enabled && activePoll && !pollMinimized && !peerVoteResults && !peerShowcase && !sharedResults && !sessionQaViewOpen);
+    const peerShowcaseVisible = !!(enabled && peerShowcase && !peerVoteResults);
+    const sessionQaDialogVisible = !!(enabled && sessionQaViewOpen && sessionQaOptIn && sessionQaState && sessionQaState.enabled && !peerVoteResults && !peerShowcase && !sharedResults);
     useLivePollingDialogFocus(pollDialogRef, pollDialogVisible, function () { setPollMinimized(true); }, null);
+    useLivePollingDialogFocus(peerShowcaseDialogRef, peerShowcaseVisible, null, null);
+    useLivePollingDialogFocus(sessionQaDialogRef, sessionQaDialogVisible, function () { setSessionQaViewOpen(false); setSessionQaNotice(null); }, null);
     useLivePollingDialogFocus(resultsDialogRef, !!(enabled && (peerVoteResults || (!peerShowcase && sharedResults))), function () { setPeerVoteResults(null); setSharedResults(null); }, null);
     if (!enabled) return null;
     if (peerVoteResults) return renderPeerVoteResults(peerVoteResults);
@@ -7092,8 +7475,8 @@
         renderConnectionRecovery(), renderResponseDelivery(),
         renderStudentPrivacyNotice(),
         activePoll.submissionsLocked ? ce('div', { role: 'status', 'aria-live': 'polite', style: { margin: '0 0 0.75rem', padding: '0.6rem', border: '1px solid #fcd34d', borderRadius: 7, background: '#fffbeb', color: '#78350f', fontSize: '0.74rem', fontWeight: 800, lineHeight: 1.4 } }, tr('The teacher paused new submissions while reviewing. Your draft stays in this browser, and you can submit if collecting resumes.')) : null,
-        teacherCheckInForCurrentSupport ? ce('section', { role: 'status', 'aria-live': 'assertive', 'aria-label': tr('Private teacher check-in'), style: { margin: '0 0 0.8rem', padding: '0.7rem', border: '2px solid #7c3aed', borderRadius: 9, background: '#f5f3ff', color: '#4c1d95' } },
-          ce('strong', { style: { display: 'block', fontSize: '0.78rem' } }, tr('Your teacher is checking in privately.')),
+        teacherCheckInForCurrentSupport ? ce('section', { 'aria-label': tr('Private teacher check-in'), style: { margin: '0 0 0.8rem', padding: '0.7rem', border: '2px solid #7c3aed', borderRadius: 9, background: '#f5f3ff', color: '#4c1d95' } },
+          ce('strong', { role: 'status', 'aria-live': 'assertive', style: { display: 'block', fontSize: '0.78rem' } }, tr('Your teacher is checking in privately.')),
           ce('p', { style: { margin: '0.3rem 0 0', fontSize: '0.74rem', lineHeight: 1.4 } }, teacherCheckIn.status === 'received' ? tr('Let your teacher know whether you are continuing or would like support. Your response content is not shared by this check-in.') : teacherCheckIn.status === 'help' ? tr('Your teacher can now see that you would like help.') : tr('Your teacher can now see that you are working.')),
           teacherCheckIn.status === 'received' ? ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 7, marginTop: 8 } },
             ce('button', { type: 'button', onClick: function () { answerTeacherCheckIn('working'); }, disabled: connectionState !== 'connected', style: { minHeight: 44, padding: '0.45rem 0.65rem', border: '1px solid #16a34a', borderRadius: 6, background: 'white', color: '#166534', fontWeight: 850, cursor: connectionState === 'connected' ? 'pointer' : 'default' } }, tr("I'm working")),
@@ -7122,6 +7505,7 @@
           }, tr('Revise using this feedback')) : studentFeedback ? ce('p', { style: { margin: '0.55rem 0 0 0', fontSize: '0.75rem', fontWeight: 700 } }, tr('Feedback cycle complete.')) : null
         ) : ce('div', { style: { padding: '0.75rem', background: '#dcfce7', color: '#166534', borderRadius: 8, fontWeight: 600 } },
           ce('div', null, tr(deliveryState === 'confirmed' ? 'Response received by teacher. Waiting for the next activity.' : 'Response sent. Waiting for the teacher to close this poll.')),
+          submittedResponse !== '' && submittedResponse != null ? ce('div', { style: { marginTop: 6, padding: '0.45rem 0.55rem', borderRadius: 6, background: 'rgba(255,255,255,0.88)', border: '1px solid #86efac', color: '#14532d', fontSize: '0.78rem', fontWeight: 700, overflowWrap: 'anywhere' } }, tr('Your answer:') + ' ' + String(submittedResponse)) : null,
           activePoll.type === 'wordcloud' ? ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 6, marginTop: 8 } },
             ce('button', {
               type: 'button',

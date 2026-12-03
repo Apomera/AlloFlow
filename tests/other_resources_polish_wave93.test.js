@@ -146,10 +146,10 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
     window.__alloScrollLockState = { count: 0, prev: '' };
   });
 
-  it('maine_sld_practice_module.js: 4-way parity, AST 64/64 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
+  it('maine_sld_practice_module.js: 4-way parity, AST 66/66 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('maine_sld_practice_module.js');
     const ast = auditModuleAst('maine_sld_practice_module.js');
-    expect(ast.reactBtnTotal).toBe(64);
+    expect(ast.reactBtnTotal).toBe(66);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 
@@ -201,10 +201,10 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('speech_setup_module.js: 4-way parity, AST 32/32 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
+  it('speech_setup_module.js: 4-way parity, AST 34/34 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('speech_setup_module.js');
     const ast = auditModuleAst('speech_setup_module.js');
-    expect(ast.reactBtnTotal).toBe(32);
+    expect(ast.reactBtnTotal).toBe(34);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

@@ -419,10 +419,130 @@
     });
   }
 
+  var QUICK_BOARDS = [
+    {
+      id: 'qb_token_economy',
+      quickBoard: true,
+      tokenBoard: true,
+      tokenTotal: 5,
+      tokenPrompt: 'I am working for...',
+      name: 'Token Economy ("I am working for...")',
+      audience: 'Quick Board \u00b7 5-Star Reinforcement',
+      gridLayout: '4x4',
+      summary: '5-token star reinforcement strip paired with 8 customizable reward choice tiles for positive behavior support.',
+      title: 'Token Economy \u2014 I Am Working For...',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'token_choices',
+          name: 'I Am Working For...',
+          kind: 'fringe',
+          tiles: [
+            { id: 'tk1', label: 'Take a break', speak: 'I am working for take a break', category: 'verb', symbol: '\u23F8' },
+            { id: 'tk2', label: 'Draw', speak: 'I am working for draw', category: 'verb', symbol: '\u270F' },
+            { id: 'tk3', label: 'Read a book', speak: 'I am working for read a book', category: 'noun', symbol: '\uD83D\uDCD6' },
+            { id: 'tk4', label: 'Play a game', speak: 'I am working for play a game', category: 'verb', symbol: '\uD83C\uDFB2' },
+            { id: 'tk5', label: 'Music time', speak: 'I am working for music time', category: 'noun', symbol: '\u266B' },
+            { id: 'tk6', label: 'Choose a seat', speak: 'I am working for choose a seat', category: 'verb', symbol: '\uD83E\uDE91' },
+            { id: 'tk7', label: 'Helper job', speak: 'I am working for helper job', category: 'noun', symbol: '\u2B50' },
+            { id: 'tk8', label: 'Free time', speak: 'I am working for free time', category: 'descriptor', symbol: '\u23F1' },
+          ],
+        },
+        {
+          id: 'token_stars',
+          name: '5-Token Star Strip',
+          kind: 'core',
+          tiles: [
+            { id: 'ts1', label: 'Star 1', speak: 'One star earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts2', label: 'Star 2', speak: 'Two stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts3', label: 'Star 3', speak: 'Three stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts4', label: 'Star 4', speak: 'Four stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts5', label: 'Star 5', speak: 'Five stars earned. Time for my choice!', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts6', label: 'I am working for', speak: 'I am working for', category: 'pronoun', symbol: '\u27A1' },
+            { id: 'ts7', label: 'Almost done', speak: 'I am almost done', category: 'descriptor', symbol: '\u2713' },
+            { id: 'ts8', label: 'Ready', speak: 'I am ready to work', category: 'social', symbol: '\uD83D\uDC4D' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qb_sensory_needs',
+      quickBoard: true,
+      name: 'Sensory Needs',
+      audience: 'Quick Board \u00b7 Desk Reference',
+      gridLayout: '5x4',
+      summary: '10 concrete sensory communication buttons (noise, light, break, fidget, movement, and water) for quick non-verbal advocacy.',
+      title: 'Sensory Needs Quick Board',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'sensory_needs',
+          name: 'Sensory Needs',
+          kind: 'fringe',
+          tiles: [
+            { id: 'qsn1', label: 'Too loud', speak: 'It is too loud', category: 'descriptor', symbol: '\uD83D\uDD07' },
+            { id: 'qsn2', label: 'Need headphones', speak: 'I need headphones', category: 'noun', symbol: '\uD83C\uDFA7' },
+            { id: 'qsn3', label: 'Too bright', speak: 'It is too bright', category: 'descriptor', symbol: '\u2600' },
+            { id: 'qsn4', label: 'Need a break', speak: 'I need a break', category: 'verb', symbol: '\u23F8' },
+            { id: 'qsn5', label: 'Fidget tool', speak: 'I need a fidget tool', category: 'noun', symbol: '\u25CE' },
+            { id: 'qsn6', label: 'Deep breath', speak: 'I need a deep breath', category: 'verb', symbol: '\u2248' },
+            { id: 'qsn7', label: 'Quiet spot', speak: 'I need a quiet spot', category: 'noun', symbol: '\u2302' },
+            { id: 'qsn8', label: 'Stand up', speak: 'I need to stand up', category: 'verb', symbol: '\u2191' },
+            { id: 'qsn9', label: 'Heavy work', speak: 'I need heavy work', category: 'verb', symbol: '\u270B' },
+            { id: 'qsn10', label: 'Water', speak: 'I need water', category: 'noun', symbol: '\uD83D\uDCA7' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qb_communication_repair',
+      quickBoard: true,
+      name: 'Communication Repair',
+      audience: 'Quick Board \u00b7 Self-Advocacy',
+      gridLayout: '4x4',
+      summary: '8 self-advocacy buttons to pause, request repetition, ask for extra processing time, or clarify meaning.',
+      title: 'Communication Repair Quick Board',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'comm_repair',
+          name: 'Communication Repair',
+          kind: 'core',
+          tiles: [
+            { id: 'qcr1', label: 'Say that again', speak: 'Please say that again', category: 'social', symbol: '\u21BA' },
+            { id: 'qcr2', label: 'Wait please', speak: 'Wait please', category: 'social', symbol: '\u23F3' },
+            { id: 'qcr3', label: 'I need more time', speak: 'I need more time', category: 'verb', symbol: '\u23F1' },
+            { id: 'qcr4', label: 'Show me', speak: 'Please show me', category: 'verb', symbol: '\uD83D\uDC40' },
+            { id: 'qcr5', label: 'Help me', speak: 'Please help me', category: 'verb', symbol: '\uD83E\uDD1D' },
+            { id: 'qcr6', label: 'Different word', speak: 'Let me try a different word', category: 'noun', symbol: '\u21C4' },
+            { id: 'qcr7', label: "I don't understand", speak: "I don't understand", category: 'question', symbol: '?' },
+            { id: 'qcr8', label: "That's not what I meant", speak: "That's not what I meant", category: 'social', symbol: '\u2717' },
+          ],
+        },
+      ],
+    },
+  ];
+
+  function quickBoards() {
+    return QUICK_BOARDS.map(function (s) {
+      return Object.assign({}, s, {
+        defaultHomeLanguages: Array.isArray(s.defaultHomeLanguages) ? s.defaultHomeLanguages.slice() : [],
+        folders: normalizeFolders(s.folders),
+      });
+    });
+  }
+
   function starterById(id) {
     var want = str(id).trim();
     for (var i = 0; i < STARTERS.length; i++) {
       if (STARTERS[i].id === want) return starters()[i];
+    }
+    var qbs = quickBoards();
+    for (var j = 0; j < qbs.length; j++) {
+      if (qbs[j].id === want) return qbs[j];
     }
     return starters()[0];
   }
@@ -1819,6 +1939,8 @@
       mode: 'practice',
       language: lang,
       deviceVoice: true,
+      nativeSwitchScan: true,
+      skipStartScreen: o.skipStartScreen === true ? true : undefined,
       activityTitles: { aac_board: title },
       images: Object.keys(images).length ? images : undefined,
       audio: Object.keys(audio).length ? audio : undefined,
@@ -2020,6 +2142,7 @@
     EXTRA_CSS: EXTRA_CSS,
     ADAPTERS: ADAPTERS,
     starters: starters,
+    quickBoards: quickBoards,
     starterById: starterById,
     normalizeFolders: normalizeFolders,
     validateMediaDataUri: validateMediaDataUri,

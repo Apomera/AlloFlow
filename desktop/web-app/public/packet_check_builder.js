@@ -502,9 +502,15 @@
     if (code.length > 64) throw new Error('The teacher code can have 64 characters at most.');
     var spoken = o.directions ? directionsFor(lesson, loader, o.directions, o.labels) : null;
     var labels = o.labels && typeof o.labels === 'object' ? safeLabelCopy(o.labels) : null, options = { teacherCode: code || null };
+    var rawLangs = o.homeLanguages != null ? o.homeLanguages : lesson.homeLanguages;
+    var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
+    var sb = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
     if (o.stationMode === true || lesson.stationMode === true) {
       options.stationMode = true;
-      var sb = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+      if (sb) options.stationBilingual = sb;
+    }
+    if (hasLangs) {
+      options.homeLanguages = rawLangs;
       if (sb) options.stationBilingual = sb;
     }
     if (spoken) {
@@ -628,7 +634,7 @@
   }
 
   function sortLiteracyGrades(grades) {
-    var order = ['K', '1', '2', '3', '3-5', '4', '5'];
+    var order = ['K', '1', '2', '3', '3-5', '4', '5', '6-8'];
     return grades.slice().sort(function (a, b) {
       var ia = order.indexOf(a), ib = order.indexOf(b);
       if (ia >= 0 && ib >= 0) return ia - ib;

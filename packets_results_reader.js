@@ -103,44 +103,59 @@
   var READ_ALONG_ACTIVITIES = {
     read_along: ['Read along', 'read_along'],
   };
+  var EXTENDED_STRANDS = [
+    ['visual_math', 'Visual math'],
+    ['stem_labs', 'STEM labs'],
+    ['choice_writing', 'Choice, sort & writing'],
+    ['life_skills', 'Life skills & transition'],
+    ['aac_sel', 'AAC & focus toolkits'],
+    ['literacy_fluency', 'Literacy fluency & Maze'],
+    ['compiled_activities', 'Compiled activities'],
+  ];
   var EXTENDED_ACTIVITIES = {
-    concept_sort: ['Concept Sort', OTHER_STRAND[0]],
-    sequence_order: ['Sequencing & Timeline', OTHER_STRAND[0]],
-    tiered_writing: ['Tiered Writing', OTHER_STRAND[0]],
-    choice_board: ['UDL Choice Board', OTHER_STRAND[0]],
-    maze_reading: ['Maze Reading', OTHER_STRAND[0]],
-    manip_base_ten: ['Base-10 Blocks', OTHER_STRAND[0]],
-    manip_fraction_bars: ['Fraction Bars', OTHER_STRAND[0]],
-    manip_number_line: ['Number Line', OTHER_STRAND[0]],
-    manip_balance_scale: ['Balance Scale', OTHER_STRAND[0]],
-    stem_circuit: ['Circuit Lab', OTHER_STRAND[0]],
-    stem_data_explorer: ['Data Explorer Lab', OTHER_STRAND[0]],
-    stem_geometry_grid: ['Geometry Grid Lab', OTHER_STRAND[0]],
-    life_money: ['Making Change & Budgeting', OTHER_STRAND[0]],
-    life_transit: ['Transit & Schedules', OTHER_STRAND[0]],
-    life_kitchen: ['Kitchen & Home Routines', OTHER_STRAND[0]],
+    concept_sort: ['Concept Sort', 'choice_writing'],
+    sequence_order: ['Sequencing & Timeline', 'choice_writing'],
+    tiered_writing: ['Tiered Writing', 'choice_writing'],
+    choice_board: ['UDL Choice Board', 'choice_writing'],
+    maze_reading: ['Maze Reading', 'literacy_fluency'],
+    manip_base_ten: ['Base-10 Blocks', 'visual_math'],
+    manip_fraction_bars: ['Fraction Bars', 'visual_math'],
+    manip_number_line: ['Number Line', 'visual_math'],
+    manip_balance_scale: ['Balance Scale', 'visual_math'],
+    manip_clock: ['Analog Clock & Elapsed Time', 'visual_math'],
+    manip_area_model: ['Area Model & Partial Products', 'visual_math'],
+    stem_circuit: ['Circuit Lab', 'stem_labs'],
+    stem_data_explorer: ['Data Explorer Lab', 'stem_labs'],
+    stem_geometry_grid: ['Geometry Grid Lab', 'stem_labs'],
+    stem_forces_lever: ['Forces & Simple Machines Lab', 'stem_labs'],
+    life_money: ['Making Change & Budgeting', 'life_skills'],
+    life_transit: ['Transit & Schedules', 'life_skills'],
+    life_kitchen: ['Kitchen & Home Routines', 'life_skills'],
     sound_check: ['Sound Skills Check', 'hearing_sounds'],
+    sound_skills_check: ['Sound Skills Check', 'hearing_sounds'],
     word_reading_cat: ['Adaptive Word Reading Check', 'hearing_sounds'],
-    life_laundry: ['Laundry & Care Sorting', OTHER_STRAND[0]],
-    life_signs: ['Community & Emergency Signs', OTHER_STRAND[0]],
-    aac_board: ['AAC Communication Board', OTHER_STRAND[0]],
-    sel_first_then: ['First-Then & Checklist', OTHER_STRAND[0]],
-    sel_focus_timer: ['Visual Focus Timer', OTHER_STRAND[0]],
-    sel_calm_toolkit: ['Calm-Down Strategy Cards', OTHER_STRAND[0]],
-    sel_udl_reflect: ['UDL Reflection & Goal Check', OTHER_STRAND[0]],
-    compiled_quiz: ['Quiz Activity', OTHER_STRAND[0]],
-    compiled_cloze: ['Fill-in-the-Blank Activity', OTHER_STRAND[0]],
-    branching_adventure: ['Branching Adventure', OTHER_STRAND[0]],
-    anchor_study: ['Anchor Study Guide', OTHER_STRAND[0]],
-    playlist_roadmap: ['Unit Roadmap', OTHER_STRAND[0]],
-    nwf: ['Nonsense Word Fluency (NWF)', OTHER_STRAND[0]],
-    lnf: ['Letter Naming Fluency (LNF)', OTHER_STRAND[0]],
-    ran: ['Rapid Automatized Naming (RAN)', OTHER_STRAND[0]],
-    orf: ['Oral Reading Fluency (ORF)', OTHER_STRAND[0]],
-    cbm_nwf: ['Nonsense Word Fluency (NWF)', OTHER_STRAND[0]],
-    cbm_lnf: ['Letter Naming Fluency (LNF)', OTHER_STRAND[0]],
-    cbm_ran: ['Rapid Automatized Naming (RAN)', OTHER_STRAND[0]],
-    cbm_orf: ['Oral Reading Fluency (ORF)', OTHER_STRAND[0]],
+    life_laundry: ['Laundry & Care Sorting', 'life_skills'],
+    life_signs: ['Community & Emergency Signs', 'life_skills'],
+    life_calendar: ['Calendar & Appointment Planning', 'life_skills'],
+    aac_board: ['AAC Communication Board', 'aac_sel'],
+    sel_first_then: ['First-Then & Checklist', 'aac_sel'],
+    sel_task_chunks: ['Step-by-Step Task Breakdown', 'aac_sel'],
+    sel_focus_timer: ['Visual Focus Timer', 'aac_sel'],
+    sel_calm_toolkit: ['Calm-Down Strategy Cards', 'aac_sel'],
+    sel_udl_reflect: ['UDL Reflection & Goal Check', 'aac_sel'],
+    compiled_quiz: ['Quiz Activity', 'compiled_activities'],
+    compiled_cloze: ['Fill-in-the-Blank Activity', 'compiled_activities'],
+    branching_adventure: ['Branching Adventure', 'compiled_activities'],
+    anchor_study: ['Anchor Study Guide', 'compiled_activities'],
+    playlist_roadmap: ['Unit Roadmap', 'compiled_activities'],
+    nwf: ['Nonsense Word Fluency (NWF)', 'literacy_fluency'],
+    lnf: ['Letter Naming Fluency (LNF)', 'literacy_fluency'],
+    ran: ['Rapid Automatized Naming (RAN)', 'literacy_fluency'],
+    orf: ['Oral Reading Fluency (ORF)', 'literacy_fluency'],
+    cbm_nwf: ['Nonsense Word Fluency (NWF)', 'literacy_fluency'],
+    cbm_lnf: ['Letter Naming Fluency (LNF)', 'literacy_fluency'],
+    cbm_ran: ['Rapid Automatized Naming (RAN)', 'literacy_fluency'],
+    cbm_orf: ['Oral Reading Fluency (ORF)', 'literacy_fluency'],
   };
   var EXTENDED_MEASURES = {
     maze_correct_3m: 'CBM-Maze (3 min)',
@@ -150,14 +165,18 @@
     manip_fraction_bars: 'Fraction Bars check',
     manip_number_line: 'Number Line check',
     manip_balance_scale: 'Balance Scale check',
+    manip_clock: 'Analog Clock & Elapsed Time check',
+    manip_area_model: 'Area Model & Partial Products check',
     stem_circuit: 'Circuit Lab check',
     stem_data_explorer: 'Data Explorer check',
     stem_geometry_grid: 'Geometry Lab check',
+    stem_forces_lever: 'Forces & Simple Machines check',
     life_money: 'Money & Budgeting check',
     life_transit: 'Transit Schedule check',
     life_kitchen: 'Kitchen Routines check',
     life_laundry: 'Laundry Sorting check',
     life_signs: 'Community Signs check',
+    life_calendar: 'Calendar & Appointment Planning check',
     compiled_quiz: 'Quiz check',
     compiled_cloze: 'Cloze check',
     audio_companion: 'Audio Companion check',
@@ -197,7 +216,7 @@
   };
   var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_orf_wcpm: true };
   // Every group a practice result is counted in, in the order they are shown.
-  var GROUPS = STRANDS.concat(MATH_STRANDS, VOCAB_STRANDS, SYMBOL_STRANDS, READ_ALONG_STRANDS, [OTHER_STRAND]);
+  var GROUPS = STRANDS.concat(MATH_STRANDS, VOCAB_STRANDS, SYMBOL_STRANDS, READ_ALONG_STRANDS, EXTENDED_STRANDS, [OTHER_STRAND]);
   // The check measures and their units, named as the check files name them (packet_check_builder.js
   // MEASURES, and check_unit_* in the take-home loader). The test compares these too.
   var MEASURES = { quantity_discrimination: 'Quantity Discrimination', missing_number: 'Missing Number', math_dcpm: 'Math Fluency' };
@@ -394,7 +413,7 @@
     var plain = String(id).replace(/_/g, ' ').trim();
     return plain.charAt(0).toUpperCase() + plain.slice(1);
   }
-  function strandOf(id) { return own(ACTIVITIES, id) ? ACTIVITIES[id][1] : own(MATH_ACTIVITIES, id) ? MATH_ACTIVITIES[id][1] : own(VOCAB_ACTIVITIES, id) ? VOCAB_ACTIVITIES[id][1] : own(SYMBOL_ACTIVITIES, id) ? SYMBOL_ACTIVITIES[id][1] : own(READ_ALONG_ACTIVITIES, id) ? READ_ALONG_ACTIVITIES[id][1] : OTHER_STRAND[0]; }
+  function strandOf(id) { return own(ACTIVITIES, id) ? ACTIVITIES[id][1] : own(MATH_ACTIVITIES, id) ? MATH_ACTIVITIES[id][1] : own(VOCAB_ACTIVITIES, id) ? VOCAB_ACTIVITIES[id][1] : own(SYMBOL_ACTIVITIES, id) ? SYMBOL_ACTIVITIES[id][1] : own(READ_ALONG_ACTIVITIES, id) ? READ_ALONG_ACTIVITIES[id][1] : own(EXTENDED_ACTIVITIES, id) ? EXTENDED_ACTIVITIES[id][1] : OTHER_STRAND[0]; }
   // A file that folds a few new facts in among known ones (math_rehearsal; any file whose item ids end
   // in -new or -known) is counted again for the new ones: most of its items are known facts, so the
   // overall first-try count says little about how the new ones are going.
@@ -1933,7 +1952,7 @@
     VOCAB_STRANDS: VOCAB_STRANDS.map(function (row) { return row.slice(); }), VOCAB_ACTIVITIES: VOCAB_ACTIVITIES, VOCAB_MEASURES: VOCAB_MEASURES,
     SYMBOL_STRANDS: SYMBOL_STRANDS.map(function (row) { return row.slice(); }), SYMBOL_ACTIVITIES: SYMBOL_ACTIVITIES, SYMBOL_MEASURES: SYMBOL_MEASURES,
     READ_ALONG_STRANDS: READ_ALONG_STRANDS.map(function (row) { return row.slice(); }), READ_ALONG_ACTIVITIES: READ_ALONG_ACTIVITIES,
-    EXTENDED_ACTIVITIES: EXTENDED_ACTIVITIES, EXTENDED_MEASURES: EXTENDED_MEASURES, EXTENDED_MEASURE_UNITS: EXTENDED_MEASURE_UNITS, EXTENDED_UNITS: EXTENDED_UNITS,
+    EXTENDED_STRANDS: EXTENDED_STRANDS.map(function (row) { return row.slice(); }), EXTENDED_ACTIVITIES: EXTENDED_ACTIVITIES, EXTENDED_MEASURES: EXTENDED_MEASURES, EXTENDED_MEASURE_UNITS: EXTENDED_MEASURE_UNITS, EXTENDED_UNITS: EXTENDED_UNITS,
     MEASURE_UNITS: MEASURE_UNITS, REASONS: REASONS,
     read: read, refuse: refuse, parseCsv: parseCsv, readCsv: readCsv, readJson: readJson, finish: finish, fnv1a: fnv1a, sha256: sha256, stamp: stamp, sheetStamp: sheetStamp, csvCell: csvCell,
     labelKey: labelKey, looksAlike: looksAlike, pairKey: pairKey, middle: middle, addUp: addUp, learnerSeries: learnerSeries, wrongAnswers: wrongAnswers, checkMissedItems: checkMissedItems,

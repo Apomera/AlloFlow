@@ -5,11 +5,11 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 300,
     "unitCount": 8,
     "officialTopicCount": 48,
     "coveredTopicCount": 48,
-    "bankCount": 44,
+    "bankCount": 60,
     "chapterCount": 8,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -17,34 +17,36 @@
     "kcTiedOrLongerRate": 0,
     "flashcardCount": 24,
     "workshopCount": 5,
-    "verifiedMathRoutineCount": 78,
+    "verifiedMathRoutineCount": 112,
+    "crossPackOverlapCount": 0,
+    "minItemsPerTopic": 6,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      75,
+      75,
+      75,
+      75
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "9b069b5025c1ed9cb3babf82197796ebb44aaad62473a840eadcabb11b732894",
-    "librarySha256": "e00e0e89fd3d6f96ec0627d6d4d023f1de37b1aaafdc7155b121379a7290820c"
+    "packSha256": "7bae96355cfd269b5f1553565b7ab138cbc90359ceb7f1eae8eb85f7686546ce",
+    "librarySha256": "11a5f1afd774bb89b71a70a42a4818eb797dd79e0539454080125a6bb9b9eb3c"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "9b069b5025c1ed9cb3babf82197796ebb44aaad62473a840eadcabb11b732894",
-      "deploySha256": "9b069b5025c1ed9cb3babf82197796ebb44aaad62473a840eadcabb11b732894"
+      "sourceSha256": "7bae96355cfd269b5f1553565b7ab138cbc90359ceb7f1eae8eb85f7686546ce",
+      "deploySha256": "7bae96355cfd269b5f1553565b7ab138cbc90359ceb7f1eae8eb85f7686546ce"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "e00e0e89fd3d6f96ec0627d6d4d023f1de37b1aaafdc7155b121379a7290820c",
-      "deploySha256": "e00e0e89fd3d6f96ec0627d6d4d023f1de37b1aaafdc7155b121379a7290820c"
+      "sourceSha256": "11a5f1afd774bb89b71a70a42a4818eb797dd79e0539454080125a6bb9b9eb3c",
+      "deploySha256": "11a5f1afd774bb89b71a70a42a4818eb797dd79e0539454080125a6bb9b9eb3c"
     }
   ],
   "signals": [
@@ -56,13 +58,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 8 official AP Music Theory CED units (1-8), 48 official topics (1.1-8.3), public weight ranges, and 4 Course Skills are covered.",
+      "description": "All 8 official AP Music Theory CED units (1-8), 48 official topics (1.1-8.3, >= 6 items/topic), public weight ranges, and 4 Course Skills are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },
@@ -128,13 +130,13 @@
     },
     {
       "id": "quantitative-verification",
-      "description": "Programmatic verification of >= 65 AP Music Theory pitch-class/semitone/SATB routines passes 100%.",
+      "description": "Programmatic verification of >= 105 AP Music Theory pitch-class/semitone/SATB routines passes 100%.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "prompt-originality",
-      "description": "Zero exact or high-similarity duplicate prompts (>= 0.80 Jaccard) across all 220 items.",
+      "description": "Zero exact or high-similarity duplicate prompts (>= 0.80 Jaccard) across all 300 items and zero overlaps with AP Art History/2-D/3-D/Drawing.",
       "status": "pass",
       "findingCount": 0
     },

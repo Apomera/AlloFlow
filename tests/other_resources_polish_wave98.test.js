@@ -389,16 +389,17 @@ describe('Other Resources Polish — Wave 98 (LessonBoard, EducatorEvaluation, G
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('view_renderers_module.js: 4-way parity, AST 207 React + 4 DOM typed buttons, 1/1 slider aria-valuetext, live TableChartTools & OrganizerReviewPanel WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('view_renderers_module.js: 4-way parity, AST 207 React + 5 DOM typed buttons, 1/1 slider aria-valuetext, live TableChartTools & OrganizerReviewPanel WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_renderers_module.js');
     const ast = auditModuleAst('view_renderers_module.js');
     expect(ast.reactBtnTotal).toBe(207);
-    expect(ast.domBtnTotal).toBe(4);
+    expect(ast.domBtnTotal).toBe(5);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(1);
     expect(ast.slidersWithVt).toBe(1);
     expect(ast.code).toContain('closeBtn.type = "button"');
+    expect(ast.code).toContain('rsBtn.type = "button"');
     expect(ast.code).toContain('snapBtn.type = "button"');
     expect(ast.code).toContain('resetArrBtn.type = "button"');
     expect(ast.code).toContain('aiBtn.type = "button"');

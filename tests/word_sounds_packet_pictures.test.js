@@ -649,7 +649,8 @@ describe('when the picture shows: the app\'s rule', () => {
       counting: 'after', blending: 'after', orthography: 'after', spelling_bee: 'after', word_scramble: 'after', missing_letter: 'after' });
     // Every activity a file can hold is one of the app's.
     expect(Object.keys(loader.ADAPTERS).sort()).toEqual(IDS.slice().sort());
-    expect(builder.SUPPORTED_ACTIVITIES.filter((id) => !loader.PICTURE_RULE[id])).toEqual(['sound_sort']);
+    // 2026-12-01 (Wave 68): syllable_blending (no prompt picture) and decoding (pictures are choices) joined SUPPORTED_ACTIVITIES alongside syllable_counting (in PICTURE_RULE).
+    expect(builder.SUPPORTED_ACTIVITIES.filter((id) => !loader.PICTURE_RULE[id])).toEqual(['sound_sort', 'syllable_blending', 'decoding']);
   });
 
   // A stand-in for each activity: a Right button and a Wrong button, so the test decides every answer.

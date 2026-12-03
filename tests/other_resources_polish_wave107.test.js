@@ -224,7 +224,7 @@ describe('Wave 107 polish — SocraticChat, HintsModal, StudyTimerModal, VideoLi
   it('polishes view_hints_modal_module.js with scoped a11y CSS, modifier-safe Escape/Tab guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_hints_modal_module.js');
     const ast = auditModuleAst('view_hints_modal_module.js');
-    expect(ast.reactBtnTotal).toBe(7);
+    expect(ast.reactBtnTotal).toBe(9);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -302,7 +302,7 @@ describe('Wave 107 polish — SocraticChat, HintsModal, StudyTimerModal, VideoLi
   it('polishes view_study_timer_modal_module.js with scoped a11y CSS, modifier-safe Tab/Escape guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_study_timer_modal_module.js');
     const ast = auditModuleAst('view_study_timer_modal_module.js');
-    expect(ast.reactBtnTotal).toBe(7);
+    expect(ast.reactBtnTotal).toBe(9);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -387,7 +387,7 @@ describe('Wave 107 polish — SocraticChat, HintsModal, StudyTimerModal, VideoLi
   it('polishes view_video_library_module.js with scoped a11y CSS, modifier-safe Escape/Tab guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_video_library_module.js');
     const ast = auditModuleAst('view_video_library_module.js');
-    expect(ast.reactBtnTotal).toBe(7);
+    expect(ast.reactBtnTotal).toBe(8);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

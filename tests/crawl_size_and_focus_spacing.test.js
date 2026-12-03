@@ -233,7 +233,7 @@ describe('Main App: Focus Mode multi-word spacing & Cinematic Crawl text size', 
     mount(Karaoke, { text: 'الطقس جميل اليوم. الشمس مشرقة جدا.', language: 'Arabic', isOpen: true, onClose() {}, getAudioUrl: null, isTeacher: false });
     const stage = host.querySelector('[data-karaoke-stage]');
     expect(stage.getAttribute('dir')).toBe('rtl');
-    const recBtn = Array.from(host.querySelectorAll('button')).find((b) => /Record/i.test(b.textContent));
+    const recBtn = Array.from(host.querySelectorAll('button')).find((b) => /Practice this sentence/i.test(b.textContent));
     expect(recBtn).toBeTruthy();
     expect(recBtn.getAttribute('aria-pressed')).toBe('false');
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowLeft', key: 'ArrowLeft', bubbles: true })));
@@ -291,8 +291,10 @@ describe('Main App: Focus Mode multi-word spacing & Cinematic Crawl text size', 
       onClose() {},
     });
     const colorInputs = Array.from(host.querySelectorAll('input[type="color"]'));
-    expect(colorInputs.length).toBe(2);
-    colorInputs.forEach((inp) => expect(inp.closest('label')).toBeTruthy());
+    expect(colorInputs.length).toBe(0);
+    const themeSelect = host.querySelector('select[aria-label="Reading theme"]');
+    expect(themeSelect).toBeTruthy();
+    expect(themeSelect.options.length).toBe(10);
 
     // 5. Font-face rules for Lexend, Atkinson Hyperlegible, and OpenDyslexic in compiled app_styles_module.js
     const stylesMod = readFileSync(resolve(process.cwd(), 'app_styles_module.js'), 'utf8');

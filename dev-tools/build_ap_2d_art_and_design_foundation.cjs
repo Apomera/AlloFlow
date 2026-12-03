@@ -19,10 +19,12 @@ const {
   sectionMetaByTopic,
   unitReferences,
   sourceDetailsForUnit,
+  verifyAp2dDesignMath,
 } = require('./ap_2d_art_and_design_blueprint.cjs');
 const { AP2D_ITEMS_U1_U2 } = require('./ap_2d_art_and_design_items_u1_u2.cjs');
 const { AP2D_ITEMS_U3_U4 } = require('./ap_2d_art_and_design_items_u3_u4.cjs');
 const { AP2D_ITEMS_U5 } = require('./ap_2d_art_and_design_items_u5.cjs');
+const { AP2D_ITEMS_WAVE11 } = require('./ap_2d_art_and_design_items_wave11.cjs');
 const { AP2D_CHAPTER_SPECS, buildAp2dDiagrams } = require('./ap_2d_art_and_design_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -44,7 +46,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-11-27';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 10x over 200 items -> exact 50 / 50 / 50 / 50 A-D balance.
+// Repeated 15x over 300 items -> exact 75 / 75 / 75 / 75 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Balanced [5, 5, 5, 5] target answer positions for the 20 inline knowledge checks
@@ -238,8 +240,9 @@ function buildItems(objectiveByTopic) {
     ...AP2D_ITEMS_U1_U2,
     ...AP2D_ITEMS_U3_U4,
     ...AP2D_ITEMS_U5,
+    ...AP2D_ITEMS_WAVE11,
   ];
-  assert(allRaw.length === 200, `Expected exactly 200 AP 2-D Art and Design items, found ${allRaw.length}.`);
+  assert(allRaw.length === 300, `Expected exactly 300 AP 2-D Art and Design items, found ${allRaw.length}.`);
 
   return allRaw.map((spec, index) => {
     const itemNumber = String(index + 1).padStart(3, '0');
@@ -317,6 +320,8 @@ function buildItems(objectiveByTopic) {
 }
 
 function main() {
+  const designMathChecks = verifyAp2dDesignMath();
+  assert(designMathChecks.length >= 25, `Expected >= 25 verified AP 2-D design math routines, got ${designMathChecks.length}.`);
   const learningObjectiveCatalog = buildObjectiveCatalog();
   const objectiveByTopic = new Map(learningObjectiveCatalog.map((obj) => [obj.topicId, obj]));
   const chapters = buildChapters();
@@ -384,7 +389,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'AP 2-D Art and Design Foundation Pilot Learning Library',
-    description: 'An independently authored text-accessible AP 2-D Art and Design studio inquiry and portfolio foundation pilot with 200 original scenario-based items across all 5 studio/portfolio units and 25 topics (1.1-5.5, min 8/topic), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Studio Portfolio workshops, 10 study sessions, and 5 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
+    description: 'An independently authored text-accessible AP 2-D Art and Design studio inquiry and portfolio foundation pilot with 300 original scenario-based items across all 5 studio/portfolio units (60/unit) and 25 topics (1.1-5.5, exact 12/topic), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Studio Portfolio workshops, 10 study sessions, and 5 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -398,7 +403,7 @@ function main() {
       officialBlueprintUrl: CED_URL,
       officialCourseUrl: COURSE_URL,
       pilotVersion: 'ap-2d-art-and-design-foundation-v1',
-      pilotNote: 'Foundation pilot only: 200 original text-accessible studio decision items covering all 5 AP 2-D Art and Design units, all 25 topics (1.1-5.5, min 8/topic), and all 4 studio skills (ART2D1-ART2D4), paired with 5 four-section chapters (20 lessons), full study layers, and 4 unscored Studio Portfolio workshops.',
+      pilotNote: 'Foundation pilot only: 300 original text-accessible studio decision items covering all 5 AP 2-D Art and Design units (60/unit), all 25 topics (1.1-5.5, exact 12/topic), and all 4 studio skills (ART2D1-ART2D4), paired with 5 four-section chapters (20 lessons), full study layers, and 4 unscored Studio Portfolio workshops.',
       bigIdeas: AP2D_BIG_IDEAS,
       skills: AP2D_SKILLS,
       learningObjectiveCatalogVersion: 'ap-2d-art-and-design-foundation-v1',
@@ -501,7 +506,7 @@ function main() {
     id: PACK_ID,
     title: 'AP 2-D Art and Design Independent Foundation Pilot',
     shortTitle: 'AP 2-D Art & Design Pilot',
-    description: 'An independently authored, 100% text-accessible 200-question AP 2-D Art and Design studio decision and portfolio inquiry pilot spanning all 5 domains and 25 topics (1.1-5.5): Sustained Investigation, 2-D elements & principles, color/value/RGB-CMYK systems, graphic/photo/printmaking/mixed-media craft & originality ethics, and revision/Selected Works curation. Paired with a 5-chapter (20-lesson) native learning library and 4 unscored Studio Portfolio workshops.',
+    description: 'An independently authored, 100% text-accessible 300-question AP 2-D Art and Design studio decision and portfolio inquiry pilot spanning all 5 domains (60/unit) and 25 topics (1.1-5.5, exact 12/topic): Sustained Investigation, 2-D elements & principles, color/value/RGB-CMYK systems, graphic/photo/printmaking/mixed-media craft & originality ethics, and revision/Selected Works curation. Paired with a 5-chapter (20-lesson) native learning library and 4 unscored Studio Portfolio workshops.',
     disclaimer: 'Independent, unofficial AP 2-D Art and Design preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. The official AP 2-D Art and Design assessment is a digital studio portfolio (15 Sustained Investigation images + 5 Selected Works), not a multiple-choice test; this pilot provides zero-AI conceptual practice and unscored portfolio planning workshops only.',
     credentialOwner: 'College Board',
     version: VERSION,
@@ -515,7 +520,7 @@ function main() {
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
     examModes: ['digital-portfolio-submission'],
-    contentReview: 'Two hundred original text-accessible scenario items across all 5 AP 2-D Art and Design studio domains and 25 topics (100% coverage, min 8/topic), covering all 4 studio skills (ART2D1-ART2D4), plus 5 four-section chapters (20 lessons) and 4 unscored Studio Portfolio workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
+    contentReview: 'Three hundred original text-accessible scenario items across all 5 AP 2-D Art and Design studio domains (60/unit) and 25 topics (100% coverage, exact 12/topic), covering all 4 studio skills (ART2D1-ART2D4), plus 30 Node-verified 2-D design math/optics routines, 5 four-section chapters (20 lessons), and 4 unscored Studio Portfolio workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
     blueprintLabel: 'AP Art and Design Course and Exam Description (2-D Art and Design Portfolio), Public Framework',
     blueprintEffective: `Public CED framework reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: CED_URL,
@@ -560,7 +565,8 @@ function main() {
       examModeReference: 'digital-portfolio-submission',
       officialSectionOne: 'Sustained Investigation (60% of portfolio score): 15 digital images showing inquiry-guided practice, experimentation, and revision, plus written evidence (<= 1,200 characters total).',
       officialSectionTwo: 'Selected Works (40% of portfolio score): 5 digital images demonstrating synthesis of materials, processes, and ideas with 2-D design skills, plus brief per-work citations.',
-      pilotAlignment: '200-item text-accessible studio foundation bank across all 5 units and 25 topics (100% coverage, min 8/topic); 40 five-item banks; all 4 studio skills (ART2D1-ART2D4); 4 unscored Studio Portfolio workshops.',
+      pilotAlignment: '300-item text-accessible studio foundation bank across all 5 units (60/unit) and 25 topics (100% coverage, exact 12/topic); 60 five-item banks; all 4 studio skills (ART2D1-ART2D4); 30 verified 2-D design math/optics routines; 4 unscored Studio Portfolio workshops.',
+      verifiedDesignMathRoutineCount: designMathChecks.length,
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       bigIdeas: AP2D_BIG_IDEAS,

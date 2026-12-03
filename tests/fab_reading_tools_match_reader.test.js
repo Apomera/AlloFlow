@@ -36,16 +36,21 @@ beforeAll(() => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
 describe('reading tools in Student tools, while Both is open', () => {
-  it.each(['tool_read_mode', 'tool_define_mode', 'tool_explain_mode'])('%s keeps Both open', async key => {
+  it.each(['tool_read_mode', 'tool_define_mode', 'tool_phonics_mode', 'tool_explain_mode'])('%s keeps Both open', async key => {
     const p = props();
     await mount(p);
     await act(async () => tool(key).click());
     expect(p.setInteractionMode).toHaveBeenCalled();
     expect(p.setIsCompareMode).not.toHaveBeenCalled();
   });
-  it('shows the active tool pressed', async () => {
-    await mount(props({ interactionMode: 'define' }));
-    expect(tool('tool_define_mode').getAttribute('aria-pressed')).toBe('true');
+  it('shows the active tool pressed and aligns labels with Adapted Text', async () => {
+    await mount(props({ interactionMode: 'phonics' }));
+    expect(tool('tool_phonics_mode').getAttribute('aria-pressed')).toBe('true');
+    expect(tool('tool_define_mode').textContent).toContain('Word meaning');
+    expect(tool('tool_phonics_mode').textContent).toContain('Word sounds');
     expect(tool('tool_read_mode').getAttribute('aria-pressed')).toBe('false');
+    expect(tool('fab_line_focus').textContent).toContain('Paragraph spotlight');
+    expect(tool('tool_syntax_game').textContent).toContain('Sentence scramble');
+    expect(container.querySelector('#alloflow-student-tools-focus-heading').textContent).toBe('Reading aids');
   });
 });

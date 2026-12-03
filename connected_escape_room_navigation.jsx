@@ -1,6 +1,6 @@
-import { investigationGuide, discoveryUpdate } from './connected_escape_room_engine.js';
+import { investigationGuide, discoveryUpdate, complete } from './connected_escape_room_engine.js';
 const React = window.React;
-const { useState, useEffect, useRef } = React;
+const { useState, useEffect, useRef, useMemo } = React;
 const tr = (t, key, fallback, params = {}) => {
   const full = 'connected_escape.' + key, value = typeof t === 'function' ? t(full, params) : '';
   return Object.entries(params).reduce((s, [k, v]) => s.replaceAll('{' + k + '}', String(v)), typeof value === 'string' && value && value !== full ? value : fallback);
@@ -16,17 +16,18 @@ export function InvestigationGuide({ room, progress, selectedId, onSelect, t }) 
   </details>;
 }
 export function DiscoveryUpdate({ room, progress, solo, onSelect, t }) {
-  const roomKey = JSON.stringify(room), md = cerMd();
+  const roomKey = useMemo(() => JSON.stringify(room), [room]), md = cerMd();
   const previous = useRef({ roomKey, progress }), [update, setUpdate] = useState({ discoveries: [], opened: [] });
+  const finished = complete(room, progress);
   const fingerprint = room.nodes.map(n => progress?.solved?.[n.id] === true ? '1' : '0').join('');
   useEffect(() => {
-    if (previous.current.roomKey !== roomKey) setUpdate({ discoveries: [], opened: [] });
+    if (previous.current.roomKey !== roomKey || finished) setUpdate({ discoveries: [], opened: [] });
     else { const next = discoveryUpdate(room, previous.current.progress, progress); if (next.discoveries.length) setUpdate(next); }
     previous.current = { roomKey, progress: { solved: { ...progress?.solved } } };
-  }, [roomKey, fingerprint]);
+  }, [roomKey, fingerprint, finished]);
   const opened = update.opened.filter(n => progress?.solved?.[n.id] !== true);
   return <div data-discovery-update>
-    <p className={update.discoveries.length ? 'cer-alert' : 'sr-only'} role="status" aria-live="polite" aria-atomic="true">{update.discoveries.length > 0 && <>{solo ? tr(t, 'your_latest_discoveries', 'Collected: {items}', { items: update.discoveries.map(n => md.plain(n.name)).join(' · ') }) : tr(t, 'team_latest_discoveries', 'New shared discoveries: {items}', { items: update.discoveries.map(n => md.plain(n.name)).join(' · ') })}{opened.length > 0 && <> {tr(t, 'new_investigations', 'Now ready: {items}', { items: opened.map(n => md.plain(n.name)).join(' · ') })}</>}</>}</p>
-    {opened.length > 0 && <div className="cer-row">{opened.map(node => <button type="button" key={node.id} data-new-lead={node.id} onClick={() => onSelect(node.id)}>{tr(t, 'investigate_next', 'Investigate {name}', { name: md.plain(node.name) })}</button>)}</div>}
+    <p className={update.discoveries.length ? 'cer-alert cer-success' : 'sr-only'} role="status" aria-live="polite" aria-atomic="true">{update.discoveries.length > 0 && <>{solo ? tr(t, 'your_latest_discoveries', 'Collected: {items}', { items: update.discoveries.map(n => md.plain(n.name)).join(' · ') }) : tr(t, 'team_latest_discoveries', 'New shared discoveries: {items}', { items: update.discoveries.map(n => md.plain(n.name)).join(' · ') })}{opened.length > 0 && <> {tr(t, 'new_investigations', 'Now ready: {items}', { items: opened.map(n => md.plain(n.name)).join(' · ') })}</>}</>}</p>
+    {update.discoveries.length > 0 && <div className="cer-row">{opened.map(node => <button type="button" key={node.id} data-new-lead={node.id} onClick={() => onSelect(node.id)}>{tr(t, 'investigate_next', 'Investigate {name}', { name: md.plain(node.name) })}</button>)}<button type="button" data-dismiss-discovery onClick={() => setUpdate({ discoveries: [], opened: [] })}>{tr(t, 'dismiss', 'Dismiss')}</button></div>}
   </div>;
 }

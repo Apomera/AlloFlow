@@ -187,10 +187,10 @@ describe('Other Resources Polish — Wave 90 (MemoryAid, NoteTakingTemplates, Mi
     expect(await runAxe(mainEl)).toEqual([]);
   });
 
-  it('2. note_taking_templates_module.js: 4-way mirror, 32/32 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('2. note_taking_templates_module.js: 4-way mirror, 35/35 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('note_taking_templates_module.js');
     const audit = auditModuleAst('note_taking_templates_module.js');
-    expect(audit.reactBtnTotal).toBe(32);
+    expect(audit.reactBtnTotal).toBe(35);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

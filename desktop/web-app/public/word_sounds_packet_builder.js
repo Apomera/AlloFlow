@@ -10,7 +10,8 @@
 
   var VERSION = 'alloflow-packet-builder/0.1.0';
   var SUPPORTED = ['isolation', 'segmentation', 'counting', 'mapping', 'missing_letter', 'orthography', 'word_scramble',
-    'spelling_bee', 'letter_tracing', 'blending', 'rhyming', 'word_families', 'sound_sort'];
+    'spelling_bee', 'letter_tracing', 'blending', 'rhyming', 'word_families', 'sound_sort',
+    'syllable_counting', 'syllable_blending', 'decoding'];
   var LENGTHS = { short: 5, medium: 10, long: 15 };
   // Familiarity cut-off for pickWords: a word is familiar when the app's own K-2 lists hold it, or
   // children's books use it often enough: Zipf frequency in CYP-LEX books for ages 7-9 at or above
@@ -502,8 +503,8 @@
       };
       iso.options = trim(iso.options, iso.correctSound, same, core.soundCloseness);
     }
-    ['blending', 'rhyming'].forEach(function (id) {
-      if (id === 'blending' && level !== 'easy') return;
+    ['blending', 'rhyming', 'syllable_blending'].forEach(function (id) {
+      if ((id === 'blending' || id === 'syllable_blending') && level !== 'easy') return;
       var board = boards[id];
       if (board && Array.isArray(board.options) && board.answer && board.options.indexOf(board.answer) >= 0) board.options = trim(board.options, board.answer, undefined, core.wordCloseness);
     });
@@ -698,8 +699,31 @@
     if (id === 'decoding' && Array.isArray(board.choices)) {
       var wantDec = Math.max(1, board.choices.length - 1);
       var prevDec = board.choices.filter(function (o) { return String(o).toLowerCase() !== word; });
-      var pickedDec = pickWords(ctx.pool, wantDec, prevDec, function (w) { return w !== word && !tools.maySound(w, word); });
+      var picOf = typeof ctx.pictureOf === 'function' ? ctx.pictureOf : null;
+      var targetPic = picOf ? picOf(word) : '';
+      var usedPics = Object.create(null);
+      if (targetPic) usedPics[targetPic] = true;
+      var decPool = picOf && Array.isArray(ctx.decodingPool) && ctx.decodingPool.length ? ctx.decodingPool : ctx.pool;
+      var pickedDec = pickWords(decPool, wantDec, prevDec, function (w) {
+        if (w === word || tools.maySound(w, word)) return false;
+        if (!picOf) return true;
+        var uri = picOf(w);
+        if (!uri || usedPics[uri]) return false;
+        usedPics[uri] = true;
+        if (ctx.decodingAssets) ctx.decodingAssets[w] = uri;
+        return true;
+      });
       if (pickedDec.length) board.choices = shuffle([word].concat(pickedDec));
+      return;
+    }
+    if (id === 'syllable_blending' && board.supported && Array.isArray(board.options) && board.answer) {
+      var wantSyl = Math.max(1, board.options.length - 1);
+      var prevSyl = board.options.filter(function (o) { return String(o).toLowerCase() !== String(board.answer).toLowerCase(); });
+      var sylPool = (typeof core.syllableWords === 'function' ? core.syllableWords() : []).filter(function (w) {
+        return w !== word && ctx.audio.hasClip('words', core.packAudioKey(w));
+      });
+      var pickedSyl = pickWords(sylPool, wantSyl, prevSyl, function (w) { return w !== word && !tools.maySound(w, board.answer); });
+      if (pickedSyl.length) board.options = shuffle([board.answer].concat(pickedSyl));
       return;
     }
     if (id === 'rhyming' && Array.isArray(board.options) && board.answer) {
@@ -780,6 +804,16 @@
     if (blend && Array.isArray(blend.options)) {
       blend.options = keep(blend.options, blend.answer, function (t) { return tools.maySound(t, blend.answer); });
       if (blend.options.length < 2) drop('blending', 'every other word sounds the same as this one');
+    }
+    var sylBlend = boards.syllable_blending;
+    if (sylBlend && sylBlend.supported && Array.isArray(sylBlend.options) && sylBlend.answer) {
+      sylBlend.options = keep(sylBlend.options, sylBlend.answer, function (t) { return tools.maySound(t, sylBlend.answer); });
+      if (sylBlend.options.length < 2) drop('syllable_blending', 'every other word sounds the same as this one');
+    }
+    var decBoard = boards.decoding;
+    if (decBoard && Array.isArray(decBoard.choices)) {
+      decBoard.choices = keep(decBoard.choices, word, function (t) { return tools.maySound(t, word); });
+      if (decBoard.choices.length < 2) drop('decoding', 'not enough distinct pictures for this word');
     }
     var rhyme = boards.rhyming;
     if (rhyme && Array.isArray(rhyme.options) && rhyme.answer) {
@@ -1244,6 +1278,7 @@
   var BOARD_WORDS = {
     blending: ['options'], rhyming: ['options', 'answer'], word_families: ['options', 'distractors'],
     sound_sort: ['options', 'distractors'], orthography: [], decoding: ['choices'],
+    syllable_blending: ['options'],
   };
   function boardWords(activity, board) {
     var out = [];
@@ -1260,6 +1295,9 @@
   var BOARD_REASONS = {
     rhyming: 'no rhyme partner', word_families: 'no word family for this word', sound_sort: 'no checked sound-sort set for this word',
     mapping: 'the spelling of this word does not map one sound at a time', blending: 'not enough answer choices',
+    syllable_counting: 'syllable count could not be checked for this word',
+    syllable_blending: 'only two-part compound words can be blended by syllable without a teacher recording',
+    decoding: 'not enough distinct pictures for this word',
   };
   function plainReason(activity, code, audio) {
     var status = function (category, key) { var f = audio.found[category + '|' + key]; return f ? f.status : 'none'; };
@@ -1269,6 +1307,9 @@
     };
     if (code === 'word') return null;
     if (code.indexOf('word:') === 0) return clip('the answer choice "' + code.slice(5) + '"', status('words', code.slice(5)));
+    if (code.indexOf('syllable:') === 0) return clip('the syllable "' + code.slice(9) + '"', status('words', code.slice(9)));
+    if (code.indexOf('picture:') === 0) return 'needs a picture for "' + code.slice(8) + '"';
+    if (code === 'syllable_audio_required') return BOARD_REASONS.syllable_blending;
     if (/^\/.+\/$/.test(code)) return clip('the sound ' + code, 'none');
     if (code === 'question' && activity === 'word_families') return 'no recording for the word ending';
     if (code === 'question' || code === 'as in') return 'no recording for the spoken question';
@@ -1392,7 +1433,7 @@
     // was before pictures existed.
     var hasMatcher = !!(opts.matcher && typeof opts.matcher.matchWord === 'function');
     var wantPictures = opts.pictures === true && ((!!opts.symbols && typeof opts.symbols.get === 'function') || hasMatcher);
-    var pictureFiles = Object.create(null), pictureSets = Object.create(null), pictureRefused = [];
+    var pictureFiles = Object.create(null), pictureSets = Object.create(null), pictureRefused = [], decodingDistractorMeta = Object.create(null);
     var teacherPicture = function (word) { return opts.pictures === true && own(mine.byWord, word) && mine.byWord[word].picture ? mine.byWord[word].picture : null; };
     var ownPictureShown = Object.create(null);
     // The teacher's letters for each sound, where they gave them: Sound Mapping uses these, not the aligner's.
@@ -1428,6 +1469,10 @@
         var b = opts.itemSeeds[k];
         if (b != null && b !== '' && b !== 0 && b !== false) itemSeeds[String(k).toLowerCase()] = String(b);
       });
+      var rowImageByWord = Object.create(null);
+      rows.forEach(function (item) {
+        if (item.image) rowImageByWord[item.word] = item.image;
+      });
       if (wantPictures) rows.forEach(function (item) {
         if (ownPictureShown[item.word] || (own(mine.byWord, item.word) && mine.byWord[item.word].noPicture)) return;
         var symbol = null;
@@ -1442,16 +1487,127 @@
         var why = svgRefusal(symbol.svg);
         if (why) { pictureRefused.push({ word: item.word, file: String(symbol.file || ''), reason: why }); return; }
         item.image = svgDataUri(symbol.svg);
+        rowImageByWord[item.word] = item.image;
         pictureFiles[item.word] = String(symbol.file || (symbol.matchType === 'diagram' ? 'diagram:' + item.word : ''));
         pictureSets[item.word] = symbol.set === 'openmoji' ? 'openmoji' : ((symbol.matchType === 'diagram' || symbol.set === 'diagram') ? 'diagram' : 'mulberry');
       });
       var tools = answerTools(soundCore, wordlist);
-      var rerollCtx = Object.keys(itemSeeds).length ? { core: choiceCore, tools: tools, audio: audio, seed: seed, pool: choicePool.concat(words) } : null;
+      var decodingAssets = Object.create(null);
+      var decodingPool = [];
+      var extraPicCache = Object.create(null);
+      var resolveDecodingPic = function (word) {
+        var w = String(word || '').trim().toLowerCase();
+        if (!w || (own(mine.byWord, w) && mine.byWord[w].noPicture)) return null;
+        if (ownPictureShown[w]) return { uri: ownPictureShown[w].uri, set: 'own', file: '' };
+        if (rowImageByWord[w]) return { uri: rowImageByWord[w], set: pictureSets[w] || 'mulberry', file: pictureFiles[w] || '' };
+        if (own(extraPicCache, w)) return extraPicCache[w];
+        if (!wantPictures) return (extraPicCache[w] = null);
+        var symbol = null;
+        if (opts.symbols && typeof opts.symbols.get === 'function') {
+          try { symbol = opts.symbols.get(w); } catch (_) { symbol = null; }
+        }
+        if ((!symbol || typeof symbol.svg !== 'string') && hasMatcher) {
+          var symReady = !!(opts.symbols && typeof opts.symbols.get === 'function' && (typeof opts.symbols.ready !== 'function' || opts.symbols.ready()));
+          try { symbol = opts.matcher.matchWord({ word: w }, { symbols: symReady ? opts.symbols : null, preferDiagrams: true }); } catch (_) { symbol = null; }
+        }
+        if (!symbol || typeof symbol.svg !== 'string' || svgRefusal(symbol.svg)) return (extraPicCache[w] = null);
+        return (extraPicCache[w] = {
+          uri: svgDataUri(symbol.svg),
+          set: symbol.set === 'openmoji' ? 'openmoji' : ((symbol.matchType === 'diagram' || symbol.set === 'diagram') ? 'diagram' : 'mulberry'),
+          file: String(symbol.file || (symbol.matchType === 'diagram' ? 'diagram:' + w : '')),
+        });
+      };
+      var wantDecoding = activities.indexOf('decoding') >= 0;
+      var decodingHasPictures = opts.pictures === true && (wantPictures || Object.keys(ownPictureShown).length > 0);
+      var decodingTargetPool = [], decodingFallbackPool = [];
+      if (wantDecoding && decodingHasPictures) {
+        var targetUriSet = Object.create(null), targetSetsUsed = Object.create(null);
+        words.forEach(function (w) {
+          var meta = resolveDecodingPic(w);
+          if (!meta) return;
+          decodingTargetPool.push(w);
+          targetUriSet[meta.uri] = true;
+          if (meta.set && meta.set !== 'own') targetSetsUsed[meta.set] = true;
+        });
+        var needFallback = Object.keys(targetUriSet).length < 4 || Object.keys(itemSeeds).some(function (k) { return k.indexOf('decoding|') === 0; });
+        if (needFallback) {
+          var seenFb = Object.create(null), sameSetFb = [], otherSetFb = [];
+          words.forEach(function (w) { seenFb[w] = true; });
+          choicePool.concat(logic.PACK_COMMON_WORDS).forEach(function (rawW) {
+            var w = String(rawW || '').trim().toLowerCase();
+            if (!w || seenFb[w] || blocked(w) || (softWord(w) && words.indexOf(w) < 0)) return;
+            seenFb[w] = true;
+            var meta = resolveDecodingPic(w);
+            if (!meta) return;
+            if (targetSetsUsed[meta.set]) sameSetFb.push(w);
+            else otherSetFb.push(w);
+          });
+          decodingFallbackPool = sameSetFb.concat(otherSetFb);
+        }
+        decodingPool = decodingTargetPool.concat(decodingFallbackPool);
+      }
+      var rerollCtx = Object.keys(itemSeeds).length ? {
+        core: choiceCore, tools: tools, audio: audio, seed: seed, pool: choicePool.concat(words),
+        pictureOf: wantDecoding && decodingHasPictures ? function (w) { var m = resolveDecodingPic(w); return m ? m.uri : ''; } : null,
+        decodingPool: decodingPool, decodingAssets: decodingAssets,
+      } : null;
       // What oneRightAnswer left out. Spelling Bee and Sight & Spell need no board (they make the question from the word), so
       // the loader is handed their prepare() with these words refused (lessonFromPack's adapters option).
       var guarded = {};
       rows.forEach(function (item) {
         item.activityItems = Object.fromEntries(Object.entries(item.activityItems || {}).filter(function (pair) { return activities.indexOf(pair[0]) >= 0; }));
+        if (wantDecoding && item.activityItems.decoding) {
+          if (!decodingHasPictures) {
+            delete item.activityItems.decoding;
+            guarded['decoding|' + item.word] = true;
+            except(item.word, 'decoding', 'needs pictures turned on');
+          } else {
+            var tMeta = resolveDecodingPic(item.word);
+            if (!tMeta) {
+              delete item.activityItems.decoding;
+              guarded['decoding|' + item.word] = true;
+              except(item.word, 'decoding', 'needs a picture for "' + item.word + '"');
+            } else {
+              var wantDist = choiceLevel === 'easy' ? 2 : 3;
+              var decRng = mulberry32(seedFor(seed, 'decoding|' + item.word));
+              var decShuffle = function (arr) {
+                var copy = arr.slice();
+                for (var di = copy.length - 1; di > 0; di--) { var dj = Math.floor(decRng() * (di + 1)); var dt = copy[di]; copy[di] = copy[dj]; copy[dj] = dt; }
+                return copy;
+              };
+              var usedDecUris = Object.create(null);
+              usedDecUris[tMeta.uri] = true;
+              var pickedDec = [];
+              var tryPool = function (list) {
+                decShuffle(list).forEach(function (cand) {
+                  if (pickedDec.length >= wantDist || cand === item.word || tools.maySound(cand, item.word)) return;
+                  if (pickedDec.some(function (u) { return tools.maySound(u, cand); })) return;
+                  var cm = resolveDecodingPic(cand);
+                  if (!cm || usedDecUris[cm.uri]) return;
+                  usedDecUris[cm.uri] = true;
+                  pickedDec.push(cand);
+                });
+              };
+              tryPool(decodingTargetPool);
+              if (pickedDec.length < wantDist && decodingFallbackPool.length) tryPool(decodingFallbackPool);
+              if (pickedDec.length < 1) {
+                delete item.activityItems.decoding;
+                guarded['decoding|' + item.word] = true;
+                except(item.word, 'decoding', 'not enough distinct pictures for this word');
+              } else {
+                var finalChoices = decShuffle([item.word].concat(pickedDec));
+                item.activityItems.decoding = { choices: finalChoices };
+                finalChoices.forEach(function (c) {
+                  var cm = resolveDecodingPic(c);
+                  if (cm) {
+                    decodingAssets[c] = cm.uri;
+                    if (!ownPictureShown[c] && !rowImageByWord[c]) decodingDistractorMeta[c] = cm;
+                  }
+                });
+              }
+            }
+          }
+        }
         activities.forEach(function (id) {
           var key = id + '|' + String(item.word || '').toLowerCase();
           if (omitItems[key]) { delete item.activityItems[id]; guarded[key] = true; except(item.word, id, 'removed by the teacher'); }
@@ -1474,6 +1630,7 @@
           except(item.word, 'mapping', 'the spelling split for this word needs checking');
         }
       });
+      if (rows.length && Object.keys(decodingAssets).length) rows[0]._decodingAssets = decodingAssets;
       // Pass 1: find out which clips the chosen activities ask for.
       var wanted = [];
       var probe = function (category) {
@@ -1564,18 +1721,43 @@
       var notices = [{ id: 'cmudict', name: 'Carnegie Mellon Pronouncing Dictionary', text: CMUDICT_NOTICE }];
       var attributions = ATTRIBUTIONS.filter(function (line, index) { return index === 0 || (index === 1 ? bySource[SOURCE_NAMES.kokoro] || bySource[SOURCE_NAMES.spoken] : bySource[SOURCE_NAMES.recorded]); });
       // A word counts as having a picture when the file shows one for it: an activity that never
-      // shows the word's picture does not carry it.
+      // shows the word's picture does not carry it. Read & Match shows pictures as choices.
       var withPicture = [], withoutPicture = [], withSymbol = [], withOwnPicture = [];
       if (opts.pictures === true) usedWords.forEach(function (word) {
-        var shown = (wantPictures || !!ownPictureShown[word]) && lesson.blocks.some(function (block) { return block.items.some(function (item) { return item.wordPicture != null && String(item.word).toLowerCase() === word; }); });
+        var shown = (wantPictures || !!ownPictureShown[word]) && lesson.blocks.some(function (block) {
+          return block.items.some(function (item) {
+            if (item.wordPicture != null && String(item.word).toLowerCase() === word) return true;
+            if (block.activity === 'decoding' && Array.isArray(item.choices) && String(item.word).toLowerCase() === word) {
+              return item.choices.some(function (c) { return c && c.image != null && String(c.text || '').toLowerCase() === word; });
+            }
+            return false;
+          });
+        });
         (shown ? withPicture : withoutPicture).push(word);
         if (shown) (ownPictureShown[word] ? withOwnPicture : withSymbol).push(word);
       });
+      var creditSymbolWords = withSymbol.slice();
+      var creditSets = Object.create(null);
+      withSymbol.forEach(function (word) { creditSets[word] = pictureSets[word]; });
+      if (opts.pictures === true && lesson) lesson.blocks.forEach(function (block) {
+        if (block.activity !== 'decoding') return;
+        block.items.forEach(function (item) {
+          (Array.isArray(item.choices) ? item.choices : []).forEach(function (c) {
+            var cw = c && c.image != null ? String(c.text || '').toLowerCase() : '';
+            if (!cw || creditSymbolWords.indexOf(cw) >= 0 || !own(decodingDistractorMeta, cw)) return;
+            var dm = decodingDistractorMeta[cw];
+            if (dm && dm.set && dm.set !== 'own') {
+              creditSymbolWords.push(cw);
+              creditSets[cw] = dm.set;
+            }
+          });
+        });
+      });
       // Each set is credited, and its notice carried, only when one of its pictures is in the file. A file
       // with pictures of both sets names the words of each; a file with one set's is what it always was.
-      var withOpenMoji = withSymbol.filter(function (word) { return pictureSets[word] === 'openmoji'; });
-      var withDiagram = withSymbol.filter(function (word) { return pictureSets[word] === 'diagram'; });
-      var withMulberry = withSymbol.filter(function (word) { return pictureSets[word] !== 'openmoji' && pictureSets[word] !== 'diagram'; });
+      var withOpenMoji = creditSymbolWords.filter(function (word) { return creditSets[word] === 'openmoji'; });
+      var withDiagram = creditSymbolWords.filter(function (word) { return creditSets[word] === 'diagram'; });
+      var withMulberry = creditSymbolWords.filter(function (word) { return creditSets[word] !== 'openmoji' && creditSets[word] !== 'diagram'; });
       var omVersion = opts.symbols && opts.symbols.credits && opts.symbols.credits.openmoji && /^[\w.]{1,16}$/.test(String(opts.symbols.credits.openmoji.version || '')) ? String(opts.symbols.credits.openmoji.version) : '';
       var namedOthers = withOpenMoji.length || withDiagram.length;
       if (withMulberry.length) {

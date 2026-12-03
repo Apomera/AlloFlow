@@ -234,6 +234,8 @@
       cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
+    var sb = window.AlloPacketStationBilingual;
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -300,7 +302,7 @@
         fontFamily: '',
         pageSize: '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -622,6 +624,82 @@
   // ---------------------------------------------------------------------------
   // Step 1: the words
   // ---------------------------------------------------------------------------
+  function removeWordFromList(targetWord) {
+    var targetKey = builder.keyOf(targetWord);
+    var parsed = listNow();
+    var kept = parsed.words.filter(function (entry) {
+      var k = entry && entry.key ? entry.key : builder.keyOf(entry && entry.word ? entry.word : entry);
+      return k !== targetKey;
+    }).map(function (entry) { return entry && entry.word ? entry.word : String(entry || ''); });
+    pendingStarterSet = null;
+    state.words = kept.join('\n').slice(0, MAX_TYPED);
+    if ($('f-words')) $('f-words').value = state.words;
+    remember();
+    setText('step-1-problem', '');
+    drawWords();
+  }
+  function appendQuickWords(rawText) {
+    var incoming = builder.parseWords(rawText).words;
+    if (!incoming.length) return false;
+    var existing = listNow().words;
+    var seen = Object.create(null);
+    var merged = [];
+    existing.forEach(function (entry) {
+      var w = entry && entry.word ? entry.word : String(entry || '');
+      var k = entry && entry.key ? entry.key : builder.keyOf(w);
+      if (k && !seen[k]) {
+        seen[k] = true;
+        merged.push(w);
+      }
+    });
+    incoming.forEach(function (entry) {
+      var w = entry && entry.word ? entry.word : String(entry || '');
+      var k = entry && entry.key ? entry.key : builder.keyOf(w);
+      if (k && !seen[k] && merged.length < builder.MAX_WORDS) {
+        seen[k] = true;
+        merged.push(w);
+      }
+    });
+    pendingStarterSet = null;
+    state.words = merged.join('\n').slice(0, MAX_TYPED);
+    if ($('f-words')) $('f-words').value = state.words;
+    remember();
+    setText('step-1-problem', '');
+    drawWords();
+    return true;
+  }
+  function mountQuickAddWordBar() {
+    var area = $('f-words');
+    if (!area || !area.parentNode || $('v-quick-word')) return;
+    var row = el('div', 'v-quick-row');
+    var inp = el('input');
+    inp.type = 'text';
+    inp.id = 'v-quick-word';
+    inp.maxLength = 120;
+    inp.autocomplete = 'off';
+    inp.placeholder = 'Quick add a word (press Enter)';
+    inp.setAttribute('aria-label', 'Quick add a word');
+    var addBtn = el('button', 'btn btn-small', '+ Add word');
+    addBtn.type = 'button';
+    addBtn.id = 'v-quick-add';
+    var commit = function () {
+      var val = String(inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      appendQuickWords(val);
+      inp.value = '';
+      inp.focus();
+    };
+    addBtn.addEventListener('click', commit);
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commit();
+      }
+    });
+    row.appendChild(inp);
+    row.appendChild(addBtn);
+    area.parentNode.insertBefore(row, area);
+  }
   function drawWords() {
     clearTimeout(wordsTimer);
     var list = listNow(), host = $('words-list');
@@ -637,6 +715,17 @@
         : row.asName ? 'Taken as a name, so no meaning was looked up. ' + (row.def ? 'You typed a meaning for it.' : 'You can type what it means in step 2.') + ' For the meaning of ' + row.asName + ', type ' + row.word.toLowerCase() + ' without the capital letter.'
         : row.def ? 'Not in the word list. You typed a meaning for it.' : 'Not in the word list. You can type what it means in step 2.';
       item.appendChild(el('span', 's', line));
+      var rmBtn = el('button', 'btn btn-text btn-small v-word-rm', 'Remove');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('data-remove-word', row.word);
+      rmBtn.setAttribute('aria-label', 'Remove ' + row.word);
+      rmBtn.addEventListener('click', function () { removeWordFromList(row.word); });
+      item.appendChild(rmBtn);
+      var activeDef = String(row.def || (row.sense && row.sense.def) || '').replace(/\s+/g, ' ').trim();
+      if (activeDef && bankState !== 'loading' && !stillLooking(row)) {
+        var snip = activeDef.length > 110 ? activeDef.slice(0, 109).trim() + '\u2026' : activeDef;
+        item.appendChild(el('span', 'v-def-preview', 'Meaning: ' + snip));
+      }
       host.appendChild(item);
     });
     list.unusable.forEach(function (text) {
@@ -2286,6 +2375,22 @@
         else previewSession = handoff.hostPreview({ url: fileUrl, html: built.html, describe: describePreview, onAction: onPreviewAction });
       }
     }
+    var vocActionsRow = $('save') && $('save').parentNode;
+    if (vocActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      var vocPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(vocActionsRow, function () {
+        return built && built.html ? { name: built.name || 'vocab-practice.html', bytes: built.html } : null;
+      });
+      if (vocPlBtn) vocPlBtn.hidden = false;
+    }
+    if (vocActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      window.AlloPacketHandoff.renderReadinessBar(vocActionsRow, {
+        bytes: built.bytes,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        stationMode: !!state.stationMode,
+        qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+        extra: state.mode === 'check' ? 'Check mode' : 'Practice mode',
+      });
+    }
   }
   function drawResult(result, types, notes, clipsUsed) {
     types = types || state.types;
@@ -2770,7 +2875,14 @@
     var readyCount = rows.filter(function (r) { return !!r.def; }).length;
     var targetStep = rows.length >= 4 ? (readyCount >= 4 ? 3 : 2) : 1;
     goTo(targetStep, true);
+    var vocCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
+      ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (vocCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = vocCodes.join('\n');
+      drawBatch();
+    }
     var notes = [];
+    if (vocCodes.length) notes.push('Students (' + vocCodes.length + ' pre-filled in batch list): ' + vocCodes.join(', ') + '.');
     if (rows.length < 4) notes.push('Add ' + count(4 - rows.length, 'more word') + ' so each question has 4 choices.');
     reopenNote('Loaded ' + count(rows.length, 'word') + ' from AlloFlow.', notes);
   }
@@ -2862,6 +2974,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
       tab.addEventListener('click', function () { goTo(Number(tab.getAttribute('data-go'))); });
     });
+    mountQuickAddWordBar();
     $('f-words').addEventListener('input', function () {
       pendingStarterSet = null;
       state.words = this.value.slice(0, MAX_TYPED);
@@ -3151,7 +3264,7 @@
             var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
             if (ps === 'a4' || ps === 'letter') udl.pageSize = ps;
             var bi = typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
-            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') udl.bilingualLang = bi;
+            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') udl.bilingualLang = bi;
           }
         }
       } catch (_) {}

@@ -186,7 +186,8 @@ describe('Wave 57: Static invariants, Classroom UDL Defaults bar & Calm Hub Disc
     expect([...fontSel.options].map((o) => o.value)).toEqual(['arial', 'lexend', 'atkinson', 'opendyslexic', 'andika']);
     expect([...pageSel.options].map((o) => o.value)).toEqual(['letter', 'a4']);
     expect([...formSel.options].map((o) => o.value)).toEqual(['A', 'B', 'C', 'mix']);
-    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt']);
+    // 2026-12-01 Wave 69: unified 10-language UDL home-language selector (added so, ht, sw, fa).
+    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa']);
     expect(resetBtn && resetBtn.getAttribute('type')).toBe('button');
 
     // Every select has an explicit label

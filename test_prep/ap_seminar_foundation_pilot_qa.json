@@ -5,12 +5,12 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 200,
+    "itemCount": 300,
     "unitCount": 5,
     "officialTopicCount": 15,
     "coveredTopicCount": 15,
-    "minItemsPerTopic": 13,
-    "bankCount": 40,
+    "minItemsPerTopic": 20,
+    "bankCount": 60,
     "chapterCount": 5,
     "sectionCount": 15,
     "knowledgeCheckCount": 15,
@@ -20,33 +20,34 @@
     "workshopCount": 5,
     "verifiedFrameworkCheckCount": 9,
     "engLangOverlapCount": 0,
+    "researchOverlapCount": 0,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "1a399e43d9b6d9edbdbe1ee7a88240dd692ecc899c066700b529d10a887a200a",
-    "librarySha256": "ad61ca51f49a5a39c6d2f2c4b2ced1394d3f4b7d7f1414156a29c97dab2b4095"
+    "packSha256": "1925d82ff9d76b4e053dfd9c2fa11605af21f08acc8573960b0d9356a4d3e94f",
+    "librarySha256": "2173767e4e7646f0d6ffaa15eab2ebb07b19766147cdb0fdd929e2c8ba419b8e"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "1a399e43d9b6d9edbdbe1ee7a88240dd692ecc899c066700b529d10a887a200a",
-      "deploySha256": "1a399e43d9b6d9edbdbe1ee7a88240dd692ecc899c066700b529d10a887a200a"
+      "sourceSha256": "1925d82ff9d76b4e053dfd9c2fa11605af21f08acc8573960b0d9356a4d3e94f",
+      "deploySha256": "1925d82ff9d76b4e053dfd9c2fa11605af21f08acc8573960b0d9356a4d3e94f"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "ad61ca51f49a5a39c6d2f2c4b2ced1394d3f4b7d7f1414156a29c97dab2b4095",
-      "deploySha256": "ad61ca51f49a5a39c6d2f2c4b2ced1394d3f4b7d7f1414156a29c97dab2b4095"
+      "sourceSha256": "2173767e4e7646f0d6ffaa15eab2ebb07b19766147cdb0fdd929e2c8ba419b8e",
+      "deploySha256": "2173767e4e7646f0d6ffaa15eab2ebb07b19766147cdb0fdd929e2c8ba419b8e"
     }
   ],
   "signals": [
@@ -58,13 +59,13 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT), 15 Enduring-Understanding topics (1.1-5.3, >= 12 items/topic), and 5 QUEST practices are covered.",
+      "description": "All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT at 60 items each = 300 items, 60 banks), 15 Enduring-Understanding topics (1.1-5.3, >= 20 items/topic), and 5 QUEST practices are covered.",
       "status": "pass",
       "findingCount": 0
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass",
       "findingCount": 0
     },

@@ -101,7 +101,10 @@ function _ensureEducatorHubA11yCss() {
   st.textContent =
     '[data-educator-hub-modal="true"] button,[data-educator-hub-modal="true"] a,[data-educator-hub-modal="true"] input,[data-educator-hub-modal="true"] select,[data-educator-hub-modal="true"] summary{touch-action:manipulation;}' +
     '[data-educator-hub-modal="true"] button:focus-visible,[data-educator-hub-modal="true"] a:focus-visible,[data-educator-hub-modal="true"] input:focus-visible,[data-educator-hub-modal="true"] select:focus-visible,[data-educator-hub-modal="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-educator-hub-modal="true"] button:focus-visible,[data-educator-hub-modal="true"] a:focus-visible,[data-educator-hub-modal="true"] input:focus-visible,[data-educator-hub-modal="true"] select:focus-visible,[data-educator-hub-modal="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.theme-contrast [data-educator-hub-modal="true"] :focus-visible,[data-educator-hub-modal="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important;}' +
+    '[data-educator-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background-color:var(--allo-rt-bg,#ffffff) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
+    '[data-educator-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-hub-launch="true"]{background:var(--allo-rt-surface,var(--allo-rt-bg,#ffffff)) !important;color:var(--allo-rt-fg,#0f172a) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
+    '@media (forced-colors: active){[data-educator-hub-modal="true"]{border:2px solid CanvasText !important;}[data-educator-hub-modal="true"] button:focus-visible,[data-educator-hub-modal="true"] a:focus-visible,[data-educator-hub-modal="true"] input:focus-visible,[data-educator-hub-modal="true"] select:focus-visible,[data-educator-hub-modal="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){[data-educator-hub-modal="true"],[data-educator-hub-modal="true"] *,[data-educator-hub-modal="true"] *::before,[data-educator-hub-modal="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
@@ -181,6 +184,80 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     return out;
   };
   const isOpen = showEducatorHub !== false && isTeacherMode !== false;
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [isSpeakingHub, setIsSpeakingHub] = React.useState(false);
+  const speakingHubRef = React.useRef(false);
+  const spokeHubSynthRef = React.useRef(false);
+  const isHubGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {}
+    return false;
+  };
+  const canSpeakHub = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  const stopHubSpeech = () => {
+    speakingHubRef.current = false;
+    setIsSpeakingHub(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    if (spokeHubSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      spokeHubSynthRef.current = false;
+    }
+  };
+  React.useEffect(() => {
+    if (!isOpen && (speakingHubRef.current || spokeHubSynthRef.current)) stopHubSpeech();
+  }, [isOpen]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => { if (isHubGlobalMuted() && speakingHubRef.current) stopHubSpeech(); };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
+        speakingHubRef.current = false;
+        setIsSpeakingHub(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      if (speakingHubRef.current || spokeHubSynthRef.current) stopHubSpeech();
+    };
+  }, []);
   const hideSchoolProfessional = Boolean(isParentMode || isIndependentMode);
   const hideFromFamily = Boolean(isParentMode);
   const dialogRef = React.useRef(null);
@@ -246,7 +323,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(function (sibling) {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         const hadInert = sibling.hasAttribute('inert');
         const prevInert = sibling.inert;
@@ -297,6 +374,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     try { (first || dialog).focus(); } catch (_) {}
     const onKeyDown = function (event) {
       if (event.defaultPrevented) return;
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!isTopTrap()) return;
       if (!dialog.isConnected) return;
       if (event.key === 'Escape') {
@@ -498,6 +576,32 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   const hubRecommendedIds = Array.from(new Set([...(hubRoleRecommendations[hubRoleKey] || hubRoleRecommendations.educator), ...hubUsageRankedIds])).slice(0, 5);
   const recommendedCards = hubRecommendedIds.map((id) => hubCards.find((card) => card.id === id)).filter(Boolean);
   const quickCards = Array.from(new Set([...hubFavoriteIds, ...hubRecentIds])).map((id) => hubCards.find((card) => card.id === id)).filter(Boolean);
+  const toggleHubSpeech = () => {
+    if (speakingHubRef.current) { stopHubSpeech(); return; }
+    if (isHubGlobalMuted()) { stopHubSpeech(); return; }
+    const names = hubCards.map((c) => c.label).filter(Boolean).join(', ');
+    const spoken = [tr('educator_hub.title', 'Educator Tools') + '.', tr('educator_hub.subtitle', 'Professional tools for educators and clinicians') + '.', names].filter(Boolean).join(' ');
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        speakingHubRef.current = true;
+        setIsSpeakingHub(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+          if (speakingHubRef.current) { speakingHubRef.current = false; setIsSpeakingHub(false); }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(spoken);
+        speakingHubRef.current = true;
+        spokeHubSynthRef.current = true;
+        setIsSpeakingHub(true);
+        utter.onend = () => { spokeHubSynthRef.current = false; speakingHubRef.current = false; setIsSpeakingHub(false); };
+        utter.onerror = () => { spokeHubSynthRef.current = false; speakingHubRef.current = false; setIsSpeakingHub(false); };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { spokeHubSynthRef.current = false; speakingHubRef.current = false; setIsSpeakingHub(false); }
+  };
   if (!isOpen) return null;
   return (
         <div
@@ -511,13 +615,46 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               so the theme-dark gradient/text remaps never reached its pastel cards. Opting into
               the scope class inherits the existing dark remap (from-*-50 -> dark, text -> light).
               No-op in light mode (all .allo-docsuite rules are .theme-dark / .theme-contrast). */}
-          <div ref={dialogRef} tabIndex={-1} data-educator-hub-modal="true" data-help-key="educator_hub_modal_panel" className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" style={{ maxHeight: '90vh' }} role="dialog" aria-modal="true" aria-labelledby="educator-hub-title" aria-describedby="educator-hub-subtitle">
-            <div className="flex items-center justify-between mb-6">
+          <div ref={dialogRef} tabIndex={-1} data-educator-hub-modal="true" data-help-key="educator_hub_modal_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" style={{ maxHeight: '90vh' }} role="dialog" aria-modal="true" aria-labelledby="educator-hub-title" aria-describedby="educator-hub-subtitle">
+            <div className="flex flex-wrap items-start justify-between gap-2 mb-6">
               <div>
                 <h2 id="educator-hub-title" className="text-xl font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🛠️</span> {t('educator_hub.title') || 'Educator Tools'}</h2>
-                <p id="educator-hub-subtitle" className="text-sm text-slate-600 mt-1">{t('educator_hub.subtitle') || 'Professional tools for educators and clinicians'}</p>
+                <p id="educator-hub-subtitle" className="text-sm text-slate-600 mt-1">{bt(t('educator_hub.subtitle') || 'Professional tools for educators and clinicians')}</p>
               </div>
-              <button type="button" onClick={requestCloseHub} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t('educator_hub.close_aria') || 'Close educator tools'}>✕</button>
+              <div className="flex items-center gap-1.5">
+                {rsReady && (
+                  <button
+                    type="button"
+                    data-educator-hub-reading-settings="true"
+                    aria-haspopup="dialog"
+                    aria-label={tr('reading_settings.title', 'Reading & Display Settings')}
+                    title={tr('reading_settings.title', 'Reading & Display Settings')}
+                    onClick={(e) => {
+                      const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+                      if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                      else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                    }}
+                    className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                  >
+                    <span aria-hidden="true">Aa</span>
+                  </button>
+                )}
+                {canSpeakHub && (
+                  <button
+                    type="button"
+                    data-educator-hub-listen="true"
+                    aria-pressed={isSpeakingHub}
+                    aria-label={isSpeakingHub ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}
+                    title={isSpeakingHub ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}
+                    onClick={toggleHubSpeech}
+                    className={`min-w-11 min-h-11 px-3 inline-flex items-center justify-center gap-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingHub ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+                  >
+                    <span aria-hidden="true">{isSpeakingHub ? '⏹' : '🔊'}</span>
+                    <span>{isSpeakingHub ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}</span>
+                  </button>
+                )}
+                <button type="button" onClick={() => { stopHubSpeech(); requestCloseHub(); }} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t('educator_hub.close_aria') || 'Close educator tools'}>✕</button>
+              </div>
             </div>
 
             <div className="mb-4 space-y-3" role="search" aria-label={tr('hub.search_label', 'Search tools')}>
@@ -554,7 +691,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 </select>
               </div>
               {hubSections.length >= 2 && (
-                <div data-hub-section-filter-bar="true" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')}>
+                <div data-hub-section-filter-bar="true" data-help-key="educator_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')}>
                   <button
                     type="button"
                     data-hub-section-filter="all"
@@ -585,14 +722,14 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3" role="region" data-help-key="educator_hub_recommended" aria-label={tr('hub.recommended', 'Recommended tools')}>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <h3 className="text-xs font-black uppercase tracking-wide text-emerald-800">{tr('hub.recommended', 'Recommended tools')}</h3>
-                    <span className="text-[11px] text-emerald-700">{tr('hub.recommended_for', 'For')} {hubRoleLabel}</span>
+                    <span className="text-xs text-emerald-700">{tr('hub.recommended_for', 'For')} {hubRoleLabel}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {recommendedCards.map((card) => (
                       <button key={card.id} type="button" onClick={() => activateHubCard(card.id)} className="min-h-11 rounded-lg border border-emerald-200 bg-white px-3 text-left text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">{card.label}</button>
                     ))}
                   </div>
-                  <p className="text-[11px] text-emerald-700 mt-2">{tr('hub.recommended_hint', 'Based on your role and local tool use')}</p>
+                  <p className="text-xs text-emerald-700 mt-2">{bt(tr('hub.recommended_hint', 'Based on your role and local tool use'))}</p>
                 </div>
               )}
               {hubManageFavorites && hubCards.length > 0 && (
@@ -612,7 +749,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
                       <h3 className="text-xs font-black uppercase tracking-wide text-indigo-800">{tr('hub.quick_access', 'Quick access')}</h3>
-                      <span className="text-[11px] text-indigo-700">{tr('hub.quick_access_hint', 'Recent and favorite tools')}</span>
+                      <span className="text-xs text-indigo-700">{bt(tr('hub.quick_access_hint', 'Recent and favorite tools'))}</span>
                     </div>
                     {hubRecentIds.length > 0 && (
                       <button
@@ -629,7 +766,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                     {quickCards.map((card) => (
                       <div key={card.id} className="inline-flex items-center rounded-lg border border-indigo-200 bg-white shadow-sm">
                         <button type="button" onClick={() => activateHubCard(card.id)} className="min-h-11 px-3 text-left text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{card.label}</button>
-                        <button type="button" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center border-l border-indigo-200 text-amber-800 text-lg hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
+                        <button type="button" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center border-l border-indigo-200 text-amber-800 text-lg hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
                       </div>
                     ))}
                   </div>
@@ -654,51 +791,51 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase tracking-wide text-indigo-800">{tr('educator_hub.section_start_title', 'Start here')}</h3>
-                    <p className="text-xs text-slate-600 mt-1">{tr('educator_hub.section_start_desc', 'Plan the next lesson, gather evidence, and prepare the materials students will use.')}</p>
+                    <p className="text-xs text-slate-600 mt-1">{bt(tr('educator_hub.section_start_desc', 'Plan the next lesson, gather evidence, and prepare the materials students will use.'))}</p>
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="start" aria-expanded={!hubCollapsedSections.includes('start')} aria-label={hubCollapsedSections.includes('start') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('start')} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white text-slate-700 text-lg font-black hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubCollapsedSections.includes('start') ? '+' : '-'}</button>
                 </div>
               </div>
               <div className="relative group" data-hub-id="lesson" data-hub-label="Help me build a lesson" data-hub-section="start">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_lesson_builder_card" onClick={() => { setShowEducatorHub(false); startLessonFlow(); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_lesson_builder_card" onClick={() => { setShowEducatorHub(false); startLessonFlow(); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🪄</span>
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-indigo-700">{t('educator_hub.blueprint_mode_badge') || 'Blueprint Mode'}</span>
+                  <span className="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-indigo-800">{t('educator_hub.blueprint_mode_badge') || 'Blueprint Mode'}</span>
                   <span className="block font-bold text-indigo-800">{t('educator_hub.lesson_builder_title') || 'Help me build a lesson'}</span>
-                  <span className="block text-xs text-indigo-800 mt-1">{t('educator_hub.lesson_builder_desc') || "Answer a few questions, then build a differentiated lesson step by step with AlloBot."}</span>
+                  <span className="block text-xs text-indigo-800 mt-1">{bt(t('educator_hub.lesson_builder_desc') || "Answer a few questions, then build a differentiated lesson step by step with AlloBot.")}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('lesson')} aria-label={hubFavoriteIds.includes('lesson') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.help_me_build_a_lesson", ": Help me build a lesson") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.help_me_build_a_lesson", ": Help me build a lesson")} title={hubFavoriteIds.includes('lesson') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lesson'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lesson') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="lumen" data-hub-label="Lumen" data-hub-section="start">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_lumen_card" onClick={() => { setShowEducatorHub(false); setLabToolData(prev => ({ ...prev, lumen: { ...((prev && prev.lumen) || {}), mode: 'home' } })); setStemLabTool('lumen'); setShowStemLab(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_lumen_card" onClick={() => { setShowEducatorHub(false); setLabToolData(prev => ({ ...prev, lumen: { ...((prev && prev.lumen) || {}), mode: 'home' } })); setStemLabTool('lumen'); setShowStemLab(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">💡</span>
                 <div>
                   <span className="block font-bold text-amber-800">{t('educator_hub.lumen_title') || 'Lumen'}</span>
-                  <span className="block text-xs text-amber-800 mt-1">{t('educator_hub.lumen_desc') || 'Research sources or explore data in one evidence workspace. Cite exact passages and keep uncertainty and provenance visible.'}</span>
+                  <span className="block text-xs text-amber-800 mt-1">{bt(t('educator_hub.lumen_desc') || 'Research sources or explore data in one evidence workspace. Cite exact passages and keep uncertainty and provenance visible.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('lumen')} aria-label={hubFavoriteIds.includes('lumen') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.lumen", ": Lumen") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.lumen", ": Lumen")} title={hubFavoriteIds.includes('lumen') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lumen'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lumen') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="document" data-hub-label="Document Hub" data-hub-section="start">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_document_hub_card" onClick={() => { setShowEducatorHub(false); openExportPreview('print'); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_document_hub_card" onClick={() => { setShowEducatorHub(false); openExportPreview('print'); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">📄</span>
                 <div>
                   <span className="block font-bold text-emerald-800">{t('educator_hub.document_hub_title') || 'Document Hub'}</span>
-                  <span className="block text-xs text-emerald-800 mt-1">{t('educator_hub.document_hub_desc') || 'Build polished documents, audit accessibility, and export to PDF, HTML, worksheets, or slides.'}</span>
+                  <span className="block text-xs text-emerald-800 mt-1">{bt(t('educator_hub.document_hub_desc') || 'Build polished documents, audit accessibility, and export to PDF, HTML, worksheets, or slides.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('document')} aria-label={hubFavoriteIds.includes('document') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.document_hub", ": Document Hub") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.document_hub", ": Document Hub")} title={hubFavoriteIds.includes('document') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('document'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('document') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="whiteboard" data-hub-label="Whiteboard" data-hub-section="start">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_whiteboard_card" onClick={() => { setShowEducatorHub(false); try { openWhiteboard(); } catch (_e) {} }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_whiteboard_card" onClick={() => { setShowEducatorHub(false); try { openWhiteboard(); } catch (_e) {} }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">✏️</span>
                 <div>
                   <span className="block font-bold text-indigo-800">{t('educator_hub.whiteboard_title') || 'Whiteboard'}</span>
-                  <span className="block text-xs text-indigo-800 mt-1">{t('educator_hub.whiteboard_desc') || 'Sketch ideas, build diagrams, and map thinking with graphic organizers and one-click image export.'}</span>
+                  <span className="block text-xs text-indigo-800 mt-1">{bt(t('educator_hub.whiteboard_desc') || 'Sketch ideas, build diagrams, and map thinking with graphic organizers and one-click image export.')}</span>
                 </div>
               </button>
 
@@ -708,60 +845,60 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase tracking-wide text-indigo-800">{tr('educator_hub.section_plan_title', 'Plan and create')}</h3>
-                    <p className="text-xs text-slate-600 mt-1">{tr('educator_hub.section_plan_desc', 'Turn ideas and evidence into lessons, documents, and accessible learning materials.')}</p>
+                    <p className="text-xs text-slate-600 mt-1">{bt(tr('educator_hub.section_plan_desc', 'Turn ideas and evidence into lessons, documents, and accessible learning materials.'))}</p>
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="plan" aria-expanded={!hubCollapsedSections.includes('plan')} aria-label={hubCollapsedSections.includes('plan') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('plan')} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white text-slate-700 text-lg font-black hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubCollapsedSections.includes('plan') ? '+' : '-'}</button>
                 </div>
               </div>
               <div className="relative group" data-hub-id="throughline" data-hub-label="Learning Web: Unit Path" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_throughline_card" onClick={() => { setShowEducatorHub(false); setShowMindMap(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_throughline_card" onClick={() => { setShowEducatorHub(false); setShowMindMap(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83E\uDDF5'}</span>
                 <div>
                   <span className="block font-bold text-amber-800">{t('educator_hub.throughline_title') || 'Learning Web: Unit Path'}</span>
-                  <span className="block text-xs text-amber-800 mt-1">{t('educator_hub.throughline_desc') || 'Arrange lessons into a teachable sequence, then inspect linked standards and evidence in the shared Learning Web.'}</span>
+                  <span className="block text-xs text-amber-800 mt-1">{bt(t('educator_hub.throughline_desc') || 'Arrange lessons into a teachable sequence, then inspect linked standards and evidence in the shared Learning Web.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('throughline')} aria-label={hubFavoriteIds.includes('throughline') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.learning_web_unit_path", ": Learning Web: Unit Path") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.learning_web_unit_path", ": Learning Web: Unit Path")} title={hubFavoriteIds.includes('throughline') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('throughline'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('throughline') ? '★' : '☆'}</button>
               </div>              <div className="relative group" data-hub-id="page-designer" data-hub-label="Page Designer" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_allo_studio_card" onClick={() => { setShowEducatorHub(false); setIsAlloStudioOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_allo_studio_card" onClick={() => { setShowEducatorHub(false); setIsAlloStudioOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🎨</span>
                 <div>
                   <span className="block font-bold text-rose-800">{t('educator_hub.allo_studio_title') || 'Page Designer'}</span>
-                  <span className="block text-xs text-rose-800 mt-1">{t('educator_hub.allo_studio_desc') || 'Create flyers, worksheets, posters, and slide decks with accessible exports, reading order, alt text, and a hand/AI process record.'}</span>
+                  <span className="block text-xs text-rose-800 mt-1">{bt(t('educator_hub.allo_studio_desc') || 'Create flyers, worksheets, posters, and slide decks with accessible exports, reading order, alt text, and a hand/AI process record.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('page-designer')} aria-label={hubFavoriteIds.includes('page-designer') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.page_designer", ": Page Designer") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.page_designer", ": Page Designer")} title={hubFavoriteIds.includes('page-designer') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('page-designer'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('page-designer') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="video-studio" data-hub-label="Video Studio" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_video_studio_card" onClick={() => { setShowEducatorHub(false); setIsVideoStudioOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_video_studio_card" onClick={() => { setShowEducatorHub(false); setIsVideoStudioOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🎥</span>
                 <div>
                   <span className="block font-bold text-sky-800">{t('educator_hub.video_studio_title') || 'Video Studio'}</span>
-                  <span className="block text-xs text-sky-800 mt-1">{t('educator_hub.video_studio_desc') || 'Record, trim, caption, and export short videos, with prompt tools for NotebookLM and other AI video tools.'}</span>
+                  <span className="block text-xs text-sky-800 mt-1">{bt(t('educator_hub.video_studio_desc') || 'Record, trim, caption, and export short videos, with prompt tools for NotebookLM and other AI video tools.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('video-studio')} aria-label={hubFavoriteIds.includes('video-studio') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.video_studio", ": Video Studio") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.video_studio", ": Video Studio")} title={hubFavoriteIds.includes('video-studio') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('video-studio'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('video-studio') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="symbol-studio" data-hub-label="Symbol Studio" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_symbol_studio_card" onClick={() => { setShowEducatorHub(false); setIsSymbolStudioOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_symbol_studio_card" onClick={() => { setShowEducatorHub(false); setIsSymbolStudioOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83E\uDEA7'}</span>
                 <div>
                   <span className="block font-bold text-purple-800">{t('educator_hub.symbol_studio_title') || 'Symbol Studio'}</span>
-                  <span className="block text-xs text-purple-800 mt-1">{t('educator_hub.symbol_studio_desc') || 'Create PCS-style icons for visual supports, AAC boards, and schedules — then edit them with image-to-image tools.'}</span>
+                  <span className="block text-xs text-purple-800 mt-1">{bt(t('educator_hub.symbol_studio_desc') || 'Create PCS-style icons for visual supports, AAC boards, and schedules — then edit them with image-to-image tools.')}</span>
                 </div>
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('symbol-studio')} aria-label={hubFavoriteIds.includes('symbol-studio') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("educator_hub.ui.symbol_studio", ": Symbol Studio") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("educator_hub.ui.symbol_studio", ": Symbol Studio")} title={hubFavoriteIds.includes('symbol-studio') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('symbol-studio'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('symbol-studio') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="allosheet" data-hub-label="AlloSheet" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_allosheet_card" onClick={_openAlloSheet} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-cyan-50 border border-emerald-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_allosheet_card" onClick={_openAlloSheet} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-cyan-50 border border-emerald-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">📊</span>
                 <div>
                   <span className="block font-bold text-emerald-800">{t('educator_hub.allosheet_title') || 'AlloSheet (Pilot)'}</span>
-                  <span className="block text-xs text-emerald-800 mt-1">{t('educator_hub.allosheet_desc') || 'Explore educator data with agent assistance, review every change before applying it, and run local audits.'}</span>
+                  <span className="block text-xs text-emerald-800 mt-1">{bt(t('educator_hub.allosheet_desc') || 'Explore educator data with agent assistance, review every change before applying it, and run local audits.')}</span>
                 </div>
               </button>
 
@@ -771,17 +908,17 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase tracking-wide text-indigo-800">{tr('educator_hub.section_teach_title', 'Teach and assess')}</h3>
-                    <p className="text-xs text-slate-600 mt-1">{tr('educator_hub.section_teach_desc', 'Run activities, collect evidence, and respond to learner needs.')}</p>
+                    <p className="text-xs text-slate-600 mt-1">{bt(tr('educator_hub.section_teach_desc', 'Run activities, collect evidence, and respond to learner needs.'))}</p>
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="teach" aria-expanded={!hubCollapsedSections.includes('teach')} aria-label={hubCollapsedSections.includes('teach') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('teach')} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white text-slate-700 text-lg font-black hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubCollapsedSections.includes('teach') ? '+' : '-'}</button>
                 </div>
               </div>
               <div className="relative group" data-hub-id="polls-signups" data-hub-label="Polls &amp; Sign-ups" data-hub-section="teach">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_activities_card" onClick={() => { setShowEducatorHub(false); setShowRecentQrShares(true); }} className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-left transition-colors hover:bg-teal-100">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_activities_card" onClick={() => { setShowEducatorHub(false); setShowRecentQrShares(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-left transition-colors motion-reduce:transition-none hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🗓️</span>
                 <div>
                   <span className="block font-bold text-teal-800">{t('educator_hub.activities_title') || 'Polls & Sign-ups'}</span>
-                  <span className="block text-xs text-teal-800 mt-1">{t('educator_hub.activities_desc') || 'Schedule a meeting, collect sign-ups, or run a quick word cloud or rating. Share by link or QR code — no account required.'}</span>
+                  <span className="block text-xs text-teal-800 mt-1">{bt(t('educator_hub.activities_desc') || 'Schedule a meeting, collect sign-ups, or run a quick word cloud or rating. Share by link or QR code — no account required.')}</span>
                 </div>
               </button>
 
@@ -789,11 +926,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
               {!hideFromFamily && (
               <div className="relative group" data-hub-id="assessment-center" data-hub-label="Assessment Center" data-hub-section="teach">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_assessment_center_card" onClick={() => { setShowEducatorHub(false); setShowClassAnalytics(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-violet-50 to-indigo-50 border border-violet-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_assessment_center_card" onClick={() => { setShowEducatorHub(false); setShowClassAnalytics(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-violet-50 to-indigo-50 border border-violet-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83D\uDDD2\uFE0F'}</span>
                 <div>
                   <span className="block font-bold text-violet-800">{t('educator_hub.assessment_center_title') || 'Assessment Center'}</span>
-                  <span className="block text-xs text-violet-800 mt-1">{t('educator_hub.assessment_center_desc') || 'Screening batteries, CBM probes, RTI decision aids, intervention logs, and student progress.'}</span>
+                  <span className="block text-xs text-violet-800 mt-1">{bt(t('educator_hub.assessment_center_desc') || 'Screening batteries, CBM probes, RTI decision aids, intervention logs, and student progress.')}</span>
                 </div>
               </button>
 
@@ -802,11 +939,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideFromFamily && (
               <div className="relative group" data-hub-id="dynamic-assessment" data-hub-label="Dynamic Assessment" data-hub-section="teach">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_dynamic_assessment_card" onClick={() => { setShowEducatorHub(false); setIsDynamicAssessmentOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_dynamic_assessment_card" onClick={() => { setShowEducatorHub(false); setIsDynamicAssessmentOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83E\uDE7A'}</span>
                 <div>
                   <span className="block font-bold text-blue-800">{t('educator_hub.dynamic_assessment_title') || 'Dynamic Assessment'}</span>
-                  <span className="block text-xs text-blue-800 mt-1">{t('educator_hub.dynamic_assessment_desc') || 'Run test-teach-retest probes with graduated prompts, modifiability scoring, IEP goals, and family/teacher handoffs.'}</span>
+                  <span className="block text-xs text-blue-800 mt-1">{bt(t('educator_hub.dynamic_assessment_desc') || 'Run test-teach-retest probes with graduated prompts, modifiability scoring, IEP goals, and family/teacher handoffs.')}</span>
                 </div>
               </button>
 
@@ -815,11 +952,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideFromFamily && (
               <div className="relative group" data-hub-id="behavior-lens" data-hub-label="BehaviorLens" data-hub-section="teach">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_behavior_lens_card" onClick={() => { setShowEducatorHub(false); setShowBehaviorLens(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_behavior_lens_card" onClick={() => { setShowEducatorHub(false); setShowBehaviorLens(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83D\uDC41\uFE0F'}</span>
                 <div>
                   <span className="block font-bold text-indigo-800">{t('educator_hub.behavior_lens_title') || 'BehaviorLens'}</span>
-                  <span className="block text-xs text-indigo-800 mt-1">{t('educator_hub.behavior_lens_desc') || 'Collect ABC observations, build FBA/BIP data, and use 60+ tools for behavior support.'}</span>
+                  <span className="block text-xs text-indigo-800 mt-1">{bt(t('educator_hub.behavior_lens_desc') || 'Collect ABC observations, build FBA/BIP data, and use 60+ tools for behavior support.')}</span>
                 </div>
               </button>
 
@@ -833,11 +970,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="report-writer" data-hub-label="Report Writer" data-hub-section="teach">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_report_writer_card" onClick={() => { setShowEducatorHub(false); setShowReportWriter(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_report_writer_card" onClick={() => { setShowEducatorHub(false); setShowReportWriter(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">📝</span>
                 <div>
                   <span className="block font-bold text-violet-800">{t('educator_hub.report_writer_title') || 'Report Writer'}</span>
-                  <span className="block text-xs text-violet-800 mt-1">{t('educator_hub.report_writer_desc') || 'Draft clinical reports with fact chunks, accuracy checks, and developmental norms.'}</span>
+                  <span className="block text-xs text-violet-800 mt-1">{bt(t('educator_hub.report_writer_desc') || 'Draft clinical reports with fact chunks, accuracy checks, and developmental norms.')}</span>
                 </div>
               </button>
 
@@ -848,7 +985,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase tracking-wide text-indigo-800">{tr('educator_hub.section_access_title', 'Access and review')}</h3>
-                    <p className="text-xs text-slate-600 mt-1">{tr('educator_hub.section_access_desc', 'Verify that materials work for every learner before sharing them.')}</p>
+                    <p className="text-xs text-slate-600 mt-1">{bt(tr('educator_hub.section_access_desc', 'Verify that materials work for every learner before sharing them.'))}</p>
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="access" aria-expanded={!hubCollapsedSections.includes('access')} aria-label={hubCollapsedSections.includes('access') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('access')} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white text-slate-700 text-lg font-black hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubCollapsedSections.includes('access') ? '+' : '-'}</button>
                 </div>
@@ -1078,12 +1215,12 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                       setShowEducatorHub(false);
                   };
                   input.click();
-              }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-60 disabled:cursor-wait disabled:hover:scale-100">
+              }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-60 disabled:cursor-wait disabled:hover:scale-100">
                 <span className="text-3xl mt-1" aria-hidden="true">♿</span>
                 <div>
                   <span className="block font-bold text-teal-800">{t('educator_hub.document_accessibility_title') || 'Document accessibility'}</span>
-                  <span className="block text-xs text-teal-700 mt-1">{t('educator_hub.document_accessibility_desc') || 'Improve PDFs, Word documents, slides, spreadsheets, images, and web content. Review accessibility checks and export accessible formats.'}</span>
-                  <span className="block text-xs text-teal-800 mt-1 font-semibold">{t('educator_hub.document_accessibility_resume') || 'To continue saved work, choose its PDF project file (.json).'}</span>
+                  <span className="block text-xs text-teal-700 mt-1">{bt(t('educator_hub.document_accessibility_desc') || 'Improve PDFs, Word documents, slides, spreadsheets, images, and web content. Review accessibility checks and export accessible formats.')}</span>
+                  <span className="block text-xs text-teal-800 mt-1 font-semibold">{bt(t('educator_hub.document_accessibility_resume') || 'To continue saved work, choose its PDF project file (.json).')}</span>
                 </div>
               </button>
 
@@ -1109,16 +1246,16 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   title={t('educator_hub.view_last_audit_tooltip') || 'Re-open the last PDF audit — view the diff, verification, and remediated HTML without re-running the pipeline'}
                 >
                   <span aria-hidden="true">📊</span> {t('pdf_audit.view_last_audit') || 'View Last Audit'}
-                  {pdfFixResult._userEditedAt && <span className="text-indigo-800 text-[10px]">{_alloS2T("educator_hub.ui.edited", "· edited")}</span>}
+                  {pdfFixResult._userEditedAt && <span className="text-indigo-800 text-xs">{_alloS2T("educator_hub.ui.edited", "· edited")}</span>}
                 </button>
               )}
 
               <div className="relative group" data-hub-id="accessibility-lab" data-hub-label="Accessibility Lab" data-hub-section="access">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_accessibility_lab_card" onClick={() => { setShowEducatorHub(false); setIsAccessibilityLabOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_accessibility_lab_card" onClick={() => { setShowEducatorHub(false); setIsAccessibilityLabOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🔍</span>
                 <div>
                   <span className="block font-bold text-rose-800">{t('educator_hub.accessibility_lab_title') || 'Accessibility Lab'}</span>
-                  <span className="block text-xs text-rose-700 mt-1">{t('educator_hub.accessibility_lab_desc') || 'Check the student experience with student preview, keyboard and screen-reader checks, a live WCAG audit, and disability simulations.'}</span>
+                  <span className="block text-xs text-rose-700 mt-1">{bt(t('educator_hub.accessibility_lab_desc') || 'Check the student experience with student preview, keyboard and screen-reader checks, a live WCAG audit, and disability simulations.')}</span>
                 </div>
               </button>
 
@@ -1128,17 +1265,17 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase tracking-wide text-indigo-800">{tr('educator_hub.section_extend_title', 'Extend and discover')}</h3>
-                    <p className="text-xs text-slate-600 mt-1">{tr('educator_hub.section_extend_desc', 'Find community resources, professional learning, and leadership-level tools.')}</p>
+                    <p className="text-xs text-slate-600 mt-1">{bt(tr('educator_hub.section_extend_desc', 'Find community resources, professional learning, and leadership-level tools.'))}</p>
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="extend" aria-expanded={!hubCollapsedSections.includes('extend')} aria-label={hubCollapsedSections.includes('extend') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('extend')} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white text-slate-700 text-lg font-black hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubCollapsedSections.includes('extend') ? '+' : '-'}</button>
                 </div>
               </div>
               <div className="relative group" data-hub-id="community-catalog" data-hub-label="Community Catalog" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_community_catalog_card" onClick={() => { setShowEducatorHub(false); setIsCommunityCatalogOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_community_catalog_card" onClick={() => { setShowEducatorHub(false); setIsCommunityCatalogOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83D\uDDC2\uFE0F'}</span>
                 <div>
                   <span className="block font-bold text-amber-800">{t('educator_hub.community_catalog_title') || 'Community Catalog'}</span>
-                  <span className="block text-xs text-amber-700 mt-1">{t('educator_hub.community_catalog_desc') || 'Browse open-licensed lessons, or submit your own for community review.'}</span>
+                  <span className="block text-xs text-amber-700 mt-1">{bt(t('educator_hub.community_catalog_desc') || 'Browse open-licensed lessons, or submit your own for community review.')}</span>
                 </div>
               </button>
 
@@ -1146,11 +1283,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="research-suite" data-hub-label="Research Suite" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_research_suite_card" onClick={() => { setShowEducatorHub(false); setIsResearchSuiteOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_research_suite_card" onClick={() => { setShowEducatorHub(false); setIsResearchSuiteOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83D\uDCC7'}</span>
                 <div>
                   <span className="block font-bold text-purple-800">{t('educator_hub.research_suite_title') || 'Research Suite'}</span>
-                  <span className="block text-xs text-purple-700 mt-1">{t('educator_hub.research_suite_desc') || 'Run a named study: IRB tracking, consent provenance, Likert instruments, fidelity logs, and the study bundle export.'}</span>
+                  <span className="block text-xs text-purple-700 mt-1">{bt(t('educator_hub.research_suite_desc') || 'Run a named study: IRB tracking, consent provenance, Likert instruments, fidelity logs, and the study bundle export.')}</span>
                 </div>
               </button>
 
@@ -1159,11 +1296,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="professional-development" data-hub-label="Professional Development" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_professional_dev_card" onClick={() => { setShowEducatorHub(false); try { window.__alloPdIntent = true; localStorage.setItem('alloflow_pd_intent', '1'); } catch (_) {} setIsCommunityCatalogOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_professional_dev_card" onClick={() => { setShowEducatorHub(false); try { window.__alloPdIntent = true; localStorage.setItem('alloflow_pd_intent', '1'); } catch (_) {} setIsCommunityCatalogOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🎓</span>
                 <div>
                   <span className="block font-bold text-sky-800">{t('educator_hub.professional_dev_title') || 'Professional Development'}</span>
-                  <span className="block text-xs text-sky-700 mt-1">{t('educator_hub.professional_dev_desc') || 'Work through short, self-paced modules, take a knowledge check, and download a completion record.'}</span>
+                  <span className="block text-xs text-sky-700 mt-1">{bt(t('educator_hub.professional_dev_desc') || 'Work through short, self-paced modules, take a knowledge check, and download a completion record.')}</span>
                 </div>
               </button>
 
@@ -1172,11 +1309,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="leadership-hub" data-hub-label="Leadership Hub" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_admin_hub_card" onClick={() => { setShowEducatorHub(false); setIsAdminHubOpen(true); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-cyan-50 to-indigo-50 border border-cyan-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_admin_hub_card" onClick={() => { setShowEducatorHub(false); setIsAdminHubOpen(true); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-cyan-50 to-indigo-50 border border-cyan-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🏛️</span>
                 <div>
                   <span className="block font-bold text-cyan-900">{t('educator_hub.admin_hub_title') || 'Leadership Hub'}</span>
-                  <span className="block text-xs text-cyan-800 mt-1">{t('educator_hub.admin_hub_desc') || 'For leaders: conduct UDL walkthroughs, examine disproportionality patterns, and document meetings with aggregate or de-identified, device-only data. Reports are descriptive, not evaluative.'}</span>
+                  <span className="block text-xs text-cyan-800 mt-1">{bt(t('educator_hub.admin_hub_desc') || 'For leaders: conduct UDL walkthroughs, examine disproportionality patterns, and document meetings with aggregate or de-identified, device-only data. Reports are descriptive, not evaluative.')}</span>
                 </div>
               </button>
 
@@ -1185,11 +1322,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="school-rewards" data-hub-label="School Rewards & Store" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_school_rewards_card" onClick={() => { setShowEducatorHub(false); openSchoolRewards(); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_school_rewards_card" onClick={() => { setShowEducatorHub(false); openSchoolRewards(); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'\uD83C\uDF9F\uFE0F'}</span>
                 <div>
                   <span className="block font-bold text-emerald-900">{t('educator_hub.school_rewards_title') || 'School Rewards & Store'}</span>
-                  <span className="block text-xs text-emerald-800 mt-1">{t('educator_hub.school_rewards_desc') || 'Award recognition points and open the school-owned rewards ledger and prize store. The ledger lives in your school Google Workspace; the staff share link and setup checklist are inside.'}</span>
+                  <span className="block text-xs text-emerald-800 mt-1">{bt(t('educator_hub.school_rewards_desc') || 'Award recognition points and open the school-owned rewards ledger and prize store. The ledger lives in your school Google Workspace; the staff share link and setup checklist are inside.')}</span>
                 </div>
               </button>
 
@@ -1198,11 +1335,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="communications-studio" data-hub-label="Communications Studio" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_communications_studio_card" onClick={() => { setShowEducatorHub(false); openCommunicationsStudio(); }} className="w-full pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_communications_studio_card" onClick={() => { setShowEducatorHub(false); openCommunicationsStudio(); }} className="w-full min-h-11 pr-14 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">{'✉️'}</span>
                 <div>
                   <span className="block font-bold text-sky-900">{t('educator_hub.communications_studio_title') || 'Communications Studio'}</span>
-                  <span className="block text-xs text-sky-800 mt-1">{t('educator_hub.communications_studio_desc') || 'Family updates, batch report-card comments, recommendation letters and replies to families, drafted only from your notes. Codenames only, plain-language check, optional translation draft, send to your Drive. Nothing is emailed from here.'}</span>
+                  <span className="block text-xs text-sky-800 mt-1">{bt(t('educator_hub.communications_studio_desc') || 'Family updates, batch report-card comments, recommendation letters and replies to families, drafted only from your notes. Codenames only, plain-language check, optional translation draft, send to your Drive. Nothing is emailed from here.')}</span>
                 </div>
               </button>
 

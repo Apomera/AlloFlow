@@ -171,6 +171,152 @@ function activityResponseKey(item, part, question) {
   return 'activity:' + activityTextHash((item && item.kind) + '|' + title) + ':' + part + ':' + activityTextHash(question) + (slug ? ':' + slug : '');
 }
 
+function activityEscapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function activityCollectPrompts(items) {
+  var list = Array.isArray(items) ? items : [];
+  var prompts = [];
+  list.forEach(function (item) {
+    if (!item || typeof item !== 'object') return;
+    var title = activityDisplayText(item.title || '');
+    if (item.kind === 'discussion') {
+      if (item.openingQuestion && String(item.openingQuestion).trim()) {
+        prompts.push({
+          kind: 'discussion',
+          title: title,
+          part: 'opening',
+          depth: 'opening',
+          question: activityDisplayText(item.openingQuestion),
+          key: activityResponseKey(item, 'opening', item.openingQuestion),
+          answerKey: ''
+        });
+      }
+      (Array.isArray(item.questionSets) ? item.questionSets : []).forEach(function (set) {
+        activityNonEmpty(set && set.questions).forEach(function (q) {
+          prompts.push({
+            kind: 'discussion',
+            title: title,
+            part: 'question',
+            depth: String((set && set.depth) || ''),
+            question: activityDisplayText(q),
+            key: activityResponseKey(item, 'question', q),
+            answerKey: ''
+          });
+        });
+      });
+    } else if (item.kind === 'jigsaw') {
+      (Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : []).forEach(function (c) {
+        if (!c || !String(c.q == null ? '' : c.q).trim()) return;
+        prompts.push({
+          kind: 'jigsaw',
+          title: title,
+          part: 'check',
+          depth: 'accountability',
+          question: activityDisplayText(c.q),
+          key: activityResponseKey(item, 'check', c.q),
+          answerKey: typeof c.answer === 'string' ? activityDisplayText(c.answer) : ''
+        });
+      });
+    }
+  });
+  return prompts;
+}
+
+function activityAuditResponses(items, answers, sourceText) {
+  var ansMap = answers && typeof answers === 'object' ? answers : {};
+  var prompts = activityCollectPrompts(items);
+  var normSource = String(sourceText || '').toLowerCase();
+  var evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
+  var answeredCount = 0;
+  var totalWords = 0;
+  var reasoningCount = 0;
+  var enriched = prompts.map(function (p) {
+    var raw = _bsOwn(ansMap, p.key);
+    var response = typeof raw === 'string' ? raw.trim() : '';
+    var words = response ? response.split(/\s+/).filter(Boolean).length : 0;
+    var hasSourceOverlap = false;
+    if (response && normSource.length >= 40) {
+      var tokens = response.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 6; });
+      var uniqueHits = {};
+      var hitCount = 0;
+      tokens.forEach(function (w) {
+        if (!uniqueHits[w] && normSource.indexOf(w) !== -1) {
+          uniqueHits[w] = true;
+          hitCount += 1;
+        }
+      });
+      hasSourceOverlap = hitCount >= 2;
+    }
+    var hasReasoning = !!response && (evidenceRe.test(response) || hasSourceOverlap);
+    if (response) {
+      answeredCount += 1;
+      totalWords += words;
+      if (hasReasoning) reasoningCount += 1;
+    }
+    return Object.assign({}, p, { response: response, words: words, hasReasoning: hasReasoning });
+  });
+  var totalPrompts = enriched.length;
+  return {
+    totalPrompts: totalPrompts,
+    answeredCount: answeredCount,
+    completionPct: totalPrompts > 0 ? Math.round((answeredCount / totalPrompts) * 100) : 0,
+    totalWords: totalWords,
+    reasoningCount: reasoningCount,
+    prompts: enriched
+  };
+}
+
+function activityBuildPortfolioHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var items = Array.isArray(cfg.items) ? cfg.items : [];
+  var audit = cfg.audit && typeof cfg.audit === 'object'
+    ? cfg.audit
+    : activityAuditResponses(items, cfg.answers, cfg.sourceText);
+  var title = String(cfg.title || 'Interactive Activity Portfolio');
+  var studentName = String(cfg.studentName || '').trim();
+  var includeTeacherKey = cfg.includeTeacherKey === true;
+  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var exportedDate = '';
+  try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
+  var esc = activityEscapeHtml;
+
+  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note)
+    ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>'
+    : '';
+
+  var rowsHtml = audit.prompts.map(function (p, i) {
+    var badge = p.kind === 'jigsaw' ? 'Jigsaw Accountability Check' : (p.depth ? 'Discussion (' + p.depth + ')' : 'Discussion');
+    return '<div class="qa-item"><div class="qa-head"><span class="badge">' + esc(badge) + '</span>' + (p.hasReasoning ? '<span class="badge ok">&#10003; Evidence / Reasoning</span>' : '') + '</div>'
+      + '<p class="q"><strong>' + (i + 1) + '.</strong> ' + esc(p.question) + '</p>'
+      + '<div class="a">' + (p.response ? esc(p.response) : '<em>(No response written yet.)</em>') + '</div>'
+      + (includeTeacherKey && p.answerKey ? '<p class="key"><strong>Teacher Reference Key:</strong> ' + esc(p.answerKey) + '</p>' : '')
+      + '</div>';
+  }).join('');
+
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<title>Activity Portfolio: ' + esc(title) + '</title>'
+    + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.qa-item{border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}.q{margin:4px 0 6px;font-size:13px;color:#0f172a}.a{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:#065f46;background:#f0fdf4;padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
+    + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">'
+    + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '')
+    + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>'
+    + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>'
+    + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>'
+    + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>'
+    + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>'
+    + '</div></header>'
+    + overrideHtml
+    + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>'
+    + '<footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
+
 function _bsOwn(obj, key) {
   return (obj && typeof obj === 'object' && key != null && Object.prototype.hasOwnProperty.call(obj, key)) ? obj[key] : undefined;
 }
@@ -189,22 +335,30 @@ function _brainstormStopSpeech() {
   try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
   try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
 }
-function _brainstormSpeakText(raw) {
+function _brainstormSpeakText(raw, onEnd) {
   var clean = String(raw || '').replace(/\s+/g, ' ').trim();
-  if (!clean) return;
+  if (!clean) return false;
+  var finish = typeof onEnd === 'function' ? onEnd : function () {};
   try {
     if (typeof window !== 'undefined' && (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()))) {
-      return;
+      return false;
     }
     if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-      Promise.resolve(window.AlloSpeechPlayer.speak(clean)).catch(function () {});
+      Promise.resolve(window.AlloSpeechPlayer.speak(clean)).catch(finish);
+      return true;
     } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
-      Promise.resolve(window.callTTS(clean)).catch(function () {});
+      Promise.resolve(window.callTTS(clean)).catch(finish);
+      return true;
     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+      var utt = new window.SpeechSynthesisUtterance(clean);
+      utt.onend = finish;
+      utt.onerror = finish;
+      window.speechSynthesis.speak(utt);
+      return true;
     }
   } catch (_) {}
+  return false;
 }
 
 // The value comes only from the learner's own record, never from the resource.
@@ -247,8 +401,9 @@ function ActivityAnswersNote(props) {
     error: ['brainstorm.answers_save_error', 'Your answers could not be saved. Keep this page open and try again.'],
     conflict: ['brainstorm.answers_save_conflict', 'Your answers are not saved yet. Review the conflicting changes above.']
   };
-  const message = _bsOwn(messages, state) || ['brainstorm.answers_ready', 'Write your answers below.'];
-  return <div className="text-xs text-slate-700 mb-3">
+  const effectiveState = state || (props.hasAnswers ? 'saved' : '');
+  const message = _bsOwn(messages, effectiveState) || ['brainstorm.answers_ready', 'Write your answers below.'];
+  return <div className="text-xs text-slate-700 mb-3" data-activity-save-note={effectiveState || 'ready'}>
     <p role="status" aria-live="polite" aria-atomic="true">{activityT(props.t, message[0], message[1])}</p>
     {state === 'error' && typeof props.onRetrySave === 'function' && <button type="button" onClick={props.onRetrySave} className="mt-2 min-h-11 rounded-lg border border-slate-500 px-3 py-2 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{activityT(props.t, 'studio_response.retry_save', 'Try saving again')}</button>}
   </div>;
@@ -314,6 +469,7 @@ function DiscussionKitBody(props) {
   var item = props.item;
   var isTeacherMode = props.isTeacherMode;
   var renderFormattedText = props.renderFormattedText;
+  var bt = typeof props.bt === 'function' ? props.bt : function (v) { return v; };
   var protocolMap = { 'socratic-seminar': 'Socratic Seminar', 'think-pair-share': 'Think-Pair-Share', 'fishbowl': 'Fishbowl', 'gallery-walk': 'Gallery Walk' };
   var protocolLabel = t('brainstorm.protocol_' + String(item.protocol || '').replace(/-/g, '_'))
     || (_bsOwn(protocolMap, item.protocol) || item.protocol || 'Discussion');
@@ -375,21 +531,30 @@ function DiscussionKitBody(props) {
       {stemAnnouncement ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{stemAnnouncement}</div> : null}
       <div className="flex items-start justify-between gap-2 mb-1">
         <h4 className="font-bold text-lg text-indigo-900 flex items-center gap-2">
-          <MessageSquare size={18} className="text-cyan-700 shrink-0" aria-hidden="true"/> {activityDisplayText(item.title)}
+          <MessageSquare size={18} className="text-cyan-700 shrink-0" aria-hidden="true"/> {bt(activityDisplayText(item.title))}
         </h4>
-        <button
-          type="button"
-          data-brainstorm-listen="discussion"
-          onClick={function () {
-            var qTexts = (Array.isArray(item.questionSets) ? item.questionSets : []).reduce(function (acc, set) {
-              return acc.concat(activityNonEmpty(set && set.questions).map(activityDisplayText));
-            }, []);
-            _brainstormSpeakText([activityDisplayText(item.title), activityDisplayText(item.openingQuestion)].concat(qTexts).filter(Boolean).join('. '));
-          }}
-          aria-label={(t('common.listen') || 'Listen') + ': ' + activityDisplayText(item.title)}
-          title={t('a11y.read_aloud') || 'Listen'}
-          className="no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-        ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
+        {(() => {
+          var discSlot = 'discussion-' + (props.cardKey != null ? props.cardKey : 0);
+          var isDiscSpeaking = props.speakingSlot === discSlot;
+          return (
+            <button
+              type="button"
+              data-brainstorm-listen="discussion"
+              aria-pressed={isDiscSpeaking}
+              onClick={function () {
+                var qTexts = (Array.isArray(item.questionSets) ? item.questionSets : []).reduce(function (acc, set) {
+                  return acc.concat(activityNonEmpty(set && set.questions).map(activityDisplayText));
+                }, []);
+                var spoken = [activityDisplayText(item.title), activityDisplayText(item.openingQuestion)].concat(qTexts).filter(Boolean).join('. ');
+                if (typeof props.onToggleSpeak === 'function') props.onToggleSpeak(discSlot, spoken);
+                else _brainstormSpeakText(spoken);
+              }}
+              aria-label={(isDiscSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')) + ': ' + activityDisplayText(item.title)}
+              title={isDiscSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'a11y.read_aloud', 'Listen')}
+              className={`no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isDiscSpeaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-indigo-700 hover:bg-indigo-50'}`}
+            ><span aria-hidden="true">{isDiscSpeaking ? '⏹' : '🔊'}</span><span>{isDiscSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')}</span></button>
+          );
+        })()}
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <span className="text-xs font-bold uppercase tracking-wider bg-cyan-50 text-cyan-900 border border-cyan-200 rounded-full px-2.5 py-0.5">{protocolLabel}</span>
@@ -402,10 +567,10 @@ function DiscussionKitBody(props) {
           </span>
         ) : null}
       </div>
-      {answering ? <ActivityAnswersNote t={t} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} /> : null}
+      {answering ? <ActivityAnswersNote t={t} studentWorkStatus={props.studentWorkStatus} hasAnswers={discussionAnswered > 0} onRetrySave={props.onRetrySave} /> : null}
       {item.openingQuestion ? (
         <div className="mb-4">
-          <p className="text-sm font-semibold text-slate-800 bg-cyan-50/60 border border-cyan-100 rounded-lg p-3 whitespace-pre-line">{activityDisplayText(item.openingQuestion)}</p>
+          <p className="text-sm font-semibold text-slate-800 bg-cyan-50/60 border border-cyan-100 rounded-lg p-3 whitespace-pre-line">{bt(activityDisplayText(item.openingQuestion))}</p>
           {field(activityResponseKey(item, 'opening', item.openingQuestion), activityDisplayText(item.openingQuestion))}
         </div>
       ) : null}
@@ -416,7 +581,7 @@ function DiscussionKitBody(props) {
           <div key={setIdx} className="mb-3">
             <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{_bsOwn(depthLabels, set.depth) || set.depth || ''}</h5>
             <ol className="list-decimal ml-5 text-sm text-slate-700 space-y-1">
-              {qs.map(function (q, qIdx) { return <li key={qIdx}>{activityDisplayText(q)}{field(activityResponseKey(item, 'question', q), activityDisplayText(q))}</li>; })}
+              {qs.map(function (q, qIdx) { return <li key={qIdx}>{bt(activityDisplayText(q))}{field(activityResponseKey(item, 'question', q), activityDisplayText(q))}</li>; })}
             </ol>
           </div>
         );
@@ -445,10 +610,10 @@ function DiscussionKitBody(props) {
                               title={activityT(t, 'brainstorm.insert_stem_tip', 'Click to insert into your answer')}
                               className="min-h-11 text-left inline-flex items-center rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-800 hover:bg-indigo-50 hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
                             >
-                              &ldquo;{stemText}&rdquo;
+                              &ldquo;{bt(stemText)}&rdquo;
                             </button>
                           ) : (
-                            <>&ldquo;{stemText}&rdquo;</>
+                            <>&ldquo;{bt(stemText)}&rdquo;</>
                           )}
                         </li>
                       );
@@ -470,7 +635,7 @@ function DiscussionKitBody(props) {
         <div className="text-xs text-slate-600 mb-3">
           <strong className="block uppercase tracking-wider text-xs mb-1">{t('brainstorm.look_fors') || 'Participation look-fors'}</strong>
           <ul className="list-disc ml-4 space-y-0.5">
-            {lookFors.map(function (l, lIdx) { return <li key={lIdx}>{activityDisplayText(l)}</li>; })}
+            {lookFors.map(function (l, lIdx) { return <li key={lIdx}>{bt(activityDisplayText(l))}</li>; })}
           </ul>
         </div>
       ) : null}
@@ -483,25 +648,36 @@ function JigsawBody(props) {
   var item = props.item;
   var isTeacherMode = props.isTeacherMode;
   var renderFormattedText = props.renderFormattedText;
+  var bt = typeof props.bt === 'function' ? props.bt : function (v) { return v; };
   var chunks = Array.isArray(item.chunks) ? item.chunks : [];
   var checks = (Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : []).filter(function (c) { return c && String(c.q == null ? '' : c.q).trim(); });
   var answering = !isTeacherMode && typeof props.onAnswer === 'function';
+  var checksDone = answering ? checks.filter(function (c) { return String((props.answers && props.answers[activityResponseKey(item, 'check', c && c.q)]) || '').trim().length > 0; }).length : 0;
   return (
     <div data-help-key="brainstorm_jigsaw_card">
       <div className="flex items-start justify-between gap-2 mb-1">
         <h4 className="font-bold text-lg text-indigo-900 flex items-center gap-2">
-          <Users size={18} className="text-emerald-700 shrink-0" aria-hidden="true"/> {activityDisplayText(item.title)}
+          <Users size={18} className="text-emerald-700 shrink-0" aria-hidden="true"/> {bt(activityDisplayText(item.title))}
         </h4>
-        <button
-          type="button"
-          data-brainstorm-listen="jigsaw"
-          onClick={function () {
-            _brainstormSpeakText([activityDisplayText(item.title), activityDisplayText(item.homeGroupTask), activityDisplayText(item.synthesisOrganizer)].filter(Boolean).join('. '));
-          }}
-          aria-label={(t('common.listen') || 'Listen') + ': ' + activityDisplayText(item.title)}
-          title={t('a11y.read_aloud') || 'Listen'}
-          className="no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-        ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
+        {(() => {
+          var jigSlot = 'jigsaw-' + (props.cardKey != null ? props.cardKey : 0);
+          var isJigSpeaking = props.speakingSlot === jigSlot;
+          return (
+            <button
+              type="button"
+              data-brainstorm-listen="jigsaw"
+              aria-pressed={isJigSpeaking}
+              onClick={function () {
+                var spoken = [activityDisplayText(item.title), activityDisplayText(item.homeGroupTask), activityDisplayText(item.synthesisOrganizer)].filter(Boolean).join('. ');
+                if (typeof props.onToggleSpeak === 'function') props.onToggleSpeak(jigSlot, spoken);
+                else _brainstormSpeakText(spoken);
+              }}
+              aria-label={(isJigSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')) + ': ' + activityDisplayText(item.title)}
+              title={isJigSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'a11y.read_aloud', 'Listen')}
+              className={`no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isJigSpeaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-indigo-700 hover:bg-indigo-50'}`}
+            ><span aria-hidden="true">{isJigSpeaking ? '⏹' : '🔊'}</span><span>{isJigSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')}</span></button>
+          );
+        })()}
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <span className="text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full px-2.5 py-0.5">
@@ -513,10 +689,12 @@ function JigsawBody(props) {
         var tb = chunk.teachBack && typeof chunk.teachBack === 'object' ? chunk.teachBack : {};
         var keyPoints = activityNonEmpty(tb.keyPoints);
         var checkQs = activityNonEmpty(tb.checkQuestions);
+        var chunkSlot = 'jigsaw-' + (props.cardKey != null ? props.cardKey : 0) + '-chunk-' + cIdx;
+        var isChunkSpeaking = props.speakingSlot === chunkSlot;
         return (
           <details key={cIdx} className="mb-2 rounded-lg border border-emerald-200 bg-white group">
             <summary className="cursor-pointer list-none min-h-11 px-3 py-2 text-sm font-bold text-emerald-900 flex items-center justify-between hover:bg-emerald-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
-              <span>{activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1)))}</span>
+              <span>{bt(activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1))))}</span>
               <span className="text-emerald-700/70 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">&#9662;</span>
             </summary>
             <div className="px-3 pb-3 pt-1 text-sm text-slate-700">
@@ -524,21 +702,23 @@ function JigsawBody(props) {
                 <button
                   type="button"
                   data-jigsaw-chunk-listen={cIdx}
+                  aria-pressed={isChunkSpeaking}
                   onClick={function () {
                     var chunkTitle = activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1)));
                     var spoken = [chunkTitle, activityDisplayText(chunk.expertPacket || '')].concat(keyPoints.map(activityDisplayText)).filter(Boolean).join('. ');
-                    _brainstormSpeakText(spoken);
+                    if (typeof props.onToggleSpeak === 'function') props.onToggleSpeak(chunkSlot, spoken);
+                    else _brainstormSpeakText(spoken);
                   }}
-                  aria-label={activityT(t, 'brainstorm.listen_packet', 'Listen to packet') + ': ' + activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1)))}
-                  className="no-print min-h-11 inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                ><span aria-hidden="true">🔊</span><span>{activityT(t, 'brainstorm.listen_packet', 'Listen to packet')}</span></button>
+                  aria-label={(isChunkSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'brainstorm.listen_packet', 'Listen to packet')) + ': ' + activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1)))}
+                  className={`no-print min-h-11 inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isChunkSpeaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'}`}
+                ><span aria-hidden="true">{isChunkSpeaking ? '⏹' : '🔊'}</span><span>{isChunkSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'brainstorm.listen_packet', 'Listen to packet')}</span></button>
               </div>
               <div className="prose prose-sm max-w-none mb-2">{renderFormattedText(chunk.expertPacket || '')}</div>
               {keyPoints.length ? (
                 <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5 mb-2">
                   <strong className="block text-xs uppercase tracking-wider text-emerald-900 mb-1">{t('brainstorm.teach_back_points') || 'When you teach your group, cover:'}</strong>
                   <ul className="list-disc ml-4 text-xs space-y-0.5">
-                    {keyPoints.map(function (p, pIdx) { return <li key={pIdx}>{activityDisplayText(p)}</li>; })}
+                    {keyPoints.map(function (p, pIdx) { return <li key={pIdx}>{bt(activityDisplayText(p))}</li>; })}
                   </ul>
                 </div>
               ) : null}
@@ -546,7 +726,7 @@ function JigsawBody(props) {
                 <div className="text-xs text-slate-600">
                   <strong className="block uppercase tracking-wider text-xs mb-1">{t('brainstorm.teach_back_questions') || 'Check your group understood:'}</strong>
                   <ol className="list-decimal ml-4 space-y-0.5">
-                    {checkQs.map(function (q, qIdx) { return <li key={qIdx}>{activityDisplayText(q)}</li>; })}
+                    {checkQs.map(function (q, qIdx) { return <li key={qIdx}>{bt(activityDisplayText(q))}</li>; })}
                   </ol>
                 </div>
               ) : null}
@@ -570,18 +750,17 @@ function JigsawBody(props) {
         <div className="mb-3">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
             <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">{t('brainstorm.accountability_check') || 'Show what you learned (everyone answers)'}</h5>
-            {answering ? (() => {
-              var checksDone = checks.filter(function (c) { return String((props.answers && props.answers[activityResponseKey(item, 'check', c && c.q)]) || '').trim().length > 0; }).length;
-              return <span data-activity-progress className={`text-xs font-bold rounded-full border px-2.5 py-0.5 ${checksDone === checks.length ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-indigo-800 border-indigo-200'}`}>
+            {answering ? (
+              <span data-activity-progress className={`text-xs font-bold rounded-full border px-2.5 py-0.5 ${checksDone === checks.length ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-indigo-800 border-indigo-200'}`}>
                 {checksDone === checks.length
                   ? '✓ ' + activityT(t, 'brainstorm.all_answered', 'All {total} answered', { total: checks.length })
                   : activityT(t, 'brainstorm.answered_progress', '{done} / {total} answered', { done: checksDone, total: checks.length })}
-              </span>;
-            })() : null}
+              </span>
+            ) : null}
           </div>
-          {answering ? <ActivityAnswersNote t={t} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} /> : null}
+          {answering ? <ActivityAnswersNote t={t} studentWorkStatus={props.studentWorkStatus} hasAnswers={checksDone > 0} onRetrySave={props.onRetrySave} /> : null}
           <ol className="list-decimal ml-5 text-sm text-slate-700 space-y-1">
-            {checks.map(function (c, aIdx) { return <li key={aIdx}>{activityDisplayText(c && c.q)}{answering ? <ActivityResponseField t={t} answers={props.answers} onAnswer={props.onAnswer} responseKey={activityResponseKey(item, 'check', c && c.q)} question={activityDisplayText(c && c.q)} /> : null}</li>; })}
+            {checks.map(function (c, aIdx) { return <li key={aIdx}>{bt(activityDisplayText(c && c.q))}{answering ? <ActivityResponseField t={t} answers={props.answers} onAnswer={props.onAnswer} responseKey={activityResponseKey(item, 'check', c && c.q)} question={activityDisplayText(c && c.q)} /> : null}</li>; })}
           </ol>
           {isTeacherMode ? (
             <details className="mt-2">
@@ -589,7 +768,7 @@ function JigsawBody(props) {
                 <ListChecks size={14} aria-hidden="true"/> {t('brainstorm.answer_key') || 'Answer key (teacher only)'}
               </summary>
               <ol className="list-decimal ml-5 text-xs text-slate-600 mt-2 space-y-1">
-                {checks.map(function (c, aIdx) { return <li key={aIdx}>{activityDisplayText(c && c.answer)}</li>; })}
+                {checks.map(function (c, aIdx) { return <li key={aIdx}>{bt(activityDisplayText(c && c.answer))}</li>; })}
               </ol>
             </details>
           ) : null}
@@ -622,7 +801,10 @@ function BrainstormView(props) {
   var label = function (key, fallback, vars) { return activityT(t, key, fallback, vars); };
   var _bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function () { return false; });
   var _bionicSub = _bionicHookRef.current();
-  void _bionicSub;
+  var bt = function (s) {
+    return (_bionicSub && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+      ? window.__alloBionicReact(s) : s;
+  };
   var generatedContent = props.generatedContent;
   var isTeacherMode = props.isTeacherMode;
   var textAiDoor = isTeacherMode ? _brainstormAiDoor('text', t) : null;
@@ -642,16 +824,106 @@ function BrainstormView(props) {
   var getRows = typeof props.getRows === 'function' ? props.getRows : function () { return 3; };
   var renderFormattedText = typeof props.renderFormattedText === 'function' ? props.renderFormattedText : function (v) { return v == null ? '' : String(v); };
   var resourceId = generatedContent && generatedContent.id;
+  var [speakingSlot, setSpeakingSlot] = React.useState(null);
+  var speakingSlotRef = React.useRef(null);
+  speakingSlotRef.current = speakingSlot;
+  var mountedBsRef = React.useRef(true);
   React.useEffect(function () {
+    mountedBsRef.current = true;
+    var onSpeechState = function (e) {
+      if (speakingSlotRef.current !== null && e && e.detail && e.detail.isPlaying === false) {
+        if (mountedBsRef.current) setSpeakingSlot(null);
+      }
+    };
+    var onMuteChange = function () {
+      if (typeof window !== 'undefined' && (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()))) {
+        if (speakingSlotRef.current !== null) {
+          _brainstormStopSpeech();
+          if (mountedBsRef.current) setSpeakingSlot(null);
+        }
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('allo-speech-state', onSpeechState);
+      window.addEventListener('alloflow-mute-changed', onMuteChange);
+    }
+    return function () {
+      mountedBsRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('allo-speech-state', onSpeechState);
+        window.removeEventListener('alloflow-mute-changed', onMuteChange);
+      }
+      _brainstormStopSpeech();
+    };
+  }, []);
+  React.useEffect(function () {
+    setSpeakingSlot(null);
     return function () { _brainstormStopSpeech(); };
   }, [resourceId]);
+  var toggleBrainstormSpeak = function (slotKey, rawText) {
+    if (speakingSlotRef.current === slotKey) {
+      _brainstormStopSpeech();
+      if (mountedBsRef.current) setSpeakingSlot(null);
+      return;
+    }
+    _brainstormStopSpeech();
+    var started = _brainstormSpeakText(rawText, function () {
+      if (mountedBsRef.current && speakingSlotRef.current === slotKey) setSpeakingSlot(null);
+    });
+    if (mountedBsRef.current) setSpeakingSlot(started ? slotKey : null);
+  };
   var handleStudentInput = props.handleStudentInput;
   var learnerAnswers = !isTeacherMode && resourceId != null && typeof handleStudentInput === 'function'
     ? (_bsOwn(props.studentResponses, resourceId) || {}) : null;
   var onAnswer = learnerAnswers ? function (key, value) { handleStudentInput(resourceId, key, value); } : null;
   var items = Array.isArray(generatedContent?.data) ? generatedContent.data : [];
+  var activityAudit = !isTeacherMode && learnerAnswers ? activityAuditResponses(items, learnerAnswers, props.inputText || '') : null;
+  var downloadActivityPortfolio = function () {
+    if (!activityAudit || activityAudit.answeredCount === 0) return;
+    var html = activityBuildPortfolioHtml({
+      studentName: props.studentName || '',
+      title: generatedContent?.title || 'Interactive Activities',
+      items: items,
+      answers: learnerAnswers,
+      sourceText: props.inputText || '',
+      audit: activityAudit,
+      includeTeacherKey: false
+    });
+    var slug = String(generatedContent?.title || 'activities').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'activities';
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'activity-portfolio-' + slug + '.html';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+  };
   return (
                   <div className="space-y-6" data-help-key="brainstorm_panel">
+                      {!isTeacherMode && activityAudit && activityAudit.totalPrompts > 0 && (
+                        <div data-activity-portfolio-bar className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5">
+                          <div data-activity-evidence-pill className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-bold text-indigo-900">✓ {activityAudit.answeredCount}/{activityAudit.totalPrompts} {activityT(t, 'brainstorm.prompts_answered_short', 'prompts answered')}</span>
+                            {activityAudit.reasoningCount > 0 && (
+                              <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 font-bold text-emerald-900">
+                                {activityT(t, 'brainstorm.reasoning_count', 'Evidence/reasoning in {n}', { n: activityAudit.reasoningCount })}
+                              </span>
+                            )}
+                            <span className="text-slate-600">{activityT(t, 'brainstorm.udl_conventions_note', 'UDL: ideas & reasoning only (0% spelling penalty)')}</span>
+                          </div>
+                          <button
+                            type="button"
+                            data-activity-download-portfolio
+                            disabled={activityAudit.answeredCount === 0}
+                            onClick={downloadActivityPortfolio}
+                            className="min-h-11 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                          >
+                            📄 {activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)')}
+                          </button>
+                        </div>
+                      )}
                       {isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, { t, kind: textAiDoor?.disabled ? 'text' : 'images' }) : null}
                       {isTeacherMode && <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex justify-between items-center gap-4">
                         <p className="text-sm text-yellow-900 flex-grow"><strong>{t('brainstorm.udl_goal_label') || 'UDL Goal:'}</strong> {t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'}</p>
@@ -675,10 +947,10 @@ function BrainstormView(props) {
                                  {isTeacherMode && isEditingBrainstorm && ['discussion', 'jigsaw'].includes(idea.kind) ? (
                                      <ActivityStructuredEditor item={idea} t={t} onChange={(field, value) => handleBrainstormChange(idx, field, value)} />
                                  ) : idea.kind === 'discussion' ? (
-                                     <DiscussionKitBody item={idea} t={t} isTeacherMode={isTeacherMode} renderFormattedText={renderFormattedText} answers={learnerAnswers} onAnswer={onAnswer} announceToSR={props.announceToSR} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} />
+                                     <DiscussionKitBody item={idea} cardKey={idx} speakingSlot={speakingSlot} onToggleSpeak={toggleBrainstormSpeak} t={t} bt={bt} isTeacherMode={isTeacherMode} renderFormattedText={renderFormattedText} answers={learnerAnswers} onAnswer={onAnswer} announceToSR={props.announceToSR} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} />
                                  ) : idea.kind === 'jigsaw' ? (
-                                     <JigsawBody item={idea} t={t} isTeacherMode={isTeacherMode} renderFormattedText={renderFormattedText} answers={learnerAnswers} onAnswer={onAnswer} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} />
-                                 ) : isEditingBrainstorm ? (
+                                     <JigsawBody item={idea} cardKey={idx} speakingSlot={speakingSlot} onToggleSpeak={toggleBrainstormSpeak} t={t} bt={bt} isTeacherMode={isTeacherMode} renderFormattedText={renderFormattedText} answers={learnerAnswers} onAnswer={onAnswer} studentWorkStatus={props.studentWorkStatus} onRetrySave={props.onRetrySave} />
+                                 ) : isTeacherMode && isEditingBrainstorm ? (
                                      <>
                                         <div className="flex items-center gap-2 mb-2">
                                             <Lightbulb size={18} className="text-yellow-500 fill-current shrink-0" aria-hidden="true"/>
@@ -717,20 +989,27 @@ function BrainstormView(props) {
                                      <>
                                         <div className="flex items-start justify-between gap-2 mb-2">
                                             <h4 className="font-bold text-lg text-indigo-900 flex items-center gap-2">
-                                                <Lightbulb size={18} className="text-yellow-500 fill-current shrink-0" aria-hidden="true"/> {activityDisplayText(idea.title)}
+                                                <Lightbulb size={18} className="text-yellow-500 fill-current shrink-0" aria-hidden="true"/> {bt(activityDisplayText(idea.title))}
                                             </h4>
-                                            <button
-                                                type="button"
-                                                data-brainstorm-listen={idx}
-                                                onClick={() => _brainstormSpeakText([activityDisplayText(idea.title), activityDisplayText(idea.description), activityDisplayText(idea.connection)].filter(Boolean).join('. '))}
-                                                aria-label={(t('common.listen') || 'Listen') + ': ' + activityDisplayText(idea.title)}
-                                                title={t('a11y.read_aloud') || 'Listen'}
-                                                className="no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                                            ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
+                                            {(() => {
+                                                var ideaSlot = 'idea-' + idx;
+                                                var isIdeaSpeaking = speakingSlot === ideaSlot;
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        data-brainstorm-listen={idx}
+                                                        aria-pressed={isIdeaSpeaking}
+                                                        onClick={() => toggleBrainstormSpeak(ideaSlot, [activityDisplayText(idea.title), activityDisplayText(idea.description), activityDisplayText(idea.connection)].filter(Boolean).join('. '))}
+                                                        aria-label={(isIdeaSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')) + ': ' + activityDisplayText(idea.title)}
+                                                        title={isIdeaSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'a11y.read_aloud', 'Listen')}
+                                                        className={`no-print min-h-11 shrink-0 inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isIdeaSpeaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-indigo-700 hover:bg-indigo-50'}`}
+                                                    ><span aria-hidden="true">{isIdeaSpeaking ? '⏹' : '🔊'}</span><span>{isIdeaSpeaking ? activityT(t, 'common.stop', 'Stop') : activityT(t, 'common.listen', 'Listen')}</span></button>
+                                                );
+                                            })()}
                                         </div>
-                                        <p className="text-slate-700 mb-4 text-sm leading-relaxed whitespace-pre-line">{activityDisplayText(idea.description)}</p>
+                                        <p className="text-slate-700 mb-4 text-sm leading-relaxed whitespace-pre-line">{bt(activityDisplayText(idea.description))}</p>
                                         <div className="bg-indigo-50 p-3 rounded-lg text-xs text-indigo-800 font-medium border border-indigo-100 mb-4">
-                                            <strong>{t('brainstorm.label_connection')}:</strong> {activityDisplayText(idea.connection)}
+                                            <strong>{t('brainstorm.label_connection')}:</strong> {bt(activityDisplayText(idea.connection))}
                                         </div>
                                      </>
                                  )}
@@ -1011,3 +1290,9 @@ function BrainstormView(props) {
 
 BrainstormView.projectStudentActivityResource = projectStudentActivityResource;
 BrainstormView.activityResponseKey = activityResponseKey;
+BrainstormView.helpers = {
+  activityResponseKey: activityResponseKey,
+  activityCollectPrompts: activityCollectPrompts,
+  activityAuditResponses: activityAuditResponses,
+  activityBuildPortfolioHtml: activityBuildPortfolioHtml
+};

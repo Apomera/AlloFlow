@@ -23,8 +23,10 @@ const {
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_italian_language_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_italian_language_foundation_pilot_learning_library.json');
+const preMirror = process.argv.includes('--pre-mirror');
 const peerWorldLangPackPaths = [
   ['ap-spanish-language', path.join(root, 'test_prep', 'ap_spanish_language_foundation_pilot.json')],
+  ['ap-spanish-literature', path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot.json')],
   ['ap-french-language', path.join(root, 'test_prep', 'ap_french_language_foundation_pilot.json')],
   ['ap-german-language', path.join(root, 'test_prep', 'ap_german_language_foundation_pilot.json')],
 ];
@@ -217,8 +219,8 @@ requireCondition(
 for (const unitId of expectedUnits) {
   const domain = domains.find((d) => d.id === unitId);
   requireCondition(
-    domain && Number(domain.itemCount) >= 36,
-    'blueprint-and-unit-coverage', `${unitId} must have >= 36 items.`, { recordId: unitId }
+    domain && Number(domain.itemCount) === 50,
+    'blueprint-and-unit-coverage', `${unitId} must have exactly 50 items.`, { recordId: unitId }
   );
 }
 requireCondition(
@@ -238,18 +240,18 @@ const answerCounts = countBy(items, (i) => i.answerIndex);
 const unitCounts = countBy(items, (i) => i.domainId);
 const skillCounts = countBy(items, (i) => i.practiceId);
 
-requireCondition(items.length === 220 && new Set(items.map((i) => i.id)).size === 220, 'asset-identity', 'AP Italian Language pack must contain 220 uniquely identified items.');
-requireCondition(expectedUnits.every((u) => unitCounts[u] >= 36), 'blueprint-and-unit-coverage', 'Every AP Italian Language unit must have >= 36 items.');
+requireCondition(items.length === 300 && new Set(items.map((i) => i.id)).size === 300, 'asset-identity', 'AP Italian Language pack must contain 300 uniquely identified items.');
+requireCondition(expectedUnits.every((u) => unitCounts[u] === 50), 'blueprint-and-unit-coverage', 'Every AP Italian Language unit must have exactly 50 items.');
 const missingSkills = expectedSkills.filter((s) => !skillCounts[s]);
 requireCondition(missingSkills.length === 0, 'blueprint-and-unit-coverage', `All 4 Skills (ITL1-ITL4) must be represented; missing: ${missingSkills.join(', ')}`);
 requireCondition(
-  answerCounts[0] === 55 && answerCounts[1] === 55 && answerCounts[2] === 55 && answerCounts[3] === 55,
-  'one-best-answer', 'Answer keys must be balanced 55/55/55/55 across A-D.'
+  answerCounts[0] === 75 && answerCounts[1] === 75 && answerCounts[2] === 75 && answerCounts[3] === 75,
+  'one-best-answer', 'Answer keys must be balanced 75/75/75/75 across A-D.'
 );
 requireCondition(
-  Array.isArray(pack.sections) && pack.sections.length === 44 &&
+  Array.isArray(pack.sections) && pack.sections.length === 60 &&
     pack.sections.every((sec) => Array.isArray(sec.itemIds) && sec.itemIds.length === 5),
-  'asset-identity', 'Pack must expose 44 complete five-item banks.'
+  'asset-identity', 'Pack must expose 60 complete five-item banks.'
 );
 
 // Verify authentic UTF-8 Italian accents appear naturally across the pack
@@ -538,13 +540,16 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 6,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 8,
   'blueprint-core-integrity',
   `Blueprint core check failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, emptyLayers=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolvedRefs=${blueprintCoverage.crossReferences.unresolvedCount}, advisories=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}, topicCoverage=${blueprintCoverage.topics.coveragePercent}%, minItemsPerTopic=${blueprintCoverage.topics.minItemsPerDeclaredTopic}`
 );
 
-// 8. Deployment mirror parity (non-blocking pre-manifest)
+// 8. Deployment mirror parity (deferred when --pre-mirror is passed)
 function inspectParity(assetName, sourceAsset, deployPath) {
+  if (preMirror) {
+    return { asset: assetName, status: 'deferred-pre-mirror', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256: null };
+  }
   if (!fs.existsSync(deployPath)) {
     return { asset: assetName, status: 'not-present-prebuild', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256: null };
   }

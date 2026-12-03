@@ -22,6 +22,7 @@
   var timerId = null;
   var currentMode = 'adult';
   var lastFiles = null;
+  var lastSummary = null;
   var autoQr = null;
   var biOn = true;
   var replays = 0;
@@ -54,8 +55,77 @@
     return typeof api.bilingualPack === 'function' ? api.bilingualPack(selectedHomeLang()) : null;
   }
 
+  function renderSetupBiPreview(pack) {
+    var sel = $('sc-lang');
+    var host = sel && sel.parentNode;
+    if (!host) return;
+    var box = $('sc-bi-preview');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'sc-bi-preview';
+      box.className = 'bi-preview';
+      box.setAttribute('data-bi-preview', '1');
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Preview of home-language directions');
+      host.appendChild(box);
+    }
+    box.textContent = '';
+    if (!pack) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var bar = document.createElement('div');
+    bar.className = 'bi-preview-bar';
+    var head = document.createElement('p');
+    head.className = 'bi-preview-head';
+    head.textContent = 'Offline directions students will see';
+    bar.appendChild(head);
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
+    copyBtn.setAttribute('data-copy-bi-note', '1');
+    copyBtn.textContent = 'Copy family note';
+    var copyPayload = [pack.name ? (pack.name + ' (' + pack.nativeName + ')') : pack.nativeName, pack.runNote || '', pack.doneNote || ''].filter(Boolean).join('\n');
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        copyBtn.textContent = 'Copied';
+        window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
+      };
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+      }
+    });
+    bar.appendChild(copyBtn);
+    box.appendChild(bar);
+    var item = document.createElement('div');
+    item.className = 'bi-preview-item';
+    item.setAttribute('lang', pack.code);
+    item.setAttribute('dir', pack.dir || 'ltr');
+    item.setAttribute('data-bi-preview-lang', pack.code);
+    var titleRow = document.createElement('div');
+    titleRow.className = 'bi-preview-title';
+    var strong = document.createElement('strong');
+    strong.textContent = (pack.name ? (pack.name + ' (' + pack.nativeName + ')') : pack.nativeName);
+    titleRow.appendChild(strong);
+    if (pack.dir === 'rtl') {
+      var badge = document.createElement('span');
+      badge.className = 'bi-preview-rtl';
+      badge.setAttribute('dir', 'ltr');
+      badge.textContent = 'RTL';
+      titleRow.appendChild(badge);
+    }
+    item.appendChild(titleRow);
+    var body = document.createElement('p');
+    body.className = 'bi-preview-copy';
+    body.textContent = pack.runNote || '';
+    item.appendChild(body);
+    box.appendChild(item);
+  }
+
   function syncBiUi() {
     var pack = currentBiPack();
+    renderSetupBiPreview(pack);
     var toggle = $('sc-bi-toggle');
     var runNote = $('sc-bi-run');
     var doneNote = $('sc-bi-done');
@@ -436,6 +506,7 @@
     quiet();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     var sum = engine.summary();
+    lastSummary = sum;
     var codeName = selectedCodeName() || 'Student';
     resultsSaved = false;
     disarmLeave();
@@ -619,6 +690,26 @@
     }
     showScreen('sc-setup');
     if (note && $('sc-setup-said')) $('sc-setup-said').textContent = note;
+    syncBiUi();
+    syncReadinessBar();
+  }
+
+  function syncReadinessBar(bytes) {
+    var handoff = window.AlloPacketHandoff;
+    var anchor = $('sc-save-offline') && $('sc-save-offline').parentNode;
+    if (!handoff || typeof handoff.renderReadinessBar !== 'function' || !anchor) return;
+    var form = ($('sc-form') && $('sc-form').value) || 'A';
+    var start = Number(($('sc-start') && $('sc-start').value) || 3);
+    var modeEl = document.querySelector('input[name="sc-mode"]:checked');
+    var modeLabel = modeEl && modeEl.value === 'student' ? 'Student 4-choice' : 'Adult-led';
+    var homeLang = selectedHomeLang();
+    handoff.renderReadinessBar(anchor, {
+      bytes: bytes || 0,
+      homeLanguages: homeLang ? [homeLang] : [],
+      stationMode: !!($('sc-station-mode') && $('sc-station-mode').checked),
+      qrSealed: !!(autoQr && typeof autoQr.isOn === 'function' && autoQr.isOn()),
+      extra: 'Form ' + form + ' \u00b7 Level ' + start + ' \u00b7 ' + modeLabel,
+    });
   }
 
   function reopenBytes(bytes) {
@@ -657,7 +748,7 @@
     try { if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (_) {}
     var handoff = window.AlloPacketHandoff;
     if (handoff && typeof handoff.mountStep3AutoQrToggle === 'function' && $('sc-qr-anchor')) {
-      autoQr = handoff.mountStep3AutoQrToggle($('sc-qr-anchor'));
+      autoQr = handoff.mountStep3AutoQrToggle($('sc-qr-anchor'), { onChange: function () { syncReadinessBar(); } });
     }
     if (handoff && typeof handoff.mountBatchListHelper === 'function' && $('sc-batch-names')) {
       handoff.mountBatchListHelper($('sc-batch-names'), { maxNames: 40 });
@@ -665,12 +756,21 @@
     if ($('sc-batch-zip')) {
       $('sc-batch-zip').addEventListener('click', runBatchZip);
     }
+    ['sc-form', 'sc-start', 'sc-station-mode'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('change', function () { syncReadinessBar(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="sc-mode"]'), function (r) {
+      r.addEventListener('change', function () { syncReadinessBar(); });
+    });
     if ($('sc-lang')) {
       $('sc-lang').addEventListener('change', function () {
         biOn = true;
         syncBiUi();
+        syncReadinessBar();
       });
     }
+    syncBiUi();
+    syncReadinessBar();
     if ($('sc-bi-toggle')) {
       $('sc-bi-toggle').addEventListener('click', function () {
         biOn = !biOn;
@@ -726,8 +826,10 @@
           studentCode: selectedCodeName(),
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
+          stationMode: !!($('sc-station-mode') && $('sc-station-mode').checked),
         });
         downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
+        syncReadinessBar(built.bytes);
         var extras = [];
         if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
         if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
@@ -810,6 +912,7 @@
       stopTimer();
       engine = null;
       lastFiles = null;
+      lastSummary = null;
       if ($('sc-qr-wrap')) $('sc-qr-wrap').hidden = true;
       clearCodeName();
       showScreen('sc-setup');
@@ -853,6 +956,134 @@
         if (btn) { ev.preventDefault(); btn.click(); }
       }
     });
+    if ($('forget')) {
+      $('forget').addEventListener('click', function () {
+        clearCodeName();
+        if ($('sc-form')) $('sc-form').value = 'A';
+        if ($('sc-start')) $('sc-start').value = '3';
+        if ($('sc-lang')) $('sc-lang').value = '';
+        if ($('sc-station-mode')) $('sc-station-mode').checked = false;
+        var adultRadio = document.querySelector('input[name="sc-mode"][value="adult"]');
+        if (adultRadio) adultRadio.checked = true;
+        syncBiUi();
+        showScreen('sc-setup');
+        if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
+      });
+    }
+    function formatScExaminerDirections() {
+      var modeRadio = document.querySelector('input[name="sc-mode"]:checked');
+      var modeVal = modeRadio ? modeRadio.value : 'adult';
+      var formVal = ($('sc-form') && $('sc-form').value) || 'A';
+      var startVal = ($('sc-start') && $('sc-start').value) || '3';
+      var lines = [];
+      lines.push('Sound Skills Check \u2014 Examiner Directions (Form ' + formVal + ', starting Level ' + startVal + ')');
+      lines.push('Mode: ' + (modeVal === 'student'
+        ? 'Student self-tap mode (choices 1 to 4, press R to repeat audio)'
+        : 'Adult-led oral mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], R repeat, Z undo)'));
+      lines.push('Say to student: "We are going to play a listening game with word sounds. Listen carefully and tell me what you hear. Take your time."');
+      lines.push('Scoring guide: Tap Quick (< 2.5 s) for automatic mastery, Slow (2.5+ s) for accurate effortful responses, or Missed. Press R to repeat a prompt.');
+      var biPack = currentBiPack();
+      if (biPack && biPack.runNote) {
+        lines.push('Home language (' + (biPack.name || biPack.nativeName || biPack.code) + '): ' + biPack.runNote);
+      }
+      return lines.join('\n');
+    }
+    function mountScDirectionsCopy() {
+      var beginBtn = $('sc-begin');
+      if (!beginBtn || !beginBtn.parentNode || $('sc-copy-directions')) return;
+      var btn = el('button', 'btn btn-text', 'Copy examiner directions');
+      btn.type = 'button';
+      btn.id = 'sc-copy-directions';
+      btn.setAttribute('data-copy-examiner-directions', '1');
+      btn.addEventListener('click', function () {
+        var text = formatScExaminerDirections();
+        var onCopied = function () {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
+          if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Copied examiner directions to clipboard.';
+        };
+        var execFallback = function () {
+          try {
+            if (document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Could not copy examiner directions on this browser.';
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      beginBtn.parentNode.appendChild(btn);
+    }
+    function formatScScoreSummary(sum) {
+      if (!sum) return '';
+      var who = selectedCodeName() || 'Student';
+      var lines = [];
+      lines.push('Sound Skills Check \u2014 ' + who + ' (Form ' + sum.form + ')');
+      lines.push('Score: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds)');
+      if (Array.isArray(sum.levelsChecked) && sum.levelsChecked.length) {
+        sum.levelsChecked.forEach(function (row) {
+          lines.push('- Level ' + row.level + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
+        });
+      }
+      if (sum.teachNext && sum.teachNext.info) {
+        var info = sum.teachNext.info;
+        lines.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+      } else {
+        lines.push('Suggested next step: All checked levels were solid and quick.');
+      }
+      lines.push('Informal classroom progress check generated offline without AI.');
+      return lines.join('\n');
+    }
+    function mountScScoreCopy() {
+      var printBtn = $('sc-print-summary');
+      var anchor = printBtn || $('sc-save-csv') || $('sc-save-json');
+      if (!anchor || !anchor.parentNode || $('sc-copy-summary')) return;
+      var btn = el('button', 'btn', 'Copy score summary');
+      btn.type = 'button';
+      btn.id = 'sc-copy-summary';
+      btn.setAttribute('data-copy-score-summary', '1');
+      btn.addEventListener('click', function () {
+        var text = formatScScoreSummary(lastSummary);
+        if (!text) return;
+        var onCopied = function () {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy score summary'; }, 2000);
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Copied score summary to clipboard.';
+        };
+        var execFallback = function () {
+          try {
+            if (document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Could not copy score summary on this browser.';
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    }
+    mountScDirectionsCopy();
+    mountScScoreCopy();
     checkHandoff();
   }
 

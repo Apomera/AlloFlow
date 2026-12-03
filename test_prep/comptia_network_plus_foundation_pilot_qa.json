@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "packId": "comptia-network-plus-foundation-pilot",
+  "libraryId": "comptia-network-plus-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-01",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 220,
+    "domainCounts": {
+      "n10-networking-concepts": 50,
+      "n10-network-implementation": 45,
+      "n10-network-operations": 40,
+      "n10-network-security": 35,
+      "n10-network-troubleshooting": 50
+    },
+    "topicCoverageCount": 20,
+    "minItemsPerTopic": 8,
+    "skillCounts": {
+      "NET1": 50,
+      "NET2": 45,
+      "NET3": 40,
+      "NET4": 35,
+      "NET5": 50
+    },
+    "answerDistribution": [
+      55,
+      55,
+      55,
+      55
+    ],
+    "verifiedNetworkingRoutines": 74,
+    "verifiedRoutinesPassed": 74,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "knowledgeCheckAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "comptia-network-plus-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "CompTIA Network+ (N10-009) Public Exam Objectives",
+    "itemCount": 220,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "n10-networking-concepts": 50,
+        "n10-network-implementation": 45,
+        "n10-network-operations": 40,
+        "n10-network-security": 35,
+        "n10-network-troubleshooting": 50
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 8,
+      "medianItemsPerDeclaredTopic": 11,
+      "itemsPerTopic": {
+        "N1.1": 13,
+        "N1.2": 12,
+        "N1.3": 13,
+        "N1.4": 12,
+        "N2.1": 12,
+        "N2.2": 11,
+        "N2.3": 11,
+        "N2.4": 11,
+        "N3.1": 10,
+        "N3.2": 10,
+        "N3.3": 10,
+        "N3.4": 10,
+        "N4.1": 9,
+        "N4.2": 9,
+        "N4.3": 9,
+        "N4.4": 8,
+        "N5.1": 12,
+        "N5.2": 13,
+        "N5.3": 13,
+        "N5.4": 12
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 220,
+      "counts": {
+        "0": 55,
+        "1": 55,
+        "2": 55,
+        "3": 55
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 220,
+      "keyCycleSharePercent": 19.6,
+      "keyLongestSharePercent": 48.2,
+      "keyLongerByQuarterSharePercent": 8.2,
+      "distractorRationaleCount": 660,
+      "distinctDistractorRationaleCount": 660,
+      "repeatedDistractorRationaleSharePercent": 0.2,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1466,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 5 official N10-009 domains (50/45/40/35/50 = 220 items), all 20 topics, and all 5 skills are covered.",
+      "passedChecks": 32,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [5,5,5,5] A-D balance, and choice-length parity.",
+      "passedChecks": 903,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "technical-verification",
+      "description": "At least 45 Network+ quantitative/technical routines pass direct programmatic verification in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
+      "passedChecks": 240,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and skill.",
+      "passedChecks": 220,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (5 ch, 20 sec, 20 KCs, 20 flashcards >= 80c, 5 aids, 5 diagrams, 5 quickRef, 30 glossary, 6 playbooks, 4 workshops, 10 sessions).",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 51,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (CompTIA, IETF RFC, IANA) and native-original provenance markers are complete.",
+      "passedChecks": 220,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Unofficial, non-affiliated CompTIA disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (Security+, A+, AWS CLF, AP CSP, AP CSA) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b",
+      "deploySha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03",
+      "deploySha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03"
+    }
+  ],
+  "structuralFindings": []
+}

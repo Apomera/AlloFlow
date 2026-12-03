@@ -32,6 +32,16 @@ const ONE = {
   assisted_count: '{count} activity was answered correctly only after the answer was shown.',
   concept_thin_evidence: '{count} learner has only one answered activity for this concept, so the evidence is thin. Use the suggested practice to confirm.'
 };
+// Removes raw assessment-export answer-key metadata lines when showing lesson
+// evidence before an activity is resolved, while leaving ordinary lesson quotes intact.
+export function cleanQuote(text) {
+  if (typeof text !== 'string') return '';
+  const kept = text
+    .split(/\r?\n/)
+    .map(line => line.replace(/\s*(?:Answer key|Choices \(including distractors\))\s*:.*$/i, '').trim())
+    .filter(Boolean);
+  return kept.join('\n').trim();
+}
 export const SINGULAR_FALLBACKS = ONE;
 const page = () => (typeof document !== 'undefined' && document.documentElement) || null;
 const isRtl = () => page()?.dir === 'rtl';

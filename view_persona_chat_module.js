@@ -52,7 +52,10 @@
   function PersonaEvidenceNote({
   message,
   source,
-  t
+  t,
+  onCrossCheck,
+  speakerName,
+  mode
 }) {
   var label = function (key, fallback) {
     var value = t('persona.evidence.' + key);
@@ -80,7 +83,24 @@
     className: "mt-2 leading-relaxed text-slate-600"
   }, label('check', 'Text match confirmed. Does this passage support the reply? A match does not verify every claim.'))), saved && !passage && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 leading-relaxed"
-  }, label('unavailable', 'The saved passage could not be matched to this lesson. Check the original source before using this claim.')));
+  }, label('unavailable', 'The saved passage could not be matched to this lesson. Check the original source before using this claim.')), typeof onCrossCheck === 'function' && /*#__PURE__*/React.createElement("div", {
+    className: "mt-2.5 flex justify-end"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-evidence-crosscheck": true,
+    onClick: function () {
+      onCrossCheck({
+        speakerName: speakerName || message.speakerName || '',
+        quote: passage && passage.quote || saved && saved.quote || '',
+        messageText: message.text || '',
+        mode: mode || 'single'
+      });
+    },
+    className: "min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-1"
+  }, /*#__PURE__*/React.createElement(Search, {
+    size: 13,
+    "aria-hidden": "true"
+  }), label('crosscheck_cta', 'Cross-check / press for evidence'))));
 }
 function _pcIsBlockedKey(k) {
   return k === '__proto__' || k === 'constructor' || k === 'prototype';
@@ -227,13 +247,21 @@ function PersonaRoleSwap(props) {
   var active = questions.find(function (q) {
     return draft && q.id === draft.active;
   }) || questions[0];
-  var excerpt = props.sourceBinding && typeof props.sourceBinding.excerpt === 'string' ? props.sourceBinding.excerpt.trim() : '';
+  var excerpt = props.sourceBinding && typeof props.sourceBinding.extendedExcerpt === 'string' && props.sourceBinding.extendedExcerpt.trim() ? props.sourceBinding.extendedExcerpt.trim() : props.sourceBinding && typeof props.sourceBinding.excerpt === 'string' ? props.sourceBinding.excerpt.trim() : '';
+  var rigorApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaRigor;
+  var indexedSource = excerpt && rigorApi && typeof rigorApi.indexSourceParagraphs === 'function' ? rigorApi.indexSourceParagraphs(excerpt) : null;
   var _status = React.useState(null);
   var status = _status[0];
   var setStatus = _status[1];
   var _busy = React.useState(false);
   var busy = _busy[0];
   var setBusy = _busy[1];
+  var _coachState = React.useState(null);
+  var coachFeedback = _coachState[0];
+  var setCoachFeedback = _coachState[1];
+  var _coachBusy = React.useState(false);
+  var coachBusy = _coachBusy[0];
+  var setCoachBusy = _coachBusy[1];
   var evidenceRef = React.useRef(null);
   var baseId = 'persona-role-swap';
   var update = function (mutate) {
@@ -271,6 +299,64 @@ function PersonaRoleSwap(props) {
   var current = active && answers[active.id] || {};
   var evidenceKey = _roleSwapNorm(current.evidence);
   var evidenceFound = Boolean(excerpt && evidenceKey.length >= 12 && _roleSwapNorm(excerpt).indexOf(evidenceKey) >= 0);
+  var readiness = rigorApi && typeof rigorApi.buildRoleSwapReadiness === 'function' ? rigorApi.buildRoleSwapReadiness(entries, excerpt, props.gradeLevel) : null;
+  var requestRoleSwapCoaching = function () {
+    if (!props.aiCoachingAvailable || coachBusy || !entries.length || !rigorApi || typeof rigorApi.buildRoleSwapCoachingPrompt !== 'function') return;
+    var geminiFn = typeof window !== 'undefined' ? window.callGemini : null;
+    if (typeof geminiFn !== 'function') return;
+    var combined = entries.map(function (ent) {
+      return [ent.question, ent.answer, ent.evidence].filter(Boolean).join(' ');
+    }).join('\n');
+    var crisis = _pcScreenCrisis(combined);
+    if (crisis) {
+      setStatus({
+        error: true,
+        text: crisis.message
+      });
+      return;
+    }
+    setCoachBusy(true);
+    setCoachFeedback(null);
+    var prompt = rigorApi.buildRoleSwapCoachingPrompt({
+      entries: entries,
+      sourceExcerpt: excerpt,
+      gradeLevel: props.gradeLevel,
+      targetStandards: props.targetStandards,
+      dokLevel: props.dokLevel
+    });
+    Promise.resolve().then(function () {
+      return geminiFn(prompt, true, false);
+    }).then(function (raw) {
+      if (!roleSwapMountedRef.current) return;
+      var text = typeof raw === 'string' ? raw : raw && typeof raw.text === 'string' ? raw.text : '';
+      var parsed = null;
+      if (raw && typeof raw === 'object' && !Array.isArray(raw) && (raw.strength || raw.revisionTip)) parsed = raw;else if (text) {
+        var clean = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        try {
+          parsed = JSON.parse(clean);
+        } catch (_) {}
+      }
+      if (parsed && (parsed.strength || parsed.revisionTip)) {
+        setCoachFeedback({
+          strength: String(parsed.strength || '').trim().slice(0, 300),
+          revisionTip: String(parsed.revisionTip || '').trim().slice(0, 300),
+          evidenceMatchNote: String(parsed.evidenceMatchNote || '').trim().slice(0, 300)
+        });
+      } else {
+        setCoachFeedback({
+          error: true,
+          revisionTip: 'Coaching feedback was unavailable right now. Your draft is ready to save.'
+        });
+      }
+    }).catch(function () {
+      if (roleSwapMountedRef.current) setCoachFeedback({
+        error: true,
+        revisionTip: 'Coaching feedback was unavailable right now. Your draft is ready to save.'
+      });
+    }).finally(function () {
+      if (roleSwapMountedRef.current) setCoachBusy(false);
+    });
+  };
   var quoteSelection = function () {
     var selection = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null;
     var text = selection ? String(selection.toString() || '').trim() : '';
@@ -328,6 +414,65 @@ function PersonaRoleSwap(props) {
       if (roleSwapMountedRef.current) setBusy(false);
     });
   };
+  var downloadRoleSwapPortfolio = function () {
+    var rigorApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaRigor;
+    if (!entries.length || !rigorApi || typeof rigorApi.buildInquiryPortfolioHtml !== 'function') return;
+    var normExcerpt = _roleSwapNorm(excerpt);
+    var _evMatch = function (ev) {
+      var k = _roleSwapNorm(ev);
+      return Boolean(normExcerpt && k.length >= 12 && normExcerpt.indexOf(k) >= 0);
+    };
+    var subject = (Array.isArray(props.characters) ? props.characters : []).map(function (c) {
+      return c && c.name;
+    }).filter(Boolean).join(' & ') || 'Role Swap';
+    var bodyText = entries.map(function (ent, idx) {
+      var found = _evMatch(ent.evidence);
+      return 'Q' + (idx + 1) + ' (' + (ent.speaker || 'Figure') + '): ' + (ent.question || '') + '\nAnswer: ' + (ent.answer || '') + (ent.evidence ? '\nEvidence: "' + ent.evidence + '"' + (found ? ' [Verified in source]' : '') : '');
+    }).join('\n\n');
+    var verifiedQuotes = entries.filter(function (ent) {
+      return _evMatch(ent.evidence);
+    }).map(function (ent) {
+      return ent.evidence;
+    });
+    var checkSummary = [checks.inCharacter === true ? 'In character' : null, checks.usesEvidence === true ? 'Used evidence' : null, checks.accurate === true ? 'Checked accuracy' : null].filter(Boolean);
+    var html = rigorApi.buildInquiryPortfolioHtml({
+      studentName: typeof props.studentName === 'string' && props.studentName.trim() ? props.studentName.trim() : 'Student',
+      subjectName: 'Role Swap: ' + subject,
+      reflectionPrompt: 'Answer interview questions in character using verified evidence from the lesson source.',
+      reflectionText: bodyText,
+      feedback: checkSummary.length ? 'Self-check completed: ' + checkSummary.join(', ') + '.' : '',
+      evidenceCheck: {
+        hasGroundedEvidence: verifiedQuotes.length > 0,
+        citedParagraphs: [],
+        matchedSourceQuotes: verifiedQuotes
+      },
+      targetStandards: props.targetStandards || [],
+      dokLevel: props.dokLevel || ''
+    });
+    var safeSlug = String(subject).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'role-swap';
+    var filename = 'role-swap-portfolio-' + safeSlug + '.html';
+    try {
+      var blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
+        window.safeDownloadBlob(blob, filename);
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1000);
+    } catch (_) {}
+  };
   var inputClass = 'block w-full min-w-0 rounded-xl border-2 border-slate-300 bg-white p-2 text-sm leading-relaxed text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2';
   var checkItems = [['inCharacter', label('check_character', 'I stayed in character and wrote as they would speak.')], ['usesEvidence', label('check_evidence', 'I used evidence from the source.')], ['accurate', label('check_accurate', 'My answers fit the history in the source.')]];
   return /*#__PURE__*/React.createElement("section", {
@@ -356,13 +501,20 @@ function PersonaRoleSwap(props) {
     className: "mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer font-bold text-teal-900 min-h-8 py-1"
-  }, label('source', 'Read the source passage')), /*#__PURE__*/React.createElement("div", {
+  }, label('source', 'Read the source passage'), indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''), /*#__PURE__*/React.createElement("div", {
     "data-persona-role-swap-passage": true,
     tabIndex: 0,
     role: "region",
     "aria-label": label('source', 'Read the source passage'),
-    className: "mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700"
-  }, excerpt)), /*#__PURE__*/React.createElement("div", {
+    className: "mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 space-y-2"
+  }, indexedSource && indexedSource.paragraphs.length > 0 ? indexedSource.paragraphs.map(function (para) {
+    return /*#__PURE__*/React.createElement("p", {
+      key: para.index,
+      className: "leading-relaxed"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+    }, para.tag), para.text);
+  }) : excerpt)), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-labelledby": baseId + '-title',
     className: "mt-3 flex flex-wrap gap-2"
@@ -467,7 +619,22 @@ function PersonaRoleSwap(props) {
       },
       className: "mt-0.5 h-4 w-4"
     }), /*#__PURE__*/React.createElement("span", null, item[1]));
-  })), /*#__PURE__*/React.createElement("div", {
+  })), readiness && entries.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-role-swap-readiness": true,
+    className: "mt-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700 space-y-1"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2 font-bold"
+  }, /*#__PURE__*/React.createElement("span", null, readiness.ready ? '✓ Ready to save' : 'Readiness check'), /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-white border border-slate-200 px-2 py-0.5 tabular-nums"
+  }, readiness.totalWords, " words"), excerpt && /*#__PURE__*/React.createElement("span", {
+    className: 'rounded-full px-2 py-0.5 border ' + (readiness.verifiedQuoteCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800')
+  }, readiness.verifiedQuoteCount > 0 ? '✓ ' + readiness.verifiedQuoteCount + ' verified quote' + (readiness.verifiedQuoteCount === 1 ? '' : 's') : 'Add a source quote')), readiness.hints.length > 0 && /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-600 leading-relaxed"
+  }, readiness.hints[0])), coachFeedback && /*#__PURE__*/React.createElement("div", {
+    "data-role-swap-coaching": true,
+    role: "status",
+    className: 'mt-2 rounded-xl border p-3 text-xs space-y-1 ' + (coachFeedback.error ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-indigo-200 bg-indigo-50 text-indigo-950')
+  }, coachFeedback.strength && /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, "Strength:"), " ", coachFeedback.strength), coachFeedback.evidenceMatchNote && /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, "Evidence check:"), " ", coachFeedback.evidenceMatchNote), coachFeedback.revisionTip && /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, "Next step before saving:"), " ", coachFeedback.revisionTip)), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -483,7 +650,30 @@ function PersonaRoleSwap(props) {
   }) : /*#__PURE__*/React.createElement(Save, {
     size: 16,
     "aria-hidden": "true"
-  }), label('save', 'Save my Role Swap')), /*#__PURE__*/React.createElement("p", {
+  }), label('save', 'Save my Role Swap')), typeof window !== 'undefined' && typeof window.AlloModules?.PersonaRigor?.buildInquiryPortfolioHtml === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-role-swap-download-portfolio": true,
+    onClick: downloadRoleSwapPortfolio,
+    disabled: !entries.length,
+    className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+  }, /*#__PURE__*/React.createElement(Save, {
+    size: 14,
+    "aria-hidden": "true"
+  }), "Download portfolio"), props.aiCoachingAvailable && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-role-swap-coach": true,
+    onClick: requestRoleSwapCoaching,
+    disabled: coachBusy || busy || !entries.length,
+    "aria-busy": coachBusy,
+    className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+  }, coachBusy ? /*#__PURE__*/React.createElement(RefreshCw, {
+    size: 14,
+    "aria-hidden": "true",
+    className: "animate-spin motion-reduce:animate-none"
+  }) : /*#__PURE__*/React.createElement(Sparkles, {
+    size: 14,
+    "aria-hidden": "true"
+  }), coachBusy ? 'Reviewing draft…' : 'Get AI coaching'), /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
     "data-role-swap-status": true,
@@ -617,11 +807,16 @@ function PersonaChatView(props) {
       personaState: personaState,
       setPersonaState: setPersonaState,
       characters: roleSwapCharacters,
+      studentName: studentNickname || 'Student',
       mode: personaState.mode === 'panel' ? 'panel' : 'single',
       sessionKey: (personaState.mode === 'panel' ? 'panel' : 'single') + ':' + roleSwapCharacters.map(function (c) {
         return c.name;
       }).join('|') + ':' + String(generatedContent && generatedContent.id || ''),
       sourceBinding: roleSwapSourceBinding,
+      gradeLevel: props.gradeLevel || generatedContent && generatedContent.config && generatedContent.config.gradeLevel || '',
+      targetStandards: props.targetStandards || generatedContent && generatedContent.config && generatedContent.config.targetStandards || [],
+      dokLevel: props.dokLevel || generatedContent && generatedContent.config && generatedContent.config.dokLevel || '',
+      aiCoachingAvailable: !personaStudentTextAiOff,
       onSave: typeof handleSavePersonaRoleSwap === 'function' ? handleSavePersonaRoleSwap : null,
       note: personaStudentTextAiOff ? renderPersonaAiOffNote() : null,
       onBack: personaStudentTextAiOff ? null : function () {
@@ -631,6 +826,230 @@ function PersonaChatView(props) {
         }, 0);
       }
     });
+  };
+  var _rigorApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaRigor;
+  var _personaSourceBinding = generatedContent && generatedContent.config && generatedContent.config.personaSource || (generatedContent && typeof generatedContent.sourceExcerpt === 'string' && generatedContent.sourceExcerpt.trim() ? {
+    excerpt: generatedContent.sourceExcerpt.trim()
+  } : null);
+  var _personaSourceRaw = _personaSourceBinding && typeof _personaSourceBinding.extendedExcerpt === 'string' && _personaSourceBinding.extendedExcerpt.trim() ? _personaSourceBinding.extendedExcerpt.trim() : _personaSourceBinding && typeof _personaSourceBinding.excerpt === 'string' ? _personaSourceBinding.excerpt.trim() : '';
+  var _indexedPersonaSource = _personaSourceRaw ? _rigorApi && typeof _rigorApi.indexSourceParagraphs === 'function' ? _rigorApi.indexSourceParagraphs(_personaSourceRaw) : {
+    paragraphs: _personaSourceRaw.split(/\n{2,}/).map(function (txt, idx) {
+      return {
+        index: idx + 1,
+        tag: '¶' + (idx + 1),
+        text: txt.trim()
+      };
+    }).filter(function (p) {
+      return p.text;
+    })
+  } : {
+    paragraphs: []
+  };
+  var _sourceDrawerState = React.useState(false);
+  var isSourceDrawerOpen = _sourceDrawerState[0];
+  var setIsSourceDrawerOpen = _sourceDrawerState[1];
+  var _eliminatedState = React.useState({});
+  var eliminatedChoices = _eliminatedState[0];
+  var setEliminatedChoices = _eliminatedState[1];
+  var _teacherTierPreviewState = React.useState(false);
+  var showTeacherTierPreview = _teacherTierPreviewState[0];
+  var setShowTeacherTierPreview = _teacherTierPreviewState[1];
+  var _coachingDismissedState = React.useState(false);
+  var coachingDismissed = _coachingDismissedState[0];
+  var setCoachingDismissed = _coachingDismissedState[1];
+  var _suggestionsKey = JSON.stringify([(personaState.suggestions || []).map(function (s) {
+    return typeof s === 'string' ? s : s && s.text || '';
+  }), (personaState.panelSuggestions || []).map(function (s) {
+    return s && s.text || '';
+  })]);
+  React.useEffect(function () {
+    setEliminatedChoices({});
+  }, [_suggestionsKey]);
+  React.useEffect(function () {
+    setCoachingDismissed(false);
+  }, [personaState.lastTurnCoaching]);
+  var toggleEliminatedChoice = function (key) {
+    setEliminatedChoices(function (prev) {
+      var next = Object.assign({}, prev);
+      if (next[key]) delete next[key];else next[key] = true;
+      return next;
+    });
+  };
+  var insertSourceCitation = function (snippet) {
+    if (!snippet || typeof setPersonaInput !== 'function') return;
+    var cur = typeof personaInput === 'string' ? personaInput : '';
+    var sep = cur && !/\s$/.test(cur) ? ' ' : '';
+    setPersonaInput((cur + sep + snippet).slice(0, 2000));
+  };
+  var _handleCrossCheckEvidence = function (info) {
+    if (typeof setPersonaInput !== 'function') return;
+    var rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
+    var quoteText = info && info.quote ? String(info.quote) : '';
+    var paraTag = '';
+    if (quoteText && _indexedPersonaSource && Array.isArray(_indexedPersonaSource.paragraphs)) {
+      var qNeedle = quoteText.toLowerCase().slice(0, 48);
+      var matchedPara = _indexedPersonaSource.paragraphs.find(function (p) {
+        return p && p.text && p.text.toLowerCase().indexOf(qNeedle) >= 0;
+      });
+      if (matchedPara) paraTag = matchedPara.tag;
+    }
+    var promptQ = typeof rigorApi?.buildEvidenceCrossCheckQuestion === 'function' ? rigorApi.buildEvidenceCrossCheckQuestion({
+      speakerName: info && info.speakerName,
+      quote: quoteText,
+      messageText: info && info.messageText,
+      mode: info && info.mode,
+      paragraphTag: paraTag
+    }) : 'What specific evidence from the lesson supports what ' + (info && info.speakerName || 'you') + ' just said?';
+    setPersonaInput(promptQ.slice(0, 2000));
+    var inputId = info && info.mode === 'panel' ? 'persona-question-panel' : 'persona-question-single';
+    try {
+      var el = typeof document !== 'undefined' ? document.getElementById(inputId) : null;
+      if (el && typeof el.focus === 'function') el.focus();
+    } catch (_) {}
+  };
+  var renderSourceDrawerToggle = function () {
+    if (!_indexedPersonaSource.paragraphs.length) return null;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-persona-source-toggle": true,
+      "aria-expanded": isSourceDrawerOpen,
+      onClick: function () {
+        setIsSourceDrawerOpen(function (open) {
+          return !open;
+        });
+      },
+      className: 'min-h-11 px-3 py-2 rounded-lg border shadow-sm transition-all motion-reduce:transition-none flex items-center gap-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 ' + (isSourceDrawerOpen ? 'bg-teal-700 text-white border-teal-700' : 'bg-teal-50 text-teal-900 border-teal-200 hover:bg-teal-100'),
+      title: 'Toggle lesson source passage (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')',
+      "aria-label": 'Toggle lesson source passage (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')'
+    }, /*#__PURE__*/React.createElement(Quote, {
+      size: 14,
+      "aria-hidden": "true"
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "hidden sm:inline"
+    }, "Source (¶1–¶", _indexedPersonaSource.paragraphs.length, ")"));
+  };
+  var renderSourcePassageDrawer = function () {
+    if (!isSourceDrawerOpen || !_indexedPersonaSource.paragraphs.length) return null;
+    return /*#__PURE__*/React.createElement("section", {
+      "data-persona-source-drawer": true,
+      "aria-label": "Lesson source passage",
+      className: "shrink-0 border-b border-teal-200 bg-teal-50/90 px-4 py-3 text-xs text-slate-800 max-h-52 overflow-y-auto custom-scrollbar"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2 mb-2"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "font-black text-teal-900 uppercase tracking-wider"
+    }, "Lesson Source Passage (¶1–¶", _indexedPersonaSource.paragraphs.length, ")"), /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, isPersonaFreeResponse && !showRoleSwap && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-persona-quote-selection": true,
+      onMouseDown: function (e) {
+        e.preventDefault();
+      },
+      onClick: function () {
+        var sel = typeof window !== 'undefined' && window.getSelection ? String(window.getSelection().toString() || '').trim() : '';
+        if (sel) insertSourceCitation('"' + sel.slice(0, 240) + '"');
+      },
+      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+    }, "Quote selected text"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        setIsSourceDrawerOpen(false);
+      },
+      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+    }, "Hide"))), /*#__PURE__*/React.createElement("div", {
+      className: "space-y-2"
+    }, _indexedPersonaSource.paragraphs.map(function (para) {
+      return /*#__PURE__*/React.createElement("div", {
+        key: para.index,
+        className: "rounded-lg border border-teal-200/80 bg-white p-2 leading-relaxed"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex items-start justify-between gap-2"
+      }, /*#__PURE__*/React.createElement("p", {
+        className: "min-w-0 flex-1 whitespace-pre-wrap break-words"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+      }, para.tag), para.text), isPersonaFreeResponse && !showRoleSwap && /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        "data-persona-cite-para": para.index,
+        onClick: function () {
+          insertSourceCitation('[' + para.tag + ']');
+        },
+        className: "shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+      }, "Cite ", para.tag)));
+    })));
+  };
+  var renderLastTurnCoaching = function () {
+    var tip = personaState.lastTurnCoaching;
+    if (!tip || !tip.note || coachingDismissed || personaState.isLoading) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-persona-turn-coaching": true,
+      role: "status",
+      className: "mx-3 mt-2 rounded-xl border border-indigo-200 bg-indigo-50/90 px-3 py-2 text-xs text-indigo-950 flex items-start justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "min-w-0 flex-1 leading-relaxed"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "font-black uppercase tracking-wider text-indigo-800 mr-1.5"
+    }, tip.label || 'Inquiry tip', ":"), /*#__PURE__*/React.createElement("span", null, tip.note)), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": "Dismiss tip",
+      onClick: function () {
+        setCoachingDismissed(true);
+      },
+      className: "shrink-0 rounded px-1.5 py-0.5 text-indigo-700 hover:bg-indigo-100 font-bold"
+    }, "×"));
+  };
+  var renderTeacherTierInspector = function (options) {
+    if (!isTeacherMode || isPersonaFreeResponse) return null;
+    var list = Array.isArray(options) ? options : [];
+    var hasRanked = list.some(function (item) {
+      return item && typeof item === 'object' && ['good', 'neutral', 'poor'].includes(item.tier);
+    });
+    if (!hasRanked) return null;
+    var audit = personaState.lastChoiceAudit;
+    var qualityLabel = function (val) {
+      return val === 'good' ? 'Strong' : val === 'poor' ? 'Weak' : 'Baseline';
+    };
+    var qualityTone = function (val) {
+      return val === 'good' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : val === 'poor' ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300';
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      "data-teacher-tier-inspector": true,
+      className: "px-4 pb-3 pt-1"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-xs text-slate-800"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-expanded": showTeacherTierPreview,
+      onClick: function () {
+        setShowTeacherTierPreview(function (v) {
+          return !v;
+        });
+      },
+      className: "font-bold text-amber-950 underline decoration-amber-400"
+    }, showTeacherTierPreview ? 'Hide Teacher Choice Key & Audit' : 'Teacher Only: Preview Choice Key & Rigor Audit'), audit && /*#__PURE__*/React.createElement("span", {
+      className: 'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')
+    }, audit.passed ? '✓ Haladyna parity OK' : 'Skew flagged (' + (audit.metrics && audit.metrics.lengthRatio) + 'x)')), showTeacherTierPreview && /*#__PURE__*/React.createElement("ul", {
+      className: "mt-2 space-y-1.5"
+    }, list.map(function (opt, idx) {
+      var optTier = opt && typeof opt === 'object' ? opt.tier : null;
+      var moveName = opt && opt.inquiryMove && _rigorApi && _rigorApi.MOVE_LABELS ? _rigorApi.MOVE_LABELS[opt.inquiryMove] : '';
+      var flawName = opt && opt.flawType && _rigorApi && _rigorApi.FLAW_LABELS ? _rigorApi.FLAW_LABELS[opt.flawType] : '';
+      return /*#__PURE__*/React.createElement("li", {
+        key: idx,
+        className: "flex flex-wrap items-center gap-1.5 rounded-lg bg-white px-2 py-1 border border-amber-100"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-black text-slate-700"
+      }, String.fromCharCode(65 + idx), "."), /*#__PURE__*/React.createElement("span", {
+        className: 'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + qualityTone(optTier)
+      }, qualityLabel(optTier)), (moveName || flawName) && /*#__PURE__*/React.createElement("span", {
+        className: "text-[11px] font-semibold text-slate-600"
+      }, "· ", moveName || flawName), opt && opt.coachingTip && /*#__PURE__*/React.createElement("span", {
+        className: "text-[11px] text-slate-600 w-full pl-4"
+      }, opt.coachingTip));
+    }))));
   };
   var renderRoleSwapToggle = function () {
     if (personaStudentTextAiOff || !roleSwapCharacters.length) return null;
@@ -861,7 +1280,42 @@ function PersonaChatView(props) {
       role: "alert",
       "data-persona-crisis-banner": true,
       className: "mb-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-xs font-semibold leading-relaxed text-rose-950"
-    }, personaCrisisBanner), renderPersonaTurnError(), renderPersonaHintRecovery(panel), /*#__PURE__*/React.createElement("div", {
+    }, personaCrisisBanner), personaState.preflightNudge && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
+      role: "status",
+      "data-persona-preflight-nudge": true,
+      className: "mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-2"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "font-bold leading-relaxed"
+    }, personaState.preflightNudge.nudge), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": "Dismiss coaching nudge",
+      onClick: function () {
+        if (typeof setPersonaState === 'function') setPersonaState(function (p) {
+          return Object.assign({}, p, {
+            preflightNudge: null
+          });
+        });
+      },
+      className: "shrink-0 rounded px-1.5 py-0.5 font-bold text-amber-800 hover:bg-amber-100"
+    }, "×")), Array.isArray(personaState.preflightNudge.stems) && personaState.preflightNudge.stems.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-1.5"
+    }, personaState.preflightNudge.stems.map(function (stem, sIdx) {
+      return /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        key: sIdx,
+        onClick: function () {
+          setPersonaInput(stem);
+          if (typeof setPersonaState === 'function') setPersonaState(function (p) {
+            return Object.assign({}, p, {
+              preflightNudge: null
+            });
+          });
+        },
+        className: "rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold text-amber-950 hover:bg-amber-100"
+      }, stem);
+    }))), renderPersonaTurnError(), renderPersonaHintRecovery(panel), /*#__PURE__*/React.createElement("div", {
       className: "mb-1 flex items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("label", {
       htmlFor: id,
@@ -1048,6 +1502,9 @@ function PersonaChatView(props) {
   };
   var _openPersonaReflection = function () {
     if (reflectionOpenPendingRef.current || personaState.isLoading || isGeneratingReflectionPrompt || typeof handleGenerateReflectionPrompt !== 'function') return;
+    try {
+      if (typeof window !== 'undefined') window.__alloPersonaReflectionRevision = null;
+    } catch (_) {}
     reflectionOpenPendingRef.current = true;
     if (personaDefinitionData && typeof handleSetPersonaDefinitionDataToNull === 'function') handleSetPersonaDefinitionDataToNull();
     setIsPersonaReflectionOpen(true);
@@ -1891,6 +2348,9 @@ function PersonaChatView(props) {
     handleClosePersonaChat();
   };
   var _handleCompleteReflection = function () {
+    try {
+      if (typeof window !== 'undefined') window.__alloPersonaReflectionRevision = null;
+    } catch (_) {}
     _handleCloseAndClearSnapshot();
     setReflectionFeedback(null);
     setIsPersonaReflectionOpen(false);
@@ -1929,14 +2389,17 @@ function PersonaChatView(props) {
   var personaHiddenMessageCount = personaDisplayStartIndex;
   var activePersonaMessage = activePersonaMessageIndex >= 0 ? (personaState.chatHistory || [])[activePersonaMessageIndex] : null;
   var activeSpeakerName = activePersonaMessage && activePersonaMessage.role !== 'user' ? activePersonaMessage.speakerName || personaState.selectedCharacter?.name || null : null;
+  var _personaUserTurnCount = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).filter(function (m) {
+    return m && m.role === 'user';
+  }).length;
   var panelTotalXp = _boundedSnapshotNumber(personaState.selectedCharacters?.[0]?.accumulatedXP, 0, 300, 0) + _boundedSnapshotNumber(personaState.selectedCharacters?.[1]?.accumulatedXP, 0, 300, 0);
   var panelHarmonyScore = _boundedSnapshotNumber(personaState.harmonyScore, 0, 100, 0);
-  var panelConcludeReady = panelHarmonyScore >= 50 || panelTotalXp >= 100;
-  var panelUnlockPct = Math.min(100, Math.round(Math.max(panelHarmonyScore / 50 * 100, panelTotalXp / 100 * 100)));
+  var panelConcludeReady = panelHarmonyScore >= 50 || panelTotalXp >= 100 || _personaUserTurnCount >= 3;
+  var panelUnlockPct = Math.min(100, Math.round(Math.max(panelHarmonyScore / 50 * 100, panelTotalXp / 100 * 100, _personaUserTurnCount / 3 * 100)));
   var singleRapport = _boundedSnapshotNumber(personaState.selectedCharacter?.rapport ?? personaState.selectedCharacter?.initialRapport, 0, 100, 0);
   var singleXp = _boundedSnapshotNumber(personaState.selectedCharacter?.accumulatedXP, 0, 300, 0);
-  var singleConcludeReady = singleRapport >= 50 || singleXp >= 100;
-  var singleUnlockPct = Math.min(100, Math.round(Math.max(singleRapport / 50 * 100, singleXp / 100 * 100)));
+  var singleConcludeReady = singleRapport >= 50 || singleXp >= 100 || _personaUserTurnCount >= 3;
+  var singleUnlockPct = Math.min(100, Math.round(Math.max(singleRapport / 50 * 100, singleXp / 100 * 100, _personaUserTurnCount / 3 * 100)));
   var summaryHistory = Array.isArray(personaState.chatHistory) ? personaState.chatHistory : [];
   var summaryLastUserIndex = -1;
   var summaryLastModelIndex = -1;
@@ -2009,18 +2472,187 @@ function PersonaChatView(props) {
   var reflectionFeedbackScore = reflectionFeedbackData && Number.isFinite(Number(reflectionFeedbackData.score)) ? _boundedSnapshotNumber(reflectionFeedbackData.score, 0, 100, 0) : null;
   var reflectionFeedbackXp = reflectionFeedbackData ? _boundedSnapshotNumber(reflectionFeedbackData.xpEarned, 0, 300, 0) : 0;
   var hasRenderableReflectionFeedback = Boolean(reflectionFeedbackData && (reflectionFeedbackText || reflectionFeedbackScore !== null));
+  var _handleReviseReflection = function () {
+    if (!reflectionFeedbackData || typeof setReflectionFeedback !== 'function') return;
+    try {
+      if (typeof window !== 'undefined') {
+        window.__alloPersonaReflectionRevision = {
+          score: reflectionFeedbackScore,
+          nextStep: reflectionFeedbackData.nextStep || '',
+          revisionCount: Number(reflectionFeedbackData.revisionCount || 0) + 1,
+          itemId: reflectionFeedbackData.itemId || null
+        };
+      }
+    } catch (_) {}
+    setReflectionFeedback(null);
+  };
+  var _handleDownloadInquiryPortfolio = function () {
+    var rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
+    if (!reflectionFeedbackData || typeof rigorApi?.buildInquiryPortfolioHtml !== 'function') return;
+    var subject = reflectionFeedbackSubject || (personaState.mode === 'panel' ? (personaState.selectedCharacters || []).map(function (c) {
+      return c && c.name;
+    }).filter(Boolean).join(' & ') : personaState.selectedCharacter?.name) || 'Persona Interview';
+    var html = rigorApi.buildInquiryPortfolioHtml({
+      studentName: typeof studentNickname === 'string' && studentNickname.trim() ? studentNickname.trim() : 'Student',
+      subjectName: subject,
+      reflectionPrompt: dynamicReflectionQuestion || '',
+      reflectionText: personaReflectionText || '',
+      score: reflectionFeedbackScore,
+      proficiencyBand: reflectionFeedbackData.proficiencyBand || null,
+      feedback: reflectionFeedbackText || '',
+      nextStep: reflectionFeedbackData.nextStep || '',
+      criteria: reflectionFeedbackData.criteria || null,
+      evidenceCheck: reflectionFeedbackData.evidenceCheck || null,
+      questionCraft: personaState.questionCraft || null,
+      revisionCount: Number(reflectionFeedbackData.revisionCount || 0),
+      revisionDelta: Number.isFinite(Number(reflectionFeedbackData.revisionDelta)) ? Number(reflectionFeedbackData.revisionDelta) : null,
+      targetStandards: props.targetStandards || generatedContent && generatedContent.config && generatedContent.config.targetStandards || [],
+      dokLevel: props.dokLevel || generatedContent && generatedContent.config && generatedContent.config.dokLevel || ''
+    });
+    var safeSlug = String(subject).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'persona';
+    var filename = 'inquiry-portfolio-' + safeSlug + '.html';
+    try {
+      var blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
+        window.safeDownloadBlob(blob, filename);
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1000);
+    } catch (_) {}
+  };
+  var renderReflectionAnalyticDetails = function () {
+    if (!reflectionFeedbackData) return null;
+    var crit = reflectionFeedbackData.criteria && typeof reflectionFeedbackData.criteria === 'object' ? reflectionFeedbackData.criteria : null;
+    var band = reflectionFeedbackData.proficiencyBand || null;
+    var evCheck = reflectionFeedbackData.evidenceCheck && typeof reflectionFeedbackData.evidenceCheck === 'object' ? reflectionFeedbackData.evidenceCheck : null;
+    var revDelta = Number.isFinite(Number(reflectionFeedbackData.revisionDelta)) ? Number(reflectionFeedbackData.revisionDelta) : null;
+    var critRows = crit ? [{
+      key: 'insight',
+      label: 'Claim & Insight',
+      data: crit.insight
+    }, {
+      key: 'evidence',
+      label: 'Interview & Source Evidence',
+      data: crit.evidence
+    }, {
+      key: 'perspective',
+      label: 'Perspective & Synthesis',
+      data: crit.perspective
+    }, crit.conventions ? {
+      key: 'conventions',
+      label: 'Writing Conventions',
+      data: crit.conventions
+    } : null].filter(function (row) {
+      return row && row.data && Number.isFinite(Number(row.data.score));
+    }) : [];
+    var craftSummary = _rigorApi && typeof _rigorApi.summarizeQuestionCraftFeedback === 'function' ? _rigorApi.summarizeQuestionCraftFeedback(personaState.questionCraft) : null;
+    if (!critRows.length && !band && !reflectionFeedbackData.nextStep && !craftSummary) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-persona-reflection-rubric": true,
+      className: "space-y-3"
+    }, (band || revDelta !== null || evCheck) && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-center gap-2 text-xs font-bold"
+    }, band && /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1 text-indigo-900"
+    }, band), revDelta !== null && /*#__PURE__*/React.createElement("span", {
+      className: 'rounded-full border px-3 py-1 ' + (revDelta >= 0 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-slate-50 text-slate-700')
+    }, "Revision ", revDelta >= 0 ? '+' + revDelta : revDelta, " pts"), evCheck && /*#__PURE__*/React.createElement("span", {
+      className: 'rounded-full border px-3 py-1 ' + (evCheck.hasGroundedEvidence ? 'border-teal-300 bg-teal-50 text-teal-900' : 'border-amber-300 bg-amber-50 text-amber-900')
+    }, evCheck.hasGroundedEvidence ? '✓ Grounded evidence' + (Array.isArray(evCheck.citedParagraphs) && evCheck.citedParagraphs.length ? ' (' + evCheck.citedParagraphs.map(function (n) {
+      return '¶' + n;
+    }).join(', ') + ')' : '') : 'Add specific interview or ¶N evidence')), critRows.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "grid gap-2 sm:grid-cols-2"
+    }, critRows.map(function (row) {
+      var sc = Math.max(0, Math.min(4, Math.round(Number(row.data.score))));
+      return /*#__PURE__*/React.createElement("div", {
+        key: row.key,
+        className: "rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex items-center justify-between gap-2 text-xs font-bold text-slate-800"
+      }, /*#__PURE__*/React.createElement("span", null, row.label), /*#__PURE__*/React.createElement("span", {
+        className: "tabular-nums text-indigo-700"
+      }, sc, "/4")), /*#__PURE__*/React.createElement("div", {
+        className: "mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: 'h-full rounded-full ' + (sc >= 3 ? 'bg-emerald-500' : sc === 2 ? 'bg-amber-400' : 'bg-rose-400'),
+        style: {
+          width: sc / 4 * 100 + '%'
+        }
+      })), row.data.note && /*#__PURE__*/React.createElement("p", {
+        className: "mt-1.5 text-xs text-slate-600 leading-relaxed"
+      }, row.data.note));
+    })), reflectionFeedbackData.nextStep && /*#__PURE__*/React.createElement("div", {
+      className: "rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-xs text-indigo-950"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "uppercase tracking-wider text-indigo-800 mr-1"
+    }, "Next step to strengthen:"), /*#__PURE__*/React.createElement("span", null, reflectionFeedbackData.nextStep)), craftSummary && /*#__PURE__*/React.createElement("div", {
+      "data-persona-reflection-craft-summary": true,
+      className: "rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs text-teal-950 space-y-1.5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "uppercase tracking-wider text-teal-900"
+    }, "Your Inquiry Craft · ", craftSummary.headline), /*#__PURE__*/React.createElement("span", {
+      className: "font-bold text-teal-900 tabular-nums"
+    }, craftSummary.tieredTotal > 0 ? 'Strong ' + craftSummary.good + ' · Baseline ' + craftSummary.neutral + ' · Developing ' + craftSummary.poor : '', craftSummary.freeform > 0 ? (craftSummary.tieredTotal > 0 ? ' · ' : '') + 'Self-authored ' + craftSummary.freeform : '')), craftSummary.takeaway && /*#__PURE__*/React.createElement("p", {
+      className: "text-teal-900 leading-relaxed"
+    }, craftSummary.takeaway)));
+  };
+  var renderReflectionReferenceDrawer = function () {
+    var recentTurns = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).slice(-8);
+    if (!recentTurns.length && !_indexedPersonaSource.paragraphs.length) return null;
+    return /*#__PURE__*/React.createElement("details", {
+      "data-persona-reflection-reference": true,
+      className: "rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "cursor-pointer font-bold text-teal-900 min-h-8 py-1"
+    }, "Review interview highlights & source passage", _indexedPersonaSource.paragraphs.length ? ' (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')' : ''), /*#__PURE__*/React.createElement("div", {
+      className: "mt-2 max-h-44 overflow-y-auto space-y-2 custom-scrollbar"
+    }, recentTurns.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "space-y-1"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "font-black uppercase tracking-wider text-slate-600"
+    }, "Recent interview turns"), recentTurns.map(function (m, mIdx) {
+      var labelSpeaker = m.role === 'user' ? 'You' : m.speakerName || personaState.selectedCharacter?.name || 'Speaker';
+      return /*#__PURE__*/React.createElement("p", {
+        key: mIdx,
+        className: "rounded bg-white px-2 py-1 border border-slate-200 leading-relaxed"
+      }, /*#__PURE__*/React.createElement("strong", null, labelSpeaker, ":"), " ", String(m.text || '').slice(0, 260), String(m.text || '').length > 260 ? '…' : '');
+    })), _indexedPersonaSource.paragraphs.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "space-y-1 pt-1"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "font-black uppercase tracking-wider text-teal-900"
+    }, "Source passage"), _indexedPersonaSource.paragraphs.map(function (p) {
+      return /*#__PURE__*/React.createElement("p", {
+        key: p.index,
+        className: "rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "mr-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+      }, p.tag), p.text);
+    }))));
+  };
   var topicSparkCount = _boundedSnapshotNumber(personaState.topicSparkCount, 0, 2, 0);
   var topicSparkRemaining = Math.max(0, 2 - topicSparkCount);
+  var _personaRs = typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' ? window.__alloReadingSettings.get() : null;
+  var _personaReadingTheme = _personaRs && _personaRs.readingTheme && _personaRs.readingTheme !== 'default' ? _personaRs.readingTheme : undefined;
+  var _personaFontClass = _personaRs && typeof _personaRs.fontClass === 'string' ? _personaRs.fontClass : '';
   return /*#__PURE__*/React.createElement(ErrorBoundary, {
     fallbackMessage: t('persona.interface_error')
   }, /*#__PURE__*/React.createElement("div", {
-    className: `allo-docsuite fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-1 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 theme-${theme}`,
-    ref: personaDialogRef,
-    "data-persona-chat-dialog": "true",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-labelledby": "persona-chat-title",
-    tabIndex: -1,
+    className: `theme-${theme} fixed inset-0 z-[9999]`,
     style: {
       position: 'fixed',
       top: 0,
@@ -2028,6 +2660,15 @@ function PersonaChatView(props) {
       right: 0,
       bottom: 0
     }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: `allo-docsuite w-full h-full bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-1 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 ${_personaFontClass}`,
+    "data-reading-theme": _personaReadingTheme,
+    ref: personaDialogRef,
+    "data-persona-chat-dialog": "true",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "persona-chat-title",
+    tabIndex: -1
   }, /*#__PURE__*/React.createElement("h1", {
     id: "persona-chat-title",
     className: "sr-only"
@@ -2091,7 +2732,14 @@ function PersonaChatView(props) {
     "aria-hidden": "true"
   }))), /*#__PURE__*/React.createElement("div", {
     className: "shrink-0 px-4 py-2 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-center gap-2"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-reading-settings": "true",
+    onClick: e => window.__alloOpenReadingSettings(e.currentTarget),
+    "aria-label": t('reading_settings.title') || 'Reading settings',
+    title: t('reading_settings.title') || 'Reading settings',
+    className: "min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
+  }, "Aa"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": personaAutoRead ? t('persona.auto_read_off') || 'Turn off auto-read' : t('persona.auto_read_on') || 'Turn on auto-read',
     onClick: () => {
@@ -2133,7 +2781,7 @@ function PersonaChatView(props) {
     "data-help-key": "persona_show_hints",
     "aria-pressed": showPersonaHints,
     onClick: handleToggleShowPersonaHints,
-    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${!showPersonaHints ? 'bg-red-50 text-red-700 border-red-200 shadow-inner' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
+    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${showPersonaHints ? 'bg-indigo-100 text-indigo-900 border-indigo-300 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
     title: showPersonaHints ? t('persona.hints_hide_tooltip') || 'Hide question hints' : t('persona.hints_show_tooltip') || 'Show question hints'
   }, showPersonaHints ? /*#__PURE__*/React.createElement(Eye, {
     size: 16,
@@ -2155,7 +2803,7 @@ function PersonaChatView(props) {
       setIsPersonaFreeResponse(newMode);
       if (!newMode) setShowPersonaHints(true);
     },
-    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${!isPersonaFreeResponse ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm ring-1 ring-purple-200' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
+    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${isPersonaFreeResponse ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm ring-1 ring-purple-200' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`,
     title: isPersonaFreeResponse ? t('persona.mode_switch_mc') || 'Switch to suggested choices' : t('persona.mode_switch_free') || 'Switch to free response'
   }, isPersonaFreeResponse ? /*#__PURE__*/React.createElement(MessageSquare, {
     size: 16,
@@ -2171,7 +2819,7 @@ function PersonaChatView(props) {
     onClick: _requestPersonaTopicSpark,
     disabled: personaState.isLoading || personaState.isGeneratingTopicSpark || topicSparkPending || topicSparkCount >= 2,
     "aria-busy": personaState.isGeneratingTopicSpark || topicSparkPending ? 'true' : 'false',
-    className: `min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg border shadow-sm transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${topicSparkCount >= 2 ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed' : 'bg-white text-indigo-600 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'}`,
+    className: `min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border shadow-sm transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${topicSparkCount >= 2 ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed' : 'bg-white text-indigo-600 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'}`,
     title: t(isPersonaFreeResponse ? 'persona.topic_spark_tooltip' : 'persona.topic_spark_mc_tooltip', {
       remaining: topicSparkRemaining
     }) || 'Spark a new topic',
@@ -2182,25 +2830,29 @@ function PersonaChatView(props) {
     size: 16,
     "aria-hidden": "true",
     className: personaState.isGeneratingTopicSpark ? 'animate-pulse motion-reduce:animate-none' : ''
-  })), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.spark_short') && t('persona.spark_short') !== 'persona.spark_short' ? t('persona.spark_short') : 'Spark')), /*#__PURE__*/React.createElement("div", {
     className: "w-px h-6 bg-slate-300 mx-1"
-  }), renderRoleSwapToggle(), /*#__PURE__*/React.createElement("button", {
+  }), renderSourceDrawerToggle(), renderRoleSwapToggle(), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('persona.archive_button') || 'Interview archive',
     onClick: _openPersonaArchive,
-    className: "min-w-11 min-h-11 p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center justify-center gap-2",
+    className: "min-w-11 min-h-11 px-2.5 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center justify-center gap-1.5",
     title: t('persona.archive_button') || 'Interview archive'
   }, /*#__PURE__*/React.createElement(FolderOpen, {
     size: 16,
     "aria-hidden": "true"
-  })), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.archive_short') && t('persona.archive_short') !== 'persona.archive_short' ? t('persona.archive_short') : 'Archive')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": transcriptSavePending ? t('persona.save_transcript_title_saving') || 'Saving transcript…' : t('persona.save_transcript_title') || 'Save transcript',
     "data-help-key": "persona_save_chat",
     onClick: _savePersonaTranscript,
     disabled: personaState.chatHistory.length === 0 || personaState.isLoading || transcriptSavePending,
     "aria-busy": transcriptSavePending ? 'true' : 'false',
-    className: "min-w-11 min-h-11 p-2 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
+    className: "min-w-11 min-h-11 px-2.5 py-2 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5",
     title: transcriptSavePending ? t('persona.save_transcript_title_saving') || 'Saving transcript…' : t('persona.save_transcript_title') || 'Save transcript'
   }, transcriptSavePending ? /*#__PURE__*/React.createElement(RefreshCw, {
     size: 16,
@@ -2209,11 +2861,13 @@ function PersonaChatView(props) {
   }) : /*#__PURE__*/React.createElement(Save, {
     size: 16,
     "aria-hidden": "true"
-  })), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save')), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: _openPersonaSummary,
     disabled: !canGeneratePersonaSummary || summaryBusy,
-    className: "min-w-11 min-h-11 p-2 rounded-lg bg-violet-100 text-violet-800 border border-violet-200 hover:bg-violet-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
+    className: "min-w-11 min-h-11 px-2.5 py-2 rounded-lg bg-violet-100 text-violet-800 border border-violet-200 hover:bg-violet-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5",
     title: personaState.personaSummary ? t('persona.summary.view_btn') || 'View summary' : t('persona.summary.generate_btn') || 'Summarize interview',
     "aria-label": personaState.personaSummary ? t('persona.summary.view_btn') || 'View summary' : t('persona.summary.generate_btn') || 'Summarize interview',
     "aria-busy": summaryBusy ? 'true' : 'false'
@@ -2221,7 +2875,9 @@ function PersonaChatView(props) {
     size: 16,
     "aria-hidden": "true",
     className: summaryBusy ? 'animate-pulse motion-reduce:animate-none' : ''
-  })), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.summary_short') && t('persona.summary_short') !== 'persona.summary_short' ? t('persona.summary_short') : 'Summary')), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": personaState.isLoading || isGeneratingReflectionPrompt ? t('persona.finish_current_turn') || 'Finish current turn first' : panelConcludeReady ? t('persona.conclude_button') || 'Conclude & Reflect' : t('persona.conclude_locked_progress', {
       percent: panelUnlockPct
@@ -2250,7 +2906,7 @@ function PersonaChatView(props) {
     style: {
       width: `${panelUnlockPct}%`
     }
-  })))), (personaState.isGeneratingTopicSpark || personaState.topicSparkError) && /*#__PURE__*/React.createElement("div", {
+  })))), renderSourcePassageDrawer(), (personaState.isGeneratingTopicSpark || personaState.topicSparkError) && /*#__PURE__*/React.createElement("div", {
     className: `shrink-0 border-b px-4 py-2 text-center text-xs ${personaState.topicSparkError ? 'border-red-200 bg-red-50 text-red-800' : 'border-indigo-100 bg-indigo-50 text-indigo-700'}`,
     role: personaState.topicSparkError ? 'alert' : 'status',
     "aria-live": "polite"
@@ -2513,14 +3169,20 @@ function PersonaChatView(props) {
     }, panelTranslationText)), !isUser && /*#__PURE__*/React.createElement(PersonaEvidenceNote, {
       message: msg,
       source: generatedContent?.config?.personaSource,
-      t: t
+      t: t,
+      speakerName: msg.speakerName || '',
+      mode: "panel",
+      onCrossCheck: isPersonaFreeResponse && !showRoleSwap && !personaStudentTextAiOff ? _handleCrossCheckEvidence : null
     }), !isUser && /*#__PURE__*/React.createElement("span", {
       className: "mt-2 flex items-center gap-1 text-xs text-slate-600 opacity-70"
     }, /*#__PURE__*/React.createElement(Volume2, {
       size: 11
     }), " ", t('persona.click_sentence') || 'Click any sentence to listen')), /*#__PURE__*/React.createElement("span", {
       className: `text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`
-    }, speakerLabel, isMessagePlayingNow && /*#__PURE__*/React.createElement(Volume2, {
+    }, speakerLabel, isUser && msg.inquiryMove && msg.inquiryMove.label && /*#__PURE__*/React.createElement("span", {
+      "data-persona-inquiry-move": true,
+      className: "ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800"
+    }, "✓ ", msg.inquiryMove.label), isMessagePlayingNow && /*#__PURE__*/React.createElement(Volume2, {
       size: 11,
       className: "animate-pulse motion-reduce:animate-none"
     })));
@@ -2627,7 +3289,7 @@ function PersonaChatView(props) {
       size: 14,
       "aria-hidden": "true"
     }), " ", t('persona.speak_definition'))));
-  })()), renderPersonaLatestControl(), !isPersonaFreeResponse && renderPersonaTurnError(), showRoleSwap ? /*#__PURE__*/React.createElement("div", {
+  })()), renderPersonaLatestControl(), !showRoleSwap && renderLastTurnCoaching(), !isPersonaFreeResponse && renderPersonaTurnError(), showRoleSwap ? /*#__PURE__*/React.createElement("div", {
     className: "bg-white border-t border-slate-200 max-h-[45vh] overflow-y-auto overscroll-contain"
   }, renderPersonaRoleSwap()) : (showPersonaHints || !isPersonaFreeResponse) && (personaState.panelSuggestions || []).length > 0 && !personaState.isLoading && !panelChoicePending ? /*#__PURE__*/React.createElement("div", {
     className: "p-3 sm:p-4 bg-white border-t border-slate-200 max-h-[45vh] overflow-y-auto overscroll-contain"
@@ -2653,15 +3315,33 @@ function PersonaChatView(props) {
     className: playingContentId === 'persona-panel-choices' ? 'animate-pulse motion-reduce:animate-none' : ''
   }), " ", t('persona.speak_choices'))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5"
-  }, personaState.panelSuggestions.map((opt, i) => /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    key: i,
-    onClick: () => _handlePanelChoice(opt),
-    disabled: panelChoicePending || personaState.isLoading,
-    className: "text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "opacity-50 mr-2"
-  }, String.fromCharCode(65 + i), "."), opt.text))), !isPersonaFreeResponse && (personaState.panelSuggestions || []).length < 6 && /*#__PURE__*/React.createElement("div", {
+  }, personaState.panelSuggestions.map((opt, i) => {
+    const elimKey = 'panel:' + i;
+    const isElim = Boolean(eliminatedChoices[elimKey]);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "relative flex items-stretch gap-1"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: () => _handlePanelChoice(opt),
+      onContextMenu: e => {
+        e.preventDefault();
+        toggleEliminatedChoice(elimKey);
+      },
+      disabled: panelChoicePending || personaState.isLoading,
+      className: `flex-1 text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-500 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "opacity-50 mr-2"
+    }, String.fromCharCode(65 + i), "."), opt.text), !isPersonaFreeResponse && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-persona-eliminate-choice": elimKey,
+      "aria-pressed": isElim,
+      "aria-label": (isElim ? 'Restore' : 'Cross out') + ' option ' + String.fromCharCode(65 + i),
+      title: isElim ? 'Restore option' : 'Cross out option',
+      onClick: () => toggleEliminatedChoice(elimKey),
+      className: 'shrink-0 px-2 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100')
+    }, isElim ? '↺' : '✕'));
+  })), renderTeacherTierInspector(personaState.panelSuggestions), !isPersonaFreeResponse && (personaState.panelSuggestions || []).length < 6 && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600",
     role: "status",
     "aria-live": "polite"
@@ -2755,7 +3435,7 @@ function PersonaChatView(props) {
     className: "text-2xl font-black text-yellow-800"
   }, "+", reflectionFeedbackXp, " XP"), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-yellow-800 font-medium"
-  }, t('persona.xp_earned') || 'Experience Earned'))), /*#__PURE__*/React.createElement("div", {
+  }, t('persona.xp_earned') || 'Experience Earned'))), renderReflectionAnalyticDetails(), /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1"
@@ -2769,12 +3449,28 @@ function PersonaChatView(props) {
       __html: reflectionFeedbackText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br/>')
     }
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-6"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: "mt-6 flex flex-col sm:flex-row flex-wrap gap-3"
+  }, typeof window !== 'undefined' && typeof window.AlloModules?.PersonaRigor?.buildInquiryPortfolioHtml === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-download-portfolio": true,
+    onClick: _handleDownloadInquiryPortfolio,
+    className: "min-h-11 px-4 py-3.5 border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl transition-all motion-reduce:transition-none flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(Save, {
+    size: 16,
+    "aria-hidden": "true"
+  }), " Download portfolio"), reflectionFeedbackData && reflectionFeedbackData.canRevise && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-revise-reflection": true,
+    onClick: _handleReviseReflection,
+    className: "flex-1 min-h-11 py-3.5 border-2 border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold rounded-xl transition-all motion-reduce:transition-none flex items-center justify-center gap-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(PenTool, {
+    size: 18,
+    "aria-hidden": "true"
+  }), " Revise reflection"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-persona-finish-interview": true,
     onClick: _handleCompleteReflection,
-    className: "w-full py-4 bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-lg"
+    className: "flex-1 py-4 bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white font-bold rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-lg"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 22,
     "aria-hidden": "true"
@@ -2808,7 +3504,7 @@ function PersonaChatView(props) {
     className: "animate-spin motion-reduce:animate-none"
   }), " ", t('persona.status_generating_prompt') || 'Preparing reflection prompt…') : /*#__PURE__*/React.createElement("p", {
     className: "text-slate-700 text-sm leading-relaxed"
-  }, dynamicReflectionQuestion || t('persona.default_reflection_prompt') || 'What stood out most from this discussion?')), /*#__PURE__*/React.createElement("textarea", {
+  }, dynamicReflectionQuestion || t('persona.default_reflection_prompt') || 'What stood out most from this discussion?')), renderReflectionReferenceDrawer(), /*#__PURE__*/React.createElement("textarea", {
     id: "persona-reflection-input",
     "aria-label": t('persona.reflection_input') || 'Write your reflection',
     "aria-describedby": "persona-reflection-count",
@@ -3026,7 +3722,14 @@ function PersonaChatView(props) {
     }
   }))), /*#__PURE__*/React.createElement("div", {
     className: "w-full xl:w-auto xl:flex-1 flex flex-wrap items-center justify-start xl:justify-end gap-2 min-w-0"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-reading-settings": "true",
+    onClick: e => window.__alloOpenReadingSettings(e.currentTarget),
+    "aria-label": t('reading_settings.title') || 'Reading settings',
+    title: t('reading_settings.title') || 'Reading settings',
+    className: "min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
+  }, "Aa"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": personaAutoRead ? t('persona.auto_read_off') || 'Turn off auto-read' : t('persona.auto_read_on') || 'Turn on auto-read',
     "data-help-key": "persona_auto_read",
@@ -3069,7 +3772,7 @@ function PersonaChatView(props) {
     "data-help-key": "persona_hints_toggle",
     "aria-pressed": showPersonaHints,
     onClick: handleToggleShowPersonaHints,
-    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${!showPersonaHints ? 'bg-red-50 text-red-700 border-red-200 shadow-inner' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
+    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${showPersonaHints ? 'bg-indigo-100 text-indigo-900 border-indigo-300 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
     title: showPersonaHints ? t('persona.hints_hide_tooltip') || 'Hide question hints' : t('persona.hints_show_tooltip') || 'Show question hints'
   }, showPersonaHints ? /*#__PURE__*/React.createElement(Eye, {
     size: 16,
@@ -3091,7 +3794,7 @@ function PersonaChatView(props) {
       setIsPersonaFreeResponse(newMode);
       if (!newMode) setShowPersonaHints(true);
     },
-    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${!isPersonaFreeResponse ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm ring-1 ring-purple-200' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`,
+    className: `min-h-11 px-3 py-2 rounded-lg border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center gap-2 ${isPersonaFreeResponse ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm ring-1 ring-purple-200' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`,
     title: isPersonaFreeResponse ? t('persona.mode_switch_mc') || 'Switch to suggested choices' : t('persona.mode_switch_free') || 'Switch to free response'
   }, isPersonaFreeResponse ? /*#__PURE__*/React.createElement(MessageSquare, {
     size: 16,
@@ -3107,7 +3810,7 @@ function PersonaChatView(props) {
     onClick: _requestPersonaTopicSpark,
     disabled: personaState.isLoading || personaState.isGeneratingTopicSpark || topicSparkPending || topicSparkCount >= 2,
     "aria-busy": personaState.isGeneratingTopicSpark || topicSparkPending ? 'true' : 'false',
-    className: `min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg border shadow-sm transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${topicSparkCount >= 2 ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed' : 'bg-white text-indigo-600 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'}`,
+    className: `min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border shadow-sm transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${topicSparkCount >= 2 ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed' : 'bg-white text-indigo-600 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'}`,
     title: t(isPersonaFreeResponse ? 'persona.topic_spark_tooltip' : 'persona.topic_spark_mc_tooltip', {
       remaining: topicSparkRemaining
     }) || 'Spark a new topic',
@@ -3118,22 +3821,26 @@ function PersonaChatView(props) {
     size: 16,
     "aria-hidden": "true",
     className: personaState.isGeneratingTopicSpark ? 'animate-pulse motion-reduce:animate-none' : ''
-  })), renderRoleSwapToggle(), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.spark_short') && t('persona.spark_short') !== 'persona.spark_short' ? t('persona.spark_short') : 'Spark')), renderSourceDrawerToggle(), renderRoleSwapToggle(), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('persona.archive_button') || 'Interview archive',
     onClick: _openPersonaArchive,
-    className: "min-w-11 min-h-11 p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center justify-center gap-2",
+    className: "min-w-11 min-h-11 px-2.5 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 flex items-center justify-center gap-1.5",
     title: t('persona.archive_button') || 'Interview archive'
   }, /*#__PURE__*/React.createElement(FolderOpen, {
     size: 16,
     "aria-hidden": "true"
-  })), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.archive_short') && t('persona.archive_short') !== 'persona.archive_short' ? t('persona.archive_short') : 'Archive')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "persona_save_chat",
     onClick: _savePersonaTranscript,
     disabled: personaState.chatHistory.length === 0 || personaState.isLoading || transcriptSavePending,
     "aria-busy": transcriptSavePending ? 'true' : 'false',
-    className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg bg-white text-slate-600 border border-slate-400 shadow-sm hover:bg-slate-50 hover:border-indigo-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white text-slate-600 border border-slate-400 shadow-sm hover:bg-slate-50 hover:border-indigo-200 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
     title: transcriptSavePending ? t('persona.save_transcript_title_saving') || 'Saving transcript…' : t('persona.save_transcript_title') || 'Save transcript',
     "aria-label": transcriptSavePending ? t('persona.save_transcript_title_saving') || 'Saving transcript…' : t('persona.save_transcript_title') || 'Save transcript'
   }, transcriptSavePending ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -3143,11 +3850,13 @@ function PersonaChatView(props) {
   }) : /*#__PURE__*/React.createElement(Save, {
     size: 16,
     "aria-hidden": "true"
-  })), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save')), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: _openPersonaSummary,
     disabled: !canGeneratePersonaSummary || summaryBusy,
-    className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg bg-violet-50 text-violet-800 border border-violet-200 shadow-sm hover:bg-violet-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-violet-50 text-violet-800 border border-violet-200 shadow-sm hover:bg-violet-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
     title: personaState.personaSummary ? t('persona.summary.view_btn') || 'View summary' : t('persona.summary.generate_btn') || 'Summarize interview',
     "aria-label": personaState.personaSummary ? t('persona.summary.view_btn') || 'View summary' : t('persona.summary.generate_btn') || 'Summarize interview',
     "aria-busy": summaryBusy ? 'true' : 'false'
@@ -3155,7 +3864,9 @@ function PersonaChatView(props) {
     size: 16,
     "aria-hidden": "true",
     className: summaryBusy ? 'animate-pulse motion-reduce:animate-none' : ''
-  })), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden xl:inline text-xs font-bold"
+  }, t('persona.summary_short') && t('persona.summary_short') !== 'persona.summary_short' ? t('persona.summary_short') : 'Summary')), !personaStudentTextAiOff && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": personaState.isLoading || isGeneratingReflectionPrompt ? t('persona.finish_current_turn') || 'Finish current turn first' : singleConcludeReady ? t('persona.conclude_button') || 'Conclude & Reflect' : t('persona.conclude_locked_progress', {
       percent: singleUnlockPct
@@ -3184,7 +3895,7 @@ function PersonaChatView(props) {
     style: {
       width: `${singleUnlockPct}%`
     }
-  }))))), (personaState.isGeneratingTopicSpark || personaState.topicSparkError) && /*#__PURE__*/React.createElement("div", {
+  }))))), renderSourcePassageDrawer(), (personaState.isGeneratingTopicSpark || personaState.topicSparkError) && /*#__PURE__*/React.createElement("div", {
     className: `shrink-0 border-b px-4 py-2 text-center text-xs ${personaState.topicSparkError ? 'border-red-200 bg-red-50 text-red-800' : 'border-indigo-100 bg-indigo-50 text-indigo-700'}`,
     role: personaState.topicSparkError ? 'alert' : 'status',
     "aria-live": "polite"
@@ -3323,7 +4034,10 @@ function PersonaChatView(props) {
       }), !isUser && /*#__PURE__*/React.createElement(PersonaEvidenceNote, {
         message: msg,
         source: generatedContent?.config?.personaSource,
-        t: t
+        t: t,
+        speakerName: msg.speakerName || personaState.selectedCharacter?.name || '',
+        mode: "single",
+        onCrossCheck: isPersonaFreeResponse && !showRoleSwap && !personaStudentTextAiOff ? _handleCrossCheckEvidence : null
       }), !isUser && translationText && /*#__PURE__*/React.createElement("div", {
         className: "mt-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3"
       }, /*#__PURE__*/React.createElement("div", {
@@ -3349,7 +4063,10 @@ function PersonaChatView(props) {
       }, translationText)));
     })())), /*#__PURE__*/React.createElement("span", {
       className: `text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${!isUser && avatarUrl ? 'ml-11' : ''} ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`
-    }, speakerName, isMessagePlayingNow && /*#__PURE__*/React.createElement(Volume2, {
+    }, speakerName, isUser && msg.inquiryMove && msg.inquiryMove.label && /*#__PURE__*/React.createElement("span", {
+      "data-persona-inquiry-move": true,
+      className: "ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800"
+    }, "✓ ", msg.inquiryMove.label), isMessagePlayingNow && /*#__PURE__*/React.createElement(Volume2, {
       size: 11,
       className: "animate-pulse motion-reduce:animate-none"
     })));
@@ -3393,7 +4110,7 @@ function PersonaChatView(props) {
     }
   })))))), renderPersonaLatestControl(), /*#__PURE__*/React.createElement("div", {
     className: "bg-white border-t border-slate-100 flex flex-col shrink-0 max-h-[45vh] overflow-y-auto overscroll-contain z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]"
-  }, showRoleSwap ? renderPersonaRoleSwap() : /*#__PURE__*/React.createElement(React.Fragment, null, !isPersonaFreeResponse && renderPersonaTurnError(), isPersonaFreeResponse && !showPersonaHints && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
+  }, showRoleSwap ? renderPersonaRoleSwap() : /*#__PURE__*/React.createElement(React.Fragment, null, renderLastTurnCoaching(), !isPersonaFreeResponse && renderPersonaTurnError(), isPersonaFreeResponse && !showPersonaHints && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
     className: "px-4 pt-2 pb-0 flex justify-center animate-in motion-reduce:animate-none slide-in-from-bottom-2 fade-in"
   }, /*#__PURE__*/React.createElement("span", {
     className: `text-xs font-bold px-3 py-1 rounded-full border shadow-sm transition-colors motion-reduce:transition-none ${!personaTurnHintsViewed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`
@@ -3415,15 +4132,35 @@ function PersonaChatView(props) {
   }, /*#__PURE__*/React.createElement(Volume2, {
     size: 14,
     className: playingContentId === 'persona-choices' ? 'animate-pulse motion-reduce:animate-none' : ''
-  })), personaState.suggestions.map((q, i) => /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    key: i,
-    disabled: singleChoicePending || personaState.isLoading,
-    onClick: () => handlePersonaChatSubmit(typeof q === 'string' ? q : q.text, true),
-    className: `whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPersonaFreeResponse ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 flex-shrink-0 max-w-[75vw] sm:max-w-sm [overflow-wrap:anywhere]' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 w-full sm:w-[48%] py-3 text-sm'}`
-  }, !isPersonaFreeResponse && /*#__PURE__*/React.createElement("span", {
-    className: "mr-2 opacity-50"
-  }, String.fromCharCode(65 + i), "."), typeof q === 'string' ? q : q.text))), !isPersonaFreeResponse && (personaState.suggestions || []).length > 0 && (personaState.suggestions || []).length < 6 && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
+  })), personaState.suggestions.map((q, i) => {
+    const elimKey = 'single:' + i;
+    const isElim = !isPersonaFreeResponse && Boolean(eliminatedChoices[elimKey]);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: `flex items-stretch gap-1 ${isPersonaFreeResponse ? 'flex-shrink-0 max-w-[75vw] sm:max-w-sm' : 'w-full sm:w-[48%]'}`
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      disabled: singleChoicePending || personaState.isLoading,
+      onClick: () => handlePersonaChatSubmit(typeof q === 'string' ? q : q.text, true),
+      onContextMenu: e => {
+        if (!isPersonaFreeResponse) {
+          e.preventDefault();
+          toggleEliminatedChoice(elimKey);
+        }
+      },
+      className: `flex-1 whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPersonaFreeResponse ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 [overflow-wrap:anywhere]' : isElim ? 'bg-slate-100 text-slate-500 border-slate-200 line-through opacity-65 py-3 text-sm' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 py-3 text-sm'}`
+    }, !isPersonaFreeResponse && /*#__PURE__*/React.createElement("span", {
+      className: "mr-2 opacity-50"
+    }, String.fromCharCode(65 + i), "."), typeof q === 'string' ? q : q.text), !isPersonaFreeResponse && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-persona-eliminate-choice": elimKey,
+      "aria-pressed": isElim,
+      "aria-label": (isElim ? 'Restore' : 'Cross out') + ' option ' + String.fromCharCode(65 + i),
+      title: isElim ? 'Restore option' : 'Cross out option',
+      onClick: () => toggleEliminatedChoice(elimKey),
+      className: 'shrink-0 px-2 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none ' + (isElim ? 'bg-slate-200 text-slate-700 border-slate-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100')
+    }, isElim ? '↺' : '✕'));
+  })), !isPersonaFreeResponse && (personaState.suggestions || []).length > 0 && !personaState.isLoading && renderTeacherTierInspector(personaState.suggestions), !isPersonaFreeResponse && (personaState.suggestions || []).length > 0 && (personaState.suggestions || []).length < 6 && !personaState.isLoading && /*#__PURE__*/React.createElement("div", {
     className: "px-4 pb-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600",
     role: "status",
     "aria-live": "polite"
@@ -3498,7 +4235,7 @@ function PersonaChatView(props) {
     className: "text-2xl font-black text-yellow-800"
   }, "+", reflectionFeedbackXp, " XP"), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-yellow-800 font-medium"
-  }, t('persona.xp_earned') || 'Experience Earned'))), /*#__PURE__*/React.createElement("div", {
+  }, t('persona.xp_earned') || 'Experience Earned'))), renderReflectionAnalyticDetails(), /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1"
@@ -3512,12 +4249,28 @@ function PersonaChatView(props) {
       __html: reflectionFeedbackText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br/>')
     }
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-6"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: "mt-6 flex flex-col sm:flex-row flex-wrap gap-3"
+  }, typeof window !== 'undefined' && typeof window.AlloModules?.PersonaRigor?.buildInquiryPortfolioHtml === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-download-portfolio": true,
+    onClick: _handleDownloadInquiryPortfolio,
+    className: "min-h-11 px-4 py-3.5 border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl transition-all motion-reduce:transition-none flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(Save, {
+    size: 16,
+    "aria-hidden": "true"
+  }), " Download portfolio"), reflectionFeedbackData && reflectionFeedbackData.canRevise && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-persona-revise-reflection": true,
+    onClick: _handleReviseReflection,
+    className: "flex-1 min-h-11 py-3.5 border-2 border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold rounded-xl transition-all motion-reduce:transition-none flex items-center justify-center gap-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(PenTool, {
+    size: 18,
+    "aria-hidden": "true"
+  }), " Revise reflection"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-persona-finish-interview": true,
     onClick: _handleCompleteReflection,
-    className: "w-full py-4 bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white font-bold rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+    className: "flex-1 py-4 bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white font-bold rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 22,
     "aria-hidden": "true"
@@ -3553,7 +4306,7 @@ function PersonaChatView(props) {
     className: "text-slate-700 font-medium"
   }, dynamicReflectionQuestion || t('persona.default_reflection_prompt_named', {
     name: personaState.selectedCharacter?.name || t('persona.character_fallback') || 'the speaker'
-  }) || 'What stood out most from this conversation?')), /*#__PURE__*/React.createElement("textarea", {
+  }) || 'What stood out most from this conversation?')), renderReflectionReferenceDrawer(), /*#__PURE__*/React.createElement("textarea", {
     id: "persona-reflection-input",
     "aria-label": t('persona.reflection_input') || 'Write your reflection',
     "aria-describedby": "persona-reflection-count",
@@ -3932,7 +4685,7 @@ function PersonaChatView(props) {
   }, /*#__PURE__*/React.createElement(RefreshCw, {
     size: 15,
     className: summaryBusy ? 'animate-spin motion-reduce:animate-none' : ''
-  }), " ", summaryBusy ? t('persona.summary.generating') : t('persona.summary.regenerate'))))))));
+  }), " ", summaryBusy ? t('persona.summary.generating') : t('persona.summary.regenerate')))))))));
 }
 
   window.AlloModules = window.AlloModules || {};

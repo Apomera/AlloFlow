@@ -139,7 +139,7 @@ const AP2D_ITEMS_U5 = [
   // Topic 5.2 (8 items)
   {
     unit: 5, topicId: '5.2', practiceId: 'ART2D4', difficulty: 'foundation', cognitiveProcess: 'identify',
-    prompt: 'In AP Art and Design evaluation, what does "synthesis of materials, processes, and ideas (MPI)" mean?',
+    prompt: 'When portfolio readers evaluate a 2-D surface design or photographic series, what proves genuine integration of media, studio technique, and visual concept?',
     answer: 'Materials and technical processes work seamlessly together to embody and intensify the concept',
     distractors: [
       'Using at least ten different expensive art supplies on every sheet regardless of subject',

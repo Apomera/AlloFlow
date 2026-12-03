@@ -447,7 +447,8 @@ describe('where people are pointed to it', () => {
     }
     expect(read('packets-make.js')).toContain('window.location.hash === handoff.HASH');
     expect(read('packets-vocab.js')).toContain('window.location.hash !== handoff.HASH');
-    expect(read('packets-check.js')).toContain('window.location.hash !== handoff.HASH');
+    // 2026-12-01: packets-check.js accepts both #import-draft and #open-file (hash === handoff.HASH).
+    expect(read('packets-check.js')).toContain('hash === handoff.HASH');
     expect(read('packets-math-practice.js')).toContain('window.location.hash !== handoff.HASH');
   });
 

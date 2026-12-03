@@ -2559,7 +2559,7 @@ function openConceptMap3D(opts) {
   title.textContent = "\u{1F9CA} " + (t("concept_map.view_3d") || "3D concept map");
   var hint = document.createElement("div");
   hint.id = "vo-cg3d-hint";
-  hint.style.cssText = "font-size:11px;color:#94a3b8;";
+  hint.style.cssText = "font-size:12px;color:#cbd5e1;";
   hint.textContent = t("concept_map.view_3d_controls") || "Drag to orbit \xB7 scroll to zoom \xB7 depth = strand";
   titleWrap.appendChild(title);
   titleWrap.appendChild(hint);
@@ -2569,6 +2569,21 @@ function openConceptMap3D(opts) {
   closeBtn.textContent = "\u2715";
   closeBtn.style.cssText = "border:none;background:transparent;color:#cbd5e1;cursor:pointer;font-size:18px;padding:4px;min-width:44px;min-height:44px;";
   header.appendChild(titleWrap);
+  if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+    var rsRaw = t("settings.reading_settings");
+    var rsLabel = rsRaw && rsRaw !== "settings.reading_settings" ? rsRaw : "Reading settings";
+    var rsBtn = document.createElement("button");
+    rsBtn.type = "button";
+    rsBtn.setAttribute("data-cg3d-reading-settings", "true");
+    rsBtn.setAttribute("aria-label", rsLabel);
+    rsBtn.title = rsLabel;
+    rsBtn.textContent = "Aa";
+    rsBtn.style.cssText = "border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;font-weight:800;border-radius:9999px;padding:0 12px;min-width:44px;min-height:44px;";
+    rsBtn.addEventListener("click", function() {
+      window.__alloOpenReadingSettings(rsBtn);
+    });
+    header.appendChild(rsBtn);
+  }
   header.appendChild(closeBtn);
   var body = document.createElement("div");
   body.style.cssText = "flex:1;position:relative;min-height:0;";

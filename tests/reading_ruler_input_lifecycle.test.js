@@ -17,12 +17,14 @@ beforeAll(()=>{
  if(!toggle||!persist)throw new Error('Production ruler toggle/persistence missing');
  const fixture=`function RulerHarness(props) {
  const {useState,useEffect}=React;
+ const baseFontSize = 16, lineHeight = 11 / 6;
  ${state}\n${effect}\n${toggle}\n${persist}\n const readerLayerHost = props.layerHost || null;
  return <>
  {props.showTools ? <div id="alloflow-student-tools-panel" role="dialog" aria-label="Student tools"><button data-ruler-toggle onClick={handleToggleReadingRuler}>Toggle ruler</button></div> : <button data-ruler-toggle onClick={handleToggleReadingRuler}>Toggle ruler</button>}
  <main data-reading><p tabIndex="0" data-reading-text>First paragraph to read.</p><input aria-label="Reading response" /></main>
  <header><button data-header>Header settings</button></header>
  {props.showModal && <div role="dialog" aria-label="Settings" data-modal><button data-modal-control>Modal control</button></div>}
+ {props.showImmersive && <div role="dialog" aria-modal="true" data-immersive-reader="true" data-allow-reading-ruler="true"><div data-immersive-toolbar><button data-imm-toolbar-btn>Reading mode</button></div><div data-immersive-passage tabIndex="0"><p data-imm-text>Immersive sentence.</p></div>{props.showSettings && <div role="dialog" data-allo-reading-settings="true"><button data-rs-btn>Font</button></div>}</div>}
  ${bands}
  <output data-ruler-y>{rulerY}</output><output data-ruler-enabled>{String(readingRuler)}</output><output data-ruler-paused>{String(rulerSuspended)}</output>
  </>;
@@ -145,5 +147,22 @@ describe('main Reading Ruler actual host lifecycle',()=>{
   act(()=>host.querySelector('[data-modal-control]').focus());
   act(()=>host.querySelector('[data-modal-control]').blur());expect(frames.size).toBeGreaterThan(0);
   const before=disconnect.mock.calls.length;act(()=>root.unmount());root=null;expect(disconnect.mock.calls.length).toBeGreaterThan(before);expect(frames.size).toBe(0);
+ });
+ it('stays active over Immersive Reader passage (data-allow-reading-ruler) while suspending over its toolbar and Reading Settings',async()=>{
+  await savedOn({showImmersive:true,showSettings:false});
+  const passage=host.querySelector('[data-immersive-passage]');
+  const toolbarBtn=host.querySelector('[data-imm-toolbar-btn]');
+  rect(passage,260,30);
+  act(()=>passage.focus());flushFrames();
+  expect(band()).not.toBeNull();
+  move(host.querySelector('[data-imm-text]'),310);flushFrames();
+  expect(band()).not.toBeNull();expect(y()).toBe(310);
+  move(toolbarBtn,24);flushFrames();
+  expect(band()).toBeNull();
+  move(host.querySelector('[data-imm-text]'),340);flushFrames();
+  expect(band()).not.toBeNull();
+  await render({showImmersive:true,showSettings:true});
+  act(()=>host.querySelector('[data-rs-btn]').focus());flushFrames();
+  expect(band()).toBeNull();
  });
 });

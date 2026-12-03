@@ -5,12 +5,13 @@
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.EndSessionPreview) {
-    console.log('[CDN] EndSessionPreview already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] EndSessionPreview already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[EndSessionPreview] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[EndSessionPreview] React not found on window'); return; }
 
 /**
  * AlloFlow End Session Preview
@@ -25,7 +26,7 @@ function _ensureEndSessionPreviewA11yCss() {
   if (document.getElementById(END_SESSION_PREVIEW_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = END_SESSION_PREVIEW_A11Y_CSS_ID;
-  style.textContent = ['[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }', '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  style.textContent = ['[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }', '[data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white, .bg-slate-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '@media (forced-colors: active) {', '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }', '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
   document.head.appendChild(style);
 }
 function EndSessionPreview({
@@ -87,7 +88,7 @@ function EndSessionPreview({
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(sibling => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -149,6 +150,7 @@ function EndSessionPreview({
       return true;
     });
     const onKeyDown = event => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented) return;
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -157,6 +159,7 @@ function EndSessionPreview({
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
         if (!(latest.preview && (latest.preview.busy || latest.preview.followUpBusy)) && typeof latest.onKeepOpen === 'function') {
+          if (typeof stopEspSpeechRef.current === 'function') stopEspSpeechRef.current();
           latest.onKeepOpen();
         }
         return;
@@ -329,8 +332,149 @@ function EndSessionPreview({
       if (box && typeof box.focus === 'function') box.focus();
     } catch (_) {}
   };
+  const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
+  const bt = str => bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string' ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' ? (window.__alloReadingSettings.get() || {}).readingTheme || 'default' : 'default';
+    } catch (_) {
+      return 'default';
+    }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isEspGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {}
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopEspSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (briefMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  }, []);
+  const stopEspSpeechRef = React.useRef(stopEspSpeech);
+  stopEspSpeechRef.current = stopEspSpeech;
+  React.useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => {
+      if (isEspGlobalMuted()) stopEspSpeech();
+    };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (briefMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopEspSpeech();
+    };
+  }, [stopEspSpeech]);
+  const openEspReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const canOpenEspReadingSettings = rsReady || typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   if (!endSessionPreview) return null;
   const summary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const toggleEspSpeech = () => {
+    if (speakingRef.current) {
+      stopEspSpeech();
+      return;
+    }
+    if (isEspGlobalMuted()) return;
+    // Strictly privacy-safe aggregate summary: never speaks teacher notes, codenames, or custom group/resource titles.
+    const matchedCount = Object.keys(summary.participants || {}).length;
+    const absentCount = (summary.absentCodenames || []).length;
+    const unmatchedCount = (summary.unmatchedCodenames || []).length;
+    const text = [tx('end_session.title', 'End session') + '.', tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'), tx('end_session.listen_counts', '{matched} roster matched, {absent} not present, {unmatched} unmatched.', {
+      matched: matchedCount,
+      absent: absentCount,
+      unmatched: unmatchedCount
+    }), tx('end_session.listen_privacy', 'Teacher notes and student codenames are never read aloud.')].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (briefMountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (briefMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === 'function') p.then(() => {
+          speakingRef.current = false;
+          if (briefMountedRef.current) setIsSpeaking(false);
+        }).catch(() => {
+          speakingRef.current = false;
+          if (briefMountedRef.current) setIsSpeaking(false);
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (briefMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (briefMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (briefMountedRef.current) setIsSpeaking(false);
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-end-session-preview": "true",
     className: "fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4",
@@ -338,6 +482,8 @@ function EndSessionPreview({
   }, /*#__PURE__*/React.createElement("div", {
     ref: endSessionPreviewRef,
     tabIndex: -1,
+    "data-help-key": "end_session_preview_panel",
+    "data-reading-theme": readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "end-session-summary-title",
@@ -349,7 +495,7 @@ function EndSessionPreview({
   }, tx('end_session.title', 'End session')), /*#__PURE__*/React.createElement("p", {
     id: "end-session-summary-description",
     className: "text-sm text-slate-600 mt-1"
-  }, tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.')), /*#__PURE__*/React.createElement("div", {
+  }, bt(tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-3 gap-2 my-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-emerald-50 p-3 text-center"
@@ -572,13 +718,31 @@ function EndSessionPreview({
   })), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-amber-800"
   }, tx('end_session.delivery_keep_open', 'The session can stay open while learners receive the resource. Ending removes temporary connections.'))), /*#__PURE__*/React.createElement("details", {
-    className: "rounded-xl border border-slate-200 p-3 mb-4"
+    className: "rounded-xl border border-slate-200 p-3 mb-3"
   }, /*#__PURE__*/React.createElement("summary", {
     tabIndex: 0,
     className: "min-h-11 inline-flex items-center cursor-pointer rounded text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
   }, tx('end_session.what_will_be_saved', 'What will be saved?')), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600 mt-2"
-  }, tx('end_session.saved_summary_details', 'Date, duration, matched codenames, groups, response counts, organizer status and bounded score totals, and whether a resource was opened. A codename-only teacher note is saved if provided. Raw answers, organizer card text, resource IDs, account IDs, mailbox tokens, chat, and real names are not otherwise saved.'))), /*#__PURE__*/React.createElement("label", {
+  }, tx('end_session.saved_summary_details', 'Date, duration, matched codenames, groups, response counts, organizer status and bounded score totals, and whether a resource was opened. A codename-only teacher note is saved if provided. Raw answers, organizer card text, resource IDs, account IDs, mailbox tokens, chat, and real names are not otherwise saved.'))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-1.5 mb-3"
+  }, canOpenEspReadingSettings && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-end-session-reading-settings": "true",
+    "data-help-key": "end_session_reading_settings",
+    "aria-haspopup": "dialog",
+    onClick: openEspReadingSettings,
+    "aria-label": tx('reading_settings.title', 'Reading settings'),
+    title: tx('reading_settings.title', 'Reading settings'),
+    className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-end-session-listen": "true",
+    "data-help-key": "end_session_listen",
+    "aria-pressed": isSpeaking,
+    onClick: toggleEspSpeech,
+    className: 'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')
+  }, isSpeaking ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen'))), /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-slate-700 mb-1",
     htmlFor: "end-session-note"
   }, tx('end_session.optional_codename_note', 'Optional codename-only teacher note')), typeof setEndSessionNote === 'function' && /*#__PURE__*/React.createElement("div", {
@@ -657,5 +821,5 @@ function EndSessionPreview({
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.EndSessionPreview = { EndSessionPreview: EndSessionPreview };
-  console.log('[CDN] EndSessionPreview loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] EndSessionPreview loaded');
 })();

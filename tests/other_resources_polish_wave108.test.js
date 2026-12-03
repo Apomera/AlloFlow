@@ -332,7 +332,7 @@ describe('Wave 108 polish — TeacherHistoryTab, AlloCommands, KeyConceptMapView
   it('polishes view_video_ref_player_module.js with scoped a11y CSS, modifier-safe Escape/Tab guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_video_ref_player_module.js');
     const ast = auditModuleAst('view_video_ref_player_module.js');
-    expect(ast.reactBtnTotal).toBe(5);
+    expect(ast.reactBtnTotal).toBe(7);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

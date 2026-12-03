@@ -58,7 +58,7 @@ function _ensureUdlWalkthroughA11yCss() {
   if (document.getElementById("allo-udlwalk-a11y-css")) return;
   const st = document.createElement("style");
   st.id = "allo-udlwalk-a11y-css";
-  st.textContent = '[data-udl-walkthrough="true"] button,[data-udl-walkthrough="true"] a,[data-udl-walkthrough="true"] input,[data-udl-walkthrough="true"] select,[data-udl-walkthrough="true"] textarea,[data-udl-walkthrough="true"] summary{touch-action:manipulation;}[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-udl-walkthrough="true"],[data-udl-walkthrough="true"] *,[data-udl-walkthrough="true"] *::before,[data-udl-walkthrough="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  st.textContent = '[data-udl-walkthrough="true"] button,[data-udl-walkthrough="true"] a,[data-udl-walkthrough="true"] input,[data-udl-walkthrough="true"] select,[data-udl-walkthrough="true"] textarea,[data-udl-walkthrough="true"] summary{touch-action:manipulation;}[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}.theme-dark [data-udl-walkthrough="true"] svg text{fill:#e2e8f0!important;}.theme-contrast [data-udl-walkthrough="true"] svg text{fill:#ffff00!important;}.theme-contrast [data-udl-walkthrough="true"] :focus-visible,[data-udl-walkthrough="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,h4,p,span,label,summary,strong,th,td):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-sky-700):not(.bg-sky-700 *):not(.bg-rose-600):not(.bg-rose-600 *){color:var(--allo-rt-fg,#0f172a)!important;}[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) svg text{fill:var(--allo-rt-fg,#0f172a)!important;}[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}@media (forced-colors: active){[data-udl-walkthrough="true"]{border:2px solid CanvasText!important;}[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}@media (prefers-reduced-motion: reduce){[data-udl-walkthrough="true"],[data-udl-walkthrough="true"] *,[data-udl-walkthrough="true"] *::before,[data-udl-walkthrough="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
 const UDLWALK_PRINCIPLES = [
@@ -816,8 +816,8 @@ function UdlWalkTrendChart({ trend, tt }) {
       role: "img",
       "aria-label": tt("udlwalk.trend_aria", "Line chart of the share of look-fors rated observed, per UDL principle, by month. The full values are in the data table below.")
     },
-    [0, 0.25, 0.5, 0.75, 1].map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { x1: ML, x2: ML + PW, y1: py(v), y2: py(v), stroke: v === 0 ? "#c3c2b7" : "#e1e0d9", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("text", { x: ML - 5, y: py(v) + 3.5, textAnchor: "end", fontSize: "10", fill: "#52514e" }, Math.round(v * 100), "%"))),
-    trend.buckets.map((b, i) => i % tickEvery === 0 || i === n - 1 ? /* @__PURE__ */ React.createElement("text", { key: b, x: px(i), y: H - 6, textAnchor: "middle", fontSize: "10", fill: "#52514e" }, udlwalkMonthLabel(b)) : null),
+    [0, 0.25, 0.5, 0.75, 1].map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { x1: ML, x2: ML + PW, y1: py(v), y2: py(v), stroke: v === 0 ? "#c3c2b7" : "#e1e0d9", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("text", { x: ML - 5, y: py(v) + 3.5, textAnchor: "end", fontSize: "12", fill: "#52514e" }, Math.round(v * 100), "%"))),
+    trend.buckets.map((b, i) => i % tickEvery === 0 || i === n - 1 ? /* @__PURE__ */ React.createElement("text", { key: b, x: px(i), y: H - 6, textAnchor: "middle", fontSize: "12", fill: "#52514e" }, udlwalkMonthLabel(b)) : null),
     UDLWALK_PRINCIPLES.map((p) => {
       const arr = trend.series[p.id];
       const color = UDLWALK_TREND_COLORS[p.id];
@@ -833,8 +833,8 @@ function UdlWalkTrendChart({ trend, tt }) {
       if (current.length) segments.push(current);
       return /* @__PURE__ */ React.createElement("g", { key: p.id }, segments.map((seg, si) => seg.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { key: si, points: seg.map((pt) => pt[0] + "," + pt[1]).join(" "), fill: "none", stroke: color, strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) : null), arr.map((cell, i) => cell ? /* @__PURE__ */ React.createElement("circle", { key: i, cx: px(i), cy: py(cell.rate), r: "4", fill: color, stroke: "#ffffff", strokeWidth: "2" }, /* @__PURE__ */ React.createElement("title", null, p.label + " · " + udlwalkMonthLabel(trend.buckets[i]) + " · " + Math.round(cell.rate * 100) + "% (n=" + cell.n + ")")) : null));
     }),
-    ends.map((e) => /* @__PURE__ */ React.createElement("text", { key: e.p.id, x: ML + PW + 8, y: e.y + 3.5, fontSize: "11", fontWeight: "600", fill: "#52514e" }, tt("udlwalk.principle_" + e.p.id, e.p.label), " ", Math.round(e.rate * 100), "%"))
-  )), /* @__PURE__ */ React.createElement("details", { className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "text-xs text-slate-600 underline decoration-dotted cursor-pointer min-h-8 inline-flex items-center" }, tt("udlwalk.trend_table", "Data table")), /* @__PURE__ */ React.createElement("table", { className: "mt-1 text-xs border-collapse" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("udlwalk.trend_month", "Month")), UDLWALK_PRINCIPLES.map((p) => /* @__PURE__ */ React.createElement("th", { key: p.id, scope: "col", className: "text-left p-1 text-slate-600" }, tt("udlwalk.principle_" + p.id, p.label))))), /* @__PURE__ */ React.createElement("tbody", null, trend.buckets.map((b, i) => /* @__PURE__ */ React.createElement("tr", { key: b, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1 font-normal text-slate-700" }, udlwalkMonthLabel(b)), UDLWALK_PRINCIPLES.map((p) => {
+    ends.map((e) => /* @__PURE__ */ React.createElement("text", { key: e.p.id, x: ML + PW + 8, y: e.y + 3.5, fontSize: "12", fontWeight: "600", fill: "#52514e" }, tt("udlwalk.principle_" + e.p.id, e.p.label), " ", Math.round(e.rate * 100), "%"))
+  )), /* @__PURE__ */ React.createElement("details", { className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "text-xs text-slate-600 underline decoration-dotted cursor-pointer min-h-11 inline-flex items-center" }, tt("udlwalk.trend_table", "Data table")), /* @__PURE__ */ React.createElement("table", { className: "mt-1 text-xs border-collapse" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("udlwalk.trend_month", "Month")), UDLWALK_PRINCIPLES.map((p) => /* @__PURE__ */ React.createElement("th", { key: p.id, scope: "col", className: "text-left p-1 text-slate-600" }, tt("udlwalk.principle_" + p.id, p.label))))), /* @__PURE__ */ React.createElement("tbody", null, trend.buckets.map((b, i) => /* @__PURE__ */ React.createElement("tr", { key: b, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1 font-normal text-slate-700" }, udlwalkMonthLabel(b)), UDLWALK_PRINCIPLES.map((p) => {
     const cell = trend.series[p.id][i];
     return /* @__PURE__ */ React.createElement("td", { key: p.id, className: "p-1 text-slate-700" }, cell ? Math.round(cell.rate * 100) + "% (n=" + cell.n + ")" : "—");
   })))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, tt("udlwalk.trend_note", 'Share of look-fors rated "observed" per month; "no opportunity" is excluded. Months with no rated items for a principle are gaps, not zeros.')));
@@ -962,7 +962,7 @@ function UdlWalkthroughPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -1012,11 +1012,13 @@ function UdlWalkthroughPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopUdlSpeechRef.current === "function") stopUdlSpeechRef.current();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
       }
@@ -1340,6 +1342,171 @@ function UdlWalkthroughPanel(props) {
     { id: "building", label: tt("udlwalk.tab_building", "Building"), icon: "🏫" },
     { id: "setup", label: tt("udlwalk.tab_setup", "Roster & setup"), icon: "⚙️" }
   ];
+  const udlMountedRef = React.useRef(true);
+  const udlBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  let udlBionicOn = false;
+  try {
+    udlBionicOn = !!udlBionicHookRef.current();
+  } catch (_) {
+    udlBionicOn = false;
+  }
+  const bt = (s) => udlBionicOn && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || "default";
+      }
+    } catch (_) {
+    }
+    return "default";
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isUdlGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopUdlSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (udlMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
+  const stopUdlSpeechRef = React.useRef(stopUdlSpeech);
+  stopUdlSpeechRef.current = stopUdlSpeech;
+  const handleUdlClose = () => {
+    stopUdlSpeech();
+    if (typeof onCloseRef.current === "function") onCloseRef.current();
+  };
+  React.useEffect(() => {
+    udlMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        const avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isUdlGlobalMuted()) stopUdlSpeech();
+    };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (udlMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
+    return () => {
+      udlMountedRef.current = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      stopUdlSpeech();
+    };
+  }, [stopUdlSpeech]);
+  const openUdlReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: dialogRef.current, t };
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings(opts);
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+        window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+      }
+    } catch (_) {
+    }
+  };
+  const toggleUdlSpeech = () => {
+    if (speakingRef.current || isSpeaking) {
+      stopUdlSpeech();
+      return;
+    }
+    if (isUdlGlobalMuted()) return;
+    const tabHelp = tab === "observe" ? tt("udlwalk.speech_observe", "Observe tab. Pick a classroom to start a walkthrough, rate UDL 3.0 look-fors, and log student moments.") : tab === "sessions" ? tt("udlwalk.speech_sessions", "Visits tab. Review saved visits, copy or download growth-framed feedback cards, and track sharing.") : tab === "building" ? tt("udlwalk.speech_building", "Building tab. Review aggregate guideline patterns, monthly trends, professional development signals, and de-identified exports.") : tt("udlwalk.speech_setup", "Roster and setup tab. Manage classroom codes, anonymization, and local backups on this device.");
+    const text = [
+      tt("udlwalk.title", "UDL Walkthrough") + ".",
+      tt("udlwalk.subtitle", "Growth-framed classroom visits through a UDL lens — data stays on this device."),
+      tabHelp
+    ].filter(Boolean).join(" ").trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (udlMountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (udlMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            speakingRef.current = false;
+            if (udlMountedRef.current) setIsSpeaking(false);
+          }).catch(() => {
+            speakingRef.current = false;
+            if (udlMountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (udlMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (udlMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (udlMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenUdlReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   return /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -1347,15 +1514,17 @@ function UdlWalkthroughPanel(props) {
       style: { zIndex: 260 },
       role: "presentation",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const allow = backdropDownRef.current;
         backdropDownRef.current = false;
-        if (allow && e.target === e.currentTarget) onClose();
+        if (allow && e.target === e.currentTarget) handleUdlClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-udl-walkthrough": "true", "data-help-key": "udlwalk_panel", className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "udlwalk-title", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "udlwalk-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🚪"), " ", tt("udlwalk.title", "UDL Walkthrough")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("udlwalk.subtitle", "Growth-framed classroom visits through a UDL lens — data stays on this device."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("udlwalk.close_aria", "Close UDL Walkthrough") }, "✕")), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("udlwalk.tabs_aria", "Walkthrough sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-udl-walkthrough": "true", "data-help-key": "udlwalk_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "udlwalk-title", "aria-describedby": "udlwalk-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "udlwalk-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🚪"), " ", tt("udlwalk.title", "UDL Walkthrough")), /* @__PURE__ */ React.createElement("p", { id: "udlwalk-subtitle", className: "text-xs text-slate-600" }, bt(tt("udlwalk.subtitle", "Growth-framed classroom visits through a UDL lens — data stays on this device.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenUdlReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-udl-walkthrough-reading-settings": "true", "data-help-key": "udlwalk_reading_settings", "aria-haspopup": "dialog", onClick: openUdlReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-udl-walkthrough-listen": "true", "data-help-key": "udlwalk_listen", "aria-pressed": isSpeaking, onClick: toggleUdlSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleUdlClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("udlwalk.close_aria", "Close UDL Walkthrough") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("udlwalk.tabs_aria", "Walkthrough sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -1409,7 +1578,7 @@ function UdlWalkthroughPanel(props) {
         placeholder: tt("udlwalk.roster_search_placeholder", "Find teacher or grade…"),
         className: "min-h-11 w-48 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600"
       }
-    )), roster.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 bg-white border border-slate-300 rounded-xl p-3 mb-3" }, tt("udlwalk.empty_roster", 'No classrooms yet — add them under "Roster & setup", or quick-add one below.')), activeRoster.length > 0 && filteredRoster.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700" }, tt("udlwalk.no_matching_roster", "No classrooms match your search.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setRosterQuery(""), className: "min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" }, tt("udlwalk.clear_search", "Clear"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4" }, filteredRoster.map((r) => {
+    )), roster.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 bg-white border border-slate-300 rounded-xl p-3 mb-3" }, bt(tt("udlwalk.empty_roster", 'No classrooms yet — add them under "Roster & setup", or quick-add one below.'))), activeRoster.length > 0 && filteredRoster.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700" }, tt("udlwalk.no_matching_roster", "No classrooms match your search.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setRosterQuery(""), className: "min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" }, tt("udlwalk.clear_search", "Clear"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4" }, filteredRoster.map((r) => {
       const vCount = visitCountByTeacher[r.id] || 0;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -1420,7 +1589,7 @@ function UdlWalkthroughPanel(props) {
           className: "min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
         },
         /* @__PURE__ */ React.createElement("span", { className: "block font-bold text-sm text-indigo-800" }, udlwalkTeacherDisplay(r, config.anonymizeTeachers)),
-        /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, [r.grade, r.subject].filter(Boolean).join(" · ") || r.code), sessions.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-udlwalk-visit-badge": r.id, className: "rounded-full px-1.5 py-0.5 text-[11px] font-bold " + (vCount === 0 ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700") }, vCount === 0 ? tt("udlwalk.needs_visit_short", "0 visits") : vCount + " " + (vCount === 1 ? tt("udlwalk.visit_singular", "visit") : tt("udlwalk.visit_plural", "visits"))))
+        /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, [r.grade, r.subject].filter(Boolean).join(" · ") || r.code), sessions.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-udlwalk-visit-badge": r.id, className: "rounded-full px-1.5 py-0.5 text-xs font-bold " + (vCount === 0 ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700") }, vCount === 0 ? tt("udlwalk.needs_visit_short", "0 visits") : vCount + " " + (vCount === 1 ? tt("udlwalk.visit_singular", "visit") : tt("udlwalk.visit_plural", "visits"))))
       );
     })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-end bg-white border border-slate-300 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-name", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_name", "Teacher name (optional — a code is assigned either way)")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-name", type: "text", value: newTeacherName, onChange: (e) => setNewTeacherName(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("div", { className: "w-24" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-grade", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_grade", "Grade")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-grade", type: "text", value: newTeacherGrade, onChange: (e) => setNewTeacherGrade(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addTeacher, className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("udlwalk.quick_add", "Add")))), tab === "observe" && draft && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800 text-sm" }, udlwalkTeacherDisplay(teacherById(draft.teacherId), config.anonymizeTeachers)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600", "aria-live": "off" }, draft.editingId ? tt("udlwalk.editing_saved", "Editing saved visit") + " · " + ((sessions.find((s) => s.id === draft.editingId) || {}).date || "") : elapsedMin + " " + tt("udlwalk.minutes_elapsed", "min elapsed"), " · ", ratedCount, "/", UDLWALK_LOOK_FORS.length, " ", tt("udlwalk.rated", "rated"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: discardDraft, className: "min-h-11 px-3 py-2 rounded-lg border text-sm font-bold " + (armDiscard ? "bg-rose-600 text-white border-rose-700" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-100") }, armDiscard ? tt("udlwalk.discard_confirm", "Tap again to discard") : draft.editingId ? tt("udlwalk.discard_edits", "Discard edits") : tt("udlwalk.discard", "Discard")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveDraft, className: "min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800" }, draft.editingId ? tt("udlwalk.save_edits", "Save changes") : tt("udlwalk.save", "Save visit")))), /* @__PURE__ */ React.createElement("div", { "data-udlwalk-rate-progress": "true", className: "mb-3 h-2 w-full rounded-full bg-slate-200 overflow-hidden", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none", style: { width: ratedPct + "%" } })), /* @__PURE__ */ React.createElement("fieldset", { className: "flex flex-wrap gap-1.5 mb-1.5" }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, tt("udlwalk.grouping_legend", "Grouping during this visit")), UDLWALK_GROUPINGS.map((g) => /* @__PURE__ */ React.createElement(
       "button",

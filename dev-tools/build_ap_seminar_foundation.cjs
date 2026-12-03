@@ -26,6 +26,7 @@ const { buildSeminarStudyLayers } = require('./ap_seminar_study_layers.cjs');
 const { SEMINAR_ITEMS_U1_U2 } = require('./ap_seminar_items_u1_u2.cjs');
 const { SEMINAR_ITEMS_U3_U4 } = require('./ap_seminar_items_u3_u4.cjs');
 const { SEMINAR_ITEMS_U5 } = require('./ap_seminar_items_u5.cjs');
+const { SEMINAR_ITEMS_DEEPENING } = require('./ap_seminar_items_deepening.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-seminar-foundation-pilot';
@@ -221,14 +222,15 @@ function main() {
     return obj;
   });
 
-  // 3. Build 200 Original Items with exact 50/50/50/50 A-D balance
+  // 3. Build 300 Original Items with exact 75/75/75/75 A-D balance (preserving existing 200 IDs)
   const rawItems = [
     ...SEMINAR_ITEMS_U1_U2,
     ...SEMINAR_ITEMS_U3_U4,
     ...SEMINAR_ITEMS_U5,
+    ...SEMINAR_ITEMS_DEEPENING,
   ];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 AP Seminar items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP Seminar items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];

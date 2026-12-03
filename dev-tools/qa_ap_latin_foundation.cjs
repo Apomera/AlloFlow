@@ -24,6 +24,16 @@ const {
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_latin_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_latin_foundation_pilot_learning_library.json');
+const preMirror = process.argv.includes('--pre-mirror');
+const peerPackPaths = [
+  ['ap-spanish-language', path.join(root, 'test_prep', 'ap_spanish_language_foundation_pilot.json')],
+  ['ap-spanish-literature', path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot.json')],
+  ['ap-french-language', path.join(root, 'test_prep', 'ap_french_language_foundation_pilot.json')],
+  ['ap-italian-language', path.join(root, 'test_prep', 'ap_italian_language_foundation_pilot.json')],
+  ['ap-german-language', path.join(root, 'test_prep', 'ap_german_language_foundation_pilot.json')],
+  ['ap-european-history', path.join(root, 'test_prep', 'ap_european_history_foundation_pilot.json')],
+  ['ap-world-history', path.join(root, 'test_prep', 'ap_world_history_foundation_pilot.json')],
+];
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_latin_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_latin_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_latin_foundation_pilot_qa.json');
@@ -136,6 +146,9 @@ function scanTextHygiene(obj, assetName) {
 }
 
 function checkDeployParity(label, source, deployPath) {
+  if (preMirror) {
+    return { asset: label, status: 'deferred-pre-mirror', blocking: false, sourceSha256: source.sha256, deploySha256: null };
+  }
   if (!fs.existsSync(deployPath)) {
     return { asset: label, status: 'not-present-prebuild', blocking: false, sourceSha256: source.sha256, deploySha256: null };
   }
@@ -161,10 +174,10 @@ function main() {
   if (pack.version !== '1.0.0-internal-preview' || library.version !== '1.0.0-internal-preview') addFinding('asset-identity', 'hard', 'Version mismatch');
 
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, found ${items.length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, found ${items.length}`);
 
   const banks = Array.isArray(pack.sections) ? pack.sections : [];
-  if (banks.length !== 40) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, found ${banks.length}`);
+  if (banks.length !== 60) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, found ${banks.length}`);
 
   // 2. Unit, topic, and skill coverage
   const unitCounts = countBy(items, (it) => it.domainId);
@@ -181,7 +194,7 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minTopicCount) minTopicCount = cnt;
-    if (cnt < 6) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 6 floor)`);
+    if (cnt < 10) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 10 floor)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const pid of expectedPractices) {
@@ -258,8 +271,8 @@ function main() {
     promptSet.push({ id: item.id, prompt: item.prompt, norm: normalizeText(item.prompt) });
   }
 
-  if (answerCounts.join(',') !== '50,50,50,50') {
-    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [50,50,50,50]`);
+  if (answerCounts.join(',') !== '75,75,75,75') {
+    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [75,75,75,75]`);
   }
 
   // 4. Intra-pack originality
@@ -271,6 +284,23 @@ function main() {
     for (let j = i + 1; j < promptSet.length; j += 1) {
       const sim = jaccardSimilarity(a.prompt, promptSet[j].prompt);
       if (sim >= 0.80) addFinding('prompt-originality', 'hard', `High intra-pack similarity (${sim.toFixed(2)}): ${a.id} vs ${promptSet[j].id}`);
+    }
+  }
+
+  // 4b. Cross-pack zero-overlap check vs AP World Languages & History peers
+  let crossPackOverlaps = 0;
+  for (const [peerLabel, peerPath] of peerPackPaths) {
+    if (!fs.existsSync(peerPath)) continue;
+    const peerPack = JSON.parse(fs.readFileSync(peerPath, 'utf8'));
+    const peerPrompts = (peerPack.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
+    for (const a of promptSet) {
+      for (const pp of peerPrompts) {
+        const sim = jaccardSimilarity(a.prompt, pp.prompt);
+        if (a.norm === pp.norm || sim >= 0.72) {
+          crossPackOverlaps += 1;
+          addFinding('prompt-originality', 'hard', `Cross-pack overlap (${sim.toFixed(2)}): ${a.id} vs ${peerLabel}:${pp.id}`);
+        }
+      }
     }
   }
 
@@ -367,8 +397,8 @@ function main() {
   let grammarChecks = [];
   try {
     grammarChecks = verifyLatinGrammarAndScansion();
-    if (grammarChecks.length < 30) {
-      addFinding('grammar-scansion-verification', 'hard', `Expected >= 30 programmatic grammar/scansion checks, got ${grammarChecks.length}`);
+    if (grammarChecks.length < 54) {
+      addFinding('grammar-scansion-verification', 'hard', `Expected >= 54 programmatic grammar/scansion checks, got ${grammarChecks.length}`);
     }
   } catch (err) {
     addFinding('grammar-scansion-verification', 'hard', err.message);
@@ -424,6 +454,7 @@ function main() {
       flashcardCount: (library.flashcards || []).length,
       workshopCount: workshops.length,
       verifiedGrammarScansionChecks: grammarChecks.length,
+      crossPackOverlapCount: crossPackOverlaps,
       mojibakeCount,
       brokenPunctCount,
       doubledWordCount,

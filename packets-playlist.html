@@ -106,7 +106,7 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Build multi-activity unit playlists</h1>
-    <p class="scope">Combine 2 to 5 offline learning stages (sort, timeline, writing, maze reading, math manipulatives, STEM labs, life skills, or UDL reflection) into one self-contained student file.</p>
+    <p class="scope">Combine 2 to 5 offline learning stages from starter activities or any saved AlloFlow packet (.html) into one self-contained student file.</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -178,7 +178,10 @@
           <select id="f-add-stage"></select>
         </div>
         <button type="button" class="btn" id="btn-add-stage">Add stage</button>
+        <button type="button" class="btn" id="btn-import-packet">Add any saved packet (.html)</button>
+        <input type="file" id="f-import-packet" accept=".html,.htm,text/html" hidden aria-label="Add any saved AlloFlow packet file as a stage">
       </div>
+      <p id="import-stage-said" class="hint" role="status"></p>
 
       <details class="more" id="more-supports">
         <summary>
@@ -237,6 +240,7 @@
       <div id="summary" class="summary" hidden>
         <h3>The file is ready</h3>
         <p id="summary-facts" class="summary-facts"></p>
+        <p id="playlist-meter" class="hint" role="status"></p>
       </div>
 
       <div class="field block" id="title-field">

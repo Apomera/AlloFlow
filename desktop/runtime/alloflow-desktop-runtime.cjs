@@ -1822,6 +1822,7 @@ function redactTeamProgressAllForParticipant(all, uid) {
 
 function projectLanSessionForParticipant(data, uid) {
   const copy = cloneJson(data || {});
+  const fullRoster = isPlainObject(data && data.roster) ? data.roster : null;
   copy.participantCount = isPlainObject(copy.roster) ? Object.keys(copy.roster).length : 0;
   copy.roster = ownLanParticipantMap(copy.roster, uid);
   if (isPlainObject(copy.quizState)) {
@@ -1836,8 +1837,63 @@ function projectLanSessionForParticipant(data, uid) {
     copy.escapeRoomState.teams = ownLanParticipantMap(copy.escapeRoomState.teams, uid);
     const progress = copy.escapeRoomState.teamProgress;
     if (isPlainObject(progress) && isPlainObject(progress.All)) progress.All = redactTeamProgressAllForParticipant(progress.All, uid);
+    if (isPlainObject(copy.escapeRoomState.conceptQuest)) {
+      copy.escapeRoomState.conceptQuest = redactConceptQuestForParticipant(copy.escapeRoomState.conceptQuest, fullRoster);
+    }
   }
   return copy;
+}
+
+function redactConceptQuestForParticipant(cq, fullRoster) {
+  if (!isPlainObject(cq)) return cq;
+  const out = cloneJson(cq);
+  delete out.assessmentBank;
+  delete out.gmUndo;
+  delete out.gmHistory;
+  if (Array.isArray(out.rooms)) {
+    for (const room of out.rooms) {
+      if (!isPlainObject(room)) continue;
+      delete room.challenges;
+      if (room.id === out.currentRoomId && isPlainObject(room.challenge)) {
+        delete room.challenge.correctIndex;
+        delete room.challenge.correctAnswer;
+        delete room.challenge.explanation;
+        delete room.challenge.factCheck;
+        delete room.challenge.hint;
+      } else {
+        delete room.challenge;
+      }
+    }
+  }
+  if (isPlainObject(out.learningTotals)) {
+    out.learningTotals.learners = {};
+  }
+  if (Array.isArray(out.roundHistory)) {
+    for (const round of out.roundHistory) {
+      if (!isPlainObject(round)) continue;
+      delete round.learnerEvidence;
+      delete round.itemEvidenceKey;
+    }
+  }
+  if (isPlainObject(fullRoster)) {
+    const safeRoster = [];
+    for (const [memberUid, entry] of Object.entries(fullRoster)) {
+      if (!memberUid || !isPlainObject(entry)) continue;
+      safeRoster.push({
+        uid: String(memberUid),
+        name: String(entry.displayName || entry.name || entry.nickname || 'Classmate').slice(0, 60),
+      });
+    }
+    if (safeRoster.length > 0) out.partyRoster = safeRoster;
+  } else if (Array.isArray(out.partyRoster)) {
+    out.partyRoster = out.partyRoster
+      .filter((entry) => isPlainObject(entry) && entry.uid)
+      .map((entry) => ({
+        uid: String(entry.uid),
+        name: String(entry.name || entry.displayName || entry.nickname || 'Classmate').slice(0, 60),
+      }));
+  }
+  return out;
 }
 
 function totalLanSessionSubscribers() {
@@ -2203,13 +2259,45 @@ function validLanRosterField(field, value, uid) {
 function participantUidForLanPath(key) {
   const parts = String(key || '').split('.');
   if (parts[0] === 'roster' && parts[1]) return parts[1];
-  if (parts[0] === 'quizState' && ['allResponses', 'responses', 'teams'].includes(parts[1]) && parts[2]) return parts[2];
+  if (parts[0] === 'quizState' && ['allResponses', 'responses', 'responseReceipts', 'teams'].includes(parts[1]) && parts[2]) return parts[2];
   if (parts[0] === 'bridgeReactions' && parts[1]) return parts[1];
   if (parts[0] === 'democracy' && parts[1] === 'votes' && parts[2]) return parts[2];
   if (parts[0] === 'escapeRoomState' && parts[1] === 'teams' && parts[2]) return parts[2];
   if (parts.length === 5 && parts[0] === 'escapeRoomState' && parts[1] === 'teamProgress' && parts[2] === 'All'
     && LAN_ESCAPE_UID_SLOTS.includes(parts[3]) && parts[4]) return parts[4];
   return '';
+}
+
+// Port of the Mailbox validQuizResponseReceipt / validQuizTeam (and firestore.rules).
+function validLanQuizResponseReceipt(value) {
+  if (!isPlainObject(value)) return false;
+  const allowed = new Set(['activityId', 'questionIndex', 'questionIndexes', 'submittedAt', 'flow']);
+  const keys = Object.keys(value);
+  if (keys.length !== 4 && keys.length !== 5) return false;
+  if (keys.some((key) => !allowed.has(key))) return false;
+  if (!(typeof value.activityId === 'string' && value.activityId.length >= 1 && value.activityId.length <= 120)) return false;
+  if (!(typeof value.questionIndex === 'number' && Number.isFinite(value.questionIndex)
+    && Math.floor(value.questionIndex) === value.questionIndex
+    && value.questionIndex >= 0 && value.questionIndex <= 9999)) return false;
+  if (Object.prototype.hasOwnProperty.call(value, 'questionIndexes')) {
+    if (value.flow !== 'assessment' || !Array.isArray(value.questionIndexes)
+      || value.questionIndexes.length < 1 || value.questionIndexes.length > 128) return false;
+    const seen = new Set();
+    for (const questionIndex of value.questionIndexes) {
+      if (!(typeof questionIndex === 'number' && Number.isFinite(questionIndex)
+        && Math.floor(questionIndex) === questionIndex
+        && questionIndex >= 0 && questionIndex <= 9999)) return false;
+      if (seen.has(questionIndex)) return false;
+      seen.add(questionIndex);
+    }
+    if (!seen.has(value.questionIndex)) return false;
+  }
+  if (!(typeof value.submittedAt === 'number' && Number.isFinite(value.submittedAt) && value.submittedAt > 0)) return false;
+  return value.flow === 'assessment' || value.flow === 'presentation';
+}
+
+function validLanQuizTeam(value) {
+  return ['Red', 'Blue', 'Green', 'Yellow'].includes(value);
 }
 
 const LAN_QUEST_SLOTS = ['questVotes', 'questVoteTurns', 'questActions', 'questRoles'];
@@ -2335,7 +2423,6 @@ function validateParticipantLanUpdates(updates, auth, sessionData) {
   const ownedRoots = [
     'quizState.allResponses.' + uid,
     'quizState.responses.' + uid,
-    'quizState.teams.' + uid,
     'bridgeReactions.' + uid,
     'democracy.votes.' + uid,
   ];
@@ -2376,6 +2463,14 @@ function validateParticipantLanUpdates(updates, auth, sessionData) {
       if (lanEscapeUpdateAllowed(key, value, uid, data, updates)) continue;
       throw new Error('That classroom game update is not allowed right now.');
     }
+    if (pathStarts(key, 'quizState.responseReceipts.' + uid)) {
+      if (key === 'quizState.responseReceipts.' + uid && validLanQuizResponseReceipt(value)) continue;
+      throw new Error('That live quiz receipt update is not allowed.');
+    }
+    if (pathStarts(key, 'quizState.teams.' + uid)) {
+      if (key === 'quizState.teams.' + uid && validLanQuizTeam(value)) continue;
+      throw new Error('That live quiz team selection is not allowed.');
+    }
     if (!ownedRoots.some((root) => pathStarts(key, root))) {
       throw new Error('This device cannot change teacher-owned classroom fields.');
     }
@@ -2385,6 +2480,7 @@ function validateParticipantLanUpdates(updates, auth, sessionData) {
     projected.roster && projected.roster[uid],
     projected.quizState && projected.quizState.allResponses && projected.quizState.allResponses[uid],
     projected.quizState && projected.quizState.responses && projected.quizState.responses[uid],
+    projected.quizState && projected.quizState.responseReceipts && projected.quizState.responseReceipts[uid],
     projected.quizState && projected.quizState.teams && projected.quizState.teams[uid],
     projected.bridgeReactions && projected.bridgeReactions[uid],
     projected.democracy && projected.democracy.votes && projected.democracy.votes[uid],

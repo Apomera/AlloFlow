@@ -624,7 +624,7 @@
     };
     var title = str(cfg.title || (items[0] && items[0].word) || defaultTitles[activity], 80);
     var homeLanguages = Array.isArray(cfg.homeLanguages)
-      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 6)
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 10)
       : [];
     var bilingualGlossary = {};
     if (Array.isArray(cfg.bilingualGlossary)) {
@@ -836,6 +836,8 @@
     lessonFromChoice: lessonFromChoice,
     buildChoicePacket: buildChoicePacket,
     readChoicePacket: readChoicePacket,
+    wrapChoiceAdapters: wrapChoiceAdapters,
+    READ_ALOUD_CSS: READ_ALOUD_CSS,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

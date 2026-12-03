@@ -1043,7 +1043,7 @@
     } else if (Array.isArray(rawHomeLangs)) {
       rawHomeLangs.forEach(function (c) {
         var norm = text(c).trim().toLowerCase().slice(0, 8);
-        if (/^(es|pt|fr|ar|vi|zh)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
+        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
       });
     }
     var resolvedViewMode = plan
@@ -1224,7 +1224,7 @@
     var backLangs = (sr && Array.isArray(sr.homeLanguages) ? sr.homeLanguages : null)
       || (lesson.bilingual && Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : []);
     out.homeLanguages = backLangs.map(function (c) { return text(c).trim().toLowerCase(); })
-      .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh)$/.test(c) && arr.indexOf(c) === idx; });
+      .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === idx; });
 
     if (sr && Array.isArray(sr.items)) {
       out.items = sr.items.map(function (s) { return text(s).trim(); }).filter(Boolean).slice(0, 40);

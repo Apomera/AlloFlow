@@ -164,11 +164,11 @@ describe('Other Resources Polish — Wave 92 (ImmersiveReader, HistoryPanel, Sea
   it('immersive_reader_module.js: 4-way parity, AST 43/43 typed buttons & 5/5 sliders, live FocusReader WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('immersive_reader_module.js');
     const ast = auditModuleAst('immersive_reader_module.js');
-    expect(ast.reactBtnTotal).toBe(43);
+    expect(ast.reactBtnTotal).toBe(56);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
-    expect(ast.rangeSliders).toBe(5);
-    expect(ast.slidersWithVt).toBe(5);
+    expect(ast.rangeSliders).toBe(8);
+    expect(ast.slidersWithVt).toBe(8);
 
     loadAlloModule('immersive_reader_module.js');
     const { FocusReaderOverlay } = window.AlloModules;
@@ -317,10 +317,10 @@ describe('Other Resources Polish — Wave 92 (ImmersiveReader, HistoryPanel, Sea
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('seating_chart_module.js: 4-way parity, AST 33/33 typed buttons, scoped WCAG CSS, Escape guard, and 0 axe violations', async () => {
+  it('seating_chart_module.js: 4-way parity, AST 35/35 typed buttons, scoped WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('seating_chart_module.js');
     const ast = auditModuleAst('seating_chart_module.js');
-    expect(ast.reactBtnTotal).toBe(33);
+    expect(ast.reactBtnTotal).toBe(35);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

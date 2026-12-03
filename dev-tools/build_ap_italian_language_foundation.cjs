@@ -23,6 +23,8 @@ const {
 const { APITL_ITEMS_U1_U2 } = require('./ap_italian_language_items_u1_u2.cjs');
 const { APITL_ITEMS_U3_U4 } = require('./ap_italian_language_items_u3_u4.cjs');
 const { APITL_ITEMS_U5_U6 } = require('./ap_italian_language_items_u5_u6.cjs');
+const { APITL_ITEMS_WAVE10_A } = require('./ap_italian_language_items_wave10_a.cjs');
+const { APITL_ITEMS_WAVE10_B } = require('./ap_italian_language_items_wave10_b.cjs');
 const { APITL_CHAPTER_SPECS, buildApitlDiagrams } = require('./ap_italian_language_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -44,7 +46,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-11-27';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 11x over 220 items -> exact 55 / 55 / 55 / 55 A-D balance.
+// Repeated 15x over 300 items -> exact 75 / 75 / 75 / 75 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Balanced [6, 6, 6, 6] target answer positions for the 24 inline knowledge checks
@@ -238,8 +240,10 @@ function buildItems(objectiveByTopic) {
     ...APITL_ITEMS_U1_U2,
     ...APITL_ITEMS_U3_U4,
     ...APITL_ITEMS_U5_U6,
+    ...APITL_ITEMS_WAVE10_A,
+    ...APITL_ITEMS_WAVE10_B,
   ];
-  assert(allRaw.length === 220, `Expected exactly 220 AP Italian Language items, found ${allRaw.length}.`);
+  assert(allRaw.length === 300, `Expected exactly 300 AP Italian Language items, found ${allRaw.length}.`);
 
   return allRaw.map((spec, index) => {
     const itemNumber = String(index + 1).padStart(3, '0');
@@ -384,7 +388,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'AP Italian Language and Culture Foundation Pilot Learning Library',
-    description: 'An independently authored text-accessible AP Italian Language and Culture foundation pilot with 220 original multiple-choice items featuring authentic original Italian texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 6/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
+    description: 'An independently authored text-accessible AP Italian Language and Culture foundation pilot with 300 original multiple-choice items featuring authentic original Italian texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 8/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -398,7 +402,7 @@ function main() {
       officialBlueprintUrl: CED_URL,
       officialCourseUrl: COURSE_URL,
       pilotVersion: 'ap-italian-language-foundation-v1',
-      pilotNote: 'Foundation pilot only: 220 original text-accessible items covering all 6 AP Italian Language and Culture units, all 36 official CED topics (1.1-6.6, min 6/topic), and all 4 communicative/interpretive skills (ITL1-ITL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
+      pilotNote: 'Foundation pilot only: 300 original text-accessible items covering all 6 AP Italian Language and Culture units, all 36 official CED topics (1.1-6.6, min 8/topic), and all 4 communicative/interpretive skills (ITL1-ITL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
       themes: APITL_THEMES,
       skills: APITL_SKILLS,
       learningObjectiveCatalogVersion: 'ap-italian-language-foundation-v1',
@@ -501,7 +505,7 @@ function main() {
     id: PACK_ID,
     title: 'AP Italian Language and Culture Independent Foundation Pilot',
     shortTitle: 'AP Italian Language Pilot',
-    description: 'An independently authored, 100% text-accessible 220-question AP Italian Language and Culture foundation pilot featuring authentic original Italian texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Conversation, Cultural Comparison).',
+    description: 'An independently authored, 100% text-accessible 300-question AP Italian Language and Culture foundation pilot featuring authentic original Italian texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Conversation, Cultural Comparison).',
     disclaimer: 'Independent, unofficial AP Italian Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.',
     credentialOwner: 'College Board',
     version: VERSION,
@@ -515,7 +519,7 @@ function main() {
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
     examModes: ['paper-and-audio-recording'],
-    contentReview: 'Two hundred twenty original text-accessible multiple-choice items with clean UTF-8 Italian passages, dialogues, and tables across all 6 AP Italian Language and Culture units and all 36 official CED topics (100% coverage, >= 6 items/topic), covering all 4 skills (ITL1-ITL4), plus 6 four-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
+    contentReview: 'Three hundred original text-accessible multiple-choice items with clean UTF-8 Italian passages, dialogues, and tables across all 6 AP Italian Language and Culture units and all 36 official CED topics (100% coverage, >= 8 items/topic), covering all 4 skills (ITL1-ITL4), plus 6 four-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
     blueprintLabel: 'AP Italian Language and Culture Course and Exam Description, Public Course Framework V.1',
     blueprintEffective: `Public CED framework reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: CED_URL,
@@ -560,7 +564,7 @@ function main() {
       examModeReference: 'paper-and-audio-recording',
       officialSectionOne: '65 multiple-choice questions in 95 minutes (50% of exam score: 30 print-text questions + 35 print-and-audio / audio-only questions).',
       officialSectionTwo: '4 free-response tasks in ~88 minutes (50% of exam score: Email Reply, Argumentative Essay, Conversation, and Cultural Comparison).',
-      pilotAlignment: '220-item text-accessible foundation bank across all 6 cultural units and all 36 official CED topics (100% coverage, min 6/topic); 44 five-item banks; all 4 skills (ITL1-ITL4); 4 unscored FRQ workshops.',
+      pilotAlignment: '300-item text-accessible foundation bank across all 6 cultural units and all 36 official CED topics (100% coverage, min 8/topic); 60 five-item banks; all 4 skills (ITL1-ITL4); 4 unscored FRQ workshops.',
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       themes: APITL_THEMES,

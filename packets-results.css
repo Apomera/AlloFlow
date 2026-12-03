@@ -263,6 +263,9 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .group-filter input { width: min(100%, 18rem); min-height: 2.75rem; padding: 0.4rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .group-filter input:hover { border-color: var(--ink); }
 .group-filter-count { font-size: 0.875rem; color: var(--muted); }
+.group-copy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.65rem 0 0.25rem; }
+.group-copy-bar[hidden] { display: none; }
+.group-copy-bar .copy-summary-wrap { flex: 1 0 100%; margin-top: 0.25rem; }
 .session-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.75rem; }
 .session-controls-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .session-controls .btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
@@ -279,6 +282,17 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .take-more-body { padding: 0.65rem 0 0.25rem; border-top: 1px solid var(--line); margin-top: 0.45rem; }
 .take-more-body .take-row { margin-top: 0; }
 .take-more-body > .hint { margin-top: 0.6rem; }
+.bi-preview { display: grid; gap: 0.5rem; margin-top: 0.65rem; padding: 0.7rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
+.bi-preview[hidden] { display: none; }
+.bi-preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.bi-preview-head { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.bi-copy-btn { min-height: 2rem; padding: 0.15rem 0.5rem; margin: 0; }
+.bi-preview-item { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.bi-preview-item[dir="rtl"] { text-align: right; }
+.bi-preview-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; font-size: 0.875rem; color: var(--ink); }
+.bi-preview-rtl { display: inline-block; padding: 0.05rem 0.4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: var(--muted); background: var(--bg); }
+.bi-preview-copy { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
+@media (forced-colors: active) { .bi-preview, .bi-preview-item { border-color: CanvasText; } }
 .take > .hint { margin-top: 0.75rem; max-width: 44rem; }
 .take-said { margin-top: 0.5rem; font-weight: 600; color: var(--ink); min-height: 1.6em; }
 .copy-summary-wrap { margin-top: 0.6rem; max-width: 46rem; }
@@ -352,8 +366,33 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .open-mark-group .btn { min-height: 2.25rem; padding: 0.25rem 0.65rem; font-size: 0.85rem; }
 .open-mark-group .btn.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
 
+/* 2026-12-01: Clean sub-tabs on Group view (keep every section in DOM; print shows all) */
+.results-subtabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0 0.9rem; }
+.results-subtabs .btn { min-height: 2.5rem; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 600; }
+.results-subtabs .btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#view-group[data-group-tab="overview"] #group-missed,
+#view-group[data-group-tab="overview"] #group-adaptive-skills,
+#view-group[data-group-tab="overview"] #group-followup,
+#view-group[data-group-tab="overview"] #group-help-needed,
+#view-group[data-group-tab="overview"] #group-udl,
+#view-group[data-group-tab="overview"] #group-mtss-host { display: none; }
+#view-group[data-group-tab="skills"] #middles,
+#view-group[data-group-tab="skills"] #group-tier-bar,
+#view-group[data-group-tab="skills"] #group-table,
+#view-group[data-group-tab="skills"] #group-help-needed,
+#view-group[data-group-tab="skills"] #group-udl,
+#view-group[data-group-tab="skills"] #group-mtss-host { display: none; }
+#view-group[data-group-tab="supports"] #middles,
+#view-group[data-group-tab="supports"] #group-tier-bar,
+#view-group[data-group-tab="supports"] #group-table,
+#view-group[data-group-tab="supports"] #group-missed,
+#view-group[data-group-tab="supports"] #group-adaptive-skills,
+#view-group[data-group-tab="supports"] #group-followup { display: none; }
+.followup-extra-practice { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+
 /* Print: black on white, a line at the top that says what this is and when it was printed, no controls */
 @media print {
+  #view-group[data-group-tab] > div:not([hidden]) { display: block; }
   @page { margin: 14mm; }
   html, body { background: #ffffff; color: #000000; font-size: 11pt; }
   .top, .proof, .skip, .foot, .no-print, .drop-over, #state-empty, #state-check, .results-lead, .btn:not(.name-link):not(.mtss-student-chip), .sort-name::after, .scroll-cue { display: none !important; }

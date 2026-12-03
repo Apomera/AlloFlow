@@ -2009,17 +2009,17 @@ function WcopFrozenNotes(props) {
     { className: "rounded-lg border border-stone-300 bg-stone-50 p-3" },
     React.createElement(
       "p",
-      { className: "text-xs uppercase tracking-wider text-stone-600 font-semibold mb-2" },
+      { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mb-2" },
       _alloF2T("walkthrough_copilot.ui.source_notes_locked", "Source notes, locked")
     ),
     React.createElement(
       "pre",
-      { className: "whitespace-pre-wrap break-words text-[13px] leading-relaxed text-stone-800 m-0 font-mono" },
+      { className: "whitespace-pre-wrap break-words text-[13px] leading-relaxed text-slate-800 m-0 font-mono" },
       props.notes
     ),
     React.createElement(
       "p",
-      { className: "text-xs text-stone-600 mt-2" },
+      { className: "text-xs text-slate-600 mt-2" },
       _alloF2T("walkthrough_copilot.ui.these_are_never_edited_by_this", "These are never edited by this tool.")
     )
   );
@@ -2029,7 +2029,7 @@ function WcopSuggestion(props) {
   const core = props.core;
   const titleId = "wcop-sugg-" + s.id;
   const border = s.decision === "accepted" ? "border-l-4 border-l-emerald-500" : s.decision === "edited" ? "border-l-4 border-l-amber-500" : "";
-  const faded = s.decision === "rejected" ? " opacity-60" : "";
+  const faded = s.decision === "rejected" ? " bg-slate-50 border-dashed border-slate-400" : "";
   const body = [];
   if (s.result === "insufficient_evidence") {
     body.push(React.createElement("p", {
@@ -2477,6 +2477,29 @@ function _wcopWrapT(rawT) {
     return out;
   };
 }
+function _ensureWcopA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-wcop-a11y-css")) return;
+  const st = document.createElement("style");
+  st.id = "allo-wcop-a11y-css";
+  st.textContent = [
+    '[data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, label) { touch-action: manipulation; }',
+    '[data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }',
+    '.theme-contrast [data-walkthrough-copilot="true"] :focus-visible, [data-walkthrough-copilot="true"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #fafaf9) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
+    '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky, .bg-white, .bg-stone-50, .bg-slate-50, .bg-teal-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+    '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, h3, h4, p, span, label, summary, strong, li, pre):not(.bg-teal-700):not(.bg-teal-700 *):not(.bg-emerald-700):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #0f172a) !important; }',
+    '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+    "@media (forced-colors: active) {",
+    '  [data-walkthrough-copilot="true"] { border: 2px solid CanvasText !important; }',
+    '  [data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    "}",
+    "@media (prefers-reduced-motion: reduce) {",
+    '  [data-walkthrough-copilot="true"], [data-walkthrough-copilot="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    "}"
+  ].join("\n");
+  document.head.appendChild(st);
+}
 function WalkthroughCopilotPanel(props) {
   if (typeof props?.t === "function") _alloF2TFn = props.t;
   const t = _wcopWrapT(props && props.t);
@@ -2515,13 +2538,172 @@ function WalkthroughCopilotPanel(props) {
   const deliveringRef = React.useRef(false);
   const closeRef = React.useRef(props && props.onClose);
   closeRef.current = props && props.onClose;
+  const wcopBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  let wcopBionicOn = false;
+  try {
+    wcopBionicOn = !!wcopBionicHookRef.current();
+  } catch (_) {
+    wcopBionicOn = false;
+  }
+  const bt = (s) => wcopBionicOn && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || "default";
+      }
+    } catch (_) {
+    }
+    return "default";
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isWcopGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopWcopSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
+  const stopWcopSpeechRef = React.useRef(stopWcopSpeech);
+  stopWcopSpeechRef.current = stopWcopSpeech;
+  const handleWcopClose = () => {
+    stopWcopSpeech();
+    if (typeof closeRef.current === "function") closeRef.current();
+  };
   React.useEffect(() => {
+    _ensureWcopA11yCss();
     mountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        const avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isWcopGlobalMuted()) stopWcopSpeech();
+    };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
     return () => {
       mountedRef.current = false;
       connEpochRef.current += 1;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      stopWcopSpeech();
     };
-  }, []);
+  }, [stopWcopSpeech]);
+  const openWcopReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: dialogRef.current, t: props && props.t };
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings(opts);
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+        window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+      }
+    } catch (_) {
+    }
+  };
+  const toggleWcopSpeech = () => {
+    if (speakingRef.current || isSpeaking) {
+      stopWcopSpeech();
+      return;
+    }
+    if (isWcopGlobalMuted()) return;
+    const stageHelp = stage === "capture" ? _alloF2T("walkthrough_copilot.ui.speech_capture", "Step 1: Capture. Practice with a fictional scenario or enter your own shorthand observation notes.") : stage === "analyze" ? _alloF2T("walkthrough_copilot.ui.speech_analyze", "Step 2: Analyze. Review each evidence-anchored coaching suggestion and accept, edit, or reject it.") : stage === "feedback" ? _alloF2T("walkthrough_copilot.ui.speech_feedback", "Step 3: Feedback. Review your approved coaching feedback and disclosure statement.") : _alloF2T("walkthrough_copilot.ui.speech_copy", "Step 4: Copy or share. Copy your coaching feedback or save it to your own Google Drive.");
+    const text = [
+      _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot") + ".",
+      stageHelp,
+      _alloF2T("walkthrough_copilot.ui.formative_walkthrough_and_coaching_support_t", "Formative walkthrough and coaching support. This tool never assigns a rating, calculates a") + " " + _alloF2T("walkthrough_copilot.ui.summative_score_or_makes_an_employment", "summative score, or makes an employment recommendation.")
+    ].filter(Boolean).join(" ").trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          }).catch(() => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenWcopReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   const componentLabels = React.useMemo(() => {
     const map = /* @__PURE__ */ Object.create(null);
     if (!fixtures || !fixtures.PORTLAND_FRAMEWORK) return map;
@@ -2545,7 +2727,7 @@ function WalkthroughCopilotPanel(props) {
     while (cursor && cursor.parentElement && typeof document !== "undefined") {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({ sibling, hadInert: sibling.hasAttribute("inert"), ariaHidden: sibling.getAttribute("aria-hidden") });
         try {
@@ -2583,11 +2765,15 @@ function WalkthroughCopilotPanel(props) {
         const summary = closedDetails.querySelector(":scope > summary");
         if (!summary || el !== summary && !summary.contains(el)) return false;
       }
-      if (typeof el.getClientRects === "function" && el.getClientRects().length === 0) return false;
-      try {
-        const s = window.getComputedStyle(el);
-        if (s.display === "none" || s.visibility === "hidden") return false;
-      } catch (_) {
+      if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+        try {
+          for (let cur = el; cur && cur !== dialog.parentElement; cur = cur.parentElement) {
+            const s = window.getComputedStyle(cur);
+            if (s && (s.display === "none" || s.visibility === "hidden")) return false;
+            if (cur === dialog) break;
+          }
+        } catch (_) {
+        }
       }
       return true;
     });
@@ -2599,12 +2785,14 @@ function WalkthroughCopilotPanel(props) {
       }
     }
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!isTopTrap()) return;
       if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
         if (typeof closeRef.current === "function") closeRef.current();
         return;
       }
@@ -2697,12 +2885,14 @@ function WalkthroughCopilotPanel(props) {
       className: "fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4",
       role: "presentation",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const startedOnBackdrop = backdropDownRef.current;
         backdropDownRef.current = false;
-        if (startedOnBackdrop && e.target === e.currentTarget && typeof closeRef.current === "function") closeRef.current();
+        if (startedOnBackdrop && e.target === e.currentTarget) handleWcopClose();
       }
     }, React.createElement(
       "div",
@@ -2711,8 +2901,11 @@ function WalkthroughCopilotPanel(props) {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "wcop-dialog-title",
+        "data-walkthrough-copilot": "true",
+        "data-help-key": "wcop_panel",
+        "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
         tabIndex: -1,
-        className: "relative w-full max-w-lg rounded-2xl bg-stone-50 p-4 shadow-2xl border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+        className: "allo-docsuite relative w-full max-w-lg rounded-2xl bg-stone-50 p-4 shadow-2xl border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
       },
       React.createElement(
         "div",
@@ -3554,7 +3747,13 @@ function WalkthroughCopilotPanel(props) {
   }
   const panelContent = React.createElement(
     "div",
-    { className: "p-4", "data-testid": "wcop-panel" },
+    {
+      className: hasModalShell ? "p-4" : "allo-docsuite p-4",
+      "data-testid": "wcop-panel",
+      "data-walkthrough-copilot": hasModalShell ? void 0 : "true",
+      "data-help-key": hasModalShell ? void 0 : "wcop_panel",
+      "data-reading-theme": !hasModalShell && readingTheme && readingTheme !== "default" ? readingTheme : void 0
+    },
     banner,
     nav,
     problem ? React.createElement(WcopFlag, { tone: "stop" }, problem) : null,
@@ -3565,7 +3764,7 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "p",
         null,
-        _alloF2T("walkthrough_copilot.ui.formative_walkthrough_and_coaching_support_t", "Formative walkthrough and coaching support. This tool never assigns a rating, calculates a") + " " + _alloF2T("walkthrough_copilot.ui.summative_score_or_makes_an_employment", "summative score, or makes an employment recommendation.")
+        bt(_alloF2T("walkthrough_copilot.ui.formative_walkthrough_and_coaching_support_t", "Formative walkthrough and coaching support. This tool never assigns a rating, calculates a") + " " + _alloF2T("walkthrough_copilot.ui.summative_score_or_makes_an_employment", "summative score, or makes an employment recommendation."))
       ),
       React.createElement(
         "p",
@@ -3582,12 +3781,14 @@ function WalkthroughCopilotPanel(props) {
       className: "fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4",
       role: "presentation",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const startedOnBackdrop = backdropDownRef.current;
         backdropDownRef.current = false;
-        if (startedOnBackdrop && e.target === e.currentTarget && typeof closeRef.current === "function") closeRef.current();
+        if (startedOnBackdrop && e.target === e.currentTarget) handleWcopClose();
       }
     },
     React.createElement(
@@ -3597,21 +3798,43 @@ function WalkthroughCopilotPanel(props) {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "wcop-dialog-title",
+        "data-walkthrough-copilot": "true",
+        "data-help-key": "wcop_panel",
+        "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
         tabIndex: -1,
-        className: "relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-stone-50 shadow-2xl border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+        className: "allo-docsuite relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-stone-50 shadow-2xl border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
       },
       React.createElement(
         "div",
         { className: "sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3" },
         React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot")),
-        React.createElement("button", {
-          type: "button",
-          "aria-label": t("walkthrough_copilot.close", "Close Walkthrough Copilot"),
-          className: "min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
-          onClick: () => {
-            if (typeof closeRef.current === "function") closeRef.current();
-          }
-        }, _alloF2T("walkthrough_copilot.ui.close", "Close"))
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-1.5 shrink-0" },
+          canOpenWcopReadingSettings ? React.createElement("button", {
+            type: "button",
+            "data-wcop-reading-settings": "true",
+            "data-help-key": "wcop_reading_settings",
+            "aria-haspopup": "dialog",
+            "aria-label": t("reading_settings.title", "Reading settings"),
+            title: t("reading_settings.title", "Reading settings"),
+            className: "min-h-11 min-w-11 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
+            onClick: openWcopReadingSettings
+          }, "Aa") : null,
+          React.createElement("button", {
+            type: "button",
+            "data-wcop-listen": "true",
+            "data-help-key": "wcop_listen",
+            className: "min-h-11 px-3 py-2 rounded-lg border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (isSpeaking ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"),
+            onClick: toggleWcopSpeech
+          }, isSpeaking ? t("common.stop", "Stop") : t("common.listen", "Listen")),
+          React.createElement("button", {
+            type: "button",
+            "aria-label": t("walkthrough_copilot.close", "Close Walkthrough Copilot"),
+            className: "min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
+            onClick: handleWcopClose
+          }, _alloF2T("walkthrough_copilot.ui.close", "Close"))
+        )
       ),
       panelContent
     )

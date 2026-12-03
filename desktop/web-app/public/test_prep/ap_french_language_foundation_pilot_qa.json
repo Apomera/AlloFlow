@@ -5,13 +5,13 @@
   "version": "1.0.0-internal-preview",
   "status": "pass",
   "summary": {
-    "itemCount": 220,
+    "itemCount": 340,
     "unitCount": 6,
     "officialTopicCount": 36,
     "coveredTopicCount": 36,
-    "minItemsPerTopic": 6,
-    "frenchDiacriticItemCount": 220,
-    "bankCount": 44,
+    "minItemsPerTopic": 9,
+    "frenchDiacriticItemCount": 340,
+    "bankCount": 68,
     "chapterCount": 6,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -21,32 +21,32 @@
     "workshopCount": 4,
     "verifiedFrameworkCheckCount": 5,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      85,
+      85,
+      85,
+      85
     ],
     "hardFindingCount": 0,
     "totalFindingCount": 0
   },
   "assets": {
-    "packSha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
-    "librarySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d"
+    "packSha256": "459c59de8523dc8141cb0d60c767edac7d736b0f80303c3134427476c6724800",
+    "librarySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461"
   },
   "deploymentParity": [
     {
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
-      "deploySha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8"
+      "sourceSha256": "459c59de8523dc8141cb0d60c767edac7d736b0f80303c3134427476c6724800",
+      "deploySha256": "459c59de8523dc8141cb0d60c767edac7d736b0f80303c3134427476c6724800"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d",
-      "deploySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d"
+      "sourceSha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461",
+      "deploySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461"
     }
   ],
   "signals": [

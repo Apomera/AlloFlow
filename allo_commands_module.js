@@ -1834,9 +1834,9 @@ function buildAlloCommands(ctx, opts = {}) {
       const applied = c.setAdventureTypingPaceEnabled(next);
       return applied === false ? "Adventure typing pace could not be changed here." : "Adventure typing pace " + (next ? "enabled." : "disabled.");
     } },
-    { id: "toggle_focus_mode", icon: "\u{1F3AF}", roles: "all", label: t("cmd.toggle_focus_mode", "Toggle focus mode"), aliases: ["focus mode", "concentrate", "distraction free"], hint: t("cmd.toggle_focus_mode_hint", "Dim everything but the content"), run: (c) => {
+    { id: "toggle_focus_mode", icon: "\u{1F3AF}", roles: "all", label: t("cmd.toggle_focus_mode", "Toggle Bionic Reading"), aliases: ["bionic", "bionic reading", "bold start", "bold beginnings"], hint: t("cmd.toggle_focus_mode_hint", "Bold word beginnings to guide your eyes"), run: (c) => {
       c.handleToggleFocusMode();
-      return t("cmd.toggle_focus_mode_done", "Focus mode toggled.");
+      return t("cmd.toggle_focus_mode_done", "Bionic Reading toggled.");
     } },
     { id: "toggle_reading_ruler", icon: "\u{1F4CF}", roles: "all", label: t("cmd.toggle_reading_ruler", "Toggle the reading ruler"), aliases: ["reading ruler", "line guide", "ruler"], hint: t("cmd.toggle_reading_ruler_hint", "A movable line guide for tracking"), run: (c) => {
       c.handleToggleReadingRuler();
@@ -1850,9 +1850,9 @@ function buildAlloCommands(ctx, opts = {}) {
       c.handleToggleIsBotVisible();
       return t("cmd.toggle_bot_done", "AlloBot visibility toggled.");
     } },
-    { id: "toggle_line_focus", icon: "\u{1F526}", roles: "all", label: t("cmd.toggle_line_focus", "Toggle line focus"), aliases: ["line focus", "focus line", "one line"], hint: t("cmd.toggle_line_focus_hint", "Highlight one line at a time"), run: (c) => {
+    { id: "toggle_line_focus", icon: "\u{1F526}", roles: "all", label: t("cmd.toggle_line_focus", "Toggle Paragraph Spotlight"), aliases: ["paragraph spotlight", "paragraph focus", "line focus", "dim paragraphs"], hint: t("cmd.toggle_line_focus_hint", "Dim other paragraphs while reading Adapted Text"), run: (c) => {
       c.toggleLineFocus();
-      return t("cmd.toggle_line_focus_done", "Line focus toggled.");
+      return t("cmd.toggle_line_focus_done", "Paragraph Spotlight toggled.");
     } },
     { id: "toggle_visual_supports", icon: "\u{1F5BC}\uFE0F", roles: "all", label: t("cmd.toggle_visual_supports", "Toggle visual supports"), aliases: ["visual supports", "picture supports", "visuals"], hint: t("cmd.toggle_visual_supports_hint", "Picture cues alongside the text"), run: (c) => {
       c.handleToggleVisualSupports();
@@ -1866,13 +1866,13 @@ function buildAlloCommands(ctx, opts = {}) {
       c.handleToggleShowSocraticChat();
       return t("cmd.toggle_socratic_done", "Socratic chat toggled.");
     } },
-    { id: "zen_on", icon: "\u{1F9D8}", roles: "all", when: (c) => !c.zenActive, label: t("cmd.zen_on", "Enter focus view"), aliases: ["focus view", "enter focus view", "zen", "zen mode", "quiet mode", "minimal"], hint: t("cmd.zen_on_hint", "Hide the header and sidebar"), run: (c) => {
+    { id: "zen_on", icon: "\u{1F9D8}", roles: "all", when: (c) => !c.zenActive, label: t("cmd.zen_on", "Enter full-page reading"), aliases: ["full page", "full-page reading", "enter full-page", "focus view", "enter focus view", "zen", "zen mode", "distraction free", "concentrate", "quiet mode", "minimal"], hint: t("cmd.zen_on_hint", "Hide the header and sidebar"), run: (c) => {
       c.zenOn();
-      return t("cmd.zen_on_done", "Focus view is on. Choose Exit focus view or press Esc to return.");
+      return t("cmd.zen_on_done", "Full-page reading is on. Choose Exit full-page or press Esc to return.");
     } },
-    { id: "zen_off", icon: "\u{1F519}", roles: "all", when: (c) => !!c.zenActive, label: t("cmd.zen_off", "Exit focus view"), aliases: ["exit focus view", "leave focus view", "exit zen", "leave zen", "show interface"], hint: t("cmd.zen_off_hint", "Bring back the header and sidebar"), run: (c) => {
+    { id: "zen_off", icon: "\u{1F519}", roles: "all", when: (c) => !!c.zenActive, label: t("cmd.zen_off", "Exit full-page reading"), aliases: ["exit full-page", "exit full page", "leave full-page", "exit focus view", "leave focus view", "exit zen", "leave zen", "show interface"], hint: t("cmd.zen_off_hint", "Bring back the header and sidebar"), run: (c) => {
       c.zenOff();
-      return t("cmd.zen_off_done", "Focus view is off.");
+      return t("cmd.zen_off_done", "Full-page reading is off.");
     } },
     // ── Display & motion + report-a-problem (added 2026-06-13: palette parity) ──
     { id: "switch_theme", icon: "\u{1F3A8}", roles: "all", label: t("cmd.switch_theme", "Switch the theme (light / dark / high contrast)"), aliases: ["theme", "dark mode", "light mode", "high contrast", "contrast mode", "night mode"], hint: t("cmd.switch_theme_hint", "Cycle light \u2192 dark \u2192 high contrast"), run: (c) => {

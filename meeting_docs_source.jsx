@@ -45,7 +45,12 @@ function _ensureMeetingDocsA11yCss() {
   st.textContent =
     '[data-meeting-docs="true"] button,[data-meeting-docs="true"] a,[data-meeting-docs="true"] input,[data-meeting-docs="true"] select,[data-meeting-docs="true"] textarea,[data-meeting-docs="true"] summary{touch-action:manipulation;}' +
     '[data-meeting-docs="true"] button:focus-visible,[data-meeting-docs="true"] a:focus-visible,[data-meeting-docs="true"] input:focus-visible,[data-meeting-docs="true"] select:focus-visible,[data-meeting-docs="true"] textarea:focus-visible,[data-meeting-docs="true"] summary:focus-visible{outline:2px solid #0f766e;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-meeting-docs="true"] button:focus-visible,[data-meeting-docs="true"] a:focus-visible,[data-meeting-docs="true"] input:focus-visible,[data-meeting-docs="true"] select:focus-visible,[data-meeting-docs="true"] textarea:focus-visible,[data-meeting-docs="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.theme-contrast [data-meeting-docs="true"] :focus-visible,[data-meeting-docs="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
+    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky,.bg-white,.bg-slate-50,.bg-amber-50,.bg-rose-50,.bg-violet-50,.bg-emerald-50){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,h4,p,span,label,summary,strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-slate-700):not(.bg-slate-700 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-amber-700):not(.bg-amber-700 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
+    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
+    '@media (forced-colors: active){[data-meeting-docs="true"]{border:2px solid CanvasText!important;}[data-meeting-docs="true"] button:focus-visible,[data-meeting-docs="true"] a:focus-visible,[data-meeting-docs="true"] input:focus-visible,[data-meeting-docs="true"] select:focus-visible,[data-meeting-docs="true"] textarea:focus-visible,[data-meeting-docs="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
     '@media (prefers-reduced-motion: reduce){[data-meeting-docs="true"],[data-meeting-docs="true"] *,[data-meeting-docs="true"] *::before,[data-meeting-docs="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
@@ -424,7 +429,7 @@ function MeetingDocsPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -467,11 +472,13 @@ function MeetingDocsPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopMdSpeechRef.current === 'function') stopMdSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -738,6 +745,133 @@ function MeetingDocsPanel(props) {
 
   const draftTemplate = draft ? templateById(draft.templateId) : null;
   const [armDiscard, setArmDiscard] = React.useState(false);
+  const mdMountedRef = React.useRef(true);
+  const mdBionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  let mdBionicOn = false;
+  try { mdBionicOn = !!mdBionicHookRef.current(); } catch (_) { mdBionicOn = false; }
+  const bt = (s) => (mdBionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isMdGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopMdSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mdMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopMdSpeechRef = React.useRef(stopMdSpeech);
+  stopMdSpeechRef.current = stopMdSpeech;
+  const handleMdClose = () => {
+    stopMdSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(() => {
+    mdMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isMdGlobalMuted()) stopMdSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mdMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      mdMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      stopMdSpeech();
+    };
+  }, [stopMdSpeech]);
+  const openMdReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: dialogRef.current, t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  };
+  const toggleMdSpeech = () => {
+    if (speakingRef.current || isSpeaking) { stopMdSpeech(); return; }
+    if (isMdGlobalMuted()) return;
+    // STRICT FERPA BOUNDARY: Speak ONLY static guidance — never read draft titles, notes, transcripts, masked names, sections, decisions, or action items.
+    const tabNote = tab === 'new'
+      ? tt('meetdocs.speech_new', 'New record tab. Choose a district meeting format, paste notes, mask names locally before any AI call, and review every section before saving.')
+      : tab === 'meetings'
+        ? tt('meetdocs.speech_meetings', 'Meetings tab. Search and review saved meeting records stored only on this device.')
+        : tt('meetdocs.speech_actions', 'Action items tab. Track open and overdue follow-up items across saved meetings.');
+    const text = [
+      tt('meetdocs.title', 'Meeting Documentation') + '.',
+      tt('meetdocs.subtitle', 'Notes in, your district’s format out — names masked locally before any AI call.'),
+      tabNote,
+    ].filter(Boolean).join(' ').trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mdMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mdMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenMdReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   const backdropDownRef = React.useRef(false);
 
   return (
@@ -745,18 +879,24 @@ function MeetingDocsPanel(props) {
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
-      onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) handleMdClose(); }}
     >
-      <div ref={dialogRef} tabIndex={-1} data-meeting-docs="true" data-help-key="meetdocs_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="meetdocs-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} data-meeting-docs="true" data-help-key="meetdocs_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="meetdocs-title" aria-describedby="meetdocs-subtitle" onClick={(e) => e.stopPropagation()}>
         {/* Solid, not /95: the host dark theme restyles bg-slate-50 only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 id="meetdocs-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">📋</span> {tt('meetdocs.title', 'Meeting Documentation')}</h2>
-              <p className="text-xs text-slate-600">{tt('meetdocs.subtitle', 'Notes in, your district’s format out — names masked locally before any AI call.')}</p>
+              <p id="meetdocs-subtitle" className="text-xs text-slate-600">{bt(tt('meetdocs.subtitle', 'Notes in, your district’s format out — names masked locally before any AI call.'))}</p>
             </div>
-            <button type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('meetdocs.close_aria', 'Close Meeting Documentation')}>✕</button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {canOpenMdReadingSettings && (
+                <button type="button" data-meetdocs-reading-settings="true" data-help-key="meetdocs_reading_settings" aria-haspopup="dialog" onClick={openMdReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+              )}
+              <button type="button" data-meetdocs-listen="true" data-help-key="meetdocs_listen" aria-pressed={isSpeaking} onClick={toggleMdSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
+              <button type="button" onClick={handleMdClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('meetdocs.close_aria', 'Close Meeting Documentation')}>✕</button>
+            </div>
           </div>
           <div role="tablist" aria-label={tt('meetdocs.tabs_aria', 'Meeting documentation sections')} className="flex gap-1 mt-2">
             {tabs.map((tb, tbIdx) => (
@@ -791,7 +931,7 @@ function MeetingDocsPanel(props) {
                 className="min-h-11 px-3 py-2 rounded-lg border border-violet-300 bg-violet-50 text-violet-800 text-xs font-bold hover:bg-violet-100">
                 {tt('meetdocs.eligibility_link', 'Open the meeting-preparation guide')}
               </button>
-              <span className="text-xs text-slate-600">{tt('meetdocs.eligibility_link_note', 'Opens generic prompts only; no meeting record is transferred.')}</span>
+              <span className="text-xs text-slate-600">{bt(tt('meetdocs.eligibility_link_note', 'Opens generic prompts only; no meeting record is transferred.'))}</span>
             </div>
           )}
         <div className="p-4" role="tabpanel" id="meetdocs-tabpanel" aria-labelledby={'meetdocs-tab-' + tab} tabIndex={-1}>

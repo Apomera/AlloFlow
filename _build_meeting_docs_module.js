@@ -50,12 +50,13 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.MeetingDocs) {
     console.log('[CDN] MeetingDocs already loaded, skipping');
     return;
   }
   (function() {
-    if (document.getElementById('allo-live-meetdocs')) return;
+    if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-meetdocs')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-meetdocs';
     liveRegion.setAttribute('aria-live', 'polite');

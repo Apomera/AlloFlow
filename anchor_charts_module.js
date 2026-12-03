@@ -271,8 +271,64 @@ const _iconPromptBiased = (basePrompt, markerName) => {
   const safe = (basePrompt || "simple object").toString().trim();
   return `${safe}. Simple hand-drawn classroom-anchor-chart marker sketch in ${markerName} ink. White background. No text or letters. Single subject, centered, clean outline, no shading. Thick marker strokes. Children's classroom poster style.`;
 };
+function _useAcBionic(lang) {
+  const hookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  const on = hookRef.current();
+  return (s) => on && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? lang ? window.__alloBionicReact(s, { lang }) : window.__alloBionicReact(s) : s;
+}
+function _acCanOpenReadingSettings() {
+  return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+}
+function _acOpenReadingSettings(opener, t2) {
+  if (typeof window === "undefined") return;
+  if (typeof window.__alloOpenReadingSettings === "function") {
+    window.__alloOpenReadingSettings(opener);
+  } else if (window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+    window.AlloModules.UIFontLibrary.openReadingSettings({ opener, t: t2 });
+  }
+}
 const AnchorChartSection = React.memo((props) => {
   if (props && typeof props.t === "function") _alloW2PropT = props.t;
+  const bt = _useAcBionic(props.language);
+  const [speakingSec, setSpeakingSec] = React.useState(false);
+  const speakingSecRef = React.useRef(false);
+  speakingSecRef.current = speakingSec;
+  const secSpeechListenerRef = React.useRef(null);
+  const clearSecSpeechListener = () => {
+    if (secSpeechListenerRef.current && typeof window !== "undefined") {
+      window.removeEventListener("allo-speech-state", secSpeechListenerRef.current);
+      secSpeechListenerRef.current = null;
+    }
+  };
+  const stopSecSpeech = () => {
+    clearSecSpeechListener();
+    if (!speakingSecRef.current) return;
+    speakingSecRef.current = false;
+    try {
+      const player = typeof window !== "undefined" ? window.AlloSpeechPlayer : null;
+      if (player && typeof player.stop === "function") player.stop();
+      else if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  };
+  React.useEffect(() => {
+    const onMute = () => {
+      const muted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+      if (muted && speakingSecRef.current) {
+        stopSecSpeech();
+        setSpeakingSec(false);
+      }
+    };
+    if (typeof window !== "undefined") window.addEventListener("alloflow-mute-changed", onMute);
+    return () => {
+      if (typeof window !== "undefined") window.removeEventListener("alloflow-mute-changed", onMute);
+      stopSecSpeech();
+    };
+  }, []);
+  React.useEffect(() => {
+    stopSecSpeech();
+    setSpeakingSec(false);
+  }, [props.chartId]);
   const section = props.section || {};
   const sectionIndex = props.sectionIndex || 0;
   const marker = _markerFor(sectionIndex);
@@ -420,7 +476,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         disabled: isRegeneratingIcon || iconGenDisabled,
         title: iconGenDisabled ? iconGenDisabledTitle : _alloW2T("anchor_chart.ui.regenerate_icon", "Regenerate icon"),
         "aria-label": _alloW2T("anchor_chart.ui.regenerate_icon_for", "Regenerate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` }),
-        className: "absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
+        className: "ac-marker-btn absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
         style: { borderColor: marker.hex, color: marker.ink }
       },
       "\u21BB"
@@ -455,36 +511,71 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         }
       },
       props.stepLabel ? /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, props.stepLabel, " ") : null,
-      label
+      bt(label)
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         "data-ac-listen": sectionIndex,
+        "data-help-key": "anchor_chart_section_listen",
+        "aria-pressed": speakingSec,
         onClick: () => {
+          if (speakingSecRef.current) {
+            stopSecSpeech();
+            setSpeakingSec(false);
+            return;
+          }
           const spoken = (isInteractiveStudent || props.studyMasked ? [label] : [label, ...bullets]).filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
           if (!spoken) return;
+          const done = () => {
+            clearSecSpeechListener();
+            speakingSecRef.current = false;
+            if (sectionMountedRef.current) setSpeakingSec(false);
+          };
+          clearSecSpeechListener();
           try {
             if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
-              window.AlloSpeechPlayer.speak(spoken);
+              let ourId = null;
+              const onState = (e) => {
+                const d = e && e.detail || {};
+                if (ourId === null) {
+                  if (d.isPlaying) ourId = d.currentId;
+                  return;
+                }
+                if (!d.isPlaying || d.currentId !== ourId) done();
+              };
+              secSpeechListenerRef.current = onState;
+              window.addEventListener("allo-speech-state", onState);
+              speakingSecRef.current = true;
+              setSpeakingSec(true);
+              Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).then((res) => {
+                if (res === null && ourId === null) done();
+              }, done);
             } else if (typeof window !== "undefined" && typeof window.callTTS === "function") {
-              window.callTTS(spoken);
+              speakingSecRef.current = true;
+              setSpeakingSec(true);
+              Promise.resolve(window.callTTS(spoken)).then(done, done);
             } else if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
               if (!(typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
                 window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+                const utt = new window.SpeechSynthesisUtterance(spoken);
+                utt.onend = done;
+                utt.onerror = done;
+                speakingSecRef.current = true;
+                setSpeakingSec(true);
+                window.speechSynthesis.speak(utt);
               }
             }
           } catch (_) {
+            done();
           }
         },
-        "aria-label": _alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label }),
-        title: _alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section"),
-        className: "no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-600",
-        style: { fontFamily: "system-ui, sans-serif" }
+        "aria-label": speakingSec ? tx("common.stop", "Stop") + ": " + label : _alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label }),
+        title: speakingSec ? tx("common.stop", "Stop") : _alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section"),
+        className: `no-print shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-amber-600 ${speakingSec ? "border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200" : "border-slate-300 bg-white/80 text-slate-700 hover:bg-amber-50"}`
       },
-      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
-      /* @__PURE__ */ React.createElement("span", null, _alloW2T("anchor_chart.ui.listen", "Listen"))
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, speakingSec ? "\u23F9" : "\u{1F50A}"),
+      /* @__PURE__ */ React.createElement("span", null, speakingSec ? tx("common.stop", "Stop") : _alloW2T("anchor_chart.ui.listen", "Listen"))
     )), /* @__PURE__ */ React.createElement("ul", { className: "ac-bullets mt-2 space-y-1" }, bullets.length === 0 && !isEditing && !isInteractiveStudent ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _alloW2T("anchor_chart.ui.no_items_yet", "(no items yet)")) : null, isInteractiveStudent ? bullets.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _alloW2T("anchor_chart.ui.your_teacher_left_this_section_blank", "(your teacher left this section blank)")) : bullets.map((_, idx) => {
       const DictationBtn = typeof window !== "undefined" && (window.AlloModules?.DictationButton || window.AlloDictationButton);
       return /* @__PURE__ */ React.createElement("li", { key: idx, className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: marker.hex, fontWeight: "bold", marginTop: 4 } }, "\u2022"), /* @__PURE__ */ React.createElement(
@@ -520,8 +611,8 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         type: "button",
         "data-anchor-reveal-section": sectionIndex,
         onClick: props.onRevealStudy,
-        className: "ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
-        style: { borderColor: marker.hex, color: marker.ink, background: marker.soft, fontFamily: "system-ui, sans-serif" }
+        className: "ac-marker-btn ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
+        style: { borderColor: marker.hex, color: marker.ink, background: marker.soft }
       },
       "\u{1F441} ",
       tx("anchor_chart.reveal_key_points", "Reveal key points ({count})").replace("{count}", String(bullets.length))
@@ -544,12 +635,12 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         "aria-label": _alloW2T("anchor_chart.ui.remove_bullet_from", "Remove bullet {v1} from {v2}", { v1: idx + 1, v2: label || `section ${sectionIndex + 1}` })
       },
       "\u2715"
-    )) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "inherit", fontSize: "1.125rem", color: "#2d3748", lineHeight: 1.3 } }, b)))), isEditing ? /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "inherit", fontSize: "1.125rem", color: "#2d3748", lineHeight: 1.3 } }, bt(b))))), isEditing ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: addBullet,
-        className: "mt-2 min-h-6 text-xs font-bold px-2 py-0.5 rounded-full border",
+        className: "mt-2 min-h-6 ac-marker-btn text-xs font-bold px-2 py-0.5 rounded-full border",
         style: { color: marker.ink, borderColor: marker.hex, background: "white" },
         "aria-label": _alloW2T("anchor_chart.ui.add_bullet_to", "Add bullet to {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
@@ -559,7 +650,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       {
         type: "button",
         onClick: () => setShowIconEditor((v) => !v),
-        className: "min-h-6 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded",
+        className: "min-h-6 ac-marker-btn text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded",
         style: { color: marker.ink, background: marker.soft },
         "aria-expanded": showIconEditor,
         "aria-controls": `ac-icon-editor-${section.id || sectionIndex}`,
@@ -574,7 +665,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         onChange: (e) => setIconPromptDraft(e.target.value),
         onBlur: commitIconPrompt,
         placeholder: _alloW2T("anchor_chart.ui.describe_the_icon_e_g_a", "Describe the icon (e.g., 'a friendly dragon doodle')"),
-        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]",
+        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs",
         "aria-label": _alloW2T("anchor_chart.ui.icon_prompt", "Icon prompt")
       }
     ), onRegenIcon ? /* @__PURE__ */ React.createElement(
@@ -587,7 +678,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         },
         disabled: isRegeneratingIcon || iconGenDisabled,
         title: iconGenDisabled ? iconGenDisabledTitle : void 0,
-        className: "min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
+        className: "min-h-6 text-xs ac-marker-btn font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
         style: { color: marker.ink, borderColor: marker.hex, background: "white" },
         "aria-label": _alloW2T("anchor_chart.ui.generate_icon_for", "Generate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
@@ -600,7 +691,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         value: section.iconAlt || "",
         onChange: (e) => onChange({ ...section, iconAlt: e.target.value }),
         placeholder: tx("anchor_chart.icon_alt_placeholder", "Icon alt text (leave blank if decorative)"),
-        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]",
+        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs",
         "aria-label": _alloW2T("anchor_chart.ui.icon_alt_text_for", "Icon alt text for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       }
     ), /* @__PURE__ */ React.createElement(
@@ -672,7 +763,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         value: refinePrompt,
         onChange: (e) => setRefinePrompt(e.target.value),
         placeholder: tx("anchor_chart.refine_icon_placeholder", "Refine icon with AI (e.g., 'make it blue', 'add a gear')"),
-        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]",
+        className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs",
         "aria-label": t2("a11y.refine_icon_prompt", "Refine icon prompt") || "Refine icon prompt"
       }
     ), /* @__PURE__ */ React.createElement(
@@ -682,7 +773,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         onClick: handleRefineIcon,
         disabled: isRefining || !refinePrompt.trim() || !imageEditUsable || !!imageEditDoorway?.disabled,
         title: imageEditDoorway?.disabled ? imageEditDoorway.title : void 0,
-        className: "min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
+        className: "min-h-6 text-xs ac-marker-btn font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
         style: { color: "#0369a1", borderColor: "#38bdf8", background: "white" },
         "aria-label": _alloW2T("anchor_chart.ui.refine_icon_for", "Refine icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
@@ -733,6 +824,7 @@ const AnchorChartView = React.memo((props) => {
   const sections = normalizeSections(data);
   const lessonRef = data.lessonRef || {};
   const interactive = data.interactive || { armed: false, rubric: "" };
+  const bt = _useAcBionic(generatedContent?.data?.lessonRef?.language || generatedContent?.config?.language);
   const [isGeneratingRubric, setIsGeneratingRubric] = React.useState(false);
   const rubricRequestRef = React.useRef(0);
   const handleSuggestRubric = async () => {
@@ -1379,7 +1471,7 @@ ${bulletText}`;
       className: "min-h-11 px-2 py-1 text-xs font-bold rounded-full border border-amber-300 bg-white text-amber-900 focus-visible:ring-2 focus-visible:ring-amber-500"
     },
     Object.keys(ANCHOR_CHART_TYPE_META).map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, tx("anchor_chart.type_" + id.replace(/-/g, "_"), ANCHOR_CHART_TYPE_META[id].label || id)))
-  )), isTeacherMode ? interactive.armed ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-fuchsia-600 text-white" }, "\u{1F3AF} ", tx("anchor_chart.responses_on", "Student responses on")), /* @__PURE__ */ React.createElement(
+  )), isTeacherMode ? interactive.armed ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-fuchsia-700 text-white" }, "\u{1F3AF} ", tx("anchor_chart.responses_on", "Student responses on")), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1426,6 +1518,7 @@ ${bulletText}`;
     {
       type: "button",
       "data-anchor-study-toggle": true,
+      "data-help-key": "anchor_chart_self_test_toggle",
       "aria-pressed": studySelfTest,
       onClick: () => {
         setStudySelfTest((v) => !v);
@@ -1439,6 +1532,7 @@ ${bulletText}`;
     "button",
     {
       type: "button",
+      "data-help-key": "anchor_chart_play_pictionary",
       onClick: () => onPlayPictionary({ concepts: sections.map((s) => s && s.label || "").filter(Boolean) }),
       className: "min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border bg-white text-rose-800 border-rose-300 hover:bg-rose-50",
       "aria-label": tx("a11y.play_pictionary_chart", "Play Pictionary using this chart's section labels"),
@@ -1491,7 +1585,7 @@ ${bulletText}`;
       style: { fontSize: "2.625rem", color: "#7a4a1e" },
       "aria-label": tx("a11y.chart_title", "Chart title")
     }
-  ) : /* @__PURE__ */ React.createElement("h1", { className: "ac-title break-words", style: { fontSize: "2.625rem", color: "#7a4a1e", margin: 0 } }, title || tx("anchor_chart.untitled", "(untitled chart)")), lessonRef.generatedAt && Number.isFinite(Date.parse(lessonRef.generatedAt)) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic mt-1" }, tx("anchor_chart.created_on", "Created {date}").replace("{date}", () => new Date(lessonRef.generatedAt).toLocaleDateString())) : null), chartMeta.caption ? layout === "concept-map" ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center mb-1" }, /* @__PURE__ */ React.createElement("div", { style: { width: 2, height: 16, background: "#cbb27e" }, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic" }, chartMeta.caption)) : /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs text-amber-800 italic mb-1" }, chartMeta.caption) : null, sections.length === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", "data-anchor-empty": "true", className: "my-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, tx("anchor_chart.empty", "This anchor chart has no sections yet.")), isTeacherMode ? /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tx("anchor_chart.empty_teacher_hint", "Regenerate the anchor chart, or choose Edit and add a section.")) : null) : null, /* @__PURE__ */ React.createElement(
+  ) : /* @__PURE__ */ React.createElement("h1", { className: "ac-title break-words", style: { fontSize: "2.625rem", color: "#7a4a1e", margin: 0 } }, bt(title || tx("anchor_chart.untitled", "(untitled chart)"))), lessonRef.generatedAt && Number.isFinite(Date.parse(lessonRef.generatedAt)) ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic mt-1" }, tx("anchor_chart.created_on", "Created {date}").replace("{date}", () => new Date(lessonRef.generatedAt).toLocaleDateString())) : null), chartMeta.caption ? layout === "concept-map" ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center mb-1" }, /* @__PURE__ */ React.createElement("div", { style: { width: 2, height: 16, background: "#cbb27e" }, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic" }, bt(chartMeta.caption))) : /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs text-amber-800 italic mb-1" }, bt(chartMeta.caption)) : null, sections.length === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", "data-anchor-empty": "true", className: "my-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, tx("anchor_chart.empty", "This anchor chart has no sections yet.")), isTeacherMode ? /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tx("anchor_chart.empty_teacher_hint", "Regenerate the anchor chart, or choose Edit and add a section.")) : null) : null, /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "ac-sections",
@@ -1595,6 +1689,8 @@ ${bulletText}`;
         /* @__PURE__ */ React.createElement(
           AnchorChartSection,
           {
+            chartId: generatedContent && generatedContent.id,
+            language: lessonRef.language || generatedContent?.config?.language,
             section: s,
             sectionIndex: idx,
             stepLabel: chartMeta.badge === "number" ? tx("anchor_chart.step_label", "Step {n}").replace("{n}", String(idx + 1)) : "",
@@ -1630,27 +1726,27 @@ ${bulletText}`;
     },
     "+ ",
     tx("anchor_chart.add_section", "Add section")
-  ), sections.length > 1 ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic" }, tx("anchor_chart.reorder_tip", "Tip: use the arrow buttons or drag the handle on any section to reorder.")) : null) : null, interactive.armed && !isTeacherMode ? /* @__PURE__ */ React.createElement("div", { className: "mt-6 ac-no-print rounded-xl border-2 border-fuchsia-300 bg-gradient-to-br from-fuchsia-50 to-purple-50 p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3 mb-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-fuchsia-900" }, "\u{1F3AF} ", tx("anchor_chart.interactive_title", "Interactive Anchor Chart")), /* @__PURE__ */ React.createElement("div", { className: "text-[12px] text-fuchsia-800/80 mt-1" }, tx("anchor_chart.workspace_hint", "Fill in your answers above. Check the workspace save status before leaving. AI feedback does not submit your work to your teacher."))), studentGradingOn && /* @__PURE__ */ React.createElement(
+  ), sections.length > 1 ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-amber-800 italic" }, tx("anchor_chart.reorder_tip", "Tip: use the arrow buttons or drag the handle on any section to reorder.")) : null) : null, interactive.armed && !isTeacherMode ? /* @__PURE__ */ React.createElement("div", { "data-help-key": "anchor_chart_student_feedback", className: "mt-6 ac-no-print rounded-xl border-2 border-fuchsia-300 bg-gradient-to-br from-fuchsia-50 to-purple-50 p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3 mb-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-fuchsia-900" }, "\u{1F3AF} ", tx("anchor_chart.interactive_title", "Interactive Anchor Chart")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-fuchsia-900/90 mt-1" }, bt(tx("anchor_chart.workspace_hint", "Fill in your answers above. Check the workspace save status before leaving. AI feedback does not submit your work to your teacher.")))), studentGradingOn && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: handleSubmitForGrading,
       disabled: gradingState === "submitting",
-      className: "px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-60",
+      className: "min-h-11 px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800 disabled:opacity-60",
       "aria-busy": gradingState === "submitting"
     },
-    gradingState === "submitting" ? "\u23F3 " + tx("anchor_chart.grading", "Grading\u2026") : "\u2728 " + tx("anchor_chart.submit_for_feedback", "Submit for AI feedback")
+    gradingState === "submitting" ? "\u23F3 " + tx("anchor_chart.reviewing", "Reviewing\u2026") : "\u2728 " + tx("anchor_chart.submit_for_feedback", "Submit for AI feedback")
   ), !studentGradingOn && (awardedXp >= _AC_COMPLETION_XP ? /* @__PURE__ */ React.createElement("span", { role: "status", "data-anchor-finish-done": "true", className: "px-3 py-1 text-sm font-bold rounded-full bg-amber-100 border border-amber-300 text-amber-900" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728 "), tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(awardedXp))) : /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: handleFinishChart,
       "data-anchor-finish": "true",
-      className: "px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700"
+      className: "min-h-11 px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2705 "),
     tx("anchor_chart.finish_chart", "Finish my chart")
-  ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-[12px] font-semibold text-amber-950" }, tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback.")) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, gradingResult.strength)) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-l-4 border-amber-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, gradingResult.growthNudge)) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-[12px] text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null) : null), showInteractiveDialog ? /* @__PURE__ */ React.createElement(
+  ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950" }, bt(tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback."))) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.strength))) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-l-4 border-amber-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.growthNudge))) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null) : null), showInteractiveDialog ? /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4",
@@ -1691,7 +1787,18 @@ ${bulletText}`;
           className: "min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-700 hover:bg-fuchsia-100 disabled:opacity-50"
         },
         isGeneratingRubric ? tx("anchor_chart.suggesting_criteria", "Suggesting\u2026") : tx("anchor_chart.suggest_criteria", "Suggest criteria with AI")
-      ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, _acCanOpenReadingSettings() ? /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-anchor-dialog-reading-settings": "true",
+          onClick: (e) => _acOpenReadingSettings(e.currentTarget, t2),
+          "aria-label": tx("settings.reading_settings", "Reading settings"),
+          title: tx("settings.reading_settings", "Reading settings"),
+          className: "min-h-11 min-w-11 px-2.5 text-xs font-black rounded-full border bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
+        },
+        "Aa"
+      ) : null, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1704,7 +1811,7 @@ ${bulletText}`;
         {
           type: "button",
           onClick: handleArmInteractive,
-          className: "min-h-11 px-4 py-1.5 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700"
+          className: "min-h-11 px-4 py-1.5 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800"
         },
         tx("anchor_chart.enable_responses", "Turn on student responses")
       ))));

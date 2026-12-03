@@ -27,8 +27,77 @@
   };
   openNamed();
   if (window.addEventListener) window.addEventListener('hashchange', openNamed);
-  // 5. The "Switch maker" menu (details.top-menu) closes on Escape and on a press outside it (2026-11-23). Focus goes
-  //    back to its button when it was inside the menu.
+  // 5. Canonical "Switch maker" menu hydration + keyboard/outside-click/clamp behavior (2026-12-01).
+  //    Keeps every maker page's navigation in sync (including Literacy CBM and Collect by sealed QR)
+  //    while leaving the static HTML <nav> intact as a <noscript> fallback.
+  var TOP_MENU_GROUPS = [
+    {
+      label: 'Core Practice & Checks',
+      links: [
+        ['packets-make.html', 'Word Sounds'],
+        ['packets-sound-check.html', 'Sound Skills Check'],
+        ['packets-cat.html', 'Word Reading CAT'],
+        ['packets-literacy-cbm.html', 'Literacy CBM Checks'],
+        ['packets-vocab.html', 'Vocabulary'],
+        ['packets-math-practice.html', 'Math Fact Practice'],
+        ['packets-check.html', 'Math Check'],
+        ['packets-read-along.html', 'Read-Along'],
+        ['packets-symbol-runner.html', 'Symbol Runner'],
+      ],
+    },
+    {
+      label: 'Choice, Reading & STEM',
+      links: [
+        ['packets-choice.html', 'Choice, Sort & Write'],
+        ['packets-maze.html', 'Maze Reading'],
+        ['packets-manipulatives.html', 'Visual Math Manipulatives'],
+        ['packets-stem-lab.html', 'STEM Quick Checks'],
+      ],
+    },
+    {
+      label: 'Access, Life Skills & SEL',
+      links: [
+        ['packets-life-skills.html', 'Life Skills & Transition'],
+        ['packets-aac.html', 'AAC Boards'],
+        ['packets-sel.html', 'Focus & UDL Toolkits'],
+      ],
+    },
+    {
+      label: 'Playlists, Library & Results',
+      links: [
+        ['packets-playlist.html', 'Unit Playlists'],
+        ['packets-packs.html', 'Starter Pack Library'],
+        ['packets-compile.html', 'Compile Activity'],
+        ['packets-present-export.html', 'Present & print'],
+        ['packets-results.html', 'Add up results'],
+        ['packets-qr.html', 'Collect by sealed QR'],
+      ],
+    },
+  ];
+  var currentFile = String((at && at.pathname) || '').split('/').pop().toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll('details.top-menu > nav'), function (nav) {
+    if (!nav || nav.hasAttribute('data-static-menu')) return;
+    var existingCurrent = nav.querySelector('a[aria-current="page"]');
+    var activeHref = (existingCurrent && existingCurrent.getAttribute('href')) || currentFile;
+    if (activeHref) activeHref = String(activeHref).split('#')[0].split('?')[0].split('/').pop().toLowerCase();
+    var frag = document.createDocumentFragment();
+    TOP_MENU_GROUPS.forEach(function (grp) {
+      var lbl = document.createElement('span');
+      lbl.className = 'top-menu-label';
+      lbl.setAttribute('aria-hidden', 'true');
+      lbl.textContent = grp.label;
+      frag.appendChild(lbl);
+      grp.links.forEach(function (pair) {
+        var a = document.createElement('a');
+        a.href = pair[0];
+        a.textContent = pair[1];
+        if (activeHref && pair[0].toLowerCase() === activeHref) a.setAttribute('aria-current', 'page');
+        frag.appendChild(a);
+      });
+    });
+    nav.textContent = '';
+    nav.appendChild(frag);
+  });
   if (document.addEventListener) {
     var openMenus = function () { return Array.prototype.slice.call(document.querySelectorAll('details.top-menu[open]')); };
     document.addEventListener('keydown', function (event) {

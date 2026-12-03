@@ -16,7 +16,7 @@
 
   var STORE_KEY = 'alloflow-packets-maker/1';
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var NWF_STARTER_CVC_WORDS = ['cat', 'map', 'bed', 'pig', 'dog', 'sun', 'hat', 'net', 'red', 'top'];
   var SOUND_CACHE = 'alloflow-packets-sounds-v1';
   var TRY_PAGE = 'packets-try.html';
@@ -111,7 +111,7 @@
     blending: 'blend sounds into a word', segmentation: 'break a word into its sounds', counting: 'count the sounds in a word',
     manipulation: 'change one sound to make a new word', mapping: 'match each sound to the letters that spell it',
     letter_tracing: 'trace the first letter of a word', missing_letter: 'choose the missing letter', orthography: 'spell a word they hear with letter tiles',
-    word_scramble: 'put mixed-up letters in order', spelling_bee: 'type a word they hear', decoding: 'read a word and match it to its picture',
+    word_scramble: 'put mixed-up letters in order', spelling_bee: 'type a word they hear', decoding: 'match a printed word to its picture',
     read_sentence: 'finish a sentence they read', sentence_match: 'match a sentence to pictures', read_passage: 'read a short story'
   };
   // Letter Trace: which letters a file traces (word_sounds_packet_builder.js, tracingCases).
@@ -119,7 +119,7 @@
   // Choices: how many answers a board shows (word_sounds_packet_builder.js, opts.choices), and the activities it changes.
   var CHOICE_LEVELS = ['easy', 'medium', 'all'];
   // 2026-11-18: Break it Down (Easy shows the word's sounds and one more); 2026-11-19: Sight & Spell (Easy shows a smaller letter bank and word length).
-  var CHOICE_ACTIVITIES = ['isolation', 'blending', 'rhyming', 'counting', 'segmentation', 'orthography'];
+  var CHOICE_ACTIVITIES = ['isolation', 'blending', 'rhyming', 'counting', 'segmentation', 'orthography', 'syllable_blending', 'decoding'];
   // Sound-only activities that can optionally show letters or sound labels when the teacher turns on letter hints.
   var LETTER_HINT_ACTIVITIES = ['isolation', 'blending', 'manipulation', 'rhyming', 'segmentation', 'sound_sort', 'syllable_blending', 'word_families'];
   // The words for each, on the top line of a "More options" box.
@@ -258,6 +258,8 @@
       cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
+    var sb = window.AlloPacketStationBilingual;
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -531,6 +533,7 @@
   function activitiesChanged() {
     // The teacher's own order was for the activities as they were: a new set starts from the mix (or one at a time).
     state.questionOrder = null;
+    if (state.activities.indexOf('decoding') >= 0 && picturesChoice === 'off') picturesChoice = '';
     syncActivities();
     remember();
   }
@@ -890,6 +893,110 @@
       on.appendChild(document.createTextNode(' '));
       on.appendChild(undo);
       host.appendChild(on);
+    }
+    var wantCount = Math.max(4, Math.min(wordsFor(state.length), MAX_WORDS));
+    if (state.activities.indexOf('syllable_blending') >= 0 && words.length > 0 && typeof core.resolveSyllableTask === 'function') {
+      var compReady = words.filter(function (w) { var t = core.resolveSyllableTask(w, null, 'en'); return !!(t && t.supported); }).length;
+      if (compReady * 2 < words.length) {
+        var sbNote = el('p', 'note mix-note');
+        sbNote.setAttribute('data-mix', 'syllable_blending');
+        sbNote.appendChild(el('span', '', core.activityLabel('syllable_blending') + ' uses two-part compound words (like sunset, cupcake, starfish). '
+          + (compReady ? compReady + ' of ' + words.length + ' words here fit.' : 'None of the words here are compound words.')));
+        var compPool = (typeof core.compoundWords === 'function' ? core.compoundWords() : []).filter(function (w) { return usable(w); });
+        if (compPool.length >= 2) {
+          var sbFix = el('button', 'btn btn-small', 'Use compound words');
+          sbFix.type = 'button';
+          sbFix.id = 'mix-fix-compound';
+          sbFix.addEventListener('click', function () {
+            var offset = (seed() - 1) * 7 % compPool.length;
+            var pickedComp = compPool.slice(offset).concat(compPool.slice(0, offset)).slice(0, wantCount);
+            state.hand = true;
+            state.chosen = pickedComp;
+            remember();
+            mixFocus = 'pick-line';
+            drawPick();
+          });
+          sbNote.appendChild(doc.createTextNode(' '));
+          sbNote.appendChild(sbFix);
+        }
+        host.appendChild(sbNote);
+      }
+    }
+    if (state.activities.indexOf('syllable_counting') >= 0 && words.length >= 3 && typeof core.resolveSyllableCount === 'function') {
+      var sylNums = [];
+      words.forEach(function (w) {
+        var sc = core.resolveSyllableCount(w, { language: 'en' });
+        if (sc && sc.supported && sc.count > 0 && sylNums.indexOf(sc.count) < 0) sylNums.push(sc.count);
+      });
+      if (sylNums.length === 1) {
+        var scNote = el('p', 'note mix-note');
+        scNote.setAttribute('data-mix', 'syllable_counting');
+        scNote.appendChild(el('span', '', core.activityLabel('syllable_counting') + ': every word here has ' + count(sylNums[0], 'syllable') + ', so the answer is always ' + sylNums[0] + '.'));
+        var longerPool = (typeof core.longerSyllableWords === 'function' ? core.longerSyllableWords() : []).filter(function (w) {
+          if (!usable(w)) return false;
+          var sc = core.resolveSyllableCount(w, { language: 'en' });
+          return !!(sc && sc.supported && sc.count >= 2);
+        });
+        if (longerPool.length >= 3) {
+          var scFix = el('button', 'btn btn-small', 'Mix 1- to 4-syllable words');
+          scFix.type = 'button';
+          scFix.id = 'mix-fix-syllables';
+          scFix.addEventListener('click', function () {
+            var oneSyl = ['cat', 'dog', 'sun', 'fish', 'star'].filter(function (w) { return usable(w); }).slice(0, 2);
+            var mixed = [];
+            for (var si = 0; mixed.length < wantCount && (si < oneSyl.length || si < longerPool.length); si++) {
+              if (si < longerPool.length && mixed.indexOf(longerPool[si]) < 0) mixed.push(longerPool[si]);
+              if (mixed.length < wantCount && si < oneSyl.length && mixed.indexOf(oneSyl[si]) < 0) mixed.push(oneSyl[si]);
+            }
+            for (var sj = oneSyl.length; mixed.length < wantCount && sj < longerPool.length; sj++) {
+              if (mixed.indexOf(longerPool[sj]) < 0) mixed.push(longerPool[sj]);
+            }
+            state.hand = true;
+            state.chosen = mixed.slice(0, wantCount);
+            remember();
+            mixFocus = 'pick-line';
+            drawPick();
+          });
+          scNote.appendChild(doc.createTextNode(' '));
+          scNote.appendChild(scFix);
+        }
+        host.appendChild(scNote);
+      }
+    }
+    if (state.activities.indexOf('decoding') >= 0 && words.length > 0 && symbols) {
+      var picCount = words.filter(function (w) { return !noPicture(w) && (ownPicture(w) || indexHasPicture(w)); }).length;
+      if (picCount < words.length) {
+        var decNote = el('p', 'note mix-note');
+        decNote.setAttribute('data-mix', 'decoding');
+        decNote.appendChild(el('span', '', core.activityLabel('decoding') + ' needs a picture for each word (' + picCount + ' of ' + words.length + ' words here have one).'));
+        var decFix = el('button', 'btn btn-small', 'Use words with pictures');
+        decFix.type = 'button';
+        decFix.id = 'mix-fix-pictures';
+        decFix.addEventListener('click', function () {
+          var pictured = (picked && Array.isArray(picked.words) ? picked.words : []).filter(function (w) {
+            return usable(w) && !noPicture(w) && (ownPicture(w) || indexHasPicture(w));
+          });
+          if (pictured.length < Math.min(4, wantCount)) {
+            try {
+              var broader = builder.pickWords({ count: 60, exclude: recordedOnly.slice() }, { wordlist: wordlist, core: core, dictionary: dictionary, seed: seed() }).words;
+              broader.forEach(function (w) {
+                if (pictured.length < wantCount && pictured.indexOf(w) < 0 && usable(w) && !noPicture(w) && (ownPicture(w) || indexHasPicture(w))) pictured.push(w);
+              });
+            } catch (_) {}
+          }
+          if (pictured.length >= 2) {
+            state.hand = true;
+            state.chosen = pictured.slice(0, wantCount);
+            if (picturesChoice === 'off') picturesChoice = '';
+            remember();
+            mixFocus = 'pick-line';
+            drawPick();
+          }
+        });
+        decNote.appendChild(doc.createTextNode(' '));
+        decNote.appendChild(decFix);
+        host.appendChild(decNote);
+      }
     }
     show('mix-notes', host.children.length > 0);
     if (mixFocus) { var to = $(mixFocus) || $('pick-line'); mixFocus = ''; if (to && typeof to.focus === 'function') to.focus(); }
@@ -1449,6 +1556,66 @@
     return out;
   }
   function typedWords() { return parseWordInput(state.own); }
+  function removeOwnWord(targetWord) {
+    var target = String(targetWord || '').toLowerCase();
+    var kept = typedWords().filter(function (w) { return w !== target; });
+    state.own = kept.join('\n').slice(0, 4000);
+    if ($('f-own')) $('f-own').value = state.own;
+    remember();
+    drawOwn();
+  }
+  function appendOwnQuickWords(rawText) {
+    var incoming = parseWordInput(rawText);
+    if (!incoming.length) return false;
+    var existing = typedWords();
+    var seen = Object.create(null);
+    existing.forEach(function (w) { seen[w] = true; });
+    var merged = existing.slice();
+    incoming.forEach(function (w) {
+      if (w && !seen[w] && merged.length < MAX_TYPED) {
+        seen[w] = true;
+        merged.push(w);
+      }
+    });
+    state.own = merged.join('\n').slice(0, 4000);
+    if ($('f-own')) $('f-own').value = state.own;
+    remember();
+    drawOwn();
+    return true;
+  }
+  function mountOwnQuickAddBar() {
+    var area = $('f-own');
+    if (!area || !area.parentNode || $('ws-quick-word')) return;
+    var row = el('div', 'v-quick-row');
+    var inp = doc.createElement('input');
+    inp.type = 'text';
+    inp.id = 'ws-quick-word';
+    inp.maxLength = 120;
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = 'Quick add a word (press Enter)';
+    inp.setAttribute('aria-label', 'Quick add a word');
+    var addBtn = el('button', 'btn btn-small', '+ Add word');
+    addBtn.type = 'button';
+    addBtn.id = 'ws-quick-add';
+    var commit = function () {
+      var val = String(inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      appendOwnQuickWords(val);
+      inp.value = '';
+      inp.focus();
+    };
+    addBtn.addEventListener('click', commit);
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commit();
+      }
+    });
+    row.appendChild(inp);
+    row.appendChild(addBtn);
+    area.parentNode.insertBefore(row, area);
+  }
   function drawOwn() {
     clearTimeout(ownTimer);
     var words = typedWords(), list = $('own-list');
@@ -1489,6 +1656,12 @@
         sketchCell.appendChild(makeSketchButton(row.word));
         item.appendChild(sketchCell);
       }
+      var rmOwnBtn = el('button', 'btn btn-text btn-small v-word-rm', 'Remove');
+      rmOwnBtn.type = 'button';
+      rmOwnBtn.setAttribute('data-remove-own-word', row.word);
+      rmOwnBtn.setAttribute('aria-label', 'Remove ' + row.word + ' from your typed words');
+      rmOwnBtn.addEventListener('click', function () { removeOwnWord(row.word); });
+      item.appendChild(rmOwnBtn);
       list.appendChild(item);
     });
     Object.keys(ownOpen).forEach(function (word) { if (!ownRows.some(function (row) { return row.word === word && row.edit; })) { ownOpen[word].destroy(); delete ownOpen[word]; } });
@@ -1536,7 +1709,7 @@
   // for the length chosen. Only LIST_PAGE rows are drawn at a time.
   var listPool = [], listKey = null, listLimit = LIST_PAGE, listNote = '', listTimer = 0, listPanel = null, addPending = Object.create(null), myPictured = Object.create(null), myNoPicture = Object.create(null);
   var previewOmit = Object.create(null), previewSeeds = Object.create(null), previewNoPicture = Object.create(null), previewOwnPic = Object.create(null), previewSession = null, inPreviewAction = false, previewContextKey = '';
-  var REROLL_ACTS = ['isolation', 'segmentation', 'blending', 'decoding', 'rhyming', 'missing_letter', 'word_families', 'sound_sort'];
+  var REROLL_ACTS = ['isolation', 'segmentation', 'blending', 'decoding', 'rhyming', 'missing_letter', 'word_families', 'sound_sort', 'syllable_blending'];
   function stopPreviewSession() {
     if (previewSession) { try { previewSession.stop(); } catch (_) {} previewSession = null; }
   }
@@ -2613,9 +2786,10 @@
     var theirs = words.filter(ownPicture).length;
     var have = words.filter(function (word) { return !noPicture(word) && (ownPicture(word) || indexHasPicture(word)); }).length;
     var onlyPictures = !!($('f-only-pictures') && $('f-only-pictures').checked);
+    var needsPictures = !!(state && state.activities.indexOf('decoding') >= 0);
     box.disabled = false;
-    // On when the teacher checked it, or before any click when the teacher filtered for words with pictures or most chosen words have one.
-    box.checked = picturesChoice === 'on' || (picturesChoice === '' && ((onlyPictures && have > 0) || (words.length > 0 && have * 2 > words.length)));
+    // On when the teacher checked it, or before any click when Read & Match is chosen, the teacher filtered for words with pictures, or most chosen words have one.
+    box.checked = picturesChoice === 'on' || (picturesChoice === '' && (needsPictures || (onlyPictures && have > 0) || (words.length > 0 && have * 2 > words.length)));
     box.parentNode.classList.toggle('is-on', box.checked);
     var n = inFile ? inFile.withPicture : have, of = inFile ? inFile.withPicture + inFile.withoutPicture : words.length;
     var added = inFile ? inFile.teacher || 0 : theirs;
@@ -2634,7 +2808,8 @@
     });
     sets.sort();
     var setsSaid = (sets.length ? sets : ['mulberry']).map(function (set) { return setNames[set] || set; }).join(' and ');
-    setText('pictures-line', picturesNote || (picturesLoading && box.checked && symbols ? 'Getting the pictures, about ' + megabytes(symbols.bytes) + ' MB.'
+    setText('pictures-line', picturesNote || (needsPictures && !box.checked ? 'Read & Match needs Include pictures turned on so students can match each word to its picture.'
+      : picturesLoading && box.checked && symbols ? 'Getting the pictures, about ' + megabytes(symbols.bytes) + ' MB.'
       : !n && words.length ? (symbols ? NO_PICTURES_SAID : NO_INDEX_SAID)
         : added ? 'Pictures for ' + n + ' of ' + count(of, 'word') + ': ' + added + ' you added' + (n > added ? ', ' + count(n - added, 'symbol') + ' from ' + setsSaid + '.' : '.')
           : symbols ? 'Pictures for ' + n + ' of ' + count(of, 'word') + '. Symbols: ' + setsSaid + '.' : NO_INDEX_SAID));
@@ -3442,13 +3617,13 @@
     var ext = getReadingSymbolsExt();
     var symReady = !symbols || symbols.ready();
     var extReady = !ext || typeof ext.ready !== 'function' || ext.ready();
-    var needsShards = (!!symbols || !!ext) && words.some(function (word) {
+    var needsShards = (!!symbols || !!ext) && ((!!state && state.activities.indexOf('decoding') >= 0 && words.length < 4) || words.some(function (word) {
       if (noPicture(word) || ownPicture(word)) return false;
       if (symbols && symbols.has(word)) return true;
       if (ext && ext.has(word)) return true;
       var probed = matcherProbe(word);
       return !!(probed && probed.set !== 'diagram' && probed.matchType !== 'diagram');
-    });
+    }));
     var hasAnyPicture = needsShards || words.some(function (word) {
       return !noPicture(word) && (ownPicture(word) || !!matcherProbe(word));
     });
@@ -4648,6 +4823,22 @@
       }
     }
     show('save', true);
+    var actionsRow = $('save') && $('save').parentNode;
+    if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+        return built && built.html ? { name: built.name || '', bytes: built.html } : null;
+      });
+      if (plBtn) plBtn.hidden = false;
+    }
+    if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+        bytes: built.bytes,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        stationMode: !!state.stationMode,
+        qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+        extra: count(total, 'question'),
+      });
+    }
     var hasAudioClips = !!(lastLesson && lastLesson.audio && Object.keys(lastLesson.audio).length > 0);
     show('worksheet-audio', !!(hasAudioClips && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openWorksheetAudio === 'function'));
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.buildWordSoundsWorksheetHtml === 'function'));
@@ -5813,7 +6004,7 @@
         carriedPics++;
       });
     }
-    picturesChoice = carriedPics > 0 ? 'on' : '';
+    picturesChoice = (carriedPics > 0 || state.activities.indexOf('decoding') >= 0) ? 'on' : '';
     picturesNote = '';
     if ($('f-own')) $('f-own').value = state.own;
     syncActivities();
@@ -5822,9 +6013,16 @@
     drawOwn();
     remember();
     if (myWords) readMine();
+    var wsCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
+      ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (wsCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = wsCodes.join('\n');
+      drawBatch();
+    }
     var readyWords = chosenWords();
     goTo(readyWords.length ? 3 : 2, true);
     var items = [];
+    if (wsCodes.length) items.push('Students (' + wsCodes.length + ' pre-filled in batch list): ' + wsCodes.join(', ') + '.');
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.activities.length) items.push(count(state.activities.length, 'activity', 'activities') + ': ' + listed(state.activities.map(core.activityLabel)) + '.');
     if (carriedPics) items.push('Included ' + count(carriedPics, 'picture') + ' from AlloFlow.');
@@ -5903,6 +6101,10 @@
         var c = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40);
         if (c && studentCodes.indexOf(c) < 0 && studentCodes.length < 40) studentCodes.push(c);
       });
+    }
+    if (studentCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = studentCodes.join('\n');
+      drawBatch();
     }
     var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
     var items = [];
@@ -6143,6 +6345,7 @@
       if (changedStage) pickChanged(false); else syncPickControls();
     });
     $('pick-restore').addEventListener('click', function () { state.removed = []; remember(); drawPick(); $('pick-line').focus(); });
+    mountOwnQuickAddBar();
     $('f-own').addEventListener('input', function () {
       state.own = this.value.slice(0, 4000);
       remember();
@@ -6502,7 +6705,25 @@
       show('load-problem', true);
       return;
     }
-    core = window.createWordSoundsCore({ phonemes: dictionary });
+    var VOWEL_PHONEMES = { a: 1, e: 1, i: 1, o: 1, u: 1, ay: 1, ee: 1, ie: 1, oa: 1, oo: 1, oo_short: 1, oy: 1, ow: 1, aw: 1, ar: 1, or: 1, er: 1, ir: 1, ur: 1, air: 1, ear: 1, schwa: 1 };
+    var dictPronunciations = {
+      lookup: function (word) {
+        var list = dictionary && typeof dictionary.lookup === 'function' ? dictionary.lookup(word) : [];
+        if (!Array.isArray(list) || !list.length) return [];
+        var patterns = [];
+        list.forEach(function (phones) {
+          if (!Array.isArray(phones)) return;
+          var v = 0;
+          for (var i = 0; i < phones.length; i++) if (VOWEL_PHONEMES[phones[i]]) v++;
+          if (v > 0 && v <= 12) {
+            var pat = '1' + new Array(v).join('0');
+            if (patterns.indexOf(pat) < 0) patterns.push(pat);
+          }
+        });
+        return patterns;
+      },
+    };
+    core = window.createWordSoundsCore({ phonemes: dictionary, pronunciations: modules.WordSoundsPronunciations || dictPronunciations });
     // The pictures are an extra: the page works without them, and says so under the box.
     var pictureIndex = modules.WordSoundsSymbols;
     symbols = pictureIndex && typeof pictureIndex.has === 'function' && typeof pictureIndex.add === 'function' && Array.isArray(pictureIndex.shards) ? pictureIndex : null;
@@ -6562,16 +6783,29 @@
     return unique;
   }
 
+  var preselectedSource = '';
   function applyActivitiesHash() {
     var hash = String(window.location && window.location.hash ? window.location.hash : '');
-    var match = /^#activities=([a-z0-9_,%-]+)$/i.exec(hash);
+    var match = /^#activities=([a-z0-9_,%-]+)(?:;from=([a-z0-9_-]+))?$/i.exec(hash);
     if (!match) return [];
+    preselectedSource = String(match[2] || '').toLowerCase();
     var parsed = '';
     try { parsed = decodeURIComponent(match[1]); } catch (_) { parsed = match[1]; }
+    var aliases = {
+      substitution: ['isolation', 'missing_letter'],
+      manipulation: ['isolation', 'missing_letter'],
+      syllables: ['syllable_counting', 'syllable_blending'],
+      word_families: ['rhyming'],
+    };
     var matched = [];
+    var addOne = function (id) {
+      if (id && order.indexOf(id) >= 0 && matched.indexOf(id) < 0) matched.push(id);
+    };
     parsed.split(',').forEach(function (raw) {
       var id = String(raw || '').trim();
-      if (id && order.indexOf(id) >= 0 && matched.indexOf(id) < 0) matched.push(id);
+      if (!id) return;
+      if (order.indexOf(id) >= 0) { addOne(id); return; }
+      if (Object.prototype.hasOwnProperty.call(aliases, id)) aliases[id].forEach(addOne);
     });
     if (matched.length) {
       state.activities = matched;
@@ -6632,7 +6866,7 @@
       showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.', [], null);
     } else if (preselectedActivities.length) {
       var actNames = preselectedActivities.map(function (id) { return core.activityLabel(id); });
-      showReopen('Pre-selected from Sound Skills Check: ' + actNames.join(', ') + '.', [], null);
+      showReopen((preselectedSource === 'cat' ? 'Pre-selected from Adaptive Word Reading Check: ' : 'Pre-selected from Sound Skills Check: ') + actNames.join(', ') + '.', [], null);
     }
     takeHandedDraft();
     checkSavedSounds();

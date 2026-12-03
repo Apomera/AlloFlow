@@ -450,11 +450,13 @@ Return only JSON: {"terms": ["term"]}`;
   const helpIds = [id + '-help', showValidation && id + '-validation'].filter(Boolean).join(' ');
   // compact: inside the "Other ways to start" fold, so the three starts keep one row at desktop width.
   return <section data-source-start-chooser data-source-start-compact={compact ? 'true' : undefined} aria-labelledby={id + '-title'} className={'rounded-xl border border-sky-200 bg-sky-50 text-slate-900 ' + (compact ? 'px-2 py-3' : 'p-3')}>
-    <h3 id={id + '-title'} className="m-0 text-sm font-bold">{hasSource ? say(t('source_start.separate_title'), 'Make something separate from this passage') : say(t('source_start.title'), 'Start without a passage')}</h3>
+    <div className={hasSource && !mode ? 'flex items-center justify-between gap-2' : undefined}>
+      <h3 id={id + '-title'} className="m-0 text-xs font-bold leading-snug">{hasSource ? say(t('source_start.separate_title'), 'Make something separate from this passage') : say(t('source_start.title'), 'Start without a passage')}</h3>
+      {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50">{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
+    </div>
     {/* With no passage yet, the three buttons say it all; the note only matters beside a passage. */}
-    {hasSource ? <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-700">{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
-    {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className={actionClass + ' border-sky-300 bg-white text-sky-900 hover:bg-sky-100'}>{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
-    {(!hasSource || showWithSource || mode) && <div id={id + '-choices'} className={hasSource ? 'mt-3' : undefined}>
+    {hasSource ? <p className={showWithSource || mode ? 'mb-2.5 mt-1 text-xs leading-snug text-slate-700' : 'm-0 mt-1 text-[11px] leading-snug text-slate-600'}>{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
+    {(!hasSource || showWithSource || mode) && <div id={id + '-choices'} className={hasSource ? 'mt-2' : undefined}>
     <div role="group" aria-label={say(t('source_start.choose_start'), 'Choose a starting point')} className={compact ? 'flex flex-wrap gap-1.5' : 'flex flex-wrap gap-2'}>
       {[
         ['topic', say(t('source_start.topic'), 'From a topic')],
@@ -3208,15 +3210,17 @@ function SourceInputPanel(props) {
                     <button type="button" data-source-paste onClick={() => openSource(true)} className="w-full min-h-11 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-800">{panelText('sidebar.source_paste_or_type', 'Paste or type your own text')}</button>
                   </div>
                 ) : (
-                  <div data-source-summary data-help-key="source_summary_card" data-source-status={sourceStatus} className="m-4 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800">
-                    <p className="m-0 text-sm font-bold text-slate-900">{sourceStatus === 'in-use'
-                      ? (inUse && inUse.version > 1 ? fillText(panelText('sidebar.source_summary_in_use_version', 'Your source: in use, version {version}'), { version: inUse.version }) : panelText('sidebar.source_summary_in_use', 'Your source: in use'))
-                      : panelText('sidebar.source_summary_draft', 'Your source: draft')}</p>
-                    <p className="m-0 mt-1 line-clamp-2 text-slate-700" data-source-summary-first>{sourceTitle}</p>
-                    <p className="m-0 mt-1 text-slate-600">{fillText(panelText('sidebar.source_summary_words', '{words} words'), { words: sourceWords })}</p>
-                    <p id="tour-source-check" data-source-check-line className="m-0 mt-1 text-slate-700">{sourceCheck ? (SourceRecord.summary(sourceCheck, panelText) || panelText('source_view.check_done', 'Checked.')) : panelText('source_view.check_none', 'Not checked yet.')}</p>
+                  <div data-source-summary data-help-key="source_summary_card" data-source-status={sourceStatus} className="mx-3 my-2.5 rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="m-0 text-xs font-bold text-slate-900">{sourceStatus === 'in-use'
+                        ? (inUse && inUse.version > 1 ? fillText(panelText('sidebar.source_summary_in_use_version', 'Your source: in use, version {version}'), { version: inUse.version }) : panelText('sidebar.source_summary_in_use', 'Your source: in use'))
+                        : panelText('sidebar.source_summary_draft', 'Your source: draft')}</p>
+                      <p className="m-0 shrink-0 text-[11px] font-medium text-slate-600">{fillText(panelText('sidebar.source_summary_words', '{words} words'), { words: sourceWords })}</p>
+                    </div>
+                    <p className="m-0 mt-1 truncate text-slate-700" data-source-summary-first>{sourceTitle}</p>
+                    <p id="tour-source-check" data-source-check-line className="m-0 mt-0.5 text-[11px] text-slate-600">{sourceCheck ? (SourceRecord.summary(sourceCheck, panelText) || panelText('source_view.check_done', 'Checked.')) : panelText('source_view.check_none', 'Not checked yet.')}</p>
                     {sourceRecord && typeof sourceRecord.pending === 'string' && <p data-source-lock-pending role="status" className="m-0 mt-1 text-emerald-900">{panelText('sidebar.source_pending_short', 'Will be used when you finish editing.')}</p>}
-                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-3 w-full min-h-11 rounded-lg bg-indigo-700 px-3 text-sm font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
+                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-2 w-full min-h-10 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
                   </div>
                 )}
             </div>
@@ -4496,6 +4500,9 @@ function PersonaPanel(props) {
     ListChecks, MessageCircleQuestion, activeView, expandedTools,
     generatedContent, handleGeneratePersonas, handleSetActiveViewToPersona, hasSourceOrAnalysis,
     isGeneratingPersona, isPersonaFreeResponse, isProcessing, personaCustomInstructions,
+    personaRigorLevel = 'standard', setPersonaRigorLevel,
+    personaConventionsPolicy = 'content_only', setPersonaConventionsPolicy,
+    personaChoiceCoachingMode = 'summary_only', setPersonaChoiceCoachingMode,
     personaState, setActiveView, setIsPersonaFreeResponse, setPersonaCustomInstructions,
     t
   } = props;
@@ -4532,6 +4539,52 @@ function PersonaPanel(props) {
                                  </button>
                              </div>
                         </div>
+                        {typeof setPersonaRigorLevel === 'function' && (
+                          <div className="space-y-1.5" data-persona-rigor-controls>
+                            <span id="persona-rigor-label" className="block text-xs font-bold text-indigo-900">Interview rigor</span>
+                            <div role="group" aria-labelledby="persona-rigor-label" className="grid grid-cols-3 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm">
+                              {[
+                                ['supportive', 'Supportive'],
+                                ['standard', 'Standard'],
+                                ['cross_exam', 'Cross-Exam']
+                              ].map(([val, label]) => (
+                                <button key={val} type="button" aria-pressed={personaRigorLevel === val}
+                                  onClick={() => setPersonaRigorLevel(val)}
+                                  className={`min-h-8 rounded-md px-1.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}>
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {typeof setPersonaConventionsPolicy === 'function' && (
+                          <div className="space-y-1">
+                            <label htmlFor="persona-conventions-policy" className="block text-xs font-bold text-indigo-900">
+                              Reflection writing conventions
+                            </label>
+                            <select id="persona-conventions-policy" value={personaConventionsPolicy}
+                              onChange={(e) => setPersonaConventionsPolicy(e.target.value)}
+                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              <option value="content_only">Content Only (0% — UDL default)</option>
+                              <option value="light">Light Conventions (10%)</option>
+                              <option value="standard">Standard Conventions (20%)</option>
+                              <option value="strict">Strict Conventions (30%)</option>
+                            </select>
+                          </div>
+                        )}
+                        {typeof setPersonaChoiceCoachingMode === 'function' && (
+                          <div className="space-y-1">
+                            <label htmlFor="persona-choice-coaching" className="block text-xs font-bold text-indigo-900">
+                              Choice-mode inquiry tips
+                            </label>
+                            <select id="persona-choice-coaching" value={personaChoiceCoachingMode}
+                              onChange={(e) => setPersonaChoiceCoachingMode(e.target.value)}
+                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              <option value="summary_only">End-of-Session Summary Only (default)</option>
+                              <option value="post_turn_tip">Post-Turn Inquiry Tip (after reply)</option>
+                            </select>
+                          </div>
+                        )}
                     </div>
                     {(personaState.options.length > 0 || (generatedContent && generatedContent.type === 'persona')) && (
                         <button type="button"
@@ -5061,7 +5114,7 @@ function GeneratorActionsView(props) {
     memoryAidIncludeVisuals, memoryAidReasoningRequired, memoryAidReflectionLevel,
     memoryAidSelectionMode, memoryAidTypes, noText, noteTakingCustomInstructions, noteTakingTemplateType,
     openExportPreview, openMathCreate, openStudentQrPreview, openToolCatalog, outlineCustomInstructions,
-    outlineType, personaCustomInstructions, personaState, qrShareModal, quizCustomInstructions,
+    outlineType, personaCustomInstructions, personaRigorLevel, personaConventionsPolicy, personaChoiceCoachingMode, personaState, qrShareModal, quizCustomInstructions,
     quizItemTypeMix, quizMcqCount, quizMode, quizReflectionCount, recentQrShares, removeConcept,
     removeInterest, removeLanguage, resolveTranslationPolicy, resourceCount, rosterKey, safeSetItem,
     saveProbeResult, selectToolFromCatalog, selectedConcepts, selectedLanguages,
@@ -5091,7 +5144,7 @@ function GeneratorActionsView(props) {
     setMemoryAidIncludeHookFacts, setMemoryAidIncludeVisuals, setMemoryAidReasoningRequired,
     setMemoryAidReflectionLevel, setMemoryAidSelectionMode, setMemoryAidTypes, setNoText,
     setNoteTakingCustomInstructions, setNoteTakingTemplateType, setOutlineCustomInstructions,
-    setOutlineType, setPersonaCustomInstructions, setQuizCustomInstructions, setQuizItemTypeMix,
+    setOutlineType, setPersonaCustomInstructions, setPersonaRigorLevel, setPersonaConventionsPolicy, setPersonaChoiceCoachingMode, setQuizCustomInstructions, setQuizItemTypeMix,
     setQuizMcqCount, setQuizMode, setQuizReflectionCount, setResourceCount, setShowAIBackendModal,
     setShowCompletedFullPackRows, setShowDirectionsComposer, setShowSessionStartOptions, setShowStemLab,
     setSocialStoryFocus, setSourceTopic, setStandardInputValue, setStemLabTab, setStudentProjectSettings,
@@ -5527,8 +5580,8 @@ function GeneratorActionsView(props) {
                 {expandedTools.includes('persona') && window.AlloModules && window.AlloModules.PersonaPanel && React.createElement(window.AlloModules.PersonaPanel, {
           expandedTools, ListChecks, MessageCircleQuestion, activeView, generatedContent,
           handleGeneratePersonas, handleSetActiveViewToPersona, hasSourceOrAnalysis, isGeneratingPersona, isPersonaFreeResponse,
-          isProcessing, personaCustomInstructions, personaState, setActiveView, setIsPersonaFreeResponse,
-          setPersonaCustomInstructions, t
+          isProcessing, personaCustomInstructions, personaRigorLevel, personaConventionsPolicy, personaChoiceCoachingMode, personaState, setActiveView, setIsPersonaFreeResponse,
+          setPersonaCustomInstructions, setPersonaRigorLevel, setPersonaConventionsPolicy, setPersonaChoiceCoachingMode, t
                 })}
             </div>
             <div style={{display: isGuidedToolVisible('timeline') ? undefined : 'none'}} id="tour-tool-timeline" data-help-key="tool_timeline" className={`rounded-3xl border-2 transition-all motion-reduce:transition-none bg-white overflow-hidden
@@ -5634,7 +5687,8 @@ function GeneratorActionsView(props) {
               {expandedTools.includes('adventure') && window.AlloModules && window.AlloModules.AdventurePanel && React.createElement(window.AlloModules.AdventurePanel, {
           expandedTools, Cloud, CloudOff, Octagon, Package,
           addToast, adventureArtStyle, adventureChanceMode, adventureConsistentCharacters, adventureCustomArtStyle,
-          adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureInputMode, adventureLanguageMode, adventureLanguagePreference,
+          adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureRigorConfig: props.adventureRigorConfig, setAdventureRigorConfig: props.setAdventureRigorConfig, adventureInputMode, adventureLanguageMode, adventureLanguagePreference,
+          gradeLevel: props.gradeLevel, standardsContext: props.standardsContext, standardsInput: props.standardsInput, dokLevel: props.dokLevel,
           adventureState, enableFactionResources, factionResourceMode, globalPoints, handleResumeAdventure,
           handleSetFactionResourceModeToAi, handleSetFactionResourceModeToManual, handleStartAdventure, hasSourceOrAnalysis,
           // Lesson-scoped, so Resume never points at a previous lesson's story.
@@ -6064,7 +6118,7 @@ function SourceInputShellView(props) {
   return (
 <div style={{display: isGuidedToolVisible('source-input') ? undefined : 'none'}} id="tour-input-panel" data-help-key="source_input" className={`bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === 'input' ? 'border-indigo-600 shadow-indigo-500/20' : 'border-slate-200 hover:border-indigo-200'}`}>
             <style>{'.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){#tour-input-panel :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}@media (prefers-reduced-motion:reduce){#tour-input-panel,#tour-input-panel *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'}</style>
-            <div className="border-b border-slate-100 bg-slate-50 p-4">
+            <div className={`border-b border-slate-100 bg-slate-50 ${showWaysIn ? 'p-4' : 'px-3.5 py-2.5'}`}>
               <h2 id="source-ready-title" tabIndex={-1} className="m-0 text-sm font-semibold text-slate-700">
                 <button type="button" aria-expanded={expandedTools.includes('source-input')} onClick={() => toggleTool('source-input')} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600">
                   <span className="flex items-center gap-2"><FileText size={16} /> {isParentMode ? (t('family_start.title') || "Start with your child's reading") : t('tools.source')}</span>
@@ -6254,7 +6308,7 @@ function SourceInputShellView(props) {
           setUniversalGrade: props.setUniversalGrade
             })}
             {/* With a passage, the separate starts come after the source card; with none, they sit in "Other ways to start" above. */}
-            {expandedTools.includes('source-input') && isTeacherMode && sourceStatus !== 'empty' && <div className="m-3"><SourceStartingPointChooser t={t} hasSource={!!(inputText && String(inputText).trim())} handleGenerate={handleGenerate} gradeLevel={gradeLevel} busy={isProcessing || isExtracting || isGeneratingSource} /></div>}
+            {expandedTools.includes('source-input') && isTeacherMode && sourceStatus !== 'empty' && <div className="mx-3 mb-2.5"><SourceStartingPointChooser t={t} hasSource={!!(inputText && String(inputText).trim())} handleGenerate={handleGenerate} gradeLevel={gradeLevel} busy={isProcessing || isExtracting || isGeneratingSource} /></div>}
             {expandedTools.includes('source-input') && isParentMode && isTeacherMode && String(inputText || '').trim().length > 20 && typeof onFamilyAction === 'function' && (
               <div data-help-key="family_source_actions" role="group" aria-label={t('family_start.actions_label') || 'Adapt this reading'} className="flex flex-wrap gap-2 border-t border-slate-200 p-3">
                 {[

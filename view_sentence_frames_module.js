@@ -58,6 +58,88 @@ function isScaffoldParagraphComplete(text, responses) {
   const blanks = scaffoldParagraphParts(text).filter(part => part.responseKey);
   return blanks.length > 0 && blanks.every(part => String((responses || {})[part.responseKey] || '').trim());
 }
+function scaffoldEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function scaffoldAuditDraft(data, responses) {
+  const safeData = data && typeof data === 'object' ? data : {};
+  const resp = responses && typeof responses === 'object' ? responses : {};
+  const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
+  let totalCount = 0;
+  let answeredCount = 0;
+  let assembled = '';
+  const entries = [];
+  if (safeData.mode === 'paragraph' && typeof safeData.text === 'string') {
+    const parts = scaffoldParagraphParts(safeData.text);
+    const blanks = parts.filter(p => p.responseKey);
+    totalCount = blanks.length;
+    blanks.forEach((b, i) => {
+      const val = String(resp[b.responseKey] || '').trim();
+      if (val) answeredCount += 1;
+      entries.push({
+        prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`,
+        response: val
+      });
+    });
+    assembled = serializeScaffoldParagraph(safeData.text, resp, '_____').trim();
+  } else {
+    const items = Array.isArray(safeData.items) ? safeData.items : [];
+    items.forEach((item, idx) => {
+      if (!item || typeof item.text !== 'string' || !item.text.trim()) return;
+      if (item.isSelected === false || item.selected === false) return;
+      totalCount += 1;
+      const ans = String(resp[idx] || '').trim();
+      if (ans) answeredCount += 1;
+      entries.push({
+        prompt: item.text.trim(),
+        response: ans,
+        tier: item.tier || ''
+      });
+    });
+    assembled = entries.filter(e => e.response).map(e => e.prompt.includes('___') ? e.prompt.replace(/_{2,}/, () => e.response) : `${e.prompt} ${e.response}`).join('\n\n');
+  }
+  const studentOnlyText = entries.map(e => e.response).filter(Boolean).join(' ');
+  const wordCount = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean).length : 0;
+  const wordBank = (Array.isArray(safeData.wordBank) ? safeData.wordBank : []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
+  const normCombined = (studentOnlyText + ' ' + assembled).toLowerCase();
+  const usedWordBank = wordBank.filter(w => normCombined.includes(w.toLowerCase()));
+  return {
+    totalCount,
+    answeredCount,
+    completionPct: totalCount > 0 ? Math.round(answeredCount / totalCount * 100) : 0,
+    wordCount,
+    usedWordBank,
+    usedWordBankCount: usedWordBank.length,
+    totalWordBankCount: wordBank.length,
+    hasReasoningOrEvidence: Boolean(studentOnlyText && evidenceRe.test(studentOnlyText)),
+    assembled,
+    entries
+  };
+}
+function scaffoldBuildPortfolioHtml(opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : scaffoldAuditDraft(cfg.data, cfg.responses);
+  const title = String(cfg.title || 'Writing Scaffolds Portfolio');
+  const studentName = String(cfg.studentName || '').trim();
+  const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  const gradingSession = cfg.gradingSession && typeof cfg.gradingSession === 'object' ? cfg.gradingSession : null;
+  const esc = scaffoldEscapeHtml;
+  let exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>` : '';
+  const wbHtml = audit.totalWordBankCount > 0 ? `<p class="wb"><strong>Word Bank Used (${audit.usedWordBankCount}/${audit.totalWordBankCount}):</strong> ${audit.usedWordBank.length ? audit.usedWordBank.map(w => `<span class="chip">${esc(w)}</span>`).join(' ') : 'None yet'}</p>` : '';
+  const itemsHtml = audit.entries.map((e, i) => `<div class="row"><div class="p"><strong>${i + 1}.</strong> ${esc(e.prompt)}</div><div class="r">${e.response ? esc(e.response) : '<em>(Not answered yet)</em>'}</div></div>`).join('');
+  const masteryHtml = gradingSession && gradingSession.feedback && typeof gradingSession.feedback === 'object' ? `<section class="card"><h2>Draft Coaching Summary</h2>${typeof gradingSession.finalScore === 'number' ? `<p><strong>Score:</strong> ${esc(gradingSession.finalScore)}/100</p>` : ''}${gradingSession.feedback.feedback?.strength ? `<p><strong>Strength:</strong> ${esc(gradingSession.feedback.feedback.strength)}</p>` : ''}${gradingSession.feedback.feedback?.improvement ? `<p><strong>Next Step:</strong> ${esc(gradingSession.feedback.feedback.improvement)}</p>` : ''}</section>` : '';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #be123c;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#4c0519}h2{font-size:15px;margin:0 0 10px;color:#881337;border-left:4px solid #e11d48;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.draft{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:#f8fafc;border-left:3px solid #e11d48;padding:12px;border-radius:6px}.wb{font-size:12px;margin:10px 0 0}.chip{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-weight:700;padding:1px 8px;border-radius:999px;margin:2px}.row{border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px}.row:first-child{border-top:none;padding-top:0;margin-top:0}.p{font-size:13px;color:#334155;margin-bottom:4px}.r{white-space:pre-wrap;font-size:13px;background:#f8fafc;padding:8px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#9997;&#65039; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)</span><span><strong>Student Words:</strong> ${audit.wordCount}</span><span>${audit.hasReasoningOrEvidence ? '&#10003; Includes Evidence / Reasoning' : 'Tip: Add reasoning or text evidence'}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header>${overrideHtml}<section class="card"><h2>Assembled Student Draft</h2><div class="draft">${audit.assembled ? esc(audit.assembled) : '(No responses written yet.)'}</div>${wbHtml}</section>${masteryHtml}<section class="card"><h2>Prompt-by-Prompt Responses</h2>${itemsHtml || '<p>No prompts available.</p>'}</section><footer>Generated by AlloFlow Writing Scaffolds &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+}
 function _scaffoldTranslationTarget(artifact) {
   const api = typeof window !== 'undefined' ? window.AlloModules?.TextPipelineHelpers : null;
   if (typeof api?.getArtifactTranslationTarget === 'function') return api.getArtifactTranslationTarget(artifact);
@@ -409,6 +491,35 @@ function SentenceFramesView(props) {
   const assembledDraftText = !isTeacherMode ? assembleStudentDraft() : '';
   const hasAssembledDraft = !isTeacherMode && Boolean(assembledDraftText);
   const currentRespMap = safeRespBucket(generatedContent?.id);
+  const scaffoldDraftAudit = !isTeacherMode ? scaffoldAuditDraft(scaffoldData, currentRespMap) : null;
+  const handleDownloadWritingPortfolio = () => {
+    if (!scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0) return;
+    const html = scaffoldBuildPortfolioHtml({
+      studentName: props.studentName || '',
+      title: generatedContent?.title || label('scaffolds.default_title', 'Writing Scaffolds'),
+      data: scaffoldData,
+      responses: currentRespMap,
+      audit: scaffoldDraftAudit,
+      gradingSession: isSessionOpen || gradingSession?.feedback ? gradingSession : null
+    });
+    const slug = String(generatedContent?.title || 'writing-scaffolds').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'writing-scaffolds';
+    const blob = new Blob([html], {
+      type: 'text/html;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `writing-portfolio-${slug}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    }, 1000);
+    announceScaffold(label('scaffolds.portfolio_downloaded_sr', 'Writing portfolio HTML downloaded.'));
+  };
   const draftStats = (() => {
     if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
       const blanks = scaffoldParagraphParts(scaffoldData.text).filter(p => p.responseKey);
@@ -558,7 +669,15 @@ function SentenceFramesView(props) {
   }) : /*#__PURE__*/React.createElement(Copy, {
     size: 12,
     "aria-hidden": "true"
-  }), draftCopied ? label('common.copied', 'Copied!') : label('scaffolds.copy_draft', 'Copy my draft')), textAiUsable && /*#__PURE__*/React.createElement("button", {
+  }), draftCopied ? label('common.copied', 'Copied!') : label('scaffolds.copy_draft', 'Copy my draft')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-scaffolds-download-portfolio": true,
+    disabled: !scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0,
+    onClick: handleDownloadWritingPortfolio,
+    className: "min-h-11 flex items-center gap-1 text-xs font-bold text-indigo-800 bg-white border border-indigo-300 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2",
+    title: label('scaffolds.download_portfolio_title', 'Download an offline-safe HTML writing portfolio'),
+    "aria-label": label('scaffolds.download_portfolio_aria', 'Download writing portfolio HTML')
+  }, "📄 ", label('scaffolds.download_portfolio', 'Download Portfolio')), textAiUsable && /*#__PURE__*/React.createElement("button", {
     ref: gradingTriggerRef,
     type: "button",
     onClick: () => {
@@ -599,7 +718,16 @@ function SentenceFramesView(props) {
   }), !isTeacherMode && textAiUsable && /*#__PURE__*/React.createElement("p", {
     "data-scaffold-feedback-purpose": true,
     className: "text-sm text-slate-700"
-  }, label('scaffolds.feedback_purpose', 'Get AI feedback on your draft. This does not submit your work to your teacher.')), wordBank.length > 0 && /*#__PURE__*/React.createElement("section", {
+  }, label('scaffolds.feedback_purpose', 'Get AI feedback on your draft. This does not submit your work to your teacher.')), !isTeacherMode && scaffoldDraftAudit && scaffoldDraftAudit.answeredCount > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-scaffolds-evidence-chip": true,
+    className: "flex flex-wrap items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs text-rose-950"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-bold"
+  }, "✓ ", scaffoldDraftAudit.answeredCount, "/", scaffoldDraftAudit.totalCount, " ", label('scaffolds.completed_short', 'completed'), " (", scaffoldDraftAudit.wordCount, " ", label('scaffolds.words_short', 'words'), ")"), scaffoldDraftAudit.hasReasoningOrEvidence && /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 font-bold text-emerald-900"
+  }, "✓ ", label('scaffolds.reasoning_detected', 'Evidence / reasoning included')), /*#__PURE__*/React.createElement("span", {
+    className: "text-slate-600"
+  }, label('scaffolds.udl_conventions_note', 'UDL: ideas & reasoning only (0% spelling penalty)'))), wordBank.length > 0 && /*#__PURE__*/React.createElement("section", {
     "data-scaffold-word-bank": true,
     "aria-labelledby": wordBankHeadingId,
     className: "bg-amber-50 border border-amber-200 rounded-xl p-4"
@@ -615,7 +743,7 @@ function SentenceFramesView(props) {
     className: `text-xs font-bold px-2 py-0.5 rounded-full border ${usedWordBankCount === wordBank.length ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-amber-900 border-amber-300'}`
   }, label('scaffolds.word_bank_used_count', '{used}/{total} used').replace('{used}', String(usedWordBankCount)).replace('{total}', String(wordBank.length)))), !isTeacherMode && !effectiveEditingScaffolds && /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-medium text-amber-800"
-  }, label('scaffolds.word_bank_hint', 'Click a word to insert it'))), /*#__PURE__*/React.createElement("ul", {
+  }, label('scaffolds.word_bank_hint', 'Click a word to insert it into your active response box'))), /*#__PURE__*/React.createElement("ul", {
     className: "flex flex-wrap gap-2"
   }, wordBank.map((word, i) => {
     const used = !isTeacherMode && !effectiveEditingScaffolds && isWordBankTermUsed(word);
@@ -663,7 +791,10 @@ function SentenceFramesView(props) {
       announceScaffold(label('scaffolds.tier_filter_one_sr', 'Showing {tier} writing supports').replace('{tier}', label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1])));
     },
     className: `min-h-11 px-3 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${effectiveTierFilter === tierKey ? 'bg-rose-700 text-white border-rose-700' : TIER_CLASSES[tierKey] + ' hover:opacity-90'}`
-  }, label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1]), " (", tierCounts[tierKey], ")"))), isSessionOpen && (typeof DraftFeedbackInterface === 'function' || !!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object') ? (() => {
+  }, label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1]), " (", tierCounts[tierKey], ")")), effectiveTierFilter !== 'all' && /*#__PURE__*/React.createElement("span", {
+    "data-scaffolds-tier-active": "true",
+    className: "text-xs font-medium text-slate-600"
+  }, label('scaffolds.tier_filter_active_hint', 'Showing {tier} level only — choose All to see every frame.').replace('{tier}', label(TIER_LABELS[effectiveTierFilter][0], TIER_LABELS[effectiveTierFilter][1])))), isSessionOpen && (typeof DraftFeedbackInterface === 'function' || !!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object') ? (() => {
     const feedbackNode = /*#__PURE__*/React.createElement(DraftFeedbackInterface, {
       status: gradingSession.status,
       draftText: gradingSession.draftText,
@@ -972,6 +1103,13 @@ function SentenceFramesView(props) {
 SentenceFramesView.paragraphParts = scaffoldParagraphParts;
 SentenceFramesView.serializeParagraph = serializeScaffoldParagraph;
 SentenceFramesView.isParagraphComplete = isScaffoldParagraphComplete;
+SentenceFramesView.helpers = {
+  scaffoldParagraphParts,
+  serializeScaffoldParagraph,
+  isScaffoldParagraphComplete,
+  scaffoldAuditDraft,
+  scaffoldBuildPortfolioHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.SentenceFramesView = SentenceFramesView;

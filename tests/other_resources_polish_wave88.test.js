@@ -119,10 +119,10 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
     localStorage.clear();
   });
 
-  it('1. meeting_docs_module.js: 4-way mirror, 25/25 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
+  it('1. meeting_docs_module.js: 4-way mirror, 27/27 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
     assertFourWayParity('meeting_docs_module.js');
     const audit = auditModuleAst('meeting_docs_module.js');
-    expect(audit.reactBtnTotal).toBe(25);
+    expect(audit.reactBtnTotal).toBe(27);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -181,10 +181,10 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('2. view_directions_composer_module.js: 4-way mirror, 15/15 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('2. view_directions_composer_module.js: 4-way mirror, 17/17 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_directions_composer_module.js');
     const audit = auditModuleAst('view_directions_composer_module.js');
-    expect(audit.reactBtnTotal).toBe(15);
+    expect(audit.reactBtnTotal).toBe(17);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -256,10 +256,10 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
     expect(closeSpy).toHaveBeenCalledWith(false);
   });
 
-  it('3. udl_walkthrough_module.js: 4-way mirror, 33/33 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
+  it('3. udl_walkthrough_module.js: 4-way mirror, 35/35 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
     assertFourWayParity('udl_walkthrough_module.js');
     const audit = auditModuleAst('udl_walkthrough_module.js');
-    expect(audit.reactBtnTotal).toBe(33);
+    expect(audit.reactBtnTotal).toBe(35);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -317,10 +317,10 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('4. quickstart_module.js: 4-way mirror, 46/46 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('4. quickstart_module.js: 4-way mirror, 48/48 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('quickstart_module.js');
     const audit = auditModuleAst('quickstart_module.js');
-    expect(audit.reactBtnTotal).toBe(46);
+    expect(audit.reactBtnTotal).toBe(48);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

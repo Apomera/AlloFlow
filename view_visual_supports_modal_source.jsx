@@ -36,6 +36,10 @@ function _ensureVisualSupportsA11yCss() {
     '[data-visual-supports-modal="true"] button,[data-visual-supports-modal="true"] a,[data-visual-supports-modal="true"] summary,[data-visual-supports-modal="true"] [role="tab"],[data-visual-supports-modal="true"] [role="button"],[data-visual-supports-modal="true"] input,[data-visual-supports-modal="true"] select,[data-visual-supports-modal="true"] textarea{touch-action:manipulation}' +
     '[data-visual-supports-modal="true"] :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}' +
     '@media (forced-colors: active){[data-visual-supports-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '[data-visual-supports-modal="true"] .vs-modal-header{background:linear-gradient(135deg,#7c3aed 0%,#4338ca 100%)}' +
+    '.theme-contrast [data-visual-supports-modal="true"] .vs-modal-header,[data-visual-supports-modal="true"][data-reading-theme="highContrast"] .vs-modal-header{background:#000000 !important;border-bottom:2px solid #ffff00 !important;color:#ffff00 !important}' +
+    '.theme-contrast [data-visual-supports-modal="true"] :focus-visible,[data-visual-supports-modal="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+    '[data-visual-supports-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background-color:var(--allo-rt-bg,#ffffff) !important;color:var(--allo-rt-ink,#0f172a) !important}' +
     '@media (prefers-reduced-motion: reduce){[data-visual-supports-modal="true"],[data-visual-supports-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -114,7 +118,7 @@ function PausableImage(props) {
           role="img"
           aria-label={tr('paused_label', 'Paused animation: {name}', { name })}
           className="bg-slate-50 text-slate-600"
-          style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}
+          style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem' }}
         >⏸</span>
       )}
       {isAnimated && (
@@ -274,7 +278,7 @@ function persistVisualScheduleProgress(profileId, scheduleId, nextNowId, nextCom
 
 
 function VisualSupportBoardCard(props) {
-  const { board, cardIndex, categoryBackgrounds, pauseAnimations, onSpeak } = props;
+  const { board, cardIndex, categoryBackgrounds, pauseAnimations, onSpeak, onStopSpeak, speakingKey, bt } = props;
   const tr = props.tr || function (key, fallback, params) { return vsTr(null, key, fallback, params); };
   const [activeCategory, setActiveCategory] = React.useState('all');
   const [phraseOpen, setPhraseOpen] = React.useState(false);
@@ -294,10 +298,14 @@ function VisualSupportBoardCard(props) {
   const addPhraseWord = (word) => {
     setPhraseWords((prev) => (prev.length >= 12 ? prev : prev.concat({ id: word.id + '-' + prev.length, label: word.label })));
   };
+  const phraseSpeakKey = 'phrase-' + cardIndex;
+  const isSpeakingPhrase = speakingKey === phraseSpeakKey;
+  const btx = typeof bt === 'function' ? bt : (s) => s;
   const speakPhrase = () => {
+    if (isSpeakingPhrase && typeof onStopSpeak === 'function') { onStopSpeak(); return; }
     const joined = phraseWords.map((w) => w.label).join(' ').trim();
     if (!joined) return;
-    onSpeak(joined, tr('phrase_description', 'built phrase'));
+    onSpeak(joined, tr('phrase_description', 'built phrase'), phraseSpeakKey);
   };
   return (
     <section className="border border-slate-400 rounded-xl overflow-hidden" aria-labelledby={'visual-support-board-' + cardIndex}>
@@ -348,10 +356,10 @@ function VisualSupportBoardCard(props) {
         </div>
       )}
       {phraseOpen && (
-        <div data-vs-phrase-strip="true" className="mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
+        <div data-vs-phrase-strip="true" data-help-key="visual_supports_phrase_strip" className="mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5 min-h-[2.25rem]">
             {phraseWords.length === 0
-              ? <span className="text-xs text-purple-900">{tr('phrase_empty_hint', 'Choose "+ Add" on symbols below to build a phrase to speak aloud.')}</span>
+              ? <span className="text-xs text-purple-900">{btx(tr('phrase_empty_hint', 'Choose "+ Add" on symbols below to build a phrase to speak aloud.'))}</span>
               : phraseWords.map((entry, idx) => (
                 <span key={entry.id} data-vs-phrase-chip={idx} className="inline-flex items-center rounded-lg border border-purple-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800">{entry.label}</span>
               ))}
@@ -360,11 +368,12 @@ function VisualSupportBoardCard(props) {
             <button
               type="button"
               data-vs-phrase-speak="true"
-              disabled={phraseWords.length === 0}
+              aria-pressed={isSpeakingPhrase}
+              disabled={phraseWords.length === 0 && !isSpeakingPhrase}
               onClick={speakPhrase}
               className="min-h-11 rounded-lg bg-purple-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-800 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700"
             >
-              🔊 {tr('speak_phrase', 'Speak phrase')}
+              {isSpeakingPhrase ? '⏹ ' + tr('stop', 'Stop') : '🔊 ' + tr('speak_phrase', 'Speak phrase')}
             </button>
             <button
               type="button"
@@ -388,7 +397,7 @@ function VisualSupportBoardCard(props) {
         </div>
       )}
       {board.words.length === 0
-        ? <p className="p-4 text-sm text-slate-600" role="status">{tr('board_empty', 'This board has no symbols yet.')}</p>
+        ? <p className="p-4 text-sm text-slate-600" role="status">{btx(tr('board_empty', 'This board has no symbols yet.'))}</p>
         : <div className="p-3" role="list" aria-label={tr('board_symbols', '{title} symbols', { title: board.title })} style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(88px, 1fr))', gap:8}}>
             {filteredWords.map((word, wordIndex) => {
               const catClass = word.category === 'noun'
@@ -402,10 +411,25 @@ function VisualSupportBoardCard(props) {
               <div key={word.id + '-' + wordIndex} role="listitem" className={catClass + ' rounded-lg p-2 min-w-0 flex flex-col items-center gap-1.5'}>
                 {word.image
                   ? <PausableImage src={word.image} alt={word.label} globalPaused={pauseAnimations} tr={tr} style={{width:64,height:64}}/>
-                  : <div aria-hidden="true" className="w-16 h-16 flex items-center justify-center text-3xl text-slate-500">?</div>}
+                  : <div aria-hidden="true" className="w-16 h-16 flex items-center justify-center text-2xl text-slate-500">🖼️</div>}
                 <span className="text-xs font-bold text-center text-slate-900 leading-snug" style={{overflowWrap:'anywhere'}}>{word.label}</span>
                 <div className="flex flex-wrap items-center justify-center gap-1">
-                  <button type="button" onClick={() => onSpeak(word.label, word.label)} aria-label={tr('read_symbol', 'Read symbol aloud: {label}', { label: word.label })} className="min-h-11 min-w-11 px-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" title={tr('read_symbol_title', 'Read symbol aloud')}>{tr('read', 'Read')}</button>
+                  {(() => {
+                    const symKey = 'sym-' + cardIndex + '-' + wordIndex;
+                    const isSymSpeaking = speakingKey === symKey;
+                    return (
+                      <button
+                        type="button"
+                        aria-pressed={isSymSpeaking}
+                        onClick={() => (isSymSpeaking && typeof onStopSpeak === 'function') ? onStopSpeak() : onSpeak(word.label, word.label, symKey)}
+                        aria-label={isSymSpeaking ? tr('stop_reading_symbol', 'Stop reading {label}', { label: word.label }) : tr('read_symbol', 'Read symbol aloud: {label}', { label: word.label })}
+                        className={'min-h-11 min-w-11 px-2 rounded-lg border text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700 ' + (isSymSpeaking ? 'border-purple-700 bg-purple-700 text-white hover:bg-purple-800' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
+                        title={isSymSpeaking ? tr('stop', 'Stop') : tr('read_symbol_title', 'Read symbol aloud')}
+                      >
+                        {isSymSpeaking ? '⏹ ' + tr('stop', 'Stop') : tr('read', 'Read')}
+                      </button>
+                    );
+                  })()}
                   {phraseOpen && (
                     <button
                       type="button"
@@ -436,7 +460,12 @@ function getInitialScheduleProgress(schedule) {
 }
 
 function VisualSupportScheduleCard(props) {
-  const { schedule, cardIndex, progress, pauseAnimations, onSpeak, onSetCurrent, onToggleComplete, onResetSchedule } = props;
+  const { schedule, cardIndex, progress, pauseAnimations, onSpeak, onStopSpeak, speakingKey, bt, onSetCurrent, onToggleComplete, onResetSchedule } = props;
+  const btx = typeof bt === 'function' ? bt : (s) => s;
+  const schedAllKey = 'sched-all-' + cardIndex;
+  const isSpeakingAll = speakingKey === schedAllKey;
+  const schedFtKey = 'sched-ft-' + cardIndex;
+  const isSpeakingFt = speakingKey === schedFtKey;
   const tr = props.tr || function (key, fallback, params) { return vsTr(null, key, fallback, params); };
   const [focusNowNext, setFocusNowNext] = React.useState(false);
   const [armReset, setArmReset] = React.useState(false);
@@ -481,6 +510,7 @@ function VisualSupportScheduleCard(props) {
               <button
                 type="button"
                 data-vs-first-then-toggle="true"
+                data-help-key="visual_supports_first_then"
                 aria-pressed={focusNowNext}
                 onClick={() => setFocusNowNext((v) => !v)}
                 className={'min-h-11 px-3 rounded-lg border text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700 ' + (focusNowNext ? 'border-purple-700 bg-purple-700 text-white hover:bg-purple-800' : 'border-purple-300 bg-white text-purple-800 hover:bg-purple-50')}
@@ -489,7 +519,17 @@ function VisualSupportScheduleCard(props) {
               </button>
             )}
             {schedule.items.length > 0 && (
-              <button type="button" onClick={() => onSpeak(schedule.items.map((item, index) => tr('step_spoken', 'Step {n}: {label}', { n: index + 1, label: item.label })).join('. '), schedule.title)} className="min-h-11 px-3 rounded-lg border border-purple-300 bg-white text-xs font-semibold text-purple-800 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" aria-label={tr('read_all_steps', 'Read all steps in {title}', { title: schedule.title })}>{tr('read_all', 'Read all')}</button>
+              <button
+                type="button"
+                aria-pressed={isSpeakingAll}
+                onClick={() => (isSpeakingAll && typeof onStopSpeak === 'function')
+                  ? onStopSpeak()
+                  : onSpeak(schedule.items.map((item, index) => tr('step_spoken', 'Step {n}: {label}', { n: index + 1, label: item.label })).join('. '), schedule.title, schedAllKey)}
+                className={'min-h-11 px-3 rounded-lg border text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700 ' + (isSpeakingAll ? 'border-purple-700 bg-purple-700 text-white hover:bg-purple-800' : 'border-purple-300 bg-white text-purple-800 hover:bg-purple-50')}
+                aria-label={isSpeakingAll ? tr('stop_reading_steps', 'Stop reading {title}', { title: schedule.title }) : tr('read_all_steps', 'Read all steps in {title}', { title: schedule.title })}
+              >
+                {isSpeakingAll ? '⏹ ' + tr('stop', 'Stop') : tr('read_all', 'Read all')}
+              </button>
             )}
             {completedCount > 0 && typeof onResetSchedule === 'function' && (
               armReset ? (
@@ -539,7 +579,7 @@ function VisualSupportScheduleCard(props) {
         )}
       </div>
       {schedule.items.length === 0
-        ? <p className="p-4 text-sm text-slate-600" role="status">{tr('schedule_empty', 'This schedule has no steps yet.')}</p>
+        ? <p className="p-4 text-sm text-slate-600" role="status">{btx(tr('schedule_empty', 'This schedule has no steps yet.'))}</p>
         : focusNowNext && schedule.items.length >= 2
           ? (
             <div data-vs-first-then-view="true" className="p-4 space-y-3 bg-purple-50/40">
@@ -553,7 +593,7 @@ function VisualSupportScheduleCard(props) {
                       <div className="w-full h-28 border border-slate-300 rounded-xl overflow-hidden flex items-center justify-center bg-slate-50">
                         {nowItem.image
                           ? <PausableImage src={nowItem.image} alt={nowItem.label} globalPaused={pauseAnimations} tr={tr} style={{width:'100%',height:'100%'}}/>
-                          : <span aria-hidden="true" className="text-3xl text-slate-500">{allDone ? '✓' : '?'}</span>}
+                          : <span aria-hidden="true" className="text-2xl text-slate-500">{allDone ? '✓' : '🖼️'}</span>}
                       </div>
                       <p className="text-base font-bold text-slate-900">{nowItem.label}</p>
                       {!completed[currentStep] ? (
@@ -580,14 +620,14 @@ function VisualSupportScheduleCard(props) {
                       <div className="w-full h-28 border border-slate-300 rounded-xl overflow-hidden flex items-center justify-center bg-slate-50">
                         {nextItem.image
                           ? <PausableImage src={nextItem.image} alt={nextItem.label} globalPaused={pauseAnimations} tr={tr} style={{width:'100%',height:'100%'}}/>
-                          : <span aria-hidden="true" className="text-3xl text-slate-500">?</span>}
+                          : <span aria-hidden="true" className="text-2xl text-slate-500">🖼️</span>}
                       </div>
                       <p className="text-base font-bold text-slate-800">{nextItem.label}</p>
                     </>
                   ) : (
                     <div className="flex-1 flex flex-col items-center justify-center py-6 text-emerald-800">
                       <span aria-hidden="true" className="text-3xl mb-1">🎉</span>
-                      <p className="text-sm font-bold">{allDone ? tr('schedule_all_complete', 'Every step is complete!') : tr('last_step_hint', 'Final step — all done after this!')}</p>
+                      <p className="text-sm font-bold">{btx(allDone ? tr('schedule_all_complete', 'Every step is complete!') : tr('last_step_hint', 'Final step — all done after this!'))}</p>
                     </div>
                   )}
                 </div>
@@ -596,35 +636,37 @@ function VisualSupportScheduleCard(props) {
                 <button
                   type="button"
                   data-vs-read-now-next="true"
+                  aria-pressed={isSpeakingFt}
                   onClick={() => {
+                    if (isSpeakingFt && typeof onStopSpeak === 'function') { onStopSpeak(); return; }
                     const spoken = nextItem
                       ? tr('read_first_then_both', 'First: {now}. Then: {next}.', { now: nowItem ? nowItem.label : '', next: nextItem.label })
                       : tr('read_first_only', 'Now: {now}.', { now: nowItem ? nowItem.label : '' });
-                    onSpeak(spoken, schedule.title);
+                    onSpeak(spoken, schedule.title, schedFtKey);
                   }}
-                  className="min-h-11 rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-xs font-semibold text-purple-800 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700"
+                  className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700 ' + (isSpeakingFt ? 'border-purple-700 bg-purple-700 text-white hover:bg-purple-800' : 'border-purple-300 bg-white text-purple-800 hover:bg-purple-50')}
                 >
-                  🔊 {tr('read_now_next', 'Read First & Then')}
+                  {isSpeakingFt ? '⏹ ' + tr('stop', 'Stop') : '🔊 ' + tr('read_now_next', 'Read First & Then')}
                 </button>
               </div>
             </div>
           )
-        : <ol role="list" aria-label={tr('schedule_steps', '{title} ordered steps', { title: schedule.title })} className="p-3" style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(138px, 1fr))', gap:10}}>
+        : <ol role="list" data-help-key="visual_supports_schedule_steps" aria-label={tr('schedule_steps', '{title} ordered steps', { title: schedule.title })} className="p-3" style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(138px, 1fr))', gap:10}}>
             {schedule.items.map((item, itemIndex) => {
               const isCurrent = itemIndex === currentStep;
               const isComplete = !!completed[itemIndex];
               return (
                 <li key={item.id + '-' + itemIndex} aria-current={isCurrent ? 'step' : undefined} className={(isCurrent ? 'border-[3px] border-purple-600 ' : 'border-2 border-slate-300 ') + (isComplete ? 'bg-emerald-50' : (isCurrent ? 'bg-purple-50' : 'bg-white')) + ' rounded-xl p-2 min-w-0 flex flex-col items-stretch gap-2'}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className={'text-[11px] font-extrabold ' + (isCurrent ? 'text-purple-800' : 'text-slate-700')}>{tr('step_badge', 'STEP {n}', { n: itemIndex + 1 })}</span>
-                    <span className={'text-[11px] font-extrabold ' + (isComplete ? 'text-emerald-800' : (isCurrent ? 'text-purple-800' : 'text-slate-600'))}>{isComplete ? tr('done', 'DONE') : (isCurrent ? tr('now', 'NOW') : tr('next', 'NEXT'))}</span>
+                    <span className={'text-xs font-extrabold ' + (isCurrent ? 'text-purple-800' : 'text-slate-700')}>{tr('step_badge', 'STEP {n}', { n: itemIndex + 1 })}</span>
+                    <span className={'text-xs font-extrabold ' + (isComplete ? 'text-emerald-800' : (isCurrent ? 'text-purple-800' : 'text-slate-600'))}>{isComplete ? tr('done', 'DONE') : (isCurrent ? tr('now', 'NOW') : tr('next', 'NEXT'))}</span>
                   </div>
                   <div className="w-full h-24 border border-slate-300 rounded-lg overflow-hidden flex items-center justify-center bg-slate-50">
                     {item.image
                       ? <PausableImage src={item.image} alt={item.label} globalPaused={pauseAnimations} tr={tr} style={{width:'100%',height:'100%'}}/>
-                      : <span aria-hidden="true" className="text-3xl text-slate-500">?</span>}
+                      : <span aria-hidden="true" className="text-2xl text-slate-500">🖼️</span>}
                   </div>
-                  <span className="text-[13px] font-bold text-center text-slate-900 leading-snug" style={{overflowWrap:'anywhere'}}>{item.label}</span>
+                  <span className="text-sm font-bold text-center text-slate-900 leading-snug" style={{overflowWrap:'anywhere'}}>{item.label}</span>
                   <div className="flex flex-col gap-1 mt-auto">
                     <button type="button" onClick={() => onSetCurrent(schedule, itemIndex)} disabled={isCurrent} className="min-h-11 rounded-lg border border-purple-300 bg-white px-2 text-xs font-semibold text-purple-800 disabled:bg-purple-100 disabled:text-purple-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" aria-label={isCurrent ? tr('is_current', '{label} is the current step', { label: item.label }) : tr('make_current', 'Make {label} the current step', { label: item.label })}>{isCurrent ? tr('current_step', 'Current step') : tr('set_now', 'Set as now')}</button>
                     <button type="button" onClick={() => onToggleComplete(schedule, itemIndex)} aria-pressed={isComplete} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-2 text-xs font-semibold text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">{isComplete ? tr('mark_not_done', 'Mark not done') : tr('mark_done', 'Mark done')}</button>
@@ -642,6 +684,23 @@ function VisualSupportsModal(props) {
   const tRef = React.useRef(props.t);
   tRef.current = props.t;
   const tr = function (key, fallback, params) { return vsTr(tRef.current, key, fallback, params); };
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = React.useState(function () {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = function () {
+    return typeof window !== 'undefined' && (
+      (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+      !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+    );
+  };
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [speakingKey, setSpeakingKey] = React.useState('');
+  const speakingKeyRef = React.useRef('');
   // Roving-tabindex arrow-key handler for the Boards/Schedules tablist. Must
   // live HERE (vsTab/setVsTab scope) — it was accidentally defined inside
   // PausableImage, leaving the JSX reference below a free variable that
@@ -724,6 +783,7 @@ function VisualSupportsModal(props) {
     (first || dialog).focus();
     const onKeyDown = function (event) {
       if (!dialog.isConnected || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -818,26 +878,73 @@ function VisualSupportsModal(props) {
   }, [vsSchedules, normalizedQuery]);
 
   const vsMountedRef = React.useRef(true);
+  const stopSupportSpeech = React.useCallback(function () {
+    speakingKeyRef.current = '';
+    if (vsMountedRef.current) setSpeakingKey('');
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
   React.useEffect(function () {
     vsMountedRef.current = true;
+    const syncReading = function (e) {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = function () {
+      try {
+        const muted = (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) || window.__alloMuted === true;
+        if (muted && speakingKeyRef.current) stopSupportSpeech();
+      } catch (_) {}
+    };
+    const onSpeechState = function (e) {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
+        speakingKeyRef.current = '';
+        if (vsMountedRef.current) setSpeakingKey('');
+      }
+    };
+    syncReading();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncReading);
+      window.addEventListener('alloflow:module-registry-changed', syncReading);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
     return function () {
       vsMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+        window.removeEventListener('alloflow:module-registry-changed', syncReading);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
       try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
       try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
     };
-  }, []);
+  }, [stopSupportSpeech]);
 
-  const speakSupportText = React.useCallback(function (text, description) {
+  const speakSupportText = React.useCallback(function (text, description, speakKey) {
     const cleanText = visualSupportText(text, '');
     if (!cleanText) return;
     try {
       if ((typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) || window.__alloMuted === true) {
-        if (vsMountedRef.current) setStatusMessage('');
+        speakingKeyRef.current = '';
+        if (vsMountedRef.current) { setSpeakingKey(''); setStatusMessage(''); }
         return;
       }
     } catch (_) {}
+    const activeKey = speakKey || cleanText;
     const say = function (key, fallback, params) { return vsTr(tRef.current, key, fallback, params); };
-    if (vsMountedRef.current) setStatusMessage(say('reading', 'Reading {name}', { name: description || cleanText }));
+    speakingKeyRef.current = activeKey;
+    if (vsMountedRef.current) {
+      setSpeakingKey(activeKey);
+      setStatusMessage(say('reading', 'Reading {name}', { name: description || cleanText }));
+    }
     const langHint = props.language
       || (typeof window !== 'undefined' && (window.__alloVoiceLang || window.__alloTextLanguage))
       || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang)
@@ -850,16 +957,21 @@ function VisualSupportsModal(props) {
           reason: 'visual-supports',
         })).then(function (id) {
           if (!vsMountedRef.current) return;
+          if (speakingKeyRef.current === activeKey) { speakingKeyRef.current = ''; setSpeakingKey(''); }
           setStatusMessage(id != null
             ? say('finished_reading', 'Finished reading {name}', { name: description || cleanText })
             : say('read_failed', 'Could not read that support aloud.'));
         }).catch(function () {
-          if (vsMountedRef.current) setStatusMessage(say('read_failed', 'Could not read that support aloud.'));
+          if (vsMountedRef.current) {
+            if (speakingKeyRef.current === activeKey) { speakingKeyRef.current = ''; setSpeakingKey(''); }
+            setStatusMessage(say('read_failed', 'Could not read that support aloud.'));
+          }
         });
         return;
       }
       if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
-        if (vsMountedRef.current) setStatusMessage(say('read_unavailable', 'Read aloud is not available in this browser.'));
+        speakingKeyRef.current = '';
+        if (vsMountedRef.current) { setSpeakingKey(''); setStatusMessage(say('read_unavailable', 'Read aloud is not available in this browser.')); }
         return;
       }
       window.speechSynthesis.cancel();
@@ -869,11 +981,22 @@ function VisualSupportsModal(props) {
       if (Number.isFinite(rate) && rate > 0) utterance.rate = Math.max(0.5, Math.min(2, rate));
       const volume = Number(typeof window !== 'undefined' ? window.__alloVoiceVolume : NaN);
       if (Number.isFinite(volume)) utterance.volume = Math.max(0, Math.min(1, volume));
-      utterance.onend = function () { if (vsMountedRef.current) setStatusMessage(say('finished_reading', 'Finished reading {name}', { name: description || cleanText })); };
-      utterance.onerror = function () { if (vsMountedRef.current) setStatusMessage(say('read_failed', 'Could not read that support aloud.')); };
+      utterance.onend = function () {
+        if (vsMountedRef.current) {
+          if (speakingKeyRef.current === activeKey) { speakingKeyRef.current = ''; setSpeakingKey(''); }
+          setStatusMessage(say('finished_reading', 'Finished reading {name}', { name: description || cleanText }));
+        }
+      };
+      utterance.onerror = function () {
+        if (vsMountedRef.current) {
+          if (speakingKeyRef.current === activeKey) { speakingKeyRef.current = ''; setSpeakingKey(''); }
+          setStatusMessage(say('read_failed', 'Could not read that support aloud.'));
+        }
+      };
       window.speechSynthesis.speak(utterance);
     } catch (e) {
-      if (vsMountedRef.current) setStatusMessage(say('read_failed', 'Could not read that support aloud.'));
+      speakingKeyRef.current = '';
+      if (vsMountedRef.current) { setSpeakingKey(''); setStatusMessage(say('read_failed', 'Could not read that support aloud.')); }
     }
   }, [props.language]);
 
@@ -1000,38 +1123,56 @@ function VisualSupportsModal(props) {
               if (startedOnBackdrop && e.target === e.currentTarget) setShowVisualSupports(false);
             }}
           >
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="visual-supports-title" data-visual-supports-modal="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-purple-600 focus:ring-offset-2" onClick={e => e.stopPropagation()}>
-              <div style={{background: 'linear-gradient(135deg, #7c3aed 0%, #4338ca 100%)'}} className="p-4 flex items-center justify-between flex-shrink-0">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="visual-supports-title" data-visual-supports-modal="true" data-help-key="visual_supports_modal" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-purple-600 focus:ring-offset-2" onClick={e => e.stopPropagation()}>
+              <div className="vs-modal-header bg-indigo-700 p-4 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
                 <div>
                   <h2 id="visual-supports-title" className="text-white font-bold text-lg"><span aria-hidden="true">🖼️ </span>{tr('title', 'Visual Supports')}</h2>
-                  <p className="text-purple-200 text-xs mt-0.5">{tr('subtitle', 'Your saved boards & schedules')}</p>
+                  <p className="text-purple-100 text-xs mt-0.5">{bt(tr('subtitle', 'Your saved boards & schedules'))}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  {rsReady && (
+                    <button
+                      type="button"
+                      data-vs-reading-settings="true"
+                      aria-haspopup="dialog"
+                      aria-label={vsTr(tRef.current, 'reading_settings', 'Reading & Display Settings')}
+                      title={vsTr(tRef.current, 'reading_settings', 'Reading & Display Settings')}
+                      onClick={(e) => {
+                        const opts = { opener: e.currentTarget, container: dialogRef.current, t: tRef.current };
+                        if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                        else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                      }}
+                      className="min-h-11 min-w-11 px-2.5 text-white text-xs font-black rounded-md bg-white/15 hover:bg-white/25 border border-white/30 inline-flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <span aria-hidden="true">Aa</span>
+                    </button>
+                  )}
                   <button
                     type="button"
+                    data-help-key="visual_supports_pause_motion"
                     onClick={() => setPauseAnim(p => !p)}
                     aria-pressed={pauseAnim}
                     title={pauseAnim ? tr('resume_all_title', 'Resume all animated images') : tr('pause_all_title', 'Pause all animated images')}
-                    className="min-h-11 text-white/90 hover:text-white text-[11px] font-semibold px-3 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="min-h-11 text-white hover:text-white text-xs font-semibold px-3 py-2 rounded-md bg-white/15 hover:bg-white/25 border border-white/30 flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <span aria-hidden="true">{pauseAnim ? '▶' : '⏸'}</span>
                     <span>{pauseAnim ? tr('resume_animations', 'Resume animations') : tr('pause_animations', 'Pause animations')}</span>
                   </button>
-                  <button type="button" onClick={() => setShowVisualSupports(false)} aria-label={tr('close', 'Close Visual Supports')} className="min-h-11 min-w-11 text-white/80 hover:text-white text-2xl font-bold flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">×</button>
+                  <button type="button" onClick={() => setShowVisualSupports(false)} aria-label={tr('close', 'Close Visual Supports')} className="min-h-11 min-w-11 text-white/90 hover:text-white text-2xl font-bold flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">×</button>
                 </div>
               </div>
-              <div className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0" role="tablist" aria-label={tr('type_label', 'Visual support type')}>
-                <button type="button" id="visual-supports-tab-boards" role="tab" aria-selected={vsTab === 'boards'} aria-controls="visual-supports-panel-boards" tabIndex={vsTab === 'boards' ? 0 : -1} onKeyDown={handleTabKeyDown} onClick={() => setVsTab('boards')} className={`flex-1 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === 'boards' ? 'text-purple-700 border-b-2 border-purple-600 bg-white' : 'text-slate-600 hover:text-slate-700'}`}>
+              <div data-help-key="visual_supports_tabs" className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0" role="tablist" aria-label={tr('type_label', 'Visual support type')}>
+                <button type="button" id="visual-supports-tab-boards" role="tab" aria-selected={vsTab === 'boards'} aria-controls="visual-supports-panel-boards" tabIndex={vsTab === 'boards' ? 0 : -1} onKeyDown={handleTabKeyDown} onClick={() => setVsTab('boards')} className={`flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === 'boards' ? 'text-purple-700 border-b-2 border-purple-600 bg-white' : 'text-slate-600 hover:text-slate-700'}`}>
                   📋 {tr('boards_tab', 'Boards ({count})', { count: vsBoards.length })}
                 </button>
-                <button type="button" id="visual-supports-tab-schedules" role="tab" aria-selected={vsTab === 'schedules'} aria-controls="visual-supports-panel-schedules" tabIndex={vsTab === 'schedules' ? 0 : -1} onKeyDown={handleTabKeyDown} onClick={() => setVsTab('schedules')} className={`flex-1 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === 'schedules' ? 'text-purple-700 border-b-2 border-purple-600 bg-white' : 'text-slate-600 hover:text-slate-700'}`}>
+                <button type="button" id="visual-supports-tab-schedules" role="tab" aria-selected={vsTab === 'schedules'} aria-controls="visual-supports-panel-schedules" tabIndex={vsTab === 'schedules' ? 0 : -1} onKeyDown={handleTabKeyDown} onClick={() => setVsTab('schedules')} className={`flex-1 min-h-11 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700 ${vsTab === 'schedules' ? 'text-purple-700 border-b-2 border-purple-600 bg-white' : 'text-slate-600 hover:text-slate-700'}`}>
                   📅 {tr('schedules_tab', 'Schedules ({count})', { count: vsSchedules.length })}
                 </button>
               </div>
               <div className="p-3 border-b border-slate-200 bg-white flex-shrink-0">
                 <label htmlFor="visual-supports-search" className="sr-only">{tr('search_label', 'Search saved visual supports')}</label>
                 <div className="flex items-center gap-2">
-                  <input id="visual-supports-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={vsTab === 'boards' ? tr('search_boards', 'Search boards or symbols') : tr('search_schedules', 'Search schedules or steps')} className="w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700" />
+                  <input id="visual-supports-search" data-help-key="visual_supports_search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={vsTab === 'boards' ? tr('search_boards', 'Search boards or symbols') : tr('search_schedules', 'Search schedules or steps')} className="w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700" />
                   {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700" aria-label={tr('clear_search', 'Clear visual supports search')}>{tr('clear', 'Clear')}</button>}
                 </div>
                 <p role="status" className="text-xs text-slate-600 mt-1">{vsTab === 'boards' ? tr('boards_shown', '{shown} of {total} boards shown', { shown: visibleBoards.length, total: vsBoards.length }) : tr('schedules_shown', '{shown} of {total} schedules shown', { shown: visibleSchedules.length, total: vsSchedules.length })}</p>
@@ -1039,15 +1180,15 @@ function VisualSupportsModal(props) {
               </div>
               <div id={`visual-supports-panel-${vsTab}`} role="tabpanel" aria-labelledby={`visual-supports-tab-${vsTab}`} tabIndex={0} className="flex-1 overflow-y-auto p-4 space-y-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-purple-700">
                 {vsTab === 'boards' && (visibleBoards.length === 0
-                  ? <div className="text-center py-16 text-slate-600"><div className="text-5xl mb-3" aria-hidden="true">📋</div><p className="font-semibold">{vsBoards.length === 0 ? tr('no_boards', 'No saved boards yet') : tr('no_boards_match', 'No boards match your search')}</p><p className="text-sm mt-1">{vsBoards.length === 0 ? tr('no_boards_hint', 'Save boards in Symbol Studio to see them here') : tr('no_boards_match_hint', 'Try a board title or symbol name')}</p></div>
+                  ? <div className="text-center py-16 text-slate-600"><div className="text-5xl mb-3" aria-hidden="true">📋</div><p className="font-semibold">{vsBoards.length === 0 ? tr('no_boards', 'No saved boards yet') : tr('no_boards_match', 'No boards match your search')}</p><p className="text-sm mt-1">{bt(vsBoards.length === 0 ? tr('no_boards_hint', 'Save boards in Symbol Studio to see them here') : tr('no_boards_match_hint', 'Try a board title or symbol name'))}</p></div>
                   : visibleBoards.map((board, boardIndex) => (
-                    <VisualSupportBoardCard key={board.id + '-' + boardIndex} board={board} cardIndex={boardIndex} categoryBackgrounds={CAT_BG} pauseAnimations={pauseAnim} onSpeak={speakSupportText} tr={tr} />
+                    <VisualSupportBoardCard key={board.id + '-' + boardIndex} board={board} cardIndex={boardIndex} categoryBackgrounds={CAT_BG} pauseAnimations={pauseAnim} onSpeak={speakSupportText} onStopSpeak={stopSupportSpeech} speakingKey={speakingKey} bt={bt} tr={tr} />
                   ))
                 )}
                 {vsTab === 'schedules' && (visibleSchedules.length === 0
-                  ? <div className="text-center py-16 text-slate-600"><div className="text-5xl mb-3" aria-hidden="true">📅</div><p className="font-semibold">{vsSchedules.length === 0 ? tr('no_schedules', 'No saved schedules yet') : tr('no_schedules_match', 'No schedules match your search')}</p><p className="text-sm mt-1">{vsSchedules.length === 0 ? tr('no_schedules_hint', 'Save schedules in Symbol Studio to see them here') : tr('no_schedules_match_hint', 'Try a schedule title or step name')}</p></div>
+                  ? <div className="text-center py-16 text-slate-600"><div className="text-5xl mb-3" aria-hidden="true">📅</div><p className="font-semibold">{vsSchedules.length === 0 ? tr('no_schedules', 'No saved schedules yet') : tr('no_schedules_match', 'No schedules match your search')}</p><p className="text-sm mt-1">{bt(vsSchedules.length === 0 ? tr('no_schedules_hint', 'Save schedules in Symbol Studio to see them here') : tr('no_schedules_match_hint', 'Try a schedule title or step name'))}</p></div>
                   : visibleSchedules.map((schedule, scheduleIndex) => (
-                    <VisualSupportScheduleCard key={schedule.id + '-' + scheduleIndex} schedule={schedule} cardIndex={scheduleIndex} progress={hasOwnProgress(scheduleProgress, schedule.id) ? scheduleProgress[schedule.id] : undefined} pauseAnimations={pauseAnim} onSpeak={speakSupportText} onSetCurrent={setCurrentScheduleStep} onToggleComplete={toggleScheduleStepComplete} onResetSchedule={resetScheduleProgress} tr={tr} />
+                    <VisualSupportScheduleCard key={schedule.id + '-' + scheduleIndex} schedule={schedule} cardIndex={scheduleIndex} progress={hasOwnProgress(scheduleProgress, schedule.id) ? scheduleProgress[schedule.id] : undefined} pauseAnimations={pauseAnim} onSpeak={speakSupportText} onStopSpeak={stopSupportSpeech} speakingKey={speakingKey} bt={bt} onSetCurrent={setCurrentScheduleStep} onToggleComplete={toggleScheduleStepComplete} onResetSchedule={resetScheduleProgress} tr={tr} />
                   ))
                 )}
               </div>

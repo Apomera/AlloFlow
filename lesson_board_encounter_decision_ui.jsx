@@ -1,4 +1,5 @@
 import { addBoardStyle } from './lesson_board_style.js';
+import { challengeOf } from './lesson_board_engine.js';
 import {encounterDecision} from './lesson_board_encounter_preview.js';
 import {Amounts} from './lesson_board_play_extras.jsx';
 import {ResourceStack,ResourceStyles} from './lesson_board_tokens.jsx';
@@ -63,11 +64,14 @@ function DecisionPreview({board,preview,onInspect,t}){
   </section>;
 }
 
+const CORE_APPROACHES = new Set(['collect', 'prepare', 'crew']);
+
 // Comparing approaches is a local draft. Only the selected offer's explicit
 // confirmation reaches FieldEncounter's authoritative, role-checked callback.
 export function EncounterDecision({board,run,progress,card,disabled,onChoose,onInspect,t}){
-  const [draft,setDraft]=React.useState(null),panelId=React.useId();
+  const [draft,setDraft]=React.useState(null),[moreOpen,setMoreOpen]=React.useState(false),panelId=React.useId();
   const model=React.useMemo(()=>encounterDecision(board,run),[board,run]);
+  React.useEffect(()=>{setMoreOpen(false);},[model?.key]);
   const validDraft=draft?.key===model?.key?draft:null;
   const selected=model?.choices.find(choice=>choice.id===validDraft?.selected)||model?.choices[0];
   const preview=React.useMemo(()=>selected?encounterDecision(board,run,selected.id)?.preview:null,[board,run,selected?.id]);
@@ -84,12 +88,16 @@ export function EncounterDecision({board,run,progress,card,disabled,onChoose,onI
   const consequence=<DecisionPreview board={board} preview={preview} onInspect={onInspect} t={t}/>;
   const props={board,run,progress,card,disabled,onChoose,onInspect,t,choice:selected.id,onSelect:select,expanded:true,consequence};
   const base=['collect','prepare','crew'].includes(selected.kind);
+  const allApproaches=approaches(card,t),core=allApproaches.filter(approach=>CORE_APPROACHES.has(approach.id)),advanced=allApproaches.filter(approach=>!CORE_APPROACHES.has(approach.id));
+  const strategic=challengeOf(board)==='strategic',advancedAvailable=advanced.filter(approach=>model.groups.some(group=>group.id===approach.id)).length,advancedSelected=advanced.some(approach=>approach.id===selected.kind);
+  const renderApproach=approach=>{
+    const group=model.groups.find(group=>group.id===approach.id),chosen=selected.kind===approach.id;
+    return <button key={approach.id} type="button" className="lb-approach" data-field-approach={approach.id} aria-pressed={chosen} aria-controls={panelId} disabled={!group} onClick={()=>chooseApproach(approach.id)}><span className="lb-approach-heading"><ApproachToken kind={approach.id}/><strong>{approach.title}</strong><span className="lb-approach-selected" aria-hidden="true">{chosen?'✓':'○'}</span></span><small>{approach.help}</small>{approach.reward&&<Amounts board={board} values={approach.reward} prefix="+"/>}{!group?<small data-decision-unavailable={approach.id} data-commission-unavailable={approach.id==='commission'||undefined} data-delivery-unavailable={approach.id==='delivery'||undefined}>{unavailableReason(approach.id,card,progress,t)}</small>:group.choices.length>1?<small className="lb-approach-count">{tr(t,'decision_options','{count} options to compare',{count:group.choices.length})}</small>:null}</button>;
+  };
   return <div className="lb-encounter-decision" data-encounter-decision><DecisionStyles/><ResourceStyles/>
     <p className="lb-decision-intro">{tr(t,'decision_intro','Compare an approach, inspect its consequences, then confirm one benefit. Comparing changes nothing; choosing uses no move.')}</p>
-    <div className="lb-approaches" role="group" aria-label={tr(t,'decision_approaches','Compare encounter approaches')}>{approaches(card,t).map(approach=>{
-      const group=model.groups.find(group=>group.id===approach.id),chosen=selected.kind===approach.id;
-      return <button key={approach.id} type="button" className="lb-approach" data-field-approach={approach.id} aria-pressed={chosen} aria-controls={panelId} disabled={!group} onClick={()=>chooseApproach(approach.id)}><span className="lb-approach-heading"><ApproachToken kind={approach.id}/><strong>{approach.title}</strong><span className="lb-approach-selected" aria-hidden="true">{chosen?'✓':'○'}</span></span><small>{approach.help}</small>{approach.reward&&<Amounts board={board} values={approach.reward} prefix="+"/>}{!group?<small data-decision-unavailable={approach.id} data-commission-unavailable={approach.id==='commission'||undefined} data-delivery-unavailable={approach.id==='delivery'||undefined}>{unavailableReason(approach.id,card,progress,t)}</small>:group.choices.length>1?<small className="lb-approach-count">{tr(t,'decision_options','{count} options to compare',{count:group.choices.length})}</small>:null}</button>;
-    })}</div>
+    <div className="lb-approaches" role="group" aria-label={tr(t,'decision_approaches','Compare encounter approaches')}>{core.map(renderApproach)}</div>
+    {advanced.length>0&&(strategic?<div className="lb-approaches lb-approaches-advanced" role="group" aria-label={tr(t,'decision_more_approaches','More expedition tactics')}>{advanced.map(renderApproach)}</div>:<details className="lb-more-approaches" data-more-approaches open={moreOpen||advancedSelected} onToggle={event=>setMoreOpen(event.currentTarget.open)}><summary>{tr(t,'more_approaches_summary','More expedition tactics ({count} available)',{count:advancedAvailable})}</summary><p className="lb-muted">{tr(t,'more_approaches_help','Optional tactical choices: exchanges, named commissions, destination leads, deliveries, relays, or risk searches.')}</p><div className="lb-approaches" role="group" aria-label={tr(t,'decision_more_approaches','More expedition tactics')}>{advanced.map(renderApproach)}</div></details>)}
     {!card.canCrew&&<p data-field-crew-unavailable>{progress.fieldCrew?tr(t,'field_crew_already_ready','Your existing construction crew is still ready. Build a project before reserving another crew.'):tr(t,'field_crew_unavailable','No further construction can be prepared at this point in the expedition.')}</p>}
     {!card.canPrepare&&<p data-field-prepare-unavailable>{tr(t,'field_prepare_unavailable_options','Investigation preparation is unavailable: no new spaces remain. Choose another available option.')}</p>}
     {!card.canLead&&<p data-field-lead-unavailable>{progress.fieldLead?tr(t,'field_lead_busy','Finish your active destination lead before accepting another.'):tr(t,'field_lead_none','No unexplored destinations remain for a new lead.')}</p>}
@@ -105,6 +113,7 @@ function DecisionStyles(){return addBoardStyle(`
 .lb .lb-approach-token{width:44px;height:39px;flex:0 0 44px;overflow:visible}.lb .lb-approach-shadow{fill:var(--accent);opacity:.1}.lb .lb-approach-edge{fill:var(--gold);opacity:.8}.lb .lb-approach-face{fill:var(--gold-soft);stroke:var(--gold);stroke-width:1}.lb .lb-approach-mark{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lb .lb-decision-focus{min-width:0;border-top:1px solid var(--line);padding-top:14px}.lb .lb-decision-preview{min-width:0;border:1px solid var(--route);border-radius:12px;background:var(--panel);padding:12px}.lb .lb-decision-preview-title{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}.lb .lb-decision-preview h5{font-size:1em;margin:0}.lb .lb-decision-preview-title>span{font-size:.78em;border:1px solid var(--line);border-radius:30px;padding:3px 8px}.lb .lb-decision-preview>p{font-size:.9em}.lb .lb-decision-balances{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;margin:10px 0}.lb .lb-decision-balances>div{padding:8px;border:1px solid var(--line);border-radius:9px;min-width:0}.lb .lb-decision-balances dt{display:flex;align-items:center;gap:7px;min-width:0;font-size:.85em}.lb .lb-decision-balances dt>span{min-width:0}.lb .lb-decision-balances dd{margin:5px 0 0;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.lb .lb-decision-balances dd>strong{font-size:1.25em}.lb .lb-decision-flow,.lb .lb-decision-reserved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 0;font-size:.85em}.lb .lb-decision-reserved{border-top:1px dashed var(--gold);border-bottom:1px dashed var(--gold);margin:10px 0}.lb .lb-decision-funded{border-top:1px solid var(--line);padding-top:10px;font-size:.9em}.lb .lb-decision-funded button{min-height:44px;white-space:normal;text-align:start;max-width:100%;margin:4px 6px 0 0}.lb .lb-decision-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.lb .lb-decision-focus>section.lb-barter-offer,.lb .lb-decision-focus>section.lb-commission-offer,.lb .lb-decision-focus>section.lb-delivery-offer{font-size:1em}.lb .lb-decision-focus>section>h5{font-size:1em;margin:0 0 10px}
 .lb .lb-venture-offer .lb-decision-preview{padding:10px}.lb .lb-venture-offer .lb-decision-preview>p{margin:5px 0}.lb .lb-venture-offer .lb-decision-balances{margin:7px 0;gap:6px}.lb .lb-venture-offer .lb-decision-balances>div{padding:6px}.lb .lb-venture-offer .lb-decision-balances dd{margin:0}.lb .lb-venture-offer .lb-decision-reserved{margin:7px 0 0;padding:7px 0;border-bottom:0}
+.lb .lb-more-approaches{margin:8px 0 16px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}.lb .lb-more-approaches>summary{padding:4px 0;min-height:40px}.lb .lb-more-approaches .lb-approaches{margin:10px 0 4px}
 @media(max-width:480px){.lb .lb-approaches{gap:8px}.lb button.lb-approach{padding:10px}.lb .lb-decision-preview{padding:10px}}
 @media(prefers-reduced-motion:reduce){.lb button.lb-approach{transition:none;transform:none!important}}
 @media(forced-colors:active){.lb button.lb-approach,.lb .lb-decision-preview,.lb .lb-decision-balances>div,.lb .lb-decision-reserved{border-color:CanvasText;box-shadow:none}.lb button.lb-approach[aria-pressed=true]{border-color:Highlight;outline:2px solid Highlight;outline-offset:1px}.lb .lb-approach-face{fill:Canvas;stroke:CanvasText}.lb .lb-approach-edge{fill:CanvasText}.lb .lb-approach-mark{stroke:CanvasText}.lb .lb-approach-count{color:CanvasText}}

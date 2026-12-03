@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Starter packet library</title>
-<meta name="description" content="Browse 34 free, open-source, zero-AI starter packets across literacy, civics, math, STEM, life skills, AAC, SEL toolkits, and multi-stage unit playlists. Download offline files or remix in any maker.">
+<meta name="description" content="Browse 60 free, open-source, zero-AI starter packets across literacy, civics, math, STEM, life skills, AAC, SEL toolkits, and multi-stage unit playlists. Download offline files or remix in any maker.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
@@ -105,7 +105,7 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Remixable OER starter packet library</h1>
-    <p class="scope">Browse curated, open-source starter packets led by Word Sounds, vocabulary, math facts, Maze reading, AAC boards, and STEM quick checks, plus offline options for tools also in the full app.</p>
+    <p class="scope">Browse curated, open-source starter packets across literacy, vocabulary, math, Maze reading, STEM quick checks, life skills, AAC boards, SEL toolkits, and unit playlists.</p>
 
     <noscript><p class="note note-problem">This page needs JavaScript to filter packs and assemble student files. Nothing is sent anywhere.</p></noscript>
 
@@ -151,54 +151,63 @@
         <div id="feature-pills" class="feature-pills" role="group" aria-label="Filter by support needs and packet features"></div>
       </fieldset>
 
-      <fieldset id="packs-udl-defaults" class="group">
-        <legend>Classroom UDL defaults</legend>
-        <p class="hint">Set print font, page size, worksheet form, and home language once. Every pack you download, preview, or export uses these defaults.</p>
-        <div class="group-fields">
-          <div class="field">
-            <label for="f-packs-font">Print font</label>
-            <select id="f-packs-font">
-              <option value="arial">Default Arial</option>
-              <option value="lexend">Lexend</option>
-              <option value="atkinson">Atkinson Hyperlegible</option>
-              <option value="opendyslexic">OpenDyslexic</option>
-              <option value="andika">Andika</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-packs-page-size">Page size</label>
-            <select id="f-packs-page-size">
-              <option value="letter">US Letter</option>
-              <option value="a4">A4</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-packs-form">Worksheet form</label>
-            <select id="f-packs-form">
-              <option value="A">Form A</option>
-              <option value="B">Form B</option>
-              <option value="C">Form C</option>
-              <option value="mix">Mix</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-packs-lang">Home language</label>
-            <select id="f-packs-lang">
-              <option value="">English only</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="zh">Chinese</option>
-              <option value="ar">Arabic</option>
-              <option value="vi">Vietnamese</option>
-              <option value="pt">Portuguese</option>
-            </select>
-          </div>
+      <details class="more" id="packs-udl-fold">
+        <summary>Classroom UDL defaults <span class="more-now" id="packs-udl-now">Default Arial, US Letter, Form A, English only</span></summary>
+        <div class="more-body">
+          <fieldset id="packs-udl-defaults" class="group">
+            <legend class="sr">Classroom UDL defaults</legend>
+            <p class="hint">Set print font, page size, worksheet form, and home language once. Every pack you download, preview, or export uses these defaults.</p>
+            <div class="group-fields">
+              <div class="field">
+                <label for="f-packs-font">Print font</label>
+                <select id="f-packs-font">
+                  <option value="arial">Default Arial</option>
+                  <option value="lexend">Lexend</option>
+                  <option value="atkinson">Atkinson Hyperlegible</option>
+                  <option value="opendyslexic">OpenDyslexic</option>
+                  <option value="andika">Andika</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-packs-page-size">Page size</label>
+                <select id="f-packs-page-size">
+                  <option value="letter">US Letter</option>
+                  <option value="a4">A4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-packs-form">Worksheet form</label>
+                <select id="f-packs-form">
+                  <option value="A">Form A</option>
+                  <option value="B">Form B</option>
+                  <option value="C">Form C</option>
+                  <option value="mix">Mix</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-packs-lang">Home language</label>
+                <select id="f-packs-lang">
+                  <option value="">English only</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ar">Arabic</option>
+                  <option value="vi">Vietnamese</option>
+                  <option value="pt">Portuguese</option>
+                  <option value="so">Somali</option>
+                  <option value="ht">Haitian Creole</option>
+                  <option value="sw">Swahili</option>
+                  <option value="fa">Farsi / Dari</option>
+                </select>
+              </div>
+            </div>
+            <div class="group-foot">
+              <p id="packs-udl-summary" class="hint" role="status" aria-live="polite">Using classroom defaults: Default Arial, US Letter, Form A, English only.</p>
+              <button type="button" class="btn btn-text btn-small" id="btn-reset-udl-defaults" disabled>Reset defaults</button>
+            </div>
+          </fieldset>
         </div>
-        <div class="group-foot">
-          <p id="packs-udl-summary" class="hint" role="status" aria-live="polite">Using classroom defaults: Default Arial, US Letter, Form A, English only.</p>
-          <button type="button" class="btn btn-text btn-small" id="btn-reset-udl-defaults" disabled>Reset defaults</button>
-        </div>
-      </fieldset>
+      </details>
 
       <div class="filter-meta">
         <p id="packs-count" class="count-line" role="status" aria-live="polite"></p>

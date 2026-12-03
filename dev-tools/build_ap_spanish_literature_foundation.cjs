@@ -24,6 +24,7 @@ const { APSLIT_ITEMS_U1_U2 } = require('./ap_spanish_literature_items_u1_u2.cjs'
 const { APSLIT_ITEMS_U3_U4 } = require('./ap_spanish_literature_items_u3_u4.cjs');
 const { APSLIT_ITEMS_U5_U6 } = require('./ap_spanish_literature_items_u5_u6.cjs');
 const { APSLIT_ITEMS_U7_U8 } = require('./ap_spanish_literature_items_u7_u8.cjs');
+const { APSLIT_ITEMS_WAVE9 } = require('./ap_spanish_literature_items_wave9.cjs');
 const { APSLIT_CHAPTER_SPECS, buildApslitDiagrams } = require('./ap_spanish_literature_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -45,7 +46,7 @@ const VERSION = '1.0.0-internal-preview';
 const VERIFIED_AT = '2026-11-27';
 
 // Deterministic 20-element non-cyclic balanced permutation (5 each of 0,1,2,3)
-// Repeated 11x over 220 items -> exact 55 / 55 / 55 / 55 A-D balance.
+// Repeated 15x over 300 items -> exact 75 / 75 / 75 / 75 A-D balance.
 const KEY_PATTERN = [0, 2, 1, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 1, 2, 0, 2, 0, 3, 1];
 
 // Balanced [6, 6, 6, 6] target answer positions for the 24 inline knowledge checks
@@ -240,8 +241,9 @@ function buildItems(objectiveByTopic) {
     ...APSLIT_ITEMS_U3_U4,
     ...APSLIT_ITEMS_U5_U6,
     ...APSLIT_ITEMS_U7_U8,
+    ...APSLIT_ITEMS_WAVE9,
   ];
-  assert(allRaw.length === 220, `Expected exactly 220 AP Spanish Literature items, found ${allRaw.length}.`);
+  assert(allRaw.length === 300, `Expected exactly 300 AP Spanish Literature items, found ${allRaw.length}.`);
 
   return allRaw.map((spec, index) => {
     const itemNumber = String(index + 1).padStart(3, '0');
@@ -386,7 +388,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'AP Spanish Literature and Culture Foundation Pilot Learning Library',
-    description: 'An independently authored text-accessible AP Spanish Literature and Culture foundation pilot with 220 original multiple-choice items spanning all 8 official chronological CED units (Medieval through Contemporary U.S. & Spain), all 36 official topics (min 6/topic), all 6 overarching literary themes, and all 4 literary analysis skills (SLIT1-SLIT4), paired with 8 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 8 memory aids, 8 quick-reference cards, 32 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 8 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
+    description: 'An independently authored text-accessible AP Spanish Literature and Culture foundation pilot with 300 original multiple-choice items spanning all 8 official chronological CED units (Medieval through Contemporary U.S. & Spain), all 36 official topics (min 8/topic), all 6 overarching literary themes, and all 4 literary analysis skills (SLIT1-SLIT4), paired with 8 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 8 memory aids, 8 quick-reference cards, 32 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 8 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -400,7 +402,7 @@ function main() {
       officialBlueprintUrl: CED_URL,
       officialCourseUrl: COURSE_URL,
       pilotVersion: 'ap-spanish-literature-foundation-v1',
-      pilotNote: 'Foundation pilot only: 220 original text-accessible items covering all 8 chronological AP Spanish Literature units, all 36 official CED topics (min 6/topic), all 6 overarching themes, and all 4 literary skills (SLIT1-SLIT4), paired with 8 three-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
+      pilotNote: 'Foundation pilot only: 300 original text-accessible items covering all 8 chronological AP Spanish Literature units, all 36 official CED topics (min 8/topic), all 6 overarching themes, and all 4 literary skills (SLIT1-SLIT4), paired with 8 three-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
       themes: APSLIT_THEMES,
       skills: APSLIT_SKILLS,
       learningObjectiveCatalogVersion: 'ap-spanish-literature-foundation-v1',
@@ -503,7 +505,7 @@ function main() {
     id: PACK_ID,
     title: 'AP Spanish Literature and Culture Independent Foundation Pilot',
     shortTitle: 'AP Spanish Literature Pilot',
-    description: 'An independently authored, 100% text-accessible 220-question AP Spanish Literature and Culture foundation pilot spanning all 8 chronological CED units (Medieval to Contemporary U.S. & Spain), all 36 official topics (min 6/topic), all 6 overarching literary themes, rhetorical devices, versification/scansion, and historical-cultural context. Paired with a full 8-chapter (24-lesson) native learning library and 4 unscored FRQ workshops.',
+    description: 'An independently authored, 100% text-accessible 300-question AP Spanish Literature and Culture foundation pilot spanning all 8 chronological CED units (Medieval to Contemporary U.S. & Spain), all 36 official topics (min 8/topic), all 6 overarching literary themes, rhetorical devices, versification/scansion, and historical-cultural context. Paired with a full 8-chapter (24-lesson) native learning library and 4 unscored FRQ workshops.',
     disclaimer: 'Independent, unofficial AP Spanish Literature and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay scoring.',
     credentialOwner: 'College Board',
     version: VERSION,
@@ -517,7 +519,7 @@ function main() {
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
     examModes: ['paper-and-audio-listening'],
-    contentReview: 'Two hundred twenty original text-accessible literary analysis items with clean UTF-8 Spanish diacritics across all 8 chronological AP Spanish Literature units and all 36 official CED topics (100% coverage, >= 6 items/topic), covering all 6 overarching themes and all 4 literary skills (SLIT1-SLIT4), plus 8 three-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
+    contentReview: 'Three hundred original text-accessible literary analysis items with clean UTF-8 Spanish diacritics across all 8 chronological AP Spanish Literature units and all 36 official CED topics (100% coverage, >= 8 items/topic), covering all 6 overarching themes and all 4 literary skills (SLIT1-SLIT4), plus 8 three-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
     blueprintLabel: 'AP Spanish Literature and Culture Course and Exam Description, Public Course Framework V.1',
     blueprintEffective: `Public CED framework reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: CED_URL,
@@ -562,7 +564,7 @@ function main() {
       examModeReference: 'paper-and-audio-listening',
       officialSectionOne: '65 multiple-choice questions in 80 minutes (50% of exam score: 15 audio-based interpretive listening items + 50 reading analysis items across prose, poetry, drama, and criticism).',
       officialSectionTwo: '4 free-response questions in 100 minutes (50% of exam score: Text Explanation, Text and Art Comparison, Analysis of a Single Text, and Text Comparison).',
-      pilotAlignment: '220-item text-accessible foundation bank across all 8 chronological units and all 36 official CED topics (100% coverage, min 6/topic); 44 five-item banks; all 4 literary skills (SLIT1-SLIT4); 4 unscored FRQ workshops.',
+      pilotAlignment: '300-item text-accessible foundation bank across all 8 chronological units and all 36 official CED topics (100% coverage, min 8/topic); 60 five-item banks; all 4 literary skills (SLIT1-SLIT4); 4 unscored FRQ workshops.',
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       themes: APSLIT_THEMES,

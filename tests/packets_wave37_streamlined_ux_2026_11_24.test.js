@@ -25,8 +25,8 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       // Uses non-heading span elements so heading hierarchy stays untouched
       expect(doc.querySelectorAll('details.top-menu > nav h1, details.top-menu > nav h2, details.top-menu > nav h3, details.top-menu > nav h4')).toHaveLength(0);
     }
-    // 2026-11-28: packets-sound-check.html now includes the shared Switch maker menu too (22 -> 23).
-    expect(menuPages.length).toBe(23);
+    // 2026-11-28: packets-sound-check.html joined (22 -> 23); Waves 66-67 added packets-literacy-cbm.html and packets-compile.html (23 -> 25).
+    expect(menuPages.length).toBe(25);
 
     const baseCss = fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8');
     expect(baseCss).toMatch(/\.top-menu-label\s*\{[^}]*grid-column:\s*1 \/ -1/);

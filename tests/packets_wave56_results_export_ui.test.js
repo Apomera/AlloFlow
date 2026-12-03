@@ -112,7 +112,8 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
     expect([...pageEl.options].map((o) => o.value)).toEqual(['letter', 'a4']);
     expect(pageEl.value).toBe('letter');
 
-    expect([...langEl.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt']);
+    // 2026-12-01 Wave 69: unified 10-language family summary selector (added so, ht, sw, fa).
+    expect([...langEl.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa']);
     expect(langEl.value).toBe('');
 
     // Positioned above #export-docx and #export-student-docx

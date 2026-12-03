@@ -117,15 +117,23 @@ describe('Hear all in Word Sounds files', () => {
   });
 
   it('is only in activities whose choices can be heard', async () => {
+    // 2026-12-01 (Wave 68): syllable_counting, syllable_blending (on compound words), and decoding (with pictures)
+    // joined SUPPORTED_ACTIVITIES; feed each its natural inputs so every supported activity renders and is checked.
+    const miniSymbols = {
+      get: (w) => ({ file: w + '.svg', label: w, set: 'mulberry', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>' + w + '</title><rect width="10" height="10"/></svg>' }),
+    };
     const withHear = [];
     for (const id of builder.SUPPORTED_ACTIVITIES) {
-      const html = await wsFile([id]);
+      const over = id === 'syllable_blending' ? { words: ['sunset', 'cupcake', 'starfish', 'backpack'] }
+        : id === 'decoding' ? { pictures: true, symbols: miniSymbols }
+          : {};
+      const html = await wsFile([id], over);
       const f = open(html);
       f.start();
       await wait(1);
       if (f.hear()) withHear.push(id);
     }
-    expect(withHear.sort()).toEqual(['blending', 'isolation', 'mapping', 'rhyming', 'segmentation', 'sound_sort', 'word_families']);
+    expect(withHear.sort()).toEqual(['blending', 'isolation', 'mapping', 'rhyming', 'segmentation', 'sound_sort', 'syllable_blending', 'word_families']);
   });
 
   it('the activities the app exports with choice recordings ask for it too (manipulation, syllable blending), and none starts it by itself', () => {

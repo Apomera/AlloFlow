@@ -44,6 +44,20 @@ function _alloE2T(key, fallback, params) {
   }
   var useState = React.useState;
   var useMemo = React.useMemo;
+  function useEducatorBionic() {
+    var hookRef = useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : function() {
+      return false;
+    });
+    var on = false;
+    try {
+      on = !!hookRef.current();
+    } catch (_) {
+      on = false;
+    }
+    return function(s) {
+      return on && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+    };
+  }
   var useRef = React.useRef;
   var useEffect = React.useEffect;
   function buildInquirySummaryText(j) {
@@ -168,25 +182,26 @@ function _alloE2T(key, fallback, params) {
       alignItems: "center",
       gap: "12px",
       flexWrap: "wrap"
-    } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "220px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", opacity: 0.7, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" } }, _alloE2T("research_hub_ed.ui.inquiry_health", "Inquiry Health")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "15px", fontWeight: 800, marginTop: "2px" } }, j.questionTitle ? clip(j.questionTitle, 80) : /* @__PURE__ */ React.createElement("em", { style: { opacity: 0.7 } }, _alloE2T("research_hub_ed.ui.no_question_authored_yet", "(no question authored yet)"))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", opacity: 0.8, marginTop: "4px" } }, _alloE2T("research_hub_ed.ui.lane", "Lane:"), " ", /* @__PURE__ */ React.createElement("strong", null, laneLabel(j.activeLane)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.approach", "\xB7 Approach:"), " ", /* @__PURE__ */ React.createElement("strong", null, methodPackLabel(j.activeMethodPack))), j.activeStage && /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.stage", "\xB7 Stage:"), " ", /* @__PURE__ */ React.createElement("strong", null, j.activeStage)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.active", "\xB7 Active:"), " ", /* @__PURE__ */ React.createElement("strong", null, fmtDuration(elapsed))), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.loop_backs", "\xB7 Loop-backs:"), " ", /* @__PURE__ */ React.createElement("strong", null, (j.loopBacks || []).length)))));
+    } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "220px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#e2e8f0", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" } }, _alloE2T("research_hub_ed.ui.inquiry_health", "Inquiry Health")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "15px", fontWeight: 800, marginTop: "2px" } }, j.questionTitle ? clip(j.questionTitle, 80) : /* @__PURE__ */ React.createElement("em", { style: { color: "#e2e8f0" } }, _alloE2T("research_hub_ed.ui.no_question_authored_yet", "(no question authored yet)"))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#f1f5f9", marginTop: "4px" } }, _alloE2T("research_hub_ed.ui.lane", "Lane:"), " ", /* @__PURE__ */ React.createElement("strong", null, laneLabel(j.activeLane)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.approach", "\xB7 Approach:"), " ", /* @__PURE__ */ React.createElement("strong", null, methodPackLabel(j.activeMethodPack))), j.activeStage && /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.stage", "\xB7 Stage:"), " ", /* @__PURE__ */ React.createElement("strong", null, j.activeStage)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.active", "\xB7 Active:"), " ", /* @__PURE__ */ React.createElement("strong", null, fmtDuration(elapsed))), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.loop_backs", "\xB7 Loop-backs:"), " ", /* @__PURE__ */ React.createElement("strong", null, (j.loopBacks || []).length)))));
   }
   function GradingPrincipleBanner() {
-    return /* @__PURE__ */ React.createElement("div", { style: {
+    var bt = useEducatorBionic();
+    return /* @__PURE__ */ React.createElement("div", { "data-help-key": "research_hub_educator_grading_principle", style: {
       padding: "12px 14px",
       borderRadius: "12px",
       background: "#ecfdf5",
       border: "1px solid #6ee7b7",
-      fontSize: "12px",
+      fontSize: "13px",
       color: "#065f46",
       lineHeight: 1.55
-    } }, /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F3AF} "), _alloE2T("research_hub_ed.ui.grade_from_the_trajectories_below", "Grade FROM the trajectories below.")), " ", _alloE2T("research_hub_ed.ui.a_clean_walk_through_every_stage", "A clean walk through every stage with zero loop-backs is"), " ", /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.worse", "worse")), " ", _alloE2T("research_hub_ed.ui.inquiry_than_three_failure_loops_with", "inquiry than three failure-loops with measured revisions. Polish is not rigor. Loop-backs, qualifier contractions, and source tier downgrades are evidence of real thinking \u2014 never penalize them."));
+    } }, /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F3AF} "), _alloE2T("research_hub_ed.ui.grade_from_the_trajectories_below", "Grade FROM the trajectories below.")), " ", bt(_alloE2T("research_hub_ed.ui.a_clean_walk_through_every_stage", "A clean walk through every stage with zero loop-backs is")), " ", /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.worse", "worse")), " ", bt(_alloE2T("research_hub_ed.ui.inquiry_than_three_failure_loops_with", "inquiry than three failure-loops with measured revisions. Polish is not rigor. Loop-backs, qualifier contractions, and source tier downgrades are evidence of real thinking \u2014 never penalize them.")));
   }
   function ModelTrajectoryPanel(props) {
     var j = props.journal;
     var snaps = j.modelSnapshots || [];
     var claims = j.claims || [];
     if (snaps.length === 0) {
-      return EmptyTrajectory("Model trajectory", "modelSnapshots[] is empty. Student has not saved a model yet.");
+      return EmptyTrajectory("Model trajectory", "No model snapshots yet. The student has not saved a model yet.");
     }
     return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.model_trajectory", "Model trajectory"), subtitle: snaps.length + (" " + _alloE2T("research_hub_ed.ui.snapshot_s", "snapshot(s)")) }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "6px" } }, snaps.map(function(s, i) {
       var prior = i > 0 ? snaps[i - 1] : null;
@@ -200,17 +215,17 @@ function _alloE2T(key, fallback, params) {
         border: "1px solid " + (hasLoopOrigin ? "#a855f7" : "#cbd5e1"),
         minWidth: "160px",
         maxWidth: "240px"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#7c3aed", fontWeight: 800 } }, "v", s.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}"), /* @__PURE__ */ React.createElement("span", { style: { color: "#64748b", fontWeight: 400, marginLeft: "6px" } }, "\xB7 ", fmtTime(s.ts))), /* @__PURE__ */ React.createElement("div", { style: {
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#7c3aed", fontWeight: 800 } }, "v", s.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}"), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 400, marginLeft: "6px" } }, "\xB7 ", fmtTime(s.ts))), /* @__PURE__ */ React.createElement("div", { style: {
         marginTop: "4px",
-        fontSize: "11px",
+        fontSize: "12px",
         color: "#1e293b",
         lineHeight: 1.4,
         display: "-webkit-box",
         WebkitLineClamp: 4,
         WebkitBoxOrient: "vertical",
         overflow: "hidden"
-      } }, s.text || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.confidence", "confidence:"), " ", s.confidence || "?", confDelta && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: "#7c3aed", fontStyle: "italic" } }, "(", confDelta, ")")), s.knownUnknowns && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#475569", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.unknowns", "unknowns:"), " ", clip(s.knownUnknowns, 60)));
-    })), claims.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.final_claims", "Final claims ("), claims.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "11px", color: "#1e293b" } }, claims.map(function(c, i) {
+      } }, s.text || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.confidence", "confidence:"), " ", s.confidence || "?", confDelta && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: "#7c3aed", fontStyle: "italic" } }, "(", confDelta, ")")), s.knownUnknowns && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "12px", color: "#475569", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.unknowns", "unknowns:"), " ", clip(s.knownUnknowns, 60)));
+    })), claims.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.final_claims", "Final claims ("), claims.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, claims.map(function(c, i) {
       return /* @__PURE__ */ React.createElement("li", { key: i }, clip(c.text, 100), c.label && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: c.staleLabel ? "#92400e" : "#166534", fontWeight: 700 } }, "[", c.label, c.staleLabel ? " " + _alloE2T("research_hub_ed.ui.stale", "\u2014 STALE") : "", "]"));
     }))), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.v_1_vs_v_n_delta", "v:1 vs v:N delta is the artifact \u2014 not v:N alone. Confidence movement (high\u2192medium IS revision) and"), " ", "\u{1F501}", " ", _alloE2T("research_hub_ed.ui.loop_origin_badges_show_real_thinking", "loop-origin badges show real thinking.")));
   }
@@ -222,7 +237,7 @@ function _alloE2T(key, fallback, params) {
     var criteriaWeightLog = j.criteriaWeightLog || [];
     var designClaims = j.designClaims || [];
     if (builds.length === 0) {
-      return EmptyTrajectory("Build \xD7 failure trajectory", "buildLog[] is empty. Student has not logged a build yet.");
+      return EmptyTrajectory("Build \xD7 failure trajectory", "No build logs yet. The student has not logged a build yet.");
     }
     var weightGameFlag = criteriaWeightLog.some(function(e) {
       return e.afterMatrixFilled;
@@ -251,17 +266,17 @@ function _alloE2T(key, fallback, params) {
         border: "1px solid " + (hasLoopOrigin ? "#b45309" : "#cbd5e1"),
         minWidth: "160px",
         maxWidth: "220px"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#b45309", fontWeight: 800 } }, "v", b.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}"), /* @__PURE__ */ React.createElement("span", { style: { color: "#64748b", fontWeight: 400, marginLeft: "6px" } }, "\xB7 ", fmtTime(b.ts))), /* @__PURE__ */ React.createElement("div", { style: {
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#b45309", fontWeight: 800 } }, "v", b.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}"), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 400, marginLeft: "6px" } }, "\xB7 ", fmtTime(b.ts))), /* @__PURE__ */ React.createElement("div", { style: {
         marginTop: "4px",
-        fontSize: "11px",
+        fontSize: "12px",
         color: "#1e293b",
         lineHeight: 1.4,
         display: "-webkit-box",
         WebkitLineClamp: 3,
         WebkitBoxOrient: "vertical",
         overflow: "hidden"
-      } }, b.buildText || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "6px", fontSize: "10px" } }, passes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#166534", fontWeight: 700 } }, passes, " ", _alloE2T("research_hub_ed.ui.pass", "pass")), fails > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#991b1b", fontWeight: 700 } }, fails, " ", _alloE2T("research_hub_ed.ui.fail", "fail")), linkedFail > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#92400e", fontWeight: 700 } }, "\u{1F501} " + linkedFail)));
-    })), failureLog.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.failure_loops", "Failure loops ("), failureLog.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "11px", color: "#1e293b" } }, failureLog.map(function(f, i) {
+      } }, b.buildText || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "6px", fontSize: "12px" } }, passes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#166534", fontWeight: 700 } }, passes, " ", _alloE2T("research_hub_ed.ui.pass", "pass")), fails > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#991b1b", fontWeight: 700 } }, fails, " ", _alloE2T("research_hub_ed.ui.fail", "fail")), linkedFail > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#92400e", fontWeight: 700 } }, "\u{1F501} " + linkedFail)));
+    })), failureLog.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.failure_loops", "Failure loops ("), failureLog.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, failureLog.map(function(f, i) {
       var src = (j.testRun || []).filter(function(r) {
         return r.id === f.fromTestRunId;
       })[0];
@@ -284,11 +299,11 @@ function _alloE2T(key, fallback, params) {
       borderRadius: "8px",
       background: "#fef3c7",
       border: "1px solid #fbbf24",
-      fontSize: "11px",
+      fontSize: "12px",
       color: "#92400e"
-    } }, /* @__PURE__ */ React.createElement("strong", null, "\u26A0\uFE0F ", _alloE2T("research_hub_ed.ui.criteriaweightlog_flag", "criteriaWeightLog flag:")), " ", _alloE2T("research_hub_ed.ui.at_least_one_weight_changed_after", "at least one weight changed AFTER the decision matrix was filled (potential weight-gaming pattern; ask student to walk through why).")), designClaims.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.final_design_claims", "Final design claims ("), designClaims.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "11px", color: "#1e293b" } }, designClaims.map(function(c, i) {
+    } }, /* @__PURE__ */ React.createElement("strong", null, "\u26A0\uFE0F ", _alloE2T("research_hub_ed.ui.criteriaweightlog_flag", "Criteria weights changed:")), " ", _alloE2T("research_hub_ed.ui.at_least_one_weight_changed_after", "at least one weight changed AFTER the decision matrix was filled (potential weight-gaming pattern; ask student to walk through why).")), designClaims.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.final_design_claims", "Final design claims ("), designClaims.length, "):"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, designClaims.map(function(c, i) {
       return /* @__PURE__ */ React.createElement("li", { key: i }, clip(c.text, 100), c.label && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: c.staleLabel ? "#92400e" : "#166534", fontWeight: 700 } }, "[", c.label, c.staleLabel ? " " + _alloE2T("research_hub_ed.ui.stale", "\u2014 STALE") : "", "]"));
-    }))), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.failure_loops_with_predictionvsrealityradio", "Failure loops with predictionVsRealityRadio set to refuted/partially are HONEST RECONCILIATIONS. A clean v:1-meets-all-criteria session is usually the UNDER-iterated submission.")));
+    }))), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.failure_loops_with_predictionvsrealityradio", "Failure loops with predictions marked refuted or partially confirmed are honest reconciliations. A clean v:1-meets-all-criteria session is usually the under-iterated submission.")));
   }
   function WarrantTrajectoryPanel(props) {
     var j = props.journal;
@@ -326,13 +341,13 @@ function _alloE2T(key, fallback, params) {
     }) && !probes.some(function(p) {
       return p.allSurvivesJustification && p.allSurvivesJustification.length >= 120;
     });
-    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.warrant_trajectory", "Warrant trajectory"), subtitle: qualifierContractionsTotal + (" " + _alloE2T("research_hub_ed.ui.qualifier_contraction_s", "qualifier contraction(s),") + " ") + warrantRevisionsTotal + (" " + _alloE2T("research_hub_ed.ui.warrant_revision_s", "warrant revision(s),") + " ") + positionalitySnapshots.length + (" " + _alloE2T("research_hub_ed.ui.positionality_snapshot_s", "positionality snapshot(s)")) }, /* @__PURE__ */ React.createElement("div", { "data-humanities-source-context-health": "true", style: { marginBottom: "9px", padding: "7px 9px", borderRadius: "8px", background: "#faf5ff", border: "1px solid #d8b4fe", fontSize: "10px", color: "#6b21a8" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.humanistic_source_context", "Humanistic source context:")), " ", sources.filter(function(s) {
+    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.warrant_trajectory", "Warrant trajectory"), subtitle: qualifierContractionsTotal + (" " + _alloE2T("research_hub_ed.ui.qualifier_contraction_s", "qualifier contraction(s),") + " ") + warrantRevisionsTotal + (" " + _alloE2T("research_hub_ed.ui.warrant_revision_s", "warrant revision(s),") + " ") + positionalitySnapshots.length + (" " + _alloE2T("research_hub_ed.ui.positionality_snapshot_s", "positionality snapshot(s)")) }, /* @__PURE__ */ React.createElement("div", { "data-humanities-source-context-health": "true", style: { marginBottom: "9px", padding: "7px 9px", borderRadius: "8px", background: "#faf5ff", border: "1px solid #d8b4fe", fontSize: "12px", color: "#6b21a8" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.humanistic_source_context", "Humanistic source context:")), " ", sources.filter(function(s) {
       var c = s.humanitiesContext || {};
       return c.relationshipType && c.historicalContext;
     }).length, "/", sources.length, " ", _alloE2T("research_hub_ed.ui.sources_identify_their_relationship_and_hist", "sources identify their relationship and historical/material context;"), " ", sources.filter(function(s) {
       var r = (s.humanitiesContext || {}).inquiryRelationship;
       return r === "challenges" || r === "complicates";
-    }).length, " ", _alloE2T("research_hub_ed.ui.challenge_or_complicate_the_current_position", "challenge or complicate the current position.")), "        ", /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.source_tier_movement", "Source tier movement:")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, /* @__PURE__ */ React.createElement(Pill, { color: "#166534", label: tierPromotions + (" " + _alloE2T("research_hub_ed.ui.promotion_s", "promotion(s)")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#92400e", label: tierDowngrades + (" " + _alloE2T("research_hub_ed.ui.downgrade_s_good_data", "downgrade(s) \u2014 good data")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#991b1b", label: failedSIFT + (" " + _alloE2T("research_hub_ed.ui.failed_sift", "failed SIFT")) })), /* @__PURE__ */ React.createElement(Note, { small: true }, _alloE2T("research_hub_ed.ui.downgrades_and_failed_sift_entries_are", "Downgrades and failed-SIFT entries are the lateral reading working as intended. Never penalize them."))), links.map(function(l) {
+    }).length, " ", _alloE2T("research_hub_ed.ui.challenge_or_complicate_the_current_position", "challenge or complicate the current position.")), "        ", /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.source_tier_movement", "Source tier movement:")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, /* @__PURE__ */ React.createElement(Pill, { color: "#166534", label: tierPromotions + (" " + _alloE2T("research_hub_ed.ui.promotion_s", "promotion(s)")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#92400e", label: tierDowngrades + (" " + _alloE2T("research_hub_ed.ui.downgrade_s_good_data", "downgrade(s) \u2014 good data")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#991b1b", label: failedSIFT + (" " + _alloE2T("research_hub_ed.ui.failed_sift", "failed SIFT")) })), /* @__PURE__ */ React.createElement(Note, { small: true }, _alloE2T("research_hub_ed.ui.downgrades_and_failed_sift_entries_are", "Downgrades and failed-SIFT entries are the lateral reading working as intended. Never penalize them."))), links.map(function(l) {
       var qLog = l.qualifierRevisionLog || [];
       var wLog = l.warrantRevisionLog || [];
       var linkProbes = probes.filter(function(p) {
@@ -344,7 +359,7 @@ function _alloE2T(key, fallback, params) {
         borderRadius: "8px",
         background: "#fdf2f8",
         border: "1px solid #fbcfe8"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#9d174d", fontWeight: 700 } }, _alloE2T("research_hub_ed.ui.link_warrant", "Link \xB7 warrant:"), " ", clip(l.warrant, 80)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "4px", flexWrap: "wrap" } }, qLog.map(function(q, qi) {
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#9d174d", fontWeight: 700 } }, _alloE2T("research_hub_ed.ui.link_warrant", "Link \xB7 warrant:"), " ", clip(l.warrant, 80)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "4px", flexWrap: "wrap" } }, qLog.map(function(q, qi) {
         return /* @__PURE__ */ React.createElement(
           Pill,
           {
@@ -373,22 +388,22 @@ function _alloE2T(key, fallback, params) {
           }
         );
       })));
-    }), probes.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.framing_probes", "Framing probes ("), probes.length, "):"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "4px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(Pill, { color: "#166534", label: byVerdict.warrant_survives + (" " + _alloE2T("research_hub_ed.ui.survives", "survives")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#92400e", label: byVerdict.warrant_contracts + (" " + _alloE2T("research_hub_ed.ui.contracts", "contracts")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#991b1b", label: byVerdict.warrant_fails + (" " + _alloE2T("research_hub_ed.ui.fails", "fails")) })), allSurvivesFlag && /* @__PURE__ */ React.createElement("div", { role: "status", style: {
+    }), probes.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.framing_probes", "Framing probes ("), probes.length, "):"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "4px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(Pill, { color: "#166534", label: byVerdict.warrant_survives + (" " + _alloE2T("research_hub_ed.ui.survives", "survives")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#92400e", label: byVerdict.warrant_contracts + (" " + _alloE2T("research_hub_ed.ui.contracts", "contracts")) }), /* @__PURE__ */ React.createElement(Pill, { color: "#991b1b", label: byVerdict.warrant_fails + (" " + _alloE2T("research_hub_ed.ui.fails", "fails")) })), allSurvivesFlag && /* @__PURE__ */ React.createElement("div", { role: "status", style: {
       marginTop: "6px",
       padding: "6px 8px",
       borderRadius: "6px",
       background: "#fef3c7",
       border: "1px solid #fbbf24",
-      fontSize: "11px",
+      fontSize: "12px",
       color: "#92400e"
-    } }, /* @__PURE__ */ React.createElement("strong", null, "\u26A0\uFE0F ", _alloE2T("research_hub_ed.ui.all_survives_without_justification", "All-survives without justification:")), " ", _alloE2T("research_hub_ed.ui.every_framing_probe_verdict_is_warrant", 'Every framing probe verdict is "warrant survives" but no allSurvivesJustification \u2265120c was authored. Frameworks usually contract under at least one alternative \u2014 ask student why theirs did not.'))), compositions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.composition_foreclosure_coda", "Composition + Foreclosure Coda:")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "11px", color: "#1e293b" } }, compositions.map(function(c, i) {
+    } }, /* @__PURE__ */ React.createElement("strong", null, "\u26A0\uFE0F ", _alloE2T("research_hub_ed.ui.all_survives_without_justification", "All-survives without justification:")), " ", _alloE2T("research_hub_ed.ui.every_framing_probe_verdict_is_warrant", 'Every framing probe verdict is "warrant survives" without a written explanation (120+ characters). Frameworks usually contract under at least one alternative \u2014 ask the student why theirs did not.'))), compositions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.composition_foreclosure_coda", "Composition + Foreclosure Coda:")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, compositions.map(function(c, i) {
       var av = j.absentVoices || [];
       var coda = String(c.foreclosureCodaText || "");
       var avMissing = av.filter(function(a) {
         return a && typeof a.whoseVoiceText === "string" && a.whoseVoiceText && coda.indexOf(a.whoseVoiceText.slice(0, 20)) === -1;
       }).length;
       return /* @__PURE__ */ React.createElement("li", { key: i }, "v", c.v, " ", _alloE2T("research_hub_ed.ui.genre", "\xB7 genre:"), " ", c.genreChoice, " \xB7", " ", /* @__PURE__ */ React.createElement("span", { style: { color: avMissing > 0 ? "#991b1b" : "#166534" } }, _alloE2T("research_hub_ed.ui.foreclosure_coda", "Foreclosure Coda"), " ", avMissing > 0 ? "missing " + avMissing + (" " + _alloE2T("research_hub_ed.ui.absent_voice_s", "absent voice(s)")) : "complete"));
-    }))), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.qualifierrevisionlog_is_the_assessment_artif", "qualifierRevisionLog is THE assessment artifact for humanities. Multiple contractions under framing pressure = real warrant work. Source tier downgrades are good data; never penalize.")));
+    }))), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.qualifierrevisionlog_is_the_assessment_artif", "Qualifier revisions are the key assessment evidence for humanities. Multiple contractions under framing pressure show real warrant work. Source tier downgrades are good data; never penalize.")));
   }
   function LoopBackPanel(props) {
     var j = props.journal;
@@ -409,7 +424,7 @@ function _alloE2T(key, fallback, params) {
     });
     return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.loop_back_trajectory", "Loop-back trajectory"), subtitle: loops.length + (" " + _alloE2T("research_hub_ed.ui.loop_back_s", "loop-back(s),") + " ") + returnedCount + " returned-to-origin" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px" } }, chips.map(function(c) {
       return /* @__PURE__ */ React.createElement(Pill, { key: c, color: "#7c3aed", label: c + " \xD7 " + dist[c] });
-    })), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.returnedtoorigin_shows_the_student_came_back", "returnedToOrigin shows the student came back with revised work \u2014 confirms the loop completed. Frequent chips reveal coaching opportunities.")));
+    })), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.returnedtoorigin_shows_the_student_came_back", "Returned-to-origin entries show the student came back with revised work and completed the loop. Frequent reasons reveal coaching opportunities.")));
   }
   function AiUsagePanel(props) {
     var j = props.journal;
@@ -451,33 +466,34 @@ function _alloE2T(key, fallback, params) {
           label: k + ": " + v.ok + (v.blocked > 0 ? "/" + v.blocked + (" " + _alloE2T("research_hub_ed.ui.blk", "blk")) : "")
         }
       );
-    })), topBypass.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.top_bypass_signals_gate_reasons", "Top bypass signals (gate-reasons):")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, topBypass.map(function(b) {
+    })), topBypass.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.top_bypass_signals_gate_reasons", "Top bypass signals (gate-reasons):")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, topBypass.map(function(b) {
       return /* @__PURE__ */ React.createElement(Pill, { key: b, color: "#92400e", label: b + " \xD7 " + bypassDist[b] });
-    }))), qFmtRej > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.qformatrejected_count", "qFormatRejected count:")), " ", qFmtRej, " ", _alloE2T("research_hub_ed.ui.substrate_level_question_format_validator_ca", "\u2014 substrate-level question-format validator caught AI output drift. Healthy.")), pasteEvents > 0 && /* @__PURE__ */ React.createElement("div", { role: "status", style: {
+    }))), qFmtRej > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", fontSize: "12px", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.qformatrejected_count", "Question-format checks caught:")), " ", qFmtRej, " ", _alloE2T("research_hub_ed.ui.substrate_level_question_format_validator_ca", "\u2014 substrate-level question-format validator caught AI output drift. Healthy.")), pasteEvents > 0 && /* @__PURE__ */ React.createElement("div", { role: "status", style: {
       marginTop: "8px",
       padding: "6px 8px",
       borderRadius: "6px",
       background: "#fef3c7",
       border: "1px solid #fbbf24",
-      fontSize: "11px",
+      fontSize: "12px",
       color: "#92400e"
-    } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.authorshiplog", "authorshipLog:"), " ", pasteEvents, " ", _alloE2T("research_hub_ed.ui.paste_event_s", "paste event(s).")), " ", _alloE2T("research_hub_ed.ui.worth_discussing_with_student_where_did", "Worth discussing with student \u2014 where did pasted content come from?")), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.blocked_calls_are_not_a_problem", "Blocked calls are NOT a problem \u2014 the student-first gates fired. Compare students by trajectory, not aiCallCount.")));
+    } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.authorshiplog", "Paste log:"), " ", pasteEvents, " ", _alloE2T("research_hub_ed.ui.paste_event_s", "paste event(s).")), " ", _alloE2T("research_hub_ed.ui.worth_discussing_with_student_where_did", "Worth discussing with student \u2014 where did pasted content come from?")), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.blocked_calls_are_not_a_problem", "Blocked calls are not a problem \u2014 the student-first gates worked as intended. Compare students by trajectory, not AI question count.")));
   }
   function AntiPatternsBanner() {
-    return /* @__PURE__ */ React.createElement("details", { style: {
+    var bt = useEducatorBionic();
+    return /* @__PURE__ */ React.createElement("details", { "data-help-key": "research_hub_educator_anti_patterns", style: {
       padding: "10px 12px",
       borderRadius: "10px",
       background: "#fef2f2",
       border: "1px solid #fecaca"
-    } }, /* @__PURE__ */ React.createElement("summary", { className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 rounded", style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#991b1b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6AB} "), _alloE2T("research_hub_ed.ui.what_not_to_grade_on_click", "What NOT to grade on (click to expand)")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "8px 0 0", paddingLeft: "20px", fontSize: "11px", color: "#7f1d1d", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.how_polished_is_the_op_ed", '"How polished is the op-ed / model / design" \u2014 all three lanes are designed so polish does not require thinking')), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.mark_down_loop_backs_they_are", "Mark down loop-backs \u2014 they are"), " ", /* @__PURE__ */ React.createElement("em", null, _alloE2T("research_hub_ed.ui.the", "the")), " ", _alloE2T("research_hub_ed.ui.signal_of_real_revision", "signal of real revision")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.count_source_tier_downgrades_as_failure", "Count source tier downgrades as failure \u2014 downgrades = lateral reading working as intended")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.treat_blocked_ai_calls_as_student", "Treat blocked AI calls as student failure \u2014 means the student-first gate enforced thinking-first")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.read_bodytext_alone_the_humanities_artifact", "Read bodyText alone \u2014 the humanities artifact is bodyText + ForeclosureCoda + warrant trajectory + standpoint snapshots"), " ", /* @__PURE__ */ React.createElement("em", null, _alloE2T("research_hub_ed.ui.together", "together"))), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.compare_students_by_aicallcount_the_cap", "Compare students by aiCallCount \u2014 the cap is per-session; usage is not a quality signal"))));
+    } }, /* @__PURE__ */ React.createElement("summary", { className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 rounded", style: { cursor: "pointer", fontSize: "12px", fontWeight: 800, color: "#991b1b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6AB} "), _alloE2T("research_hub_ed.ui.what_not_to_grade_on_click", "What NOT to grade on (click to expand)")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "8px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#7f1d1d", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.how_polished_is_the_op_ed", '"How polished is the op-ed / model / design" \u2014 all three lanes are designed so polish does not require thinking')), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.mark_down_loop_backs_they_are", "Mark down loop-backs \u2014 they are"), " ", /* @__PURE__ */ React.createElement("em", null, _alloE2T("research_hub_ed.ui.the", "the")), " ", _alloE2T("research_hub_ed.ui.signal_of_real_revision", "signal of real revision")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.count_source_tier_downgrades_as_failure", "Count source tier downgrades as failure \u2014 downgrades = lateral reading working as intended")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.treat_blocked_ai_calls_as_student", "Treat blocked AI calls as student failure \u2014 means the student-first gate enforced thinking-first")), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.read_bodytext_alone_the_humanities_artifact", "Read draft text alone \u2014 the humanities artifact is draft text + Foreclosure Coda + warrant trajectory + standpoint snapshots"), " ", /* @__PURE__ */ React.createElement("em", null, _alloE2T("research_hub_ed.ui.together", "together"))), /* @__PURE__ */ React.createElement("li", null, _alloE2T("research_hub_ed.ui.compare_students_by_aicallcount_the_cap", "Compare students by AI question count \u2014 the cap is per-session; usage is not a quality signal"))));
   }
   function Panel(props) {
-    return /* @__PURE__ */ React.createElement("div", { style: {
+    return /* @__PURE__ */ React.createElement("div", { "data-help-key": props.helpKey || void 0, style: {
       padding: "12px 14px",
       borderRadius: "12px",
       background: "#fff",
       border: "1px solid #e2e8f0"
-    } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: 0, fontSize: "14px", fontWeight: 800, color: "#1e293b" } }, props.title), props.subtitle && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#475569", fontStyle: "italic" } }, props.subtitle)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, props.children));
+    } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: 0, fontSize: "14px", fontWeight: 800, color: "#1e293b" } }, props.title), props.subtitle && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", color: "#475569", fontStyle: "italic" } }, props.subtitle)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, props.children));
   }
   function Pill(props) {
     return /* @__PURE__ */ React.createElement("span", { style: {
@@ -486,18 +502,19 @@ function _alloE2T(key, fallback, params) {
       background: props.color + "22",
       color: props.color,
       border: "1px solid " + props.color,
-      fontSize: "11px",
+      fontSize: "12px",
       fontWeight: 700
     } }, props.label);
   }
   function Note(props) {
+    var bt = useEducatorBionic();
     return /* @__PURE__ */ React.createElement("p", { style: {
       margin: "6px 0 0",
-      fontSize: props.small ? "11px" : "12px",
+      fontSize: "12px",
       color: "#475569",
       fontStyle: "italic",
       lineHeight: 1.5
-    } }, props.children);
+    } }, typeof props.children === "string" ? bt(props.children) : props.children);
   }
   function EmptyTrajectory(title, body) {
     return /* @__PURE__ */ React.createElement(Panel, { title }, /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "12px", color: "#475569", fontStyle: "italic" } }, body));
@@ -509,18 +526,18 @@ function _alloE2T(key, fallback, params) {
     var frame = (j.stageNotes || {}).frame_question || {};
     var qualitative = frame.qualitativeMethod || null;
     var creative = frame.creativeMethod || null;
-    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.method_episodes_and_tool_provenance", "Method, episodes, and tool provenance") }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569", lineHeight: 1.55 } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.current_approach", "Current approach:")), " ", methodPackLabel(j.activeMethodPack), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.episodes", "\xB7 Episodes:"), " ", /* @__PURE__ */ React.createElement("strong", null, episodes.length)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.approved_tool_artifacts", "\xB7 Approved tool artifacts:"), " ", /* @__PURE__ */ React.createElement("strong", null, artifacts.length))), episodes.length > 0 && /* @__PURE__ */ React.createElement("ol", { style: { margin: "9px 0 0", paddingLeft: "20px", fontSize: "10px", color: "#475569" } }, episodes.slice(-8).map(function(episode) {
+    return /* @__PURE__ */ React.createElement(Panel, { helpKey: "research_hub_educator_provenance", title: _alloE2T("research_hub_ed.ui.method_episodes_and_tool_provenance", "Method, episodes, and tool provenance") }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#475569", lineHeight: 1.55 } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.current_approach", "Current approach:")), " ", methodPackLabel(j.activeMethodPack), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.episodes", "\xB7 Episodes:"), " ", /* @__PURE__ */ React.createElement("strong", null, episodes.length)), /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.approved_tool_artifacts", "\xB7 Approved tool artifacts:"), " ", /* @__PURE__ */ React.createElement("strong", null, artifacts.length))), episodes.length > 0 && /* @__PURE__ */ React.createElement("ol", { style: { margin: "9px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#475569" } }, episodes.slice(-8).map(function(episode) {
       return /* @__PURE__ */ React.createElement("li", { key: episode.id }, /* @__PURE__ */ React.createElement("strong", null, methodPackLabel(episode.methodPackId)), " \xB7 ", fmtTime(episode.startedAt), episode.questionAtStart ? " \xB7 \u201C" + clip(episode.questionAtStart, 70) + "\u201D" : "");
     })), artifacts.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "grid", gap: "6px" } }, artifacts.slice(-6).map(function(artifact) {
-      return /* @__PURE__ */ React.createElement("div", { key: artifact.id, style: { padding: "8px", borderRadius: "9px", border: "1px solid #cbd5e1", background: "#f8fafc" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", fontWeight: 800, color: "#1e293b" } }, artifact.title), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: "#64748b" } }, artifact.sourceToolName || artifact.sourceToolId, " \xB7 ", methodPackLabel(artifact.methodPackId)), artifact.learnerNote && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "10px", color: "#334155" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.learner_interpretation", "Learner interpretation:")), " ", clip(artifact.learnerNote, 220)), artifact.uncertaintyNote && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "10px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.uncertainty", "Uncertainty:")), " ", clip(artifact.uncertaintyNote, 220)));
-    })), qualitative && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px", borderRadius: "9px", background: "#fdf2f8", fontSize: "10px", color: "#831843" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.qualitative_plan", "Qualitative plan:")), " ", _alloE2T("research_hub_ed.ui.boundary", "boundary"), " ", qualitative.evidenceBoundary || _alloE2T("research_hub_ed.ui.not_selected", "not selected"), _alloE2T("research_hub_ed.ui.safeguarding", "; safeguarding"), " ", qualitative.safeguardingAcknowledged ? "acknowledged" : _alloE2T("research_hub_ed.ui.not_yet_acknowledged", "not yet acknowledged"), _alloE2T("research_hub_ed.ui.selection_rationale", "; selection rationale"), " ", qualitative.selectionRationale ? "present" : "missing", _alloE2T("research_hub_ed.ui.discrepant_case_plan", "; discrepant-case plan"), " ", qualitative.discrepantCasePlan ? "present" : "missing", "."), creative && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px", borderRadius: "9px", background: "#fff7ed", fontSize: "10px", color: "#9a3412" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.creative_cultural_plan", "Creative/cultural plan:")), " ", _alloE2T("research_hub_ed.ui.mode", "mode"), " ", creative.inquiryMode || _alloE2T("research_hub_ed.ui.not_selected", "not selected"), _alloE2T("research_hub_ed.ui.attribution_plan", "; attribution plan"), " ", creative.attributionPlan ? "present" : "missing", _alloE2T("research_hub_ed.ui.critique_plan", "; critique plan"), " ", creative.critiquePlan ? "present" : "missing", "."), !episodes.length && !artifacts.length && !qualitative && !creative && /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0 0", fontSize: "10px", color: "#64748b", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.no_method_episode_or_cross_tool", "No method episode or cross-tool provenance has been recorded yet.")));
+      return /* @__PURE__ */ React.createElement("div", { key: artifact.id, style: { padding: "8px", borderRadius: "9px", border: "1px solid #cbd5e1", background: "#f8fafc" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 800, color: "#1e293b" } }, artifact.title), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#475569" } }, artifact.sourceToolName || artifact.sourceToolId, " \xB7 ", methodPackLabel(artifact.methodPackId)), artifact.learnerNote && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#334155" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.learner_interpretation", "Learner interpretation:")), " ", clip(artifact.learnerNote, 220)), artifact.uncertaintyNote && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.uncertainty", "Uncertainty:")), " ", clip(artifact.uncertaintyNote, 220)));
+    })), qualitative && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px", borderRadius: "9px", background: "#fdf2f8", fontSize: "12px", color: "#831843" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.qualitative_plan", "Qualitative plan:")), " ", _alloE2T("research_hub_ed.ui.boundary", "boundary"), " ", qualitative.evidenceBoundary || _alloE2T("research_hub_ed.ui.not_selected", "not selected"), _alloE2T("research_hub_ed.ui.safeguarding", "; safeguarding"), " ", qualitative.safeguardingAcknowledged ? "acknowledged" : _alloE2T("research_hub_ed.ui.not_yet_acknowledged", "not yet acknowledged"), _alloE2T("research_hub_ed.ui.selection_rationale", "; selection rationale"), " ", qualitative.selectionRationale ? "present" : "missing", _alloE2T("research_hub_ed.ui.discrepant_case_plan", "; discrepant-case plan"), " ", qualitative.discrepantCasePlan ? "present" : "missing", "."), creative && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px", borderRadius: "9px", background: "#fff7ed", fontSize: "12px", color: "#9a3412" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.creative_cultural_plan", "Creative/cultural plan:")), " ", _alloE2T("research_hub_ed.ui.mode", "mode"), " ", creative.inquiryMode || _alloE2T("research_hub_ed.ui.not_selected", "not selected"), _alloE2T("research_hub_ed.ui.attribution_plan", "; attribution plan"), " ", creative.attributionPlan ? "present" : "missing", _alloE2T("research_hub_ed.ui.critique_plan", "; critique plan"), " ", creative.critiquePlan ? "present" : "missing", "."), !episodes.length && !artifacts.length && !qualitative && !creative && /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0 0", fontSize: "12px", color: "#475569", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.no_method_episode_or_cross_tool", "No method episode or cross-tool provenance has been recorded yet.")));
   }
   function PortfolioStoragePanel(props) {
     var helper = window.ResearchHub && window.ResearchHub.helpers && window.ResearchHub.helpers.researchStorageHealth;
     if (typeof helper !== "function") return null;
     var health = helper(props.journal);
     var color = health.status === "healthy" ? "#1d4ed8" : health.status === "warning" ? "#92400e" : "#991b1b";
-    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.local_portfolio_storage", "Local portfolio storage"), subtitle: health.percent + _alloE2T("research_hub_ed.ui.of_4_mb_safety_budget", "% of 4 MB safety budget") }, /* @__PURE__ */ React.createElement("div", { "data-educator-storage-health": "true", style: { height: "7px", borderRadius: "999px", overflow: "hidden", background: "#e2e8f0" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: Math.min(100, health.percent) + "%", background: color } })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", fontSize: "10px", color: health.status === "healthy" ? "#475569" : color } }, health.status === "healthy" ? _alloE2T("research_hub_ed.ui.storage_is_within_the_local_safety", "Storage is within the local safety budget.") : _alloE2T("research_hub_ed.ui.recommend_portfolio_export_or_artifact_archi", "Recommend portfolio export or artifact archiving before additional audio or tool captures.")));
+    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.local_portfolio_storage", "Local portfolio storage"), subtitle: health.percent + _alloE2T("research_hub_ed.ui.of_4_mb_safety_budget", "% of 4 MB safety budget") }, /* @__PURE__ */ React.createElement("div", { "data-educator-storage-health": "true", role: "progressbar", "aria-label": _alloE2T("research_hub_ed.ui.local_portfolio_storage", "Local portfolio storage"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.min(100, health.percent), style: { height: "7px", borderRadius: "999px", overflow: "hidden", background: "#e2e8f0" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: Math.min(100, health.percent) + "%", background: color } })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", fontSize: "12px", color: health.status === "healthy" ? "#475569" : color } }, health.status === "healthy" ? _alloE2T("research_hub_ed.ui.storage_is_within_the_local_safety", "Storage is within the local safety budget.") : _alloE2T("research_hub_ed.ui.recommend_portfolio_export_or_artifact_archi", "Recommend portfolio export or artifact archiving before additional audio or tool captures.")));
   }
   function IntegrationHealthPanel(props) {
     var artifacts = props.journal.capturedArtifacts || [];
@@ -539,14 +556,14 @@ function _alloE2T(key, fallback, params) {
     var action = rows.filter(function(row) {
       return row.health.status === "action_needed";
     }).length;
-    return /* @__PURE__ */ React.createElement(Panel, { title: _alloE2T("research_hub_ed.ui.open_source_integration_health", "Open-source integration health"), subtitle: healthy + (" " + _alloE2T("research_hub_ed.ui.healthy", "healthy \xB7") + " ") + review + (" " + _alloE2T("research_hub_ed.ui.review", "review \xB7") + " ") + action + (" " + _alloE2T("research_hub_ed.ui.action_needed", "action needed")) }, /* @__PURE__ */ React.createElement("div", { "data-educator-integration-health": "true", style: { display: "grid", gap: "7px" } }, rows.slice(-10).map(function(row) {
+    return /* @__PURE__ */ React.createElement(Panel, { helpKey: "research_hub_educator_integration_health", title: _alloE2T("research_hub_ed.ui.open_source_integration_health", "Open-source integration health"), subtitle: healthy + (" " + _alloE2T("research_hub_ed.ui.healthy", "healthy \xB7") + " ") + review + (" " + _alloE2T("research_hub_ed.ui.review", "review \xB7") + " ") + action + (" " + _alloE2T("research_hub_ed.ui.action_needed", "action needed")) }, /* @__PURE__ */ React.createElement("div", { "data-educator-integration-health": "true", style: { display: "grid", gap: "7px" } }, rows.slice(-10).map(function(row) {
       var artifact = row.artifact;
       var contract = artifact.integrationContract || {};
       var receipt = artifact.reproducibilityReceipt || {};
       var color = row.health.status === "healthy" ? "#166534" : row.health.status === "action_needed" ? "#991b1b" : "#92400e";
-      return /* @__PURE__ */ React.createElement("div", { key: artifact.id, style: { padding: "8px 10px", borderRadius: "9px", border: "1px solid " + color, background: color + "0d" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "10px", color: "#1e293b" } }, artifact.sourceToolName || artifact.sourceToolId, " \xB7 ", artifact.sourceToolVersion || _alloE2T("research_hub_ed.ui.version_unknown", "version unknown")), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "9px", fontWeight: 900, color } }, String(row.health && row.health.status || "").replace("_", " "))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "9px", color: "#64748b" } }, _alloE2T("research_hub_ed.ui.contract_v", "Contract v"), contract.schemaVersion || "?", " ", _alloE2T("research_hub_ed.ui.license", "\xB7 license:"), " ", contract.license && (contract.license.spdx || contract.license.name) || "missing", " ", _alloE2T("research_hub_ed.ui.citation", "\xB7 citation:"), " ", contract.citation && contract.citation.text ? "declared" : "missing", " ", _alloE2T("research_hub_ed.ui.reproducibility", "\xB7 reproducibility:"), " ", receipt.status || "missing", /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.review_after", "\xB7 review after:"), " ", contract.reviewAfter || "unknown")), receipt.missingFields && receipt.missingFields.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "9px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.receipt_gaps", "Receipt gaps:")), " ", receipt.missingFields.join(", ")), artifact.privacyFindings && artifact.privacyFindings.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "9px", color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.privacy_controls", "Privacy controls:")), " ", artifact.privacyFindings.map(function(finding) {
+      return /* @__PURE__ */ React.createElement("div", { key: artifact.id, style: { padding: "8px 10px", borderRadius: "9px", border: "1px solid " + color, background: color + "0d" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b" } }, artifact.sourceToolName || artifact.sourceToolId, " \xB7 ", artifact.sourceToolVersion || _alloE2T("research_hub_ed.ui.version_unknown", "version unknown")), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", fontWeight: 900, color } }, String(row.health && row.health.status || "").replace("_", " "))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#475569" } }, _alloE2T("research_hub_ed.ui.contract_v", "Contract v"), contract.schemaVersion || "?", " ", _alloE2T("research_hub_ed.ui.license", "\xB7 license:"), " ", contract.license && (contract.license.spdx || contract.license.name) || "missing", " ", _alloE2T("research_hub_ed.ui.citation", "\xB7 citation:"), " ", contract.citation && contract.citation.text ? "declared" : "missing", " ", _alloE2T("research_hub_ed.ui.reproducibility", "\xB7 reproducibility:"), " ", receipt.status || "missing", /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("research_hub_ed.ui.review_after", "\xB7 review after:"), " ", contract.reviewAfter || "unknown")), receipt.missingFields && receipt.missingFields.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.receipt_gaps", "Receipt gaps:")), " ", receipt.missingFields.join(", ")), artifact.privacyFindings && artifact.privacyFindings.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.privacy_controls", "Privacy controls:")), " ", artifact.privacyFindings.map(function(finding) {
         return finding.code;
-      }).join(", ")), artifact.legacyProvenance && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "9px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.legacy_metadata", "Legacy metadata:")), " ", artifact.legacyProvenance.reason, artifact.legacyContextNote ? " " + _alloE2T("research_hub_ed.ui.learner_context_attached", "Learner context attached.") : ""), row.health.issues && row.health.issues.length > 0 && /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "17px", fontSize: "9px", color: "#475569" } }, row.health.issues.map(function(issue) {
+      }).join(", ")), artifact.legacyProvenance && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "3px", fontSize: "12px", color: "#92400e" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("research_hub_ed.ui.legacy_metadata", "Legacy metadata:")), " ", artifact.legacyProvenance.reason, artifact.legacyContextNote ? " " + _alloE2T("research_hub_ed.ui.learner_context_attached", "Learner context attached.") : ""), row.health.issues && row.health.issues.length > 0 && /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "17px", fontSize: "12px", color: "#475569" } }, row.health.issues.map(function(issue) {
         return /* @__PURE__ */ React.createElement("li", { key: issue.code }, issue.message);
       })));
     })), /* @__PURE__ */ React.createElement(Note, null, _alloE2T("research_hub_ed.ui.health_reflects_declared_metadata_and_portfo", "Health reflects declared metadata and portfolio completeness; it does not independently certify a tool\u2019s scientific validity or security.")));
@@ -559,7 +576,74 @@ function _alloE2T(key, fallback, params) {
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
 }
+.theme-dark [data-research-hub-educator="true"],
+.theme-dark [data-research-hub-educator="true"] > div,
+.theme-dark [data-research-hub-educator="true"] details {
+  color: #f1f5f9 !important;
+}
+.theme-dark [data-research-hub-educator="true"] > div:not(:first-child),
+.theme-dark [data-research-hub-educator="true"] details,
+.theme-dark [data-research-hub-educator="true"] [data-educator-scorecard="true"] > div,
+.theme-dark [data-research-hub-educator="true"] [data-educator-integration-health="true"] > div {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+.theme-dark [data-research-hub-educator="true"] :is(h4, p, div, span, strong, li, summary):not(button):not(button *) {
+  color: #e2e8f0 !important;
+}
+.theme-dark [data-research-hub-educator="true"] button {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #64748b !important;
+}
+.theme-contrast [data-research-hub-educator="true"] > div,
+.theme-contrast [data-research-hub-educator="true"] details,
+.theme-contrast [data-research-hub-educator="true"] [data-educator-scorecard="true"] > div,
+.theme-contrast [data-research-hub-educator="true"] [data-educator-integration-health="true"] > div {
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: #ffff00 !important;
+  color: #ffff00 !important;
+}
+.theme-contrast [data-research-hub-educator="true"] :is(h4, p, div, span, strong, li, summary):not(button):not(button *) {
+  color: #ffff00 !important;
+}
+.theme-contrast [data-research-hub-educator="true"] button {
+  background: #000000 !important;
+  color: #00ff00 !important;
+  border: 2px solid #00ff00 !important;
+}
+.theme-contrast [data-research-hub-educator="true"] :focus-visible,
+[data-research-hub-educator="true"][data-reading-theme="highContrast"] :focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) > div:not(:first-child),
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) details,
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-educator-scorecard="true"] > div,
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-educator-integration-health="true"] > div {
+  background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;
+  border-color: var(--allo-rt-border, #cbd5e1) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+}
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) > div:not(:first-child) :is(h4, p, div, span, strong, li, summary):not(button):not(button *),
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) details :is(p, li, summary, em) {
+  color: var(--allo-rt-fg, #0f172a) !important;
+}
+[data-research-hub-educator="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) button {
+  background: var(--allo-rt-surface-raised, var(--allo-rt-surface, #f8fafc)) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  border-color: var(--allo-rt-border, #94a3b8) !important;
+}
 @media (forced-colors: active) {
+  [data-research-hub-educator="true"] [role="progressbar"] {
+    border: 1px solid CanvasText !important;
+    forced-color-adjust: none;
+  }
+  [data-research-hub-educator="true"] [role="progressbar"] > div {
+    background: Highlight !important;
+  }
   [data-research-hub-educator="true"] :focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
@@ -589,6 +673,18 @@ function _alloE2T(key, fallback, params) {
     var j = ctx.journal;
     var onExit = ctx.onExit;
     var lane = j.activeLane;
+    var bt = useEducatorBionic();
+    var _rt = useState(function() {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          return (window.__alloReadingSettings.get() || {}).readingTheme || "default";
+        }
+      } catch (_) {
+      }
+      return "default";
+    });
+    var readingTheme = _rt[0];
+    var setReadingTheme = _rt[1];
     var _copied = useState(false);
     var copiedSummary = _copied[0];
     var setCopiedSummary = _copied[1];
@@ -597,8 +693,25 @@ function _alloE2T(key, fallback, params) {
     useEffect(function() {
       _ensureResearchHubEducatorA11yCss();
       mountedRef.current = true;
+      var syncRt = function() {
+        try {
+          if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+            setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+          }
+        } catch (_) {
+        }
+      };
+      syncRt();
+      if (typeof window !== "undefined") {
+        window.addEventListener("alloflow:reading-settings-changed", syncRt);
+        window.addEventListener("alloflow:module-registry-changed", syncRt);
+      }
       return function() {
         mountedRef.current = false;
+        if (typeof window !== "undefined") {
+          window.removeEventListener("alloflow:reading-settings-changed", syncRt);
+          window.removeEventListener("alloflow:module-registry-changed", syncRt);
+        }
         if (copyTimerRef.current) {
           clearTimeout(copyTimerRef.current);
           copyTimerRef.current = null;
@@ -635,7 +748,7 @@ function _alloE2T(key, fallback, params) {
         }, 2200);
       });
     };
-    return /* @__PURE__ */ React.createElement("div", { "data-research-hub-educator": "true", style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(DashboardHeader, { journal: j }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" } }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-research-hub-educator": "true", "data-help-key": "research_hub_educator_dashboard", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(DashboardHeader, { journal: j }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -663,6 +776,7 @@ function _alloE2T(key, fallback, params) {
         type: "button",
         onClick: handleCopySummary,
         "data-educator-copy-summary": "true",
+        "data-help-key": "research_hub_educator_copy_summary",
         className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none",
         style: {
           minHeight: "44px",
@@ -680,15 +794,15 @@ function _alloE2T(key, fallback, params) {
         }
       },
       copiedSummary ? _alloE2T("research_hub_ed.ui.copied_summary", "\u2713 Copied summary") : _alloE2T("research_hub_ed.ui.copy_inquiry_summary", "\u{1F4CB} Copy inquiry summary")
-    )), /* @__PURE__ */ React.createElement("div", { "data-educator-scorecard": "true", role: "group", "aria-label": _alloE2T("research_hub_ed.ui.inquiry_health_snapshot", "Inquiry health snapshot"), style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f5f3ff", border: "1px solid #ddd6fe" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#5b21b6" } }, scorecard.loopCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 700, color: "#4c1d95" } }, _alloE2T("research_hub_ed.ui.loop_backs_2", "Loop-backs"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#ecfeff", border: "1px solid #a5f3fc" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#155e75" } }, scorecard.revisionCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 700, color: "#164e63" } }, _alloE2T("research_hub_ed.ui.revisions_builds", "Revisions & builds"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f0fdf4", border: "1px solid #bbf7d0" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#166534" } }, scorecard.evidenceCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 700, color: "#14532d" } }, _alloE2T("research_hub_ed.ui.sources_artifacts", "Sources & artifacts"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #cbd5e1" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#1e293b" } }, scorecard.aiDone, scorecard.aiBlocked > 0 ? " / " + scorecard.aiBlocked + " gated" : ""), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 700, color: "#475569" } }, _alloE2T("research_hub_ed.ui.ai_scaffolding", "AI scaffolding")))), /* @__PURE__ */ React.createElement(GradingPrincipleBanner, null), /* @__PURE__ */ React.createElement(MethodProvenancePanel, { journal: j }), /* @__PURE__ */ React.createElement(PortfolioStoragePanel, { journal: j }), /* @__PURE__ */ React.createElement(IntegrationHealthPanel, { journal: j }), lane === "scientific" && /* @__PURE__ */ React.createElement(ModelTrajectoryPanel, { journal: j }), lane === "engineering" && /* @__PURE__ */ React.createElement(BuildTestTrajectoryPanel, { journal: j }), lane === "humanities" && /* @__PURE__ */ React.createElement(WarrantTrajectoryPanel, { journal: j }), !lane && /* @__PURE__ */ React.createElement("div", { style: {
+    )), /* @__PURE__ */ React.createElement("div", { "data-educator-scorecard": "true", "data-help-key": "research_hub_educator_scorecard", role: "group", "aria-label": _alloE2T("research_hub_ed.ui.inquiry_health_snapshot", "Inquiry health snapshot"), style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f5f3ff", border: "1px solid #ddd6fe" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#5b21b6" } }, scorecard.loopCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: "#4c1d95" } }, _alloE2T("research_hub_ed.ui.loop_backs_2", "Loop-backs"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#ecfeff", border: "1px solid #a5f3fc" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#155e75" } }, scorecard.revisionCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: "#164e63" } }, _alloE2T("research_hub_ed.ui.revisions_builds", "Revisions & builds"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f0fdf4", border: "1px solid #bbf7d0" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#166534" } }, scorecard.evidenceCount), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: "#14532d" } }, _alloE2T("research_hub_ed.ui.sources_artifacts", "Sources & artifacts"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #cbd5e1" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "18px", fontWeight: 800, color: "#1e293b" } }, scorecard.aiDone, scorecard.aiBlocked > 0 ? " / " + scorecard.aiBlocked + " gated" : ""), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: "#475569" } }, _alloE2T("research_hub_ed.ui.ai_scaffolding", "AI scaffolding")))), /* @__PURE__ */ React.createElement(GradingPrincipleBanner, null), /* @__PURE__ */ React.createElement(MethodProvenancePanel, { journal: j }), /* @__PURE__ */ React.createElement(PortfolioStoragePanel, { journal: j }), /* @__PURE__ */ React.createElement(IntegrationHealthPanel, { journal: j }), lane === "scientific" && /* @__PURE__ */ React.createElement(ModelTrajectoryPanel, { journal: j }), lane === "engineering" && /* @__PURE__ */ React.createElement(BuildTestTrajectoryPanel, { journal: j }), lane === "humanities" && /* @__PURE__ */ React.createElement(WarrantTrajectoryPanel, { journal: j }), !lane && /* @__PURE__ */ React.createElement("div", { style: {
       padding: "12px",
       borderRadius: "12px",
       background: "#f8fafc",
       border: "1px solid #cbd5e1",
-      fontSize: "11px",
+      fontSize: "12px",
       color: "#475569",
       fontStyle: "italic"
-    } }, _alloE2T("research_hub_ed.ui.no_active_lane_cross_lane_panels", "No active lane. Cross-lane panels below still show loop-back density and AI usage shape across whichever lanes the student has worked in.")), /* @__PURE__ */ React.createElement(LoopBackPanel, { journal: j }), /* @__PURE__ */ React.createElement(AiUsagePanel, { journal: j }), lane !== "scientific" && (j.modelSnapshots || []).length > 0 && /* @__PURE__ */ React.createElement(ModelTrajectoryPanel, { journal: j }), lane !== "engineering" && (j.buildLog || []).length > 0 && /* @__PURE__ */ React.createElement(BuildTestTrajectoryPanel, { journal: j }), lane !== "humanities" && ((j.claimEvidenceLinks || []).length > 0 || (j.sources || []).length > 0) && /* @__PURE__ */ React.createElement(WarrantTrajectoryPanel, { journal: j }), /* @__PURE__ */ React.createElement(AntiPatternsBanner, null));
+    } }, bt(_alloE2T("research_hub_ed.ui.no_active_lane_cross_lane_panels", "No active lane. Cross-lane panels below still show loop-back density and AI usage shape across whichever lanes the student has worked in."))), /* @__PURE__ */ React.createElement(LoopBackPanel, { journal: j }), /* @__PURE__ */ React.createElement(AiUsagePanel, { journal: j }), lane !== "scientific" && (j.modelSnapshots || []).length > 0 && /* @__PURE__ */ React.createElement(ModelTrajectoryPanel, { journal: j }), lane !== "engineering" && (j.buildLog || []).length > 0 && /* @__PURE__ */ React.createElement(BuildTestTrajectoryPanel, { journal: j }), lane !== "humanities" && ((j.claimEvidenceLinks || []).length > 0 || (j.sources || []).length > 0) && /* @__PURE__ */ React.createElement(WarrantTrajectoryPanel, { journal: j }), /* @__PURE__ */ React.createElement(AntiPatternsBanner, null));
   }
   window.ResearchHub.registerEducatorView({
     label: _alloE2T("research_hub_ed.ui.inquiry_health_dashboard", "Inquiry Health Dashboard"),

@@ -112,7 +112,7 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Make a read-along</h1>
-    <p class="scope">Type or paste a passage. A computer voice records it one sentence at a time, and you save one file that reads it to a student with each sentence highlighted as it is read. Listening practice: nothing is scored.</p>
+    <p class="scope">Type or paste a passage. A computer voice records it one sentence at a time, and you save one file that reads it to a student with each sentence highlighted as it is read. Listening and reading practice, with optional comprehension check-in questions.</p>
     <p class="standards-tag">Practices CCSS RF.1.4–RF.5.4 (reading fluency).</p>
 
     <noscript><p class="note note-problem">This page needs JavaScript. Nothing is sent anywhere.</p></noscript>
@@ -156,6 +156,10 @@
         </details>
         <p class="row">
           <button type="button" class="btn btn-small" id="passage-load">Load passage from a .txt or .md file</button>
+          <label for="f-starter-passage" class="sr-only">Start from a ready passage</label>
+          <select id="f-starter-passage" aria-label="Start from a ready passage">
+            <option value="">Start from a ready passage...</option>
+          </select>
           <input type="file" id="passage-file" accept=".txt,.md,text/plain,text/markdown" aria-label="A plain text or markdown passage file" hidden>
         </p>
         <span class="hint" id="passage-problem" role="alert"></span>
@@ -422,17 +426,24 @@
       <p id="file-sub" class="result-sub"></p>
       <p id="file-problem" class="actions-note" role="alert"></p>
       <div class="actions actions-file">
-        <a class="btn" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
-        <button type="button" class="btn" id="print" hidden>Print on paper</button>
-        <button type="button" class="btn" id="preview-worksheet" hidden>Preview &amp; customize worksheet</button>
-        <button type="button" class="btn" id="download-worksheet" hidden>Download worksheet</button>
-        <button type="button" class="btn" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
-        <button type="button" class="btn" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
-        <button type="button" class="btn" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>
-        <button type="button" class="btn" id="worksheet-audio" hidden>Worksheet audio player</button>
-        <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
+        <a class="btn" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
+        <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
       </div>
+      <details class="more" id="ra-paper-exports">
+        <summary><span class="more-name">Paper, Word (.docx) &amp; audio backups</span><span class="more-now">Worksheet, Cornell notes, print &amp; audio player</span></summary>
+        <div class="more-body">
+          <div class="actions actions-file">
+            <button type="button" class="btn btn-small" id="print" hidden>Print on paper</button>
+            <button type="button" class="btn btn-small" id="preview-worksheet" hidden>Preview &amp; customize worksheet</button>
+            <button type="button" class="btn btn-small" id="download-worksheet" hidden>Download worksheet</button>
+            <button type="button" class="btn btn-small" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
+            <button type="button" class="btn btn-small" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>
+            <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
+          </div>
+        </div>
+      </details>
       <div id="after-save" class="next" tabindex="-1" hidden>
         <h3>Saved. What to do next</h3>
         <ol>
@@ -460,7 +471,7 @@
                 <span class="hint" id="pics-said" role="status"></span>
               </p>
               <p class="ra-print-opt ra-support-card">
-                <label class="radio"><input type="checkbox" id="f-simple-bar" checked> <span><strong>Simple toolbar for early readers</strong><small class="hint">Students see the main buttons; the others are behind More tools in the file. Untick to show every button.</small></span></label>
+                <label class="radio"><input type="checkbox" id="f-simple-bar" checked> <span><strong>Simple toolbar for early readers</strong><small class="hint">Students see the main buttons; the others are behind More tools in the file. Uncheck to show every button.</small></span></label>
               </p>
               <p class="ra-print-opt ra-support-card">
                 <label class="radio"><input type="checkbox" id="f-device-voice"> <span><strong>Tap a word to hear it (local device voice)</strong><small class="hint">Uses only a voice already installed on the student's device (never an internet voice) for single words or unrecorded lines.</small></span></label>
@@ -614,6 +625,14 @@
         </div>
       </details>
     </section>
+
+    <details class="about" id="about-page">
+      <summary>About this page</summary>
+      <div class="about-body">
+        <p>Your passage and recordings stay in this browser tab. Saved support presets and any shared classroom defaults live only in this browser's local storage.</p>
+        <p><button type="button" class="btn btn-text" id="forget">Forget my saved presets</button> <span id="forget-said" class="hint" role="status"></span></p>
+      </div>
+    </details>
   </div>
 </main>
 

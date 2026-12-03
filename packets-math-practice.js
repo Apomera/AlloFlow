@@ -618,6 +618,8 @@
       cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
+    var sb = window.AlloPacketStationBilingual;
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -697,7 +699,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -836,15 +838,158 @@
     var t = builder.turnaround(f), turned = t && builder.factKey(t) !== key && seen[builder.factKey(t)];
     return { text: written.word, ok: true, fact: f, says: 'Ready. The answer is ' + written.answer + '.' + (turned ? ' ' + word(t) + ' is in the list too, turned around: the file keeps the two apart.' : '') };
   }
+  function removeFactAt(removeIdx) {
+    var parts = typedParts();
+    var kept = parts.filter(function (_, i) { return i !== removeIdx; });
+    state.facts = kept.join('\n').slice(0, MAX_TYPED);
+    if ($('f-facts')) $('f-facts').value = state.facts;
+    resetPreview(false);
+    remember();
+    drawOwn();
+  }
+  function inspectQuickFact(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return null;
+    if (/\d\.\d|(?:^|[^\d])\.\d/.test(text)) return { ok: false, says: 'Whole numbers only.' };
+    var parsed;
+    try { parsed = builder.parseFacts(text); } catch (error) { return { ok: false, says: reason(error) }; }
+    if (!parsed || !parsed.length) return { ok: false, says: 'Type a fact like 7 x 8 or 9 + 6.' };
+    if (parsed.length > 1) return { ok: true, multi: true, rawList: text, count: parsed.length };
+    var f = parsed[0], key = builder.factKey(f), written;
+    try { written = builder.factWord(f, loader); } catch (error) { return { ok: false, says: reason(error) }; }
+    var turn = builder.turnaround(f);
+    var turnKey = turn ? builder.factKey(turn) : '';
+    var hasTurn = !!(turn && turnKey && turnKey !== key);
+    return {
+      ok: true,
+      fact: f,
+      key: key,
+      word: written.word,
+      answer: written.answer,
+      turnFact: hasTurn ? turn : null,
+      turnWord: hasTurn ? word(turn) : '',
+    };
+  }
+  function appendQuickFacts(rawText, includeTurnaround) {
+    var incomingParts = String(rawText || '').replace(/^\uFEFF/, '').split(/[,;\n]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!incomingParts.length) return false;
+    var existing = typedParts();
+    var seen = {};
+    existing.forEach(function (part) {
+      var info = inspectQuickFact(part);
+      if (info && info.ok && info.key) seen[info.key] = true;
+    });
+    var merged = existing.slice();
+    incomingParts.forEach(function (part) {
+      var info = inspectQuickFact(part);
+      if (info && info.ok && info.key) {
+        if (!seen[info.key] && merged.length < builder.MAX_FACTS) {
+          seen[info.key] = true;
+          merged.push(part);
+        }
+        if (includeTurnaround && info.turnFact) {
+          var tKey = builder.factKey(info.turnFact);
+          if (tKey && !seen[tKey] && merged.length < builder.MAX_FACTS) {
+            seen[tKey] = true;
+            merged.push(word(info.turnFact));
+          }
+        }
+      } else if (part && merged.length < builder.MAX_FACTS) {
+        merged.push(part);
+      }
+    });
+    state.facts = merged.join('\n').slice(0, MAX_TYPED);
+    if ($('f-facts')) $('f-facts').value = state.facts;
+    resetPreview(false);
+    remember();
+    drawOwn();
+    return true;
+  }
+  function mountQuickFactBar() {
+    var area = $('f-facts');
+    if (!area || !area.parentNode || $('mp-quick-fact')) return;
+    var row = el('div', 'v-quick-row');
+    var inp = doc.createElement('input');
+    inp.type = 'text';
+    inp.id = 'mp-quick-fact';
+    inp.maxLength = 80;
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = 'Quick add a fact, e.g. 7 x 8 (press Enter)';
+    inp.setAttribute('aria-label', 'Quick add a math fact');
+    var addBtn = el('button', 'btn btn-small', '+ Add fact');
+    addBtn.type = 'button';
+    addBtn.id = 'mp-quick-add';
+    var turnBtn = el('button', 'btn btn-small', '+ Add with turnaround');
+    turnBtn.type = 'button';
+    turnBtn.id = 'mp-quick-add-turn';
+    turnBtn.hidden = true;
+    var preview = el('p', 'hint', '');
+    preview.id = 'mp-quick-preview';
+    preview.hidden = true;
+
+    var syncQuickPreview = function () {
+      var info = inspectQuickFact(inp.value);
+      if (!info) {
+        preview.textContent = '';
+        preview.hidden = true;
+        turnBtn.hidden = true;
+        return;
+      }
+      if (!info.ok) {
+        preview.textContent = info.says;
+        preview.hidden = false;
+        turnBtn.hidden = true;
+        return;
+      }
+      if (info.multi) {
+        preview.textContent = 'Ready to add ' + count(info.count, 'fact') + '.';
+        preview.hidden = false;
+        turnBtn.hidden = true;
+        return;
+      }
+      preview.textContent = info.word + ' = ' + info.answer + (info.turnWord ? (' \u00b7 Turnaround: ' + info.turnWord) : '');
+      preview.hidden = false;
+      turnBtn.hidden = !info.turnWord;
+    };
+    var commit = function (withTurn) {
+      var val = String(inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      appendQuickFacts(val, !!withTurn);
+      inp.value = '';
+      syncQuickPreview();
+      inp.focus();
+    };
+    inp.addEventListener('input', syncQuickPreview);
+    addBtn.addEventListener('click', function () { commit(false); });
+    turnBtn.addEventListener('click', function () { commit(true); });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commit(false);
+      }
+    });
+    row.appendChild(inp);
+    row.appendChild(addBtn);
+    row.appendChild(turnBtn);
+    area.parentNode.insertBefore(row, area);
+    area.parentNode.insertBefore(preview, area);
+  }
   function drawOwn() {
     clearTimeout(ownTimer);
     var parts = typedParts(), list = $('own-list'), seen = {};
     ownRows = parts.map(function (part) { return checkPart(part, seen); });
     list.textContent = '';
-    ownRows.forEach(function (row) {
+    ownRows.forEach(function (row, idx) {
       var item = el('li', row.ok ? 'is-ok' : 'is-out');
       item.appendChild(el('span', 'w', row.text));
       item.appendChild(el('span', 's', row.says));
+      var rmBtn = el('button', 'btn btn-text btn-small v-word-rm', 'Remove');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('data-remove-fact', String(idx));
+      rmBtn.setAttribute('aria-label', 'Remove ' + row.text);
+      rmBtn.addEventListener('click', function () { removeFactAt(idx); });
+      item.appendChild(rmBtn);
       list.appendChild(item);
     });
     var good = ownRows.filter(function (row) { return row.ok; }).length, bad = ownRows.length - good;
@@ -1192,6 +1337,22 @@
         if (previewSession) previewSession.update({ url: fileUrl, html: built.html });
         else previewSession = handoff.hostPreview({ url: fileUrl, html: built.html, describe: describePreview, onAction: onPreviewAction });
       }
+    }
+    var mpActionsRow = $('save') && $('save').parentNode;
+    if (mpActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      var mpPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(mpActionsRow, function () {
+        return built && built.html ? { name: built.name || 'math-practice.html', bytes: built.html } : null;
+      });
+      if (mpPlBtn) mpPlBtn.hidden = false;
+    }
+    if (mpActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      window.AlloPacketHandoff.renderReadinessBar(mpActionsRow, {
+        bytes: built.bytes,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        stationMode: !!state.stationMode,
+        qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+        extra: count(built.cards, 'card'),
+      });
     }
   }
   function drawResult(result, pick, plan, lesson, edited) {
@@ -2253,9 +2414,15 @@
       state.method = 'ccc';
       delete state.known[OWN];
     }
+    var mpCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
+      ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (mpCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = mpCodes.join('\n');
+      drawBatch();
+    }
     remember();
     drawStep1();
-    setText('rehearse-note', 'Loaded ' + count(missedFacts.length, 'missed fact') + (knownFacts.length ? ' and ' + count(knownFacts.length, 'review fact') : '') + ' from results. They are in step 1, under My own facts.');
+    setText('rehearse-note', 'Loaded ' + count(missedFacts.length, 'missed fact') + (knownFacts.length ? ' and ' + count(knownFacts.length, 'review fact') : '') + ' from results. They are in step 1, under My own facts.' + (mpCodes.length ? (' Students pre-filled in batch list: ' + mpCodes.join(', ') + '.') : ''));
     show('rehearse-note', true);
     goTo(2, true);
     return true;
@@ -2338,6 +2505,7 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountQuickFactBar();
     $('f-facts').addEventListener('input', function () {
       state.facts = this.value.slice(0, MAX_TYPED);
       resetPreview(false);

@@ -280,11 +280,14 @@
           <div class="field">
             <label class="radio"><input type="checkbox" id="f-station-mode"> <span>Enable Station Mode (shared-device kiosk reset between students)</span></label>
           </div>
-          <div class="field">
-            <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code> or <code>AFPK2...</code>)</label>
-            <span class="hint" id="qr-key-hint">Paste your public key from <a href="packets-qr.html">Sealed QR setup</a> so students can show an encrypted results QR code offline.</span>
-            <input type="text" id="f-qr-key" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="qr-key-hint">
-          </div>
+          <details class="why" id="maze-legacy-qr">
+            <summary>Legacy teacher key file (optional)</summary>
+            <div class="field">
+              <label for="f-qr-key">Legacy teacher key file public key (optional — for QR password setup, use Show QR code at end in Step 3)</label>
+              <span class="hint" id="qr-key-hint">Only needed if you use a saved <code>AFPK1...</code> key file from <a href="packets-qr.html">Collect by sealed QR</a>.</span>
+              <input type="text" id="f-qr-key" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="qr-key-hint">
+            </div>
+          </details>
         </div>
       </details>
 

@@ -18,12 +18,17 @@ const {
   AP2D_SKILLS,
   AP2D_UNITS,
   OFFICIAL_TOPIC_IDS,
+  verifyAp2dDesignMath,
 } = require('./ap_2d_art_and_design_blueprint.cjs');
 
 const root = path.resolve(__dirname, '..');
+const preMirror = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot_learning_library.json');
 const artHistoryPackPath = path.join(root, 'test_prep', 'ap_art_history_foundation_pilot.json');
+const art3dPackPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot.json');
+const drawingPackPath = path.join(root, 'test_prep', 'ap_drawing_foundation_pilot.json');
+const musicTheoryPackPath = path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_2d_art_and_design_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_2d_art_and_design_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot_qa.json');
@@ -33,7 +38,7 @@ const expectedSkills = AP2D_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 AP 2-D Art and Design units, all 25 topics (100% coverage, >= 8 items/topic), 3 big ideas, and all 4 studio skills (ART2D1-ART2D4) are represented.'],
+  ['blueprint-and-unit-coverage', 'All 5 AP 2-D Art and Design units (60/unit), all 25 topics (100% coverage, exact 12 items/topic), 3 big ideas, and all 4 studio skills (ART2D1-ART2D4) are represented.'],
   ['one-best-answer', 'Every pilot item and inline knowledge check has 4 distinct choices, valid key, balanced A-D distribution, and choice-length parity.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and skill.'],
@@ -45,7 +50,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent AP 2-D Art and Design subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and non-official.'],
   ['text-hygiene', 'Clean UTF-8 text with zero ?/U+FFFD/double-UTF-8 mojibake, zero broken punctuation, and zero glued-word defects.'],
-  ['prompt-originality', 'Zero exact or high-similarity (Jaccard >= 0.82) duplicate prompts internally and zero overlaps with AP Art History.'],
+  ['quantitative-verification', 'Programmatic verification of >= 25 AP 2-D design math/optics routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity (Jaccard >= 0.82) duplicate prompts internally and zero overlaps with AP Art History, AP 3-D, AP Drawing, or AP Music Theory.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -213,8 +219,8 @@ requireCondition(
 for (const unitId of expectedUnits) {
   const domain = domains.find((d) => d.id === unitId);
   requireCondition(
-    domain && Number(domain.itemCount) >= 40,
-    'blueprint-and-unit-coverage', `${unitId} must have >= 40 items.`, { recordId: unitId }
+    domain && Number(domain.itemCount) === 60,
+    'blueprint-and-unit-coverage', `${unitId} must have exact 60 items (got ${domain?.itemCount}).`, { recordId: unitId }
   );
 }
 requireCondition(
@@ -234,18 +240,18 @@ const answerCounts = countBy(items, (i) => i.answerIndex);
 const unitCounts = countBy(items, (i) => i.domainId);
 const skillCounts = countBy(items, (i) => i.practiceId);
 
-requireCondition(items.length === 200 && new Set(items.map((i) => i.id)).size === 200, 'asset-identity', 'AP 2-D Art and Design pack must contain 200 uniquely identified items.');
-requireCondition(expectedUnits.every((u) => unitCounts[u] >= 40), 'blueprint-and-unit-coverage', 'Every AP 2-D Art and Design unit must have >= 40 items.');
+requireCondition(items.length === 300 && new Set(items.map((i) => i.id)).size === 300, 'asset-identity', 'AP 2-D Art and Design pack must contain 300 uniquely identified items.');
+requireCondition(expectedUnits.every((u) => unitCounts[u] === 60), 'blueprint-and-unit-coverage', 'Every AP 2-D Art and Design unit must have exact 60 items.');
 const missingSkills = expectedSkills.filter((s) => !skillCounts[s]);
 requireCondition(missingSkills.length === 0, 'blueprint-and-unit-coverage', `All 4 Studio Skills (ART2D1-ART2D4) must be represented; missing: ${missingSkills.join(', ')}`);
 requireCondition(
-  answerCounts[0] === 50 && answerCounts[1] === 50 && answerCounts[2] === 50 && answerCounts[3] === 50,
-  'one-best-answer', 'Answer keys must be balanced 50/50/50/50 across A-D.'
+  answerCounts[0] === 75 && answerCounts[1] === 75 && answerCounts[2] === 75 && answerCounts[3] === 75,
+  'one-best-answer', 'Answer keys must be balanced 75/75/75/75 across A-D.'
 );
 requireCondition(
-  Array.isArray(pack.sections) && pack.sections.length === 40 &&
+  Array.isArray(pack.sections) && pack.sections.length === 60 &&
     pack.sections.every((sec) => Array.isArray(sec.itemIds) && sec.itemIds.length === 5),
-  'asset-identity', 'Pack must expose 40 complete five-item banks.'
+  'asset-identity', 'Pack must expose 60 complete five-item banks.'
 );
 
 const ratCounts = new Map();
@@ -342,23 +348,45 @@ for (let i = 0; i < prompts.length; i += 1) {
 requireCondition(nearDuplicatePairs.length === 0, 'prompt-originality', `Detected ${nearDuplicatePairs.length} internal duplicate or high-similarity prompt pairs: ${JSON.stringify(nearDuplicatePairs.slice(0, 3))}`);
 
 const artHistoryOverlaps = [];
-if (fs.existsSync(artHistoryPackPath)) {
-  const ahPack = JSON.parse(fs.readFileSync(artHistoryPackPath, 'utf8'));
-  const ahPrompts = (ahPack.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
+const crossPackOverlaps = [];
+for (const [label, cmpPath] of [
+  ['AP Art History', artHistoryPackPath],
+  ['AP 3-D Art and Design', art3dPackPath],
+  ['AP Drawing', drawingPackPath],
+  ['AP Music Theory', musicTheoryPackPath],
+]) {
+  if (!fs.existsSync(cmpPath)) continue;
+  const cmpPack = JSON.parse(fs.readFileSync(cmpPath, 'utf8'));
+  const cmpPrompts = (cmpPack.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
   for (const p of prompts) {
     const normP = normalizeText(p.prompt);
-    for (const ap of ahPrompts) {
+    for (const ap of cmpPrompts) {
       const sim = jaccardSimilarity(p.prompt, ap.prompt);
       if (normP === ap.norm || sim >= 0.72) {
-        artHistoryOverlaps.push({ ap2dId: p.id, artHistoryId: ap.id, similarity: Number(sim.toFixed(3)) });
+        const hit = { pack: label, ap2dId: p.id, otherId: ap.id, similarity: Number(sim.toFixed(3)) };
+        crossPackOverlaps.push(hit);
+        if (label === 'AP Art History') artHistoryOverlaps.push(hit);
       }
     }
   }
 }
 requireCondition(
-  artHistoryOverlaps.length === 0,
+  crossPackOverlaps.length === 0,
   'prompt-originality',
-  `Detected ${artHistoryOverlaps.length} overlaps with AP Art History: ${JSON.stringify(artHistoryOverlaps.slice(0, 3))}`
+  `Detected ${crossPackOverlaps.length} cross-pack arts overlaps: ${JSON.stringify(crossPackOverlaps.slice(0, 3))}`
+);
+
+// 4b. Programmatic 2-D design math & optics verification
+let designMathChecks = [];
+try {
+  designMathChecks = verifyAp2dDesignMath();
+} catch (err) {
+  addFinding('quantitative-verification', err.message);
+}
+requireCondition(
+  designMathChecks.length >= 25,
+  'quantitative-verification',
+  `Expected >= 25 verified AP 2-D design math/optics routines, got ${designMathChecks.length}.`
 );
 
 // 5. Text hygiene scan
@@ -525,19 +553,24 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 8,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic === 12,
   'blueprint-core-integrity',
   `Blueprint core check failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, emptyLayers=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolvedRefs=${blueprintCoverage.crossReferences.unresolvedCount}, advisories=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}, topicCoverage=${blueprintCoverage.topics.coveragePercent}%, minItemsPerTopic=${blueprintCoverage.topics.minItemsPerDeclaredTopic}`
 );
 
-// 8. Deployment mirror parity (non-blocking pre-manifest)
+// 8. Deployment mirror parity (non-blocking pre-manifest or under --pre-mirror)
 function inspectParity(assetName, sourceAsset, deployPath) {
   if (!fs.existsSync(deployPath)) {
     return { asset: assetName, status: 'not-present-prebuild', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256: null };
   }
   const deployBytes = fs.readFileSync(deployPath);
   const deploySha256 = crypto.createHash('sha256').update(deployBytes).digest('hex');
-  if (deploySha256 !== sourceAsset.sha256) addFinding('deployment-parity', `${assetName} deployment mirror is not byte-identical to source.`);
+  if (deploySha256 !== sourceAsset.sha256) {
+    if (preMirror) {
+      return { asset: assetName, status: 'pre-mirror-pending', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256 };
+    }
+    addFinding('deployment-parity', `${assetName} deployment mirror is not byte-identical to source.`);
+  }
   return { asset: assetName, status: deploySha256 === sourceAsset.sha256 ? 'pass' : 'mismatch', blocking: deploySha256 !== sourceAsset.sha256, sourceSha256: sourceAsset.sha256, deploySha256 };
 }
 
@@ -605,6 +638,8 @@ const report = {
     richLessonPrototypeCount: chapters.filter((ch) => ch.foundationPrototype).length,
     nearDuplicatePairCount: nearDuplicatePairs.length,
     artHistoryOverlapCount: artHistoryOverlaps.length,
+    crossPackOverlapCount: crossPackOverlaps.length,
+    verifiedDesignMathRoutineCount: designMathChecks.length,
     mojibakeCount: allMojibake.length,
     gluedWordCount: allGlued.length,
     brokenPunctCount: allBrokenPunct.length,

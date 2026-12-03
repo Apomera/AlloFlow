@@ -727,7 +727,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
     while (cursor && cursor.parentElement && typeof document !== 'undefined') {
       var parentEl = cursor.parentElement;
       Array.from(parentEl.children).forEach(function (sibling) {
-        if (!sibling || sibling === cursor || seenSibs.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSibs.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSibs.add(sibling);
         isolated.push({ sibling: sibling, hadInert: sibling.hasAttribute('inert'), ariaHidden: sibling.getAttribute('aria-hidden') });
         try { sibling.inert = true; } catch (_) {}
@@ -754,6 +754,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
     };
     try { (getFocusable()[0] || root).focus(); } catch (_) {}
     var onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented) return;
       var topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(root))) return;
@@ -918,7 +919,141 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
   const confirmRef = React.useRef(null);
   const svgRef = useRef(null);
   const dragRef = useRef(null);
-  _useSeatingFocusTrap(panelRef, isOpen, onClose);
+  const scMountedRef = useRef(true);
+  const scBionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  let scBionicOn = false;
+  try { scBionicOn = !!scBionicHookRef.current(); } catch (_) { scBionicOn = false; }
+  const bt = (s) => (scBionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  const [rsReady, setRsReady] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const speakingRef = useRef(false);
+  const isScGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopSeatingSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (scMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const handleSeatingClose = React.useCallback(() => {
+    stopSeatingSpeech();
+    if (typeof onClose === 'function') onClose();
+  }, [onClose, stopSeatingSpeech]);
+  const handleEscapeClose = React.useCallback(() => {
+    if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('[data-allo-reading-settings]')) return;
+    handleSeatingClose();
+  }, [handleSeatingClose]);
+  useEffect(() => {
+    scMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isScGlobalMuted()) stopSeatingSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (scMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      scMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      stopSeatingSpeech();
+    };
+  }, [stopSeatingSpeech]);
+  useEffect(() => {
+    if (!isOpen) stopSeatingSpeech();
+  }, [isOpen, stopSeatingSpeech]);
+  const openSeatingReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: panelRef.current, t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  };
+  const toggleSeatingSpeech = () => {
+    if (speakingRef.current || isSpeaking) { stopSeatingSpeech(); return; }
+    if (isScGlobalMuted()) return;
+    // STRICT FERPA BOUNDARY: Speak ONLY static UI guidance — never read student names, codenames, constraints, class names, layout names, or live data.
+    const modeNote = !layout
+      ? tr('Pick a starting room arrangement to begin mapping seats.')
+      : mode === 'edit'
+        ? tr('Edit room mode. Drag desks and furniture, or use arrow keys and nudge buttons to reposition items.')
+        : mode === 'live'
+          ? tr('Live overlay mode. Select a seat to send private classroom recognition.')
+          : tr('Assign mode. Choose a student and select a seat, use List view for dropdown assignment, or run Auto-arrange with your seating rules.');
+    const text = [
+      tr('Seating Chart') + '.',
+      tr('Charts and constraints stay on this device inside your roster. Nothing is sent anywhere.'),
+      modeNote,
+    ].filter(Boolean).join(' ').trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (scMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenScReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
+  _useSeatingFocusTrap(panelRef, isOpen, handleEscapeClose);
   _useSeatingFocusTrap(confirmRef, Boolean(isOpen && confirmState), () => setConfirmState(null));
 
   const announce = (msg) => {
@@ -1290,24 +1425,28 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
 
   return (
     <div className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-2 sm:p-4" role="presentation"
-      onMouseDown={e => { panelBackdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={e => { const allow = panelBackdropDownRef.current !== false; panelBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) onClose(); }}>
-      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Seating Chart')} data-seating-chart-dialog="true" onClick={e => e.stopPropagation()}
+      onMouseDown={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; panelBackdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = panelBackdropDownRef.current !== false; panelBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) handleSeatingClose(); }}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Seating Chart')} data-seating-chart-dialog="true" data-help-key="seating_chart_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onClick={e => e.stopPropagation()}
         className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/70">
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-100 bg-slate-50/70">
           <span className="text-2xl" aria-hidden="true">🪑</span>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-black text-slate-800 truncate">{tr('Seating Chart')}{rosterKey && rosterKey.className ? ' — ' + rosterKey.className : ''}</h2>
-            <p className="text-xs text-slate-600">{tr('Charts and constraints stay on this device inside your roster. Nothing is sent anywhere.')}</p>
+            <p className="text-xs text-slate-600">{bt(tr('Charts and constraints stay on this device inside your roster. Nothing is sent anywhere.'))}</p>
           </div>
           {layout && (
             <select value={seating.activeLayoutId || ''} onChange={e => { clearUndo(); commitSeating({ ...seating, activeLayoutId: e.target.value }); setLastSolve(null); setSelectedItem(null); }}
-              aria-label={tr('Choose layout')} className="px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white max-w-[160px]">
+              aria-label={tr('Choose layout')} className="min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white max-w-[160px]">
               {Object.keys(seating.layouts).map(id => <option key={id} value={id}>{seating.layouts[id].name}</option>)}
             </select>
           )}
-          <button type="button" onClick={onClose} aria-label={t && t('common.close') || tr('Close')} className="min-w-11 min-h-11 w-11 h-11 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center">✕</button>
+          {canOpenScReadingSettings && (
+            <button type="button" data-seating-reading-settings="true" data-help-key="seating_chart_reading_settings" aria-haspopup="dialog" onClick={openSeatingReadingSettings} aria-label={(t && t('reading_settings.title')) || tr('Reading settings')} title={(t && t('reading_settings.title')) || tr('Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+          )}
+          <button type="button" data-seating-listen="true" data-help-key="seating_chart_listen" aria-pressed={isSpeaking} onClick={toggleSeatingSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? ((t && t('common.stop')) || tr('Stop')) : ((t && t('common.listen')) || tr('Listen'))}</button>
+          <button type="button" onClick={handleSeatingClose} aria-label={t && t('common.close') || tr('Close')} className="min-w-11 min-h-11 w-11 h-11 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center">✕</button>
         </div>
 
         {!layout ? (
@@ -1315,7 +1454,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center">
             <div className="text-5xl" aria-hidden="true">🧭</div>
             <h3 className="text-lg font-black text-slate-800">{tr('Start your classroom map')}</h3>
-            <p className="text-sm text-slate-600 max-w-md">{tr('Pick a starting arrangement for {n} students — you can drag every desk afterwards.', { n: studentNames.length })}</p>
+            <p className="text-sm text-slate-600 max-w-md">{bt(tr('Pick a starting arrangement for {n} students — you can drag every desk afterwards.', { n: studentNames.length }))}</p>
             <div className="flex flex-wrap gap-2 justify-center">
               <button type="button" onClick={() => createLayout('rows')} className={btn + ' bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}>▦ {tr('Rows')}</button>
               <button type="button" onClick={() => createLayout('pairs')} className={btn + ' bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}>⚭ {tr('Pairs')}</button>
@@ -1329,20 +1468,20 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           <React.Fragment>
             {/* Toolbar */}
             <div className="flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-100">
-              <div role="group" aria-label={tr('Mode')} className="flex rounded-lg overflow-hidden border border-slate-300">
+              <div role="group" aria-label={tr('Mode')} data-help-key="seating_chart_mode" className="flex rounded-lg overflow-hidden border border-slate-300">
                 {live && (
                   <button type="button" aria-pressed={mode === 'live'} onClick={() => { setMode('live'); setSelectedItem(null); setSelectedStudent(null); }} className={'min-h-11 px-3 py-1.5 text-xs font-bold ' + (mode === 'live' ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-700 hover:bg-emerald-50')}>{'🟢 ' + tr('Live')}</button>
                 )}
                 <button type="button" aria-pressed={mode === 'assign'} onClick={() => { setMode('assign'); setSelectedItem(null); }} className={'min-h-11 px-3 py-1.5 text-xs font-bold ' + (mode === 'assign' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>{tr('Assign')}</button>
                 <button type="button" aria-pressed={mode === 'edit'} onClick={() => { setMode('edit'); setSelectedStudent(null); }} className={'min-h-11 px-3 py-1.5 text-xs font-bold ' + (mode === 'edit' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>{tr('Edit room')}</button>
               </div>
-              <div role="group" aria-label={tr('View')} className="flex rounded-lg overflow-hidden border border-slate-300">
+              <div role="group" aria-label={tr('View')} data-help-key="seating_chart_view" className="flex rounded-lg overflow-hidden border border-slate-300">
                 <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')} className={'min-h-11 px-3 py-1.5 text-xs font-bold ' + (view === 'map' ? 'bg-slate-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>{tr('Map')}</button>
                 <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')} className={'min-h-11 px-3 py-1.5 text-xs font-bold ' + (view === 'list' ? 'bg-slate-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>{tr('List')}</button>
               </div>
-              <button type="button" onClick={() => runSolve(false)} className={btn + ' bg-emerald-700 text-white hover:bg-emerald-800'}>✨ {tr('Auto-arrange')}</button>
+              <button type="button" data-help-key="seating_chart_solve" onClick={() => runSolve(false)} className={btn + ' bg-emerald-700 text-white hover:bg-emerald-800'}>✨ {tr('Auto-arrange')}</button>
               <button type="button" onClick={() => runSolve(true)} title={tr('New arrangement that still honors your constraints')} className={btn + ' bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}>🔀 {tr('Reshuffle')}</button>
-              <button type="button" onClick={() => setShowConstraints(v => !v)} aria-expanded={showConstraints} className={btn + ' ' + (liveScore.violations.length ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>
+              <button type="button" data-help-key="seating_chart_constraints" onClick={() => setShowConstraints(v => !v)} aria-expanded={showConstraints} className={btn + ' ' + (liveScore.violations.length ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}>
                 ⚖️ {tr('Constraints')} ({seating.constraints.length}{liveScore.violations.length ? ' · ' + tr('{n} unmet', { n: liveScore.violations.length }) : ''})
               </button>
               <div className="ml-auto flex flex-wrap gap-2">
@@ -1350,7 +1489,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                   <React.Fragment>
                     <button type="button" onClick={undoRoomEdit} disabled={!undoCount} title={tr('Undo the last room edit (Ctrl+Z)')} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>↩ {tr('Undo')}</button>
                     <button type="button" onClick={addSeat} className={btn + ' bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}>＋ {tr('Desk')}</button>
-                    <select value="" onChange={e => { if (e.target.value) addFurniture(e.target.value); e.target.value = ''; }} aria-label={tr('Add furniture')} className="px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white">
+                    <select value="" onChange={e => { if (e.target.value) addFurniture(e.target.value); e.target.value = ''; }} aria-label={tr('Add furniture')} className="min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white">
                       <option value="">＋ {tr('Furniture')}…</option>
                       {FURNITURE_KINDS.map(f => <option key={f.kind} value={f.kind}>{FURN_EMOJI[f.kind]} {furnitureLabel(f.kind)}</option>)}
                     </select>
@@ -1387,7 +1526,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                   <input type="text" value={nameDraft} onChange={e => setNameDraft(e.target.value.slice(0, 60))}
                     onBlur={() => { const trimmed = nameDraft.trim() || 'Layout'; setNameDraft(trimmed); if (layout && trimmed !== layout.name) patchLayout({ name: trimmed }); }}
                     onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') e.currentTarget.blur(); }}
-                    className="px-2 py-0.5 rounded border border-slate-400 text-xs w-36" />
+                    className="min-h-11 px-2 py-1 rounded border border-slate-400 text-xs w-36" />
                 </label>
               </div>
             )}
@@ -1410,8 +1549,8 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                     onPointerDown={onSvgPointerDown} onClick={placeSelectedAt}
                     onPointerMove={onSvgPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={endDrag}>
                     {/* Board / front-of-room marker */}
-                    <rect x={ROOM_W * 0.2} y={0} width={ROOM_W * 0.6} height={1.4} fill="#334155" />
-                    <text x={ROOM_W / 2} y={4.6} textAnchor="middle" fontSize="2.6" fill="#475569">{tr('Front of room')}</text>
+                    <rect className="seating-board-bar" x={ROOM_W * 0.2} y={0} width={ROOM_W * 0.6} height={1.4} fill="#334155" />
+                    <text className="seating-front-label" x={ROOM_W / 2} y={4.6} textAnchor="middle" fontSize="2.6" fill="#475569">{tr('Front of room')}</text>
                     {/* Furniture */}
                     {layout.furniture.map(f => (
                       <g key={f.id} onPointerDown={e => startDrag(e, f, false)} onClick={() => mode === 'edit' && setSelectedItem(f.id)}
@@ -1525,7 +1664,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                                     }
                                     patchLayout({ assignments: next });
                                   }}
-                                  className="px-2 py-1 rounded-lg border border-slate-400 text-sm bg-white min-w-[180px]">
+                                  className="min-h-11 px-2 py-1 rounded-lg border border-slate-400 text-sm bg-white min-w-[180px]">
                                   <option value="">{tr('— empty —')}</option>
                                   {name && <option value={name}>{displayNameOf(name)}</option>}
                                   {unassigned.map(n2 => <option key={n2} value={n2}>{displayNameOf(n2)}</option>)}
@@ -1664,7 +1803,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                   {showConstraints && (
                     <div className="border-t border-slate-100 pt-2">
                       <h3 className="text-xs font-black text-slate-600 uppercase tracking-wide mb-1.5">{tr('Constraints')}</h3>
-                      <p className="text-xs text-slate-600 mb-2">{tr('Your professional judgment, encoded once — Auto-arrange honors it every time.')}</p>
+                      <p className="text-xs text-slate-600 mb-2">{bt(tr('Add your seating rules once — Auto-arrange follows them every time.'))}</p>
                       <div className="space-y-1.5 mb-2">
                         {seating.constraints.map(c => {
                           const unmet = liveScore.violations.some(v => v.id === c.id);
@@ -1695,21 +1834,21 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                       </div>
                       {/* Add form */}
                       <div className="space-y-1.5 bg-slate-50 rounded-lg p-2">
-                        <select value={cType} onChange={e => setCType(e.target.value)} aria-label={tr('Constraint type')} className="w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
+                        <select value={cType} onChange={e => setCType(e.target.value)} aria-label={tr('Constraint type')} className="min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
                           {CONSTRAINT_TYPES.map(ct => <option key={ct.type} value={ct.type}>{constraintTypeLabel(ct.type)}</option>)}
                         </select>
-                        <select value={cA} onChange={e => setCA(e.target.value)} aria-label={tr('Student')} className="w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
+                        <select value={cA} onChange={e => setCA(e.target.value)} aria-label={tr('Student')} className="min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
                           <option value="">{tr('Student')}…</option>
                           {studentNames.map(n2 => <option key={n2} value={n2}>{displayNameOf(n2)}</option>)}
                         </select>
                         {(CONSTRAINT_TYPES.filter(ct => ct.type === cType)[0] || {}).pair && (
-                          <select value={cB} onChange={e => setCB(e.target.value)} aria-label={tr('Second student')} className="w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
+                          <select value={cB} onChange={e => setCB(e.target.value)} aria-label={tr('Second student')} className="min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
                             <option value="">{tr('Second student')}…</option>
                             {studentNames.filter(n2 => n2 !== cA).map(n2 => <option key={n2} value={n2}>{displayNameOf(n2)}</option>)}
                           </select>
                         )}
                         {cType === 'fixed_seat' && (
-                          <select value={cSeat} onChange={e => setCSeat(e.target.value)} aria-label={tr('Seat')} className="w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
+                          <select value={cSeat} onChange={e => setCSeat(e.target.value)} aria-label={tr('Seat')} className="min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white">
                             <option value="">{tr('Seat')}…</option>
                             {sortedSeats.map(s => <option key={s.id} value={s.id}>{tr('Seat {n}', { n: seatNumberOf[s.id] })}</option>)}
                           </select>
@@ -1747,9 +1886,9 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
         {/* Confirm dialog */}
         {confirmState && (
           <div className="fixed inset-0 z-[220] bg-black/40 flex items-center justify-center p-4" role="presentation"
-            onMouseDown={e => { confirmBackdropDownRef.current = (e.target === e.currentTarget); }}
-            onClick={e => { const allow = confirmBackdropDownRef.current !== false; confirmBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) setConfirmState(null); }}>
-            <div ref={confirmRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label={confirmState.message} data-seating-chart-dialog="true" onClick={e => e.stopPropagation()} className="allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full">
+            onMouseDown={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; confirmBackdropDownRef.current = (e.target === e.currentTarget); }}
+            onClick={e => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = confirmBackdropDownRef.current !== false; confirmBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) setConfirmState(null); }}>
+            <div ref={confirmRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label={confirmState.message} data-seating-chart-dialog="true" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onClick={e => e.stopPropagation()} className="allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full">
               <p className="text-sm text-slate-700 font-medium">{confirmState.message}</p>
               <div className="flex gap-2 justify-end mt-4">
                 <button type="button" autoFocus data-safe-default="true" onClick={() => setConfirmState(null)} className={btn + ' min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200'}>{t && t('common.cancel') || tr('Cancel')}</button>

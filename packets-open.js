@@ -552,9 +552,15 @@
     var every = function (pattern) { return blocks.length > 0 && blocks.every(function (block) { return pattern.test(block.activity); }); };
     var some = function (pattern) { return blocks.some(function (block) { return pattern.test(block.activity); }); };
     var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe';
+    var checkMeasure = isObject(m.check) ? String(m.check.measure || '') : '';
+    var builderName = isObject(m.builder) ? String(m.builder.name || '') : '';
+    var isSoundCheck = isObject(lesson.soundCheck) || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/);
+    var isCat = isObject(lesson.cat) || checkMeasure === 'word_reading_cat' || /word_reading_cat|cat_builder/i.test(builderName) || every(/^word_reading_cat$/);
     var isPlaylist = some(/^playlist_roadmap$/) || (isObject(m.builder) && /playlist/i.test(String(m.builder.name || '')));
     var isCompiled = (isObject(m.compiled) && !!m.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_cloze|branching_adventure|anchor_study)$/);
-    var kind = isPlaylist ? 'playlist'
+    var kind = isSoundCheck ? 'sound_check'
+      : isCat ? 'word_reading_cat'
+      : isPlaylist ? 'playlist'
       : isCompiled ? 'compile'
       : every(/^vocab_/) ? 'vocab'
       : every(/^symbol_runner$/) ? 'symbol'
@@ -569,7 +575,9 @@
       : check ? 'check'
       : every(/^math_/) ? 'math'
       : 'words';
-    var label = kind === 'vocab' ? (check ? 'Vocabulary check' : 'Vocabulary practice')
+    var label = kind === 'sound_check' ? 'Adaptive Sound Skills Check'
+      : kind === 'word_reading_cat' ? 'Adaptive Word Reading Check'
+      : kind === 'vocab' ? (check ? 'Vocabulary check' : 'Vocabulary practice')
       : kind === 'symbol' ? (check ? 'Symbol naming check' : 'Symbol Runner practice')
       : kind === 'maze' ? (check ? 'CBM-Maze reading check' : 'CBM-Maze reading practice')
       : kind === 'choice' ? (check ? 'Choice, Sort & Write check' : 'Choice, Sort & Write practice')
@@ -744,6 +752,11 @@
     show('older-note', !current.bridged);
     var maker = MAKERS[current.kind];
     show('found-teacher', !!(maker && maker.reopens));
+    var canPlaylist = current.kind !== 'playlist' && current.kind !== 'sound_check' && current.kind !== 'word_reading_cat' && current.kind !== 'other';
+    if ($('add-playlist')) {
+      $('add-playlist').hidden = !canPlaylist;
+      $('add-playlist').disabled = false;
+    }
     show('change-note', false);
     show('drop', false);
     show('found', true);
@@ -1048,6 +1061,16 @@
     $('another').addEventListener('click', function () { $('file').click(); });
     $('start').addEventListener('click', start);
     $('change').addEventListener('click', change);
+    if ($('add-playlist')) {
+      $('add-playlist').addEventListener('click', function () {
+        if (!current || !current.bytes || !handoff || typeof handoff.sendToPlaylist !== 'function') return;
+        $('add-playlist').disabled = true;
+        handoff.sendToPlaylist({ name: current.name || 'packet.html', bytes: current.bytes }).catch(function (err) {
+          $('add-playlist').disabled = false;
+          setText('shelf-said', (err && err.message) || 'Could not send this file to Unit Playlists.');
+        });
+      });
+    }
     if ($('keep-on-device')) {
       $('keep-on-device').addEventListener('click', function () {
         if (!current || !current.fingerprint) return;

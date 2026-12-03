@@ -7,32 +7,33 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 200,
-    "bankCount": 40,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-lat-u1": 33,
-      "ap-lat-u2": 33,
-      "ap-lat-u3": 34,
-      "ap-lat-u4": 33,
-      "ap-lat-u5": 33,
-      "ap-lat-u6": 34
+      "ap-lat-u1": 50,
+      "ap-lat-u2": 50,
+      "ap-lat-u3": 50,
+      "ap-lat-u4": 50,
+      "ap-lat-u5": 50,
+      "ap-lat-u6": 50
     },
     "topicCount": 30,
     "expectedTopicCount": 30,
-    "minItemsPerTopic": 6,
+    "minItemsPerTopic": 10,
     "chapterCount": 6,
     "sectionCount": 18,
     "knowledgeCheckCount": 18,
     "kcTiedOrLongerPercent": 0,
     "flashcardCount": 18,
     "workshopCount": 4,
-    "verifiedGrammarScansionChecks": 36,
+    "verifiedGrammarScansionChecks": 56,
+    "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -130,27 +131,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
-      "deploySha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c"
+      "sourceSha256": "e1f57e4002db3ce187a6cf94ed279f513cf691b82efa812fc123f8ca7eb5767b",
+      "deploySha256": "e1f57e4002db3ce187a6cf94ed279f513cf691b82efa812fc123f8ca7eb5767b"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
-      "deploySha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe"
+      "sourceSha256": "2b8ec0d4186d1755443a4e8bc045a6da98e0b8c36d0da0d63d888e209056ca7e",
+      "deploySha256": "2b8ec0d4186d1755443a4e8bc045a6da98e0b8c36d0da0d63d888e209056ca7e"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_latin_foundation_pilot.json",
-      "sha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
-      "bytes": 794103
+      "sha256": "e1f57e4002db3ce187a6cf94ed279f513cf691b82efa812fc123f8ca7eb5767b",
+      "bytes": 1184751
     },
     "library": {
       "path": "test_prep/ap_latin_foundation_pilot_learning_library.json",
-      "sha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
-      "bytes": 418514
+      "sha256": "2b8ec0d4186d1755443a4e8bc045a6da98e0b8c36d0da0d63d888e209056ca7e",
+      "bytes": 423520
     }
   }
 }

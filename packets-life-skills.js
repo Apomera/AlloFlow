@@ -65,7 +65,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -174,7 +174,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -225,7 +225,7 @@
         if (validD.length >= 2) base.mixedDomains = validD;
       }
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
@@ -302,7 +302,7 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -317,11 +317,13 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
   }
 
   function updateSupportsSummary() {
@@ -368,9 +370,34 @@
       setText('editor-heading', actTitle + ' scenarios');
       setText('editor-format-hint', FORMAT_HINTS[state.activity] || '');
       $('f-items').value = state.itemsByActivity[state.activity] || '';
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+        var LIFE_COLS = {
+          life_money: [{ label: 'Mode (pay/change/budget)' }, { label: 'Amount or cost' }, { label: 'Prompt or paid amount' }],
+          life_transit: [{ label: 'Route' }, { label: 'Stops' }, { label: 'Schedule' }, { label: 'Prompt' }],
+          life_kitchen: [{ label: 'Mode (decision/sequence)' }, { label: 'Kitchen area' }, { label: 'Prompt' }, { label: 'Choices or steps (;)' }],
+          life_laundry: [{ label: 'Mode (sort/setting)' }, { label: 'Prompt or garment' }, { label: 'Items or prompt' }],
+          life_signs: [{ label: 'Tone (exit/danger/caution)' }, { label: 'Sign title' }, { label: 'Subtitle' }, { label: 'Prompt' }],
+          life_calendar: [{ label: 'View (week/month)' }, { label: 'Period label' }, { label: 'Events (Day @ Time @ Event)' }, { label: 'Prompt' }],
+        };
+        var LIFE_DEFAULTS = {
+          life_money: 'pay | 2.75 | Pay $2.75 using bills and coins.',
+          life_transit: 'Bus 12 | Main St, Library, Park | Bus A=8:10,8:25,8:40 / Bus B=8:35,8:50,9:05 | Which bus arrives at the Park by 8:45? | *Bus A; Bus B',
+          life_kitchen: 'decision | Stove | A pan handle sticks out over the edge of the stove. What should you do? | *Turn the handle inward; Leave it sticking out; Pour water on it',
+          life_laundry: 'sort | Sort these laundry items into lights, darks, and delicates. | White Shirt=lights; Dark Jeans=darks; Wool Sweater=delicates',
+          life_signs: 'exit | EXIT | Keep clear at all times | What does this sign show? | *Way out of the building; Restroom ahead; Staff only',
+          life_calendar: 'week | Week of May 4 | Mon @ 3:00 PM @ Dentist @ 123 Oak St; Wed @ 4:30 PM @ Soccer @ Field 2 | What time is the dentist appointment? | *3:00 PM; 4:30 PM; 2:00 PM',
+        };
+        window.AlloPacketHandoff.mountPipeRowEditor($('f-items'), {
+          itemLabel: 'Scenario',
+          maxRows: 16,
+          columns: LIFE_COLS[state.activity] || [{ label: 'Type' }, { label: 'Prompt' }],
+          defaultRow: LIFE_DEFAULTS[state.activity] || 'pay | 2.50 | Pay $2.50.',
+        });
+      }
     }
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -487,14 +514,18 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee cada situaci\u00f3n con atenci\u00f3n y elige o escribe la mejor respuesta. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos estas habilidades diarias en casa o en la comunidad.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement chaque situation et choisis ou \u00e9cris la meilleure r\u00e9ponse. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble ces activit\u00e9s du quotidien \u00e0 la maison.' },
     zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u6bcf\u4e2a\u751f\u6d3b\u60c5\u5883\uff0c\u7136\u540e\u9009\u62e9\u6216\u5199\u51fa\u6700\u4f73\u7b54\u6848\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\u5e76\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u7ec3\u4e60\u8fd9\u4e9b\u65e5\u5e38\u751f\u6d3b\u6280\u80fd\u3002' },
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0643\u0644 \u0645\u0648\u0642\u0641 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0627\u062e\u062a\u0631 \u0623\u0648 \u0627\u0643\u062a\u0628 \u0623\u0641\u0636\u0644 \u0625\u062c\u0627\u0628\u0629. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 \u0639\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0627\u0644\u064a\u0648\u0645\u064a\u0629.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 t\u1eebng t\u00ecnh hu\u1ed1ng v\u00e0 ch\u1ecdn ho\u1eb7c vi\u1ebft c\u00e2u tr\u1ea3 l\u1eddi \u0111\u00fang nh\u1ea5t. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con luy\u1ec7n t\u1eadp c\u00e1c k\u1ef9 n\u0103ng s\u1ed1ng h\u1eb1ng ng\u00e0y t\u1ea1i nh\u00e0.' },
-    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia cada situa\u00e7\u00e3o com aten\u00e7\u00e3o e escolha ou escreva a melhor resposta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos essas habilidades do dia a dia em casa.' }
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia cada situa\u00e7\u00e3o com aten\u00e7\u00e3o e escolha ou escreva a melhor resposta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos essas habilidades do dia a dia em casa.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Si taxaddar leh u akhri xaalad kasta oo dooro ama qor jawaabta ugu fiican. Waqti qaado oo dib u eeg shaqadaada.', familyNoteHeading: 'Qoraal loogu talagalay qoyska', familyNote: 'Guriga ku wada tababarta xirfadahan nolol-maalmeedka ah.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'Li chak sitiyasyon ak atansyon epi chwazi oswa ekri pi bon repons lan. Ou ka pran tan ou epi verifye travay ou.', familyNoteHeading: 'N\u00f2t pou fanmi an', familyNote: 'Pratike ansanm konpetans lavi chak jou sa yo lakay ou.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Soma kila hali kwa makini kisha chagua au andika jibu bora. Unaweza kuchukua muda wako na kukagua kazi yako.', familyNoteHeading: 'Ujumbe kwa familia', familyNote: 'Fanyeni mazoezi pamoja ya stadi hizi za maisha ya kila siku nyumbani.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0647\u0631 \u0645\u0648\u0642\u0639\u06cc\u062a \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647\u062a\u0631\u06cc\u0646 \u067e\u0627\u0633\u062e \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.', familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', familyNote: '\u0627\u06cc\u0646 \u0645\u0647\u0627\u0631\u062a\u200c\u0647\u0627\u06cc \u0631\u0648\u0632\u0645\u0631\u0647 \u0631\u0627 \u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f.' }
   };
 
   function wsEsc(val) {
@@ -1646,6 +1677,25 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
+      var actionsRow = $('save') && $('save').parentNode;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built && built.html ? { name: built.name || 'life-skills-packet.html', bytes: built.html } : null;
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        var readyMode = result.mode === 'probe'
+          ? 'Check'
+          : (cfg.adaptiveScaffold ? 'Practice \u00b7 Adaptive hints' : 'Practice');
+        window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+          bytes: result.bytes,
+          homeLanguages: cfg.homeLanguages,
+          stationMode: !!cfg.stationMode,
+          qrSealed: !!cfg.qrPublicKey,
+          extra: result.itemCount + (result.itemCount === 1 ? ' item' : ' items') + ' \u00b7 ' + readyMode,
+        });
+      }
 
       var actTitle = result.activity === 'mixed'
         ? 'Community Transition Mix'
@@ -1905,11 +1955,42 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function applyFollowupDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'life_skills') return false;
+    var act = String(draft.activity || '').trim();
+    var st = (draft.starterId && builder.findStarter(draft.starterId))
+      || (act && builder.defaultStarterFor(act))
+      || builder.STARTER_SETS[0];
+    if (st) applyStarter(st);
+    state.mode = 'practice';
+    if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
+    var handoff = window.AlloPacketHandoff;
+    var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (codes.length && $('f-batch-names')) {
+      $('f-batch-names').value = codes.join('\n');
+      drawBatch();
+    }
+    var notes = [];
+    if (codes.length) notes.push('Students (' + codes.length + ' pre-filled in batch list): ' + codes.join(', ') + '.');
+    if (Array.isArray(draft.missedItems) && draft.missedItems.length) notes.push('Scenarios to revisit: ' + draft.missedItems.slice(0, 8).join(', ') + '.');
+    remember();
+    gotoStep(2, false);
+    showReopenNote('Follow-up practice ready: ' + (state.title || 'Life Skills & Transition') + '.', notes, null);
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
+    if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (!applyFollowupDraft(draft)) showReopenNote('The follow-up draft is not here any more. Choose a life skills set below.', [], null);
+      }, function () {});
+      return;
+    }
+    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (file && file.bytes) handleReopenBytes(file.bytes, file.name);

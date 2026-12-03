@@ -24,13 +24,13 @@ afterEach(()=>{if(root)act(()=>root.unmount());host?.remove();vi.unstubAllGlobal
 const flush=async()=>act(async()=>{for(let i=0;i<10;i++)await Promise.resolve();});
 function render(extra={}){props={...props,...extra};act(()=>root.render(React.createElement(M.KaraokeReaderOverlay,props)));}
 const find=text=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes(text));
-const recordButton=()=>find(props.isTeacher?'Record my voice':'Record this sentence')||find('Record my reading');
+const recordButton=()=>find(props.isTeacher?'Record my voice':'Practice this sentence')||find('Record my reading');
 const click=b=>{expect(b).toBeTruthy();act(()=>b.click());};
 async function record(){act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})));await flush();click(recordButton());await flush();click(find('Stop recording'));await flush();}
 const exitEvent=()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e;};
 
 const closeReader=()=>click(host.querySelector('button[aria-label="Close"]'));
-const keepOpen=()=>click(find('Keep Read Along open'));
+const keepOpen=()=>click(find('Keep Audio Read-Along open'));
 const mainPlay=()=>host.querySelector('button[aria-busy][aria-pressed]');
 async function start(teacher=false){render({isTeacher:teacher});await flush();act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})));await flush();click(recordButton());await flush();}
 function store(teacher,save){window[teacher?'__alloStoreRecordedSentenceAudio':'__alloStoreStudentSentenceAudio']=save;}
@@ -40,7 +40,7 @@ it.each([false,true])('closes once after deferred final chunks are saved, teache
  recorder.stop=vi.fn(()=>{recorder.state='inactive';finalize=()=>{recorder.ondataavailable({data:new Blob(['final take'])});recorder.onstop();};});
  closeReader();closeReader();expect(recorder.stop).toHaveBeenCalledOnce();expect(props.onClose).not.toHaveBeenCalled();expect(save).not.toHaveBeenCalled();
  expect(host.textContent).not.toContain('try that action again');
- expect(find('Keep Read Along open')).toBeTruthy();
+ expect(find('Keep Audio Read-Along open')).toBeTruthy();
  act(()=>finalize());await flush();expect(save).toHaveBeenCalledOnce();expect(save.mock.calls[0].at(-1)).toEqual({occurrence:1});
  finish(true);await flush();expect(props.onClose).toHaveBeenCalledOnce();expect(mainPlay().getAttribute('aria-pressed')).toBe('false');expect(exitEvent().defaultPrevented).toBe(false);
 });
@@ -60,7 +60,7 @@ it.each([false,true])('discards a draft and closes only when close was requested
 it.each([false,true])('cancels a requested close during a save without autoplay, teacher=%s',async teacher=>{
  let finish;store(teacher,vi.fn(()=>new Promise(r=>finish=r)));render({isTeacher:teacher});await flush();await record();closeReader();keepOpen();
  expect(document.activeElement).toBe(host.querySelector('[data-recording-save-state]'));expect(exitEvent().defaultPrevented).toBe(true);
- finish(true);await flush();expect(props.onClose).not.toHaveBeenCalled();expect(mainPlay().getAttribute('aria-pressed')).toBe('false');expect(find('Keep Read Along open')).toBeFalsy();
+ finish(true);await flush();expect(props.onClose).not.toHaveBeenCalled();expect(mainPlay().getAttribute('aria-pressed')).toBe('false');expect(find('Keep Audio Read-Along open')).toBeFalsy();
 });
 it('keeps a failed take protected when cancelling the close decision',async()=>{
  store(false,vi.fn(async()=>false));render();await flush();await record();closeReader();await flush();expect(document.activeElement).toBe(host.querySelector('[data-recording-save-state]'));keepOpen();
@@ -69,7 +69,7 @@ it('keeps a failed take protected when cancelling the close decision',async()=>{
 });
 it('does not carry an old close intent into a reopened session',async()=>{
  let finish;store(false,vi.fn(()=>new Promise(r=>finish=r)));render();await flush();await record();closeReader();render({isOpen:false});render({isOpen:true});finish(true);await flush();
- expect(props.onClose).not.toHaveBeenCalled();expect(find('Keep Read Along open')).toBeFalsy();expect(exitEvent().defaultPrevented).toBe(false);
+ expect(props.onClose).not.toHaveBeenCalled();expect(find('Keep Audio Read-Along open')).toBeFalsy();expect(exitEvent().defaultPrevented).toBe(false);
 });
 it('uses the latest close callback when a retained save finishes',async()=>{
  let finish;store(false,vi.fn(()=>new Promise(r=>finish=r)));render();await flush();await record();const oldClose=props.onClose;closeReader();const nextClose=vi.fn();render({onClose:nextClose});finish(true);await flush();

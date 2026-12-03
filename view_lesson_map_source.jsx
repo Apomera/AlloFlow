@@ -82,6 +82,82 @@ function _lmWordCount(text) {
   return s ? s.split(/\s+/).length : 0;
 }
 
+function _lmCountSyllables(word) {
+  const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return 0;
+  if (w.length <= 3) return 1;
+  const trimmed = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
+  const groups = trimmed.match(/[aeiouy]{1,2}/g);
+  return Math.max(1, groups ? groups.length : 1);
+}
+
+function _lmGradeNumber(label) {
+  const s = String(label || '').trim().toLowerCase();
+  if (!s) return null;
+  if (s === 'kindergarten' || s === 'k') return 0;
+  const m = s.match(/\b(1[0-2]|[1-9])(?:st|nd|rd|th)?\b/);
+  if (m) return parseInt(m[1], 10);
+  if (s.includes('college') || s.includes('university')) return 13;
+  if (s.includes('graduate')) return 14;
+  return null;
+}
+
+// Pure-JS Flesch-Kincaid approximate grade level (zero AI, zero network).
+// Returns null for short seeds or non-prose snippets (< 25 words).
+function _lmEstimateGradeLevel(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return null;
+  const words = clean.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+  if (words.length < 25) return null;
+  const sentences = Math.max(1, (clean.match(/[.!?]+(?:\s|$)/g) || []).length);
+  let syllables = 0;
+  for (let i = 0; i < words.length; i += 1) syllables += _lmCountSyllables(words[i]);
+  const fk = 0.39 * (words.length / sentences) + 11.8 * (syllables / words.length) - 15.59;
+  const clamped = Math.max(1, Math.min(14, Math.round(fk)));
+  if (clamped >= 13) return 'College';
+  const suffix = clamped === 1 ? 'st' : clamped === 2 ? 'nd' : clamped === 3 ? 'rd' : 'th';
+  return `${clamped}${suffix} Grade`;
+}
+
+function _lmHasPdfLineBreaks(text) {
+  const raw = String(text || '');
+  if (!raw.includes('\n')) return false;
+  const lines = raw.split(/\r?\n/);
+  let brokenCount = 0;
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    const cur = lines[i].trim();
+    const next = lines[i + 1].trim();
+    if (!cur || !next) continue;
+    if (/^[-•*\d]/.test(next)) continue;
+    if (!/[.!?:;"”)]$/.test(cur) && /^[a-z]/.test(next)) brokenCount += 1;
+  }
+  return brokenCount >= 2;
+}
+
+function _lmCleanPdfLineBreaks(text) {
+  const normalized = String(text || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\r\n/g, '\n');
+  const paragraphs = normalized.split(/\n{2,}/);
+  return paragraphs
+    .map((para) => {
+      const lines = para.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length <= 1) return lines.join('');
+      let out = lines[0];
+      for (let i = 1; i < lines.length; i += 1) {
+        const next = lines[i];
+        if (/^[-•*]|^\d+[.)]\s/.test(next)) {
+          out += '\n' + next;
+        } else if (/[A-Za-z]-$/.test(out) && /^[a-z]/.test(next)) {
+          out = out.slice(0, -1) + next;
+        } else {
+          out += ' ' + next;
+        }
+      }
+      return out;
+    })
+    .join('\n\n')
+    .trim();
+}
+
 function _lmAiTextAvailable() {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloResolveAiCapability === 'function') {
@@ -192,6 +268,119 @@ function parseLessonMapIntent(raw) {
   };
 }
 
+// Pure-JS local fallback parser when AI is temporarily unreachable or returns unparseable text.
+// Extracts grade, language, format, offline packets, word-list grab, or connected lesson boxes
+// straight from natural language so the user never loses what they typed.
+function parseLocalLessonMapGoal(rawQuery, hasMaterial = false) {
+  const q = _lmSafeText(rawQuery, 800);
+  if (!q || q.length < 3) return null;
+  const low = q.toLowerCase();
+
+  let gradeLevel = null;
+  const gMatch = low.match(/\b(kindergarten|k\s*grade|\b(?:1[0-2]|[1-9])(?:st|nd|rd|th)?\s*grade|grade\s*(?:1[0-2]|[1-9])|college|graduate)\b/i);
+  if (gMatch) {
+    const token = gMatch[1];
+    if (/kindergarten|^k\b/.test(token)) gradeLevel = 'Kindergarten';
+    else if (/college/.test(token)) gradeLevel = 'College';
+    else if (/graduate/.test(token)) gradeLevel = 'Graduate Level';
+    else {
+      const nMatch = token.match(/(1[0-2]|[1-9])/);
+      if (nMatch) {
+        const n = parseInt(nMatch[1], 10);
+        const suf = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+        const cand = `${n}${suf} Grade`;
+        if (LESSON_MAP_GRADES.includes(cand)) gradeLevel = cand;
+      }
+    }
+  }
+
+  let language = null;
+  for (let i = 0; i < LESSON_MAP_LANGUAGES.length; i += 1) {
+    const lang = LESSON_MAP_LANGUAGES[i];
+    const base = lang.replace(/\s*\(Simplified\)$/i, '').toLowerCase();
+    if (base !== 'english' && new RegExp(`\\b${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(low)) {
+      language = lang;
+      break;
+    }
+  }
+
+  let textFormat = null;
+  if (/\b(poem|poetry)\b/.test(low)) textFormat = 'Poetry';
+  else if (/\b(dialogue|script|play)\b/.test(low)) textFormat = 'Dialogue Script';
+  else if (/\b(news\s*report|news\s*article|newspaper)\b/.test(low)) textFormat = 'News Report';
+  else if (/\b(story|narrative)\b/.test(low)) textFormat = 'Narrative';
+
+  if (/\b(offline|packet|phonics|word\s*sounds|math\s*fluency|fluency\s*maze|cbm|sealed\s*qr)\b/.test(low)) {
+    return {
+      branch: 'packets',
+      sourceMode: 'keep',
+      topic: null,
+      gradeLevel,
+      language,
+      interests: [],
+      textFormat: null,
+      buildMode: 'step',
+      boxes: [],
+      grabTool: null,
+      grabPrompt: null,
+      localFallback: true,
+      summary: 'Drafted offline from your prompt: opening Take-Home & Offline Packets.'
+    };
+  }
+
+  const colonIdx = q.indexOf(':');
+  if (/\b(glossary|word\s*list|vocab|vocabulary|spelling\s*words)\b/.test(low) && colonIdx > 0 && colonIdx < 50) {
+    const afterColon = q.slice(colonIdx + 1).trim();
+    if (afterColon.length >= 3) {
+      return {
+        branch: 'grab',
+        sourceMode: 'keep',
+        topic: afterColon.slice(0, 120),
+        gradeLevel,
+        language,
+        interests: [],
+        textFormat: null,
+        buildMode: 'step',
+        boxes: [],
+        grabTool: 'glossary',
+        grabPrompt: afterColon,
+        localFallback: true,
+        summary: 'Drafted offline from your prompt: Quick Glossary from your word list.'
+      };
+    }
+  }
+
+  const boxes = [];
+  if (/\b(reading|passage|adapted|leveled|simplified|article|story|poem)\b/.test(low)) boxes.push('simplified');
+  if (/\b(vocab|vocabulary|glossary|words|terms)\b/.test(low)) boxes.push('glossary');
+  if (/\b(quiz|check|questions|comprehension|exit\s*ticket|test)\b/.test(low)) boxes.push('quiz');
+  if (/\b(writing|scaffold|sentence\s*frame|frames|prompt|essay|cer)\b/.test(low)) boxes.push('sentence-frames');
+  if (/\b(faq|study\s*guide|q&a)\b/.test(low)) boxes.push('faq');
+  if (/\b(lesson\s*plan|outline|udl\s*plan)\b/.test(low)) boxes.push('lesson-plan');
+  if (/\b(interactive\s*story|adventure)\b/.test(low)) boxes.push('adventure');
+  if (!boxes.length && !gradeLevel && !language && !textFormat) return null;
+  if (!boxes.length) boxes.push('simplified');
+
+  const aboutMatch = q.match(/\b(?:about|on)\s+([^+,.!?]{3,80})/i);
+  const topic = aboutMatch ? aboutMatch[1].replace(/\b(?:in\s+[a-z]+|for\s+\w+\s+grade)\b/gi, '').trim().slice(0, 120) || null : null;
+
+  return {
+    branch: 'lesson',
+    sourceMode: (!hasMaterial && topic) ? 'write_ai' : 'keep',
+    topic,
+    gradeLevel,
+    language,
+    interests: [],
+    textFormat,
+    buildMode: boxes.length > 1 ? 'pack' : 'step',
+    boxes,
+    grabTool: null,
+    grabPrompt: null,
+    localFallback: true,
+    summary: `Drafted offline from your prompt — ${boxes.length} box(es) selected; review & adjust below.`
+  };
+}
+
 function _lmTx(t, key, fallback, vars) {
   let out = fallback;
   try {
@@ -239,6 +428,8 @@ function _lmRoleBoxes(roleKey, tx) {
 
 function _lmGrabTools(roleKey, tx) {
   const tr = typeof tx === 'function' ? tx : (_, fb) => fb;
+  const isFamily = roleKey === 'family';
+  const isInd = roleKey === 'independent';
   const base = [
     {
       id: 'glossary',
@@ -246,12 +437,28 @@ function _lmGrabTools(roleKey, tx) {
       title: tr('lesson_map.grab_glossary_title', 'Vocabulary / Glossary'),
       desc: tr('lesson_map.grab_glossary_desc', 'Start from a list of words or a topic — no passage required.'),
       placeholder: tr('lesson_map.grab_glossary_placeholder', 'Paste your word list or topic (e.g., photosynthesis, chlorophyll, stomata, glucose, oxygen)...'),
-      example: 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration',
-      templates: [
-        { label: '🌱 Photosynthesis words', text: 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration' },
-        { label: '📐 Fractions terms', text: 'numerator, denominator, equivalent fraction, benchmark fraction, simplest form, mixed number' },
-        { label: '🏛️ Civics vocab', text: 'constitution, legislative, executive, judicial, checks and balances, veto, amendment' }
-      ],
+      example: isFamily
+        ? 'habitat, shelter, pollination, nectar, sprout, roots'
+        : isInd
+          ? 'mitosis, meiosis, chromosome, allele, phenotype, genotype'
+          : 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration',
+      templates: isFamily
+        ? [
+            { label: '🐝 Backyard Science', text: 'habitat, shelter, pollination, nectar, sprout, roots' },
+            { label: '🌙 Space & Moon', text: 'orbit, crater, crescent, gravity, constellation, telescope' },
+            { label: '🔢 Everyday Fractions', text: 'half, quarter, numerator, denominator, equal parts, whole' }
+          ]
+        : isInd
+          ? [
+              { label: '🧬 Bio Exam Terms', text: 'mitosis, meiosis, chromosome, allele, phenotype, genotype' },
+              { label: '🧠 Psychology Vocab', text: 'encoding, working memory, retrieval, neuroplasticity, schema' },
+              { label: '📊 Statistics Terms', text: 'median, standard deviation, correlation, outlier, probability, sample' }
+            ]
+          : [
+              { label: '🌱 Photosynthesis words', text: 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration' },
+              { label: '📐 Fractions terms', text: 'numerator, denominator, equivalent fraction, benchmark fraction, simplest form, mixed number' },
+              { label: '🏛️ Civics vocab', text: 'constitution, legislative, executive, judicial, checks and balances, veto, amendment' }
+            ],
       hint: tr('lesson_map.grab_glossary_hint', 'Tip: You can add an Adapted Reading or Quiz using these exact words afterward.')
     },
     {
@@ -260,26 +467,58 @@ function _lmGrabTools(roleKey, tx) {
       title: tr('lesson_map.grab_quiz_title', 'Quick Quiz / Check'),
       desc: tr('lesson_map.grab_quiz_desc', 'Generate a formative check directly from a topic or learning objective.'),
       placeholder: tr('lesson_map.grab_quiz_placeholder', 'What should students be checked on? (e.g., Adding fractions with unlike denominators — 5th grade)...'),
-      example: 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers',
-      templates: [
-        { label: '📐 Fractions Exit Ticket', text: 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers' },
-        { label: '🌱 Plant Cells Check', text: 'Parts of a plant cell (cell wall, chloroplast, nucleus, vacuole) and how each helps the plant survive' },
-        { label: '📚 Theme & Evidence', text: 'Identifying the central theme of a short story and supporting it with two pieces of text evidence' }
-      ],
+      example: isFamily
+        ? 'How bees carry pollen from flower to flower to help plants grow seeds and fruit'
+        : isInd
+          ? 'Differences between active recall and passive rereading for long-term memory retention'
+          : 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers',
+      templates: isFamily
+        ? [
+            { label: '🐝 Pollinators Check', text: 'How bees carry pollen from flower to flower to help plants grow seeds and fruit' },
+            { label: '🌙 Phases of the Moon', text: 'Why the Moon looks like different shapes across the month as it orbits Earth' },
+            { label: '🐾 Animal Habitats', text: 'How desert, ocean, and forest animals adapt to survive in their habitats' }
+          ]
+        : isInd
+          ? [
+              { label: '🧠 Memory & Recall', text: 'Differences between active recall and passive rereading for long-term memory retention' },
+              { label: '⚡ Clean Energy Check', text: 'Comparing solar, wind, and hydroelectric power generation and grid battery storage' },
+              { label: '🏛️ Checks & Balances', text: 'How the legislative, executive, and judicial branches limit each other under the U.S. Constitution' }
+            ]
+          : [
+              { label: '📐 Fractions Exit Ticket', text: 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers' },
+              { label: '🌱 Plant Cells Check', text: 'Parts of a plant cell (cell wall, chloroplast, nucleus, vacuole) and how each helps the plant survive' },
+              { label: '📚 Theme & Evidence', text: 'Identifying the central theme of a short story and supporting it with two pieces of text evidence' }
+            ],
       hint: tr('lesson_map.grab_quiz_hint', 'Generates questions immediately; you can connect a reading or vocabulary list next.')
     },
     {
       id: 'sentence-frames',
       icon: '✍️',
-      title: tr('lesson_map.grab_frames_title', 'Writing Scaffolds'),
+      title: isInd ? tr('lesson_map.box_ind_frames_title', 'Study Prompts') : tr('lesson_map.grab_frames_title', 'Writing Scaffolds'),
       desc: tr('lesson_map.grab_frames_desc', 'Create sentence starters and structured response frames from any prompt.'),
       placeholder: tr('lesson_map.grab_frames_placeholder', 'Enter the writing prompt or discussion topic (e.g., Argue whether zoos help endangered animals)...'),
-      example: 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.',
-      templates: [
-        { label: '💬 Claim-Evidence-Reasoning', text: 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.' },
-        { label: '⚖️ Compare & Contrast', text: 'Compare and contrast renewable energy (solar and wind) with fossil fuels using transition words.' },
-        { label: '🔬 Science Lab Conclusion', text: 'Write a clear lab conclusion explaining our hypothesis, what our data showed, and one source of error.' }
-      ],
+      example: isFamily
+        ? 'Tell about your favorite character from a book we read together and explain why you liked them.'
+        : isInd
+          ? 'Write a thesis statement and two evidence-backed body paragraphs comparing renewable energy and fossil fuels.'
+          : 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.',
+      templates: isFamily
+        ? [
+            { label: '📚 Book Talk', text: 'Tell about your favorite character from a book we read together and explain why you liked them.' },
+            { label: '🐾 Favorite Animal', text: 'Explain which animal has the coolest survival adaptation and give two reasons why.' },
+            { label: '🏠 Kindness Story', text: 'Describe a time you helped someone at home or school and how it made both of you feel.' }
+          ]
+        : isInd
+          ? [
+              { label: '✍️ Thesis & Evidence', text: 'Write a thesis statement and two evidence-backed body paragraphs comparing renewable energy and fossil fuels.' },
+              { label: '⚖️ Synthesis Reflection', text: 'Synthesize two perspectives on artificial intelligence in education with counterarguments and evidence.' },
+              { label: '🔬 Lab Analysis', text: 'Explain whether experimental data supports the hypothesis and identify one confounding variable.' }
+            ]
+          : [
+              { label: '💬 Claim-Evidence-Reasoning', text: 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.' },
+              { label: '⚖️ Compare & Contrast', text: 'Compare and contrast renewable energy (solar and wind) with fossil fuels using transition words.' },
+              { label: '🔬 Science Lab Conclusion', text: 'Write a clear lab conclusion explaining our hypothesis, what our data showed, and one source of error.' }
+            ],
       hint: tr('lesson_map.grab_frames_hint', 'Includes voice dictation on every frame for learners.')
     },
     {
@@ -288,15 +527,47 @@ function _lmGrabTools(roleKey, tx) {
       title: tr('lesson_map.grab_faq_title', 'Quick FAQ / Study Guide'),
       desc: tr('lesson_map.grab_faq_desc', 'Turn any topic into clear, audio-ready Q&A cards with self-check mode.'),
       placeholder: tr('lesson_map.grab_faq_placeholder', 'Enter the topic or tricky concept students ask about (e.g., How the three branches of government work)...'),
-      example: 'How the three branches of the U.S. government check and balance each other',
-      templates: [
-        { label: '🏛️ 3 Branches of Gov', text: 'How the three branches of the U.S. government check and balance each other' },
-        { label: '💧 Water Cycle', text: 'Evaporation, condensation, precipitation, and collection in the water cycle' },
-        { label: '🌎 Plate Tectonics', text: 'How moving tectonic plates cause earthquakes, volcanoes, and mountain ranges' }
-      ],
+      example: isFamily
+        ? 'Why does it rain and where do clouds come from in the water cycle?'
+        : isInd
+          ? 'Cellular respiration vs photosynthesis: inputs, outputs, and where each happens in the cell'
+          : 'How the three branches of the U.S. government check and balance each other',
+      templates: isFamily
+        ? [
+            { label: '🌦️ Why Does It Rain?', text: 'Why does it rain and where do clouds come from in the water cycle?' },
+            { label: '🦕 Dinosaurs & Fossils', text: 'How fossils form over millions of years and what they teach scientists about dinosaurs' },
+            { label: '🌋 How Volcanoes Erupt', text: 'What magma is and why some volcanoes erupt gently while others explode' }
+          ]
+        : isInd
+          ? [
+              { label: '🔬 Respiration vs Photosynthesis', text: 'Cellular respiration vs photosynthesis: inputs, outputs, and where each happens in the cell' },
+              { label: '🌎 Plate Tectonics', text: 'Divergent, convergent, and transform plate boundaries and the landforms they create' },
+              { label: '📈 Supply & Demand', text: 'How shifts in supply and demand curves affect equilibrium price and quantity' }
+            ]
+          : [
+              { label: '🏛️ 3 Branches of Gov', text: 'How the three branches of the U.S. government check and balance each other' },
+              { label: '💧 Water Cycle', text: 'Evaporation, condensation, precipitation, and collection in the water cycle' },
+              { label: '🌎 Plate Tectonics', text: 'How moving tectonic plates cause earthquakes, volcanoes, and mountain ranges' }
+            ],
       hint: tr('lesson_map.grab_faq_hint', 'Includes Play All karaoke audio and Self-Check recall mode.')
     }
   ];
+  if (isFamily) {
+    base.push({
+      id: 'adventure',
+      icon: '🧭',
+      title: tr('lesson_map.box_family_adventure_title', 'Interactive Story'),
+      desc: tr('lesson_map.box_family_adventure_desc', 'Turn any topic into a choose-your-own learning story to read together.'),
+      placeholder: tr('lesson_map.grab_adventure_placeholder', 'What should the story be about? (e.g., A curious honeybee exploring a spring garden)...'),
+      example: 'A curious young explorer visiting a rainforest canopy to discover how plants and animals depend on each other',
+      templates: [
+        { label: '🌳 Rainforest Explorer', text: 'A curious young explorer visiting a rainforest canopy to discover how plants and animals depend on each other' },
+        { label: '🚀 Moon Base Mission', text: 'An astronaut crew solving science puzzles on a Moon base during a lunar eclipse' },
+        { label: '🌊 Coral Reef Rescue', text: 'Two marine biologists exploring a coral reef to learn how ocean animals stay safe' }
+      ],
+      hint: tr('lesson_map.grab_adventure_hint', 'Kids choose what happens next while learning key concepts together.')
+    });
+  }
   if (roleKey === 'teacher') {
     base.push({
       id: 'lesson-plan',
@@ -386,6 +657,7 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx) {
   items.push(
     { id: 'pkt:word-sounds', icon: '🔤', title: tr('lesson_map.packet_word_sounds_title', 'Word Sounds / Phonics Packet'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'word sounds phonics decodable minimal pair audio reading packet offline take home'.toLowerCase(), action: 'packet', target: 'word-sounds' },
     { id: 'pkt:math-fluency', icon: '⏱️', title: tr('lesson_map.packet_math_fluency_title', 'Math Fluency & CBM Probes'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'math fluency cbm timed fact probe multiplication division maze offline'.toLowerCase(), action: 'packet', target: 'math-fluency' },
+    { id: 'pkt:offline-glossary', icon: '📚', title: tr('lesson_map.packet_offline_glossary_title', 'Built-in Dictionary Glossary (No AI)'), badge: tr('lesson_map.finder_offline', 'Offline Ready'), keywords: 'offline dictionary glossary vocab word list no ai zero ai free'.toLowerCase(), action: 'packet', target: 'offline-glossary' },
     { id: 'pkt:packet-maker', icon: '📄', title: tr('lesson_map.packet_maker_title', 'Standalone Packet Maker (HTML)'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'packet maker html reading maze take home printable offline'.toLowerCase(), action: 'packet', target: 'reading-maze' },
     { id: 'pkt:collect-qr', icon: '📷', title: tr('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'collect results scan sealed qr student answers grading offline'.toLowerCase(), action: 'packet', target: 'collect-qr' }
   );
@@ -399,6 +671,130 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx) {
 }
 
 const LESSON_MAP_RECENT_TOOLS_KEY = 'alloflow_lesson_map_recent_tools';
+const LESSON_MAP_DEFAULTS_KEY = 'alloflow_lesson_map_defaults';
+const LESSON_MAP_RECENT_PASSAGES_KEY = 'alloflow_lesson_map_recent_passages';
+
+function _lmReadRecentPassages() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_PASSAGES_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(p => p && typeof p.text === 'string' && _lmWordCount(p.text) >= 5)
+      .slice(0, 3);
+  } catch (_) {
+    return [];
+  }
+}
+
+function _lmSaveRecentPassage(entry) {
+  if (!entry || typeof entry.text !== 'string') return _lmReadRecentPassages();
+  const cleanText = entry.text.trim().slice(0, 8000);
+  if (_lmWordCount(cleanText) < 5) return _lmReadRecentPassages();
+  const cleanTopic = _lmSafeText(entry.topic || '', 80)
+    || cleanText.split(/[.!?\n]/)[0].trim().slice(0, 48);
+  const key = cleanText.slice(0, 120).toLowerCase();
+  const prev = _lmReadRecentPassages().filter(p => p.text.slice(0, 120).toLowerCase() !== key);
+  const next = [{ text: cleanText, topic: cleanTopic, grade: entry.grade || '', savedAt: Date.now() }, ...prev].slice(0, 3);
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
+  } catch (_) {}
+  return next;
+}
+
+function _lmClearRecentPassages() {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(LESSON_MAP_RECENT_PASSAGES_KEY);
+  } catch (_) {}
+  return [];
+}
+
+function _lmFormatLessonSummary({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, roleBoxes, safeHistory, latestByType }) {
+  const title = _lmSafeText(sourceTopic || '', 100) || 'Connected Lesson';
+  const grades = Array.from(new Set(safeHistory.map(i => i?.gradeLevel || i?.config?.grade).filter(Boolean)));
+  if (!grades.length && gradeLevel) grades.push(gradeLevel);
+  const langs = Array.from(new Set(safeHistory.map(i => i?.language || i?.config?.language || 'English').filter(Boolean)));
+  if (!langs.length && leveledTextLanguage) langs.push(leveledTextLanguage);
+  const lines = [
+    `AlloFlow Lesson Summary — ${title}`,
+    `Levels: ${grades.join(', ')} · Languages: ${langs.join(', ')}`
+  ];
+  if (roleKey === 'teacher') {
+    const pillars = [];
+    roleBoxes.forEach(b => {
+      if (latestByType[b.id] && b.udl && !pillars.includes(b.udl)) pillars.push(b.udl);
+    });
+    if (pillars.length) lines.push(`UDL Pillars Covered: ${pillars.join(' · ')}`);
+  }
+  lines.push('', `Resources Ready (${safeHistory.length}):`);
+  const boxMap = Object.create(null);
+  roleBoxes.forEach(b => { boxMap[b.id] = b.title; });
+  safeHistory.forEach((item, idx) => {
+    const label = item.title || boxMap[item.type] || item.type || 'Resource';
+    const ver = _lmVersionChipLabel(item, idx);
+    const meta = ver && !/^v\d+$/.test(ver) ? ` (${ver})` : '';
+    lines.push(`- ${label}${meta}`);
+  });
+  return lines.join('\n');
+}
+
+function _lmReadDefaultPrefs() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_DEFAULTS_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return null;
+    const gradeLevel = LESSON_MAP_GRADES.includes(raw.gradeLevel) ? raw.gradeLevel : null;
+    const language = LESSON_MAP_LANGUAGES.includes(raw.language) ? raw.language : null;
+    return (gradeLevel || language) ? { gradeLevel, language } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function _lmSaveDefaultPrefs(prefs) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (!prefs) localStorage.removeItem(LESSON_MAP_DEFAULTS_KEY);
+    else localStorage.setItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs));
+  } catch (_) {}
+}
+
+const _LM_STOPWORDS = new Set([
+  'about', 'above', 'after', 'again', 'against', 'almost', 'along', 'already', 'always', 'among',
+  'another', 'around', 'because', 'become', 'becomes', 'before', 'being', 'below', 'between', 'could',
+  'during', 'either', 'enough', 'every', 'first', 'found', 'great', 'inside', 'instead', 'large',
+  'later', 'learn', 'lesson', 'little', 'makes', 'making', 'might', 'never', 'often', 'other',
+  'others', 'people', 'place', 'point', 'process', 'really', 'right', 'second', 'several', 'should',
+  'shows', 'simple', 'since', 'small', 'sometimes', 'still', 'study', 'their', 'there', 'these',
+  'thing', 'things', 'think', 'those', 'three', 'through', 'today', 'together', 'under', 'until',
+  'using', 'usually', 'where', 'whereas', 'which', 'while', 'without', 'works', 'world', 'would', 'years'
+]);
+
+function _lmExtractKeyTerms(text, limit = 8) {
+  const clean = String(text || '').replace(/^(?:Vocabulary|Lesson) focus \([^)]*\):\s*/i, '').trim();
+  if (!clean) return [];
+  const matches = clean.match(/[A-Za-z][A-Za-z-]{4,}/g) || [];
+  const counts = Object.create(null);
+  const display = Object.create(null);
+  matches.forEach((rawWord, idx) => {
+    const word = rawWord.replace(/^-+|-+$/g, '');
+    if (word.length < 5) return;
+    const lower = word.toLowerCase();
+    if (_LM_STOPWORDS.has(lower)) return;
+    counts[lower] = (counts[lower] || 0) + 1;
+    if (!display[lower]) {
+      display[lower] = (idx > 0 && /^[A-Z][a-z]/.test(word)) ? word : lower;
+    }
+  });
+  return Object.keys(counts)
+    .sort((a, b) => {
+      const scoreB = counts[b] * 3 + Math.min(b.length, 14);
+      const scoreA = counts[a] * 3 + Math.min(a.length, 14);
+      return scoreB - scoreA;
+    })
+    .slice(0, limit)
+    .map(k => display[k]);
+}
 
 function _lmReadRecentToolIds() {
   try {
@@ -427,20 +823,84 @@ const LESSON_MAP_QUICK_LANGUAGES = [
   { value: 'Chinese (Simplified)', label: 'Chinese' }
 ];
 
+const LESSON_MAP_QUICK_INTERESTS = [
+  { value: 'Sports', label: '⚽ Sports' },
+  { value: 'Gaming', label: '🎮 Gaming' },
+  { value: 'Animals', label: '🐾 Animals' },
+  { value: 'Space', label: '🚀 Space' },
+  { value: 'Music', label: '🎵 Music' }
+];
+
 function _lmCountTerms(raw) {
+  return _lmParseWordListTerms(raw).length;
+}
+
+function _lmParseWordListTerms(raw) {
   const s = String(raw || '').trim();
-  if (!s) return 0;
-  return s.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).length;
+  if (!s) return [];
+  const rawParts = s.split(/[\n,;]+/);
+  const terms = [];
+  const seen = new Set();
+  let chars = 0;
+  for (let i = 0; i < rawParts.length && terms.length < 40; i += 1) {
+    const cleaned = rawParts[i]
+      .replace(/^[\s•*\-–—]+/, '')
+      .replace(/^\d+[.)]\s+/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 160);
+    if (!cleaned || seen.has(cleaned)) continue;
+    if (chars + cleaned.length + 1 > 6000) break;
+    seen.add(cleaned);
+    terms.push(cleaned);
+    chars += cleaned.length + 1;
+  }
+  return terms;
+}
+
+function _lmNewVersionDiffHint(existingItem, gradeLevel, leveledTextLanguage) {
+  if (!existingItem || typeof existingItem !== 'object') return '';
+  const prevGrade = String(existingItem.gradeLevel || existingItem.config?.grade || '').trim();
+  const prevLang = String(existingItem.language || existingItem.config?.language || '').trim();
+  const curGrade = String(gradeLevel || '').trim();
+  const curLang = String(leveledTextLanguage || 'English').trim();
+  const gradeChanged = Boolean(prevGrade && curGrade && prevGrade.toLowerCase() !== curGrade.toLowerCase());
+  const langChanged = Boolean(curLang && (prevLang ? prevLang.toLowerCase() !== curLang.toLowerCase() : curLang.toLowerCase() !== 'english'));
+  const parts = [];
+  if (gradeChanged) parts.push(curGrade.replace(/\s+Grade$/i, ''));
+  if (langChanged) parts.push(curLang.replace(/\s*\(Simplified\)$/i, ''));
+  return parts.join(' · ');
 }
 
 function _lmLooksLikeWordList(raw) {
   const s = String(raw || '').trim();
   if (!s || s.length > 600) return false;
+  if (_lmLooksLikeUrl(s)) return false;
   if (/[.!?]/.test(s)) return false;
   const parts = s.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
   if (parts.length < 3 || parts.length > 30) return false;
   const maxWordsInAnyTerm = Math.max(...parts.map(p => p.split(/\s+/).length));
   return maxWordsInAnyTerm <= 4;
+}
+
+function _lmLooksLikeUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s.length > 1000 || /\s/.test(s)) return false;
+  return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s);
+}
+
+function _lmHasMatchingVersion(items, gradeLevel, leveledTextLanguage) {
+  if (!Array.isArray(items) || !items.length) return false;
+  const curGrade = String(gradeLevel || '').trim().toLowerCase();
+  const curLang = String(leveledTextLanguage || 'English').trim().toLowerCase();
+  return items.some(it => {
+    if (!it || typeof it !== 'object') return false;
+    const g = String(it.gradeLevel || it.config?.grade || '').trim().toLowerCase();
+    const l = String(it.language || it.config?.language || 'English').trim().toLowerCase();
+    const gradeMatch = !g || !curGrade || g === curGrade;
+    const langMatch = l === curLang;
+    return gradeMatch && langMatch;
+  });
 }
 
 function _lmGradeNeighbors(currentGrade) {
@@ -531,6 +991,8 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map-rail="true"],
     .theme-dark [data-lesson-map-rail="true"] .lm-surface{background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
+    .theme-dark [data-lesson-map-rail="true"] .lm-rail-chip{background-color:#064e3b!important;border-color:#10b981!important;color:#ecfdf5!important}
+    .theme-dark [data-lesson-map-rail="true"] .lm-rail-chip-active{background-color:#312e81!important;border-color:#818cf8!important;color:#eef2ff!important}
     .theme-contrast [data-lesson-map="true"] .lm-surface,
     .theme-contrast [data-lesson-map="true"] .lm-card,
     .theme-contrast [data-lesson-map="true"] .lm-subpanel,
@@ -541,7 +1003,9 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] .lm-kbd,
     .theme-contrast [data-lesson-map-rail="true"],
     .theme-contrast [data-lesson-map-rail="true"] .lm-surface,
-    .theme-contrast [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#000!important;border:2px solid #fff!important;color:#fff!important}
+    .theme-contrast [data-lesson-map-rail="true"] .lm-soft-btn,
+    .theme-contrast [data-lesson-map-rail="true"] .lm-rail-chip{background-color:#000!important;border:2px solid #fff!important;color:#fff!important}
+    .theme-contrast [data-lesson-map-rail="true"] .lm-rail-chip-active{background-color:#000!important;border:2px solid #ffff00!important;color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] .lm-progress-track{background-color:#222!important;border:1px solid #fff!important}
     .theme-contrast [data-lesson-map="true"] .lm-heading,
     .theme-contrast [data-lesson-map="true"] .lm-muted{color:#fff!important}
@@ -618,34 +1082,113 @@ function LessonMapView(props) {
   const grabTools = React.useMemo(() => _lmGrabTools(roleKey, tx), [roleKey, t]);
 
   const [branch, setBranch] = React.useState(() => (hasMaterial || safeHistory.length > 0 ? 'lesson' : 'choose'));
+  React.useEffect(() => {
+    if (branch === 'choose' && (hasMaterial || safeHistory.length > 0)) {
+      setBranch('lesson');
+    }
+  }, [branch, hasMaterial, safeHistory.length]);
   const [sourceTab, setSourceTab] = React.useState('');
   const [editingSource, setEditingSource] = React.useState(false);
   const [peekingSource, setPeekingSource] = React.useState(false);
   const [confirmClearSource, setConfirmClearSource] = React.useState(false);
   const [showMoreTune, setShowMoreTune] = React.useState(false);
+  const [savedDefaults, setSavedDefaults] = React.useState(() => _lmReadDefaultPrefs());
+  const appliedDefaultsRef = React.useRef(false);
+  React.useEffect(() => {
+    if (appliedDefaultsRef.current) return;
+    appliedDefaultsRef.current = true;
+    const prefs = _lmReadDefaultPrefs();
+    if (!prefs) return;
+    if (prefs.gradeLevel && prefs.gradeLevel !== gradeLevel) setGradeLevel(prefs.gradeLevel);
+    if (prefs.language && prefs.language !== leveledTextLanguage) {
+      setLeveledTextLanguage(prefs.language);
+      if (prefs.language !== 'English') {
+        setSelectedLanguages(prev => (Array.isArray(prev) && prev.includes(prefs.language) ? prev : [...(Array.isArray(prev) ? prev : []), prefs.language]));
+      }
+    }
+  }, []);
   const [interestDraft, setInterestDraft] = React.useState('');
   const [buildMode, setBuildMode] = React.useState('step'); // 'step' | 'pack'
   const [selectedPackIds, setSelectedPackIds] = React.useState(() => ['simplified', 'glossary', 'quiz']);
-  const [packProgress, setPackProgress] = React.useState({ running: false, current: '', done: [], failed: [] });
+  const [packSkipBuilt, setPackSkipBuilt] = React.useState(false);
+  const [packProgress, setPackProgress] = React.useState({ running: false, current: '', done: [], failed: [], remaining: [], cancelled: false, total: 0, mode: 'pack' });
+  const packCancelRef = React.useRef(false);
 
   // Grab-and-Go & Instant Tool Finder state
   const [selectedGrabId, setSelectedGrabId] = React.useState('glossary');
   const [grabInput, setGrabInput] = React.useState('');
+  const [grabUseDict, setGrabUseDict] = React.useState(false);
+  const [grabDragActive, setGrabDragActive] = React.useState(false);
+  const [uploadDragActive, setUploadDragActive] = React.useState(false);
   const [toolQuery, setToolQuery] = React.useState('');
   const [finderFocused, setFinderFocused] = React.useState(false);
   const [activeFinderIdx, setActiveFinderIdx] = React.useState(0);
   const [recentToolIds, setRecentToolIds] = React.useState(() => _lmReadRecentToolIds());
+  const [recentPassages, setRecentPassages] = React.useState(() => _lmReadRecentPassages());
+  const [openDiffBox, setOpenDiffBox] = React.useState('');
+  const [summaryCopied, setSummaryCopied] = React.useState(false);
+  const diffMenuRef = React.useRef(null);
   const finderInputRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!openDiffBox) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpenDiffBox(''); };
+    const onClick = (e) => {
+      if (diffMenuRef.current && !diffMenuRef.current.contains(e.target)) setOpenDiffBox('');
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [openDiffBox]);
+
+  React.useEffect(() => {
+    if (!hasMaterial || editingSource) return;
+    const trimmed = String(inputText || '').trim();
+    if (/^(?:Vocabulary|Lesson) focus \(/.test(trimmed)) return;
+    const builtInTexts = new Set([
+      ..._lmRoleStarters('teacher'),
+      ..._lmRoleStarters('family'),
+      ..._lmRoleStarters('independent')
+    ].map(s => s.text.trim()));
+    if (builtInTexts.has(trimmed)) return;
+    setRecentPassages(_lmSaveRecentPassage({ text: trimmed, topic: sourceTopic, grade: gradeLevel }));
+  }, [hasMaterial, editingSource, inputText, sourceTopic, gradeLevel]);
   const packRecipes = React.useMemo(() => _lmPackRecipes(roleKey, tx), [roleKey, t]);
   const toolFinderItems = React.useMemo(() => _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx), [roleKey, roleBoxes, grabTools, t]);
+  const builtFinderItems = React.useMemo(() => {
+    if (!safeHistory.length) return [];
+    const metaById = Object.create(null);
+    grabTools.forEach(g => { metaById[g.id] = g; });
+    roleBoxes.forEach(b => { metaById[b.id] = b; });
+    return safeHistory.slice().reverse().map((item, idx) => {
+      const meta = metaById[item.type];
+      const verTag = _lmVersionChipLabel(item, idx);
+      const baseTitle = item.title || (meta ? meta.title : item.type);
+      const showTag = verTag && !/^v\d+$/.test(verTag) && !String(baseTitle).toLowerCase().includes(verTag.toLowerCase());
+      const displayTitle = showTag ? `${baseTitle} (${verTag})` : baseTitle;
+      return {
+        id: 'built:' + (item.id || `${item.type}-${idx}`),
+        icon: meta ? meta.icon : '✓',
+        title: displayTitle,
+        badge: tx('lesson_map.finder_open_built', '✓ Open built'),
+        keywords: `${item.type || ''} ${baseTitle} ${item.gradeLevel || item.config?.grade || ''} ${item.language || item.config?.language || ''} ${meta ? meta.title : ''} built open`.toLowerCase(),
+        action: 'open-built',
+        item
+      };
+    });
+  }, [safeHistory, roleBoxes, grabTools, t]);
   const toolFinderMatches = React.useMemo(() => {
     const q = toolQuery.trim().toLowerCase();
     if (!q) return [];
     const tokens = q.split(/\s+/).filter(Boolean);
-    return toolFinderItems
-      .filter(item => tokens.every(tok => item.keywords.includes(tok) || item.title.toLowerCase().includes(tok)))
-      .slice(0, 6);
-  }, [toolQuery, toolFinderItems]);
+    const matchesToken = (item) => tokens.every(tok => item.keywords.includes(tok) || item.title.toLowerCase().includes(tok));
+    const builtHits = builtFinderItems.filter(matchesToken).slice(0, 3);
+    const toolHits = toolFinderItems.filter(matchesToken).slice(0, Math.max(3, 6 - builtHits.length));
+    return [...builtHits, ...toolHits].slice(0, 6);
+  }, [toolQuery, builtFinderItems, toolFinderItems]);
   const recentToolItems = React.useMemo(
     () => recentToolIds.map(id => toolFinderItems.find(it => it.id === id)).filter(Boolean),
     [recentToolIds, toolFinderItems]
@@ -674,6 +1217,10 @@ function LessonMapView(props) {
     setToolQuery('');
     setFinderFocused(false);
     if (!match) return;
+    if (match.action === 'open-built' && match.item) {
+      openResourceInViewer(match.item);
+      return;
+    }
     setRecentToolIds(_lmSaveRecentToolId(match.id));
     if (match.action === 'grab-tool') {
       setBranch('grab');
@@ -694,6 +1241,12 @@ function LessonMapView(props) {
       return;
     }
     if (match.action === 'packet') {
+      if (match.target === 'offline-glossary') {
+        setGrabUseDict(true);
+        setSelectedGrabId('glossary');
+        setBranch('grab');
+        return;
+      }
       setBranch('packets');
       if (match.target === 'word-sounds' && typeof onOpenWordSounds === 'function') onOpenWordSounds();
       else if (match.target === 'math-fluency' && typeof onLaunchMathFluency === 'function') onLaunchMathFluency();
@@ -764,7 +1317,11 @@ function LessonMapView(props) {
       return;
     }
     try {
-      await handleGenerate(type, opts.language || null, false, opts.textOverride || null, { rethrowErrors: true });
+      const cfg = { rethrowErrors: true };
+      if (opts.grade) cfg.grade = opts.grade;
+      if (opts.textFormat) cfg.textFormat = opts.textFormat;
+      if (Array.isArray(opts.studentInterests) && opts.studentInterests.length) cfg.studentInterests = opts.studentInterests;
+      await handleGenerate(type, opts.language || null, false, opts.textOverride || null, cfg);
       onOpenViewer();
     } catch (err) {
       addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
@@ -772,34 +1329,151 @@ function LessonMapView(props) {
   };
 
   const runSelectedPack = async (overrideIds, opts = {}) => {
-    const queue = (Array.isArray(overrideIds) && overrideIds.length ? overrideIds : selectedPackIds)
+    const rawQueue = (Array.isArray(overrideIds) && overrideIds.length ? overrideIds : selectedPackIds)
       .filter(id => LESSON_MAP_VALID_BOXES.has(id));
+    const effectiveGrade = opts.grade || gradeLevel;
+    const effectiveLang = opts.language || leveledTextLanguage;
+    const shouldSkipBuilt = opts.skipBuilt === true || (!overrideIds && packSkipBuilt);
+    const queue = shouldSkipBuilt
+      ? rawQueue.filter(id => !_lmHasMatchingVersion(itemsByType[id], effectiveGrade, effectiveLang))
+      : rawQueue;
     if (!queue.length) return;
     if (!aiUsable) {
       addToast(tx('lesson_map.ai_needed', 'Connect an AI provider in Settings to generate a lesson pack.'), 'warning');
       return;
     }
-    setPackProgress({ running: true, current: queue[0], done: [], failed: [] });
+    packCancelRef.current = false;
+    setPackProgress({ running: true, current: queue[0], done: [], failed: [], remaining: [], cancelled: false, total: queue.length, mode: 'pack' });
     const done = [];
     const failed = [];
+    let remaining = [];
+    let cancelled = false;
+    const baseCfg = { rethrowErrors: true };
+    if (opts.grade) baseCfg.grade = opts.grade;
+    if (opts.textFormat) baseCfg.textFormat = opts.textFormat;
+    if (Array.isArray(opts.studentInterests) && opts.studentInterests.length) baseCfg.studentInterests = opts.studentInterests;
     for (let i = 0; i < queue.length; i += 1) {
+      if (packCancelRef.current) {
+        cancelled = true;
+        remaining = queue.slice(i);
+        break;
+      }
       const boxId = queue[i];
       const keepLoading = i < queue.length - 1;
-      setPackProgress({ running: true, current: boxId, done: done.slice(), failed: failed.slice() });
+      setPackProgress({ running: true, current: boxId, done: done.slice(), failed: failed.slice(), remaining: [], cancelled: false, total: queue.length, mode: 'pack' });
       try {
-        await handleGenerate(boxId, opts.language || null, keepLoading, opts.textOverride || null, { rethrowErrors: true });
+        await handleGenerate(boxId, opts.language || null, keepLoading, opts.textOverride || null, { ...baseCfg });
         done.push(boxId);
       } catch (_) {
         failed.push(boxId);
       }
     }
-    setPackProgress({ running: false, current: '', done: done.slice(), failed: failed.slice() });
-    if (done.length > 0 && failed.length === 0) {
+    packCancelRef.current = false;
+    setPackProgress({ running: false, current: '', done: done.slice(), failed: failed.slice(), remaining, cancelled, total: queue.length, mode: 'pack' });
+    if (cancelled) {
+      addToast(tx('lesson_map.pack_stopped', 'Stopped pack build — kept {done} finished resource(s).', { done: done.length }), 'info');
+      if (done.length > 0) onOpenViewer();
+    } else if (done.length > 0 && failed.length === 0) {
       addToast(tx('lesson_map.pack_done', 'Built {count} connected resources!', { count: done.length }), 'success');
       onOpenViewer();
     } else if (done.length > 0 && failed.length > 0) {
       addToast(tx('lesson_map.pack_partial', 'Built {done} resources; {failed} can be retried below.', { done: done.length, failed: failed.length }), 'warning');
     } else if (failed.length > 0) {
+      addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
+    }
+  };
+
+  const runTieredReadingPack = async () => {
+    if (!aiUsable) {
+      addToast(tx('lesson_map.ai_needed', 'Connect an AI provider in Settings to generate a tiered reading set.'), 'warning');
+      return;
+    }
+    const tiers = _lmGradeNeighbors(gradeLevel).map(c => c.grade);
+    const langOverride = leveledTextLanguage && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
+    const needed = tiers.filter(g => !_lmHasMatchingVersion(itemsByType.simplified, g, leveledTextLanguage));
+    if (!needed.length) {
+      addToast(tx('lesson_map.tiered_already_ready', 'All {count} reading levels are already ready for {lang}.', { count: tiers.length, lang: leveledTextLanguage }), 'info');
+      return;
+    }
+    packCancelRef.current = false;
+    setPackProgress({ running: true, current: 'simplified', done: [], failed: [], remaining: [], cancelled: false, total: needed.length, mode: 'tiered' });
+    const done = [];
+    const failed = [];
+    let cancelled = false;
+    for (let i = 0; i < needed.length; i += 1) {
+      if (packCancelRef.current) {
+        cancelled = true;
+        break;
+      }
+      const targetGrade = needed[i];
+      const keepLoading = i < needed.length - 1;
+      setPackProgress({ running: true, current: `simplified:${targetGrade}`, done: done.slice(), failed: failed.slice(), remaining: [], cancelled: false, total: needed.length, mode: 'tiered' });
+      try {
+        await handleGenerate('simplified', langOverride, keepLoading, null, { rethrowErrors: true, grade: targetGrade });
+        done.push(targetGrade);
+      } catch (_) {
+        failed.push(targetGrade);
+      }
+    }
+    packCancelRef.current = false;
+    setPackProgress({ running: false, current: '', done: done.slice(), failed: [], remaining: [], cancelled, total: needed.length, mode: 'tiered' });
+    if (cancelled) {
+      addToast(tx('lesson_map.pack_stopped', 'Stopped pack build — kept {done} finished resource(s).', { done: done.length }), 'info');
+      if (done.length > 0) onOpenViewer();
+    } else if (done.length > 0 && failed.length === 0) {
+      addToast(tx('lesson_map.tiered_done', 'Built {count} differentiated reading levels!', { count: done.length }), 'success');
+      onOpenViewer();
+    } else if (done.length > 0) {
+      addToast(tx('lesson_map.tiered_partial', 'Built {done} reading levels; {failed} could not finish.', { done: done.length, failed: failed.length }), 'warning');
+    } else {
+      addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
+    }
+  };
+
+  const runBilingualPairPack = async (partnerLang) => {
+    const cleanPartner = String(partnerLang || '').trim();
+    if (!cleanPartner || cleanPartner.toLowerCase() === 'english') return;
+    if (!aiUsable) {
+      addToast(tx('lesson_map.ai_needed', 'Connect an AI provider in Settings to generate a bilingual reading pair.'), 'warning');
+      return;
+    }
+    const langs = ['English', cleanPartner];
+    const needed = langs.filter(lang => !_lmHasMatchingVersion(itemsByType.simplified, gradeLevel, lang));
+    if (!needed.length) {
+      addToast(tx('lesson_map.bilingual_already_ready', 'Both English and {lang} readings are already ready for {grade}.', { lang: cleanPartner, grade: gradeLevel }), 'info');
+      return;
+    }
+    packCancelRef.current = false;
+    setPackProgress({ running: true, current: 'simplified', done: [], failed: [], remaining: [], cancelled: false, total: needed.length, mode: 'bilingual' });
+    const done = [];
+    const failed = [];
+    let cancelled = false;
+    for (let i = 0; i < needed.length; i += 1) {
+      if (packCancelRef.current) {
+        cancelled = true;
+        break;
+      }
+      const targetLang = needed[i];
+      const keepLoading = i < needed.length - 1;
+      setPackProgress({ running: true, current: `simplified:${targetLang}`, done: done.slice(), failed: failed.slice(), remaining: [], cancelled: false, total: needed.length, mode: 'bilingual' });
+      try {
+        await handleGenerate('simplified', targetLang === 'English' ? null : targetLang, keepLoading, null, { rethrowErrors: true, grade: gradeLevel });
+        done.push(targetLang);
+      } catch (_) {
+        failed.push(targetLang);
+      }
+    }
+    packCancelRef.current = false;
+    setPackProgress({ running: false, current: '', done: done.slice(), failed: [], remaining: [], cancelled, total: needed.length, mode: 'bilingual' });
+    if (cancelled) {
+      addToast(tx('lesson_map.pack_stopped', 'Stopped pack build — kept {done} finished resource(s).', { done: done.length }), 'info');
+      if (done.length > 0) onOpenViewer();
+    } else if (done.length > 0 && failed.length === 0) {
+      addToast(tx('lesson_map.bilingual_done', 'Built bilingual reading pair ({langs})!', { langs: done.join(' + ') }), 'success');
+      onOpenViewer();
+    } else if (done.length > 0) {
+      addToast(tx('lesson_map.tiered_partial', 'Built {done} reading levels; {failed} could not finish.', { done: done.length, failed: failed.length }), 'warning');
+    } else {
       addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
     }
   };
@@ -813,10 +1487,16 @@ function LessonMapView(props) {
     if (hasMaterial && pendingAfterSourceRef.current && !isGeneratingSource) {
       const queued = pendingAfterSourceRef.current;
       pendingAfterSourceRef.current = null;
+      const runOpts = {
+        language: queued.language || null,
+        grade: queued.grade || undefined,
+        textFormat: queued.textFormat || undefined,
+        studentInterests: queued.studentInterests || undefined
+      };
       if (queued.boxes && queued.boxes.length > 1) {
-        runSelectedPack(queued.boxes, { language: queued.language });
+        runSelectedPack(queued.boxes, runOpts);
       } else if (queued.boxes && queued.boxes.length === 1) {
-        runSingleBox(queued.boxes[0], { language: queued.language });
+        runSingleBox(queued.boxes[0], runOpts);
       }
     }
   }, [hasMaterial, isGeneratingSource, sourceTab]);
@@ -840,7 +1520,8 @@ function LessonMapView(props) {
       addToast(tx('lesson_map.grab_enter_prompt', 'Enter a word list or topic first.'), 'warning');
       return;
     }
-    if (!aiUsable) {
+    const useBuiltInDict = tool.id === 'glossary' && (!aiUsable || grabUseDict);
+    if (!aiUsable && !useBuiltInDict) {
       addToast(tx('lesson_map.ai_needed', 'Connect an AI provider in Settings to generate this resource.'), 'warning');
       return;
     }
@@ -851,8 +1532,18 @@ function LessonMapView(props) {
       ? `Vocabulary focus (${gradeLevel}): ${raw}`
       : `Lesson focus (${gradeLevel}): ${raw}`;
     const langOverride = leveledTextLanguage && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
+    const genConfig = { rethrowErrors: true };
+    if (useBuiltInDict) {
+      const terms = _lmParseWordListTerms(raw);
+      if (!terms.length) {
+        addToast(tx('lesson_map.grab_enter_prompt', 'Enter a word list or topic first.'), 'warning');
+        return;
+      }
+      genConfig.builtInDictionary = true;
+      genConfig.seed = { kind: 'word-list', terms, termLanguage: 'English', dictionary: true };
+    }
     try {
-      await handleGenerate(tool.id, langOverride, false, seedText, { rethrowErrors: true });
+      await handleGenerate(tool.id, langOverride, false, seedText, genConfig);
       setSourceTopic(raw.slice(0, 200));
       setInputText(seedText);
       onOpenViewer();
@@ -879,7 +1570,8 @@ function LessonMapView(props) {
         `<UNTRUSTED_TEACHER_REQUEST>\n${query.slice(0, 800)}\n</UNTRUSTED_TEACHER_REQUEST>`
       ].join('\n');
       const raw = await callGemini(prompt, true);
-      const parsed = parseLessonMapIntent(raw && typeof raw === 'object' && raw.text ? raw.text : raw);
+      const parsed = parseLessonMapIntent(raw && typeof raw === 'object' && raw.text ? raw.text : raw)
+        || parseLocalLessonMapGoal(query, hasMaterial);
       if (!parsed) {
         setBotNotice(tx('lesson_map.bot_retry', 'AlloBot could not turn that into a plan yet — try naming a topic, grade, or tool.'));
       } else {
@@ -890,7 +1582,16 @@ function LessonMapView(props) {
         else setBranch('lesson');
       }
     } catch (_) {
-      setBotNotice(tx('lesson_map.bot_error', 'AlloBot could not reach the AI right now. You can click any box below instead.'));
+      const localPlan = parseLocalLessonMapGoal(query, hasMaterial);
+      if (localPlan) {
+        setPendingBotPlan(localPlan);
+        setBotNotice(localPlan.summary);
+        if (localPlan.branch === 'packets') setBranch('packets');
+        else if (localPlan.branch === 'grab') setBranch('grab');
+        else setBranch('lesson');
+      } else {
+        setBotNotice(tx('lesson_map.bot_error', 'AlloBot could not reach the AI right now. You can click any box below instead.'));
+      }
     } finally {
       setBotBusy(false);
     }
@@ -934,6 +1635,15 @@ function LessonMapView(props) {
     addToast(tx('lesson_map.plan_applied', 'Plan applied to your Lesson Map — tweak any box or build when ready.'), 'success');
 
     if (autoBuild) {
+      const mergedInterests = (plan.interests && plan.interests.length)
+        ? Array.from(new Set([...(Array.isArray(studentInterests) ? studentInterests : []), ...plan.interests]))
+        : undefined;
+      const planRunOpts = {
+        language: plan.language || null,
+        grade: plan.gradeLevel || undefined,
+        textFormat: plan.textFormat || undefined,
+        studentInterests: mergedInterests
+      };
       if (plan.branch === 'grab' && plan.grabTool) {
         const promptText = plan.grabPrompt || plan.topic || '';
         if (plan.grabTool === 'math-fluency-probe' && typeof onLaunchMathFluency === 'function') {
@@ -942,8 +1652,12 @@ function LessonMapView(props) {
         }
         if (promptText) {
           const seed = `${plan.grabTool === 'glossary' ? 'Vocabulary' : 'Lesson'} focus (${plan.gradeLevel || gradeLevel}): ${promptText}`;
+          const grabCfg = { rethrowErrors: true };
+          if (plan.gradeLevel) grabCfg.grade = plan.gradeLevel;
+          if (plan.textFormat) grabCfg.textFormat = plan.textFormat;
+          if (mergedInterests) grabCfg.studentInterests = mergedInterests;
           try {
-            await handleGenerate(plan.grabTool, plan.language || null, false, seed, { rethrowErrors: true });
+            await handleGenerate(plan.grabTool, plan.language || null, false, seed, grabCfg);
             setSourceTopic(promptText.slice(0, 200));
             setInputText(seed);
             onOpenViewer();
@@ -955,7 +1669,7 @@ function LessonMapView(props) {
       }
       if (plan.sourceMode === 'write_ai' && !hasMaterial && plan.topic) {
         if (plan.boxes && plan.boxes.length) {
-          pendingAfterSourceRef.current = { boxes: plan.boxes.slice(), language: plan.language || null };
+          pendingAfterSourceRef.current = { boxes: plan.boxes.slice(), ...planRunOpts };
         }
         await handleGenerateSource({
           topic: plan.topic,
@@ -969,9 +1683,9 @@ function LessonMapView(props) {
         return;
       }
       if (plan.boxes && plan.boxes.length > 1) {
-        await runSelectedPack(plan.boxes, { language: plan.language || null });
+        await runSelectedPack(plan.boxes, planRunOpts);
       } else if (plan.boxes && plan.boxes.length === 1) {
-        await runSingleBox(plan.boxes[0], { language: plan.language || null });
+        await runSingleBox(plan.boxes[0], planRunOpts);
       }
     }
   };
@@ -991,7 +1705,7 @@ function LessonMapView(props) {
   };
 
   return (
-    <div data-lesson-map="true" className="mx-auto max-w-4xl space-y-5 px-2 pb-28 pt-2">
+    <div data-lesson-map="true" className="no-print mx-auto max-w-4xl space-y-5 px-2 pb-28 pt-2">
       {/* Calm Header */}
       <div className="lm-surface rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1034,20 +1748,33 @@ function LessonMapView(props) {
               <span aria-hidden="true">🤖 </span>{tx('lesson_map.bot_label', 'Or just tell AlloBot what you need (you review and approve every box before anything runs):')}
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <input
-                id="lesson-map-bot-input"
-                type="text"
-                value={botInput}
-                onChange={(e) => setBotInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-                    e.preventDefault();
-                    askAlloBotPlan();
-                  }
-                }}
-                placeholder={tx('lesson_map.bot_placeholder', 'e.g., "5th grade reading on the water cycle in English & Spanish + vocab cards + 4-question check"')}
-                className="lm-input min-h-11 flex-1 min-w-[220px] rounded-xl border border-indigo-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500"
-              />
+              <div className="relative flex flex-1 min-w-[220px] items-center">
+                <input
+                  id="lesson-map-bot-input"
+                  type="text"
+                  value={botInput}
+                  onChange={(e) => setBotInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                      e.preventDefault();
+                      askAlloBotPlan();
+                    }
+                  }}
+                  placeholder={tx('lesson_map.bot_placeholder', 'e.g., "5th grade reading on the water cycle in English & Spanish + vocab cards + 4-question check"')}
+                  className="lm-input min-h-11 w-full rounded-xl border border-indigo-300 bg-white pl-3 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-500"
+                />
+                {botInput.trim() && (
+                  <button
+                    type="button"
+                    data-lesson-map-bot-clear
+                    aria-label={tx('lesson_map.clear', 'Clear')}
+                    onClick={() => { setBotInput(''); setBotNotice(''); }}
+                    className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
               {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
                 React.createElement(window.AlloDictationButton, {
                   t,
@@ -1113,8 +1840,48 @@ function LessonMapView(props) {
                   {pendingBotPlan.topic && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-950">{tx('lesson_map.bot_topic_label', 'Topic: {topic}', { topic: pendingBotPlan.topic })}</span>}
                   {pendingBotPlan.gradeLevel && <span className="rounded-full bg-sky-100 px-2.5 py-1 font-bold text-sky-950">{tx('lesson_map.bot_grade_label', 'Grade: {grade}', { grade: pendingBotPlan.gradeLevel })}</span>}
                   {pendingBotPlan.language && <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-bold text-emerald-950">{tx('lesson_map.bot_language_label', 'Language: {language}', { language: pendingBotPlan.language })}</span>}
+                  {pendingBotPlan.textFormat && <span data-lesson-map-bot-format-pill className="rounded-full bg-teal-100 px-2.5 py-1 font-bold text-teal-950">{tx('lesson_map.bot_format_label', 'Format: {format}', { format: pendingBotPlan.textFormat })}</span>}
                   {pendingBotPlan.interests.map(i => <span key={i} className="rounded-full bg-purple-100 px-2.5 py-1 font-bold text-purple-950">{tx('lesson_map.bot_interest_label', 'Interest: {interest}', { interest: i })}</span>)}
                 </div>
+                {pendingBotPlan.branch !== 'packets' && (
+                  <div className={`mt-2.5 grid grid-cols-1 gap-2 ${pendingBotPlan.branch === 'lesson' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+                    <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                      {tx('lesson_map.bot_tweak_grade', 'Adjust grade')}
+                      <LmSelect
+                        data-lesson-map-bot-grade-select
+                        value={pendingBotPlan.gradeLevel || gradeLevel}
+                        onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, gradeLevel: e.target.value } : prev))}
+                        className="text-xs"
+                      >
+                        {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
+                      </LmSelect>
+                    </label>
+                    <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                      {tx('lesson_map.bot_tweak_language', 'Adjust language')}
+                      <LmSelect
+                        data-lesson-map-bot-lang-select
+                        value={pendingBotPlan.language || leveledTextLanguage}
+                        onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, language: e.target.value } : prev))}
+                        className="text-xs"
+                      >
+                        {LESSON_MAP_LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+                      </LmSelect>
+                    </label>
+                    {pendingBotPlan.branch === 'lesson' && (
+                      <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                        {tx('lesson_map.bot_tweak_format', 'Adjust format')}
+                        <LmSelect
+                          data-lesson-map-bot-format-select
+                          value={pendingBotPlan.textFormat || textFormat}
+                          onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, textFormat: e.target.value } : prev))}
+                          className="text-xs"
+                        >
+                          {LESSON_MAP_FORMATS.map(f => <option key={f.value} value={f.value}>{tx(f.labelKey, f.label)}</option>)}
+                        </LmSelect>
+                      </label>
+                    )}
+                  </div>
+                )}
                 {pendingBotPlan.branch === 'lesson' && (
                   <div className="mt-2.5 space-y-1">
                     <div className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.bot_toggle_boxes_hint', 'Toggle boxes to include (click any box to adjust before building):')}</div>
@@ -1259,6 +2026,11 @@ function LessonMapView(props) {
             <input
               ref={finderInputRef}
               type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={Boolean(toolQuery.trim() && toolFinderMatches.length > 0)}
+              aria-controls="lesson-map-finder-listbox"
+              aria-activedescendant={toolQuery.trim() && toolFinderMatches.length > 0 ? `lm-finder-opt-${activeFinderIdx}` : undefined}
               data-lesson-map-tool-finder-input
               aria-label={tx('lesson_map.finder_aria', 'Jump to any AlloFlow tool')}
               value={toolQuery}
@@ -1329,18 +2101,22 @@ function LessonMapView(props) {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                <div id="lesson-map-finder-listbox" role="listbox" aria-label={tx('lesson_map.finder_results_aria', 'Matching tools')} className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                   {toolFinderMatches.map((match, idx) => (
                     <button
                       key={match.id}
+                      id={`lm-finder-opt-${idx}`}
                       type="button"
+                      role="option"
+                      aria-selected={idx === activeFinderIdx}
                       data-lesson-map-finder-pick={match.id}
                       onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActiveFinderIdx(idx)}
                       onClick={() => handleToolFinderPick(match)}
                       className={`lm-soft-btn flex min-h-10 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`}
                     >
                       <span className="truncate"><span aria-hidden="true" className="mr-1.5">{match.icon}</span>{match.title}</span>
-                      <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{match.badge}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
                     </button>
                   ))}
                 </div>
@@ -1373,16 +2149,23 @@ function LessonMapView(props) {
               {shelfItems.map(item => {
                 const meta = boxMetaMap[item.type];
                 const label = meta ? meta.title : (item.title || item.type);
+                const versionsForType = itemsByType[item.type] || [];
+                const typeCount = versionsForType.length;
+                const versionSummary = typeCount > 1
+                  ? `${label} — ${tx('lesson_map.versions_tooltip', 'Versions')}: ${versionsForType.map((v, i) => _lmVersionChipLabel(v, i)).join(', ')}`
+                  : [item.title || label, item.gradeLevel || item.config?.grade, item.language || item.config?.language].filter(Boolean).join(' · ');
                 return (
                   <button
                     key={item.id || item.type}
                     type="button"
                     data-lesson-map-shelf-open={item.type}
+                    title={versionSummary}
                     onClick={() => openResourceInViewer(item)}
                     className="lm-soft-btn inline-flex min-h-9 items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
                   >
                     <span aria-hidden="true">{meta ? meta.icon : '✓'}</span>
                     <span className="max-w-[140px] truncate">{label}</span>
+                    {typeCount > 1 && <span className="rounded-full bg-emerald-100 px-1.5 text-[10px] font-black text-emerald-900">({typeCount})</span>}
                   </button>
                 );
               })}
@@ -1465,6 +2248,15 @@ function LessonMapView(props) {
               <div className="lm-heading text-sm font-black text-slate-900">📷 {tx('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR')}</div>
               <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_collect_qr_desc', 'Add up student work files or scan locked QR results privately on your device.')}</p>
             </button>
+            <button
+              type="button"
+              data-lesson-map-packet="offline-glossary"
+              onClick={() => { setGrabUseDict(true); setSelectedGrabId('glossary'); setBranch('grab'); }}
+              className="lm-card min-h-11 rounded-xl border border-slate-200 bg-teal-50/40 p-4 text-left hover:border-teal-400 transition-colors motion-reduce:transition-none sm:col-span-2"
+            >
+              <div className="lm-heading text-sm font-black text-slate-900">📚 {tx('lesson_map.packet_offline_glossary_title', 'Built-in Dictionary Glossary (No AI)')}</div>
+              <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_offline_glossary_desc', 'Paste any word list to build an instant vocabulary deck from AlloFlow’s built-in dictionary — 0 AI calls.')}</p>
+            </button>
           </div>
         </section>
       )}
@@ -1522,6 +2314,7 @@ function LessonMapView(props) {
                 </div>
               );
             }
+            const effectiveDictMode = activeTool.id === 'glossary' && (!aiUsable || grabUseDict);
             return (
               <div className="lm-subpanel rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1529,13 +2322,34 @@ function LessonMapView(props) {
                     <label htmlFor="lesson-map-grab-input" className="lm-heading text-xs font-black text-teal-950">
                       {activeTool.icon} {activeTool.title}
                     </label>
-                    {activeTool.id === 'glossary' && _lmCountTerms(grabInput) > 0 && (
-                      <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950">
-                        {tx('lesson_map.terms_detected', '{count} term(s)', { count: _lmCountTerms(grabInput) })}
-                      </span>
-                    )}
+                    {activeTool.id === 'glossary' && _lmCountTerms(grabInput) > 0 && (() => {
+                      const rawPartCount = String(grabInput || '').trim().split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).length;
+                      const cleanCount = _lmCountTerms(grabInput);
+                      const wasCleaned = effectiveDictMode && (rawPartCount !== cleanCount || /^[\s•*\-–—]|\n[\s•*\-–—]/.test(grabInput));
+                      return (
+                        <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950">
+                          {wasCleaned
+                            ? tx('lesson_map.terms_cleaned', '{count} unique term(s) (cleaned)', { count: cleanCount })
+                            : tx('lesson_map.terms_detected', '{count} term(s)', { count: cleanCount })}
+                        </span>
+                      );
+                    })()}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {activeTool.id === 'glossary' && hasMaterial && _lmExtractKeyTerms(inputText).length > 0 && (
+                      <button
+                        type="button"
+                        data-lesson-map-pull-step1-terms
+                        onClick={() => {
+                          const extracted = _lmExtractKeyTerms(inputText, 10);
+                          setGrabInput(extracted.join(', '));
+                          addToast(tx('lesson_map.pulled_step1_terms', 'Pulled {count} key terms from your Step 1 passage.', { count: extracted.length }), 'success');
+                        }}
+                        className="lm-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      >
+                        📄 {tx('lesson_map.pull_from_step1', 'Pull terms from Step 1')}
+                      </button>
+                    )}
                     {activeTool.example && (
                       <button
                         type="button"
@@ -1544,6 +2358,16 @@ function LessonMapView(props) {
                         className="lm-soft-btn min-h-9 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
                       >
                         {tx('lesson_map.try_example', 'Try an example')}
+                      </button>
+                    )}
+                    {String(grabInput || '').trim().length > 0 && (
+                      <button
+                        type="button"
+                        data-lesson-map-grab-clear
+                        onClick={() => setGrabInput('')}
+                        className="lm-soft-btn min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+                      >
+                        {tx('lesson_map.clear', 'Clear')}
                       </button>
                     )}
                     {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
@@ -1561,15 +2385,71 @@ function LessonMapView(props) {
                   rows={3}
                   value={grabInput}
                   onChange={(e) => setGrabInput(e.target.value)}
+                  onDragEnter={(e) => {
+                    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                      e.preventDefault();
+                      setGrabDragActive(true);
+                    }
+                  }}
+                  onDragOver={(e) => {
+                    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                      e.preventDefault();
+                      setGrabDragActive(true);
+                    }
+                  }}
+                  onDragLeave={() => setGrabDragActive(false)}
+                  onDrop={async (e) => {
+                    const files = e.dataTransfer && e.dataTransfer.files;
+                    if (!files || !files.length) return;
+                    const file = files[0];
+                    if (!file) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setGrabDragActive(false);
+                    const name = String(file.name || '').toLowerCase();
+                    if (!/\.(txt|md|csv|tsv)$/.test(name) && !String(file.type || '').startsWith('text/')) {
+                      addToast(tx('lesson_map.grab_drop_text_only', 'Drop a .txt, .md, or .csv word list here — or drop PDFs on Step 1.'), 'info');
+                      return;
+                    }
+                    try {
+                      const rawText = typeof file.text === 'function' ? await file.text() : '';
+                      const clean = String(rawText || '').trim().slice(0, 12000);
+                      if (clean) {
+                        setGrabInput(clean);
+                        addToast(tx('lesson_map.grab_file_loaded', 'Loaded {name} into Quick Single Tool.', { name: file.name || 'file' }), 'success');
+                      }
+                    } catch (_) {}
+                  }}
                   onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && aiUsable && !isProcessing && grabInput.trim()) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && (aiUsable || effectiveDictMode) && !isProcessing && grabInput.trim()) {
                       e.preventDefault();
                       runGrabAndGo();
                     }
                   }}
                   placeholder={activeTool.placeholder}
-                  className="lm-input w-full rounded-xl border border-teal-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500"
+                  className={`lm-input w-full rounded-xl border bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500 transition-colors ${grabDragActive ? 'border-indigo-500 ring-2 ring-indigo-300' : 'border-teal-300'}`}
                 />
+                {activeTool.id === 'glossary' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="lm-soft-btn inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-1 text-xs font-bold text-teal-950">
+                      <input
+                        type="checkbox"
+                        data-lesson-map-grab-dict-toggle
+                        checked={effectiveDictMode}
+                        disabled={!aiUsable}
+                        onChange={(e) => setGrabUseDict(e.target.checked)}
+                      />
+                      <span>
+                        📚 {tx('lesson_map.grab_dict_mode', 'Built-in dictionary (no AI required)')}
+                      </span>
+                    </label>
+                    {effectiveDictMode && (
+                      <span data-lesson-map-grab-dict-badge className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950">
+                        ✓ {tx('lesson_map.grab_dict_offline_ok', 'Works offline · 0 AI calls')}
+                      </span>
+                    )}
+                  </div>
+                )}
                 {Array.isArray(activeTool.templates) && activeTool.templates.length > 0 && (
                   <div data-lesson-map-grab-templates className="flex flex-wrap items-center gap-1.5">
                     <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
@@ -1643,14 +2523,18 @@ function LessonMapView(props) {
                   <button
                     type="button"
                     data-lesson-map-grab-run
-                    disabled={!aiUsable || isProcessing || !grabInput.trim()}
+                    disabled={(!aiUsable && !effectiveDictMode) || isProcessing || !grabInput.trim()}
                     onClick={runGrabAndGo}
                     className="min-h-11 rounded-xl bg-teal-700 px-5 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-50"
                   >
-                    {isProcessing ? (generationStep || tx('lesson_map.building', 'Building…')) : tx('lesson_map.create_tool', 'Create {tool}', { tool: activeTool.title })}
+                    {isProcessing
+                      ? (generationStep || tx('lesson_map.building', 'Building…'))
+                      : effectiveDictMode
+                        ? tx('lesson_map.create_glossary_dict', 'Create Glossary (Built-in Dictionary)')
+                        : tx('lesson_map.create_tool', 'Create {tool}', { tool: activeTool.title })}
                   </button>
                 </div>
-                {!aiUsable && (
+                {!aiUsable && !effectiveDictMode && (
                   <div data-lesson-map-ai-hint role="status" className="lm-warn-banner flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
                     <span className="font-semibold">
                       {tx('lesson_map.grab_ai_hint', 'AI is not connected yet — connect an AI provider to generate this tool, or try Math Fluency & Offline Packets (no AI required).')}
@@ -1668,7 +2552,7 @@ function LessonMapView(props) {
                   </div>
                 )}
                 {safeHistory.length > 0 && aiUsable && (
-                  <div data-lesson-map-grab-chain className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs text-indigo-950">
+                  <div data-lesson-map-grab-chain className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs text-indigo-950">
                     <span className="font-bold">
                       {tx('lesson_map.grab_chain_prompt', 'Want to connect more tools using this same topic?')}
                     </span>
@@ -1744,14 +2628,44 @@ function LessonMapView(props) {
           </nav>
 
           {(isProcessing || isGeneratingSource || isExtracting) && (
-            <div role="status" aria-live="polite" className="mb-3 flex items-center gap-2.5 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-950 shadow-sm">
+            <div role="status" aria-live="polite" className="lm-subpanel mb-3 flex items-center gap-2.5 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-950 shadow-sm">
               <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-600 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
               <span>{generationStep || (isGeneratingSource ? tx('lesson_map.status_writing_passage', 'Writing your starting passage…') : isExtracting ? tx('lesson_map.status_reading_file', 'Reading your file or web page…') : tx('lesson_map.status_building_resource', 'Building your resource…'))}</span>
             </div>
           )}
 
           {/* STEP 1: BRING YOUR MATERIAL */}
-          <section data-lesson-map-step="1" className="lm-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section
+            data-lesson-map-step="1"
+            onDragEnter={(e) => {
+              if (typeof handleSourceFileUpload !== 'function') return;
+              if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                e.preventDefault();
+                setUploadDragActive(true);
+              }
+            }}
+            onDragOver={(e) => {
+              if (typeof handleSourceFileUpload !== 'function') return;
+              if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                e.preventDefault();
+                setUploadDragActive(true);
+              }
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setUploadDragActive(false);
+            }}
+            onDrop={(e) => {
+              if (typeof handleSourceFileUpload !== 'function') return;
+              const files = e.dataTransfer && e.dataTransfer.files;
+              if (!files || !files.length) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setUploadDragActive(false);
+              setSourceTab('upload');
+              handleSourceFileUpload({ target: { files, value: '' }, currentTarget: { files, value: '' } });
+            }}
+            className={`lm-surface rounded-2xl border bg-white p-5 shadow-sm transition-colors ${uploadDragActive ? 'border-indigo-500 ring-2 ring-indigo-300' : 'border-slate-200'}`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-black ${hasMaterial ? 'bg-emerald-600 text-white' : 'bg-indigo-700 text-white'}`}>
@@ -1775,12 +2689,27 @@ function LessonMapView(props) {
               const trimmedSeed = String(inputText || '').trim();
               const isGrabSeed = /^(?:Vocabulary|Lesson) focus \(/.test(trimmedSeed);
               const seedSubject = (sourceTopic || trimmedSeed.replace(/^(?:Vocabulary|Lesson) focus \([^)]*\):\s*/, '')).trim().slice(0, 200);
+              const estGrade = !isGrabSeed ? _lmEstimateGradeLevel(trimmedSeed) : null;
+              const estNum = _lmGradeNumber(estGrade);
+              const targetNum = _lmGradeNumber(gradeLevel);
+              const showAdaptGap = estGrade && estNum !== null && targetNum !== null && Math.abs(estNum - targetNum) >= 2;
               return (
               <div className="mt-3 space-y-2">
                 <div className="lm-ready-banner rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 flex-1 font-semibold">
                     <strong>{isGrabSeed ? tx('lesson_map.seed_ready', 'Quick-tool seed ready') : tx('lesson_map.words_ready', '{count} words ready', { count: _lmWordCount(inputText) })}</strong>
                     {!isGrabSeed && <span className="ml-1.5 opacity-80">{tx('lesson_map.min_read', '(~{minutes} min read)', { minutes: Math.max(1, Math.round(_lmWordCount(inputText) / 140)) })}</span>}
+                    {estGrade && (
+                      <span
+                        data-lesson-map-reading-level
+                        title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
+                        className="ml-2 rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
+                      >
+                        {showAdaptGap
+                          ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
+                          : tx('lesson_map.est_reading_level', '~{grade} text', { grade: estGrade })}
+                      </span>
+                    )}
                     {sourceTopic && <span className="ml-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-[11px] font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
                     <div className="mt-0.5 truncate opacity-90">{trimmedSeed.slice(0, 130)}{trimmedSeed.length > 130 ? '…' : ''}</div>
                   </div>
@@ -1800,6 +2729,19 @@ function LessonMapView(props) {
                         className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         {isGeneratingSource ? tx('lesson_map.writing_passage', 'Writing passage…') : `✨ ${tx('lesson_map.expand_reading_passage', 'Expand into reading passage')}`}
+                      </button>
+                    )}
+                    {!isGrabSeed && _lmHasPdfLineBreaks(trimmedSeed) && (
+                      <button
+                        type="button"
+                        data-lesson-map-ready-fix-breaks
+                        onClick={() => {
+                          setInputText(_lmCleanPdfLineBreaks(trimmedSeed));
+                          addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
+                        }}
+                        className="min-h-9 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      >
+                        ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                       </button>
                     )}
                     <button
@@ -1829,6 +2771,7 @@ function LessonMapView(props) {
                           onClick={() => {
                             setInputText('');
                             setSourceTopic('');
+                            setSourceTab('');
                             setConfirmClearSource(false);
                             setPeekingSource(false);
                             setEditingSource(false);
@@ -1849,8 +2792,46 @@ function LessonMapView(props) {
                   </div>
                 </div>
                 {peekingSource && (
-                  <div data-lesson-map-source-peek className="lm-subpanel max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 whitespace-pre-wrap">
-                    {trimmedSeed}
+                  <div data-lesson-map-source-peek className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                    {!isGrabSeed && (
+                      <div data-lesson-map-peek-stats className="lm-muted flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1.5 text-[11px] font-bold text-slate-600">
+                        <span>{_lmWordCount(trimmedSeed)} {tx('lesson_map.words_unit', 'words')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{Math.max(1, (trimmedSeed.match(/[.!?]+(?:\s|$)/g) || []).length)} {tx('lesson_map.sentences_unit', 'sentences')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>~{Math.max(1, Math.round(_lmWordCount(trimmedSeed) / 140))} {tx('lesson_map.min_read_unit', 'min read')}</span>
+                        {estGrade && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{tx('lesson_map.est_prefix', 'Est.')} {estGrade}</span>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    <div className="max-h-44 overflow-y-auto text-xs leading-relaxed text-slate-800 lm-heading whitespace-pre-wrap">
+                      {trimmedSeed}
+                    </div>
+                    {!isGrabSeed && _lmExtractKeyTerms(trimmedSeed).length >= 3 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                        <span className="lm-muted text-[11px] font-semibold text-slate-600">
+                          {tx('lesson_map.key_terms_preview', 'Key terms: {terms}', { terms: _lmExtractKeyTerms(trimmedSeed, 6).join(', ') })}
+                        </span>
+                        <button
+                          type="button"
+                          data-lesson-map-extract-terms-glossary
+                          onClick={() => {
+                            const extracted = _lmExtractKeyTerms(trimmedSeed, 10);
+                            setGrabInput(extracted.join(', '));
+                            setSelectedGrabId('glossary');
+                            if (!aiUsable) setGrabUseDict(true);
+                            setBranch('grab');
+                          }}
+                          className="lm-soft-btn min-h-8 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                        >
+                          🗂️ {tx('lesson_map.pull_terms_to_glossary', 'Build Glossary from key words →')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1925,6 +2906,19 @@ function LessonMapView(props) {
                             onTranscript: (spoken) => setInputText(prev => (prev ? `${prev} ${spoken}` : spoken))
                           })
                         )}
+                        {_lmHasPdfLineBreaks(inputText) && (
+                          <button
+                            type="button"
+                            data-lesson-map-fix-breaks
+                            onClick={() => {
+                              setInputText(_lmCleanPdfLineBreaks(inputText));
+                              addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
+                            }}
+                            className="lm-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                          >
+                            ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
+                          </button>
+                        )}
                         {String(inputText || '').trim().length > 0 && (
                           <button
                             type="button"
@@ -1950,6 +2944,34 @@ function LessonMapView(props) {
                       placeholder={tx('lesson_map.paste_placeholder', 'Paste your reading, article, notes, or type text here...')}
                       className="lm-input w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900"
                     />
+                    {_lmWordCount(inputText) > 2500 && (
+                      <div data-lesson-map-long-text-hint role="status" className="lm-warn-banner rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                        💡 {tx('lesson_map.long_text_tip', 'Long text ({count} words) — tip: paste one section or chapter at a time for the sharpest adapted reading and quiz.', { count: _lmWordCount(inputText) })}
+                      </div>
+                    )}
+                    {_lmLooksLikeUrl(inputText) && (
+                      <div data-lesson-map-url-hint role="status" className="lm-surface flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-950">
+                        <span className="font-semibold">
+                          🌐 {tx('lesson_map.url_detected', 'Looks like a web link — import the article text from this URL?')}
+                        </span>
+                        <button
+                          type="button"
+                          data-lesson-map-url-jump
+                          disabled={isExtracting}
+                          onClick={async () => {
+                            const rawUrl = String(inputText || '').trim();
+                            setUrlToFetch(rawUrl);
+                            setInputText('');
+                            setSourceTab('url');
+                            const ok = await handleUrlFetch(rawUrl);
+                            if (ok !== false) setEditingSource(false);
+                          }}
+                          className="min-h-8 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        >
+                          {tx('lesson_map.import_from_url', 'Import from URL →')}
+                        </button>
+                      </div>
+                    )}
                     {_lmLooksLikeWordList(inputText) && (
                       <div data-lesson-map-wordlist-hint role="status" className="lm-surface flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-300 bg-teal-50/80 px-3 py-2 text-xs text-teal-950">
                         <span className="font-semibold">
@@ -1969,7 +2991,20 @@ function LessonMapView(props) {
                         </button>
                       </div>
                     )}
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {!hasMaterial && _lmWordCount(inputText) > 0 && !_lmLooksLikeUrl(inputText) && !_lmLooksLikeWordList(inputText) ? (
+                        <span data-lesson-map-short-paste-hint className="lm-muted text-[11px] font-semibold text-slate-600">
+                          {tx('lesson_map.short_paste_hint', 'Add at least 5 words for a reading passage — or try')}{' '}
+                          <button
+                            type="button"
+                            onClick={() => { setGrabInput(String(inputText || '').trim()); setBranch('grab'); }}
+                            className="font-bold text-teal-800 underline hover:text-teal-950"
+                          >
+                            {tx('lesson_map.short_paste_grab_link', 'Quick Single Tool')}
+                          </button>
+                          .
+                        </span>
+                      ) : <span />}
                       <button
                         type="button"
                         disabled={!hasMaterial}
@@ -1983,14 +3018,33 @@ function LessonMapView(props) {
                 )}
 
                 {sourceTab === 'upload' && (
-                  <div className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="lm-muted text-xs text-slate-700">
-                      {isExtracting ? tx('lesson_map.reading_file', 'Reading your file…') : tx('lesson_map.upload_hint', 'Upload a PDF, Word document (.docx), text file, or photo of a page.')}
+                  <div
+                    data-lesson-map-upload-dropzone
+                    onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(true); }}
+                    onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(true); }}
+                    onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(false); }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setUploadDragActive(false);
+                      const files = e.dataTransfer && e.dataTransfer.files;
+                      if (files && files.length > 0 && typeof handleSourceFileUpload === 'function') {
+                        handleSourceFileUpload({ target: { files, value: '' }, currentTarget: { files, value: '' } });
+                      }
+                    }}
+                    className={`lm-subpanel rounded-xl border-2 border-dashed p-4 flex flex-wrap items-center justify-between gap-3 transition-colors ${uploadDragActive ? 'border-indigo-500 bg-indigo-50/80' : 'border-slate-300 bg-slate-50/70'}`}
+                  >
+                    <span className="lm-muted text-xs font-semibold text-slate-700">
+                      {isExtracting
+                        ? tx('lesson_map.reading_file', 'Reading your file…')
+                        : uploadDragActive
+                          ? tx('lesson_map.drop_here', 'Drop your file here to import it')
+                          : tx('lesson_map.upload_drag_hint', 'Drag & drop a PDF, Word (.docx), Slides (.pptx), text file, or page photo — or choose a file.')}
                     </span>
                     {typeof handleSourceFileUpload === 'function' ? (
                       <label className="min-h-11 inline-flex cursor-pointer items-center rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800">
                         {tx('lesson_map.choose_file', 'Choose file')}
-                        <input type="file" accept=".pdf,.docx,.txt,.md,image/*" className="sr-only" onChange={handleSourceFileUpload} />
+                        <input type="file" accept=".pdf,.docx,.pptx,.txt,.md,image/*" className="sr-only" onChange={handleSourceFileUpload} />
                       </label>
                     ) : (
                       <button type="button" onClick={() => fileInputRef?.current?.click()} className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800">
@@ -2004,14 +3058,23 @@ function LessonMapView(props) {
                   <div className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap gap-2">
                     <input
                       type="url"
+                      data-lesson-map-url-input
                       value={urlToFetch}
                       onChange={(e) => setUrlToFetch(e.target.value)}
+                      onKeyDown={async (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && !isExtracting && String(urlToFetch || '').trim()) {
+                          e.preventDefault();
+                          const ok = await handleUrlFetch();
+                          if (ok !== false) setEditingSource(false);
+                        }
+                      }}
                       placeholder="https://example.org/article"
                       aria-label={tx('lesson_map.article_url_aria', 'Article URL')}
                       className="lm-input min-h-11 flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                     />
                     <button
                       type="button"
+                      data-lesson-map-url-import
                       disabled={isExtracting || !String(urlToFetch || '').trim()}
                       onClick={async () => { const ok = await handleUrlFetch(); if (ok !== false) setEditingSource(false); }}
                       className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
@@ -2028,17 +3091,20 @@ function LessonMapView(props) {
                         type="text"
                         value={sourceTopic}
                         onChange={(e) => setSourceTopic(e.target.value)}
-                        onKeyDown={(e) => {
+                        onKeyDown={async (e) => {
                           if (e.key === 'Enter' && !e.shiftKey && String(sourceTopic || '').trim() && !isGeneratingSource) {
                             e.preventDefault();
-                            handleGenerateSource({
-                              topic: sourceTopic,
-                              grade: gradeLevel,
-                              tone: sourceTone,
-                              length: sourceLength,
-                              includeCitations: includeSourceCitations,
-                              replaceConfirmed: true,
-                            }, false).then(() => setEditingSource(false));
+                            try {
+                              await handleGenerateSource({
+                                topic: sourceTopic,
+                                grade: gradeLevel,
+                                tone: sourceTone,
+                                length: sourceLength,
+                                includeCitations: includeSourceCitations,
+                                replaceConfirmed: true,
+                              }, false);
+                              setEditingSource(false);
+                            } catch (_) {}
                           }
                         }}
                         placeholder={tx('lesson_map.write_ai_placeholder', 'What topic should AI write a passage about? (e.g., How bees pollinate flowers)')}
@@ -2077,27 +3143,66 @@ function LessonMapView(props) {
                         {tx('lesson_map.include_citations', 'Include citations')}
                       </label>
                     </div>
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span data-lesson-map-write-ai-grade className="lm-muted text-[11px] font-bold text-indigo-900/80">
+                        {tx('lesson_map.write_ai_target_grade', 'Writing at: {grade}', { grade: gradeLevel })}
+                      </span>
                       <button
                         type="button"
                         data-lesson-map-write-ai-go
                         disabled={isGeneratingSource || !String(sourceTopic || '').trim()}
                         onClick={async () => {
-                          await handleGenerateSource({
-                            topic: sourceTopic,
-                            grade: gradeLevel,
-                            tone: sourceTone,
-                            length: sourceLength,
-                            includeCitations: includeSourceCitations,
-                            replaceConfirmed: true,
-                          }, false);
-                          setEditingSource(false);
+                          try {
+                            await handleGenerateSource({
+                              topic: sourceTopic,
+                              grade: gradeLevel,
+                              tone: sourceTone,
+                              length: sourceLength,
+                              includeCitations: includeSourceCitations,
+                              replaceConfirmed: true,
+                            }, false);
+                            setEditingSource(false);
+                          } catch (_) {}
                         }}
                         className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         {isGeneratingSource ? tx('lesson_map.writing_passage', 'Writing passage…') : `✨ ${tx('lesson_map.write_passage', 'Write passage')}`}
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {recentPassages.length > 0 && (
+                  <div data-lesson-map-recent-passages className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.recent_passages_label', 'Recent passages:')}</span>
+                      {recentPassages.map((rec, idx) => (
+                        <button
+                          key={`${rec.savedAt || idx}-${idx}`}
+                          type="button"
+                          data-lesson-map-recent-passage={idx}
+                          onClick={() => {
+                            setInputText(rec.text);
+                            if (rec.topic) setSourceTopic(rec.topic);
+                            if (rec.grade && LESSON_MAP_GRADES.includes(rec.grade)) setGradeLevel(rec.grade);
+                            setEditingSource(false);
+                            setPeekingSource(false);
+                            addToast(tx('lesson_map.loaded_recent', 'Loaded recent passage: {topic}.', { topic: rec.topic || 'Saved passage' }), 'success');
+                          }}
+                          className="lm-soft-btn min-h-8 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100"
+                        >
+                          🕒 {String(rec.topic || 'Saved passage').slice(0, 34)}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      data-lesson-map-clear-recent-passages
+                      onClick={() => setRecentPassages(_lmClearRecentPassages())}
+                      className="lm-muted min-h-8 text-[11px] font-bold text-slate-500 hover:text-rose-700 hover:underline"
+                    >
+                      {tx('lesson_map.clear', 'Clear')}
+                    </button>
                   </div>
                 )}
 
@@ -2146,15 +3251,25 @@ function LessonMapView(props) {
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white">2</span>
                     <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step2_title', 'Step 2: Quick tune')}</h3>
                   </div>
-                  <button
-                    type="button"
-                    data-lesson-map-more-tune
-                    aria-expanded={showMoreTune}
-                    onClick={() => setShowMoreTune(v => !v)}
-                    className="lm-soft-btn min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-                  >
-                    {showMoreTune ? tx('lesson_map.hide_extra_options', 'Hide extra options') : tx('lesson_map.more_options_optional', 'More options (optional)')}
-                  </button>
+                  {(() => {
+                    const activeExtraCount = (textFormat && textFormat !== 'Standard Text' ? 1 : 0) + (Array.isArray(studentInterests) ? studentInterests.length : 0);
+                    return (
+                      <button
+                        type="button"
+                        data-lesson-map-more-tune
+                        aria-expanded={showMoreTune}
+                        onClick={() => setShowMoreTune(v => !v)}
+                        className="lm-soft-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        <span>{showMoreTune ? tx('lesson_map.hide_extra_options', 'Hide extra options') : tx('lesson_map.more_options_optional', 'More options (optional)')}</span>
+                        {activeExtraCount > 0 && (
+                          <span data-lesson-map-extra-active className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-black text-indigo-900">
+                            {activeExtraCount} {tx('lesson_map.active_short', 'active')}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })()}
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -2259,8 +3374,28 @@ function LessonMapView(props) {
                           {tx('lesson_map.add', 'Add')}
                         </button>
                       </div>
+                      {(() => {
+                        const existingLower = new Set((Array.isArray(studentInterests) ? studentInterests : []).map(x => String(x || '').toLowerCase()));
+                        const suggestions = LESSON_MAP_QUICK_INTERESTS.filter(s => !existingLower.has(s.value.toLowerCase()));
+                        if (!suggestions.length) return null;
+                        return (
+                          <div data-lesson-map-interest-suggestions className="mt-1.5 flex flex-wrap items-center gap-1">
+                            {suggestions.map(s => (
+                              <button
+                                key={s.value}
+                                type="button"
+                                data-lesson-map-interest-chip={s.value}
+                                onClick={() => setStudentInterests(prev => (Array.isArray(prev) && prev.some(x => String(x).toLowerCase() === s.value.toLowerCase()) ? prev : [...(Array.isArray(prev) ? prev : []), s.value]))}
+                                className="lm-soft-btn min-h-7 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                              >
+                                + {s.label}
+                              </button>
+                            ))}
+                          </div>
+                        );
+                      })()}
                       {Array.isArray(studentInterests) && studentInterests.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
                           {studentInterests.map(item => (
                             <button
                               key={item}
@@ -2271,8 +3406,67 @@ function LessonMapView(props) {
                               {item} ✕
                             </button>
                           ))}
+                          {studentInterests.length > 1 && (
+                            <button
+                              type="button"
+                              data-lesson-map-clear-interests
+                              onClick={() => setStudentInterests([])}
+                              className="lm-muted text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline px-1"
+                            >
+                              {tx('lesson_map.clear_all', 'Clear all')}
+                            </button>
+                          )}
                         </div>
                       )}
+                    </div>
+                    <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
+                      <span className="lm-muted text-[11px] font-semibold text-slate-600">
+                        {savedDefaults
+                          ? tx('lesson_map.saved_default_active', 'Saved classroom default: {grade} · {lang}', { grade: savedDefaults.gradeLevel || gradeLevel, lang: savedDefaults.language || leveledTextLanguage })
+                          : tx('lesson_map.saved_default_hint', 'Reuse this grade & language automatically next time you open Lesson Map.')}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(textFormat !== 'Standard Text' || (Array.isArray(studentInterests) && studentInterests.length > 0)) && (
+                          <button
+                            type="button"
+                            data-lesson-map-reset-extras
+                            onClick={() => {
+                              setTextFormat('Standard Text');
+                              setStudentInterests([]);
+                            }}
+                            className="lm-soft-btn min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            {tx('lesson_map.reset_extras', 'Reset extras')}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          data-lesson-map-save-defaults
+                          onClick={() => {
+                            const nextPrefs = { gradeLevel, language: leveledTextLanguage };
+                            _lmSaveDefaultPrefs(nextPrefs);
+                            setSavedDefaults(nextPrefs);
+                            addToast(tx('lesson_map.defaults_saved', 'Saved {grade} · {lang} as your Lesson Map default.', { grade: gradeLevel, lang: leveledTextLanguage }), 'success');
+                          }}
+                          className="lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                        >
+                          ⭐ {tx('lesson_map.save_my_default', 'Save {grade} · {lang} as default', { grade: String(gradeLevel).replace(/\s+Grade$/i, ''), lang: String(leveledTextLanguage).replace(/\s*\(Simplified\)$/i, '') })}
+                        </button>
+                        {savedDefaults && (
+                          <button
+                            type="button"
+                            data-lesson-map-reset-defaults
+                            onClick={() => {
+                              _lmSaveDefaultPrefs(null);
+                              setSavedDefaults(null);
+                              addToast(tx('lesson_map.defaults_cleared', 'Cleared saved Lesson Map default.'), 'info');
+                            }}
+                            className="lm-muted min-h-8 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline"
+                          >
+                            {tx('lesson_map.reset', 'Reset')}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -2324,6 +3518,22 @@ function LessonMapView(props) {
                       {tx('lesson_map.step3_ai_hint', 'Connect an AI provider to build adapted readings, vocabulary, and checks — or explore Offline Packets & Math Fluency right away with no AI needed.')}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
+                      {_lmExtractKeyTerms(inputText).length >= 2 && (
+                        <button
+                          type="button"
+                          data-lesson-map-step3-offline-glossary
+                          onClick={() => {
+                            const extracted = _lmExtractKeyTerms(inputText, 10);
+                            setGrabInput(extracted.join(', '));
+                            setSelectedGrabId('glossary');
+                            setGrabUseDict(true);
+                            setBranch('grab');
+                          }}
+                          className="min-h-9 rounded-lg border border-teal-400 bg-white px-3 py-1 font-bold text-teal-950 hover:bg-teal-50"
+                        >
+                          📚 {tx('lesson_map.step3_build_offline_glossary', 'Build Offline Glossary')}
+                        </button>
+                      )}
                       {typeof onOpenAiSettings === 'function' && (
                         <button type="button" data-lesson-map-connect-ai onClick={onOpenAiSettings} className="min-h-9 rounded-lg bg-amber-700 px-3 py-1 font-bold text-white hover:bg-amber-800">
                           {tx('lesson_map.connect_ai_settings', 'Connect AI in Settings')}
@@ -2351,32 +3561,73 @@ function LessonMapView(props) {
                         style={{ width: `${Math.min(100, Math.round((builtCount / roleBoxes.length) * 100))}%` }}
                       />
                     </div>
-                    {buildMode === 'step' && (
-                      <div data-lesson-map-next-coach className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-950">
-                        {nextRecommendedBox ? (
-                          <>
-                            <span className="font-semibold">
-                              {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: builtCount, next: nextRecommendedBox.title })}
+                    {buildMode === 'step' && (() => {
+                      const lowerNeighbor = _lmGradeNeighbors(gradeLevel).find(c => c.hint === '-2');
+                      const simplifiedVersions = itemsByType.simplified || [];
+                      const canQuickScaffold = Boolean(
+                        aiUsable &&
+                        latestByType.simplified &&
+                        simplifiedVersions.length === 1 &&
+                        lowerNeighbor
+                      );
+                      const candidateLangs = [
+                        ...(leveledTextLanguage && leveledTextLanguage !== 'English' ? [leveledTextLanguage] : []),
+                        ...(Array.isArray(selectedLanguages) ? selectedLanguages.filter(l => l && l !== 'English') : [])
+                      ];
+                      const companionLang = (aiUsable && latestByType.simplified)
+                        ? (candidateLangs.find(lang => !simplifiedVersions.some(v => String(v?.language || v?.config?.language || 'English').toLowerCase() === String(lang).toLowerCase())) || '')
+                        : '';
+                      return (
+                        <div data-lesson-map-next-coach className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-950">
+                          {nextRecommendedBox ? (
+                            <>
+                              <span className="font-semibold">
+                                {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: builtCount, next: nextRecommendedBox.title })}
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {canQuickScaffold && (
+                                  <button
+                                    type="button"
+                                    data-lesson-map-quick-scaffold={lowerNeighbor.grade}
+                                    disabled={isProcessing}
+                                    onClick={() => runSingleBox('simplified', { grade: lowerNeighbor.grade })}
+                                    className="lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
+                                  >
+                                    ⚡ {tx('lesson_map.add_scaffold_grade', '+ Add {grade} scaffold', { grade: lowerNeighbor.grade.replace(/\s+Grade$/i, '') })}
+                                  </button>
+                                )}
+                                {companionLang && (
+                                  <button
+                                    type="button"
+                                    data-lesson-map-quick-lang={companionLang}
+                                    disabled={isProcessing}
+                                    onClick={() => runSingleBox('simplified', { language: companionLang })}
+                                    className="lm-soft-btn min-h-8 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                                  >
+                                    🌍 {tx('lesson_map.add_lang_copy', '+ Add {lang}', { lang: companionLang.replace(/\s*\(Simplified\)$/i, '') })}
+                                  </button>
+                                )}
+                                {aiUsable && (
+                                  <button
+                                    type="button"
+                                    data-lesson-map-coach-build={nextRecommendedBox.id}
+                                    disabled={isProcessing}
+                                    onClick={() => runSingleBox(nextRecommendedBox.id)}
+                                    className="min-h-8 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                                  >
+                                    {isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
+                                  </button>
+                                )}
+                              </div>
+                            </>
+                          ) : (
+                            <span className="font-bold">
+                              🎉 {tx('lesson_map.coach_complete', 'Full connected pack complete — jump to Step 4 to Teach Live, print, or translate!')}
                             </span>
-                            {aiUsable && (
-                              <button
-                                type="button"
-                                data-lesson-map-coach-build={nextRecommendedBox.id}
-                                disabled={isProcessing}
-                                onClick={() => runSingleBox(nextRecommendedBox.id)}
-                                className="min-h-8 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                              >
-                                {isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
-                              </button>
-                            )}
-                          </>
-                        ) : (
-                          <span className="font-bold">
-                            🎉 {tx('lesson_map.coach_complete', 'Full connected pack complete — jump to Step 4 to Teach Live, print, or translate!')}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -2402,18 +3653,127 @@ function LessonMapView(props) {
                           </button>
                         );
                       })}
+                      {(() => {
+                        const tiers = _lmGradeNeighbors(gradeLevel);
+                        if (tiers.length < 2) return null;
+                        const tierSummary = tiers.map(t => t.grade.replace(/\s+Grade$/i, '')).join(' · ');
+                        const isTieredRunning = packProgress.running && packProgress.mode === 'tiered';
+                        return (
+                          <button
+                            type="button"
+                            data-lesson-map-tiered-reading
+                            disabled={packProgress.running || isProcessing}
+                            onClick={runTieredReadingPack}
+                            title={tx('lesson_map.tiered_reading_title', 'Build differentiated Adapted Readings across {grades} in 1 click', { grades: tierSummary })}
+                            className="lm-soft-btn min-h-9 rounded-lg border border-teal-300 bg-teal-50/70 px-2.5 py-1 text-xs font-bold text-teal-950 hover:bg-teal-100 disabled:opacity-50 transition-colors"
+                          >
+                            {isTieredRunning
+                              ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: Math.max(1, packProgress.total) })
+                              : `🎚️ ${tx('lesson_map.tiered_reading_label', '{count}-Level Reading ({grades})', { count: tiers.length, grades: tierSummary })}`}
+                          </button>
+                        );
+                      })()}
+                      {(() => {
+                        const partnerLang = (leveledTextLanguage && leveledTextLanguage !== 'English')
+                          ? leveledTextLanguage
+                          : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && l !== 'English') : '');
+                        if (!partnerLang) return null;
+                        const shortPartner = String(partnerLang).replace(/\s*\(Simplified\)$/i, '');
+                        const isBiRunning = packProgress.running && packProgress.mode === 'bilingual';
+                        return (
+                          <button
+                            type="button"
+                            data-lesson-map-bilingual-pair={partnerLang}
+                            disabled={packProgress.running || isProcessing}
+                            onClick={() => runBilingualPairPack(partnerLang)}
+                            title={tx('lesson_map.bilingual_pair_title', 'Build side-by-side English + {lang} Adapted Readings in 1 click', { lang: shortPartner })}
+                            className="lm-soft-btn min-h-9 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50 transition-colors"
+                          >
+                            {isBiRunning
+                              ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: Math.max(1, packProgress.total) })
+                              : `🌍 ${tx('lesson_map.bilingual_pair_label', 'Bilingual Pair (EN + {lang})', { lang: shortPartner })}`}
+                          </button>
+                        );
+                      })()}
+                      {packProgress.running && (packProgress.mode === 'tiered' || packProgress.mode === 'bilingual') && (
+                        <button
+                          type="button"
+                          data-lesson-map-pack-stop
+                          onClick={() => { packCancelRef.current = true; }}
+                          className="min-h-9 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-900 hover:bg-rose-100"
+                        >
+                          {tx('lesson_map.stop_pack', 'Stop')}
+                        </button>
+                      )}
                     </div>
-                    {buildMode === 'pack' && (
-                      <button
-                        type="button"
-                        data-lesson-map-build-pack
-                        disabled={!aiUsable || packProgress.running || isProcessing || selectedPackIds.length === 0}
-                        onClick={() => runSelectedPack()}
-                        className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                      >
-                        {packProgress.running ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: selectedPackIds.length }) : tx('lesson_map.build_selected', 'Build {count} Selected', { count: selectedPackIds.length })}
-                      </button>
-                    )}
+                    {buildMode === 'pack' && (() => {
+                      const alreadyMatchingCount = selectedPackIds.filter(id => _lmHasMatchingVersion(itemsByType[id], gradeLevel, leveledTextLanguage)).length;
+                      const effectiveBuildCount = packSkipBuilt ? Math.max(0, selectedPackIds.length - alreadyMatchingCount) : selectedPackIds.length;
+                      const allRoleIds = roleBoxes.map(b => b.id);
+                      const allSelected = allRoleIds.length > 0 && allRoleIds.every(id => selectedPackIds.includes(id));
+                      return (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {!packProgress.running && (
+                            <div className="inline-flex items-center gap-1 text-[11px] font-bold">
+                              {!allSelected && (
+                                <button
+                                  type="button"
+                                  data-lesson-map-pack-select-all
+                                  onClick={() => setSelectedPackIds(allRoleIds)}
+                                  className="lm-soft-btn min-h-9 rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100"
+                                >
+                                  {tx('lesson_map.select_all', 'Select all')}
+                                </button>
+                              )}
+                              {selectedPackIds.length > 0 && (
+                                <button
+                                  type="button"
+                                  data-lesson-map-pack-clear
+                                  onClick={() => setSelectedPackIds([])}
+                                  className="lm-muted min-h-9 rounded-lg px-2 py-1 text-slate-600 hover:text-rose-700 hover:underline"
+                                >
+                                  {tx('lesson_map.clear', 'Clear')}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          {alreadyMatchingCount > 0 && !packProgress.running && (
+                            <label className="lm-soft-btn inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900">
+                              <input
+                                type="checkbox"
+                                data-lesson-map-pack-skip-built
+                                checked={packSkipBuilt}
+                                onChange={(e) => setPackSkipBuilt(e.target.checked)}
+                              />
+                              <span>{tx('lesson_map.pack_skip_built', 'Skip {count} already ready', { count: alreadyMatchingCount })}</span>
+                            </label>
+                          )}
+                          <button
+                            type="button"
+                            data-lesson-map-build-pack
+                            disabled={!aiUsable || packProgress.running || isProcessing || effectiveBuildCount === 0}
+                            onClick={() => runSelectedPack()}
+                            className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                          >
+                            {packProgress.running
+                              ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: Math.max(1, effectiveBuildCount) })
+                              : packSkipBuilt && alreadyMatchingCount > 0
+                                ? tx('lesson_map.build_remaining', 'Build {count} Remaining', { count: effectiveBuildCount })
+                                : tx('lesson_map.build_selected', 'Build {count} Selected', { count: selectedPackIds.length })}
+                          </button>
+                          {packProgress.running && (
+                            <button
+                              type="button"
+                              data-lesson-map-pack-stop
+                              onClick={() => { packCancelRef.current = true; }}
+                              className="min-h-11 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100"
+                            >
+                              {tx('lesson_map.stop_pack', 'Stop')}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -2497,15 +3857,102 @@ function LessonMapView(props) {
                               >
                                 {tx('lesson_map.view_resource', 'View resource →')}
                               </button>
-                              <button
-                                type="button"
-                                disabled={!aiUsable || isProcessing}
-                                onClick={() => runSingleBox(box.id)}
-                                className="lm-soft-btn min-h-11 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                                title={tx('lesson_map.create_another_version', 'Create another version')}
-                              >
-                                {tx('lesson_map.new_version_short', '+ New')}
-                              </button>
+                              {(() => {
+                                const diffHint = _lmNewVersionDiffHint(existing, gradeLevel, leveledTextLanguage);
+                                const neighbors = _lmGradeNeighbors(gradeLevel);
+                                const lowerTier = neighbors.find(c => c.hint === '-2');
+                                const higherTier = neighbors.find(c => c.hint === '+2');
+                                const existingLangs = new Set(versions.map(v => String(v?.language || v?.config?.language || 'English').toLowerCase()));
+                                const quickDiffLangs = Array.from(new Set([
+                                  ...(leveledTextLanguage && leveledTextLanguage !== 'English' ? [leveledTextLanguage] : []),
+                                  ...(Array.isArray(selectedLanguages) ? selectedLanguages : []),
+                                  'Spanish',
+                                  'French',
+                                  'English'
+                                ])).filter(l => l && !existingLangs.has(String(l).toLowerCase())).slice(0, 3);
+                                const diffMenuOpen = openDiffBox === box.id;
+                                return (
+                                  <div ref={diffMenuOpen ? diffMenuRef : undefined} className="relative inline-flex items-stretch">
+                                    <button
+                                      type="button"
+                                      data-lesson-map-new-version={box.id}
+                                      disabled={!aiUsable || isProcessing}
+                                      onClick={() => runSingleBox(box.id)}
+                                      className={`lm-soft-btn min-h-11 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${aiUsable ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
+                                      title={diffHint
+                                        ? tx('lesson_map.create_another_version_for', 'Create another version for {target}', { target: diffHint })
+                                        : tx('lesson_map.create_another_version', 'Create another version')}
+                                    >
+                                      {diffHint
+                                        ? `${tx('lesson_map.new_version_short', '+ New')} (${diffHint})`
+                                        : tx('lesson_map.new_version_short', '+ New')}
+                                    </button>
+                                    {aiUsable && (
+                                      <button
+                                        type="button"
+                                        data-lesson-map-diff-toggle={box.id}
+                                        disabled={isProcessing}
+                                        aria-label={tx('lesson_map.quick_diff_box_aria', 'Quick differentiate {box}', { box: box.title })}
+                                        aria-haspopup="menu"
+                                        aria-expanded={diffMenuOpen}
+                                        onClick={() => setOpenDiffBox(prev => (prev === box.id ? '' : box.id))}
+                                        title={tx('lesson_map.quick_diff_box_title', 'Quick differentiate by grade or language')}
+                                        className="lm-soft-btn min-h-11 rounded-r-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
+                                      >
+                                        ▾
+                                      </button>
+                                    )}
+                                    {aiUsable && diffMenuOpen && (
+                                      <div
+                                        data-lesson-map-diff-menu={box.id}
+                                        role="menu"
+                                        className="lm-surface absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl space-y-0.5"
+                                      >
+                                        <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                          {tx('lesson_map.quick_diff_heading', 'Quick differentiate')}
+                                        </div>
+                                        {lowerTier && (
+                                          <button
+                                            type="button"
+                                            role="menuitem"
+                                            data-lesson-map-diff-grade-low={box.id}
+                                            onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { grade: lowerTier.grade }); }}
+                                            className="lm-soft-btn flex min-h-9 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
+                                          >
+                                            <span>⚡</span>
+                                            <span>{tx('lesson_map.diff_lower', 'Scaffold ({grade})', { grade: lowerTier.grade.replace(/\s+Grade$/i, '') })}</span>
+                                          </button>
+                                        )}
+                                        {higherTier && (
+                                          <button
+                                            type="button"
+                                            role="menuitem"
+                                            data-lesson-map-diff-grade-high={box.id}
+                                            onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { grade: higherTier.grade }); }}
+                                            className="lm-soft-btn flex min-h-9 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
+                                          >
+                                            <span>🚀</span>
+                                            <span>{tx('lesson_map.diff_higher', 'Challenge ({grade})', { grade: higherTier.grade.replace(/\s+Grade$/i, '') })}</span>
+                                          </button>
+                                        )}
+                                        {quickDiffLangs.map(lang => (
+                                          <button
+                                            key={lang}
+                                            type="button"
+                                            role="menuitem"
+                                            data-lesson-map-diff-lang={lang}
+                                            onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { language: lang === 'English' ? null : lang }); }}
+                                            className="lm-soft-btn flex min-h-9 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-teal-50 hover:text-teal-950"
+                                          >
+                                            <span>🌍</span>
+                                            <span>{tx('lesson_map.diff_lang', '{lang} copy', { lang: String(lang).replace(/\s*\(Simplified\)$/i, '') })}</span>
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </>
                           ) : (
                             <button
@@ -2524,8 +3971,25 @@ function LessonMapView(props) {
                   })}
                 </div>
 
+                {packProgress.cancelled && Array.isArray(packProgress.remaining) && packProgress.remaining.length > 0 && !packProgress.running && (
+                  <div data-lesson-map-pack-paused role="status" className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-xs text-indigo-950">
+                    <span className="font-semibold">
+                      {tx('lesson_map.pack_paused_summary', 'Pack paused — {done} finished, {remaining} remaining.', { done: packProgress.done.length, remaining: packProgress.remaining.length })}
+                    </span>
+                    <button
+                      type="button"
+                      data-lesson-map-pack-resume
+                      disabled={!aiUsable || isProcessing}
+                      onClick={() => runSelectedPack(packProgress.remaining)}
+                      className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1 font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                    >
+                      {tx('lesson_map.resume_remaining', 'Resume remaining ({count})', { count: packProgress.remaining.length })}
+                    </button>
+                  </div>
+                )}
+
                 {packProgress.failed.length > 0 && !packProgress.running && (
-                  <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                  <div role="status" className="lm-warn-banner flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
                     <span>{tx('lesson_map.pack_failed_summary', '{count} box(es) did not finish: {boxes}.', { count: packProgress.failed.length, boxes: packProgress.failed.join(', ') })}</span>
                     <button type="button" onClick={() => runSelectedPack(packProgress.failed)} className="min-h-9 rounded-lg bg-amber-700 px-3 py-1 font-bold text-white hover:bg-amber-800">
                       {tx('lesson_map.retry_failed', 'Retry failed')}
@@ -2544,10 +4008,48 @@ function LessonMapView(props) {
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white">4</span>
                         <div>
                           <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Share, print, or translate')}</h3>
-                          <p className="lm-muted text-[11px] font-semibold text-emerald-800">
-                            {tx('lesson_map.step4_ready_summary', '{count} connected resource(s) ready to share live, print, or translate.', { count: safeHistory.length })}
+                          <p data-lesson-map-step4-summary className="lm-muted text-[11px] font-semibold text-emerald-800">
+                            {roleKey === 'family'
+                              ? tx('lesson_map.step4_summary_family', '{count} resource(s) ready to read together, print, or translate at home.', { count: safeHistory.length })
+                              : roleKey === 'independent'
+                                ? tx('lesson_map.step4_summary_independent', '{count} resource(s) ready to print, save, or translate for studying.', { count: safeHistory.length })
+                                : tx('lesson_map.step4_ready_summary', '{count} connected resource(s) ready to teach live, print, or translate.', { count: safeHistory.length })}
                           </p>
                         </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {roleKey === 'teacher' && (() => {
+                          const coveredPillars = [];
+                          roleBoxes.forEach(b => {
+                            if (latestByType[b.id] && b.udl && !coveredPillars.includes(b.udl)) coveredPillars.push(b.udl);
+                          });
+                          if (!coveredPillars.length) return null;
+                          return (
+                            <div data-lesson-map-udl-coverage className="flex flex-wrap items-center gap-1" aria-label={tx('lesson_map.udl_coverage_aria', 'UDL pillars covered')}>
+                              {coveredPillars.map(pillar => (
+                                <span key={pillar} className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                                  ✓ {pillar}
+                                </span>
+                              ))}
+                            </div>
+                          );
+                        })()}
+                        <button
+                          type="button"
+                          data-lesson-map-copy-summary
+                          onClick={async () => {
+                            const text = _lmFormatLessonSummary({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, roleBoxes, safeHistory, latestByType });
+                            try {
+                              if (navigator?.clipboard?.writeText) await navigator.clipboard.writeText(text);
+                              setSummaryCopied(true);
+                              addToast(tx('lesson_map.summary_copied', 'Copied lesson summary to clipboard.'), 'success');
+                              setTimeout(() => setSummaryCopied(false), 2000);
+                            } catch (_) {}
+                          }}
+                          className="lm-soft-btn min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                        >
+                          {summaryCopied ? `✓ ${tx('lesson_map.copied', 'Copied')}` : `📋 ${tx('lesson_map.copy_summary', 'Copy summary')}`}
+                        </button>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -2593,6 +4095,7 @@ function LessonMapRail(props) {
     history = [],
     activeResourceId = null,
     isProcessing = false,
+    generationStep = '',
     onBackToMap = () => {},
     onOpenResource = () => {},
     onGenerateNext = () => {},
@@ -2608,27 +4111,45 @@ function LessonMapRail(props) {
   const aiUsable = typeof aiTextProp === 'boolean' ? aiTextProp : _lmAiTextAvailable();
   const roleBoxes = React.useMemo(() => _lmRoleBoxes(roleKey, tx), [roleKey, t]);
   const safeHistory = Array.isArray(history) ? history.filter(Boolean) : [];
-  const countsByType = React.useMemo(() => {
-    const counts = Object.create(null);
-    safeHistory.forEach(item => {
-      if (item && item.type) counts[item.type] = (counts[item.type] || 0) + 1;
-    });
-    return counts;
-  }, [safeHistory]);
-  const latestByType = React.useMemo(() => {
+  const itemsByType = React.useMemo(() => {
     const map = Object.create(null);
-    safeHistory.forEach(item => { if (item && item.type) map[item.type] = item; });
+    safeHistory.forEach(item => {
+      if (!item || !item.type) return;
+      if (!map[item.type]) map[item.type] = [];
+      map[item.type].push(item);
+    });
     return map;
   }, [safeHistory]);
+  const countsByType = React.useMemo(() => {
+    const counts = Object.create(null);
+    Object.keys(itemsByType).forEach(k => { counts[k] = itemsByType[k].length; });
+    return counts;
+  }, [itemsByType]);
+  const latestByType = React.useMemo(() => {
+    const map = Object.create(null);
+    Object.keys(itemsByType).forEach(k => {
+      const list = itemsByType[k];
+      map[k] = list[list.length - 1];
+    });
+    return map;
+  }, [itemsByType]);
 
   const [moreMenuOpen, setMoreMenuOpen] = React.useState(false);
+  const [openVersionBox, setOpenVersionBox] = React.useState('');
   const moreMenuRef = React.useRef(null);
+  const versionMenuRef = React.useRef(null);
 
   React.useEffect(() => {
-    if (!moreMenuOpen) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setMoreMenuOpen(false); };
+    if (!moreMenuOpen && !openVersionBox) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMoreMenuOpen(false);
+        setOpenVersionBox('');
+      }
+    };
     const onDocClick = (e) => {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) setMoreMenuOpen(false);
+      if (moreMenuOpen && moreMenuRef.current && !moreMenuRef.current.contains(e.target)) setMoreMenuOpen(false);
+      if (openVersionBox && versionMenuRef.current && !versionMenuRef.current.contains(e.target)) setOpenVersionBox('');
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onDocClick);
@@ -2636,8 +4157,9 @@ function LessonMapRail(props) {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onDocClick);
     };
-  }, [moreMenuOpen]);
+  }, [moreMenuOpen, openVersionBox]);
 
+  const builtRoleCount = roleBoxes.filter(b => !!latestByType[b.id]).length;
   const unbuiltBoxes = roleBoxes.filter(b => !latestByType[b.id]);
   const nextUnbuilt = unbuiltBoxes[0] || null;
   const otherUnbuilt = unbuiltBoxes.slice(1);
@@ -2664,37 +4186,91 @@ function LessonMapRail(props) {
           onClick={onBackToMap}
           className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
         >
-          {tx('lesson_map.rail_back', '← Lesson Map')}
+          <span>{tx('lesson_map.rail_back', '← Lesson Map')}</span>
+          {builtRoleCount > 0 && (
+            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
+              {builtRoleCount}/{roleBoxes.length}
+            </span>
+          )}
         </button>
         {roleBoxes.filter(b => !!latestByType[b.id]).map(box => {
           const item = latestByType[box.id];
-          const isCurrent = item && activeResourceId && item.id === activeResourceId;
+          const versions = itemsByType[box.id] || [];
+          const hasMultiple = versions.length > 1;
+          const activeVerIdx = activeResourceId ? versions.findIndex(v => v && v.id === activeResourceId) : -1;
+          const isCurrent = activeVerIdx >= 0;
+          const activeVerLabel = isCurrent && hasMultiple ? _lmVersionChipLabel(versions[activeVerIdx], activeVerIdx) : '';
+          const menuOpen = openVersionBox === box.id;
           return (
-            <button
-              key={box.id}
-              type="button"
-              data-lesson-map-rail-item={box.id}
-              aria-current={isCurrent ? 'page' : undefined}
-              onClick={() => onOpenResource(item)}
-              className={`min-h-11 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isCurrent ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100'}`}
-            >
-              <span aria-hidden="true">✓</span> {box.title}{countsByType[box.id] > 1 ? ` (${countsByType[box.id]})` : ''}
-            </button>
+            <div key={box.id} ref={menuOpen ? versionMenuRef : undefined} className="relative inline-flex items-stretch">
+              <button
+                type="button"
+                data-lesson-map-rail-item={box.id}
+                aria-current={isCurrent ? 'page' : undefined}
+                title={[item.title || box.title, item.gradeLevel || item.config?.grade, item.language || item.config?.language].filter(Boolean).join(' · ')}
+                onClick={() => { setOpenVersionBox(''); onOpenResource(item); }}
+                className={`min-h-11 inline-flex items-center gap-1 border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${hasMultiple ? 'rounded-l-xl border-r-0' : 'rounded-xl'} ${isCurrent ? 'lm-rail-chip-active border-indigo-600 bg-indigo-50 text-indigo-950' : 'lm-rail-chip border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100'}`}
+              >
+                <span aria-hidden="true">✓</span> {box.title}{activeVerLabel ? ` · ${activeVerLabel}` : ''}{hasMultiple ? ` (${countsByType[box.id]})` : ''}
+              </button>
+              {hasMultiple && (
+                <button
+                  type="button"
+                  data-lesson-map-rail-versions-toggle={box.id}
+                  aria-label={tx('lesson_map.rail_pick_version', 'Switch {box} version', { box: box.title })}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenVersionBox(prev => (prev === box.id ? '' : box.id))}
+                  className={`min-h-11 inline-flex items-center rounded-r-xl border px-2 py-1 text-xs font-black transition-colors motion-reduce:transition-none ${isCurrent ? 'lm-rail-chip-active border-indigo-600 bg-indigo-100/80 text-indigo-950 hover:bg-indigo-200/70' : 'lm-rail-chip border-emerald-200 bg-emerald-100/70 text-emerald-900 hover:bg-emerald-200/80'}`}
+                >
+                  ▾
+                </button>
+              )}
+              {hasMultiple && menuOpen && (
+                <div
+                  data-lesson-map-rail-versions-menu={box.id}
+                  role="menu"
+                  className="lm-surface absolute left-0 top-full z-30 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                >
+                  <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                    {tx('lesson_map.rail_versions_heading', '{box} versions', { box: box.title })}
+                  </div>
+                  {versions.map((ver, vIdx) => {
+                    const activeVer = Boolean(activeResourceId && ver.id === activeResourceId);
+                    return (
+                      <button
+                        key={ver.id || vIdx}
+                        type="button"
+                        role="menuitem"
+                        data-lesson-map-rail-version-pick={ver.id || `${box.id}-${vIdx}`}
+                        onClick={() => { setOpenVersionBox(''); onOpenResource(ver); }}
+                        className={`lm-soft-btn flex min-h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold ${activeVer ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
+                      >
+                        <span className="truncate">{_lmVersionChipLabel(ver, vIdx)}</span>
+                        {activeVer && <span aria-hidden="true">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           );
         })}
         {extraBuiltItems.slice(0, 3).map(item => {
           const isCurrent = activeResourceId && item.id === activeResourceId;
           const label = item.title ? String(item.title).slice(0, 28) : item.type;
+          const extraCount = countsByType[item.type] || 1;
           return (
             <button
               key={item.id || item.type}
               type="button"
               data-lesson-map-rail-item={item.type}
               aria-current={isCurrent ? 'page' : undefined}
+              title={[item.title || item.type, item.gradeLevel || item.config?.grade, item.language || item.config?.language].filter(Boolean).join(' · ')}
               onClick={() => onOpenResource(item)}
-              className={`min-h-11 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isCurrent ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-teal-200 bg-teal-50/70 text-teal-900 hover:bg-teal-100'}`}
+              className={`min-h-11 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isCurrent ? 'lm-rail-chip-active border-indigo-600 bg-indigo-50 text-indigo-950' : 'lm-rail-chip border-teal-200 bg-teal-50/70 text-teal-900 hover:bg-teal-100'}`}
             >
-              <span aria-hidden="true">✓</span> {label}
+              <span aria-hidden="true">✓</span> {label}{extraCount > 1 ? ` (${extraCount})` : ''}
             </button>
           );
         })}
@@ -2706,7 +4282,7 @@ function LessonMapRail(props) {
             onClick={() => onGenerateNext(nextUnbuilt.id)}
             className="lm-soft-btn min-h-11 inline-flex items-center gap-1 rounded-xl border border-dashed border-indigo-400 bg-white px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 transition-colors motion-reduce:transition-none"
           >
-            {isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.rail_add_box', '+ Add {box}', { box: nextUnbuilt.title })}
+            {isProcessing ? (generationStep || tx('lesson_map.working', 'Working…')) : tx('lesson_map.rail_add_box', '+ Add {box}', { box: nextUnbuilt.title })}
           </button>
         )}
         {otherUnbuilt.length > 0 && aiUsable && (

@@ -730,7 +730,7 @@ function AlignmentEvidenceMap(p) {
     onClick: exportGraph
   }, atr('export_graph', 'Export graph JSON'))), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-indigo-900"
-  }, atr('alignment_map_intro', 'A readable graph view: each standard connects to text, activity, and assessment evidence, then to open findings and recommendations.')), meta && /*#__PURE__*/React.createElement("p", {
+  }, atr('alignment_map_intro', 'Evidence graph & source provenance: connects each standard to specific text, activity, and assessment artifacts, open findings, and recommendations.')), meta && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-indigo-900"
   }, _alloW2T("alignment_report.ui.grounding", "Grounding:"), " ", meta.provider || _alloW2T("alignment_report.ui.alloflow_curriculum_audit", "AlloFlow curriculum audit"), meta.datasetVersion ? " " + _alloW2T("alignment_report.ui.dataset", "· Dataset") + " " + meta.datasetVersion : ''), meta && meta.attributionConfirmations && meta.attributionConfirmations.count > 0 && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1209,38 +1209,33 @@ function EngagementSection(p) {
     className: "flex h-6 w-full rounded overflow-hidden border border-slate-200"
   }, (dok.L1 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      width: dok.L1 + '%',
-      backgroundColor: '#fde68a'
+      width: dok.L1 + '%'
     },
-    className: "flex items-center justify-center text-xs font-bold text-amber-900",
+    className: "flex items-center justify-center text-xs font-bold bg-amber-200 text-amber-900",
     title: _alloW2T("alignment_report.ui.l1_recall", "L1 Recall:") + " " + dok.L1 + '%'
   }, dok.L1 > 8 ? 'L1 ' + dok.L1 + '%' : ''), (dok.L2 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      width: dok.L2 + '%',
-      backgroundColor: '#86efac'
+      width: dok.L2 + '%'
     },
-    className: "flex items-center justify-center text-xs font-bold text-green-900",
+    className: "flex items-center justify-center text-xs font-bold bg-green-200 text-green-900",
     title: _alloW2T("alignment_report.ui.l2_skill_concept", "L2 Skill/Concept:") + " " + dok.L2 + '%'
   }, dok.L2 > 8 ? 'L2 ' + dok.L2 + '%' : ''), (dok.L3 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      width: dok.L3 + '%',
-      backgroundColor: '#93c5fd'
+      width: dok.L3 + '%'
     },
-    className: "flex items-center justify-center text-xs font-bold text-blue-900",
+    className: "flex items-center justify-center text-xs font-bold bg-blue-200 text-blue-900",
     title: _alloW2T("alignment_report.ui.l3_strategic_thinking", "L3 Strategic Thinking:") + " " + dok.L3 + '%'
   }, dok.L3 > 8 ? 'L3 ' + dok.L3 + '%' : ''), (dok.L4 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      width: dok.L4 + '%',
-      backgroundColor: '#c4b5fd'
+      width: dok.L4 + '%'
     },
-    className: "flex items-center justify-center text-xs font-bold text-purple-900",
+    className: "flex items-center justify-center text-xs font-bold bg-purple-200 text-purple-900",
     title: _alloW2T("alignment_report.ui.l4_extended_thinking", "L4 Extended Thinking:") + " " + dok.L4 + '%'
   }, dok.L4 > 8 ? 'L4 ' + dok.L4 + '%' : ''), (dok.unknown || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      width: dok.unknown + '%',
-      backgroundColor: '#cbd5e1'
+      width: dok.unknown + '%'
     },
-    className: "flex items-center justify-center text-xs text-slate-700",
+    className: "flex items-center justify-center text-xs bg-slate-200 text-slate-700",
     title: _alloW2T("alignment_report.ui.unknown", "Unknown:") + " " + dok.unknown + '%'
   }, dok.unknown > 8 ? '?' : ''))), /*#__PURE__*/React.createElement("div", {
     className: "mb-3 grid grid-cols-3 gap-2 text-center text-xs"
@@ -1904,11 +1899,12 @@ var READINESS_DIMENSION_LABELS = {
   accuracy: 'Accuracy',
   differentiation: 'Differentiation',
   cognitiveLoad: 'Pacing',
-  culturalResponsiveness: 'Representation'
+  culturalResponsiveness: 'Cultural fit'
 };
 function ReadinessDimensionNav(p) {
   var o = p.overall || {};
   var dimScores = o.perDimensionPercent || {};
+  var onJumpToDim = typeof p.onJumpToDim === 'function' ? p.onJumpToDim : null;
   return /*#__PURE__*/React.createElement("nav", {
     "aria-label": atr('dimension_results', 'Audit dimension results')
   }, /*#__PURE__*/React.createElement("ul", {
@@ -1926,6 +1922,9 @@ function ReadinessDimensionNav(p) {
       key: dim
     }, /*#__PURE__*/React.createElement("a", {
       href: '#audit-' + dim,
+      onClick: onJumpToDim ? function (ev) {
+        onJumpToDim(ev, dim);
+      } : undefined,
       "aria-label": label + ': ' + status + (pct ? ', ' + pct : ''),
       className: 'min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + chipColor
     }, /*#__PURE__*/React.createElement("span", null, label), /*#__PURE__*/React.createElement("span", {
@@ -1963,58 +1962,41 @@ function ReadinessScoreCard(p) {
     }, atr('not_enough_artifacts_body', 'Generate a few artifacts (analysis, glossary, quiz, sentence frames, etc.) before running the audit to get a meaningful readiness score.')), /*#__PURE__*/React.createElement("div", {
       className: "mt-4 text-left"
     }, /*#__PURE__*/React.createElement(ReadinessDimensionNav, {
-      overall: o
+      overall: o,
+      onJumpToDim: p.onJumpToDim
     })));
   }
 
-  // Color band by score
-  var band, ringColor, bgColor, textColor;
+  // Color band by score (Tailwind classes remap cleanly in dark, contrast, and reading themes)
+  var cardToneClass, headingToneClass;
   if (o.blockingIssues && o.blockingIssues.length > 0) {
-    band = 'rose';
-    ringColor = '#dc2626';
-    bgColor = '#fef2f2';
-    textColor = '#991b1b';
+    cardToneClass = 'bg-red-50 border-red-600';
+    headingToneClass = 'text-red-900';
   } else if (isIncomplete) {
-    band = 'slate';
-    ringColor = '#64748b';
-    bgColor = '#f8fafc';
-    textColor = '#334155';
+    cardToneClass = 'bg-slate-50 border-slate-500';
+    headingToneClass = 'text-slate-700';
   } else if (score >= 90) {
-    band = 'emerald';
-    ringColor = '#059669';
-    bgColor = '#ecfdf5';
-    textColor = '#065f46';
+    cardToneClass = 'bg-emerald-50 border-emerald-600';
+    headingToneClass = 'text-emerald-900';
   } else if (score >= 70) {
-    band = 'lime';
-    ringColor = '#65a30d';
-    bgColor = '#f7fee7';
-    textColor = '#365314';
+    cardToneClass = 'bg-lime-50 border-lime-600';
+    headingToneClass = 'text-lime-900';
   } else if (score >= 50) {
-    band = 'amber';
-    ringColor = '#d97706';
-    bgColor = '#fffbeb';
-    textColor = '#92400e';
+    cardToneClass = 'bg-amber-50 border-amber-600';
+    headingToneClass = 'text-amber-900';
   } else {
-    band = 'rose';
-    ringColor = '#dc2626';
-    bgColor = '#fef2f2';
-    textColor = '#991b1b';
+    cardToneClass = 'bg-red-50 border-red-600';
+    headingToneClass = 'text-red-900';
   }
   return /*#__PURE__*/React.createElement("div", {
-    className: "p-5 rounded-2xl border-2 mb-8 shadow-sm",
-    style: {
-      backgroundColor: bgColor,
-      borderColor: ringColor
-    }
+    className: 'p-5 rounded-2xl border-2 mb-8 shadow-sm ' + cardToneClass
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("h3", {
-    className: "text-xs font-bold uppercase tracking-wider mb-3",
-    style: {
-      color: textColor
-    }
+    className: 'text-xs font-bold uppercase tracking-wider mb-3 ' + headingToneClass
   }, atr('per_dimension_breakdown', 'Per-Dimension Breakdown')), /*#__PURE__*/React.createElement(ReadinessDimensionNav, {
-    overall: o
+    overall: o,
+    onJumpToDim: p.onJumpToDim
   }), o.blockingIssues && o.blockingIssues.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 p-2 bg-white border border-rose-300 rounded text-xs"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2069,7 +2051,7 @@ function extractTopRecommendations(comprehensive, n) {
     accuracy: 'Accuracy',
     differentiation: 'Differentiation',
     cognitiveLoad: 'Pacing',
-    culturalResponsiveness: 'Representation'
+    culturalResponsiveness: 'Cultural fit'
   };
   // Priority 0: blocking issues from readiness-score roll-up (Not Aligned dimensions)
   var overall = comprehensive.overall;
@@ -2247,33 +2229,33 @@ function ExecutiveSummary(p) {
   var statusClr;
   if (overall.blockingIssues && overall.blockingIssues.length > 0) statusClr = {
     ring: '#dc2626',
-    bg: '#fef2f2',
-    text: '#991b1b',
+    cardClass: 'bg-red-50 border-red-600',
+    textClass: 'text-red-900',
     accent: 'rose'
   };else if (scoreIsProvisional || score === null) statusClr = {
     ring: '#94a3b8',
-    bg: '#f8fafc',
-    text: '#334155',
+    cardClass: 'bg-slate-50 border-slate-400',
+    textClass: 'text-slate-700',
     accent: 'slate'
   };else if (score >= 90) statusClr = {
     ring: '#059669',
-    bg: '#ecfdf5',
-    text: '#065f46',
+    cardClass: 'bg-emerald-50 border-emerald-600',
+    textClass: 'text-emerald-900',
     accent: 'emerald'
   };else if (score >= 70) statusClr = {
     ring: '#65a30d',
-    bg: '#f7fee7',
-    text: '#365314',
+    cardClass: 'bg-lime-50 border-lime-600',
+    textClass: 'text-lime-900',
     accent: 'lime'
   };else if (score >= 50) statusClr = {
     ring: '#d97706',
-    bg: '#fffbeb',
-    text: '#92400e',
+    cardClass: 'bg-amber-50 border-amber-600',
+    textClass: 'text-amber-900',
     accent: 'amber'
   };else statusClr = {
     ring: '#dc2626',
-    bg: '#fef2f2',
-    text: '#991b1b',
+    cardClass: 'bg-red-50 border-red-600',
+    textClass: 'text-red-900',
     accent: 'rose'
   };
   var textDoor = typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway('text', t) : null;
@@ -2358,11 +2340,7 @@ function ExecutiveSummary(p) {
     } catch (_) {}
   };
   return /*#__PURE__*/React.createElement("div", {
-    className: "p-5 rounded-2xl border-2 mb-6 shadow-md max-w-4xl mx-auto",
-    style: {
-      backgroundColor: statusClr.bg,
-      borderColor: statusClr.ring
-    },
+    className: 'p-5 rounded-2xl border-2 mb-6 shadow-md max-w-4xl mx-auto ' + statusClr.cardClass,
     role: "region",
     "aria-label": t("a11y.curriculum_audit_summary")
   }, /*#__PURE__*/React.createElement("div", {
@@ -2370,7 +2348,7 @@ function ExecutiveSummary(p) {
   },
   // Score circle
   score !== null && dimEvaluated > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "relative flex-shrink-0",
+    className: 'relative flex-shrink-0 ' + statusClr.textClass,
     style: {
       width: '88px',
       height: '88px'
@@ -2408,25 +2386,16 @@ function ExecutiveSummary(p) {
     textAnchor: "middle",
     fontSize: 24,
     fontWeight: 900,
-    fill: statusClr.text,
+    fill: "currentColor",
     fontFamily: "system-ui, sans-serif"
   }, score))), /*#__PURE__*/React.createElement("div", {
     className: "flex-1 min-w-0"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold uppercase tracking-wider mb-0.5",
-    style: {
-      color: statusClr.text
-    }
+    className: 'text-xs font-bold uppercase tracking-wider mb-0.5 ' + statusClr.textClass
   }, atr('curriculum_audit', 'Curriculum Audit')), /*#__PURE__*/React.createElement("h2", {
-    className: "text-xl font-black mb-1",
-    style: {
-      color: statusClr.text
-    }
+    className: 'text-xl font-black mb-1 ' + statusClr.textClass
   }, score !== null && dimEvaluated > 0 ? auditText(overall.label) || score + ' / 100' : dimEvaluated === 0 ? atr('no_dimensions', 'No comprehensive dimensions evaluated') : atr('audit_summary', 'Audit summary')), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs",
-    style: {
-      color: statusClr.text
-    }
+    className: 'text-xs ' + statusClr.textClass
   }, standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.audited", "audited ·") + " ") : '', dimEvaluated + ' of ' + dimApplicable + (" " + _alloW2T("alignment_report.ui.applicable_comprehensive_dimension", "applicable comprehensive dimension")) + (dimApplicable === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.evaluated", "evaluated ·") + " ") + dimTotal + ' total', failedDims.length > 0 ? ' · ' + failedDims.length + (" " + _alloW2T("alignment_report.ui.failed_to_compute", "failed to compute")) : '', generatedDateLabel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, " ", _alloW2T("alignment_report.ui.generated", "· Generated"), " "), /*#__PURE__*/React.createElement("time", {
     dateTime: generatedAt
   }, generatedDateLabel)) : null)),
@@ -2483,10 +2452,7 @@ function ExecutiveSummary(p) {
   topRecs.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-3"
   }, /*#__PURE__*/React.createElement("h3", {
-    className: "text-xs font-bold uppercase tracking-wider mb-2",
-    style: {
-      color: statusClr.text
-    }
+    className: 'text-xs font-bold uppercase tracking-wider mb-2 ' + statusClr.textClass
   }, topRecs.length === 1 ? atr('top_fix_one', 'Top 1 suggested fix') : atr('top_fixes', 'Top {n} suggested fixes', {
     n: topRecs.length
   })), /*#__PURE__*/React.createElement("ol", {
@@ -2545,10 +2511,7 @@ function ExecutiveSummary(p) {
       key: i,
       className: "flex items-start gap-2 text-sm"
     }, chip, /*#__PURE__*/React.createElement("span", {
-      className: "text-slate-800",
-      style: {
-        color: statusClr.text
-      }
+      className: statusClr.textClass
     }, auditText(r.text)));
   }))));
 }
@@ -2809,17 +2772,28 @@ function ComprehensiveBlock(p) {
   };
   var visibleDims = ALL_DIMENSIONS_FOR_RENDER.filter(showDim);
   var jumpToDim = function (ev, dimKey) {
+    var scrollTarget = function () {
+      var el = typeof document !== 'undefined' ? document.getElementById('audit-' + dimKey) : null;
+      if (!el) return;
+      var reduceMotion = !!document.querySelector('.reduce-motion') || !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      if (typeof el.focus === 'function') el.focus({
+        preventScroll: true
+      });
+    };
+    if (dimFilter !== 'all' && !showDim(dimKey)) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      setDimFilter('all');
+      setTimeout(scrollTarget, 0);
+      return;
+    }
     var el = typeof document !== 'undefined' ? document.getElementById('audit-' + dimKey) : null;
     if (!el) return;
-    ev.preventDefault();
-    var reduceMotion = !!document.querySelector('.reduce-motion') || !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({
-      behavior: reduceMotion ? 'auto' : 'smooth',
-      block: 'start'
-    });
-    if (typeof el.focus === 'function') el.focus({
-      preventScroll: true
-    });
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    scrollTarget();
   };
   return /*#__PURE__*/React.createElement("section", {
     "aria-labelledby": "audit-findings-heading",
@@ -2851,7 +2825,7 @@ function ComprehensiveBlock(p) {
       },
       className: 'min-h-11 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + (dimFilter === fKey ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50')
     }, fLabel);
-  })), visibleDims.length > 0 && /*#__PURE__*/React.createElement("div", {
+  })), visibleDims.length > 0 && (dimFilter !== 'all' || !c.overall) && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1.5",
     role: "navigation",
     "aria-label": atr('jump_dimensions_aria', 'Jump to dimension')
@@ -2885,7 +2859,8 @@ function ComprehensiveBlock(p) {
   }, /*#__PURE__*/React.createElement("strong", null, atr('accessibility_scope_label', 'Accessibility scope:') + ' '), atr('accessibility_scope_body', 'These are selected content-accessibility indicators, not a WCAG conformance assessment. Manual keyboard, screen-reader, zoom/reflow, contrast, and rendered-content testing are still required.')), c.differentiation && c.differentiation.audioCoverage && /*#__PURE__*/React.createElement(AudioCoverageSummary, {
     audio: c.differentiation.audioCoverage
   }), c.overall && /*#__PURE__*/React.createElement(ReadinessScoreCard, {
-    overall: c.overall
+    overall: c.overall,
+    onJumpToDim: jumpToDim
   }),
   // Standards rendered first (most teacher-relevant)
   showDim('standards') && /*#__PURE__*/React.createElement(DimensionBoundary, {
@@ -3269,6 +3244,7 @@ function AlignmentReportView(props) {
   // All-chrome empty state: follows the page language when its strings are translated.
   var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
   if (!comprehensive) return /*#__PURE__*/React.createElement("section", {
+    "data-help-key": "alignment_report_panel",
     className: "curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6",
     role: "region",
     "aria-labelledby": "curriculum-audit-report-heading",
@@ -3286,6 +3262,7 @@ function AlignmentReportView(props) {
     className: "mt-1 text-sm text-slate-700"
   }, atr('unavailable_body', 'This saved resource does not contain the comprehensive audit data needed to render the report. Regenerate the curriculum audit to restore all nine evidence dimensions.'))));
   return /*#__PURE__*/React.createElement("section", {
+    "data-help-key": "alignment_report_panel",
     className: "curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10 print:h-auto print:overflow-visible print:pr-0",
     role: "region",
     "aria-labelledby": "curriculum-audit-report-heading",

@@ -103,7 +103,8 @@ function open(html, { storage = null } = {}) {
 describe('every file carries the reading tools', () => {
   it('practice, running text, a check and math facts: the same tools, "Check a file" finds nothing to look at, and the tools add under 18.5 KB', () => {
     for (const [name, html] of Object.entries(FILES)) {
-      expect(html, name).toContain('\ntools:function takeHomeTools(o) {\n');
+      // 2026-12-01: stripSrc compacts ") {" to "){" while preserving function takeHomeTools(o).
+      expect(html, name).toMatch(/\ntools:function takeHomeTools\(o\) ?\{\n/);
       const r = verify.verifyPacket(html);
       expect([r.ok, r.kind, r.result, r.script.verdict], name).toEqual([true, 'packet', 'closed', 'agree']);
       expect(r.counts, name).toMatchObject({ notExpected: 0, look: 0 });
@@ -136,10 +137,13 @@ describe('every file carries the reading tools', () => {
     // Re-pinned 2026-11-22 (Wave 9 shared polish) from 30500: Reduced Motion toggle (data-lt-motion) + custom Bg/Ink luminance contrast cascade (~31.6 KB).
     // Re-pinned 2026-11-23 from 32000: the tools had grown to 34.6 KB in the 11-22 release (this test was red since then).
     // Re-pinned 2026-11-26 (Wave K) from 36000 (40,763 B): Waves A–J added Audio speed (0.75x), Switch auto-scan, and Keyboard shortcuts legend.
-    expect(bytes).toBeLessThan(43000);
+    // Re-pinned 2026-12-01 from 43000 (47,158 B): added 3 Reading Tools tabs (Look | Read | Access), sticky header, and always-available Reading Ruler.
+    expect(bytes).toBeLessThan(50000);
     // The copy in the file is the loader's own function, without its indentation.
     // 2026-11-23: the file's copy also leaves out whole-line comments and blank lines (the loader's stripSrc, since 11-21).
-    expect(fn.slice('\ntools:'.length, -1)).toBe(TH._tools.toString().replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/\n[ \t]+/g, '\n').replace(/\n{2,}/g, '\n'));
+    // 2026-12-01: stripSrc also compacts keyword/paren spaces ("function (", "if (", ") {", "} else {").
+    const stripSrcExpected = (fn) => fn.toString().replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/\n[ \t]+/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').replace(/\bfunction \(/g, 'function(').replace(/\b(if|for|while|catch) \(/g, '$1(').replace(/\) \{/g, '){').replace(/\} else \{/g, '}else{');
+    expect(fn.slice('\ntools:'.length, -1)).toBe(stripSrcExpected(TH._tools));
   });
 
   it('uses only its argument, and says only plain words', () => {
@@ -187,31 +191,26 @@ describe('the button and the panel', () => {
       // (tests/packets_read_along_2026_11_16.test.js).
       // The same day: the app reader's two reading fonts, inside every file (data/vendor/fonts/source.json).
       ['font', 'Letters', ['Usual=true', 'Lexend=false', 'Atkinson=false', 'Book=false', 'Rounded=false', 'Mono=false', 'OpenDyslexic=false']],
-      // 2026-11-26 (Wave K): Waves A–J added Audio speed (0.75x) and Switch auto-scan groups to Reading tools.
-      ['audio-speed', 'Audio speed', ['Normal=true', 'Slower (0.75x)=false']],
+      // 2026-12-01: unified duplicate Audio speed into Voice speed (0.75x) and organized the 13 groups under 3 tabs (Look | Read | Access).
       ['focus', 'Reading focus', ['Off=true', '1 line=false', '3 lines=false', 'Ruler=false', 'Yellow=true', 'Sky=false', 'Rose=false', 'Mint=false', 'Line=false', 'Slim=true', 'Tall=false']],
-      ['lens', 'Magnifier', ['Off=true', 'On=false']],
-      // 2026-11-12, deliberately: "Read the choices when a question opens" (hearAllIn; tests/packets_hear_all.test.js). Off by
-      // default; shown in this Find Sounds file, whose opening does not play its sound choices.
+      ['speed', 'Voice speed', ['Normal=true', 'Slower (0.75x)=false', 'Very slow=false', 'Faster=false', 'Fastest=false']],
       ['choices', 'Read the choices when a question opens', ['Off=true', 'On=false']],
-      // 2026-11-15, deliberately: "Spoken directions" (directionsOnce). Default "Every question" unless set in maker;
-      // shown in practice packets with spoken directions and hidden in checks/facts without them.
       ['directions', 'Spoken directions', ['Every question=true', 'First question only=false']],
-      // 2026-11-19 (Wave 2A + Immersive Reader parity): unified Voice speed (Normal / Slower / Very slow / Faster / Fastest) shown whenever the file has audio or Read aloud, hidden on silent packets.
-      ['speed', 'Voice speed', ['Normal=true', 'Slower=false', 'Very slow=false', 'Faster=false', 'Fastest=false']],
-      ['scan', 'Switch scan', ['Off=true', 'Slow (4s)=false', 'Medium (2.5s)=false', 'Fast (1.5s)=false']],
-      // 2026-11-17, deliberately: "Space between sounds" (the pause between a word's sounds in Blend Sounds). Shown only in a
-      // practice file with Blend Sounds, so hidden in this Find Sounds file (tests/packets_sound_space_2026_11_17.test.js).
       ['sounds', 'Space between sounds', ['Some=true', 'More=false', 'Less=false']],
       ['bold', 'Bold start', ['Off=true', 'On=false']],
+      ['lens', 'Magnifier', ['Off=true', 'On=false']],
+      ['scan', 'Switch scan', ['Off=true', 'Slow (4s)=false', 'Medium (2.5s)=false', 'Fast (1.5s)=false']],
       ['motion', 'Motion', ['Usual=true', 'Less=false']],
     ]);
     expect(t.q('[data-tool-group="speed"]').hidden).toBe(false);
     expect(t.q('[data-tool-group="sounds"]').hidden).toBe(true);
     expect(t.q('[data-tool-group="choices"]').hidden).toBe(false);
     expect(t.q('[data-tool-group="directions"]').hidden).toBe(false);
-    // No running text on the start screen: the reading focus is not offered.
-    expect(t.q('[data-tool-group="focus"]').hidden).toBe(true);
+    // 2026-12-01: Reading focus stays offered for Reading Ruler on every screen; 1-line and 3-line stay hidden without running text.
+    expect(t.q('[data-tool-group="focus"]').hidden).toBe(false);
+    expect(t.q('[data-tool="focus-1"]').hidden).toBe(true);
+    expect(t.q('[data-tool="focus-2"]').hidden).toBe(true);
+    expect(t.q('[data-tool="focus-3"]').hidden).toBe(false);
     for (const noDir of [FILES.check, FILES.facts]) {
       const nt = open(noDir);
       nt.q('[data-tools-open]').click();
@@ -236,7 +235,8 @@ describe('the button and the panel', () => {
     expect(['data-lt-size', 'data-lt-colors', 'data-lt-spacing'].map((a) => t.html.hasAttribute(a))).toEqual([false, false, false]);
     const css = /<style>([\s\S]*?)<\/style>/.exec(FILES.practice)[1];
     expect(css).toContain('[data-lt-size="1"]{font-size:125%}[data-lt-size="2"]{font-size:150%}[data-lt-size] body{font-size:1.125rem}');
-    expect(css).toContain('[data-lt-spacing] main *{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}[data-lt-spacing] main p{margin-bottom:2em!important}');
+    // 2026-12-01: spacing rule also applies to Read-Along RSVP/crawl spans.
+    expect(css).toContain('[data-lt-spacing] main *,[data-lt-spacing] .ra-rsvp-chunk,[data-lt-spacing] .ra-crawl-text{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}[data-lt-spacing] main p,[data-lt-spacing] .ra-crawl-text p{margin-bottom:2em!important}');
     expect(css).toMatch(/@media \(forced-colors:active\)\{\[data-tool-group=colors\]\{display:none!important\}/);
     expect(css).toMatch(/\.lt-lens\{position:fixed;[^}]*pointer-events:none/);
   });
@@ -331,17 +331,18 @@ describe('the settings are kept in the file\'s one storage item', () => {
     opened.push(dom.window);
     const d = dom.window.document;
     d.querySelector('[data-tool="speed-1"]').click();
-    expect(JSON.parse(dom.window.localStorage.getItem(keyName)).tools).toEqual({ speed: 1 });
+    // 2026-12-01: unified Voice speed (speed-1 = 0.75x) keeps audioSpeed synced for Wave 47/50/63 compatibility and records slowAudio support.
+    expect(JSON.parse(dom.window.localStorage.getItem(keyName)).tools).toEqual({ speed: 1, audioSpeed: 1 });
     d.getElementById('learner-name').value = 'Ana';
     [...d.querySelectorAll('#app button')].find((b) => b.textContent === 'Start').click();
     expect(played.length).toBeGreaterThan(0);
-    expect(played.every((p) => p.rate === 0.8 && p.pitch === true)).toBe(true);
-    // Persisted on reload and excluded from supports scoring.
+    expect(played.every((p) => p.rate === 0.75 && p.pitch === true)).toBe(true);
+    // Persisted on reload; slowAudio is tracked without counting visual tools.
     const saved = dom.window.localStorage.getItem(keyName);
     const again = open(FILES.practice, { storage: { [keyName]: saved } });
     expect(again.q('[data-tool="speed-1"]').getAttribute('aria-pressed')).toBe('true');
     const savedObj = JSON.parse(saved);
-    expect(savedObj.items[0].supports).toEqual({});
+    expect(Object.keys(savedObj.items[0].supports).every((k) => k === 'slowAudio')).toBe(true);
   });
 });
 
@@ -471,9 +472,12 @@ describe('the reading focus', () => {
     expect([story.getAttribute('role'), story.classList.contains('lt-read')]).toEqual(['group', true]);
     t.q('#app button[aria-label="Choose cat"]').click();
     t.button('Next').click();
-    // An item with no running text: the option goes, and nothing is counted for it.
+    // 2026-12-01: On items without running text, Reading focus stays visible for Reading Ruler while 1-line/3-line options hide, and readingFocus counts 0.
     expect(t.q('#app [data-read]')).toBeNull();
-    expect(group.hidden).toBe(true);
+    expect(group.hidden).toBe(false);
+    expect(t.q('[data-tool="focus-1"]').hidden).toBe(true);
+    expect(t.q('[data-tool="focus-2"]').hidden).toBe(true);
+    expect(t.q('[data-tool="focus-3"]').hidden).toBe(false);
     t.key('3', t.d.body);
     t.button('See my results').click();
     expect(t.json().items.map((it) => it.supports.readingFocus || 0)).toEqual([1, 1, 0]);
@@ -600,7 +604,8 @@ describe('the look', () => {
     const fb = t.q('#app [data-feedback]');
     expect([fb.getAttribute('role'), fb.className, fb.textContent]).toEqual(['status', 'status', '']);
     const bar = t.q('#app .progress');
-    expect([bar.getAttribute('aria-hidden'), bar.firstElementChild.style.width]).toEqual(['true', '50%']);
+    // 2026-12-01: progress bar exposes accessible role="progressbar" with aria-valuenow instead of aria-hidden="true".
+    expect([bar.getAttribute('role'), bar.getAttribute('aria-valuenow'), bar.firstElementChild.style.width]).toEqual(['progressbar', '50', '50%']);
     t.key('2', t.d.body);
     expect([fb.className, fb.hasAttribute('data-missed'), fb.textContent]).toEqual(['status warn', false, TH.DEFAULT_LABELS.try_again]);
     t.key('3', t.d.body);

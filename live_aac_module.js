@@ -1350,7 +1350,7 @@ function _ensureLiveAacA11yCss() {
   if (document.getElementById(LIVE_AAC_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = LIVE_AAC_A11Y_CSS_ID;
-  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
   document.head.appendChild(style);
 }
 const LiveAacBoardDialog = ({
@@ -1368,6 +1368,7 @@ const LiveAacBoardDialog = ({
   const [scanIndex, setScanIndex] = useState(0);
   const [scanIntervalMs, setScanIntervalMs] = useState(1400);
   const dialogRef = useRef(null);
+  const cardRef = useRef(null);
   const backdropDownRef = useRef(null);
   const openerRef = useRef(null);
   const onDismissRef = useRef(onDismiss);
@@ -1392,13 +1393,88 @@ const LiveAacBoardDialog = ({
   const interactiveCells = cells.filter(cell => !!(cell && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image)));
   const locale = portable && portable.board ? portable.board.locale : 'en-US';
   const direction = portable && portable.board && portable.board.direction === 'rtl' ? 'rtl' : 'ltr';
+  const bionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = s => bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme || '';
+    } catch (_) {
+      return '';
+    }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+  const [rsReady, setRsReady] = useState(canOpenReadingSettings);
+  const [isSpeakingSentence, setIsSpeakingSentence] = useState(false);
+  const speakingSentenceRef = useRef(false);
+  const mountedAacRef = useRef(true);
   const speakTapRef = useRef(0);
-  const speak = React.useCallback((text, cell) => {
+  const stopAacSpeech = React.useCallback(() => {
+    speakTapRef.current += 1;
+    speakingSentenceRef.current = false;
+    if (mountedAacRef.current) setIsSpeakingSentence(false);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  }, []);
+  useEffect(() => {
+    mountedAacRef.current = true;
+    if (typeof window === 'undefined') return () => {
+      mountedAacRef.current = false;
+    };
+    const syncReading = e => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = e && e.detail && typeof e.detail.readingTheme === 'string' ? e.detail.readingTheme : window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme || '';
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => {
+      try {
+        const muted = window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted();
+        if (muted && speakingSentenceRef.current) stopAacSpeech();
+      } catch (_) {}
+    };
+    const onSpeechState = e => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.state === 'idle' || d.state === 'stopped' || d.state === 'ended' || d.state === 'error' || d.status === 'idle' || d.status === 'stopped')) {
+        speakingSentenceRef.current = false;
+        if (mountedAacRef.current) setIsSpeakingSentence(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      mountedAacRef.current = false;
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+    };
+  }, [stopAacSpeech]);
+  const speak = React.useCallback((text, cell, trackSentence) => {
     const phrase = _alloAacText(text, 2000);
     if (!phrase) return;
     const tap = ++speakTapRef.current;
+    if (trackSentence) {
+      speakingSentenceRef.current = true;
+      if (mountedAacRef.current) setIsSpeakingSentence(true);
+    }
+    const finishSentence = () => {
+      if (trackSentence && tap === speakTapRef.current) {
+        speakingSentenceRef.current = false;
+        if (mountedAacRef.current) setIsSpeakingSentence(false);
+      }
+    };
     if (typeof onSpeak !== 'function') {
       _alloAacStudentDeviceVoice(phrase, locale);
+      finishSentence();
       return;
     }
     try {
@@ -1406,14 +1482,20 @@ const LiveAacBoardDialog = ({
       if (result && typeof result.then === 'function') {
         result.then(played => {
           if (!played && tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          finishSentence();
         }, () => {
           if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          finishSentence();
         });
       } else if (result === false) {
         _alloAacStudentDeviceVoice(phrase, locale);
+        finishSentence();
+      } else {
+        finishSentence();
       }
     } catch (_) {
       if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+      finishSentence();
     }
   }, [onSpeak, locale]);
   const activateCell = React.useCallback(cell => {
@@ -1441,6 +1523,8 @@ const LiveAacBoardDialog = ({
   }, []);
   useEffect(() => {
     speakTapRef.current += 1;
+    speakingSentenceRef.current = false;
+    setIsSpeakingSentence(false);
     setPageIndex(0);
     setSentence([]);
     setScanning(false);
@@ -1498,7 +1582,7 @@ const LiveAacBoardDialog = ({
       document.body.style.overflow = 'hidden';
     }
     const hiddenNodes = [];
-    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region]';
+    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region], [data-allo-reading-settings]';
     if (typeof document !== 'undefined' && dialog) {
       const seenHidden = new Set();
       let cur = dialog;
@@ -1536,6 +1620,7 @@ const LiveAacBoardDialog = ({
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
     };
     const handleKey = event => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       const kb = keyboardStateRef.current;
@@ -1668,6 +1753,9 @@ const LiveAacBoardDialog = ({
       padding: 12
     }
   }, /*#__PURE__*/React.createElement("div", {
+    ref: cardRef,
+    "data-help-key": "live_aac_board",
+    "data-reading-theme": readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
     className: "allo-docsuite bg-white text-slate-900 rounded-[20px] shadow-2xl border border-slate-200",
     onClick: event => event.stopPropagation(),
     style: {
@@ -1695,7 +1783,37 @@ const LiveAacBoardDialog = ({
     style: {
       fontSize: 12
     }
-  }, tr('live_aac.shared_by_teacher', 'Shared by Teacher'))), /*#__PURE__*/React.createElement("button", {
+  }, bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher')))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, rsReady && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-aac-reading-settings": "true",
+    "aria-haspopup": "dialog",
+    "aria-label": tr('reading_settings.title', 'Reading & Display Settings'),
+    title: tr('reading_settings.title', 'Reading & Display Settings'),
+    onClick: event => {
+      const opts = {
+        opener: event.currentTarget,
+        container: cardRef.current || dialogRef.current,
+        t: tFn
+      };
+      if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+    },
+    className: "rounded-lg border border-slate-300 bg-white text-slate-800 font-black hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+    style: {
+      minWidth: 44,
+      minHeight: 44,
+      padding: '0 10px',
+      cursor: 'pointer',
+      fontSize: 13
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       if (typeof onDismiss === 'function') onDismiss();
@@ -1710,9 +1828,11 @@ const LiveAacBoardDialog = ({
       width: 44,
       height: 44,
       cursor: 'pointer',
-      fontSize: 18
+      fontSize: 20
     }
-  }, "x")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\xD7")))), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '14px 18px'
     }
@@ -1760,6 +1880,7 @@ const LiveAacBoardDialog = ({
     "data-testid": "live-aac-word-count",
     className: "rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900"
   }, sentence.length, " / 24")), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "live_aac_sentence_strip",
     role: "status",
     "aria-live": "polite",
     "aria-label": _alloW2DT("live_aac.sentence_strip", "Sentence strip"),
@@ -1777,7 +1898,8 @@ const LiveAacBoardDialog = ({
     key: wordIdx
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-sm font-extrabold text-slate-900 shadow-sm"
-  }, word), wordIdx < sentence.length - 1 ? ' ' : '')) : tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.')), /*#__PURE__*/React.createElement("div", {
+  }, word), wordIdx < sentence.length - 1 ? ' ' : '')) : bt(tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.'))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "live_aac_controls",
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -1787,15 +1909,16 @@ const LiveAacBoardDialog = ({
     }
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: () => speak(sentenceText),
-    disabled: !sentenceText,
+    "aria-pressed": isSpeakingSentence,
+    onClick: () => isSpeakingSentence ? stopAacSpeech() : speak(sentenceText, null, true),
+    disabled: !sentenceText && !isSpeakingSentence,
     className: "rounded-lg border border-indigo-600 bg-indigo-700 text-white font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:border-slate-300 disabled:bg-white disabled:text-slate-900 disabled:opacity-50",
     style: {
       minHeight: 44,
       minWidth: 44,
       padding: '8px 12px'
     }
-  }, tr('live_aac.speak_sentence', 'Speak sentence')), /*#__PURE__*/React.createElement("button", {
+  }, isSpeakingSentence ? tr('live_aac.stop_speaking', 'Stop') : tr('live_aac.speak_sentence', 'Speak sentence')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setSentence(previous => previous.slice(0, -1)),
     disabled: !sentence.length,
@@ -1859,6 +1982,7 @@ const LiveAacBoardDialog = ({
     const rows = [];
     for (let i = 0; i < cells.length; i += colCount) rows.push(cells.slice(i, i + colCount));
     return /*#__PURE__*/React.createElement("div", {
+      "data-help-key": "live_aac_grid",
       role: "grid",
       "aria-label": page.title || tr('live_aac.board_symbols', 'AAC Board symbols'),
       style: {
@@ -1942,7 +2066,7 @@ const LiveAacBoardDialog = ({
     style: {
       margin: '12px 0 0'
     }
-  }, tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.')))));
+  }, bt(tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.'))))));
 };
 const MailboxImageDeliveryMonitor = ({
   resource,
@@ -2002,6 +2126,7 @@ const MailboxImageDeliveryMonitor = ({
   const failure = _alloMailboxImageFailure(state);
   return /*#__PURE__*/React.createElement("div", {
     "data-live-aac": "true",
+    "data-aac-mailbox-monitor": "true",
     className: "no-print",
     style: {
       position: 'fixed',
@@ -2138,6 +2263,7 @@ const MailboxImageStatusFeedback = ({
   };
   return /*#__PURE__*/React.createElement("span", {
     "data-live-aac": "true",
+    "data-aac-mailbox-status": "true",
     style: {
       display: 'inline-flex',
       flexWrap: 'wrap',

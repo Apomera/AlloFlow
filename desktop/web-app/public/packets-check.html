@@ -111,6 +111,11 @@
     <p class="scope" id="what-a-check-is">A check to see how a student is doing. It is not for a grade and it is not a standardized test.</p>
     <p class="standards-tag">Practices CCSS K.CC (Quantity Discrimination), 1.OA.C.6 (within 10), 2.OA.B.2 (fluently within 20 by the end of grade 2), and 3.OA.C.7 (multiply and divide within 100 by the end of grade 3).</p>
 
+    <nav class="math-mode-switch" aria-label="Math activity mode">
+      <a class="math-mode-tab" href="packets-math-practice.html" id="switch-to-math-practice"><strong>Math Fact Practice</strong><span>Feedback and retry on every fact</span></a>
+      <a class="math-mode-tab is-active" href="packets-check.html" aria-current="page"><strong>Math Check</strong><span>Timed, 1 try (QD, MN, Fluency, or your own)</span></a>
+    </nav>
+
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
         <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
@@ -331,12 +336,13 @@
       </details>
 
       <details class="batch" id="station-mode-fold">
-        <summary>Shared devices</summary>
+        <summary>Home language and shared devices</summary>
         <div class="batch-body">
           <p class="row">
             <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
           </p>
           <span class="hint" id="station-mode-hint">Lets up to 15 students take turns on one shared tablet or computer. Clears the screen between students and holds a sealed deck in tab memory only, never in browser storage.</span>
+          <div class="block" id="bilingual-langs"></div>
         </div>
       </details>
 
@@ -386,6 +392,7 @@
     <details class="batch" id="literacy-cbm-sheets">
       <summary>Literacy CBM Examiner Sheets (Paper — NWF, LNF, RAN, ORF)</summary>
       <div class="batch-body">
+        <p class="hint">Prefer a dedicated full-screen workspace for ORF, NWF, LNF, and RAN? <a href="packets-literacy-cbm.html">Open Literacy CBM Checks</a>. You can also build sheets and score right here:</p>
         <p class="hint">Build a monochrome, print-ready Student Stimulus Page and Teacher Examiner Scoring Sheet with 60s timer cues, line-by-line cumulative counts (WCPM, CLS, LPM), and running-record miscue tally boxes, then export a scored JSON file for <a href="packets-results.html">Add up results</a>.</p>
         <div class="starter-row">
           <label for="f-lit-kind">Measure</label>

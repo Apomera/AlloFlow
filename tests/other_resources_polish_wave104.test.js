@@ -197,7 +197,7 @@ describe('Wave 104 polish — DirectionsResult, EndSessionPreview, StudentSaveAd
   it('polishes view_end_session_preview_module.js with scoped a11y CSS, modifier-safe Escape guard, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_end_session_preview_module.js');
     const ast = auditModuleAst('view_end_session_preview_module.js');
-    expect(ast.reactBtnTotal).toBe(8);
+    expect(ast.reactBtnTotal).toBe(10);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -273,7 +273,7 @@ describe('Wave 104 polish — DirectionsResult, EndSessionPreview, StudentSaveAd
   it('polishes view_student_save_adventure_module.js with scoped a11y CSS, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_student_save_adventure_module.js');
     const ast = auditModuleAst('view_student_save_adventure_module.js');
-    expect(ast.reactBtnTotal).toBe(8);
+    expect(ast.reactBtnTotal).toBe(10);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -332,7 +332,7 @@ describe('Wave 104 polish — DirectionsResult, EndSessionPreview, StudentSaveAd
   it('polishes view_word_sounds_preview_module.js with scoped a11y CSS, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_word_sounds_preview_module.js');
     const ast = auditModuleAst('view_word_sounds_preview_module.js');
-    expect(ast.reactBtnTotal).toBe(8);
+    expect(ast.reactBtnTotal).toBe(9);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

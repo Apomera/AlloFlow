@@ -519,6 +519,9 @@ describe('Wave 11 educator maker page (packets-maze.html) & reopen round-trip', 
     expect(doc.getElementById('f-teacher-code').getAttribute('type')).toBe('password');
 
     // Step 1: pick Monarch Butterfly starter passage (Grades 4-5)
+    // 2026-12-01 (Wave 68): Maze expanded to 150 passages filtered by grade band; select the 4-5 band pill first.
+    const band45Btn = doc.querySelector('[data-band-filter="4-5"]');
+    if (band45Btn) band45Btn.click();
     const monarchBtn = doc.querySelector('[data-passage-id="g4_5_monarch_journey"]');
     expect(monarchBtn).toBeTruthy();
     monarchBtn.click();

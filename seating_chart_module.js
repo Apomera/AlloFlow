@@ -12,6 +12,7 @@
  */
 (function() {
   'use strict';
+  if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.SeatingChart) {
     console.log('[CDN] SeatingChart already loaded, skipping');
     return;
@@ -19,11 +20,11 @@
   if (typeof document !== "undefined" && document.head && typeof document.getElementById === "function" && typeof document.createElement === "function" && !document.getElementById("seating-chart-a11y")) {
     var _s = document.createElement("style");
     _s.id = "seating-chart-a11y";
-    _s.textContent = "[data-seating-chart-dialog='true'] button, [data-seating-chart-dialog='true'] a, [data-seating-chart-dialog='true'] input, [data-seating-chart-dialog='true'] select, [data-seating-chart-dialog='true'] textarea, [data-seating-chart-dialog='true'] [role='button'] { touch-action: manipulation; } [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } @media (forced-colors: active) { [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { [data-seating-chart-dialog='true'], [data-seating-chart-dialog='true'] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }";
+    _s.textContent = "[data-seating-chart-dialog='true'] button, [data-seating-chart-dialog='true'] a, [data-seating-chart-dialog='true'] input, [data-seating-chart-dialog='true'] select, [data-seating-chart-dialog='true'] textarea, [data-seating-chart-dialog='true'] [role='button'] { touch-action: manipulation; } [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } .theme-dark [data-seating-chart-dialog='true'] .seating-board-bar { fill: #94a3b8 !important; } .theme-dark [data-seating-chart-dialog='true'] .seating-front-label { fill: #e2e8f0 !important; } .theme-dark [data-seating-chart-dialog='true'] .seating-map-item:focus-visible > rect { stroke: #818cf8 !important; } .theme-contrast [data-seating-chart-dialog='true'] .seating-board-bar, .theme-contrast [data-seating-chart-dialog='true'] .seating-front-label, [data-seating-chart-dialog='true'][data-reading-theme='highContrast'] .seating-board-bar, [data-seating-chart-dialog='true'][data-reading-theme='highContrast'] .seating-front-label { fill: #ffff00 !important; } .theme-contrast [data-seating-chart-dialog='true'] :focus-visible, [data-seating-chart-dialog='true'][data-reading-theme='highContrast'] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; } .theme-contrast [data-seating-chart-dialog='true'] .seating-map-item:focus-visible > rect, [data-seating-chart-dialog='true'][data-reading-theme='highContrast'] .seating-map-item:focus-visible > rect { stroke: #ffff00 !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) :is(.bg-white, .bg-slate-50, .bg-slate-50\/70, .bg-emerald-50\/70, .bg-indigo-50\/60) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) :is(h2, h3, p, span, label, th, td):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-emerald-700):not(.bg-emerald-700 *):not(.bg-slate-700):not(.bg-slate-700 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-rose-700):not(.bg-rose-700 *) { color: var(--allo-rt-fg, #0f172a) !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) .seating-front-label { fill: var(--allo-rt-fg, #0f172a) !important; } [data-seating-chart-dialog='true'][data-reading-theme]:not([data-reading-theme='']):not([data-reading-theme='default']) .seating-board-bar { fill: var(--allo-rt-border, #334155) !important; } @media (forced-colors: active) { [data-seating-chart-dialog='true'] { border: 2px solid CanvasText !important; } [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { [data-seating-chart-dialog='true'], [data-seating-chart-dialog='true'] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }";
     document.head.appendChild(_s);
   }
   (function() {
-    if (document.getElementById('allo-live-seating')) return;
+    if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-seating')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-seating';
     liveRegion.setAttribute('aria-live', 'polite');
@@ -775,7 +776,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
     while (cursor && cursor.parentElement && typeof document !== "undefined") {
       var parentEl = cursor.parentElement;
       Array.from(parentEl.children).forEach(function(sibling) {
-        if (!sibling || sibling === cursor || seenSibs.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSibs.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSibs.add(sibling);
         isolated.push({ sibling, hadInert: sibling.hasAttribute("inert"), ariaHidden: sibling.getAttribute("aria-hidden") });
         try {
@@ -819,6 +820,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
     } catch (_) {
     }
     var onKeyDown = function(event) {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.defaultPrevented) return;
       var topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === "function" && topTrap.root.contains(root))) return;
@@ -1008,7 +1010,177 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
   const confirmRef = React.useRef(null);
   const svgRef = useRef(null);
   const dragRef = useRef(null);
-  _useSeatingFocusTrap(panelRef, isOpen, onClose);
+  const scMountedRef = useRef(true);
+  const scBionicHookRef = useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  let scBionicOn = false;
+  try {
+    scBionicOn = !!scBionicHookRef.current();
+  } catch (_) {
+    scBionicOn = false;
+  }
+  const bt = (s) => scBionicOn && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try {
+      if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || "default";
+      }
+    } catch (_) {
+    }
+    return "default";
+  });
+  const [rsReady, setRsReady] = useState(() => {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const speakingRef = useRef(false);
+  const isScGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopSeatingSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (scMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
+  const handleSeatingClose = React.useCallback(() => {
+    stopSeatingSpeech();
+    if (typeof onClose === "function") onClose();
+  }, [onClose, stopSeatingSpeech]);
+  const handleEscapeClose = React.useCallback(() => {
+    if (typeof document !== "undefined" && document.activeElement && typeof document.activeElement.closest === "function" && document.activeElement.closest("[data-allo-reading-settings]")) return;
+    handleSeatingClose();
+  }, [handleSeatingClose]);
+  useEffect(() => {
+    scMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        const avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isScGlobalMuted()) stopSeatingSpeech();
+    };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (scMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
+    return () => {
+      scMountedRef.current = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      stopSeatingSpeech();
+    };
+  }, [stopSeatingSpeech]);
+  useEffect(() => {
+    if (!isOpen) stopSeatingSpeech();
+  }, [isOpen, stopSeatingSpeech]);
+  const openSeatingReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: panelRef.current, t };
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings(opts);
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+        window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+      }
+    } catch (_) {
+    }
+  };
+  const toggleSeatingSpeech = () => {
+    if (speakingRef.current || isSpeaking) {
+      stopSeatingSpeech();
+      return;
+    }
+    if (isScGlobalMuted()) return;
+    const modeNote = !layout ? tr("Pick a starting room arrangement to begin mapping seats.") : mode === "edit" ? tr("Edit room mode. Drag desks and furniture, or use arrow keys and nudge buttons to reposition items.") : mode === "live" ? tr("Live overlay mode. Select a seat to send private classroom recognition.") : tr("Assign mode. Choose a student and select a seat, use List view for dropdown assignment, or run Auto-arrange with your seating rules.");
+    const text = [
+      tr("Seating Chart") + ".",
+      tr("Charts and constraints stay on this device inside your roster. Nothing is sent anywhere."),
+      modeNote
+    ].filter(Boolean).join(" ").trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (scMountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (scMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            speakingRef.current = false;
+            if (scMountedRef.current) setIsSpeaking(false);
+          }).catch(() => {
+            speakingRef.current = false;
+            if (scMountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (scMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (scMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (scMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenScReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+  _useSeatingFocusTrap(panelRef, isOpen, handleEscapeClose);
   _useSeatingFocusTrap(confirmRef, Boolean(isOpen && confirmState), () => setConfirmState(null));
   const announce = (msg) => {
     try {
@@ -1392,12 +1564,14 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
       className: "fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-2 sm:p-4",
       role: "presentation",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         panelBackdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const allow = panelBackdropDownRef.current !== false;
         panelBackdropDownRef.current = null;
-        if (e.target === e.currentTarget && allow) onClose();
+        if (e.target === e.currentTarget && allow) handleSeatingClose();
       }
     },
     /* @__PURE__ */ React.createElement(
@@ -1409,10 +1583,12 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
         "aria-modal": "true",
         "aria-label": tr("Seating Chart"),
         "data-seating-chart-dialog": "true",
+        "data-help-key": "seating_chart_panel",
+        "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
         onClick: (e) => e.stopPropagation(),
         className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden"
       },
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/70" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl", "aria-hidden": "true" }, "\u{1FA91}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("h2", { className: "text-base font-black text-slate-800 truncate" }, tr("Seating Chart"), rosterKey && rosterKey.className ? " \u2014 " + rosterKey.className : ""), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tr("Charts and constraints stay on this device inside your roster. Nothing is sent anywhere."))), layout && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-5 py-3 border-b border-slate-100 bg-slate-50/70" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl", "aria-hidden": "true" }, "\u{1FA91}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("h2", { className: "text-base font-black text-slate-800 truncate" }, tr("Seating Chart"), rosterKey && rosterKey.className ? " \u2014 " + rosterKey.className : ""), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, bt(tr("Charts and constraints stay on this device inside your roster. Nothing is sent anywhere.")))), layout && /* @__PURE__ */ React.createElement(
         "select",
         {
           value: seating.activeLayoutId || "",
@@ -1423,14 +1599,14 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
             setSelectedItem(null);
           },
           "aria-label": tr("Choose layout"),
-          className: "px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white max-w-[160px]"
+          className: "min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white max-w-[160px]"
         },
         Object.keys(seating.layouts).map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, seating.layouts[id].name))
-      ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, "aria-label": t && t("common.close") || tr("Close"), className: "min-w-11 min-h-11 w-11 h-11 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center" }, "\u2715")),
+      ), canOpenScReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-seating-reading-settings": "true", "data-help-key": "seating_chart_reading_settings", "aria-haspopup": "dialog", onClick: openSeatingReadingSettings, "aria-label": t && t("reading_settings.title") || tr("Reading settings"), title: t && t("reading_settings.title") || tr("Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-seating-listen": "true", "data-help-key": "seating_chart_listen", "aria-pressed": isSpeaking, onClick: toggleSeatingSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? t && t("common.stop") || tr("Stop") : t && t("common.listen") || tr("Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSeatingClose, "aria-label": t && t("common.close") || tr("Close"), className: "min-w-11 min-h-11 w-11 h-11 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center" }, "\u2715")),
       !layout ? (
         /* ── Empty state: template chooser ── */
-        /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl", "aria-hidden": "true" }, "\u{1F9ED}"), /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800" }, tr("Start your classroom map")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 max-w-md" }, tr("Pick a starting arrangement for {n} students \u2014 you can drag every desk afterwards.", { n: studentNames.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("rows"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u25A6 ", tr("Rows")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("pairs"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u26AD ", tr("Pairs")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("pods"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u229E ", tr("Pods of 4")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("horseshoe"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u222A ", tr("Horseshoe")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("blank"), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Blank room"))), !studentNames.length && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2" }, tr("Tip: add students to the roster first so seats can be assigned.")))
-      ) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-100" }, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("Mode"), className: "flex rounded-lg overflow-hidden border border-slate-300" }, live && /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": mode === "live", onClick: () => {
+        /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl", "aria-hidden": "true" }, "\u{1F9ED}"), /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800" }, tr("Start your classroom map")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 max-w-md" }, bt(tr("Pick a starting arrangement for {n} students \u2014 you can drag every desk afterwards.", { n: studentNames.length }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("rows"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u25A6 ", tr("Rows")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("pairs"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u26AD ", tr("Pairs")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("pods"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u229E ", tr("Pods of 4")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("horseshoe"), className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\u222A ", tr("Horseshoe")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => createLayout("blank"), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Blank room"))), !studentNames.length && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2" }, tr("Tip: add students to the roster first so seats can be assigned.")))
+      ) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-100" }, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("Mode"), "data-help-key": "seating_chart_mode", className: "flex rounded-lg overflow-hidden border border-slate-300" }, live && /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": mode === "live", onClick: () => {
         setMode("live");
         setSelectedItem(null);
         setSelectedStudent(null);
@@ -1440,10 +1616,10 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
       }, className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (mode === "assign" ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("Assign")), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": mode === "edit", onClick: () => {
         setMode("edit");
         setSelectedStudent(null);
-      }, className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (mode === "edit" ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("Edit room"))), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("View"), className: "flex rounded-lg overflow-hidden border border-slate-300" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": view === "map", onClick: () => setView("map"), className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (view === "map" ? "bg-slate-700 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("Map")), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": view === "list", onClick: () => setView("list"), className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (view === "list" ? "bg-slate-700 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("List"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => runSolve(false), className: btn + " bg-emerald-700 text-white hover:bg-emerald-800" }, "\u2728 ", tr("Auto-arrange")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => runSolve(true), title: tr("New arrangement that still honors your constraints"), className: btn + " bg-emerald-50 text-emerald-700 hover:bg-emerald-100" }, "\u{1F500} ", tr("Reshuffle")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowConstraints((v) => !v), "aria-expanded": showConstraints, className: btn + " " + (liveScore.violations.length ? "bg-amber-100 text-amber-800 hover:bg-amber-200" : "bg-slate-100 text-slate-700 hover:bg-slate-200") }, "\u2696\uFE0F ", tr("Constraints"), " (", seating.constraints.length, liveScore.violations.length ? " \xB7 " + tr("{n} unmet", { n: liveScore.violations.length }) : "", ")"), /* @__PURE__ */ React.createElement("div", { className: "ml-auto flex flex-wrap gap-2" }, mode === "edit" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: undoRoomEdit, disabled: !undoCount, title: tr("Undo the last room edit (Ctrl+Z)"), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21A9 ", tr("Undo")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addSeat, className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\uFF0B ", tr("Desk")), /* @__PURE__ */ React.createElement("select", { value: "", onChange: (e) => {
+      }, className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (mode === "edit" ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("Edit room"))), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("View"), "data-help-key": "seating_chart_view", className: "flex rounded-lg overflow-hidden border border-slate-300" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": view === "map", onClick: () => setView("map"), className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (view === "map" ? "bg-slate-700 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("Map")), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": view === "list", onClick: () => setView("list"), className: "min-h-11 px-3 py-1.5 text-xs font-bold " + (view === "list" ? "bg-slate-700 text-white" : "bg-white text-slate-700 hover:bg-slate-50") }, tr("List"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "seating_chart_solve", onClick: () => runSolve(false), className: btn + " bg-emerald-700 text-white hover:bg-emerald-800" }, "\u2728 ", tr("Auto-arrange")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => runSolve(true), title: tr("New arrangement that still honors your constraints"), className: btn + " bg-emerald-50 text-emerald-700 hover:bg-emerald-100" }, "\u{1F500} ", tr("Reshuffle")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "seating_chart_constraints", onClick: () => setShowConstraints((v) => !v), "aria-expanded": showConstraints, className: btn + " " + (liveScore.violations.length ? "bg-amber-100 text-amber-800 hover:bg-amber-200" : "bg-slate-100 text-slate-700 hover:bg-slate-200") }, "\u2696\uFE0F ", tr("Constraints"), " (", seating.constraints.length, liveScore.violations.length ? " \xB7 " + tr("{n} unmet", { n: liveScore.violations.length }) : "", ")"), /* @__PURE__ */ React.createElement("div", { className: "ml-auto flex flex-wrap gap-2" }, mode === "edit" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: undoRoomEdit, disabled: !undoCount, title: tr("Undo the last room edit (Ctrl+Z)"), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21A9 ", tr("Undo")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addSeat, className: btn + " bg-indigo-50 text-indigo-700 hover:bg-indigo-100" }, "\uFF0B ", tr("Desk")), /* @__PURE__ */ React.createElement("select", { value: "", onChange: (e) => {
         if (e.target.value) addFurniture(e.target.value);
         e.target.value = "";
-      }, "aria-label": tr("Add furniture"), className: "px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "\uFF0B ", tr("Furniture"), "\u2026"), FURNITURE_KINDS.map((f) => /* @__PURE__ */ React.createElement("option", { key: f.kind, value: f.kind }, FURN_EMOJI[f.kind], " ", furnitureLabel(f.kind)))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteSelectedItem, disabled: !selectedItem, className: btn + " bg-rose-50 text-rose-700 hover:bg-rose-100" }, "\u{1F5D1} ", tr("Remove")), /* @__PURE__ */ React.createElement("span", { role: "group", "aria-label": tr("Move selected item"), className: "inline-flex gap-1" }, [["\u2190", "Move left", -1, 0], ["\u2191", "Move up", 0, -1], ["\u2193", "Move down", 0, 1], ["\u2192", "Move right", 1, 0]].map((m) => /* @__PURE__ */ React.createElement("button", { key: m[1], type: "button", "data-seating-nudge": m[1], onClick: () => moveSelectedBy(m[2], m[3]), disabled: !selectedItem, "aria-label": tr(m[1]), title: tr(m[1]), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, m[0])))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: duplicateLayout, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Duplicate")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteLayout, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Delete layout"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clearAssignments, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Clear seats")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printChart(false), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u{1F5A8} ", tr("Print")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printChart(true), title: tr("Numbered seats, no names \u2014 for substitutes or posting."), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u{1F5A8} ", tr("Blank")))), mode === "live" && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-1.5 text-xs text-emerald-800 bg-emerald-50/70 border-b border-emerald-100" }, tr("Live overlay: tap a seat to send the recognition selected in the Live Dock. Dim = quiet for a few minutes; dashed = not joined. Awards are private."), !live.recognitionEnabled && /* @__PURE__ */ React.createElement("b", null, " ", tr("Recognition is OFF \u2014 enable it in the Live Dock to award from here."))), mode === "edit" && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-1.5 text-xs text-slate-600 bg-indigo-50/60 border-b border-indigo-100" }, overlapCount > 0 && /* @__PURE__ */ React.createElement("b", { className: "text-rose-700" }, tr("{n} seats overlap furniture (outlined red) \u2014 drag them clear or leave them if intended.", { n: overlapCount }), " "), tr("Drag desks and furniture to match your room. Click an item then use arrow keys to nudge (Shift = faster), Delete to remove."), " ", tr("Or click an item, then click an empty spot to move it there, or use the arrow buttons."), layout && " ", /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-1 ml-2 font-bold" }, tr("Layout name"), ":", /* @__PURE__ */ React.createElement(
+      }, "aria-label": tr("Add furniture"), className: "min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs font-bold bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "\uFF0B ", tr("Furniture"), "\u2026"), FURNITURE_KINDS.map((f) => /* @__PURE__ */ React.createElement("option", { key: f.kind, value: f.kind }, FURN_EMOJI[f.kind], " ", furnitureLabel(f.kind)))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteSelectedItem, disabled: !selectedItem, className: btn + " bg-rose-50 text-rose-700 hover:bg-rose-100" }, "\u{1F5D1} ", tr("Remove")), /* @__PURE__ */ React.createElement("span", { role: "group", "aria-label": tr("Move selected item"), className: "inline-flex gap-1" }, [["\u2190", "Move left", -1, 0], ["\u2191", "Move up", 0, -1], ["\u2193", "Move down", 0, 1], ["\u2192", "Move right", 1, 0]].map((m) => /* @__PURE__ */ React.createElement("button", { key: m[1], type: "button", "data-seating-nudge": m[1], onClick: () => moveSelectedBy(m[2], m[3]), disabled: !selectedItem, "aria-label": tr(m[1]), title: tr(m[1]), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, m[0])))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: duplicateLayout, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Duplicate")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteLayout, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Delete layout"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clearAssignments, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, tr("Clear seats")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printChart(false), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u{1F5A8} ", tr("Print")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printChart(true), title: tr("Numbered seats, no names \u2014 for substitutes or posting."), className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u{1F5A8} ", tr("Blank")))), mode === "live" && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-1.5 text-xs text-emerald-800 bg-emerald-50/70 border-b border-emerald-100" }, tr("Live overlay: tap a seat to send the recognition selected in the Live Dock. Dim = quiet for a few minutes; dashed = not joined. Awards are private."), !live.recognitionEnabled && /* @__PURE__ */ React.createElement("b", null, " ", tr("Recognition is OFF \u2014 enable it in the Live Dock to award from here."))), mode === "edit" && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-1.5 text-xs text-slate-600 bg-indigo-50/60 border-b border-indigo-100" }, overlapCount > 0 && /* @__PURE__ */ React.createElement("b", { className: "text-rose-700" }, tr("{n} seats overlap furniture (outlined red) \u2014 drag them clear or leave them if intended.", { n: overlapCount }), " "), tr("Drag desks and furniture to match your room. Click an item then use arrow keys to nudge (Shift = faster), Delete to remove."), " ", tr("Or click an item, then click an empty spot to move it there, or use the arrow buttons."), layout && " ", /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-1 ml-2 font-bold" }, tr("Layout name"), ":", /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "text",
@@ -1458,7 +1634,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
             if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter") e.currentTarget.blur();
           },
-          className: "px-2 py-0.5 rounded border border-slate-400 text-xs w-36"
+          className: "min-h-11 px-2 py-1 rounded border border-slate-400 text-xs w-36"
         }
       ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row min-h-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 p-3 overflow-auto custom-scrollbar", onKeyDown: nudgeSelected }, view === "map" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { id: "seating-map-instructions", className: "sr-only" }, mode === "edit" ? tr("Use Tab to move between classroom items. Use the arrow keys to move the focused item; hold Shift for larger steps. Press Delete to remove it.") : mode === "live" ? tr("Use Tab to move between seats. Press Enter or Space to recognize the student assigned to the focused seat.") : tr("Choose a student, then use Tab to move between seats. Press Enter or Space to assign the selected student. The List view provides the same seat controls.")), /* @__PURE__ */ React.createElement(
         "svg",
@@ -1476,8 +1652,8 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           onPointerCancel: endDrag,
           onPointerLeave: endDrag
         },
-        /* @__PURE__ */ React.createElement("rect", { x: ROOM_W * 0.2, y: 0, width: ROOM_W * 0.6, height: 1.4, fill: "#334155" }),
-        /* @__PURE__ */ React.createElement("text", { x: ROOM_W / 2, y: 4.6, textAnchor: "middle", fontSize: "2.6", fill: "#475569" }, tr("Front of room")),
+        /* @__PURE__ */ React.createElement("rect", { className: "seating-board-bar", x: ROOM_W * 0.2, y: 0, width: ROOM_W * 0.6, height: 1.4, fill: "#334155" }),
+        /* @__PURE__ */ React.createElement("text", { className: "seating-front-label", x: ROOM_W / 2, y: 4.6, textAnchor: "middle", fontSize: "2.6", fill: "#475569" }, tr("Front of room")),
         layout.furniture.map((f) => /* @__PURE__ */ React.createElement(
           "g",
           {
@@ -1614,7 +1790,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                 }
                 patchLayout({ assignments: next });
               },
-              className: "px-2 py-1 rounded-lg border border-slate-400 text-sm bg-white min-w-[180px]"
+              className: "min-h-11 px-2 py-1 rounded-lg border border-slate-400 text-sm bg-white min-w-[180px]"
             },
             /* @__PURE__ */ React.createElement("option", { value: "" }, tr("\u2014 empty \u2014")),
             name && /* @__PURE__ */ React.createElement("option", { value: name }, displayNameOf(name)),
@@ -1703,7 +1879,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           className: "shrink-0 min-h-11 px-2.5 py-1 rounded-lg border border-amber-400 bg-white font-bold text-amber-900 hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
         },
         t && t("common.cancel") || tr("Cancel")
-      ))), showConstraints && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black text-slate-600 uppercase tracking-wide mb-1.5" }, tr("Constraints")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-2" }, tr("Your professional judgment, encoded once \u2014 Auto-arrange honors it every time.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 mb-2" }, seating.constraints.map((c) => {
+      ))), showConstraints && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black text-slate-600 uppercase tracking-wide mb-1.5" }, tr("Constraints")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-2" }, bt(tr("Add your seating rules once \u2014 Auto-arrange follows them every time."))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 mb-2" }, seating.constraints.map((c) => {
         const unmet = liveScore.violations.some((v) => v.id === c.id);
         const gap = gaps.some((g) => g.id === c.id);
         const armed = armRemoveConstraintId === c.id;
@@ -1724,22 +1900,24 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           },
           armed ? tr("Remove?") : "\u2715"
         ));
-      }), !seating.constraints.length && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, tr("None yet."))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 bg-slate-50 rounded-lg p-2" }, /* @__PURE__ */ React.createElement("select", { value: cType, onChange: (e) => setCType(e.target.value), "aria-label": tr("Constraint type"), className: "w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, CONSTRAINT_TYPES.map((ct) => /* @__PURE__ */ React.createElement("option", { key: ct.type, value: ct.type }, constraintTypeLabel(ct.type)))), /* @__PURE__ */ React.createElement("select", { value: cA, onChange: (e) => setCA(e.target.value), "aria-label": tr("Student"), className: "w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Student"), "\u2026"), studentNames.map((n2) => /* @__PURE__ */ React.createElement("option", { key: n2, value: n2 }, displayNameOf(n2)))), (CONSTRAINT_TYPES.filter((ct) => ct.type === cType)[0] || {}).pair && /* @__PURE__ */ React.createElement("select", { value: cB, onChange: (e) => setCB(e.target.value), "aria-label": tr("Second student"), className: "w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Second student"), "\u2026"), studentNames.filter((n2) => n2 !== cA).map((n2) => /* @__PURE__ */ React.createElement("option", { key: n2, value: n2 }, displayNameOf(n2)))), cType === "fixed_seat" && /* @__PURE__ */ React.createElement("select", { value: cSeat, onChange: (e) => setCSeat(e.target.value), "aria-label": tr("Seat"), className: "w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Seat"), "\u2026"), sortedSeats.map((s) => /* @__PURE__ */ React.createElement("option", { key: s.id, value: s.id }, tr("Seat {n}", { n: seatNumberOf[s.id] })))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addConstraint, disabled: !cA, className: btn + " w-full bg-indigo-600 text-white hover:bg-indigo-700" }, "\uFF0B ", tr("Add constraint")))), lastSolve && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-2.5 py-2 text-xs " + (lastSolve.violations.length ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800") }, lastSolve.violations.length ? tr("{n} constraints could not be fully satisfied \u2014 they are marked in the list above.", { n: lastSolve.violations.length }) : "\u2713 " + tr("All constraints satisfied."))), Object.keys(groups).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "p-2.5 border-t border-slate-100 flex flex-wrap gap-2" }, Object.keys(groups).map((gid) => /* @__PURE__ */ React.createElement("span", { key: gid, className: "inline-flex items-center gap-1 text-xs font-bold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "w-2.5 h-2.5 rounded-full inline-block", style: { background: groups[gid] && groups[gid].color || "#94a3b8" } }), groups[gid] && groups[gid].name || gid)))))),
+      }), !seating.constraints.length && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, tr("None yet."))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 bg-slate-50 rounded-lg p-2" }, /* @__PURE__ */ React.createElement("select", { value: cType, onChange: (e) => setCType(e.target.value), "aria-label": tr("Constraint type"), className: "min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, CONSTRAINT_TYPES.map((ct) => /* @__PURE__ */ React.createElement("option", { key: ct.type, value: ct.type }, constraintTypeLabel(ct.type)))), /* @__PURE__ */ React.createElement("select", { value: cA, onChange: (e) => setCA(e.target.value), "aria-label": tr("Student"), className: "min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Student"), "\u2026"), studentNames.map((n2) => /* @__PURE__ */ React.createElement("option", { key: n2, value: n2 }, displayNameOf(n2)))), (CONSTRAINT_TYPES.filter((ct) => ct.type === cType)[0] || {}).pair && /* @__PURE__ */ React.createElement("select", { value: cB, onChange: (e) => setCB(e.target.value), "aria-label": tr("Second student"), className: "min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Second student"), "\u2026"), studentNames.filter((n2) => n2 !== cA).map((n2) => /* @__PURE__ */ React.createElement("option", { key: n2, value: n2 }, displayNameOf(n2)))), cType === "fixed_seat" && /* @__PURE__ */ React.createElement("select", { value: cSeat, onChange: (e) => setCSeat(e.target.value), "aria-label": tr("Seat"), className: "min-h-11 w-full px-2 py-1 rounded border border-slate-400 text-xs bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("Seat"), "\u2026"), sortedSeats.map((s) => /* @__PURE__ */ React.createElement("option", { key: s.id, value: s.id }, tr("Seat {n}", { n: seatNumberOf[s.id] })))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addConstraint, disabled: !cA, className: btn + " w-full bg-indigo-600 text-white hover:bg-indigo-700" }, "\uFF0B ", tr("Add constraint")))), lastSolve && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-2.5 py-2 text-xs " + (lastSolve.violations.length ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800") }, lastSolve.violations.length ? tr("{n} constraints could not be fully satisfied \u2014 they are marked in the list above.", { n: lastSolve.violations.length }) : "\u2713 " + tr("All constraints satisfied."))), Object.keys(groups).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "p-2.5 border-t border-slate-100 flex flex-wrap gap-2" }, Object.keys(groups).map((gid) => /* @__PURE__ */ React.createElement("span", { key: gid, className: "inline-flex items-center gap-1 text-xs font-bold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "w-2.5 h-2.5 rounded-full inline-block", style: { background: groups[gid] && groups[gid].color || "#94a3b8" } }), groups[gid] && groups[gid].name || gid)))))),
       confirmState && /* @__PURE__ */ React.createElement(
         "div",
         {
           className: "fixed inset-0 z-[220] bg-black/40 flex items-center justify-center p-4",
           role: "presentation",
           onMouseDown: (e) => {
+            if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
             confirmBackdropDownRef.current = e.target === e.currentTarget;
           },
           onClick: (e) => {
+            if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
             const allow = confirmBackdropDownRef.current !== false;
             confirmBackdropDownRef.current = null;
             if (e.target === e.currentTarget && allow) setConfirmState(null);
           }
         },
-        /* @__PURE__ */ React.createElement("div", { ref: confirmRef, tabIndex: -1, role: "alertdialog", "aria-modal": "true", "aria-label": confirmState.message, "data-seating-chart-dialog": "true", onClick: (e) => e.stopPropagation(), className: "allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 font-medium" }, confirmState.message), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-end mt-4" }, /* @__PURE__ */ React.createElement("button", { type: "button", autoFocus: true, "data-safe-default": "true", onClick: () => setConfirmState(null), className: btn + " min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200" }, t && t("common.cancel") || tr("Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+        /* @__PURE__ */ React.createElement("div", { ref: confirmRef, tabIndex: -1, role: "alertdialog", "aria-modal": "true", "aria-label": confirmState.message, "data-seating-chart-dialog": "true", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, onClick: (e) => e.stopPropagation(), className: "allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 font-medium" }, confirmState.message), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-end mt-4" }, /* @__PURE__ */ React.createElement("button", { type: "button", autoFocus: true, "data-safe-default": "true", onClick: () => setConfirmState(null), className: btn + " min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200" }, t && t("common.cancel") || tr("Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
           const fn = confirmState.onYes;
           setConfirmState(null);
           if (fn) fn();

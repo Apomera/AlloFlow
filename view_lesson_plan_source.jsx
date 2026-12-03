@@ -683,6 +683,7 @@ function LessonPlanView(props) {
                                  <div className="flex flex-wrap gap-2 no-print">
                                     {!audienceView && (
                                         <button
+                                            id="lp-edit-plan-btn"
                                             type="button"
                                             aria-pressed={!!isEditingLessonPlan}
                                             onClick={toggleLessonPlanEditing}
@@ -744,6 +745,7 @@ function LessonPlanView(props) {
                                      _lessonPlanText(generatedContent?.data?.directInstruction).trim() ? { id: 'lp-section-instruction', label: tl('lesson_plan.jump_instruction', 'Instruction') } : null,
                                      (_lessonPlanText(generatedContent?.data?.guidedPractice).trim() || _lessonPlanText(generatedContent?.data?.independentPractice).trim()) ? { id: 'lp-section-practice', label: tl('lesson_plan.jump_practice', 'Practice') } : null,
                                      _lessonPlanText(generatedContent?.data?.closure).trim() ? { id: 'lp-section-closure', label: tl('lesson_plan.jump_closure', 'Closure') } : null,
+                                     (!audienceView && typeof props.onGenerateTeachingScript === 'function') ? { id: 'lp-section-script', label: tl('lesson_plan.jump_script', 'Teaching script') } : null,
                                  ].filter(Boolean);
                                  if (jumpSections.length < 2) return null;
                                  return (
@@ -773,7 +775,19 @@ function LessonPlanView(props) {
                                          <button type="button" aria-pressed={showWoven} onClick={() => _scriptInPlan[1](value => !value)} className={`min-h-11 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showWoven ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-50'}`}>{tl('lesson_plan.script_woven_toggle', 'Show script lines in the plan')}</button>
                                      </div>
                                      {showWoven && woven.stale && <p role="status" className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-amber-950">{tl('lesson_plan.script_woven_stale', 'This lesson changed after the script was written. Check each script line against the plan, or create a new script version below.')}</p>}
-                                     <p className="mt-1 text-xs text-slate-600">{tl('lesson_plan.script_woven_edit_hint', 'To edit, regenerate or choose another version, use the Teaching script section below the lesson.')}</p>
+                                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                                         <p className="text-xs text-slate-600">{tl('lesson_plan.script_woven_edit_hint', 'To edit, regenerate or choose another version, use the Teaching script section below the lesson.')}</p>
+                                         {typeof props.onGenerateTeachingScript === 'function' && (
+                                             <button
+                                                 type="button"
+                                                 data-plan-jump-script="true"
+                                                 onClick={() => jumpToLessonSection('lp-section-script')}
+                                                 className="min-h-9 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             >
+                                                 {tl('lesson_plan.jump_to_script', 'Jump to Teaching script ↓')}
+                                             </button>
+                                         )}
+                                     </div>
                                  </div>
                              )}
                              <div className="space-y-6">
@@ -1087,13 +1101,20 @@ function LessonPlanView(props) {
                              </div>
                              {/* Plan first; the script and the generation inputs support it from below. */}
                              {!audienceView && typeof props.onGenerateTeachingScript === 'function' && (
-                                 <div className="mt-8 border-t border-indigo-200 pt-6">
+                                 <div id="lp-section-script" tabIndex={-1} className="mt-8 border-t border-indigo-200 pt-6 scroll-mt-4">
                                      {window.AlloModules?.LessonTeachingScriptView && (!props.teachingScriptLoadState || props.teachingScriptLoadState === 'ready') ? React.createElement(window.AlloModules.LessonTeachingScriptView, {
                                          key: String(generatedContent.id), generatedContent,
                                          history: props.teachingScriptMaterials || [], isTeacherMode, isParentMode, isIndependentMode, t,
                                          capabilities: props.capabilities, defaultSettings: props.defaultSettings,
                                          scriptRun: props.scriptRun, draftScope: props.teachingScriptDraftScope,
                                          planEditing: !!isEditingLessonPlan, planEditBridge: scriptEditBridge,
+                                         onJumpToPlanEdit: () => {
+                                             jumpToLessonSection('lp-edit-plan-btn');
+                                             try {
+                                                 const btn = typeof document !== 'undefined' ? document.getElementById('lp-edit-plan-btn') : null;
+                                                 if (btn && typeof btn.focus === 'function') btn.focus();
+                                             } catch (_) {}
+                                         },
                                            createTeachingScriptAudio: props.createTeachingScriptAudio, audioProfile: props.teachingScriptAudioProfile,
                                            audioVoice: props.teachingScriptVoice, audioSpeed: props.teachingScriptSpeed, onOpenVoiceSettings: props.onOpenTeachingScriptVoiceSettings, onDeleteTeachingScript: props.onDeleteTeachingScript,
                                          onGenerateTeachingScript: props.onGenerateTeachingScript,

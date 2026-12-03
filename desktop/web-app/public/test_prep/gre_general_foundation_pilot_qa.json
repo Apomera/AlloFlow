@@ -1,0 +1,294 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "gre-general-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "GRE General Test Content Overview (Shorter Format Public Specification)",
+    "itemCount": 220,
+    "units": {
+      "declaredCount": 6,
+      "representedCount": 6,
+      "missing": [],
+      "itemsPerUnit": {
+        "verbal-text-completion": 40,
+        "verbal-sentence-equivalence": 30,
+        "verbal-reading-comprehension": 40,
+        "quant-arithmetic-algebra": 40,
+        "quant-geometry": 34,
+        "quant-data-analysis": 36
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 24,
+      "representedCount": 24,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 24,
+      "minItemsPerDeclaredTopic": 7,
+      "medianItemsPerDeclaredTopic": 9.5,
+      "itemsPerTopic": {
+        "V1.1": 10,
+        "V1.2": 10,
+        "V1.3": 10,
+        "V1.4": 10,
+        "V2.1": 8,
+        "V2.2": 8,
+        "V2.3": 7,
+        "V2.4": 7,
+        "V3.1": 10,
+        "V3.2": 10,
+        "V3.3": 10,
+        "V3.4": 10,
+        "Q1.1": 10,
+        "Q1.2": 10,
+        "Q1.3": 10,
+        "Q1.4": 10,
+        "Q2.1": 9,
+        "Q2.2": 9,
+        "Q2.3": 8,
+        "Q2.4": 8,
+        "Q3.1": 9,
+        "Q3.2": 9,
+        "Q3.3": 9,
+        "Q3.4": 9
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 220,
+      "counts": {
+        "0": 55,
+        "1": 55,
+        "2": 55,
+        "3": 55
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 220,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 13.6,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 660,
+      "distinctDistractorRationaleCount": 660,
+      "repeatedDistractorRationaleSharePercent": 0.2,
+      "largestSharedChoiceSet": 9,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 30,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1461,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "gre-general-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "packId": "gre-general-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 6 GRE General domains (110 Verbal + 110 Quant = 220 items), all 24 topics, and all 6 skills are covered."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [55,55,55,55] / [6,6,6,6] A-D balance, and choice-length parity."
+    },
+    {
+      "id": "math-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "At least 60 GRE Quantitative Reasoning items pass direct programmatic verification in Node with 0 failures."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and skill."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers match declared summary counts (6 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 6 aids, 6 diagrams, 6 quickRef, 30 glossary, 6 playbooks, 4 workshops, 10 sessions)."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 workshops satisfy all uniqueness and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Unofficial, non-affiliated ETS disclaimer and zero copyrighted ETS content flags remain intact."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero internal or cross-pack (LSAT, MCAT, Digital SAT, ACT) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 220,
+    "domainCount": 6,
+    "officialTopicCount": 24,
+    "topicCoveragePercent": 100,
+    "minItemsPerDeclaredTopic": 7,
+    "unitCounts": {
+      "verbal-text-completion": 40,
+      "verbal-sentence-equivalence": 30,
+      "verbal-reading-comprehension": 40,
+      "quant-arithmetic-algebra": 40,
+      "quant-geometry": 34,
+      "quant-data-analysis": 36
+    },
+    "skillCounts": {
+      "GRE1": 40,
+      "GRE2": 30,
+      "GRE3": 40,
+      "GRE4": 40,
+      "GRE5": 34,
+      "GRE6": 36
+    },
+    "answerCounts": {
+      "A": 55,
+      "B": 55,
+      "C": 55,
+      "D": 55
+    },
+    "verifiedMathRoutineCount": 110,
+    "chapterCount": 6,
+    "sectionCount": 24,
+    "knowledgeCheckCount": 24,
+    "kcAnswerDist": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "kcTiedOrLongerCount": 0,
+    "flashcardCount": 24,
+    "memoryAidCount": 6,
+    "diagramCount": 6,
+    "quickReferenceCount": 6,
+    "glossaryTermCount": 30,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 4,
+    "studySessionCount": 10,
+    "nearDuplicatePairCount": 0,
+    "crossPackOverlapCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
+    "learningLibrarySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
+    "officialBlueprintUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
+    "officialOverviewUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
+      "deploySha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
+      "deploySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent GRE General verbal and quantitative reasoning subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and framework reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

@@ -7,26 +7,26 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 220,
-    "bankCount": 44,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-de-u1": 37,
-      "ap-de-u2": 37,
-      "ap-de-u3": 37,
-      "ap-de-u4": 37,
-      "ap-de-u5": 36,
-      "ap-de-u6": 36
+      "ap-de-u1": 50,
+      "ap-de-u2": 50,
+      "ap-de-u3": 50,
+      "ap-de-u4": 50,
+      "ap-de-u5": 50,
+      "ap-de-u6": 50
     },
     "topicCount": 36,
     "expectedTopicCount": 36,
-    "minItemsPerTopic": 6,
-    "germanOrthographyItems": 219,
+    "minItemsPerTopic": 8,
+    "germanOrthographyItems": 299,
     "chapterCount": 6,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -35,7 +35,9 @@
     "workshopCount": 4,
     "frameworkCheckCount": 5,
     "spanishOverlapCount": 0,
+    "spanishLitOverlapCount": 0,
     "frenchOverlapCount": 0,
+    "italianOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -48,12 +50,12 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 6 Cultural Themes/Units, 36 CED topics (1.1-6.6, >= 6 items/topic), and 4 course skills are covered.",
+      "description": "All 6 Cultural Themes/Units (50 items each), 36 CED topics (1.1-6.6, >= 8 items/topic), and 4 course skills are covered.",
       "status": "pass"
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass"
     },
     {
@@ -133,27 +135,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "720842f593bfea926bcc7fb0728ebe78a2f8ac638fc779afcfe4f6ea210c1991",
-      "deploySha256": "720842f593bfea926bcc7fb0728ebe78a2f8ac638fc779afcfe4f6ea210c1991"
+      "sourceSha256": "ae489daea64226cba77354be8406cc8c35e3413f2dffae96fb1fbbf2eafe1913",
+      "deploySha256": "ae489daea64226cba77354be8406cc8c35e3413f2dffae96fb1fbbf2eafe1913"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "cba370dfcd9705e5bed2de2c180a7e2c9a32427f52bcb510594530314ab6d39d",
-      "deploySha256": "cba370dfcd9705e5bed2de2c180a7e2c9a32427f52bcb510594530314ab6d39d"
+      "sourceSha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
+      "deploySha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_german_language_foundation_pilot.json",
-      "sha256": "720842f593bfea926bcc7fb0728ebe78a2f8ac638fc779afcfe4f6ea210c1991",
-      "bytes": 888553
+      "sha256": "ae489daea64226cba77354be8406cc8c35e3413f2dffae96fb1fbbf2eafe1913",
+      "bytes": 1205080
     },
     "library": {
       "path": "test_prep/ap_german_language_foundation_pilot_learning_library.json",
-      "sha256": "cba370dfcd9705e5bed2de2c180a7e2c9a32427f52bcb510594530314ab6d39d",
-      "bytes": 504417
+      "sha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
+      "bytes": 508329
     }
   }
 }

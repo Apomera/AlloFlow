@@ -1855,9 +1855,86 @@
     },
   ];
 
+  var QUICK_BOARDS = [
+    {
+      id: 'sel_qb_body_check',
+      quickBoard: true,
+      activity: 'mixed',
+      mixedTools: ['sel_calm_toolkit', 'sel_udl_reflect'],
+      gradeBand: 'Grades K-12',
+      name: 'Body Check / Interoception',
+      title: 'Body Check & Interoception Quick Board',
+      summary: 'Notice everyday body cues (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath) and pair each with a regulation choice.',
+      bodyCues: [
+        { cue: 'Fast heart', choice: 'Take 4 slow breaths' },
+        { cue: 'Tight shoulders', choice: 'Roll and drop shoulders' },
+        { cue: 'Butterflies', choice: 'Drink water and pause' },
+        { cue: 'Tired eyes', choice: 'Rest eyes for 1 minute' },
+        { cue: 'Wiggly hands', choice: 'Wall push-ups or squeeze stress ball' },
+        { cue: 'Calm breath', choice: 'Ready to keep learning' },
+      ],
+      calm: {
+        prompt: 'Scan your body privately from head to toe, notice any body cue, and choose a matching regulation tool.',
+        breakMinutes: 3,
+        breakCardTitle: 'Body Check Reset Pass',
+      },
+      reflect: {
+        goalQuestion: 'What body cues do I notice right now? (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath)',
+        nextQuestion: 'Which matching regulation choice will help my body feel steady?',
+        supportsText: 'Fast heart: Take 4 slow breaths, Tight shoulders: Roll and drop shoulders, Butterflies: Drink water and pause, Tired eyes: Rest eyes for 1 minute, Wiggly hands: Wall push-ups or stress ball, Calm breath: Ready to keep learning',
+      },
+    },
+    {
+      id: 'sel_qb_calming_corner',
+      quickBoard: true,
+      activity: 'mixed',
+      mixedTools: ['sel_first_then', 'sel_calm_toolkit'],
+      gradeBand: 'Grades K-12',
+      name: 'Calming Corner Choices',
+      title: 'Calming Corner Choices Menu',
+      summary: 'Concrete offline calming menu with 8 actionable reset options ready for classroom calming corners or desk strips.',
+      calmingChoices: [
+        'Take 4 deep breaths',
+        'Count to 10',
+        'Drink water',
+        'Wall push-ups',
+        'Stretch arms',
+        'Quiet reading',
+        'Squeeze stress ball',
+        'Ask for a 2-minute walk',
+      ],
+      firstThen: {
+        firstLabel: 'Choose 1 calming corner option',
+        thenLabel: 'Return to my task ready to learn',
+        stepsText: [
+          'Take 4 deep breaths',
+          'Count to 10',
+          'Drink water',
+          'Wall push-ups',
+          'Stretch arms',
+          'Quiet reading',
+          'Squeeze stress ball',
+          'Ask for a 2-minute walk',
+        ].join('\n'),
+      },
+      calm: {
+        prompt: 'Pick one concrete calming corner activity from the menu, take a quiet reset, and return when ready.',
+        breakMinutes: 2,
+        breakCardTitle: 'Calming Corner Reset Pass',
+      },
+    },
+  ];
+
+  function quickBoards() {
+    return clone(QUICK_BOARDS);
+  }
+
   function findStarter(id) {
     for (var i = 0; i < STARTER_SETS.length; i++) {
       if (STARTER_SETS[i].id === id) return STARTER_SETS[i];
+    }
+    for (var j = 0; j < QUICK_BOARDS.length; j++) {
+      if (QUICK_BOARDS[j].id === id) return QUICK_BOARDS[j];
     }
     return null;
   }
@@ -1886,7 +1963,7 @@
       if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
-        if (/^(es|pt|fr|ar|vi|zh)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
+        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
           kept[lang] = str(map[lang], 180);
         }
       });
@@ -1927,7 +2004,7 @@
 
     var title = str(cfg.title || (starter && starter.title) || 'Student Focus & UDL Toolkit', 80);
     var homeLanguages = Array.isArray(cfg.homeLanguages)
-      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); })
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); })
       : [];
     var bilingualGlossary = normalizeGlossary(cfg.bilingualGlossary);
     var hasGlossary = Object.keys(bilingualGlossary).length > 0;
@@ -1964,6 +2041,7 @@
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
     if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
+    if (cfg.skipStartScreen === true) lesson.skipStartScreen = true;
     return lesson;
   }
 
@@ -2074,6 +2152,8 @@
     ADAPTERS: ADAPTERS,
     EXTRA_CSS: EXTRA_CSS,
     STARTER_SETS: STARTER_SETS,
+    QUICK_BOARDS: QUICK_BOARDS,
+    quickBoards: quickBoards,
     findStarter: findStarter,
     defaultStarterFor: defaultStarterFor,
     mixedDefaultBlocks: mixedDefaultBlocks,

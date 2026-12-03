@@ -52,6 +52,10 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
       }
       return total;
   })();
+  const rubricAvg = Number(stats?.rubricCount) > 0
+      ? Number((Number(stats.rubricTotal || 0) / Number(stats.rubricCount)).toFixed(2))
+      : null;
+  const revisionsImproved = Math.max(0, Number(stats?.revisionsImproved) || 0);
   const totalDecisions = Math.max(1, safeStats.decisions);
   // Partial credit counts (2026-08-23): partials sat in the DENOMINATOR only, so a partial
   // scored identically to a misconception. Half credit matches the 3-band assessment's intent.
@@ -138,6 +142,15 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
                     <div className="text-3xl font-black">{safeStats.conceptsFound.length}</div>
                 </div>
             </div>
+            {rubricAvg !== null && (
+                <div className="bg-slate-800/60 p-3.5 rounded-xl border border-indigo-500/50 relative z-20 flex items-center justify-between gap-3">
+                    <div>
+                        <div className="text-xs font-bold uppercase text-indigo-300">Writing Rubric Average (AI Estimate)</div>
+                        <div className="text-xs text-slate-300 mt-0.5">{Number(stats?.rubricCount) || 0} graded writing tasks{revisionsImproved > 0 ? ` · ${revisionsImproved} revised & improved` : ''}</div>
+                    </div>
+                    <div className="text-2xl font-black text-white tabular-nums">{rubricAvg.toFixed(2)}/4</div>
+                </div>
+            )}
             {safeStats.conceptsFound.length > 0 && (
                 <div className="mt-4 pt-4 border-t border-slate-700/50 relative z-20">
                     <div className="text-[11px] text-slate-300 font-bold uppercase mb-2">{t('adventure.mission_report.concepts_secured')}</div>

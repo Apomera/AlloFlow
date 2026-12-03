@@ -267,7 +267,7 @@ describe('Discoverable Focus view', () => {
     const toggle = host.querySelector('[data-reader-focus-view]');
     const passage = host.querySelector('[data-reading-passage]');
     const width = host.querySelector('input[aria-label="Reading width"]');
-    expect(toggle.textContent).toBe('Focus view');
+    expect(toggle.textContent).toBe('Full-page');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     expect(document.getElementById(toggle.getAttribute('aria-describedby')).textContent).toContain('header and sidebar');
     act(() => { setWidth(width, '40'); toggle.focus(); toggle.click(); });
@@ -275,7 +275,7 @@ describe('Discoverable Focus view', () => {
     act(() => root.render(React.createElement(View, { ...props, isZenMode: true })));
     expect(host.querySelector('[data-reader-focus-view]')).toBe(toggle);
     expect(document.activeElement).toBe(toggle);
-    expect(toggle.textContent).toBe('Exit focus view');
+    expect(toggle.textContent).toBe('Exit full-page');
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('[data-reading-passage]')).toBe(passage);
     expect(width.value).toBe('40');

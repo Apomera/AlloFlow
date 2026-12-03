@@ -2845,7 +2845,7 @@
       if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
-        if (/^(es|pt|fr|ar|vi|zh)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
+        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
           kept[lang] = str(map[lang], 180);
         }
       });
@@ -2887,7 +2887,7 @@
 
     var title = str(cfg.title || (starter && starter.title) || 'Life Skills Practice', 80);
     var homeLanguages = Array.isArray(cfg.homeLanguages)
-      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); })
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); })
       : [];
     var bilingualGlossary = normalizeGlossary(cfg.bilingualGlossary);
     var hasGlossary = Object.keys(bilingualGlossary).length > 0;

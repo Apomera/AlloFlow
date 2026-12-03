@@ -1,5 +1,6 @@
 import { practicePlan, learningReport } from './lesson_board_results.js';
-import { practiceReason, ConceptReview } from './lesson_board_followthrough.jsx';
+import { readResponses } from './lesson_board_responses.js';
+import { practiceReason, ConceptReview, ResponsePatterns } from './lesson_board_followthrough.jsx';
 import { Amounts } from './lesson_board_play_extras.jsx';
 import { tr, arrow } from './lesson_board_strings.js';
 import { learningSummary, moveDetails, proposalSummary } from './lesson_board_insights.js';
@@ -33,13 +34,17 @@ export function ClassProposals({ board, run, roster, onSelect, t }) {
   </section>;
 }
 
-export function TeacherLearningReview({ board, run, roster, t }) {
+export function TeacherLearningReview({ board, run, roster, reportContext, t }) {
   const summary = learningSummary(board, run, roster);
+  const responses = reportContext ? readResponses((() => { try { return window.localStorage; } catch (_) { return null; } })(), reportContext) : {};
+  const report = learningReport(board, run, roster, { ...(reportContext || {}), mode: 'teacher', responses });
+  const byUid = Object.fromEntries(report.learners.map(item => [item.uid, item]));
   return <details data-board-learning><summary>{tr(t, 'class_learning', 'Class learning review')}</summary>
     <p>{tr(t, 'learning_explanation', 'These records include resolved activities only. A successful shared move does not mean everyone answered correctly. Missing responses are kept separate; counts include retries.')}</p>
-    <ConceptReview report={learningReport(board,run,roster,{mode:'teacher'})} t={t}/>
+    <ConceptReview report={report} t={t}/>
+    <ResponsePatterns report={report} t={t}/>
     <h3>{tr(t, 'learner_review', 'Learner review')}</h3>
     {summary.learners.length === 0 && <p>{tr(t, 'no_learners', 'No learners have joined this session yet.')}</p>}
-    {summary.learners.map(learner => <details key={learner.uid} data-learning-uid={learner.uid}><summary>{learner.name}: {learner.answered ? tr(t, 'recorded_count', '{correct}/{answered} recorded responses correct', learner) : tr(t, 'no_responses', 'No recorded responses')}</summary><p>{tr(t, 'personal_progress', 'First responses correct: {first}. Latest responses correct: {latest}. Locations attempted: {total}.', { first: learner.firstCorrectCount, latest: learner.latestCorrectCount, total: learner.attemptedLocations })}</p><ul>{learner.concepts.map(concept => <li key={concept.id}>{concept.name}: {concept.answered ? tr(t, 'recorded_count', '{correct}/{answered} recorded responses correct', concept) : tr(t, 'no_responses', 'No recorded responses')}</li>)}</ul><h4>{tr(t,'report_practice','Suggested practice')}</h4><ul data-learner-practice={learner.uid}>{practicePlan(board,run,learner.uid,roster).map(item=><li key={item.id}>{item.name}: {practiceReason(t,item.reason)}</li>)}</ul></details>)}
+    {summary.learners.map(learner => { const detail = byUid[learner.uid]; return <details key={learner.uid} data-learning-uid={learner.uid}><summary>{learner.name}: {learner.answered ? tr(t, 'recorded_count', '{correct}/{answered} recorded responses correct', learner) : tr(t, 'no_responses', 'No recorded responses')}</summary><p>{tr(t, 'personal_progress', 'First responses correct: {first}. Latest responses correct: {latest}. Locations attempted: {total}.', { first: learner.firstCorrectCount, latest: learner.latestCorrectCount, total: learner.attemptedLocations })}</p>{detail?.assistedCount > 0 && <p data-learner-assisted={learner.uid}>{tr(t, 'assisted_count', '{count} activities were answered correctly only after the answer was shown.', { count: detail.assistedCount })}</p>}<ul>{learner.concepts.map(concept => <li key={concept.id}>{concept.name}: {concept.answered ? tr(t, 'recorded_count', '{correct}/{answered} recorded responses correct', concept) : tr(t, 'no_responses', 'No recorded responses')}</li>)}</ul><h4>{tr(t,'report_practice','Suggested practice')}</h4><ul data-learner-practice={learner.uid}>{(detail?.practice || practicePlan(board,run,learner.uid,roster)).map(item=><li key={item.id}>{item.name}: {practiceReason(t,item.reason)}</li>)}</ul></details>; })}
   </details>;
 }

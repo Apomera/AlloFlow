@@ -6,12 +6,13 @@
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.XPModal) {
-    console.log('[CDN] XPModal already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] XPModal already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[XPModal] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[XPModal] React not found on window'); return; }
 
 const _XP_MODAL_A11Y_CSS = `
 [data-xp-modal="true"] :where(button, a, summary, input, select, textarea, label) {
@@ -20,6 +21,28 @@ const _XP_MODAL_A11Y_CSS = `
 [data-xp-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
+}
+.theme-dark [data-xp-modal="true"] .xp-trophy-icon {
+  color: #1e1b4b !important;
+}
+.theme-contrast [data-xp-modal="true"] .xp-level-pill {
+  border-bottom-width: 1px !important;
+}
+.theme-contrast [data-xp-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+[data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) {
+  background: var(--allo-rt-bg, #ffffff) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  font-family: var(--allo-font-family, inherit);
+  line-height: var(--allo-line-height, inherit);
+  letter-spacing: var(--allo-letter-spacing, inherit);
+}
+[data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50 {
+  background: var(--allo-rt-surface, var(--allo-rt-bg, #f8fafc)) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  border-color: var(--allo-rt-border, #cbd5e1) !important;
 }
 @media (forced-colors: active) {
   [data-xp-modal="true"] .allo-docsuite {
@@ -69,9 +92,101 @@ function XPModal({
   const backdropMouseDownRef = React.useRef(false);
   const closeHandlerRef = React.useRef(handleSetShowXPModalToFalse);
   closeHandlerRef.current = handleSetShowXPModalToFalse;
+  const xpMountedRef = React.useRef(true);
+  const bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
+  const bt = (str) => bionicOn && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" && typeof str === "string" ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" ? (window.__alloReadingSettings.get() || {}).readingTheme || "default" : "default";
+    } catch (_) {
+      return "default";
+    }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isXpGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopXpSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (xpMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
   const safeClose = () => {
+    stopXpSpeech();
     if (typeof closeHandlerRef.current === "function") closeHandlerRef.current();
   };
+  React.useEffect(() => {
+    xpMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        const avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isXpGlobalMuted()) stopXpSpeech();
+    };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (xpMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
+    return () => {
+      xpMountedRef.current = false;
+      if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      if (speakingRef.current) stopXpSpeech();
+    };
+  }, [stopXpSpeech]);
+  const openXpReadingSettings = () => {
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {
+    }
+  };
+  const canOpenXpReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   const progressPercent = Math.max(0, Math.min(100, Math.round(Number(globalProgress) || 0)));
   const historyEntries = Array.isArray(pointHistory) ? pointHistory.filter((entry) => entry && typeof entry === "object") : [];
   const xpText = (key, fallback) => {
@@ -104,7 +219,7 @@ function XPModal({
     while (branch && branch.parentElement && branch !== document.body) {
       const parent = branch.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (sibling === branch || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (sibling === branch || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         isolatedSiblings.push({
           el: sibling,
           hadInert: sibling.hasAttribute("inert"),
@@ -146,6 +261,7 @@ function XPModal({
     });
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
@@ -205,36 +321,93 @@ function XPModal({
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
     };
   }, []);
+  const toggleXpSpeech = () => {
+    if (speakingRef.current) {
+      stopXpSpeech();
+      return;
+    }
+    if (isXpGlobalMuted()) return;
+    const nextLvl = (Number(globalLevel) || 0) + 1;
+    const text = [
+      xpText("learner.level", "Level") + " " + String(Number(globalLevel) || 0) + ".",
+      xpText("student_dashboard.total_xp", "Total XP") + ": " + String(Number(globalPoints) || 0) + ".",
+      xpText("common.progress", "Progress") + ": " + String(progressPercent) + "%.",
+      remainingXP > 0 ? xpText("modals.xp_to_next_level", "{xp} XP to Level {level}").replace("{xp}", String(remainingXP)).replace("{level}", String(nextLvl)) + "." : ""
+    ].filter(Boolean).join(" ");
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (xpMountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (xpMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") p.then(() => {
+          speakingRef.current = false;
+          if (xpMountedRef.current) setIsSpeaking(false);
+        }).catch(() => {
+          speakingRef.current = false;
+          if (xpMountedRef.current) setIsSpeaking(false);
+        });
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (xpMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (xpMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (xpMountedRef.current) setIsSpeaking(false);
+  };
   return /* @__PURE__ */ React.createElement(
     "div",
     {
       "data-xp-modal": "true",
       className: "fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropMouseDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const shouldClose = backdropMouseDownRef.current && e.target === e.currentTarget;
         backdropMouseDownRef.current = false;
         if (shouldClose) safeClose();
       },
       role: "presentation"
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: "allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "xp-modal-title" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: safeClose, className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600", "aria-label": t?.("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6 relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-900 shadow-lg relative" }, /* @__PURE__ */ React.createElement(Trophy, { size: 40, className: "text-indigo-900 fill-current", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "absolute -bottom-2 bg-indigo-900 text-yellow-400 text-xs font-black px-2 py-1 rounded-full border border-white" }, t("student_dashboard.level_abbr"), " ", globalLevel)), /* @__PURE__ */ React.createElement("h2", { id: "xp-modal-title", className: "text-2xl font-black text-indigo-900 uppercase tracking-tight", "data-help-key": "xp_modal_summary" }, t("student_dashboard.level_progress")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-bold text-sm" }, t("student_dashboard.total_xp"), ": ", /* @__PURE__ */ React.createElement("span", { className: "text-green-700" }, globalPoints))), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-xl p-4 mb-6 border border-slate-400 shadow-inner" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-1" }, /* @__PURE__ */ React.createElement("span", null, t("common.progress")), /* @__PURE__ */ React.createElement("span", null, progressPercent, "%")), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-200 rounded-full h-4 overflow-hidden border border-slate-400", role: "progressbar", "aria-label": t("common.progress"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPercent, "aria-valuetext": `${progressPercent}%` }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "xp-modal-title", "aria-describedby": "xp-modal-subtitle" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: safeClose, className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600", "aria-label": t?.("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "text-center mb-4 relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-900 shadow-lg relative" }, /* @__PURE__ */ React.createElement(Trophy, { size: 40, className: "xp-trophy-icon text-indigo-900 fill-current", style: { color: "#1e1b4b" }, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "xp-level-pill absolute -bottom-2 bg-indigo-900 text-yellow-400 text-xs font-black px-2 py-1 rounded-full border border-white" }, t("student_dashboard.level_abbr"), " ", globalLevel)), /* @__PURE__ */ React.createElement("h2", { id: "xp-modal-title", className: "text-2xl font-black text-indigo-900 uppercase tracking-tight", "data-help-key": "xp_modal_summary" }, t("student_dashboard.level_progress")), /* @__PURE__ */ React.createElement("p", { id: "xp-modal-subtitle", className: "text-slate-600 font-bold text-sm" }, bt(xpText("student_dashboard.total_xp", t("student_dashboard.total_xp"))), ": ", /* @__PURE__ */ React.createElement("span", { className: "text-green-700" }, globalPoints)), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex items-center justify-center gap-1.5" }, canOpenXpReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-xp-reading-settings": "true", "data-help-key": "xp_modal_reading_settings", "aria-haspopup": "dialog", onClick: openXpReadingSettings, "aria-label": xpText("reading_settings.title", "Reading settings"), title: xpText("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-xp-listen": "true", "data-help-key": "xp_modal_listen", "aria-pressed": isSpeaking, onClick: toggleXpSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? xpText("common.stop", "Stop") : xpText("common.listen", "Listen")))), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-xl p-4 mb-6 border border-slate-400 shadow-inner" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-1" }, /* @__PURE__ */ React.createElement("span", null, t("common.progress")), /* @__PURE__ */ React.createElement("span", null, progressPercent, "%")), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-200 rounded-full h-4 overflow-hidden border border-slate-400", role: "progressbar", "aria-label": t("common.progress"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPercent, "aria-valuetext": `${progressPercent}%` }, /* @__PURE__ */ React.createElement(
       "div",
       {
         className: "h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all duration-1000 ease-out relative motion-reduce:transition-none",
         style: { width: `${progressPercent}%` }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite] motion-reduce:animate-none", "aria-hidden": "true" })
-    )), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] font-mono font-bold text-slate-600 mt-1.5" }, /* @__PURE__ */ React.createElement("span", null, currentLevelXP, " ", t("common.xp")), /* @__PURE__ */ React.createElement("span", null, globalXPNext, " ", t("common.xp"), " \xB7 ", t("learner.level"), " ", (Number(globalLevel) || 0) + 1)), remainingXP > 0 && /* @__PURE__ */ React.createElement("p", { "data-xp-remaining": true, className: "mt-2 text-center text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1" }, xpText("modals.xp_to_next_level", "{xp} XP to Level {level}").replace("{xp}", String(remainingXP)).replace("{level}", String((Number(globalLevel) || 0) + 1)))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("h3", { id: "xp-history-title", className: "text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 12, "aria-hidden": "true" }), " ", t("modals.xp_history")), activityBreakdown.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-xp-activity-summary": true, className: "mb-3 flex flex-wrap gap-1.5" }, activityBreakdown.map(([label, pts]) => /* @__PURE__ */ React.createElement("span", { key: label, className: "inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-green-700" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[11rem]" }, label), /* @__PURE__ */ React.createElement("span", null, "+", pts, " XP")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1", "aria-labelledby": "xp-history-title", tabIndex: historyEntries.length > 0 ? 0 : void 0 }, historyEntries.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-center text-slate-600 text-xs italic py-4" }, t("student_dashboard.no_activities")) : historyEntries.slice(0, 20).map((entry, idx) => {
+      /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 w-full h-full animate-[shimmer_2s_infinite] motion-reduce:animate-none", style: { background: "rgba(255,255,255,0.2)" }, "aria-hidden": "true" })
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-mono font-bold text-slate-600 mt-1.5" }, /* @__PURE__ */ React.createElement("span", null, currentLevelXP, " ", t("common.xp")), /* @__PURE__ */ React.createElement("span", null, globalXPNext, " ", t("common.xp"), " \xB7 ", t("learner.level"), " ", (Number(globalLevel) || 0) + 1)), remainingXP > 0 && /* @__PURE__ */ React.createElement("p", { "data-xp-remaining": true, className: "mt-2 text-center text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1" }, xpText("modals.xp_to_next_level", "{xp} XP to Level {level}").replace("{xp}", String(remainingXP)).replace("{level}", String((Number(globalLevel) || 0) + 1)))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("h3", { id: "xp-history-title", className: "text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 12, "aria-hidden": "true" }), " ", t("modals.xp_history")), activityBreakdown.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-xp-activity-summary": true, className: "mb-3 flex flex-wrap gap-1.5" }, activityBreakdown.map(([label, pts]) => /* @__PURE__ */ React.createElement("span", { key: label, className: "inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-green-700" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[11rem]" }, label), /* @__PURE__ */ React.createElement("span", null, "+", pts, " XP")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1", "aria-labelledby": "xp-history-title", tabIndex: historyEntries.length > 0 ? 0 : void 0 }, historyEntries.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-center text-slate-600 text-xs italic py-4" }, t("student_dashboard.no_activities")) : historyEntries.slice(0, 20).map((entry, idx) => {
       const timeLabel = formatXpTime(entry.timestamp);
-      return /* @__PURE__ */ React.createElement("li", { key: entry.id ?? idx, className: "flex justify-between items-center text-sm p-2 rounded hover:bg-slate-50 transition-colors motion-reduce:transition-none border-b border-slate-50 last:border-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700 truncate max-w-[200px]", title: entry.activity }, entry.activity), timeLabel ? /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600" }, timeLabel) : null), /* @__PURE__ */ React.createElement("span", { className: "font-black text-green-700" }, "+", Number(entry.points) || 0, " XP"));
+      return /* @__PURE__ */ React.createElement("li", { key: entry.id ?? idx, className: "flex justify-between items-center text-sm p-2 rounded hover:bg-slate-50 transition-colors motion-reduce:transition-none border-b border-slate-50 last:border-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700 truncate max-w-[200px]", title: entry.activity }, entry.activity), timeLabel ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, timeLabel) : null), /* @__PURE__ */ React.createElement("span", { className: "font-black text-green-700" }, "+", Number(entry.points) || 0, " XP"));
     }))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, t("common.progress"), ": ", progressPercent, "%"))
   );
 }
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.XPModal = { XPModal: XPModal };
-  console.log('[CDN] XPModal loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] XPModal loaded');
 })();

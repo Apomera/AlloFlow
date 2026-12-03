@@ -26,7 +26,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.12,
     officialWeightMin: 8,
     officialWeightMax: 12,
-    targetItems: 30,
+    targetItems: 38,
   },
   {
     id: 'ap-mt-u2',
@@ -36,7 +36,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.14,
     officialWeightMin: 10,
     officialWeightMax: 14,
-    targetItems: 35,
+    targetItems: 50,
   },
   {
     id: 'ap-mt-u3',
@@ -46,7 +46,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.11,
     officialWeightMin: 8,
     officialWeightMax: 12,
-    targetItems: 25,
+    targetItems: 32,
   },
   {
     id: 'ap-mt-u4',
@@ -56,7 +56,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.15,
     officialWeightMin: 12,
     officialWeightMax: 18,
-    targetItems: 30,
+    targetItems: 44,
   },
   {
     id: 'ap-mt-u5',
@@ -66,7 +66,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.15,
     officialWeightMin: 12,
     officialWeightMax: 18,
-    targetItems: 30,
+    targetItems: 44,
   },
   {
     id: 'ap-mt-u6',
@@ -76,7 +76,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.14,
     officialWeightMin: 10,
     officialWeightMax: 15,
-    targetItems: 30,
+    targetItems: 42,
   },
   {
     id: 'ap-mt-u7',
@@ -86,7 +86,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.11,
     officialWeightMin: 8,
     officialWeightMax: 13,
-    targetItems: 25,
+    targetItems: 32,
   },
   {
     id: 'ap-mt-u8',
@@ -96,7 +96,7 @@ const MUSIC_THEORY_UNITS = [
     weight: 0.08,
     officialWeightMin: 6,
     officialWeightMax: 10,
-    targetItems: 15,
+    targetItems: 18,
   },
 ];
 
@@ -495,6 +495,42 @@ function verifyMusicTheoryMath() {
   assertEq('u8_g_mixolydian_white_keys', modeSemitones('G4', 'mixolydian'), [7, 9, 11, 0, 2, 4, 5, 7]);
   assertEq('u8_c_lydian_raised_4_fsharp', modeSemitones('C4', 'lydian')[3], parsePitch('F#4').pc);
   assertEq('u8_c_dorian_raised_6_a', modeSemitones('C4', 'dorian')[5], parsePitch('A4').pc);
+
+  // --- Wave 11 Deepening: 34 additional pitch, interval, chord, SATB, modulation & mode routines (112 total) ---
+  assertEq('w11_u1_tenor_clef_top_line_e4', classifyInterval('C4', 'E4').label, 'M3');
+  assertEq('w11_u1_double_dotted_quarter_32nds', 8 + 4 + 2, 14);
+  assertEq('w11_u1_diatonic_half_step_fsharp_g', classifyInterval('F#4', 'G4').label, 'm2');
+  assertEq('w11_u1_b_major_submediant_gsharp', majorScaleSemitones('B3')[5], parsePitch('G#4').pc);
+  assertEq('w11_u1_d_major_lower_tetrachord_matches_g_upper', majorScaleSemitones('D4').slice(0, 4), majorScaleSemitones('G4').slice(4, 8));
+  assertEq('w11_u1_db_major_leading_tone_c', majorScaleSemitones('Db4')[6], parsePitch('C4').pc);
+  assertEq('w11_u1_enharmonic_fsharp_gb_major_pcs', majorScaleSemitones('F#4'), majorScaleSemitones('Gb4'));
+  assertEq('w11_u1_compound_quadruple_12_8_beats', 12 / 3, 4);
+  assertEq('w11_u2_fsharp_melodic_minor_up_6_7', [minorScaleSemitones('F#4', 'melodicUp')[5], minorScaleSemitones('F#4', 'melodicUp')[6]], [parsePitch('D#5').pc, parsePitch('E#5').pc]);
+  assertEq('w11_u2_relative_minor_b_is_gsharp', MINOR_KEY_SIGS['g#'], MAJOR_KEY_SIGS.B);
+  assertEq('w11_u2_parallel_a_major_minor_diff', MAJOR_KEY_SIGS.A - MINOR_KEY_SIGS.a, 3);
+  assertEq('w11_u2_whole_tone_steps_all_2', ['C4', 'D4', 'E4', 'F#4', 'G#4', 'A#4'].every((n, i, a) => i === 0 || parsePitch(n).midi - parsePitch(a[i - 1]).midi === 2), true);
+  assertEq('w11_u2_g_major_pentatonic_pcs', [0, 1, 2, 4, 5].map((i) => majorScaleSemitones('G4')[i]), [7, 9, 11, 2, 4]);
+  assertEq('w11_u2_interval_e4_csharp5_M6', classifyInterval('E4', 'C#5').label, 'M6');
+  assertEq('w11_u2_interval_ab4_fsharp5_A6', classifyInterval('Ab4', 'F#5').label, 'A6');
+  assertEq('w11_u2_invert_d7_is_A2', invertSimpleInterval('d', 7), 'A2');
+  assertEq('w11_u2_compound_d3_fsharp4_M10', classifyInterval('D3', 'F#4').label, 'M10');
+  assertEq('w11_u2_bb_clarinet_concert_g4_written_a4', classifyInterval('G4', 'A4').label, 'M2');
+  assertEq('w11_u2_f_horn_written_c5_concert_f4', classifyInterval('F4', 'C5').label, 'P5');
+  assertEq('w11_u3_triad_f_dim', classifyTriad(['F4', 'Ab4', 'Cb5']), 'diminished');
+  assertEq('w11_u3_e_harmonic_minor_III_plus', classifyTriad(['G4', 'B4', 'D#5']), 'augmented');
+  assertEq('w11_u3_seventh_e_half_dim7', classifySeventh(['E4', 'G4', 'Bb4', 'D5']), 'half-dim7');
+  assertEq('w11_u3_f_harmonic_minor_viio7', classifySeventh(['E4', 'G4', 'Bb4', 'Db5']), 'fully-dim7');
+  assertEq('w11_u3_bb_major_v43_figure', figuredBassForInversion(4, 2), '4/3');
+  assertEq('w11_u4_detect_spacing_sa_c4_e5', checkSatbTransition({ S: 'E5', A: 'C4', T: 'G3', B: 'C3' }, { S: 'D5', A: 'B3', T: 'G3', B: 'G2' }).includes('spacing-SA-A'), true);
+  assertEq('w11_u4_detect_bass_overlap_up', checkSatbTransition({ S: 'B4', A: 'G4', T: 'D4', B: 'G2' }, { S: 'C5', A: 'G4', T: 'E4', B: 'E4' }).includes('voice-overlap-up'), true);
+  assertEq('w11_u4_eb_major_v42_to_i6_clean', checkSatbTransition({ S: 'F4', A: 'D4', T: 'Bb3', B: 'Ab2' }, { S: 'Eb4', A: 'Eb4', T: 'Bb3', B: 'G2' }), []);
+  assertEq('w11_u5_e_minor_ii_half_dim65', [classifySeventh(['F#4', 'A4', 'C5', 'E5']), figuredBassForInversion(4, 1)], ['half-dim7', '6/5']);
+  assertEq('w11_u5_phrygian_hc_g_minor_eb_d', parsePitch('Eb3').midi - parsePitch('D3').midi, 1);
+  assertEq('w11_u6_7_6_suspension_e3_d5_to_c5', [classifyInterval('E3', 'D5').number % 7 || 7, classifyInterval('E3', 'C5').number % 7 || 7], [7, 6]);
+  assertEq('w11_u7_eb_major_V7_of_V_is_F7', classifySeventh(['F4', 'A4', 'C5', 'Eb5']), 'Mm7');
+  assertEq('w11_u7_g_major_V7_of_IV_is_G7', classifySeventh(['G4', 'B4', 'D5', 'F5']), 'Mm7');
+  assertEq('w11_u7_d_major_viio7_of_vi_is_Asharp_dim7', classifySeventh(['A#4', 'C#5', 'E5', 'G5']), 'fully-dim7');
+  assertEq('w11_u8_a_mixolydian_lowered_7_g', modeSemitones('A4', 'mixolydian')[6], parsePitch('G5').pc);
 
   return checks;
 }

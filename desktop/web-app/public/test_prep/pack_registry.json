@@ -716,6 +716,126 @@
       "portfolioCategories": [
         "k12-college-readiness"
       ]
+    },
+    {
+      "id": "gre-general-foundation-pilot",
+      "sourcePath": "test_prep/gre_general_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
+    },
+    {
+      "id": "gmat-focus-foundation-pilot",
+      "sourcePath": "test_prep/gmat_focus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
+    },
+    {
+      "id": "dat-foundation-pilot",
+      "sourcePath": "test_prep/dat_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
+    },
+    {
+      "id": "comptia-security-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_security_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-a-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_a_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "aws-cloud-practitioner-foundation-pilot",
+      "sourcePath": "test_prep/aws_cloud_practitioner_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-network-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_network_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "pmi-project-management-foundation-pilot",
+      "sourcePath": "test_prep/pmi_project_management_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "azure-fundamentals-foundation-pilot",
+      "sourcePath": "test_prep/azure_fundamentals_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nclex-rn-foundation-pilot",
+      "sourcePath": "test_prep/nclex_rn_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "teas-7-foundation-pilot",
+      "sourcePath": "test_prep/teas_7_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nremt-emt-foundation-pilot",
+      "sourcePath": "test_prep/nremt_emt_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

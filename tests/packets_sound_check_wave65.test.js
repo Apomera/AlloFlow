@@ -161,7 +161,8 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
       expect(m[0], p).not.toContain('>CBM-Maze Reading</a>');
     }
     // 2026-11-28: packets-sound-check.html and packets-cat.html include the shared Switch maker menu (24 pages).
-    expect(menuCount).toBe(24);
+    // 2026-12-01 (Decision 1): packets-literacy-cbm.html also includes the shared Switch maker menu (25 pages).
+    expect(menuCount).toBe(25);
   });
 
   it('supports Sealed QR result return and bilingual RTL/LTR directions with zero banned words', async () => {

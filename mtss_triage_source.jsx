@@ -329,6 +329,9 @@ function _ensureMtssTriageA11yCss() {
   style.textContent = [
     '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #f8fafc) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
+    '[data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50, [data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) {',
     '  [data-mtss-triage="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
     '  [data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -400,7 +403,7 @@ function MtssTriagePanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -442,11 +445,13 @@ function MtssTriagePanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopMtssSpeechRef.current === 'function') stopMtssSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -591,6 +596,134 @@ function MtssTriagePanel(props) {
     return Math.round(((board.tiers[tier] || []).length / board.total) * 100);
   };
   const backdropDownRef = React.useRef(false);
+  const mtssMountedRef = React.useRef(true);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = (str) => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isMtssGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopMtssSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mtssMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopMtssSpeechRef = React.useRef(stopMtssSpeech);
+  stopMtssSpeechRef.current = stopMtssSpeech;
+  const handleMtssClose = () => {
+    stopMtssSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(() => {
+    mtssMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isMtssGlobalMuted()) stopMtssSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mtssMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      mtssMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopMtssSpeech();
+    };
+  }, [stopMtssSpeech]);
+  const openMtssReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {}
+  };
+  const toggleMtssSpeech = () => {
+    if (speakingRef.current) { stopMtssSpeech(); return; }
+    if (isMtssGlobalMuted()) return;
+    // Strictly static FERPA-safe guidance: never speaks student codes, scores, cut points, group names, or counts.
+    const tabHint = tab === 'screen'
+      ? tt('mtss.listen_screen', 'You are in the Screen tab. Paste student codes and scores with your team cut points to flag students for team review.')
+      : tab === 'groups'
+        ? tt('mtss.listen_groups', 'You are in the Groups tab. Review intervention groups and track check-ins locally on this device.')
+        : tt('mtss.listen_progress', 'You are in the Progress tab. Compare two screening windows to see how students moved across support bands.');
+    const text = [
+      tt('mtss.title', 'MTSS Triage') + '.',
+      tt('mtss.subtitle', 'Screening scores in, team-review flags out — your cut scores, your decisions, on this device.'),
+      tabHint,
+      tt('mtss.listen_privacy', 'Flags are prompts for team review, not automatic placements. No student names or scores are read aloud.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mtssMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenMtssReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
 
   return (
     <div
@@ -598,18 +731,24 @@ function MtssTriagePanel(props) {
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
-      onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget && typeof onClose === 'function') onClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) handleMtssClose(); }}
     >
-      <div ref={dialogRef} tabIndex={-1} data-help-key="mtss_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="mtss-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} data-help-key="mtss_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="mtss-title" aria-describedby="mtss-subtitle" onClick={(e) => e.stopPropagation()}>
         {/* Solid, not /95: the host dark theme restyles bg-slate-50 only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 id="mtss-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🧮</span> {tt('mtss.title', 'MTSS Triage')}</h2>
-              <p className="text-xs text-slate-600">{tt('mtss.subtitle', 'Screening scores in, team-review flags out — your cut scores, your decisions, on this device.')}</p>
+              <p id="mtss-subtitle" className="text-xs text-slate-600">{bt(tt('mtss.subtitle', 'Screening scores in, team-review flags out — your cut scores, your decisions, on this device.'))}</p>
             </div>
-            <button type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('mtss.close_aria', 'Close MTSS Triage')}>✕</button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {canOpenMtssReadingSettings && (
+                <button type="button" data-mtss-reading-settings="true" data-help-key="mtss_reading_settings" aria-haspopup="dialog" onClick={openMtssReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+              )}
+              <button type="button" data-mtss-listen="true" data-help-key="mtss_listen" aria-pressed={isSpeaking} onClick={toggleMtssSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
+              <button type="button" onClick={handleMtssClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('mtss.close_aria', 'Close MTSS Triage')}>✕</button>
+            </div>
           </div>
           <div role="tablist" aria-label={tt('mtss.tabs_aria', 'Triage sections')} className="flex gap-1 mt-2">
             {tabs.map((tb, tbIdx) => (
@@ -776,7 +915,7 @@ function MtssTriagePanel(props) {
                                 aria-pressed={allTierSelected}
                                 aria-label={(allTierSelected ? tt('mtss.unselect_tier_aria', 'Unselect all Tier') : tt('mtss.select_tier_aria', 'Select all Tier')) + ' ' + tier}
                                 onClick={() => toggleTierSelection(tier)}
-                                className={'shrink-0 min-h-11 px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (allTierSelected ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white/90 text-slate-800 border-slate-300 hover:bg-white')}
+                                className={'shrink-0 min-h-11 px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (allTierSelected ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100')}
                               >
                                 {allTierSelected ? tt('mtss.unselect_all', 'Unselect') : tt('mtss.select_all', 'Select all')}
                               </button>
@@ -795,7 +934,7 @@ function MtssTriagePanel(props) {
                                 <span className="ml-auto tabular-nums">{r.score}</span>
                               </li>
                             ))}
-                            {visibleRows.length === 0 && <li className="text-xs opacity-70">{normalizedBoardQuery ? tt('mtss.no_code_match', 'no match') : tt('mtss.tier_empty', 'none')}</li>}
+                            {visibleRows.length === 0 && <li className="text-xs text-slate-700 italic">{normalizedBoardQuery ? tt('mtss.no_code_match', 'no match') : tt('mtss.tier_empty', 'none')}</li>}
                           </ul>
                         </div>
                       );
@@ -932,7 +1071,7 @@ function MtssTriagePanel(props) {
                           <th scope="col" className="text-left p-1.5 text-slate-600">{tt('mtss.col_student', 'Student')}</th>
                           <th scope="col" className="p-1.5 text-slate-600">A</th>
                           <th scope="col" className="p-1.5 text-slate-600">B</th>
-                          <th scope="col" className="p-1.5 text-slate-600">Δ</th>
+                          <th scope="col" className="p-1.5 text-slate-600"><span aria-hidden="true">Δ</span><span className="sr-only">{tt('mtss.col_change', 'Change')}</span></th>
                           <th scope="col" className="p-1.5 text-slate-600">{tt('mtss.col_band', 'Band')}</th>
                         </tr>
                       </thead>

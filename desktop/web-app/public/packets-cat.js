@@ -74,8 +74,77 @@
     return typeof api.bilingualPack === 'function' ? api.bilingualPack(selectedHomeLang()) : null;
   }
 
+  function renderSetupBiPreview(pack) {
+    var sel = $('cat-lang');
+    var host = sel && sel.parentNode;
+    if (!host) return;
+    var box = $('cat-bi-preview');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'cat-bi-preview';
+      box.className = 'bi-preview';
+      box.setAttribute('data-bi-preview', '1');
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Preview of home-language directions');
+      host.appendChild(box);
+    }
+    box.textContent = '';
+    if (!pack) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var bar = document.createElement('div');
+    bar.className = 'bi-preview-bar';
+    var head = document.createElement('p');
+    head.className = 'bi-preview-head';
+    head.textContent = 'Offline directions students will see';
+    bar.appendChild(head);
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
+    copyBtn.setAttribute('data-copy-bi-note', '1');
+    copyBtn.textContent = 'Copy family note';
+    var copyPayload = [pack.name ? (pack.name + ' (' + pack.nativeName + ')') : pack.nativeName, pack.runNote || '', pack.doneNote || ''].filter(Boolean).join('\n');
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        copyBtn.textContent = 'Copied';
+        window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
+      };
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+      }
+    });
+    bar.appendChild(copyBtn);
+    box.appendChild(bar);
+    var item = document.createElement('div');
+    item.className = 'bi-preview-item';
+    item.setAttribute('lang', pack.code);
+    item.setAttribute('dir', pack.dir || 'ltr');
+    item.setAttribute('data-bi-preview-lang', pack.code);
+    var titleRow = document.createElement('div');
+    titleRow.className = 'bi-preview-title';
+    var strong = document.createElement('strong');
+    strong.textContent = (pack.name ? (pack.name + ' (' + pack.nativeName + ')') : pack.nativeName);
+    titleRow.appendChild(strong);
+    if (pack.dir === 'rtl') {
+      var badge = document.createElement('span');
+      badge.className = 'bi-preview-rtl';
+      badge.setAttribute('dir', 'ltr');
+      badge.textContent = 'RTL';
+      titleRow.appendChild(badge);
+    }
+    item.appendChild(titleRow);
+    var body = document.createElement('p');
+    body.className = 'bi-preview-copy';
+    body.textContent = pack.runNote || '';
+    item.appendChild(body);
+    box.appendChild(item);
+  }
+
   function syncBiUi() {
     var pack = currentBiPack();
+    renderSetupBiPreview(pack);
     var toggle = $('cat-bi-toggle');
     var runNote = $('cat-bi-run');
     var doneNote = $('cat-bi-done');
@@ -356,6 +425,8 @@
         ? ('Audio pool loaded (' + (pool.label || pool.poolId) + ', ' + pool.items.length + ' words across 8 skills, spoken by a computer voice) — zero network requests during the check.')
         : 'Could not load that audio pool.');
     }
+    syncBiUi();
+    syncReadinessBar();
   }
 
   function loadPoolById(poolId) {
@@ -572,7 +643,7 @@
       nextBox.appendChild(el('h3', '', 'Suggested next step: Tier ' + info.tier + ' — ' + info.name));
       var missedNote = sum.missedWords.length ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.') : '';
       nextBox.appendChild(el('p', '', info.description + ' Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote));
-      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(','));
+      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat';
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding tiers were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
@@ -744,6 +815,26 @@
     }
     showScreen('cat-setup');
     if (note && $('cat-setup-said')) $('cat-setup-said').textContent = note;
+    syncBiUi();
+    syncReadinessBar();
+  }
+
+  function syncReadinessBar(bytes) {
+    var handoff = window.AlloPacketHandoff;
+    var anchor = $('cat-save-offline') && $('cat-save-offline').parentNode;
+    if (!handoff || typeof handoff.renderReadinessBar !== 'function' || !anchor) return;
+    var start = Number(($('cat-start') && $('cat-start').value) || 3);
+    var modeEl = document.querySelector('input[name="cat-mode"]:checked');
+    var modeLabel = modeEl && modeEl.value === 'adult' ? 'Adult-led' : 'Student audio';
+    var homeLang = selectedHomeLang();
+    var poolNote = loadedPool && Array.isArray(loadedPool.items) ? (loadedPool.items.length + ' words') : 'Loading pool';
+    handoff.renderReadinessBar(anchor, {
+      bytes: bytes || 0,
+      homeLanguages: homeLang ? [homeLang] : [],
+      stationMode: !!($('cat-station-mode') && $('cat-station-mode').checked),
+      qrSealed: !!(autoQr && typeof autoQr.isOn === 'function' && autoQr.isOn()),
+      extra: 'Tier ' + start + ' \u00b7 ' + modeLabel + ' \u00b7 ' + poolNote,
+    });
   }
 
   function reopenBytes(bytes) {
@@ -781,17 +872,26 @@
     loadPoolIndex();
     var handoff = window.AlloPacketHandoff;
     if (handoff && typeof handoff.mountStep3AutoQrToggle === 'function' && $('cat-qr-anchor')) {
-      autoQr = handoff.mountStep3AutoQrToggle($('cat-qr-anchor'));
+      autoQr = handoff.mountStep3AutoQrToggle($('cat-qr-anchor'), { onChange: function () { syncReadinessBar(); } });
     }
     if (handoff && typeof handoff.mountBatchListHelper === 'function' && $('cat-batch-names')) {
       handoff.mountBatchListHelper($('cat-batch-names'), { maxNames: 40 });
     }
+    ['cat-start', 'cat-station-mode'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('change', function () { syncReadinessBar(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="cat-mode"]'), function (r) {
+      r.addEventListener('change', function () { syncReadinessBar(); });
+    });
     if ($('cat-lang')) {
       $('cat-lang').addEventListener('change', function () {
         biOn = true;
         syncBiUi();
+        syncReadinessBar();
       });
     }
+    syncBiUi();
+    syncReadinessBar();
     if ($('cat-bi-toggle')) {
       $('cat-bi-toggle').addEventListener('click', function () {
         biOn = !biOn;
@@ -868,8 +968,10 @@
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
           instructions: window.AlloPacketCheckDirections || null,
+          stationMode: !!($('cat-station-mode') && $('cat-station-mode').checked),
         });
         downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
+        syncReadinessBar(built.bytes);
         var extras = [];
         if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
         if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
@@ -1070,6 +1172,137 @@
       }
     });
 
+    if ($('forget')) {
+      $('forget').addEventListener('click', function () {
+        clearCodeName();
+        if ($('cat-start')) $('cat-start').value = '3';
+        if ($('cat-lang')) $('cat-lang').value = '';
+        if ($('cat-station-mode')) $('cat-station-mode').checked = false;
+        var stuRadio = document.querySelector('input[name="cat-mode"][value="student"]');
+        if (stuRadio) stuRadio.checked = true;
+        syncBiUi();
+        showScreen('cat-setup');
+        if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
+      });
+    }
+
+    function formatCatExaminerDirections() {
+      var modeRadio = document.querySelector('input[name="cat-mode"]:checked');
+      var modeVal = modeRadio ? modeRadio.value : 'student';
+      var startVal = ($('cat-start') && $('cat-start').value) || '3';
+      var poolTag = (loadedPool && (loadedPool.label || loadedPool.id)) || (($('cat-pool') && $('cat-pool').value) || 'pool-01');
+      var lines = [];
+      lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Tier ' + startVal + ', ' + poolTag + ')');
+      lines.push('Mode: ' + (modeVal === 'adult'
+        ? 'Adult-led oral reading mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], Z undo)'
+        : 'Student self-tap audio mode (hear spoken word and tap matching printed word, R repeat, 0.75x Slower available)'));
+      lines.push('Say to student: "You will see or hear words one at a time. Read or pick each word the best you can. Some words may feel easy and some may feel tricky, and that is okay."');
+      lines.push('Scoring guide: Adaptive check adjusts difficulty automatically up to 18 words. Record responses calmly without prompting letter sounds.');
+      var biPack = currentBiPack();
+      if (biPack && biPack.runNote) {
+        lines.push('Home language (' + (biPack.name || biPack.nativeName || biPack.code) + '): ' + biPack.runNote);
+      }
+      return lines.join('\n');
+    }
+    function mountCatDirectionsCopy() {
+      var beginBtn = $('cat-begin');
+      if (!beginBtn || !beginBtn.parentNode || $('cat-copy-directions')) return;
+      var btn = el('button', 'btn btn-text', 'Copy examiner directions');
+      btn.type = 'button';
+      btn.id = 'cat-copy-directions';
+      btn.setAttribute('data-copy-examiner-directions', '1');
+      btn.addEventListener('click', function () {
+        var text = formatCatExaminerDirections();
+        var onCopied = function () {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
+          if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Copied examiner directions to clipboard.';
+        };
+        var execFallback = function () {
+          try {
+            if (document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Could not copy examiner directions on this browser.';
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      beginBtn.parentNode.appendChild(btn);
+    }
+    function formatCatScoreSummary(sum) {
+      if (!sum) return '';
+      var who = selectedCodeName() || 'Student';
+      var lines = [];
+      lines.push('Word Reading CAT \u2014 ' + who + ' (' + sum.poolLabel + ')');
+      lines.push('Score: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) \u00b7 ' + api.tierLine(sum));
+      if (Array.isArray(sum.tiersChecked) && sum.tiersChecked.length) {
+        sum.tiersChecked.forEach(function (row) {
+          lines.push('- Tier ' + row.tier + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
+        });
+      }
+      if (sum.teachNext && sum.teachNext.info) {
+        var info = sum.teachNext.info;
+        var missedNote = Array.isArray(sum.missedWords) && sum.missedWords.length
+          ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.')
+          : '';
+        lines.push('Suggested next step: Tier ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote);
+      } else {
+        lines.push('Suggested next step: All checked decoding tiers were solid and quick.');
+      }
+      lines.push('Informal classroom progress check generated offline without AI.');
+      return lines.join('\n');
+    }
+    function mountCatScoreCopy() {
+      var printBtn = $('cat-print-summary');
+      var anchor = printBtn || $('cat-save-csv') || $('cat-save-json');
+      if (!anchor || !anchor.parentNode || $('cat-copy-summary')) return;
+      var btn = el('button', 'btn', 'Copy score summary');
+      btn.type = 'button';
+      btn.id = 'cat-copy-summary';
+      btn.setAttribute('data-copy-score-summary', '1');
+      btn.addEventListener('click', function () {
+        var text = formatCatScoreSummary(lastSummary);
+        if (!text) return;
+        var onCopied = function () {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy score summary'; }, 2000);
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Copied score summary to clipboard.';
+        };
+        var execFallback = function () {
+          try {
+            if (document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Could not copy score summary on this browser.';
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    }
+    mountCatDirectionsCopy();
+    mountCatScoreCopy();
     checkHandoff();
   }
 

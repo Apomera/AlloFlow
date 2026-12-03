@@ -196,6 +196,11 @@ describe('Wave 16 — Parallel CBM-Maze Benchmark Forms (A-DD) & Canonical IDs',
     w.eval(read('packets-maze.js'));
     if (d.readyState === 'loading') d.dispatchEvent(new w.Event('DOMContentLoaded'));
 
+    // 2026-12-02: Maze defaults to 1 readability band (30 forms) on load; clicking All expands all 150 forms.
+    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(30);
+    const allPill = d.querySelector('[data-band-filter="all"]');
+    expect(allPill).toBeTruthy();
+    allPill.click();
     expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(150);
     const hiloPill = d.querySelector('[data-band-filter="hilo-6-12"]');
     expect(hiloPill).toBeTruthy();

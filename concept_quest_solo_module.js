@@ -429,6 +429,14 @@
     return preview;
   }
 
+  function stripKeyMarker(value) {
+    if (typeof value !== 'string') return '';
+    return value
+      .replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '')
+      .replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '')
+      .trim();
+  }
+
   function normalizeQuestion(question, index, strings, preserveSource) {
     question = question || {};
     var questionText = preserveSource ? sourceQuestionText : draftQuestionText;
@@ -449,8 +457,10 @@
       prompt: questionText(question.question || question.prompt || question.text, textFromStrings(strings, 'question_default'), 500),
       options: options,
       correctIndex: correctIndex,
-      explanation: questionText(question.explanation || question.feedback || question.rationale, textFromStrings(strings, 'explanation_default'), 500)
+      explanation: stripKeyMarker(questionText(question.explanation || question.feedback || question.rationale, textFromStrings(strings, 'explanation_default'), 500)) || textFromStrings(strings, 'explanation_default')
     };
+    var hintRaw = question.hint || (Array.isArray(question.hintSteps) ? question.hintSteps[0] : '');
+    if (typeof hintRaw === 'string' && hintRaw.trim()) normalized.hint = stripKeyMarker(questionText(hintRaw, '', 300));
     if (preserveSource) {
       normalized.question_en = sourceQuestionText(question.question_en);
       normalized.imageUrl = sourceQuestionText(question.imageUrl);
@@ -480,6 +490,8 @@
     if (!sourceQuestions.length) throw new Error(textFromStrings(strings, 'source_questions_required'));
     var assessmentItems = sourceEntries.map(function(entry) { return Object.assign({}, normalizeQuestion(entry.question, entry.sourceIndex, strings, true), { sourceIndex: entry.sourceIndex }); });
     var title = cleanText(options.title, textFromStrings(strings, 'session_default_title'), 100);
+    var usedNames = Object.create(null);
+    var roomFlavor = ['', 'Trail', 'Lock', 'Vault', 'Chamber', 'Bridge', 'Sanctum', ''];
     var rooms = ROOM_LAYOUT.map(function(position, index) {
       var source = sourceQuestions[index % sourceQuestions.length];
       var kind = ROOM_KINDS[index];
@@ -494,9 +506,15 @@
       for (var challengeOffset = 0; challengeOffset < challengeCount; challengeOffset++) {
         challenges.push(sourceChallengePreview(assessmentItems[(index + challengeOffset) % assessmentItems.length]));
       }
+      var baseName = index === 0 ? textFromStrings(strings, 'room_scholar_base') : (kind === 'boss' ? textFromStrings(strings, 'room_mastery_gate') : conceptLabel(source, index, strings));
+      var roomName = baseName;
+      if (index > 0 && kind !== 'boss' && usedNames[baseName.toLowerCase()]) {
+        roomName = cleanText(baseName + ' (' + (roomFlavor[index] || ('Area ' + (index + 1))) + ')', baseName, 72);
+      }
+      usedNames[roomName.toLowerCase()] = true;
       return {
         id: 'room-' + (index + 1),
-        name: index === 0 ? textFromStrings(strings, 'room_scholar_base') : (kind === 'boss' ? textFromStrings(strings, 'room_mastery_gate') : conceptLabel(source, index, strings)),
+        name: roomName,
         emoji: ROOM_EMOJIS[index],
         x: position.x,
         y: position.y,
@@ -622,9 +640,14 @@
     var supportHeal = 0;
     var supportShield = 0;
     var correctAbilityIds = [];
+    var optionCounts = Array.isArray(challenge.options) ? challenge.options.map(function() { return 0; }) : [];
+    var assistCounts = { clarify: 0, guard: 0, encourage: 0 };
     Object.keys(actions || {}).sort().forEach(function(uid) {
       var action = actions[uid] || {};
       var ability = ABILITIES.find(function(entry) { return entry.id === action.abilityId; }) || ABILITIES[0];
+      if (Number.isInteger(action.answerIndex) && action.answerIndex >= 0 && action.answerIndex < optionCounts.length) {
+        optionCounts[action.answerIndex] += 1;
+      }
       var isCorrect = action.answerIndex === challenge.correctIndex;
       total += 1;
       if (isCorrect) {
@@ -651,12 +674,15 @@
       if (supportId === 'clarify' && actions[targetUid].answerIndex !== challenge.correctIndex) {
         damage += 1;
         assistedCount += 1;
+        assistCounts.clarify += 1;
       } else if (supportId === 'guard') {
         supportShield += 1;
         assistedCount += 1;
+        assistCounts.guard += 1;
       } else if (supportId === 'encourage') {
         supportHeal += 1;
         assistedCount += 1;
+        assistCounts.encourage += 1;
       }
     });
     var combo = Array.from(new Set(correctAbilityIds)).length >= 3;
@@ -752,7 +778,7 @@
         return { uid: uid, correct: actions[uid].answerIndex === challenge.correctIndex, peerSupportReceived: peerSupportReceived };
       });
     }
-    return { quest: Object.assign({}, quest, bank ? { assessmentBank: bank } : {}, quest.solo ? {} : { learningTotals: addLearningRound(learningTotals(quest), roundRecord, quest) }, {
+    return { quest: Object.assign({}, quest, bank ? { assessmentBank: bank, coverageSummary: { total: bank.items.length, attempted: bank.items.length - remaining, remaining: remaining } } : {}, quest.solo ? {} : { learningTotals: addLearningRound(learningTotals(quest), roundRecord, quest) }, {
       rooms: rooms,
       phase: phase,
       gmUndo: null,
@@ -762,21 +788,27 @@
       sigils: sigils,
       lastRound: {
         turn: quest.turn,
+        concept: challenge.concept || room.concept,
         prompt: challenge.prompt,
+        options: Array.isArray(challenge.options) ? challenge.options.slice() : [],
+        correctIndex: Number.isInteger(challenge.correctIndex) ? challenge.correctIndex : null,
+        optionCounts: optionCounts,
         correctAnswer: Array.isArray(challenge.options) ? challenge.options[challenge.correctIndex] : undefined,
         correct: correct,
         total: total,
         damage: damage,
         incoming: Math.max(0, incoming - absorbed),
+        enemyDefeated: enemyDefeated,
         combo: combo,
         synergyCount: synergyCount,
         assistedCount: assistedCount,
+        assists: assistCounts,
         encounterRule: encounterRule,
-        explanation: (Number.isInteger(challenge.sourceIndex) ? sourceQuestionText : draftQuestionText)(challenge.explanation, questText(quest, 'explanation_discuss'), 500)
+        explanation: stripKeyMarker((Number.isInteger(challenge.sourceIndex) ? sourceQuestionText : draftQuestionText)(challenge.explanation, questText(quest, 'explanation_discuss'), 500)) || questText(quest, 'explanation_discuss')
       },
       roundHistory: (quest.roundHistory || []).concat([roundRecord]).slice(-24),
       log: (quest.log || []).concat([{ id: 'log-' + Date.now() + '-' + (++logSequence), turn: quest.turn + 1, text: text + (enemyDefeated && room.kind !== 'boss' ? ' ' + questText(quest, 'round_sigil_log') : '') }]).slice(-30)
-    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, encounterRule: encounterRule } };
+    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, assists: assistCounts, optionCounts: optionCounts, encounterRule: encounterRule } };
   }
 
   function gmSnapshot(quest) {
@@ -813,7 +845,17 @@
     if (effect.type === 'shield') party.shield = clamp((party.shield || 0) + clamp(effect.amount, 1, 3), 0, 8);
     if (effect.type === 'clue') {
       var room = getRoom(quest, quest.currentRoomId);
-      activeEvent.description = (room && room.challenge && room.challenge.explanation) || questText(quest, 'clue_evidence');
+      var ch = room && room.challenge;
+      var clueText = '';
+      if (ch && typeof ch.hint === 'string' && ch.hint.trim()) {
+        clueText = stripKeyMarker(ch.hint);
+      } else if (ch && Array.isArray(ch.options) && ch.options.length >= 3 && Number.isInteger(ch.correctIndex) && ch.correctIndex >= 0 && ch.correctIndex < ch.options.length) {
+        var wrongIdx = (ch.correctIndex + 1) % ch.options.length;
+        clueText = 'Concept focus (' + (ch.concept || room.concept || 'Lesson') + '): You can rule out "' + ch.options[wrongIdx] + '" — compare the remaining choices against your lesson evidence.';
+      } else {
+        clueText = (ch && (ch.concept || room.concept) ? 'Concept focus (' + (ch.concept || room.concept) + '): ' : '') + questText(quest, 'clue_evidence');
+      }
+      activeEvent.description = clueText;
     }
     var phase = recoveredPhase(quest, party);
     return { quest: Object.assign({}, quest, {
@@ -965,6 +1007,30 @@
       var entry = conceptTotals[key];
       return Object.assign({}, entry, { accuracy: entry.total ? Math.round((entry.correct / entry.total) * 100) : 0 });
     }).sort(function(a, b) { return a.accuracy - b.accuracy || a.concept.localeCompare(b.concept); });
+    var bank = classAssessmentBank(quest);
+    var missedQuestions = [];
+    if (bank && bank.attempts && typeof bank.attempts === 'object') {
+      bank.items.forEach(function(item) {
+        var key = String(item.sourceIndex);
+        if (!_hasOwn(bank.attempts, key) || !bank.attempts[key] || !bank.attempts[key].total) return;
+        var stat = bank.attempts[key];
+        var acc = Math.round((stat.correct / stat.total) * 100);
+        if (acc < 70) {
+          missedQuestions.push({
+            sourceIndex: item.sourceIndex,
+            concept: item.concept,
+            prompt: item.prompt,
+            correctAnswer: Array.isArray(item.options) ? item.options[item.correctIndex] : '',
+            explanation: stripKeyMarker(item.explanation || ''),
+            correct: stat.correct,
+            total: stat.total,
+            accuracy: acc
+          });
+        }
+      });
+      missedQuestions.sort(function(a, b) { return a.accuracy - b.accuracy || a.sourceIndex - b.sourceIndex; });
+    }
+    var needsReviewList = conceptBreakdown.filter(function(entry) { return entry.accuracy < 70; });
     return {
       outcome: quest && quest.phase === 'complete' ? 'victory' : (quest && quest.phase === 'defeat' ? 'regroup' : 'in-progress'),
       coverage: coverage(quest),
@@ -982,7 +1048,9 @@
       sigils: (quest && Array.isArray(quest.sigils) ? quest.sigils : []).slice(),
       conceptsCleared: totals.conceptsCleared,
       conceptBreakdown: conceptBreakdown,
-      needsReview: conceptBreakdown.length && conceptBreakdown[0].accuracy < 70 ? conceptBreakdown[0] : null,
+      needsReview: needsReviewList.length ? needsReviewList[0] : null,
+      needsReviewList: needsReviewList,
+      missedQuestions: missedQuestions,
       strongestConcept: conceptBreakdown.length ? conceptBreakdown[conceptBreakdown.length - 1] : null,
       learnerEvidence: Object.keys(totals.learners || {}).map(function(uid) { var row = Object.assign({}, totals.learners[uid]); delete row.seen; return row; }),
       learnerHistoryComplete: totals.learnerHistoryComplete === true
@@ -1178,6 +1246,8 @@
       item.correctIndex = indexFor(item.options, item.correctAnswer, item.correctIndex);
       item.concept = text(item.conceptLabel || item.concept || item.standard || item.topic || item.skill || item.category || 'Question ' + (sourceIndex + 1));
       item.explanation = isAnswerKeyDisputed(item) ? '' : text(item.keyCheck && item.keyCheck.checkedKey != null && text(item.keyCheck.checkedKey) !== text(item.correctAnswer) ? item.explanation || item.feedback || item.rationale : item.factCheck || item.explanation || item.feedback || item.rationale);
+      item.hint = isAnswerKeyDisputed(item) ? '' : text(item.hint);
+      item.hintSteps = isAnswerKeyDisputed(item) || !Array.isArray(item.hintSteps) ? [] : item.hintSteps.map(text).filter(Boolean).slice(0, 3);
       item.imageUrl = text(item.imageUrl);
       item.imageAltText = text(item.imageAltText);
       item.optionImageUrls = Array.isArray(item.optionImageUrls) ? item.optionImageUrls : [];
@@ -1222,17 +1292,64 @@
     if (item.soloPartialCredit === false && score !== maximum) score = 0;
     return Object.assign({ complete: true, correct: score === maximum, gradable: true, status: score === maximum ? 'correct' : score > 0 ? 'partially-correct' : 'incorrect', score: score, maxScore: maximum }, parts || {});
   }
+  function validUnitSuffix(unit) {
+    if (!unit) return true;
+    return /^[a-zA-Z%°µμ$€£¥\u00B2\u00B3\u2103\u2109'"\u00C0-\u024F\u0370-\u03FF]/u.test(unit) && !/[=+()]/.test(unit);
+  }
   function parseNumeric(raw) {
     var value = text(raw).trim().slice(0, 500).replace(/,/g, '');
-    var fraction = value.match(/^([+-]?\d+)\s*\/\s*(\d+)(?:\s+(.+))?$/);
+    var fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)(?:\s+(.+))?$/);
     if (fraction) {
       var denom = Number(fraction[2]);
       if (denom === 0) return null;
+      var fracUnit = text(fraction[3]).trim();
+      if (!validUnitSuffix(fracUnit)) return null;
       var q = Number(fraction[1]) / denom;
-      return Number.isFinite(q) ? { value: q, unit: text(fraction[3]).trim() } : null;
+      return Number.isFinite(q) ? { value: q, unit: fracUnit } : null;
     }
     var decimal = value.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?:\s*(.*))?$/i);
-    return decimal && Number.isFinite(Number(decimal[1])) ? { value: Number(decimal[1]), unit: text(decimal[2]).trim() } : null;
+    if (!decimal || !Number.isFinite(Number(decimal[1]))) return null;
+    var decUnit = text(decimal[2]).trim();
+    if (!validUnitSuffix(decUnit)) return null;
+    return { value: Number(decimal[1]), unit: decUnit };
+  }
+  function soloClue(item) {
+    if (!item || typeof item !== 'object' || isAnswerKeyDisputed(item)) return [];
+    var stripTag = function(s) {
+      return text(s).replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '').replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '').trim();
+    };
+    var steps = [];
+    var authored = [item.hint].concat(Array.isArray(item.hintSteps) ? item.hintSteps : []).map(stripTag).filter(Boolean);
+    authored.forEach(function(step) { if (steps.indexOf(step) < 0) steps.push(step); });
+    if (item.type === 'mcq' && Array.isArray(item.options) && item.options.length >= 3 && Number.isInteger(item.correctIndex) && item.correctIndex >= 0 && item.correctIndex < item.options.length) {
+      var elim = item.options[(item.correctIndex + 1) % item.options.length];
+      if (elim) steps.push('Process of elimination: You can rule out "' + elim + '" — compare the remaining choices against your lesson evidence.');
+    } else if (item.type === 'multi-select') {
+      var expCount = correctMultiIndices(item).length;
+      if (expCount > 0) steps.push('Look for exactly ' + expCount + ' choice' + (expCount === 1 ? '' : 's') + ' supported by the lesson.');
+    } else if (item.type === 'numeric-response') {
+      steps.push(item.unit ? 'Check both your calculated value and the unit (' + text(item.unit) + ').' : 'Estimate the ballpark value first, then verify your calculation step by step.');
+    } else if (item.type === 'sequence-sense') {
+      steps.push('Check each neighboring pair of steps to see which step breaks the logical progression, then confirm the rule that orders them.');
+    } else if (item.type === 'relation-mismatch') {
+      steps.push('Identify the shared relationship connecting most pairs, then spot the one pair that breaks that rule.');
+    } else if (item.type === 'answer-evidence') {
+      steps.push('Pick the claim that matches the lesson first, then check which evidence statement directly supports that specific claim.');
+    } else if (!steps.length) {
+      steps.push('Focus on the concept "' + text(item.concept || 'this lesson') + '" and anchor your answer to a concrete detail from the source.');
+    }
+    return steps.slice(0, 3);
+  }
+  function useItem(base, quest, itemIndex) {
+    if (!base || typeof base.useItem !== 'function' || !quest || !Array.isArray(quest.inventory)) return error(quest, 'That item cannot be used right now.');
+    var itemObj = quest.inventory[Number(itemIndex)];
+    var outcome = base.useItem(quest, itemIndex);
+    if (outcome.error || !itemObj || !itemObj.effect || itemObj.effect.type !== 'clue') return outcome;
+    var activeItem = currentItem(quest);
+    var clues = soloClue(activeItem);
+    var clueDesc = clues.length ? clues[0] : 'Re-read the prompt carefully and match each detail to the lesson evidence.';
+    var nextEvent = Object.assign({}, outcome.quest.activeEvent, { description: clueDesc });
+    return Object.assign({}, outcome, { quest: Object.assign({}, outcome.quest, { activeEvent: nextEvent }) });
   }
   function unitNorm(value) { return norm(value).replace(/\./g, ''); }
   function grade(item, response) {
@@ -1398,11 +1515,18 @@
     var currentIndex = cursor;
     if (cursor >= quest.solo.bank.length) {
       var retryIndices = quest.solo.bank.map(function(entry, index) { var k = String(entry.sourceIndex); var attempt = hasOwn.call(attempts, k) ? attempts[k] : null; return attempt && attempt.lastCorrect === false ? index : -1; }).filter(function(index) { return index >= 0; });
+      if (!retryIndices.length) retryIndices = quest.solo.bank.map(function(entry, index) { var k = String(entry.sourceIndex); var attempt = hasOwn.call(attempts, k) ? attempts[k] : null; return attempt && attempt.selfReview === 'needs-practice' ? index : -1; }).filter(function(index) { return index >= 0; });
       if (!retryIndices.length) retryIndices = quest.solo.bank.map(function(_, index) { return index; });
       currentIndex = retryIndices[repeatCursor % retryIndices.length];
       repeatCursor += 1;
     }
-    var record = { sourceIndex: item.sourceIndex, type: item.type, roomId: room.id, roomKind: room.kind, turn: quest.turn, response: copy(action.response), status: evaluated.status, correct: evaluated.correct, gradable: evaluated.gradable, firstAttempt: firstAttempt, score: evaluated.score, maxScore: evaluated.maxScore, answerGuide: answerGuide(item), prompt: item.prompt, concept: item.concept, explanation: item.explanation, damage: damage, incoming: incoming, xp: evaluated.gradable ? party.xp - quest.party.xp : 0, selfReview: evaluated.selfReview || null, enemyDefeated: enemy.hp === 0, encounterRule: encounterRule, regrouped: regrouped };
+    var details = null;
+    if (item.type === 'multi-select') details = { selectedCorrect: evaluated.selectedCorrect, selectedWrong: evaluated.selectedWrong, expectedCount: correctMultiIndices(item).length };
+    else if (item.type === 'numeric-response') details = { valueCorrect: evaluated.valueCorrect, unitCorrect: evaluated.unitCorrect, hasUnit: !!(item.unit || (Array.isArray(item.acceptableUnits) && item.acceptableUnits.length)) };
+    else if (item.type === 'sequence-sense') details = { step1Correct: evaluated.step1Correct, step2Correct: evaluated.step2Correct, arrangeCorrect: evaluated.arrangeCorrect, step3Correct: evaluated.step3Correct };
+    else if (item.type === 'relation-mismatch') details = { step1Correct: evaluated.step1Correct, step2Correct: evaluated.step2Correct };
+    else if (item.type === 'answer-evidence') details = { answerCorrect: evaluated.answerCorrect, evidenceCorrect: evaluated.evidenceCorrect };
+    var record = { sourceIndex: item.sourceIndex, type: item.type, roomId: room.id, roomKind: room.kind, turn: quest.turn, response: copy(action.response), status: evaluated.status, correct: evaluated.correct, gradable: evaluated.gradable, firstAttempt: firstAttempt, score: evaluated.score, maxScore: evaluated.maxScore, details: details, answerGuide: answerGuide(item), prompt: item.prompt, concept: item.concept, explanation: item.explanation, damage: damage, incoming: incoming, xp: evaluated.gradable ? party.xp - quest.party.xp : 0, selfReview: evaluated.selfReview || null, enemyDefeated: enemy.hp === 0, encounterRule: encounterRule, regrouped: regrouped };
     var history = (Array.isArray(quest.solo.history) ? quest.solo.history : []).concat([record]);
     var solo = Object.assign({}, quest.solo, { cursor: cursor, currentIndex: currentIndex, repeatCursor: repeatCursor, attempts: attempts, history: history });
     var lastRound = Object.assign({}, next.lastRound, record, { correctAnswer: record.answerGuide, total: evaluated.gradable ? 1 : 0 });
@@ -1442,7 +1566,7 @@
     var breakdown = Object.keys(groups).map(function(key) { var entry = groups[key]; return Object.assign({}, entry, { accuracy: entry.total ? Math.round(100 * entry.correct / entry.total) : null, firstAttemptAccuracy: entry.total ? Math.round(100 * entry.firstCorrect / entry.total) : null }); });
     return Object.assign({}, summary, { outcome: quest && quest.phase === 'complete' ? 'victory' : quest && quest.phase === 'defeat' ? 'regroup' : 'in-progress', rounds: history.length, history: history, conceptBreakdown: breakdown, sigils: quest && Array.isArray(quest.sigils) ? quest.sigils : [], missedItems: summary.missedItems });
   }
-  return Object.freeze({ VERSION: 1, TYPES: TYPES, isAnswerKeyDisputed: isAnswerKeyDisputed, normalizeItems: normalizeItems, initialResponse: initialResponse, answerGuide: answerGuide, parseNumeric: parseNumeric, grade: grade, currentItem: currentItem, createSession: createSession, resolveTurn: resolveTurn, travel: travel, coverage: coverage, createDebrief: createDebrief });
+  return Object.freeze({ VERSION: 1, TYPES: TYPES, isAnswerKeyDisputed: isAnswerKeyDisputed, normalizeItems: normalizeItems, initialResponse: initialResponse, answerGuide: answerGuide, parseNumeric: parseNumeric, grade: grade, soloClue: soloClue, useItem: useItem, currentItem: currentItem, createSession: createSession, resolveTurn: resolveTurn, travel: travel, coverage: coverage, createDebrief: createDebrief });
 });
 
   /* Local-only, account-scoped save slots for Solo Concept Quest. No network writes. */
@@ -1737,7 +1861,9 @@ const ConceptQuestSoloGMHelpers = (() => {
       if (!question || typeof question !== 'object') return '';
       if (Number.isInteger(index)) referenced.add(index);
       const concept = question.conceptLabel || question.concept || question.topic;
-      const explanation = resolved ? question.factCheck || question.explanation || question.feedback || question.rationale : '';
+      const disputed = !!window.AlloModules?.ConceptQuestSoloEngine?.isAnswerKeyDisputed?.(question);
+      const rawExp = resolved && !disputed ? question.factCheck || question.explanation || question.feedback || question.rationale : '';
+      const explanation = typeof rawExp === 'string' ? rawExp.replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '').replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '').trim() : '';
       return clean([concept, question.question || question.prompt, explanation].filter(value => typeof value === 'string').join('\n'), 3200);
     };
     // Keep the relevant late-bank question visible in bounded AI context without
@@ -1887,15 +2013,24 @@ const ConceptQuestSoloGMHelpers = (() => {
     const prose = [raw.narrative, raw.feedback, raw.character?.dialogue, raw.memory, ...raw.choices.flatMap(item => [item.label, item.prompt]), evidence].filter(Boolean).join(' ').normalize('NFC').toLocaleLowerCase();
     if (/<\/?(?:script|iframe|img|a|div|button)\b|javascript:/.test(prose)) throw new Error('invalid-response');
     if (/\b(?:you|your party|your character|the party)\s+(?:have\s+|has\s+)?(?:gain(?:ed)?|earn(?:ed)?|receiv(?:e|ed)|recover(?:ed)?|restor(?:e|ed)|lose|lost)\s+(?:\d+|an?|some|more)\s+(?:(?:extra|bonus|new)\s+)?(?:xp|experience|hp|health|shields?|sigils?|items?|coins?|gold|points|rewards?)\b/i.test(prose)) throw new Error('invented-effect');
-    if (!ctx.attempted && ctx.quest?.phase === 'battle') {
+    if (!ctx.attempted && ['battle', 'explore'].includes(ctx.quest?.phase)) {
       if (/correct (?:answer|option|choice)\s*(?:is|:)|choose (?:option|answer|choice)\s*[a-f0-9]\b/.test(prose)) throw new Error('answer-reveal');
-      const rawCandidates = [...(ctx.room?.challenge?.options || []), ...(ctx.room?.challenge?.answerOptions || []), ...(ctx.room?.challenge?.evidenceOptions || []), ...(ctx.room?.challenge?.principleOptions || []), ...(ctx.room?.challenge?.candidatePartners || []), ...(Array.isArray(ctx.room?.challenge?.acceptableAlternatives) ? ctx.room.challenge.acceptableAlternatives : []), ctx.room?.challenge?.expectedFill, ctx.room?.challenge?.expectedAnswer, ctx.room?.challenge?.correctAnswer, ctx.room?.challenge?.correctEvidence, ctx.room?.challenge?.orderingPrinciple, ctx.room?.challenge?.correctPartnerForWrong, ctx.room?.challenge?.correctValue != null ? String(ctx.room.challenge.correctValue) : null, ctx.room?.challenge?.expectedNumber != null ? String(ctx.room.challenge.expectedNumber) : null];
+      const ch = ctx.room?.challenge || {};
+      const wrongPair = Array.isArray(ch.pairs) && Number.isInteger(ch.wrongPairIndex) ? ch.pairs[ch.wrongPairIndex] : null;
+      const rawCandidates = [...(ch.options || []), ...(ch.answerOptions || []), ...(ch.evidenceOptions || []), ...(ch.principleOptions || []), ...(ch.candidatePartners || []), ...(ch.items || []), ...(Array.isArray(ch.acceptableAlternatives) ? ch.acceptableAlternatives : []), wrongPair?.left, wrongPair?.right, ch.expectedFill, ch.expectedAnswer, ch.correctAnswer, ch.correctEvidence, ch.orderingPrinciple, ch.correctPartnerForWrong, ch.correctValue != null ? String(ch.correctValue) : null, ch.expectedNumber != null ? String(ch.expectedNumber) : null];
       for (const option of rawCandidates) {
         const extracted = typeof option === 'string' ? option : option && typeof option === 'object' ? option.text || option.label || '' : '';
         const text = String(extracted || '').normalize('NFC').trim().toLocaleLowerCase();
         if (text.length < 3) continue;
         const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         if (new RegExp('(^|[^\\p{L}\\p{N}])' + escaped + '($|[^\\p{L}\\p{N}])', 'u').test(prose)) throw new Error('answer-reveal');
+      }
+      const exactShortAnswers = [Array.isArray(ch.options) && Number.isInteger(ch.correctIndex) ? ch.options[ch.correctIndex] : null, ch.expectedFill, ch.expectedAnswer, ch.correctAnswer, ch.correctValue != null ? String(ch.correctValue) : null, ch.expectedNumber != null ? String(ch.expectedNumber) : null].map(v => typeof v === 'string' ? v : v && typeof v === 'object' ? v.text || v.label || '' : '').map(v => String(v || '').normalize('NFC').trim().toLocaleLowerCase()).filter(v => v.length > 0 && v.length < 3);
+      for (const shortAns of exactShortAnswers) {
+        const escaped = shortAns.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp('(?:answer|value|result|choice|option|equals|pick|select|choose|is)\\s*[:=]?\\s*["\']?' + escaped + '["\']?(?:$|[^\\p{L}\\p{N}])|["\']' + escaped + '["\']', 'u').test(prose)) {
+          throw new Error('answer-reveal');
+        }
       }
     }
     return {
@@ -1913,7 +2048,8 @@ const ConceptQuestSoloGMHelpers = (() => {
   function fallback(ctx, previous, action, translate) {
     const tr = translate || ((_key, text) => text);
     const terminal = ['complete', 'defeat'].includes(ctx.quest?.phase);
-    const narrative = ctx.quest?.phase === 'complete' ? tr('solo_gm_fallback_complete', 'The final misconception has been defeated. Think back to the evidence and ideas that helped you reach this point.') : ctx.quest?.phase === 'defeat' ? tr('solo_gm_fallback_defeat', 'This is a moment to regroup. Review the last question and choose one idea to strengthen before your next adventure.') : ctx.quest?.phase === 'battle' ? tr('solo_gm_fallback_battle', 'A misconception stands in your path. Investigate the lesson evidence, prepare your explanation, and use the question controls when you are ready.') : tr('solo_gm_fallback_explore', 'Study the connected paths and decide what to investigate next. Use the lesson ideas to guide your journey.');
+    const conceptFocus = clean(ctx.room?.challenge?.concept || ctx.room?.concept || '', 80);
+    const narrative = ctx.quest?.phase === 'complete' ? tr('solo_gm_fallback_complete', 'The final misconception has been defeated. Think back to the evidence and ideas that helped you reach this point.') : ctx.quest?.phase === 'defeat' ? tr('solo_gm_fallback_defeat', 'This is a moment to regroup. Review the last question and choose one idea to strengthen before your next adventure.') : ctx.quest?.phase === 'battle' ? tr('solo_gm_fallback_battle', 'A misconception stands in your path. Investigate the lesson evidence, prepare your explanation, and use the question controls when you are ready.') + (conceptFocus ? ' Focus: ' + conceptFocus + '.' : '') : tr('solo_gm_fallback_explore', 'Study the connected paths and decide what to investigate next. Use the lesson ideas to guide your journey.');
     const feedback = action?.intent === 'explain' ? tr('solo_gm_fallback_explain', 'Check your explanation against the lesson. Identify one supporting detail, then explain how it supports your idea.') : action?.intent === 'talk' ? tr('solo_gm_fallback_talk', 'Your guide invites you to name the idea you want to understand. Ask what evidence could help you test it.') : action ? tr('solo_gm_fallback_investigate', 'Look for a detail in the lesson that connects to this location. Describe what you notice and why it might matter.') : '';
     return {
       narrative,
@@ -1950,19 +2086,24 @@ const ConceptQuestSoloGMHelpers = (() => {
       intent: action.intent,
       turn: ctx.quest?.turn || 0
     });
-    entries.push({
-      role: 'gm',
-      text: clean([response.narrative, response.character?.dialogue, response.feedback].filter(Boolean).join('\n'), 900),
-      intent: 'narrate',
-      turn: ctx.quest?.turn || 0
-    });
+    const gmText = clean([response.narrative, response.character?.dialogue, response.feedback].filter(Boolean).join('\n'), 900);
+    const prevHistory = Array.isArray(previous?.history) ? previous.history : [];
+    const lastEntry = prevHistory[prevHistory.length - 1];
+    if (action?.text || origin !== 'scripted' || !lastEntry || lastEntry.role !== 'gm' || lastEntry.text !== gmText) {
+      entries.push({
+        role: 'gm',
+        text: gmText,
+        intent: 'narrate',
+        turn: ctx.quest?.turn || 0
+      });
+    }
     return sanitizeState({
       ...response,
       version: 1,
       scope: ctx.scope,
       sceneKey: ctx.sceneKey,
       origin,
-      history: [...(previous?.history || []), ...entries].slice(-LIMITS.history)
+      history: [...prevHistory, ...entries].slice(-LIMITS.history)
     }, ctx.scope);
   }
   return {
@@ -1980,7 +2121,9 @@ function _cqGmAiUsable(fn) {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn);
   } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true));
+  const qr = typeof window !== 'undefined' ? window.__alloQrStudentMode : false;
+  const qrBlocked = qr === true || qr && typeof qr === 'object' && qr.active === true && qr.allowAi !== true;
+  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked));
 }
 function ConceptQuestSoloGM({
   quest,
@@ -1991,7 +2134,9 @@ function ConceptQuestSoloGM({
   gmState,
   onChange,
   enabled,
-  onEnabledChange
+  onEnabledChange,
+  paused = false,
+  hidden = false
 }) {
   // Narration uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || {
@@ -2023,7 +2168,7 @@ function ConceptQuestSoloGM({
   const current = helpers.sanitizeState(gmState, ctx.scope);
   const hasProvider = _cqGmAiUsable(callGemini);
   const aiEnabled = enabled !== false && hasProvider;
-  const SetupNotice = typeof window !== 'undefined' && window.AlloModules?.AlloAiSetupNotice ? window.AlloModules.AlloAiSetupNotice : null;
+  const SetupNotice = typeof window !== 'undefined' ? window.AlloModules?.AlloAiSetupNotice || window.AlloAiSetupNotice || null : null;
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [intent, setIntent] = React.useState('investigate');
@@ -2115,10 +2260,11 @@ function ConceptQuestSoloGM({
     invalidate();
     setBusy(false);
     setFailed(false);
+    if (paused) return invalidate;
     const existing = helpers.sanitizeState(previousRef.current, ctx.scope);
     if (quest && (!existing || existing.sceneKey !== ctx.sceneKey || aiEnabled && existing.origin !== 'ai')) run(null);
     return invalidate;
-  }, [ctx.scope, ctx.sceneKey, callGemini, aiEnabled]);
+  }, [ctx.scope, ctx.sceneKey, callGemini, aiEnabled, paused]);
   React.useEffect(() => {
     setDraft('');
     retryRef.current = null;
@@ -2136,6 +2282,10 @@ function ConceptQuestSoloGM({
   const transcript = history.slice(0, current?.sceneKey === ctx.sceneKey && history[history.length - 1]?.role === 'gm' ? -1 : undefined);
   const controls = 'min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
   if (!quest) return null;
+  if (hidden) return /*#__PURE__*/React.createElement("div", {
+    hidden: true,
+    "aria-hidden": "true"
+  });
   return /*#__PURE__*/React.createElement("section", {
     "data-concept-quest-solo-gm": "true",
     "aria-label": tr('solo_gm_title', 'Game master'),
@@ -2283,6 +2433,8 @@ function ConceptQuestSoloQuestion({
   disabled,
   guideOpen,
   onGuideOpen,
+  legend,
+  isReviewRound = false,
   t
 }) {
   const safeResponse = response && typeof response === 'object' ? response : {};
@@ -2299,13 +2451,16 @@ function ConceptQuestSoloQuestion({
   const uid = React.useId();
   const [reorderNotice, setReorderNotice] = React.useState('');
   const orderListRef = React.useRef(null);
+  const pendingMoveFocusRef = React.useRef(null);
   const update = patch => onChange({
     ...safeResponse,
     ...patch
   });
   const type = item.type || 'mcq';
-  const keyUnderReview = !!window.AlloModules.ConceptQuestSoloEngine.isAnswerKeyDisputed?.(item);
+  const soloEngine = window.AlloModules.ConceptQuestSoloEngine;
+  const keyUnderReview = !!soloEngine.isAnswerKeyDisputed?.(item);
   const requiresReview = item.selfReviewRequired || keyUnderReview;
+  const clueSteps = React.useMemo(() => typeof soloEngine.soloClue === 'function' ? soloEngine.soloClue(item) : [], [item]);
   const imageAlt = value => String(value == null ? '' : value).trim() || tr('solo_no_image_description', 'No visual description provided.');
   // Match the authored field names and legacy aliases used by Assess.
   const choiceSupport = field => {
@@ -2332,7 +2487,7 @@ function ConceptQuestSoloQuestion({
       "data-solo-choice-index": index,
       className: "min-w-0 flex-1 break-words"
     }, /*#__PURE__*/React.createElement("span", null, prefix, cqMd.inline(text)), support.translations[index] && /*#__PURE__*/React.createElement("span", {
-      className: "mt-1 block text-sm font-normal italic opacity-80"
+      className: "mt-1 block text-sm font-normal italic text-slate-600"
     }, cqMd.inline(support.translations[index])), safeImg && /*#__PURE__*/React.createElement("img", {
       src: safeImg,
       alt: imageAlt(support.descriptions[index]),
@@ -2348,7 +2503,7 @@ function ConceptQuestSoloQuestion({
       className: "mt-2 space-y-2"
     }, (item[field] || []).map((text, index) => /*#__PURE__*/React.createElement("li", {
       key: index,
-      className: "rounded-lg border border-slate-200 bg-white p-3"
+      className: "rounded-lg border border-slate-300 bg-white p-3"
     }, choiceContent(field, index, text)))) : null;
   };
   const pairSide = (pair, index, side) => {
@@ -2359,7 +2514,7 @@ function ConceptQuestSoloQuestion({
       "data-solo-pair-side": side,
       className: "min-w-0 flex-1 break-words"
     }, /*#__PURE__*/React.createElement("span", null, cqMd.inline(pair[side])), translation && /*#__PURE__*/React.createElement("span", {
-      className: "mt-1 block text-sm font-normal italic opacity-80"
+      className: "mt-1 block text-sm font-normal italic text-slate-600"
     }, cqMd.inline(translation)), safeImg && /*#__PURE__*/React.createElement("img", {
       src: safeImg,
       alt: imageAlt(pair[side + 'ImageAltText']),
@@ -2373,9 +2528,9 @@ function ConceptQuestSoloQuestion({
       right = safePair.right_en || item.pairs_en?.[index]?.right;
     return cqMd.plain((safePair.left ?? '') + ' / ' + (safePair.right ?? '') + (left || right ? ' — ' + (left || safePair.left || '') + ' / ' + (right || safePair.right || '') : ''));
   };
-  const choiceClass = selected => 'flex min-h-11 items-start gap-3 rounded-xl border-2 p-3 text-left ' + (selected ? 'border-indigo-600 bg-indigo-50' : 'border-slate-300 bg-white');
+  const choiceClass = selected => 'flex min-h-11 items-start gap-3 rounded-xl border-2 p-3 text-left ' + (selected ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white hover:border-indigo-400');
   const textClass = 'min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600';
-  const guide = window.AlloModules.ConceptQuestSoloEngine.answerGuide(item);
+  const guide = soloEngine.answerGuide(item);
   const renderChoice = (option, index, field, name, sourceField) => /*#__PURE__*/React.createElement("label", {
     key: index,
     className: choiceClass(safeResponse[field] === index)
@@ -2393,6 +2548,13 @@ function ConceptQuestSoloQuestion({
   const presented = Array.isArray(item.presentedOrder) && item.presentedOrder.length ? item.presentedOrder.map(entry => typeof entry === 'number' ? orderItems[entry] : entry) : orderItems;
   const presentedIndices = Array.isArray(item.presentedOrder) && item.presentedOrder.length === orderItems.length && item.presentedOrder.every(entry => Number.isInteger(entry) && entry >= 0 && entry < orderItems.length) ? item.presentedOrder : orderItems.map((_, index) => index);
   const arranged = Array.isArray(safeResponse.order) && safeResponse.order.length === orderItems.length ? safeResponse.order : presentedIndices;
+  React.useEffect(() => {
+    const target = pendingMoveFocusRef.current;
+    if (!target) return;
+    pendingMoveFocusRef.current = null;
+    const btn = orderListRef.current?.querySelector(`button[data-seq-canonical="${target.canonical}"][data-seq-dir="${target.dir}"]:not([disabled])`);
+    if (btn && typeof btn.focus === 'function') btn.focus();
+  }, [safeResponse.order]);
   const moveStep = (position, delta) => {
     const target = position + delta;
     if (target < 0 || target >= arranged.length) return;
@@ -2400,17 +2562,17 @@ function ConceptQuestSoloQuestion({
     const next = arranged.slice();
     next[position] = arranged[target];
     next[target] = movedCanonical;
+    const preferredDir = delta < 0 && target === 0 ? 'down' : delta > 0 && target === arranged.length - 1 ? 'up' : delta < 0 ? 'up' : 'down';
+    pendingMoveFocusRef.current = {
+      canonical: movedCanonical,
+      dir: preferredDir
+    };
     update({
       order: next
     });
     setReorderNotice(`${cqMd.plain(orderItems[movedCanonical])} moved to position ${target + 1} of ${arranged.length}.`);
-    const preferredDir = delta < 0 && target === 0 ? 'down' : delta > 0 && target === arranged.length - 1 ? 'up' : delta < 0 ? 'up' : 'down';
-    Promise.resolve().then(() => {
-      const btn = orderListRef.current?.querySelector(`button[data-seq-canonical="${movedCanonical}"][data-seq-dir="${preferredDir}"]:not([disabled])`);
-      if (btn && typeof btn.focus === 'function') btn.focus();
-    });
   };
-  const moveClass = 'min-h-11 min-w-11 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600';
+  const moveClass = 'min-h-11 min-w-11 rounded border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600';
   const reviewChoices = (field, values) => Array.isArray(values) && values.length > 0 ? /*#__PURE__*/React.createElement("ol", {
     "data-solo-review-choices": field,
     className: "space-y-2"
@@ -2429,7 +2591,15 @@ function ConceptQuestSoloQuestion({
     "data-solo-question-type": type
   }, /*#__PURE__*/React.createElement("legend", {
     className: "mb-2 font-bold"
-  }, tr('solo_choose_answer', '2. Respond to the encounter')), /*#__PURE__*/React.createElement("h4", {
+  }, legend || tr('solo_choose_answer', '2. Respond to the encounter')), (item.concept || isReviewRound) && /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2 text-xs"
+  }, item.concept && /*#__PURE__*/React.createElement("span", {
+    "data-solo-concept-pill": true,
+    className: "rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 font-bold text-indigo-900"
+  }, tr('solo_concept_label', 'Concept'), ": ", cqMd.inline(item.concept)), isReviewRound && /*#__PURE__*/React.createElement("span", {
+    "data-solo-review-badge": true,
+    className: "rounded-full border border-amber-400 bg-amber-50 px-2.5 py-0.5 font-bold text-amber-950"
+  }, tr('solo_reinforcement_badge', 'Reinforcement check'))), /*#__PURE__*/React.createElement("h4", {
     id: uid + '-prompt',
     className: "break-words text-lg font-bold"
   }, cqMd.inline(item.prompt || item.question)), item.question_en && /*#__PURE__*/React.createElement("p", {
@@ -2438,11 +2608,24 @@ function ConceptQuestSoloQuestion({
     src: safeItemImageUrl,
     alt: imageAlt(item.imageAltText),
     className: "max-h-72 w-full rounded-xl bg-white object-contain"
-  }), !requiresReview && type === 'mcq' && /*#__PURE__*/React.createElement("div", {
+  }), !requiresReview && clueSteps.length > 0 && /*#__PURE__*/React.createElement("details", {
+    "data-solo-hint-box": true,
+    className: "rounded-xl border border-amber-300 bg-amber-50/70 p-3 text-sm text-amber-950"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "cursor-pointer font-bold select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded"
+  }, tr('solo_need_hint', 'Need a strategy clue?')), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-2 list-disc pl-5 space-y-1"
+  }, clueSteps.map((step, idx) => /*#__PURE__*/React.createElement("li", {
+    key: idx
+  }, cqMd.inline(step))))), !requiresReview && type === 'mcq' && /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "aria-labelledby": uid + '-prompt',
     className: "space-y-2"
   }, (item.options || []).map((option, index) => renderChoice(option, index, 'answerIndex', 'answer', 'options'))), !requiresReview && type === 'multi-select' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-600"
   }, tr('solo_select_all', 'Select every answer that applies.')), /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "aria-labelledby": uid + '-prompt',
     className: "space-y-2"
   }, (item.options || []).map((option, index) => {
     const selected = safeSelectedIndices.includes(index);
@@ -2460,7 +2643,7 @@ function ConceptQuestSoloQuestion({
   }))), !requiresReview && (type === 'fill-blank' || type === 'numeric-response') && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-semibold"
   }, type === 'numeric-response' ? tr('solo_numeric_answer', 'Your value') : tr('solo_fill_answer', 'Complete the blank'), /*#__PURE__*/React.createElement("input", {
-    "aria-describedby": uid + '-prompt',
+    "aria-describedby": type === 'numeric-response' ? uid + '-prompt ' + uid + '-num-help' : uid + '-prompt',
     inputMode: type === 'numeric-response' ? 'decimal' : undefined,
     value: safeResponse.text || '',
     maxLength: 4000,
@@ -2471,6 +2654,7 @@ function ConceptQuestSoloQuestion({
   })), type === 'numeric-response' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-semibold"
   }, tr('solo_units', 'Units'), /*#__PURE__*/React.createElement("input", {
+    "aria-describedby": uid + '-num-help',
     value: safeResponse.unit || '',
     maxLength: 100,
     onChange: event => update({
@@ -2478,13 +2662,14 @@ function ConceptQuestSoloQuestion({
     }),
     className: textClass + ' mt-2'
   })), /*#__PURE__*/React.createElement("p", {
+    id: uid + '-num-help',
     className: "text-sm text-slate-600"
-  }, tr('solo_numeric_help', 'Enter a number, decimal, or fraction. Include units when the question requires them.')), safeResponse.text && !window.AlloModules.ConceptQuestSoloEngine.grade(item, safeResponse).complete && /*#__PURE__*/React.createElement("p", {
+  }, tr('solo_numeric_help', 'Enter a number, decimal, or fraction. Include units when the question requires them.')), safeResponse.text && !soloEngine.grade(item, safeResponse).complete && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-sm text-amber-900"
   }, tr('solo_numeric_invalid', 'Check that the value is a valid number and that any units in both fields agree.')))), !requiresReview && type === 'sequence-sense' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("ol", {
     "data-solo-presented-order": true,
-    className: "list-inside list-decimal space-y-2 rounded-xl border border-slate-200 bg-white p-4"
+    className: "list-inside list-decimal space-y-2 rounded-xl border border-slate-300 bg-white p-4"
   }, presented.map((text, index) => /*#__PURE__*/React.createElement("li", {
     key: index,
     className: "break-words"
@@ -2520,7 +2705,9 @@ function ConceptQuestSoloQuestion({
     className: "space-y-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-semibold"
-  }, tr('solo_arrange_order', 'Put the steps in the correct order. If they are already right, leave them.')), /*#__PURE__*/React.createElement("p", {
+  }, tr('solo_arrange_order', 'Put the steps in the correct order. If they are already right, leave them.')), safeResponse.verifyAnswer === 'no' && safeResponse.order == null && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs font-semibold text-amber-900"
+  }, tr('solo_arrange_reminder', 'Tip: Use ▲ and ▼ below to fix the order before resolving your turn.')), /*#__PURE__*/React.createElement("p", {
     className: "sr-only",
     role: "status",
     "aria-live": "polite",
@@ -2528,13 +2715,15 @@ function ConceptQuestSoloQuestion({
   }, reorderNotice), /*#__PURE__*/React.createElement("ol", {
     ref: orderListRef,
     "aria-label": tr('solo_your_order', 'Your order'),
-    className: "space-y-2 rounded-xl border border-slate-200 bg-white p-4"
+    className: "space-y-2 rounded-xl border border-slate-300 bg-white p-4"
   }, arranged.map((canonicalIndex, position) => /*#__PURE__*/React.createElement("li", {
     key: canonicalIndex,
-    className: "flex items-center gap-2 break-words"
+    className: "flex flex-wrap sm:flex-nowrap items-center gap-2 break-words"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-6 flex-shrink-0 text-xs font-bold text-slate-600"
-  }, position + 1, "."), choiceContent('items', canonicalIndex, orderItems[canonicalIndex]), /*#__PURE__*/React.createElement("button", {
+  }, position + 1, "."), choiceContent('items', canonicalIndex, orderItems[canonicalIndex]), /*#__PURE__*/React.createElement("span", {
+    className: "flex items-center gap-1 ml-auto"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-seq-canonical": canonicalIndex,
     "data-seq-dir": "up",
@@ -2550,7 +2739,7 @@ function ConceptQuestSoloQuestion({
     "aria-label": tr('solo_move_down', 'Move down') + ': ' + cqMd.plain(orderItems[canonicalIndex]),
     onClick: () => moveStep(position, 1),
     className: moveClass
-  }, "▼"))))), /*#__PURE__*/React.createElement("label", {
+  }, "▼")))))), /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-semibold"
   }, tr('solo_ordering_reason', 'What principle determines the order?'), Array.isArray(item.principleOptions) && item.principleOptions.length ? /*#__PURE__*/React.createElement("select", {
     value: safeResponse.principleAnswer || '',
@@ -2574,11 +2763,13 @@ function ConceptQuestSoloQuestion({
     className: "space-y-2"
   }, pairs.map((pair, index) => /*#__PURE__*/React.createElement("li", {
     key: index,
-    className: "rounded-lg border border-slate-300 bg-white p-3"
-  }, index + 1, ". ", /*#__PURE__*/React.createElement("span", {
+    className: "flex items-start gap-2 rounded-lg border border-slate-300 bg-white p-3"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-slate-700"
+  }, index + 1, "."), /*#__PURE__*/React.createElement("span", {
     "data-solo-choice-field": "pairs",
     "data-solo-choice-index": index,
-    className: "flex min-w-0 items-start gap-2"
+    className: "flex min-w-0 flex-1 items-start gap-2"
   }, pairSide(pair, index, 'left'), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "↔"), pairSide(pair, index, 'right'))))), /*#__PURE__*/React.createElement("label", {
@@ -2634,7 +2825,7 @@ function ConceptQuestSoloQuestion({
     className: "space-y-4"
   }, type !== 'answer-evidence' && reviewChoices('options', item.options), orderItems.length > 0 && /*#__PURE__*/React.createElement("ol", {
     "data-solo-presented-order": true,
-    className: "list-inside list-decimal space-y-2 rounded-xl border border-slate-200 bg-white p-4"
+    className: "list-inside list-decimal space-y-2 rounded-xl border border-slate-300 bg-white p-4"
   }, reviewOrder.map((index, position) => /*#__PURE__*/React.createElement("li", {
     key: position,
     className: "break-words"
@@ -2646,11 +2837,13 @@ function ConceptQuestSoloQuestion({
     className: "space-y-2"
   }, pairs.map((pair, index) => /*#__PURE__*/React.createElement("li", {
     key: index,
-    className: "rounded-lg border border-slate-300 bg-white p-3"
-  }, index + 1, ". ", /*#__PURE__*/React.createElement("span", {
+    className: "flex items-start gap-2 rounded-lg border border-slate-300 bg-white p-3"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-slate-700"
+  }, index + 1, "."), /*#__PURE__*/React.createElement("span", {
     "data-solo-choice-field": "pairs",
     "data-solo-choice-index": index,
-    className: "flex min-w-0 items-start gap-2"
+    className: "flex min-w-0 flex-1 items-start gap-2"
   }, pairSide(pair, index, 'left'), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "↔"), pairSide(pair, index, 'right'))))), Array.isArray(item.candidatePartners) && item.candidatePartners.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -2692,7 +2885,7 @@ function ConceptQuestSoloQuestion({
       });
       onGuideOpen?.(true);
     },
-    className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 font-bold text-indigo-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 font-bold text-indigo-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tr('solo_compare_guide', 'Compare with answer guide')), guideOpen && safeResponse.guideRevealed && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-950",
     role: "status"
@@ -2719,7 +2912,7 @@ function _ensureConceptQuestSoloA11yCss() {
   if (document.getElementById('allo-concept-quest-solo-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-concept-quest-solo-a11y-css';
-  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
 function createConceptQuestSoloSession(engine, generatedContent, translate) {
@@ -2749,6 +2942,7 @@ function ConceptQuestTargetedPractice({
   };
   const heading = React.useRef(null),
     resume = React.useRef(null),
+    mountedRef = React.useRef(false),
     [error, setError] = React.useState('');
   const bank = quest.solo.bank,
     targets = (value?.targets || []).map(index => bank.find(item => item.sourceIndex === index)).filter(Boolean);
@@ -2758,8 +2952,12 @@ function ConceptQuestTargetedPractice({
     lastItem = checked ? targets[position - 1] : null,
     last = lastItem ? engine.grade(lastItem, value.entries[position - 1]) : null;
   const start = () => {
-    const next = engine.coverage(quest).missedItems.slice(0, 5).map(item => item.sourceIndex);
-    const first = next.length ? bank.find(item => item.sourceIndex === next[0]) : null;
+    const allMissed = engine.coverage(quest).missedItems;
+    const prevSet = new Set(value?.targets || []);
+    const remainingMissed = allMissed.filter(entry => !prevSet.has(entry.sourceIndex));
+    const pool = remainingMissed.length ? remainingMissed : allMissed;
+    const next = pool.slice(0, 5).map(entry => entry.sourceIndex);
+    const first = next.length ? bank.find(entry => entry.sourceIndex === next[0]) : null;
     if (!next.length || !first) {
       setError(tr('solo_targeted_none', 'No missed items remain for focused practice.'));
       return;
@@ -2773,8 +2971,13 @@ function ConceptQuestTargetedPractice({
     setError('');
   };
   React.useEffect(() => {
-    if (value) (value.closed ? resume.current : heading.current)?.focus();
+    const isInitial = !mountedRef.current;
+    mountedRef.current = true;
+    if (!value) return;
+    if (isInitial && value.closed) return;
+    (value.closed ? resume.current : heading.current)?.focus();
   }, [position, checked, !!value, !!value?.closed]);
+  const secondaryBtn = 'min-h-11 rounded-lg border border-slate-400 bg-white px-4 py-2 font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1';
   if (!value || value.closed) return /*#__PURE__*/React.createElement("button", {
     ref: resume,
     type: "button",
@@ -2785,9 +2988,12 @@ function ConceptQuestTargetedPractice({
     }) : start(),
     className: "mt-3 min-h-11 rounded-lg bg-cyan-800 px-4 py-2 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, value ? tr('solo_targeted_resume', 'Resume focused practice') : tr('solo_targeted_start', 'Practice up to five missed ideas'));
+  const practiceGrades = !checked && !item ? targets.map((entry, idx) => engine.grade(entry, value.entries?.[idx] || {})) : [];
+  const practiceGradedCount = practiceGrades.filter(g => g.gradable).length;
+  const practiceCorrectCount = practiceGrades.filter(g => g.gradable && g.correct).length;
   return /*#__PURE__*/React.createElement("section", {
     "data-targeted-practice": true,
-    className: "mt-4 space-y-3 rounded-xl border-2 border-cyan-300 bg-white p-4"
+    className: "mt-4 space-y-3 rounded-xl border-2 border-cyan-400 bg-white p-4"
   }, /*#__PURE__*/React.createElement("h4", {
     ref: heading,
     tabIndex: -1,
@@ -2805,13 +3011,14 @@ function ConceptQuestTargetedPractice({
     className: "mt-2"
   }, cqExplanation(lastItem.explanation)), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "mt-3 min-h-11 rounded-lg border px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1",
+    className: 'mt-3 ' + secondaryBtn,
     onClick: () => onChange({
       ...value,
       checked: false,
       response: item ? engine.initialResponse(item) : {}
     })
   }, tr('solo_targeted_continue', 'Continue practice'))) : item ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ConceptQuestSoloQuestion, {
+    key: item.id,
     item: item,
     response: value.response || {},
     onChange: response => {
@@ -2822,13 +3029,8 @@ function ConceptQuestTargetedPractice({
       setError('');
     },
     guideOpen: value.response?.guideRevealed,
-    onGuideOpen: () => onChange({
-      ...value,
-      response: {
-        ...value.response,
-        guideRevealed: true
-      }
-    }),
+    onGuideOpen: () => {},
+    legend: tr('solo_targeted_respond', 'Review and respond'),
     t: t
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2847,18 +3049,22 @@ function ConceptQuestTargetedPractice({
     }
   }, tr('solo_targeted_check', 'Check practice response')), error && /*#__PURE__*/React.createElement("p", {
     role: "alert"
-  }, error)) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", null, tr('solo_targeted_complete', 'Focused practice complete. Explain one connection in your own words, or revisit an idea you still find difficult.')), /*#__PURE__*/React.createElement("button", {
+  }, error)) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", null, tr('solo_targeted_complete', 'Focused practice complete. Explain one connection in your own words, or revisit an idea you still find difficult.')), practiceGradedCount > 0 && /*#__PURE__*/React.createElement("p", {
+    className: "text-sm font-bold text-cyan-950"
+  }, practiceCorrectCount + ' / ' + practiceGradedCount + ' ' + tr('solo_targeted_score_note', 'graded practice items answered accurately.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "min-h-11 rounded-lg border px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1",
+    className: secondaryBtn,
     onClick: start
-  }, tr('solo_targeted_again', 'Start another focused practice'))), /*#__PURE__*/React.createElement("button", {
+  }, tr('solo_targeted_again', 'Start another focused practice'))), /*#__PURE__*/React.createElement("div", {
+    className: "pt-1"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "ml-2 min-h-11 rounded-lg border px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1",
+    className: secondaryBtn,
     onClick: () => onChange({
       ...value,
       closed: true
     })
-  }, tr('solo_targeted_close', 'Close practice')));
+  }, tr('solo_targeted_close', 'Close practice'))));
 }
 function _cqAiUsable(fn) {
   try {
@@ -2893,7 +3099,11 @@ function ConceptQuestSolo({
     plain: v => v == null ? '' : String(v)
   };
   // Explanations can be fact-check text carrying [[KEY:...]] markers; show only the reviewed words.
-  const cqExplanation = text => cqMd.block(window.AlloModules?.QuizView?.keyQuality?.factCheckText ? window.AlloModules.QuizView.keyQuality.factCheckText(text) : text);
+  const cqCleanExplanationText = text => {
+    const cleaned = window.AlloModules?.QuizView?.keyQuality?.factCheckText ? window.AlloModules.QuizView.keyQuality.factCheckText(text) : text;
+    return typeof cleaned === 'string' ? cleaned.replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '').trim() : '';
+  };
+  const cqExplanation = text => cqMd.block(cqCleanExplanationText(text));
   const tr = (key, fallback, params = {}) => {
     const fullKey = 'concept_quest.' + key;
     const translated = typeof t === 'function' ? t(fullKey, params) : '';
@@ -2936,6 +3146,10 @@ function ConceptQuestSolo({
   const [run, setRun] = React.useState(null);
   const [setupRole, setSetupRole] = React.useState('analyst');
   const [setupAi, setSetupAi] = React.useState(canUseAi);
+  const setupAiTouchedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (canUseAi && !setupAiTouchedRef.current) setSetupAi(true);
+  }, [canUseAi]);
   const [saved, setSaved] = React.useState({
     status: 'loading'
   });
@@ -2948,6 +3162,7 @@ function ConceptQuestSolo({
   const actionLock = React.useRef(false);
   const revision = React.useRef(null);
   const saveBlocked = React.useRef(false);
+  const dirtyRef = React.useRef(false);
   const latest = React.useRef(null);
   const latestByScope = React.useRef(new Map());
   const active = run?._scope === sourceSignature ? run : null;
@@ -2959,6 +3174,10 @@ function ConceptQuestSolo({
   const debrief = terminal ? solo.createDebrief(quest) : null;
   const buttonClass = 'min-h-11 rounded-xl px-4 py-2 font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
   const gameLabel = (entry, field = 'name') => tr(entry[field + 'Key'] || 'role_' + entry.id + '_' + field, entry[field] || '');
+  const soloAbilityCopy = ability => {
+    const raw = gameLabel(ability, 'description');
+    return String(raw || '').replace(/\bparty HP\b/gi, 'your health').replace(/\bparty shield\b/gi, 'your shield');
+  };
   const getLocalStorage = () => {
     try {
       const isUnauthStudent = !user?.uid && typeof window !== 'undefined' && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true);
@@ -2989,6 +3208,7 @@ function ConceptQuestSolo({
     if (result.status === 'saved') {
       revision.current = result.revision;
       saveBlocked.current = false;
+      dirtyRef.current = false;
       if (!quiet) {
         setSaved({
           ...result,
@@ -3007,16 +3227,19 @@ function ConceptQuestSolo({
   }
   latest.current = {
     active,
-    saveRun
+    saveRun,
+    isDirty: () => dirtyRef.current
   };
   if (active) latestByScope.current.set(sourceSignature, {
     active,
-    saveRun
+    saveRun,
+    dirty: dirtyRef.current
   });
   React.useEffect(() => {
     const result = saves.read(getLocalStorage(), context);
     revision.current = result.revision ?? null;
     saveBlocked.current = false;
+    dirtyRef.current = false;
     setRun(null);
     setSaved(result);
     setSaveStatus({
@@ -3027,7 +3250,7 @@ function ConceptQuestSolo({
     actionLock.current = false;
   }, [sourceSignature]);
   React.useEffect(() => {
-    if (!active || saveBlocked.current) return;
+    if (!active || saveBlocked.current || !dirtyRef.current) return;
     setSaveStatus({
       status: 'saving'
     });
@@ -3037,12 +3260,13 @@ function ConceptQuestSolo({
   React.useEffect(() => {
     const flush = () => {
       const value = latest.current;
-      if (value?.active) value.saveRun(value.active);
+      if (value?.active && value.isDirty()) value.saveRun(value.active);
     };
     const visibility = () => {
       if (document.visibilityState === 'hidden') flush();
     };
     const external = event => {
+      if (event.storageArea && event.storageArea !== getLocalStorage()) return;
       let ownKey = null;
       try {
         ownKey = saves.keyFor(context);
@@ -3073,7 +3297,7 @@ function ConceptQuestSolo({
       // fired. A separate scope entry retains the departing learner/resource
       // snapshot after the next render has already hidden that adventure.
       const departing = latestByScope.current.get(sourceSignature);
-      if (departing?.active) departing.saveRun(departing.active, false, true);
+      if (departing?.active && departing.dirty) departing.saveRun(departing.active, false, true);
       latestByScope.current.delete(sourceSignature);
     };
   }, [sourceSignature]);
@@ -3091,6 +3315,7 @@ function ConceptQuestSolo({
     }
     const value = result.snapshot;
     saveBlocked.current = false;
+    dirtyRef.current = false;
     setConfirmation('');
     setError('');
     setRun({
@@ -3120,6 +3345,7 @@ function ConceptQuestSolo({
       const latestSaved = saves.read(getLocalStorage(), context);
       revision.current = latestSaved.revision ?? null;
       saveBlocked.current = false;
+      dirtyRef.current = false;
       setRun(value);
       setError('');
       setConfirmation('');
@@ -3131,6 +3357,7 @@ function ConceptQuestSolo({
   }
   function updateRun(patch) {
     const expectedSession = quest?.sessionId;
+    dirtyRef.current = true;
     setRun(previous => previous?._scope === sourceSignature && previous.quest.sessionId === expectedSession ? {
       ...previous,
       ...patch
@@ -3164,7 +3391,7 @@ function ConceptQuestSolo({
     }), true);
   }
   function close() {
-    if (active) saveRun(active);
+    if (active && dirtyRef.current) saveRun(active);
     onClose?.();
   }
   function deleteSave() {
@@ -3267,6 +3494,100 @@ function ConceptQuestSolo({
     }
   };
   const saveMessage = saveStatus.status === 'saved' ? tr('solo_saved_device', 'Progress saved on this device.') : saveStatus.status === 'saving' ? tr('solo_saving', 'Saving progress...') : saveStatus.status === 'conflict' ? tr('solo_save_conflict', 'Another tab changed this saved adventure. Choose which progress to keep. Your current game is still open.') : ['unavailable', 'invalid'].includes(saveStatus.status) ? tr('solo_save_failed', 'Progress could not be saved on this device. Keep this adventure open and try saving again.') : '';
+  const activeRole = quest ? (base.ROLES || []).find(r => r.id === active?.roleId) : null;
+  const sigilsNeeded = quest ? base.requiredSigils(quest) : 0;
+  const roomKindLabel = kind => kind === 'boss' ? tr('solo_kind_boss', 'Final Boss') : kind === 'puzzle' ? tr('solo_kind_puzzle', 'Puzzle (+4 bonus)') : kind === 'treasure' ? tr('solo_kind_treasure', 'Treasure') : kind === 'battle' ? tr('solo_kind_battle', 'Encounter') : tr('solo_kind_start', 'Base');
+  const buildEncounterSpeech = () => {
+    const parts = [currentRoom?.name || ''];
+    if (quest.phase === 'explore') {
+      parts.push(tr('solo_path_help', 'Choose a connected path. Encounters help you explore lesson ideas; treasure rooms hold useful items.'));
+    } else {
+      if (currentRoom.enemy?.name) parts.push(currentRoom.enemy.name);
+      if (quest.activeEvent?.title) parts.push(cqMd.plain(quest.activeEvent.title) + '. ' + cqMd.plain(cqCleanExplanationText(quest.activeEvent.description || '')));
+      if (item?.prompt) parts.push(cqMd.plain(item.prompt));
+      if (item?.type === 'answer-evidence') {
+        const ans = item.answerOptions || item.options || [];
+        if (ans.length) parts.push(ans.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
+        if (item.evidencePrompt) parts.push(cqMd.plain(item.evidencePrompt));
+        if (Array.isArray(item.evidenceOptions) && item.evidenceOptions.length) parts.push(item.evidenceOptions.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
+      } else if (item?.type === 'sequence-sense') {
+        const seqItems = Array.isArray(item.items) ? item.items : [];
+        const seqOrder = Array.isArray(item.presentedOrder) && item.presentedOrder.length ? item.presentedOrder : seqItems.map((_, idx) => idx);
+        const seqText = seqOrder.map((entry, idx) => `${idx + 1}. ${cqMd.plain(typeof entry === 'number' ? seqItems[entry] : entry)}`).join('. ');
+        if (seqText) parts.push(seqText);
+        if (Array.isArray(item.principleOptions) && item.principleOptions.length) parts.push(item.principleOptions.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
+      } else if (item?.type === 'relation-mismatch') {
+        if (Array.isArray(item.pairs) && item.pairs.length) parts.push(item.pairs.map((p, idx) => `${idx + 1}. ${cqMd.plain(p?.left)} paired with ${cqMd.plain(p?.right)}`).join('. '));
+        if (Array.isArray(item.candidatePartners) && item.candidatePartners.length) parts.push(item.candidatePartners.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
+      } else if (Array.isArray(item?.options) && item.options.length) {
+        parts.push(item.options.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
+      }
+    }
+    return parts.filter(Boolean).join('. ');
+  };
+  const renderRecapDiagnostics = lastRound => {
+    const d = lastRound?.details;
+    if (!d || typeof d !== 'object') return null;
+    const chips = [];
+    if (lastRound.type === 'multi-select') {
+      chips.push({
+        ok: d.selectedCorrect === d.expectedCount && d.selectedWrong === 0,
+        text: `${d.selectedCorrect}/${d.expectedCount} correct chosen` + (d.selectedWrong ? ` · ${d.selectedWrong} extra` : '')
+      });
+    } else if (lastRound.type === 'numeric-response') {
+      chips.push({
+        ok: !!d.valueCorrect,
+        text: (d.valueCorrect ? '✓ ' : '✗ ') + tr('solo_diag_value', 'Value')
+      });
+      if (d.hasUnit) chips.push({
+        ok: !!d.unitCorrect,
+        text: (d.unitCorrect ? '✓ ' : '✗ ') + tr('solo_diag_units', 'Units')
+      });
+    } else if (lastRound.type === 'sequence-sense') {
+      chips.push({
+        ok: !!d.step1Correct,
+        text: (d.step1Correct ? '✓ ' : '✗ ') + tr('solo_diag_check', 'Check order')
+      });
+      chips.push({
+        ok: !!d.step2Correct,
+        text: (d.step2Correct ? '✓ ' : '✗ ') + tr('solo_diag_spot', 'Spot mismatch')
+      });
+      chips.push({
+        ok: !!d.arrangeCorrect,
+        text: (d.arrangeCorrect ? '✓ ' : '✗ ') + tr('solo_diag_arrange', 'Arrange steps')
+      });
+      chips.push({
+        ok: !!d.step3Correct,
+        text: (d.step3Correct ? '✓ ' : '✗ ') + tr('solo_diag_principle', 'Ordering rule')
+      });
+    } else if (lastRound.type === 'relation-mismatch') {
+      chips.push({
+        ok: !!d.step1Correct,
+        text: (d.step1Correct ? '✓ ' : '✗ ') + tr('solo_diag_pair', 'Mismatched pair')
+      });
+      chips.push({
+        ok: !!d.step2Correct,
+        text: (d.step2Correct ? '✓ ' : '✗ ') + tr('solo_diag_partner', 'Replacement partner')
+      });
+    } else if (lastRound.type === 'answer-evidence') {
+      chips.push({
+        ok: !!d.answerCorrect,
+        text: (d.answerCorrect ? '✓ ' : '✗ ') + tr('solo_diag_claim', 'Claim')
+      });
+      chips.push({
+        ok: !!d.evidenceCorrect,
+        text: (d.evidenceCorrect ? '✓ ' : '✗ ') + tr('solo_diag_evidence', 'Supporting evidence')
+      });
+    }
+    if (!chips.length) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-solo-recap-diagnostics": true,
+      className: "mt-2 flex flex-wrap gap-1.5 text-xs"
+    }, chips.map((c, idx) => /*#__PURE__*/React.createElement("span", {
+      key: idx,
+      className: 'rounded-full px-2.5 py-0.5 font-bold ' + (c.ok ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-950 border border-amber-400')
+    }, c.text)));
+  };
   return /*#__PURE__*/React.createElement("section", {
     "data-concept-quest-solo": "true",
     "aria-label": tr('solo_title', 'Concept Quest solo adventure'),
@@ -3275,11 +3596,18 @@ function ConceptQuestSolo({
     className: "flex flex-wrap items-start justify-between gap-3 bg-indigo-950 p-5 text-white"
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-bold text-indigo-200"
-  }, tr('solo_badge', 'Solo adventure. No live session needed.')), /*#__PURE__*/React.createElement("h2", {
+  }, tr('solo_badge', 'Solo adventure. No live session needed.')), activeRole && /*#__PURE__*/React.createElement("span", {
+    "data-solo-active-role": true,
+    className: "rounded-full bg-indigo-800 px-2.5 py-0.5 text-xs font-bold text-indigo-100"
+  }, activeRole.emoji, " ", gameLabel(activeRole))), /*#__PURE__*/React.createElement("h2", {
     className: "mt-1 text-2xl font-black"
-  }, "🗺️ ", tr('title', 'Concept Quest')), quest && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🗺️"), " ", tr('title', 'Concept Quest')), quest && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 break-words text-sm text-indigo-100"
   }, cqMd.inline(quest.title))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2"
@@ -3297,7 +3625,7 @@ function ConceptQuestSolo({
     role: "alert",
     className: "rounded-xl border border-red-300 bg-red-50 p-3 text-red-900"
   }, error), active && saveMessage && /*#__PURE__*/React.createElement("section", {
-    className: 'rounded-lg border p-3 text-sm ' + (['conflict', 'unavailable', 'invalid'].includes(saveStatus.status) ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-slate-200 bg-white text-slate-600')
+    className: 'rounded-lg border px-3 py-2 text-sm ' + (['conflict', 'unavailable', 'invalid'].includes(saveStatus.status) ? 'border-amber-400 bg-amber-50 text-amber-950' : 'border-slate-300 bg-white text-slate-700')
   }, /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
@@ -3305,13 +3633,13 @@ function ConceptQuestSolo({
   }, saveMessage), ['unavailable', 'invalid'].includes(saveStatus.status) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => saveRun(active, true),
-    className: buttonClass + ' mt-2 border border-slate-300 bg-white'
+    className: buttonClass + ' mt-2 border border-slate-400 bg-white text-slate-900'
   }, tr('solo_retry_save', 'Retry saving')), saveStatus.status === 'conflict' && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: restoreSaved,
-    className: buttonClass + ' border border-slate-300 bg-white'
+    className: buttonClass + ' border border-slate-400 bg-white text-slate-900'
   }, tr('solo_load_saved_instead', 'Load saved progress instead')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
@@ -3319,10 +3647,19 @@ function ConceptQuestSolo({
       revision.current = result.revision ?? null;
       saveRun(active, true);
     },
-    className: buttonClass + ' border border-amber-400 bg-white'
+    className: buttonClass + ' border border-amber-500 bg-white text-slate-900'
   }, tr('solo_keep_current', 'Save this adventure instead')))), confirmation && /*#__PURE__*/React.createElement("section", {
+    role: "alertdialog",
+    "aria-labelledby": "cq-solo-confirm-heading",
+    onKeyDown: event => {
+      if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
+        event.preventDefault();
+        setConfirmation('');
+      }
+    },
     className: "rounded-xl border-2 border-amber-400 bg-amber-50 p-4"
   }, /*#__PURE__*/React.createElement("h3", {
+    id: "cq-solo-confirm-heading",
     ref: headingRef,
     tabIndex: -1,
     className: "font-bold"
@@ -3331,7 +3668,7 @@ function ConceptQuestSolo({
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setConfirmation(''),
-    className: buttonClass + ' border border-slate-300 bg-white'
+    className: buttonClass + ' border border-slate-400 bg-white text-slate-900'
   }, tr('keep_playing', 'Keep playing')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: confirmation === 'delete' ? deleteSave : start,
@@ -3339,7 +3676,7 @@ function ConceptQuestSolo({
   }, confirmation === 'delete' ? tr('solo_delete_save', 'Delete saved adventure') : tr('solo_restart_confirm', 'Restart from the beginning')))), !active ? /*#__PURE__*/React.createElement("div", {
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("h3", {
-    ref: headingRef,
+    ref: confirmation ? null : headingRef,
     tabIndex: -1,
     className: "text-xl font-black"
   }, tr('solo_setup', 'Choose your adventurer')), /*#__PURE__*/React.createElement("p", {
@@ -3350,7 +3687,7 @@ function ConceptQuestSolo({
   }, tr('solo_all_item_count', '{count} assessment items are included. Written responses use answer-guide self-review.', {
     count: items.length
   })), saved.status === 'saved' && /*#__PURE__*/React.createElement("section", {
-    className: "rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4",
+    className: "rounded-xl border-2 border-emerald-400 bg-emerald-50 p-4",
     "data-solo-resume": true
   }, /*#__PURE__*/React.createElement("h4", {
     className: "font-bold text-emerald-950"
@@ -3363,7 +3700,7 @@ function ConceptQuestSolo({
     const savedTs = Number(saved.snapshot?.savedAt);
     return Number.isFinite(savedTs) && savedTs > 0 ? /*#__PURE__*/React.createElement("p", {
       className: "mt-1 text-xs text-emerald-900"
-    }, new Date(savedTs).toLocaleString()) : null;
+    }, tr('solo_last_saved', 'Last saved'), ": ", new Date(savedTs).toLocaleString()) : null;
   })(), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
@@ -3373,10 +3710,10 @@ function ConceptQuestSolo({
   }, tr('solo_resume', 'Resume adventure')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setConfirmation('delete'),
-    className: buttonClass + ' border border-emerald-400 bg-white text-emerald-950'
-  }, tr('solo_delete_save', 'Delete saved adventure')))), ['stale', 'expired', 'corrupt', 'unavailable'].includes(saved.status) && /*#__PURE__*/React.createElement("p", {
+    className: buttonClass + ' border border-emerald-500 bg-white text-emerald-950'
+  }, tr('solo_delete_save', 'Delete saved adventure')))), items.length > 0 && ['stale', 'expired', 'corrupt', 'unavailable'].includes(saved.status) && /*#__PURE__*/React.createElement("p", {
     role: "status",
-    className: "rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+    className: "rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950"
   }, saved.status === 'stale' ? tr('solo_stale_save', 'The assessment changed, so its old adventure cannot be resumed. Start a new adventure with the current items.') : saved.status === 'expired' ? tr('solo_expired_save', 'The saved adventure expired. Start a new adventure.') : saved.status === 'corrupt' ? tr('solo_corrupt_save', 'The saved adventure could not be read. You can start a new one.') : tr('solo_storage_unavailable', 'Device storage is unavailable. You can play, but progress will only last while this adventure stays open.')), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": tr('solo_role', 'Adventurer role'),
@@ -3386,17 +3723,22 @@ function ConceptQuestSolo({
     key: role.id,
     "aria-pressed": setupRole === role.id,
     onClick: () => setSetupRole(role.id),
-    className: buttonClass + ' border-2 p-4 text-left ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-300 bg-white')
+    className: buttonClass + ' border-2 p-4 text-left ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
   }, /*#__PURE__*/React.createElement("span", {
     className: "block text-lg"
-  }, role.emoji, " ", gameLabel(role)), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, role.emoji), " ", gameLabel(role)), /*#__PURE__*/React.createElement("span", {
     className: "mt-1 block text-sm font-normal text-slate-700"
   }, gameLabel(role, 'description'))))), /*#__PURE__*/React.createElement("label", {
-    className: "flex min-h-11 items-center gap-3 rounded-xl border border-indigo-200 bg-white p-3 font-bold"
+    className: "flex min-h-11 items-center gap-3 rounded-xl border border-indigo-300 bg-white p-3 font-bold"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: setupAi && canUseAi,
-    onChange: event => setSetupAi(event.target.checked),
+    onChange: event => {
+      setupAiTouchedRef.current = true;
+      setSetupAi(event.target.checked);
+    },
     disabled: !canUseAi,
     className: "h-4 w-4 accent-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }), tr('solo_enable_ai', 'Use AI as the game master')), /*#__PURE__*/React.createElement("p", {
@@ -3415,49 +3757,39 @@ function ConceptQuestSolo({
     className: "text-sm text-amber-900"
   }, tr('solo_items_required', 'Add at least one assessment question to start an adventure.'))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     role: "group",
-    className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+    className: "grid grid-cols-2 gap-2 sm:grid-cols-5",
     "aria-label": tr('solo_progress', 'Adventure progress')
-  }, [['solo_health', 'Health', quest.party.hp + '/' + quest.party.maxHp], ['solo_shield', 'Shield', quest.party.shield], ['solo_items_seen', 'Items explored', progress.attempted + '/' + progress.total], ['solo_xp', 'Adventure XP', quest.party.xp]].map(([key, label, value]) => /*#__PURE__*/React.createElement("div", {
+  }, [['solo_health', 'Health', quest.party.hp + '/' + quest.party.maxHp], ['solo_shield', 'Shield', quest.party.shield], ['solo_sigils', 'Sigils', quest.sigils.length + '/' + sigilsNeeded], ['solo_items_seen', 'Items explored', progress.attempted + '/' + progress.total], ['solo_xp', 'Adventure XP', quest.party.xp]].map(([key, label, value]) => /*#__PURE__*/React.createElement("div", {
     key: key,
+    "data-solo-hud": key,
     className: "rounded-xl border border-indigo-200 bg-white p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold text-slate-600"
   }, tr(key, label)), /*#__PURE__*/React.createElement("p", {
     className: "text-xl font-black text-indigo-950"
-  }, value)))), !confirmation && /*#__PURE__*/React.createElement(GM, {
-    key: quest.sessionId,
-    quest: quest,
-    generatedContent: generatedContent,
-    inputText: inputText,
-    callGemini: canUseAi ? callGemini : null,
-    t: t,
-    gmState: active.gmState,
-    onChange: gmState => updateRun({
-      gmState
-    }),
-    enabled: active.aiEnabled && canUseAi,
-    onEnabledChange: aiEnabled => updateRun({
-      aiEnabled: aiEnabled && canUseAi
-    })
-  }), !confirmation && active.recapOpen && quest.lastRound && /*#__PURE__*/React.createElement("section", {
-    className: "rounded-xl border-2 border-cyan-300 bg-cyan-50 p-4",
+  }, value)))), !confirmation && active.recapOpen && quest.lastRound && /*#__PURE__*/React.createElement("section", {
+    className: "rounded-xl border-2 border-cyan-400 bg-cyan-50 p-4",
     "aria-label": tr('solo_round_result', 'Turn result')
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-start justify-between gap-2"
-  }, /*#__PURE__*/React.createElement("h3", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     ref: headingRef,
     tabIndex: -1,
     className: "text-lg font-black"
-  }, quest.lastRound.gradable === false ? tr('solo_review_recorded', 'Self-review recorded') : quest.lastRound.correct ? tr('solo_correct', 'Correct. Your ability succeeded!') : quest.lastRound.status === 'partially-correct' ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.') : tr('solo_incorrect', 'Review the concept and try another turn.')), canSpeakSolo && /*#__PURE__*/React.createElement("button", {
+  }, quest.lastRound.gradable === false ? tr('solo_review_recorded', 'Self-review recorded') : quest.lastRound.correct ? tr('solo_correct', 'Correct. Your ability succeeded!') : quest.lastRound.status === 'partially-correct' ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.') : tr('solo_incorrect', 'Review the concept and try another turn.')), quest.lastRound.enemyDefeated && /*#__PURE__*/React.createElement("p", {
+    "data-solo-recap-cleared": true,
+    className: "mt-1 inline-block rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-xs font-bold text-emerald-900"
+  }, quest.lastRound.roomKind === 'boss' ? tr('solo_boss_cleared', 'Mastery Gate defeated!') : tr('solo_room_cleared', 'Encounter cleared! Concept sigil earned.'))), canSpeakSolo && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-solo-listen-recap": true,
     "aria-pressed": speakingSoloKey === 'recap',
     onClick: () => {
       const verdict = quest.lastRound.gradable === false ? tr('solo_review_recorded', 'Self-review recorded') : quest.lastRound.correct ? tr('solo_correct', 'Correct. Your ability succeeded!') : quest.lastRound.status === 'partially-correct' ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.') : tr('solo_incorrect', 'Review the concept and try another turn.');
-      const parts = [verdict, cqMd.plain(quest.lastRound.prompt), tr('solo_answer_guide', 'Answer guide') + ': ' + cqMd.plain(quest.lastRound.answerGuide || quest.lastRound.correctAnswer), quest.lastRound.explanation ? cqMd.plain(quest.lastRound.explanation) : ''].filter(Boolean);
+      const cleanExp = cqCleanExplanationText(quest.lastRound.explanation);
+      const parts = [verdict, quest.lastRound.encounterRule || '', cqMd.plain(quest.lastRound.prompt), tr('solo_answer_guide', 'Answer guide') + ': ' + cqMd.plain(quest.lastRound.answerGuide || quest.lastRound.correctAnswer), cleanExp ? cqMd.plain(cleanExp) : ''].filter(Boolean);
       toggleSpeakSolo('recap', parts.join('. '));
     },
-    className: buttonClass + ' border border-cyan-500 bg-white text-cyan-900 text-xs inline-flex items-center gap-1.5'
+    className: buttonClass + ' border border-cyan-600 bg-white text-cyan-950 text-xs inline-flex items-center gap-1.5'
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, speakingSoloKey === 'recap' ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingSoloKey === 'recap' ? tr('solo_stop_audio', 'Stop') : tr('solo_listen', 'Listen')))), quest.lastRound.gradable !== false && /*#__PURE__*/React.createElement("p", {
@@ -3465,12 +3797,15 @@ function ConceptQuestSolo({
   }, tr('solo_item_score', '{score} / {maximum} for this item.', {
     score: quest.lastRound.score,
     maximum: quest.lastRound.maxScore
-  })), /*#__PURE__*/React.createElement("p", {
+  })), renderRecapDiagnostics(quest.lastRound), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm"
   }, tr('solo_damage', 'You dealt {damage} damage and lost {incoming} health.', {
     damage: quest.lastRound.damage,
     incoming: quest.lastRound.incoming
-  })), quest.lastRound.regrouped && /*#__PURE__*/React.createElement("p", {
+  })), quest.lastRound.encounterRule && /*#__PURE__*/React.createElement("p", {
+    "data-solo-encounter-rule": true,
+    className: "mt-2 rounded-lg border border-indigo-200 bg-white/90 px-3 py-2 text-sm font-semibold text-indigo-950"
+  }, quest.lastRound.encounterRule), quest.lastRound.regrouped && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-950"
   }, tr('solo_regrouped', 'Your guide helped you regroup and restored your health so you can explore the remaining assessment items. This recovery does not change your answer results.')), /*#__PURE__*/React.createElement("p", {
@@ -3510,13 +3845,30 @@ function ConceptQuestSolo({
     className: "mt-1 text-sm"
   }, tr('solo_review_count', '{count} items were self-reviewed and excluded from that score.', {
     count: progress.selfReviewed
-  })), progress.missedItems?.length > 0 && /*#__PURE__*/React.createElement("div", {
+  })), debrief?.conceptBreakdown?.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-solo-concept-mastery": true,
+    className: "mt-4 rounded-xl border border-indigo-200 bg-white p-4"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-indigo-950"
+  }, tr('solo_concept_mastery', 'Mastery by concept')), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-2 space-y-2 text-sm"
+  }, debrief.conceptBreakdown.map(entry => /*#__PURE__*/React.createElement("li", {
+    key: entry.concept,
+    className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-semibold text-slate-900"
+  }, entry.concept), /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-bold text-slate-700"
+  }, entry.accuracy != null ? `${entry.accuracy}% (${entry.correct}/${entry.total})` + (entry.firstAttemptAccuracy != null && entry.firstAttemptAccuracy !== entry.accuracy ? ` · 1st try: ${entry.firstAttemptAccuracy}%` : '') : `${entry.selfReviewed} self-reviewed`))))), progress.missedItems?.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-4"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "font-bold"
   }, tr('solo_next_practice', 'Ideas for more practice')), /*#__PURE__*/React.createElement("ul", {
     className: "mt-2 list-inside list-disc space-y-1"
-  }, progress.missedItems.map(entry => /*#__PURE__*/React.createElement("li", {
+  }, progress.missedItems.filter((entry, idx, all) => {
+    const label = entry.concept || entry.prompt || entry.question || String(entry.sourceIndex);
+    return all.findIndex(other => (other.concept || other.prompt || other.question || String(other.sourceIndex)) === label) === idx;
+  }).map(entry => /*#__PURE__*/React.createElement("li", {
     key: entry.sourceIndex
   }, entry.concept || entry.prompt || entry.question || tr('solo_item_number', 'Question {number}', {
     number: entry.sourceIndex + 1
@@ -3532,7 +3884,7 @@ function ConceptQuestSolo({
   }, debrief.items.map(entry => /*#__PURE__*/React.createElement("li", {
     key: entry.sourceIndex
   }, /*#__PURE__*/React.createElement("details", {
-    className: "rounded-lg border border-slate-200 p-3"
+    className: "rounded-lg border border-slate-300 p-3"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "flex min-h-11 cursor-pointer items-center break-words rounded font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, entry.sourceIndex + 1, ". ", cqMd.inline(entry.prompt)), /*#__PURE__*/React.createElement("p", {
@@ -3558,7 +3910,7 @@ function ConceptQuestSolo({
     className: "space-y-4 lg:col-span-2",
     "aria-label": tr('current_encounter_aria', 'Current encounter')
   }, !currentRoom ? /*#__PURE__*/React.createElement("div", {
-    className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+    className: "rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
   }, tr('solo_room_missing', 'This saved location could not be loaded.')), /*#__PURE__*/React.createElement("button", {
@@ -3569,27 +3921,18 @@ function ConceptQuestSolo({
     className: "flex flex-wrap items-start justify-between gap-2"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold uppercase text-indigo-700"
-  }, tr('solo_current_location', 'Current location')), /*#__PURE__*/React.createElement("h3", {
+  }, tr('solo_current_location', 'Current location'), " · ", roomKindLabel(currentRoom.kind)), /*#__PURE__*/React.createElement("h3", {
     ref: headingRef,
     tabIndex: -1,
     className: "text-xl font-black"
-  }, currentRoom.emoji, " ", currentRoom.name)), canSpeakSolo && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, currentRoom.emoji), " ", currentRoom.name)), canSpeakSolo && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-solo-listen-encounter": true,
     "aria-pressed": speakingSoloKey === 'encounter',
-    onClick: () => {
-      const parts = [currentRoom.name];
-      if (quest.phase === 'explore') {
-        parts.push(tr('solo_path_help', 'Choose a connected path. Encounters help you explore lesson ideas; treasure rooms hold useful items.'));
-      } else {
-        if (currentRoom.enemy?.name) parts.push(currentRoom.enemy.name);
-        if (quest.activeEvent?.title) parts.push(cqMd.plain(quest.activeEvent.title) + '. ' + cqMd.plain(quest.activeEvent.description || ''));
-        if (item?.prompt) parts.push(cqMd.plain(item.prompt));
-        if (Array.isArray(item?.options) && item.options.length) parts.push(item.options.map((opt, idx) => `${idx + 1}. ${cqMd.plain(opt)}`).join('. '));
-      }
-      toggleSpeakSolo('encounter', parts.filter(Boolean).join('. '));
-    },
-    className: buttonClass + ' border border-indigo-300 bg-white text-indigo-900 text-xs inline-flex items-center gap-1.5'
+    onClick: () => toggleSpeakSolo('encounter', buildEncounterSpeech()),
+    className: buttonClass + ' border border-indigo-400 bg-white text-indigo-950 text-xs inline-flex items-center gap-1.5'
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, speakingSoloKey === 'encounter' ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingSoloKey === 'encounter' ? tr('solo_stop_audio', 'Stop') : tr('solo_listen', 'Listen')))), quest.phase === 'explore' ? /*#__PURE__*/React.createElement("div", {
@@ -3599,23 +3942,29 @@ function ConceptQuestSolo({
   }, (currentRoom.neighbors || []).map(id => {
     const room = base.getRoom(quest, id);
     if (!room) return null;
-    const locked = room.kind === 'boss' && quest.sigils.length < base.requiredSigils(quest);
+    const sigilsLeft = Math.max(0, sigilsNeeded - quest.sigils.length);
+    const locked = room.kind === 'boss' && sigilsLeft > 0;
+    const cleared = room.enemy?.hp === 0;
     return /*#__PURE__*/React.createElement("button", {
       type: "button",
       key: id,
       "data-solo-travel": id,
       disabled: locked,
       onClick: () => travel(id),
-      className: buttonClass + ' border-2 border-indigo-200 bg-white text-left'
+      className: buttonClass + ' border-2 border-indigo-400 bg-white text-left hover:bg-indigo-50'
     }, /*#__PURE__*/React.createElement("span", {
-      className: "block"
-    }, locked ? '🔒' : room.emoji, " ", room.name), /*#__PURE__*/React.createElement("span", {
-      className: "mt-1 block text-xs font-normal text-slate-600"
-    }, locked ? tr('solo_gate_locked', 'Collect {count} more sigils first.', {
-      count: base.requiredSigils(quest) - quest.sigils.length
+      className: "flex items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, locked ? '🔒' : room.emoji), " ", room.name), /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900"
+    }, cleared ? tr('solo_cleared_badge', '✓ Cleared') : roomKindLabel(room.kind))), /*#__PURE__*/React.createElement("span", {
+      className: "mt-1 block text-xs font-normal text-slate-700"
+    }, locked ? tr('solo_gate_locked', sigilsLeft === 1 ? 'Collect 1 more sigil first.' : 'Collect {count} more sigils first.', {
+      count: sigilsLeft
     }) : quest.visited.includes(id) ? tr('solo_revisit', 'Revisit location') : tr('solo_explore', 'Explore this location')));
   }))) : !currentRoom.enemy || !item ? /*#__PURE__*/React.createElement("div", {
-    className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+    className: "rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
   }, tr('solo_encounter_missing', 'This encounter could not be loaded.')), /*#__PURE__*/React.createElement("button", {
@@ -3626,12 +3975,17 @@ function ConceptQuestSolo({
     const enemyMax = Number(currentRoom.enemy.maxHp) || 0;
     const enemyHp = Math.max(0, Number(currentRoom.enemy.hp) || 0);
     const enemyPct = enemyMax > 0 ? Math.max(0, Math.min(100, 100 * enemyHp / enemyMax)) : 0;
+    const ruleCue = currentRoom.kind === 'puzzle' ? tr('solo_puzzle_rule_cue', 'Reasoning lock: correct answers deal +4 bonus damage.') : currentRoom.kind === 'boss' ? tr('solo_boss_rule_cue', 'Mastery Barrier: +2 bonus damage on correct answers; stays open until all {remaining} remaining items are explored.', {
+      remaining: progress.remaining
+    }) : '';
     return /*#__PURE__*/React.createElement("div", {
-      className: "rounded-xl border border-fuchsia-200 bg-white p-4"
+      className: "rounded-xl border border-fuchsia-300 bg-white p-4"
     }, /*#__PURE__*/React.createElement("p", {
       className: "text-lg font-black"
-    }, currentRoom.enemy.emoji, " ", currentRoom.enemy.name), /*#__PURE__*/React.createElement("p", {
-      className: "mt-1 text-sm text-slate-600"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, currentRoom.enemy.emoji), " ", currentRoom.enemy.name), /*#__PURE__*/React.createElement("p", {
+      className: "mt-1 text-sm text-slate-700"
     }, tr('solo_enemy_health', 'Encounter health: {current}/{maximum}', {
       current: enemyHp,
       maximum: enemyMax
@@ -3651,31 +4005,41 @@ function ConceptQuestSolo({
       style: {
         width: enemyPct + '%'
       }
-    })));
+    })), ruleCue && /*#__PURE__*/React.createElement("p", {
+      className: "mt-2 text-xs font-semibold text-fuchsia-950"
+    }, ruleCue));
   })(), quest.activeEvent && /*#__PURE__*/React.createElement("div", {
     role: "status",
-    className: "rounded-xl border border-amber-300 bg-amber-50 p-3"
-  }, /*#__PURE__*/React.createElement("strong", null, cqMd.inline(quest.activeEvent.title)), /*#__PURE__*/React.createElement("p", {
-    className: "mt-1"
-  }, cqMd.inline(quest.activeEvent.description))), /*#__PURE__*/React.createElement("fieldset", {
+    className: "rounded-xl border border-amber-400 bg-amber-50 p-3"
+  }, /*#__PURE__*/React.createElement("strong", null, cqMd.inline(quest.activeEvent.title)), /*#__PURE__*/React.createElement("div", {
+    className: "mt-1 text-sm"
+  }, cqExplanation(quest.activeEvent.description))), /*#__PURE__*/React.createElement("fieldset", {
     className: "space-y-3"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "font-bold"
   }, tr('solo_choose_ability', '1. Choose an ability')), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-2 sm:grid-cols-2"
-  }, quest.abilities.map(ability => /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    key: ability.id,
-    onClick: () => updateRun({
-      abilityId: ability.id
-    }),
-    "aria-pressed": active.abilityId === ability.id,
-    className: buttonClass + ' border-2 p-3 text-left ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-300 bg-white')
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "block"
-  }, ability.emoji, " ", gameLabel(ability)), /*#__PURE__*/React.createElement("span", {
-    className: "mt-1 block text-xs font-normal text-slate-700"
-  }, gameLabel(ability, 'description')))))), /*#__PURE__*/React.createElement(ConceptQuestSoloQuestion, {
+  }, quest.abilities.map(ability => {
+    const isSynergy = activeRole && activeRole.abilityId === ability.id;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      key: ability.id,
+      onClick: () => updateRun({
+        abilityId: ability.id
+      }),
+      "aria-pressed": active.abilityId === ability.id,
+      className: buttonClass + ' border-2 p-3 text-left ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "flex flex-wrap items-center justify-between gap-1"
+    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, ability.emoji), " ", gameLabel(ability)), isSynergy && /*#__PURE__*/React.createElement("span", {
+      "data-solo-synergy-badge": true,
+      className: "rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950"
+    }, "★ +1 role bonus")), /*#__PURE__*/React.createElement("span", {
+      className: "mt-1 block text-xs font-normal text-slate-700"
+    }, soloAbilityCopy(ability)));
+  }))), /*#__PURE__*/React.createElement(ConceptQuestSoloQuestion, {
     key: item.id,
     item: item,
     response: active.response,
@@ -3684,6 +4048,7 @@ function ConceptQuestSolo({
     }),
     guideOpen: !!active.response?.guideRevealed,
     onGuideOpen: () => {},
+    isReviewRound: !!quest.solo?.attempts?.[item.sourceIndex],
     t: t
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -3701,11 +4066,24 @@ function ConceptQuestSolo({
     className: "flex min-h-11 cursor-pointer items-center rounded font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tr('solo_map', 'Adventure map')), /*#__PURE__*/React.createElement("ol", {
     className: "mt-3 space-y-2"
-  }, quest.rooms.map((room, index) => /*#__PURE__*/React.createElement("li", {
-    key: room.id,
-    "aria-current": room.id === quest.currentRoomId ? 'location' : undefined,
-    className: 'rounded-lg p-2 text-sm ' + (room.id === quest.currentRoomId ? 'bg-indigo-100 font-bold text-indigo-900' : '')
-  }, index + 1, ". ", room.emoji, " ", room.name, room.enemy?.hp === 0 ? ' ✓' : '')))), /*#__PURE__*/React.createElement("section", {
+  }, quest.rooms.map((room, index) => {
+    const isHere = room.id === quest.currentRoomId;
+    const isCleared = room.enemy?.hp === 0;
+    const isNeighbor = (currentRoom?.neighbors || []).includes(room.id);
+    return /*#__PURE__*/React.createElement("li", {
+      key: room.id,
+      "aria-current": isHere ? 'location' : undefined,
+      className: 'rounded-lg p-2 text-sm flex items-center justify-between gap-2 ' + (isHere ? 'bg-indigo-100 font-bold text-indigo-950' : isNeighbor ? 'bg-slate-100 text-slate-900' : 'text-slate-700')
+    }, /*#__PURE__*/React.createElement("span", null, index + 1, ". ", /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, room.emoji), " ", room.name), /*#__PURE__*/React.createElement("span", {
+      className: "text-xs font-semibold shrink-0"
+    }, isCleared ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "✓"), /*#__PURE__*/React.createElement("span", {
+      className: "sr-only"
+    }, " (cleared)")) : isHere ? tr('solo_map_here', 'Here') : isNeighbor ? tr('solo_map_next', 'Next') : ''));
+  }))), /*#__PURE__*/React.createElement("section", {
     className: "rounded-xl border border-slate-300 bg-white p-4"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "font-bold"
@@ -3715,16 +4093,35 @@ function ConceptQuestSolo({
     key: entry.id
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
-  }, entry.emoji, " ", entry.name), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, entry.emoji), " ", entry.name), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
   }, entry.description), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: entry.effect?.type === 'clue' && quest.phase !== 'battle',
-    onClick: () => applyResult(base.useItem(quest, index), false, true),
-    className: buttonClass + ' mt-2 border border-indigo-300 bg-indigo-50 text-indigo-800'
+    onClick: () => applyResult(solo.useItem(base, quest, index), false, true),
+    className: buttonClass + ' mt-2 border border-indigo-400 bg-indigo-50 text-indigo-900'
   }, tr('solo_use_item', 'Use item'))))) : /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm text-slate-600"
-  }, tr('solo_inventory_empty', 'Find items by exploring treasure rooms.'))))), /*#__PURE__*/React.createElement("p", {
+  }, tr('solo_inventory_empty', 'Find items by exploring treasure rooms.'))))), /*#__PURE__*/React.createElement(GM, {
+    key: quest.sessionId,
+    quest: quest,
+    generatedContent: generatedContent,
+    inputText: inputText,
+    callGemini: canUseAi ? callGemini : null,
+    t: t,
+    gmState: active.gmState,
+    onChange: gmState => updateRun({
+      gmState
+    }),
+    enabled: active.aiEnabled && canUseAi,
+    onEnabledChange: aiEnabled => updateRun({
+      aiEnabled: aiEnabled && canUseAi
+    }),
+    paused: !!active.recapOpen || !!confirmation,
+    hidden: !!confirmation
+  }), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600"
   }, tr('solo_local_notice', 'Independent practice. Progress and your guide conversation are saved on this device for this account or local profile. This adventure does not submit an assessment score.')))));
 }

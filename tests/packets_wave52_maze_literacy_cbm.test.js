@@ -286,11 +286,13 @@ describe('Wave 52 — Main App Fixed-Form Literacy CBM Examiner Sheets (NWF, LNF
     expect(catalog.RAN.available).toBe(true);
     expect(catalog.RAN.grades).toEqual(['K', '1', '2']);
     expect(catalog.ORF.available).toBe(true);
-    expect(catalog.ORF.grades).toEqual(['K', '1', '2', '3-5']);
+    // 2026-12-01 (Wave 67): Added middle-school Grade 6-8 ORF Forms A, B, and C.
+    expect(catalog.ORF.grades).toEqual(['K', '1', '2', '3-5', '6-8']);
 
     const cases = [
       { kind: 'NWF', formId: 'K-A', expectedMax: 150, expectedUnit: 'CLS/min', expectSample: 'sig' },
-      { kind: 'NWF', formId: '1-B', expectedMax: 200, expectedUnit: 'CLS/min', expectSample: 'spig' },
+      // 2026-12-01 (Phase 1 NWF sanitization): Grade 1 Form B cleaned of offensive/real words; first clean pseudoword is 'fron'.
+      { kind: 'NWF', formId: '1-B', expectedMax: 200, expectedUnit: 'CLS/min', expectSample: 'fron' },
       { kind: 'LNF', formId: 'K-C', expectedMax: 100, expectedUnit: 'LPM', expectSample: 'T' },
       { kind: 'RAN', formId: 'K-A', expectedMax: 50, expectedUnit: 'seconds', expectSample: 'red' },
       { kind: 'RAN', formId: '2-B', expectedMax: 50, expectedUnit: 'seconds', expectSample: '7' },

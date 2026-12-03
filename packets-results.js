@@ -2000,6 +2000,45 @@
     var shown = filteredLearners();
     var tierName = own(TIER_FILTER_LABELS, tier) ? TIER_FILTER_LABELS[tier] : tier;
     bar.appendChild(el('span', '', 'Filtered to ' + tierName + ' (' + shown.length + ' of ' + count(model.learners.length, 'student') + ').'));
+    if (shown.length) {
+      var copyTierBtn = button('btn btn-small', 'Copy code names');
+      copyTierBtn.id = 'group-tier-copy';
+      copyTierBtn.setAttribute('data-group-tier-copy', '1');
+      copyTierBtn.addEventListener('click', function () {
+        var names = [];
+        shown.forEach(function (l) {
+          var lbl = String((l && l.label) || '').trim();
+          if (lbl && names.indexOf(lbl) < 0) names.push(lbl);
+        });
+        if (!names.length) return;
+        var payload = names.join('\n');
+        var onCopied = function () {
+          copyTierBtn.textContent = 'Copied';
+          window.setTimeout(function () { copyTierBtn.textContent = 'Copy code names'; }, 2000);
+          say('Copied ' + count(names.length, 'code name') + ' from ' + tierName + ' to paste into any maker.');
+        };
+        var execFallback = function () {
+          try {
+            if (doc && doc.body && typeof doc.execCommand === 'function') {
+              var ta = doc.createElement('textarea');
+              ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              doc.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          say('Could not copy code names on this browser.');
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(payload).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      bar.appendChild(copyTierBtn);
+    }
     var clearBtn = button('btn btn-small', 'Show all students');
     clearBtn.id = 'group-tier-clear';
     clearBtn.addEventListener('click', function () {
@@ -2069,6 +2108,164 @@
     host.appendChild(node);
     if (wasOpen && $('group-mtss-fold')) $('group-mtss-fold').open = true;
   }
+  function formatClassSummary(mtssPayload) {
+    if (!model || !Array.isArray(model.learners) || !model.learners.length) return '';
+    var shown = filteredLearners();
+    var learners = shown.length ? shown : model.learners;
+    var isFiltered = shown.length > 0 && shown.length !== model.learners.length;
+    var totalSessions = learners.reduce(function (acc, l) {
+      return acc + (Number(l.count) || (Array.isArray(l.sessions) ? l.sessions.length : 0));
+    }, 0);
+    var lines = [];
+    lines.push('Class progress summary \u2014 ' + count(learners.length, 'student') + ' (' + count(totalSessions, 'result') + ')' + (isFiltered ? ' [filtered view]' : ''));
+    if (model.firstDate || model.lastDate) {
+      var span = dateRange(model.firstDate, model.lastDate);
+      if (span) lines.push('Dates: ' + span);
+    }
+    if (state.sample) lines.push('Note: Sample results (example code names and scores).');
+
+    if (Array.isArray(model.middles) && model.middles.length) {
+      lines.push('');
+      lines.push('Group medians (timed checks):');
+      model.middles.forEach(function (mid) {
+        var rangeTxt = (mid.q1 !== null ? ('middle half ' + mid.q1 + '\u2013' + mid.q3 + ', ') : '') + 'range ' + mid.min + '\u2013' + mid.max;
+        lines.push('- ' + mid.label + (formText(mid.form) ? ', version ' + mid.form : '') + ': median ' + mid.median + ' ' + unitFor(mid.median, mid.unitName) + ' (n = ' + mid.n + ', ' + rangeTxt + ')');
+      });
+    }
+
+    var latestPracticePcts = [];
+    learners.forEach(function (l) {
+      var sessions = Array.isArray(l.sessions) ? l.sessions : [];
+      for (var i = sessions.length - 1; i >= 0; i--) {
+        var s = sessions[i];
+        if (s && s.mode !== 'probe' && s.summary && typeof s.summary.firstTryPct === 'number') {
+          latestPracticePcts.push(s.summary.firstTryPct);
+          break;
+        }
+      }
+    });
+    if (latestPracticePcts.length) {
+      latestPracticePcts.sort(function (a, b) { return a - b; });
+      var midIdx = Math.floor(latestPracticePcts.length / 2);
+      var medPct = latestPracticePcts.length % 2
+        ? latestPracticePcts[midIdx]
+        : Math.round((latestPracticePcts[midIdx - 1] + latestPracticePcts[midIdx]) / 2);
+      lines.push('');
+      lines.push('Practice accuracy snapshot: median ' + medPct + '% first-try accuracy across ' + count(latestPracticePcts.length, 'student') + ' (range ' + latestPracticePcts[0] + '%\u2013' + latestPracticePcts[latestPracticePcts.length - 1] + '%).');
+    }
+
+    var sum = mtssPayload && mtssPayload.summary ? mtssPayload.summary : null;
+    if (sum && sum.totalStudents) {
+      var tierParts = [];
+      if (sum.tier1) tierParts.push('Tier 1 (on track): ' + sum.tier1);
+      if (sum.tier2) tierParts.push('Tier 2 (targeted): ' + sum.tier2);
+      if (sum.tier3) tierParts.push('Tier 3 (intensive): ' + sum.tier3);
+      if (sum.unscored) tierParts.push('Unscored practice only: ' + sum.unscored);
+      if (tierParts.length) {
+        lines.push('');
+        lines.push('Suggested MTSS bands: ' + tierParts.join(' \u00b7 '));
+      }
+    }
+
+    var focusCounts = Object.create(null);
+    var focusOrder = [];
+    if (mtssPayload && Array.isArray(mtssPayload.students)) {
+      mtssPayload.students.forEach(function (st) {
+        (Array.isArray(st.nextFocus) ? st.nextFocus : []).forEach(function (area) {
+          var a = String(area || '').trim();
+          if (!a) return;
+          if (!focusCounts[a]) { focusCounts[a] = 0; focusOrder.push(a); }
+          focusCounts[a] += 1;
+        });
+      });
+    }
+    focusOrder.sort(function (a, b) { return focusCounts[b] - focusCounts[a]; });
+    if (focusOrder.length) {
+      lines.push('');
+      lines.push('Top class focus skills: ' + focusOrder.slice(0, 5).map(function (a) { return a + ' (' + focusCounts[a] + ')'; }).join(', '));
+    }
+
+    lines.push('');
+    lines.push('Code names only. Informal classroom progress data generated offline without AI.');
+    return lines.join('\n');
+  }
+  function drawGroupCopyBar(mtssPayload) {
+    var viewGroup = $('view-group');
+    var middles = $('middles');
+    if (!viewGroup || !middles) return;
+    var bar = $('group-copy-bar');
+    if (!model || !Array.isArray(model.learners) || !model.learners.length) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('div', 'group-copy-bar no-print');
+      bar.id = 'group-copy-bar';
+      var btn = button('btn btn-small', 'Copy class summary');
+      btn.id = 'copy-class-summary';
+      btn.setAttribute('data-copy-class-summary', '1');
+      var saidSpan = el('span', 'hint', '');
+      saidSpan.id = 'copy-class-said';
+      saidSpan.setAttribute('role', 'status');
+      saidSpan.hidden = true;
+      var box = el('div', 'copy-summary-wrap');
+      box.id = 'copy-class-box';
+      box.hidden = true;
+      add(bar, btn, saidSpan, box);
+      viewGroup.insertBefore(bar, middles);
+      btn.addEventListener('click', function () {
+        var text = formatClassSummary(bar._latestMtss || buildMtssPayload());
+        if (!text) return;
+        var manual = function () {
+          box.textContent = '';
+          var area = el('textarea', 'copy-summary-box');
+          area.readOnly = true;
+          area.rows = 8;
+          area.setAttribute('aria-label', 'Class progress summary text');
+          area.value = text;
+          box.appendChild(area);
+          box.hidden = false;
+          saidSpan.textContent = 'This browser did not let the page copy. Select all of the text below and copy it.';
+          saidSpan.hidden = false;
+          area.focus();
+          area.select();
+          say(saidSpan.textContent);
+        };
+        var onCopied = function () {
+          box.hidden = true;
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy class summary'; }, 2000);
+          var nShown = filteredLearners().length || model.learners.length;
+          saidSpan.textContent = 'Copied class summary for ' + count(nShown, 'student') + '.';
+          saidSpan.hidden = false;
+          say(saidSpan.textContent);
+        };
+        var execFallback = function () {
+          try {
+            if (doc && doc.body && typeof doc.execCommand === 'function') {
+              var ta = doc.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              doc.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          manual();
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+    }
+    bar._latestMtss = mtssPayload || null;
+    bar.hidden = false;
+    if ($('copy-class-said')) { $('copy-class-said').textContent = ''; $('copy-class-said').hidden = true; }
+    if ($('copy-class-box')) { $('copy-class-box').hidden = true; }
+  }
   function drawGroup() {
     drawMiddles();
     var viewGroup = $('view-group');
@@ -2084,6 +2281,7 @@
     }
     var mtssPayload = buildMtssPayload();
     syncTierIndex(mtssPayload);
+    drawGroupCopyBar(mtssPayload);
     if (state.groupTier && !model.learners.some(function (l) { return lastTierByKey[l.key] === state.groupTier; })) {
       state.groupTier = '';
     }
@@ -2099,26 +2297,76 @@
         input.type = 'search';
         input.setAttribute('autocomplete', 'off');
         input.value = state.groupQuery || '';
-        input.addEventListener('input', function () {
-          state.groupQuery = input.value;
+        var clearSearchBtn = button('btn btn-text btn-small', 'Clear');
+        clearSearchBtn.id = 'group-search-clear';
+        clearSearchBtn.setAttribute('data-group-search-clear', '1');
+        clearSearchBtn.setAttribute('aria-label', 'Clear student search');
+        clearSearchBtn.hidden = !String(state.groupQuery || '').trim();
+        var applyGroupSearch = function (nextVal) {
+          state.groupQuery = nextVal;
+          clearSearchBtn.hidden = !String(nextVal || '').trim();
           drawGroupTierBar();
           drawGroupTables();
           drawGroupAdaptiveSkillGroups();
           drawGroupHelpNeeded();
           drawGroupUdlSummary();
           drawGroupFollowup();
+        };
+        input.addEventListener('input', function () {
+          applyGroupSearch(input.value);
+        });
+        input.addEventListener('keydown', function (ev) {
+          if (ev && ev.key === 'Escape' && input.value) {
+            ev.preventDefault();
+            input.value = '';
+            applyGroupSearch('');
+            say('Cleared student search.');
+          }
+        });
+        clearSearchBtn.addEventListener('click', function () {
+          input.value = '';
+          applyGroupSearch('');
+          say('Cleared student search.');
+          try { input.focus(); } catch (_) {}
         });
         var countSpan = el('span', 'group-filter-count', '');
         countSpan.id = 'group-filter-count';
         countSpan.setAttribute('role', 'status');
-        add(bar, lab, input, countSpan);
+        add(bar, lab, input, clearSearchBtn, countSpan);
         viewGroup.insertBefore(bar, groupTable);
       } else if (existing && $('group-search')) {
         $('group-search').value = state.groupQuery || '';
+        if ($('group-search-clear')) $('group-search-clear').hidden = !String(state.groupQuery || '').trim();
       }
     } else {
       state.groupQuery = '';
       if (existing) existing.remove();
+    }
+    var groupTabBar = $('group-tabs');
+    if (groupTabBar && !groupTabBar.getAttribute('data-wired')) {
+      groupTabBar.setAttribute('data-wired', '1');
+      var tabBtns = Array.prototype.slice.call(groupTabBar.querySelectorAll('[data-group-tab-btn]'));
+      var setGroupTab = function (tabId) {
+        var nextTab = /^(overview|skills|supports|all)$/.test(tabId) ? tabId : 'overview';
+        state.groupTab = nextTab;
+        if (viewGroup) viewGroup.setAttribute('data-group-tab', nextTab);
+        tabBtns.forEach(function (b) {
+          b.setAttribute('aria-selected', String(b.getAttribute('data-group-tab-btn') === nextTab));
+        });
+      };
+      tabBtns.forEach(function (b) {
+        b.addEventListener('click', function () { setGroupTab(b.getAttribute('data-group-tab-btn')); });
+      });
+      groupTabBar.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+        var idx = tabBtns.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var ni = (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+        setGroupTab(tabBtns[ni].getAttribute('data-group-tab-btn'));
+        tabBtns[ni].focus();
+      });
+      setGroupTab(state.groupTab || 'overview');
     }
     drawGroupTierBar();
     drawGroupTables();
@@ -3319,9 +3567,31 @@
         learnerLinks.push(followupLink('Next Sound Skills Check (Form ' + learnerFollowup.targets.sound_check.recommendedForm + ')', learnerFollowup.targets.sound_check, 'packets-sound-check.html'));
       }
     }
-    add(body, nextPracticeCard(learnerLinks));
-    if (learnerFollowup && followupKit && typeof followupKit.renderFollowupCard === 'function') {
-      add(body, followupKit.renderFollowupCard(doc, learnerFollowup, { onLaunch: launchFollowupSpec, say: say }));
+    var followupCardNode = (learnerFollowup && followupKit && typeof followupKit.renderFollowupCard === 'function')
+      ? followupKit.renderFollowupCard(doc, learnerFollowup, { onLaunch: launchFollowupSpec, say: say })
+      : null;
+    if (followupCardNode) {
+      if (learnerLinks.length) {
+        var existingHrefs = Object.create(null);
+        Array.prototype.forEach.call(followupCardNode.querySelectorAll('a[href]'), function (a) {
+          existingHrefs[String(a.getAttribute('href') || '')] = true;
+        });
+        var extraLinks = learnerLinks.filter(function (link) {
+          if (!link) return false;
+          var href = typeof link.getAttribute === 'function' ? String(link.getAttribute('href') || '') : '';
+          return !href || !existingHrefs[href];
+        });
+        if (extraLinks.length) {
+          var extraWrap = el('div', 'followup-extra-practice next-practice no-print');
+          var extraRow = el('div', 'next-practice-links');
+          extraLinks.forEach(function (link) { extraRow.appendChild(link); });
+          add(extraWrap, el('h4', 'next-practice-title', 'More targeted practice from missed items'), extraRow, newTabHint());
+          followupCardNode.appendChild(extraWrap);
+        }
+      }
+      add(body, followupCardNode);
+    } else {
+      add(body, nextPracticeCard(learnerLinks));
     }
     add(body, buildProgressSummaryNode(learner));
     if (followupKit && typeof followupKit.renderL1TransferCard === 'function') {
@@ -3665,11 +3935,77 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
     }
+  }
+  var REPORT_FAMILY_PREVIEW = {
+    es: { dir: 'ltr', heading: 'Family Summary / Resumen para la familia', aboutLabel: 'Qu\u00e9 muestra este resumen: ', aboutText: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.', celebrateText: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.' },
+    fr: { dir: 'ltr', heading: 'Family Summary / R\u00e9sum\u00e9 pour la famille', aboutLabel: 'Ce que montre ce r\u00e9sum\u00e9 : ', aboutText: 'Il pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.', celebrateText: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.' },
+    zh: { dir: 'ltr', heading: 'Family Summary / \u5bb6\u5ead\u6458\u8981', aboutLabel: '\u8fd9\u4efd\u6458\u8981\u8bf4\u660e\u4ec0\u4e48\uff1a', aboutText: '\u672c\u6458\u8981\u8bb0\u5f55\u4e86\u5b69\u5b50\u8fd1\u671f\u7684\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u6d4b\u9a8c\uff0c\u53ea\u662f\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\u7684\u9636\u6bb5\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u6210\u7ee9\u5355\u6216\u6807\u7b7e\u3002', celebrateText: '\u591a\u80af\u5b9a\u5b69\u5b50\u613f\u610f\u5c1d\u8bd5\u3001\u8ba4\u771f\u575a\u6301\u4ee5\u53ca\u7a33\u6b65\u524d\u8fdb\u7684\u6bcf\u4e00\u70b9\u8fdb\u6b65\u3002' },
+    ar: { dir: 'rtl', heading: '\u0645\u0644\u062e\u0635 \u0644\u0644\u0639\u0627\u0626\u0644\u0629', aboutLabel: '\u0645\u0627\u0630\u0627 \u064a\u0648\u0636\u062d \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635: ', aboutText: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629. \u0648\u0647\u0648 \u0644\u0642\u0637\u0629 \u0644\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627 \u0644\u0644\u0637\u0627\u0644\u0628.', celebrateText: '\u0627\u0645\u062f\u062d\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0627\u062c\u062a\u0647\u0627\u062f \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0623\u0645\u0627\u0645 \u0641\u064a \u0643\u0644 \u0645\u0631\u0629.' },
+    vi: { dir: 'ltr', heading: 'Family Summary / T\u00f3m t\u1eaft d\u00e0nh cho gia \u0111\u00ecnh', aboutLabel: 'B\u1ea3n t\u00f3m t\u1eaft n\u00e0y cho bi\u1ebft \u0111i\u1ec1u g\u00ec: ', aboutText: 'B\u1ea3n n\u00e0y ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn. \u0110\u00e2y l\u00e0 g\u00f3c nh\u00ecn h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay s\u1ef1 \u0111\u00e1nh gi\u00e1 g\u1eafn nh\u00e3n.', celebrateText: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.' },
+    pt: { dir: 'ltr', heading: 'Family Summary / Resumo para a fam\u00edlia', aboutLabel: 'O que este resumo mostra: ', aboutText: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas. \u00c9 um retrato do momento para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.', celebrateText: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.' },
+    so: { dir: 'ltr', heading: 'Family Summary / Koobidda qoyska', aboutLabel: 'Waxa koobiddani muujinayso: ', aboutText: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban. Waa sawir xilliyeed lagu hago taageerada, ma aha darajo ama calaamadayn.', celebrateText: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.' },
+    ht: { dir: 'ltr', heading: 'Family Summary / Rezime pou fanmi an', aboutLabel: 'Sa rezime sa a montre: ', aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.', celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.' },
+    sw: { dir: 'ltr', heading: 'Family Summary / Muhtasari kwa familia', aboutLabel: 'Muhtasari huu unaonyesha nini: ', aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.', celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.' },
+    fa: { dir: 'rtl', heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', aboutLabel: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u0686\u0647 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f: ', aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.', celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.' },
+  };
+  function syncReportLangPreview() {
+    var langEl = $('f-report-lang');
+    if (!langEl) return;
+    var row = langEl.closest ? langEl.closest('.manual-merge-row') : (langEl.parentNode && langEl.parentNode.parentNode);
+    if (!row || !row.parentNode) return;
+    var box = $('report-lang-preview');
+    if (!box) {
+      box = el('div', 'bi-preview');
+      box.id = 'report-lang-preview';
+      box.setAttribute('data-bi-preview', '1');
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Preview of family summary language');
+      row.parentNode.insertBefore(box, row.nextSibling);
+    }
+    var code = String(langEl.value || '').trim().toLowerCase();
+    var pack = code && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, code) ? REPORT_FAMILY_PREVIEW[code] : null;
+    box.textContent = '';
+    if (!pack) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var bar = el('div', 'bi-preview-bar');
+    bar.appendChild(el('p', 'bi-preview-head', 'Family note included in Word handouts and copied summaries'));
+    var copyBtn = el('button', 'btn btn-text btn-small bi-copy-btn', 'Copy family note');
+    copyBtn.type = 'button';
+    copyBtn.setAttribute('data-copy-bi-note', '1');
+    var copyPayload = [pack.heading, pack.aboutLabel + pack.aboutText, pack.celebrateText].join('\n');
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        copyBtn.textContent = 'Copied';
+        window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
+      };
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(copyPayload).then(done, function () {});
+      }
+    });
+    bar.appendChild(copyBtn);
+    box.appendChild(bar);
+    var item = el('div', 'bi-preview-item');
+    item.setAttribute('lang', code);
+    item.setAttribute('dir', pack.dir);
+    item.setAttribute('data-bi-preview-lang', code);
+    var titleRow = el('div', 'bi-preview-title');
+    titleRow.appendChild(el('strong', '', pack.heading));
+    if (pack.dir === 'rtl') {
+      var badge = el('span', 'bi-preview-rtl', 'RTL');
+      badge.setAttribute('dir', 'ltr');
+      titleRow.appendChild(badge);
+    }
+    item.appendChild(titleRow);
+    item.appendChild(el('p', 'bi-preview-copy', pack.aboutLabel + pack.aboutText + ' ' + pack.celebrateText));
+    box.appendChild(item);
   }
   function seedReportExportDefaultsFromUdl() {
     var udl = readSharedUdlDefaults();
@@ -3682,6 +4018,7 @@
     if (udl.fontFamily) pick($('f-report-font'), udl.fontFamily);
     if (udl.pageSize) pick($('f-report-page-size'), udl.pageSize);
     if (udl.bilingualLang) pick($('f-report-lang'), udl.bilingualLang);
+    syncReportLangPreview();
   }
   function readReportExportOptions(overrideOpts) {
     var eo = overrideOpts && typeof overrideOpts === 'object' ? overrideOpts : {};
@@ -4496,6 +4833,15 @@
       }
     }
 
+    var langCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+    var famPack = langCode && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, langCode) ? REPORT_FAMILY_PREVIEW[langCode] : null;
+    if (famPack) {
+      lines.push('');
+      lines.push(famPack.heading);
+      lines.push(famPack.aboutLabel + famPack.aboutText);
+      lines.push(famPack.celebrateText);
+    }
+
     lines.push('');
     lines.push(HONEST);
     return lines.join('\n');
@@ -4709,6 +5055,7 @@
     if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
     if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () { exportAllStudentConferenceZip(); });
     seedReportExportDefaultsFromUdl();
+    if ($('f-report-lang')) $('f-report-lang').addEventListener('change', syncReportLangPreview);
     // The same action from the quiet line near the top. The line goes once the file is saved, and the page says so there.
     $('save-nudge-go').addEventListener('click', function () {
       var name = saveBundle();

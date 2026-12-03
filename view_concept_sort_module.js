@@ -66,6 +66,77 @@ function _csSafeImageUrl(raw) {
   if (/^(?:https?:|blob:|\/|\.{1,2}\/)/i.test(trimmed)) return trimmed;
   return '';
 }
+function _csEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function conceptSortAuditReasoning(reasoningText, data) {
+  var text = String(reasoningText || '').trim();
+  var lower = text.toLowerCase();
+  var words = text ? text.split(/\s+/).filter(Boolean) : [];
+  var cats = Array.isArray(data && data.categories) ? data.categories.filter(Boolean) : [];
+  var items = Array.isArray(data && data.items) ? data.items.filter(Boolean) : [];
+  var matchedCategories = cats.filter(function (c) {
+    var lbl = String(c.label || '').trim().toLowerCase();
+    return lbl.length >= 3 && lower.indexOf(lbl) !== -1;
+  }).map(function (c) {
+    return String(c.label).trim();
+  });
+  var matchedItems = items.filter(function (it) {
+    var txt = String(it.content || '').trim().toLowerCase();
+    return txt.length >= 3 && lower.indexOf(txt) !== -1;
+  }).map(function (it) {
+    return String(it.content).trim();
+  });
+  var hasRuleOrPattern = /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  return {
+    wordCount: words.length,
+    matchedCategories: matchedCategories,
+    totalCategories: cats.length,
+    matchedItems: matchedItems,
+    totalItems: items.length,
+    hasRuleOrPattern: hasRuleOrPattern
+  };
+}
+function conceptSortBuildPortfolioHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var data = cfg.data && typeof cfg.data === 'object' ? cfg.data : {};
+  var reasoningText = String(cfg.reasoningText || '').trim();
+  var audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : conceptSortAuditReasoning(reasoningText, data);
+  var title = String(cfg.title || 'Concept Sort Reasoning Portfolio');
+  var studentName = String(cfg.studentName || '').trim();
+  var includeAnswerKey = cfg.includeAnswerKey === true;
+  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var attempts = Array.isArray(cfg.attempts) ? cfg.attempts.filter(Boolean) : [];
+  var esc = _csEscapeHtml;
+  var exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  var cats = Array.isArray(data.categories) ? data.categories.filter(Boolean) : [];
+  var items = Array.isArray(data.items) ? data.items.filter(Boolean) : [];
+  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>' : '';
+  var attemptsHtml = attempts.length ? '<section class="card"><h2>Recorded Sort Attempts (' + attempts.length + ')</h2><ul>' + attempts.map(function (a, i) {
+    var inc = Array.isArray(a.incorrectPlacements) ? a.incorrectPlacements.length : 0;
+    return '<li>Attempt ' + (i + 1) + (a.score != null ? ' — Score: ' + esc(a.score) : '') + (inc > 0 ? ' · ' + inc + ' misplacement(s) reviewed' : ' · All placements accurate') + '</li>';
+  }).join('') + '</ul></section>' : '';
+  var keyHtml = includeAnswerKey && cats.length ? '<section class="card"><h2>Teacher Reference Key</h2>' + cats.map(function (c) {
+    var catItems = items.filter(function (it) {
+      return String(it.categoryId) === String(c.id);
+    });
+    return '<p><strong>' + esc(c.label) + ':</strong> ' + (catItems.length ? catItems.map(function (it) {
+      return esc(it.content);
+    }).join(', ') : '<em>None</em>') + '</p>';
+  }).join('') + '</section>' : '<section class="card"><h2>Concept Categories</h2><p>' + (cats.length ? cats.map(function (c) {
+    return '<span class="pill">' + esc(c.label) + '</span>';
+  }).join(' ') : 'No categories listed.') + '</p></section>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>Concept Sort Portfolio: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:12px;border-radius:6px}.pill{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#127183; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Categories Referenced:</strong> ' + audit.matchedCategories.length + '/' + audit.totalCategories + '</span>' + '<span><strong>Cards Referenced:</strong> ' + audit.matchedItems.length + '/' + audit.totalItems + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header>' + overrideHtml + '<section class="card"><h2>Student Sorting Rule &amp; Reasoning</h2><div class="reasoning">' + (reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)') + '</div><p style="margin-top:8px"><span class="pill">' + audit.wordCount + ' words</span> <span class="pill">' + (audit.hasRuleOrPattern ? '&#10003; Sorting rule / pattern articulated' : 'Tip: Explain the rule or pattern you used') + '</span></p></section>' + attemptsHtml + keyHtml + '<footer>Generated by AlloFlow Concept Sort &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
 function ConceptSortTextEditor({
   value,
   label,
@@ -169,15 +240,55 @@ function ConceptSortView(props) {
   var _openRefineItemState = React.useState(null);
   var openRefineItemId = _openRefineItemState[0],
     setOpenRefineItemId = _openRefineItemState[1];
+  var _speakingCsState = React.useState(false);
+  var isSpeakingCs = _speakingCsState[0],
+    setIsSpeakingCs = _speakingCsState[1];
   var csResId = generatedContent && generatedContent.id;
   var spokeRef = React.useRef(false);
+  var speakingCsRef = React.useRef(false);
+  speakingCsRef.current = isSpeakingCs;
+  var mountedCsRef = React.useRef(true);
   var editFocusRafRef = React.useRef(null);
+  var stopConceptSortSpeech = function () {
+    if (typeof window !== 'undefined') {
+      try {
+        if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+      } catch (_) {}
+      try {
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+    spokeRef.current = false;
+    if (mountedCsRef.current) setIsSpeakingCs(false);
+  };
   React.useEffect(function () {
     setReviewFilter('');
     setOpenRefineItemId(null);
+    if (speakingCsRef.current || spokeRef.current) stopConceptSortSpeech();
   }, [csResId]);
   React.useEffect(function () {
+    mountedCsRef.current = true;
+    var onSpeechState = function (e) {
+      if (speakingCsRef.current && e && e.detail && e.detail.isPlaying === false) {
+        spokeRef.current = false;
+        if (mountedCsRef.current) setIsSpeakingCs(false);
+      }
+    };
+    var onMuteChange = function () {
+      if (typeof window !== 'undefined' && (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())) {
+        if (speakingCsRef.current || spokeRef.current) stopConceptSortSpeech();
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('allo-speech-state', onSpeechState);
+      window.addEventListener('alloflow-mute-changed', onMuteChange);
+    }
     return function () {
+      mountedCsRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('allo-speech-state', onSpeechState);
+        window.removeEventListener('alloflow-mute-changed', onMuteChange);
+      }
       if (editFocusRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(editFocusRafRef.current);
         editFocusRafRef.current = null;
@@ -194,6 +305,10 @@ function ConceptSortView(props) {
     };
   }, []);
   var speakConceptSortText = function (raw) {
+    if (speakingCsRef.current) {
+      stopConceptSortSpeech();
+      return;
+    }
     var clean = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     try {
@@ -201,15 +316,28 @@ function ConceptSortView(props) {
         return;
       }
       spokeRef.current = true;
+      setIsSpeakingCs(true);
+      var clearSpeaking = function () {
+        spokeRef.current = false;
+        if (mountedCsRef.current) setIsSpeakingCs(false);
+      };
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-        Promise.resolve(window.AlloSpeechPlayer.speak(clean)).catch(function () {});
+        Promise.resolve(window.AlloSpeechPlayer.speak(clean)).catch(clearSpeaking);
       } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
-        Promise.resolve(window.callTTS(clean)).catch(function () {});
+        Promise.resolve(window.callTTS(clean)).catch(clearSpeaking);
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+        var utt = new window.SpeechSynthesisUtterance(clean);
+        utt.onend = clearSpeaking;
+        utt.onerror = clearSpeaking;
+        window.speechSynthesis.speak(utt);
+      } else {
+        clearSpeaking();
       }
-    } catch (_) {}
+    } catch (_) {
+      spokeRef.current = false;
+      if (mountedCsRef.current) setIsSpeakingCs(false);
+    }
   };
   var ownResp = props.studentResponses && typeof props.studentResponses === 'object' && csResId != null && Object.prototype.hasOwnProperty.call(props.studentResponses, csResId) ? props.studentResponses[csResId] : null;
   var studentReasoning = ownResp && typeof ownResp.reasoning === 'string' ? ownResp.reasoning : _localReasoningState[0];
@@ -365,6 +493,34 @@ function ConceptSortView(props) {
   }, [generatedContent && generatedContent.data, isTeacherMode, isIndependentMode]);
   var playableCats = Array.isArray(playableConceptSortData?.categories) ? playableConceptSortData.categories : [];
   var playableItems = Array.isArray(playableConceptSortData?.items) ? playableConceptSortData.items : [];
+  var reasoningAudit = conceptSortAuditReasoning(studentReasoning, playableConceptSortData);
+  var downloadConceptSortPortfolio = function () {
+    if (!studentReasoning.trim()) return;
+    var html = conceptSortBuildPortfolioHtml({
+      studentName: props.studentName || '',
+      title: generatedContent?.title || _conceptSortText(t, 'concept_sort.default_title', 'Concept Sort'),
+      data: playableConceptSortData,
+      reasoningText: studentReasoning,
+      audit: reasoningAudit,
+      includeAnswerKey: false
+    });
+    var slug = String(generatedContent?.title || 'concept-sort').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'concept-sort';
+    var blob = new Blob([html], {
+      type: 'text/html;charset=utf-8'
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'concept-sort-portfolio-' + slug + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    }, 1000);
+  };
   var reviewQuery = String(reviewFilter || '').trim().toLowerCase();
   var filteredReviewItemCount = reviewQuery ? reviewItems.filter(function (it) {
     if (!it) return false;
@@ -376,7 +532,7 @@ function ConceptSortView(props) {
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-6 h-full flex flex-col",
     "data-help-key": "concept_sort_panel"
-  }, /*#__PURE__*/React.createElement("style", null, '[data-help-key="concept_sort_panel"] button,[data-help-key="concept_sort_panel"] input,[data-help-key="concept_sort_panel"] select,[data-help-key="concept_sort_panel"] textarea{touch-action:manipulation;box-sizing:border-box}[data-help-key="concept_sort_panel"] :focus-visible,[data-concept-sort-editor] :focus-visible,[data-concept-sort-action]:focus-visible,[data-concept-sort-edit]:focus-visible{outline:3px solid #4338ca;outline-offset:2px}.theme-contrast [data-help-key="concept_sort_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(forced-colors:active){[data-help-key="concept_sort_panel"] :focus-visible,[data-concept-sort-editor] :focus-visible,[data-concept-sort-action]:focus-visible,[data-concept-sort-edit]:focus-visible{outline-color:Highlight}[data-help-key="concept_sort_panel"] button,[data-help-key="concept_sort_panel"] input,[data-help-key="concept_sort_panel"] select,[data-help-key="concept_sort_panel"] textarea{border:1px solid ButtonText}}@media(prefers-reduced-motion:reduce){[data-help-key="concept_sort_panel"] *,[data-help-key="concept_sort_panel"] *::before,[data-help-key="concept_sort_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'), isTeacherMode && !isIndependentMode && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("style", null, '[data-help-key="concept_sort_panel"] button,[data-help-key="concept_sort_panel"] input,[data-help-key="concept_sort_panel"] select,[data-help-key="concept_sort_panel"] textarea{touch-action:manipulation;box-sizing:border-box}[data-help-key="concept_sort_panel"] :focus-visible,[data-concept-sort-editor] :focus-visible,[data-concept-sort-action]:focus-visible,[data-concept-sort-edit]:focus-visible{outline:3px solid #4338ca;outline-offset:2px}[data-concept-sort-edit]::after{content:" \\270E";opacity:0.55;font-size:0.8em;font-weight:600;margin-inline-start:0.25rem}[data-concept-sort-edit]:hover::after,[data-concept-sort-edit]:focus-visible::after{opacity:1}.theme-contrast [data-help-key="concept_sort_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(forced-colors:active){[data-help-key="concept_sort_panel"] :focus-visible,[data-concept-sort-editor] :focus-visible,[data-concept-sort-action]:focus-visible,[data-concept-sort-edit]:focus-visible{outline-color:Highlight}[data-help-key="concept_sort_panel"] button,[data-help-key="concept_sort_panel"] input,[data-help-key="concept_sort_panel"] select,[data-help-key="concept_sort_panel"] textarea{border:1px solid ButtonText}}@media(prefers-reduced-motion:reduce){[data-help-key="concept_sort_panel"] *,[data-help-key="concept_sort_panel"] *::before,[data-help-key="concept_sort_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'), isTeacherMode && !isIndependentMode && /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-teacher-bar": true,
     className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
   }, /*#__PURE__*/React.createElement("div", {
@@ -432,16 +588,17 @@ function ConceptSortView(props) {
   }), " ", _conceptSortText(t, 'concept_sort.start_action', 'Start Concept Sort')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-concept-sort-listen": true,
+    "aria-pressed": isSpeakingCs,
     onClick: function () {
       var catNames = playableCats.map(function (c) {
         return c.label;
       }).filter(Boolean).join(', ');
       speakConceptSortText([_conceptSortText(t, 'concept_sort.ready_title', 'Ready to sort'), _conceptSortText(t, 'concept_sort.ready_desc', ''), catNames ? _conceptSortText(t, 'concept_sort.categories_prefix', 'Categories') + ': ' + catNames : ''].filter(Boolean).join('. '));
     },
-    className: "min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: `min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingCs ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "🔊 "), _conceptSortText(t, 'concept_sort.listen_instructions', 'Listen')), /*#__PURE__*/React.createElement("button", {
+  }, isSpeakingCs ? '⏹ ' : '🔊 '), isSpeakingCs ? _conceptSortText(t, 'common.stop', 'Stop') : _conceptSortText(t, 'concept_sort.listen_instructions', 'Listen')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-concept-sort-reasoning-toggle": true,
     "aria-expanded": reasoningOpen,
@@ -452,10 +609,16 @@ function ConceptSortView(props) {
     id: "concept-sort-reasoning-panel",
     "data-concept-sort-reasoning": true,
     className: "w-full max-w-xl text-left bg-white rounded-xl border border-indigo-200 p-4 shadow-sm space-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "concept-sort-reasoning-input",
     className: "block text-xs font-bold text-indigo-900 uppercase tracking-wider"
-  }, _conceptSortText(t, 'concept_sort.reasoning_label', 'Why did you group the cards this way?')), /*#__PURE__*/React.createElement("textarea", {
+  }, _conceptSortText(t, 'concept_sort.reasoning_label', 'Why did you group the cards this way?')), studentReasoning.trim().length > 0 && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "data-concept-sort-reasoning-saved": "true",
+    className: "text-xs font-semibold text-emerald-700"
+  }, "✓ ", _conceptSortText(t, 'common.saved_on_device', 'Saved on this device'))), /*#__PURE__*/React.createElement("textarea", {
     id: "concept-sort-reasoning-input",
     rows: 3,
     maxLength: 2000,
@@ -463,14 +626,33 @@ function ConceptSortView(props) {
     onChange: e => updateStudentReasoning(e.target.value),
     placeholder: _conceptSortText(t, 'concept_sort.reasoning_placeholder', 'Explain a pattern or rule you used to sort the concepts...'),
     className: "w-full text-sm border border-slate-300 rounded-lg p-2.5 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }), typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
+  }), studentReasoning.trim().length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-concept-sort-reasoning-audit": true,
+    className: "flex flex-wrap items-center gap-1.5 text-xs"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 font-bold text-indigo-900"
+  }, reasoningAudit.matchedCategories.length, "/", reasoningAudit.totalCategories, " ", _conceptSortText(t, 'concept_sort.categories_named', 'categories named')), reasoningAudit.matchedItems.length > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-900"
+  }, "✓ ", reasoningAudit.matchedItems.length, " ", _conceptSortText(t, 'concept_sort.cards_cited', 'card(s) cited')), reasoningAudit.hasRuleOrPattern && /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-900"
+  }, "✓ ", _conceptSortText(t, 'concept_sort.rule_detected', 'Sorting rule explained')), /*#__PURE__*/React.createElement("span", {
+    className: "text-slate-600"
+  }, _conceptSortText(t, 'concept_sort.udl_note', 'UDL: ideas only (0% spelling penalty)'))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2"
+  }, typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
     t,
     language: generatedContent?.config?.language,
     onTranscript: spoken => {
       var sep = studentReasoning && !/\s$/.test(studentReasoning) ? ' ' : '';
       updateStudentReasoning(studentReasoning + sep + spoken);
     }
-  }))) : generatedContent?.data && generatedContent?.data.categories && /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-concept-sort-download-portfolio": true,
+    disabled: !studentReasoning.trim(),
+    onClick: downloadConceptSortPortfolio,
+    className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "📄 ", _conceptSortText(t, 'concept_sort.download_portfolio', 'Download Sort Portfolio (HTML)'))))) : generatedContent?.data && generatedContent?.data.categories && /*#__PURE__*/React.createElement("div", {
     className: "space-y-4 overflow-y-auto pr-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
@@ -607,7 +789,7 @@ function ConceptSortView(props) {
       "data-concept-sort-edit-id": cat.id,
       ref: editButtonRef('category', cat.id),
       onClick: () => beginEdit('category', cat.id, cat.label),
-      className: "flex-1 text-left font-bold text-sm hover:underline truncate",
+      className: "flex-1 text-left font-bold text-sm hover:underline decoration-dashed underline-offset-4 truncate",
       style: {
         minHeight: 44,
         minWidth: 0
@@ -688,7 +870,7 @@ function ConceptSortView(props) {
         "data-concept-sort-edit-id": item.id,
         ref: editButtonRef('item', item.id),
         onClick: () => beginEdit('item', item.id, item.content),
-        className: "flex-1 min-w-[120px] min-h-11 break-words text-left text-sm text-slate-700 hover:text-slate-900",
+        className: "flex-1 min-w-[120px] min-h-11 break-words text-left text-sm text-slate-700 hover:text-slate-900 hover:underline decoration-dashed underline-offset-4",
         title: t('concept_sort.edit_item') || 'Edit item',
         "aria-label": `${t('concept_sort.edit_item') || 'Edit item'} ${item.content}`
       }, bt(item.content)), /*#__PURE__*/React.createElement("select", {
@@ -716,27 +898,35 @@ function ConceptSortView(props) {
         disabled: isBusy || csBusyId === '__adding__' || !!csTextDoor?.disabled,
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-indigo-50 text-indigo-600 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-indigo-50 text-indigo-600 disabled:opacity-30 inline-flex items-center justify-center",
         title: csTextDoor?.title || t("a11y.regenerate_item"),
         "aria-label": _conceptSortText(t, "a11y.regenerate_item", "Regenerate this item — text and image") + ": " + item.content
-      }, isBusy ? '⏳' : '🔄'), /*#__PURE__*/React.createElement("button", {
+      }, /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, isBusy ? '⏳' : '🔄'), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_regen', 'Regen'))), /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => csRegenerateItemImage(item),
         disabled: isBusy || csBusyId === '__adding__' || !!csImgDoor?.disabled,
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-purple-50 text-purple-600 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-purple-50 text-purple-600 disabled:opacity-30 inline-flex items-center justify-center",
         title: csImgDoor?.title || t("a11y.regenerate_image"),
         "aria-label": _conceptSortText(t, "a11y.regenerate_image", "Regenerate image only") + ": " + item.content
-      }, isBusy ? '⏳' : '🖼️'), /*#__PURE__*/React.createElement("button", {
+      }, /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, isBusy ? '⏳' : '🖼️'), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_image', 'Image'))), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-concept-sort-upload": item.id,
         onClick: e => {
@@ -746,16 +936,18 @@ function ConceptSortView(props) {
         disabled: isBusy || csBusyId === '__adding__',
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-emerald-50 text-emerald-600 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-emerald-50 text-emerald-600 disabled:opacity-30 inline-flex items-center justify-center",
         title: t('concept_sort.upload_image_hint') || 'Upload your own image (max 5 MB)',
         "aria-label": `${t("a11y.upload_custom_image") || 'Upload custom image'}: ${item.content}`
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "📤")), /*#__PURE__*/React.createElement("input", {
+      }, "📤"), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_upload', 'Upload'))), /*#__PURE__*/React.createElement("input", {
         type: "file",
         accept: "image/png,image/jpeg,image/gif,image/webp,image/avif",
         hidden: true,
@@ -772,16 +964,18 @@ function ConceptSortView(props) {
         disabled: isBusy,
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center",
         title: t("a11y.clear_image"),
         "aria-label": _conceptSortText(t, "a11y.clear_image", "Clear image") + ": " + item.content
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "🚫")), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
+      }, "🚫"), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_clear_img', 'Clear img'))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => setOpenRefineItemId(prev => prev === item.id ? null : item.id),
         disabled: isBusy || !!csEditDoor?.disabled,
@@ -790,46 +984,52 @@ function ConceptSortView(props) {
         "data-concept-sort-action": true,
         "data-concept-sort-refine-toggle": item.id,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: `rounded text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`,
+        className: `rounded px-2 gap-1 text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'inline-flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`,
         title: csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt',
         "aria-label": `${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "✏️")), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
+      }, "✏️"), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_edit_img', 'Edit img'))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean."),
         disabled: isBusy || !!csEditDoor?.disabled,
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-red-50 text-red-700 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-red-50 text-red-700 disabled:opacity-30 inline-flex items-center justify-center",
         title: csEditDoor?.title || t("a11y.auto_remove_text"),
         "aria-label": _conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "🔤⃠")), /*#__PURE__*/React.createElement("button", {
+      }, "🔤⃠"), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_no_text', 'No text'))), /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => csDeleteItem(item.id),
         disabled: isBusy,
         "data-concept-sort-action": true,
         style: {
-          width: 44,
-          height: 44,
+          minWidth: 44,
+          minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 inline-flex items-center justify-center",
         title: t("a11y.delete_item"),
         "aria-label": _conceptSortText(t, "a11y.delete_item", "Delete this item") + ": " + item.content
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "🗑"))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("div", {
+      }, "🗑"), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'common.delete', 'Delete')))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("div", {
         hidden: !!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim(),
         className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`
       }, /*#__PURE__*/React.createElement("input", {
@@ -959,6 +1159,10 @@ function ConceptSortView(props) {
     allowAddItems: Boolean(isTeacherMode)
   })));
 }
+ConceptSortView.helpers = {
+  conceptSortAuditReasoning: conceptSortAuditReasoning,
+  conceptSortBuildPortfolioHtml: conceptSortBuildPortfolioHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.ConceptSortView = ConceptSortView;

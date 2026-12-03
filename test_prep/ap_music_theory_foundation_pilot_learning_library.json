@@ -8565,9 +8565,11 @@
         "ap-mt-u1-007",
         "ap-mt-u1-008",
         "ap-mt-u1-009",
-        "ap-mt-u1-010"
+        "ap-mt-u1-010",
+        "ap-mt-u1-221",
+        "ap-mt-u1-222"
       ],
-      "recommendedAction": "Study Pitch Notation Across Four Clefs, Accidentals, Enharmonics, and Rhythmic Values, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Pitch Notation Across Four Clefs, Accidentals, Enharmonics, and Rhythmic Values, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-02",
@@ -8585,9 +8587,12 @@
         "ap-mt-u1-017",
         "ap-mt-u1-018",
         "ap-mt-u1-019",
-        "ap-mt-u1-020"
+        "ap-mt-u1-020",
+        "ap-mt-u1-223",
+        "ap-mt-u1-224",
+        "ap-mt-u1-225"
       ],
-      "recommendedAction": "Study Half Steps, Whole Steps, Major Scales, Scale Degrees, and Solfege, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Half Steps, Whole Steps, Major Scales, Scale Degrees, and Solfege, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-03",
@@ -8605,9 +8610,12 @@
         "ap-mt-u1-027",
         "ap-mt-u1-028",
         "ap-mt-u1-029",
-        "ap-mt-u1-030"
+        "ap-mt-u1-030",
+        "ap-mt-u1-226",
+        "ap-mt-u1-227",
+        "ap-mt-u1-228"
       ],
-      "recommendedAction": "Study Major Key Signatures, Simple vs. Compound Meter, Asymmetrical Meter, and Expressive Marks, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Major Key Signatures, Simple vs. Compound Meter, Asymmetrical Meter, and Expressive Marks, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-04",
@@ -8628,9 +8636,14 @@
         "ap-mt-u2-040",
         "ap-mt-u2-041",
         "ap-mt-u2-042",
-        "ap-mt-u2-043"
+        "ap-mt-u2-043",
+        "ap-mt-u2-229",
+        "ap-mt-u2-230",
+        "ap-mt-u2-231",
+        "ap-mt-u2-232",
+        "ap-mt-u2-233"
       ],
-      "recommendedAction": "Study Natural, Harmonic, and Melodic Minor Scales and Key Relationships, verify all pitch-class examples, and complete 13 aligned Music Theory items."
+      "recommendedAction": "Study Natural, Harmonic, and Melodic Minor Scales and Key Relationships, verify all pitch-class examples, and complete 18 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-05",
@@ -8652,9 +8665,15 @@
         "ap-mt-u2-054",
         "ap-mt-u2-055",
         "ap-mt-u2-056",
-        "ap-mt-u2-057"
+        "ap-mt-u2-057",
+        "ap-mt-u2-234",
+        "ap-mt-u2-235",
+        "ap-mt-u2-236",
+        "ap-mt-u2-237",
+        "ap-mt-u2-238",
+        "ap-mt-u2-239"
       ],
-      "recommendedAction": "Study Non-Diatonic Scales, Interval Size and Quality, Inversion, and Compound Intervals, verify all pitch-class examples, and complete 14 aligned Music Theory items."
+      "recommendedAction": "Study Non-Diatonic Scales, Interval Size and Quality, Inversion, and Compound Intervals, verify all pitch-class examples, and complete 20 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-06",
@@ -8670,9 +8689,13 @@
         "ap-mt-u2-062",
         "ap-mt-u2-063",
         "ap-mt-u2-064",
-        "ap-mt-u2-065"
+        "ap-mt-u2-065",
+        "ap-mt-u2-240",
+        "ap-mt-u2-241",
+        "ap-mt-u2-242",
+        "ap-mt-u2-243"
       ],
-      "recommendedAction": "Study Transposing Instruments, Melodic Features, Rhythmic Devices, Timbre, and Texture, verify all pitch-class examples, and complete 8 aligned Music Theory items."
+      "recommendedAction": "Study Transposing Instruments, Melodic Features, Rhythmic Devices, Timbre, and Texture, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-07",
@@ -8690,9 +8713,12 @@
         "ap-mt-u3-072",
         "ap-mt-u3-073",
         "ap-mt-u3-074",
-        "ap-mt-u3-075"
+        "ap-mt-u3-075",
+        "ap-mt-u3-244",
+        "ap-mt-u3-245",
+        "ap-mt-u3-246"
       ],
-      "recommendedAction": "Study Triad Qualities and Diatonic Roman Numerals in Major and Minor Keys, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Triad Qualities and Diatonic Roman Numerals in Major and Minor Keys, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-08",
@@ -8705,9 +8731,10 @@
         "ap-mt-u3-077",
         "ap-mt-u3-078",
         "ap-mt-u3-079",
-        "ap-mt-u3-080"
+        "ap-mt-u3-080",
+        "ap-mt-u3-247"
       ],
-      "recommendedAction": "Study Triad Inversions, Lead-Sheet Slash Chords, and Baroque Figured Bass, verify all pitch-class examples, and complete 5 aligned Music Theory items."
+      "recommendedAction": "Study Triad Inversions, Lead-Sheet Slash Chords, and Baroque Figured Bass, verify all pitch-class examples, and complete 6 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-09",
@@ -8725,9 +8752,12 @@
         "ap-mt-u3-087",
         "ap-mt-u3-088",
         "ap-mt-u3-089",
-        "ap-mt-u3-090"
+        "ap-mt-u3-090",
+        "ap-mt-u3-248",
+        "ap-mt-u3-249",
+        "ap-mt-u3-250"
       ],
-      "recommendedAction": "Study Seventh Chords: Five Qualities, Diatonic Distribution, and 7 / 6/5 / 4/3 / 4/2 Inversions, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Seventh Chords: Five Qualities, Diatonic Distribution, and 7 / 6/5 / 4/3 / 4/2 Inversions, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-10",
@@ -8744,9 +8774,13 @@
         "ap-mt-u4-096",
         "ap-mt-u4-097",
         "ap-mt-u4-098",
-        "ap-mt-u4-099"
+        "ap-mt-u4-099",
+        "ap-mt-u4-251",
+        "ap-mt-u4-252",
+        "ap-mt-u4-253",
+        "ap-mt-u4-254"
       ],
-      "recommendedAction": "Study Soprano-Bass Counterpoint and Four-Part SATB Voice-Leading Invariants, verify all pitch-class examples, and complete 9 aligned Music Theory items."
+      "recommendedAction": "Study Soprano-Bass Counterpoint and Four-Part SATB Voice-Leading Invariants, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-11",
@@ -8767,9 +8801,15 @@
         "ap-mt-u4-109",
         "ap-mt-u4-110",
         "ap-mt-u4-111",
-        "ap-mt-u4-112"
+        "ap-mt-u4-112",
+        "ap-mt-u4-255",
+        "ap-mt-u4-256",
+        "ap-mt-u4-257",
+        "ap-mt-u4-258",
+        "ap-mt-u4-259",
+        "ap-mt-u4-260"
       ],
-      "recommendedAction": "Study Harmonic Function, Cadence Classification, and V7 / Inverted-V7 Voice Leading, verify all pitch-class examples, and complete 13 aligned Music Theory items."
+      "recommendedAction": "Study Harmonic Function, Cadence Classification, and V7 / Inverted-V7 Voice Leading, verify all pitch-class examples, and complete 19 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-12",
@@ -8785,9 +8825,13 @@
         "ap-mt-u4-117",
         "ap-mt-u4-118",
         "ap-mt-u4-119",
-        "ap-mt-u4-120"
+        "ap-mt-u4-120",
+        "ap-mt-u4-261",
+        "ap-mt-u4-262",
+        "ap-mt-u4-263",
+        "ap-mt-u4-264"
       ],
-      "recommendedAction": "Study Harmonizing a Melody, Harmonic Rhythm, and Period Structures, verify all pitch-class examples, and complete 8 aligned Music Theory items."
+      "recommendedAction": "Study Harmonizing a Melody, Harmonic Rhythm, and Period Structures, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-13",
@@ -8808,9 +8852,15 @@
         "ap-mt-u5-130",
         "ap-mt-u5-131",
         "ap-mt-u5-132",
-        "ap-mt-u5-133"
+        "ap-mt-u5-133",
+        "ap-mt-u5-265",
+        "ap-mt-u5-266",
+        "ap-mt-u5-267",
+        "ap-mt-u5-268",
+        "ap-mt-u5-269",
+        "ap-mt-u5-270"
       ],
-      "recommendedAction": "Study Predominant Function (IV, ii, ii6), Predominant Sevenths (ii7, ii6/5, IV7), and Submediant vi, verify all pitch-class examples, and complete 13 aligned Music Theory items."
+      "recommendedAction": "Study Predominant Function (IV, ii, ii6), Predominant Sevenths (ii7, ii6/5, IV7), and Submediant vi, verify all pitch-class examples, and complete 19 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-14",
@@ -8826,9 +8876,13 @@
         "ap-mt-u5-138",
         "ap-mt-u5-139",
         "ap-mt-u5-140",
-        "ap-mt-u5-141"
+        "ap-mt-u5-141",
+        "ap-mt-u5-271",
+        "ap-mt-u5-272",
+        "ap-mt-u5-273",
+        "ap-mt-u5-274"
       ],
-      "recommendedAction": "Study Mediant iii (III) Function and the Minor-Key Phrygian Half Cadence (iv6 -> V), verify all pitch-class examples, and complete 8 aligned Music Theory items."
+      "recommendedAction": "Study Mediant iii (III) Function and the Minor-Key Phrygian Half Cadence (iv6 -> V), verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-15",
@@ -8845,9 +8899,13 @@
         "ap-mt-u5-147",
         "ap-mt-u5-148",
         "ap-mt-u5-149",
-        "ap-mt-u5-150"
+        "ap-mt-u5-150",
+        "ap-mt-u5-275",
+        "ap-mt-u5-276",
+        "ap-mt-u5-277",
+        "ap-mt-u5-278"
       ],
-      "recommendedAction": "Study The Four Six-Four Chords: Cadential, Passing, Pedal (Neighbor), and Arpeggiating, verify all pitch-class examples, and complete 9 aligned Music Theory items."
+      "recommendedAction": "Study The Four Six-Four Chords: Cadential, Passing, Pedal (Neighbor), and Arpeggiating, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-16",
@@ -8863,9 +8921,13 @@
         "ap-mt-u6-155",
         "ap-mt-u6-156",
         "ap-mt-u6-157",
-        "ap-mt-u6-158"
+        "ap-mt-u6-158",
+        "ap-mt-u6-279",
+        "ap-mt-u6-280",
+        "ap-mt-u6-281",
+        "ap-mt-u6-282"
       ],
-      "recommendedAction": "Study Stepwise Embellishing Tones: Passing Tones and Neighbor Tones, verify all pitch-class examples, and complete 8 aligned Music Theory items."
+      "recommendedAction": "Study Stepwise Embellishing Tones: Passing Tones and Neighbor Tones, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-17",
@@ -8883,9 +8945,11 @@
         "ap-mt-u6-165",
         "ap-mt-u6-166",
         "ap-mt-u6-167",
-        "ap-mt-u6-168"
+        "ap-mt-u6-168",
+        "ap-mt-u6-283",
+        "ap-mt-u6-284"
       ],
-      "recommendedAction": "Study Leap Embellishments, Anticipations, Pedal Points, Suspensions, and Retardations, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Leap Embellishments, Anticipations, Pedal Points, Suspensions, and Retardations, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-18",
@@ -8905,9 +8969,15 @@
         "ap-mt-u6-177",
         "ap-mt-u6-178",
         "ap-mt-u6-179",
-        "ap-mt-u6-180"
+        "ap-mt-u6-180",
+        "ap-mt-u6-285",
+        "ap-mt-u6-286",
+        "ap-mt-u6-287",
+        "ap-mt-u6-288",
+        "ap-mt-u6-289",
+        "ap-mt-u6-290"
       ],
-      "recommendedAction": "Study Motive, Motivic Transformation, Melodic Sequences, and Harmonic Sequences, verify all pitch-class examples, and complete 12 aligned Music Theory items."
+      "recommendedAction": "Study Motive, Motivic Transformation, Melodic Sequences, and Harmonic Sequences, verify all pitch-class examples, and complete 18 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-19",
@@ -8925,9 +8995,12 @@
         "ap-mt-u7-187",
         "ap-mt-u7-188",
         "ap-mt-u7-189",
-        "ap-mt-u7-190"
+        "ap-mt-u7-190",
+        "ap-mt-u7-291",
+        "ap-mt-u7-292",
+        "ap-mt-u7-293"
       ],
-      "recommendedAction": "Study Secondary Dominant Chords (V/x, V7/x) and Chromatic Part-Writing Rules, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Secondary Dominant Chords (V/x, V7/x) and Chromatic Part-Writing Rules, verify all pitch-class examples, and complete 13 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-20",
@@ -8945,9 +9018,11 @@
         "ap-mt-u7-197",
         "ap-mt-u7-198",
         "ap-mt-u7-199",
-        "ap-mt-u7-200"
+        "ap-mt-u7-200",
+        "ap-mt-u7-294",
+        "ap-mt-u7-295"
       ],
-      "recommendedAction": "Study Secondary Leading-Tone Chords (viio/x, viio7/x, viihalf-dim7/x) and Voice Leading, verify all pitch-class examples, and complete 10 aligned Music Theory items."
+      "recommendedAction": "Study Secondary Leading-Tone Chords (viio/x, viio7/x, viihalf-dim7/x) and Voice Leading, verify all pitch-class examples, and complete 12 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-21",
@@ -8960,9 +9035,11 @@
         "ap-mt-u7-202",
         "ap-mt-u7-203",
         "ap-mt-u7-204",
-        "ap-mt-u7-205"
+        "ap-mt-u7-205",
+        "ap-mt-u7-296",
+        "ap-mt-u7-297"
       ],
-      "recommendedAction": "Study Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation, verify all pitch-class examples, and complete 5 aligned Music Theory items."
+      "recommendedAction": "Study Modulation to Closely Related Keys: Pivot-Chord vs. Direct (Phrase) Modulation, verify all pitch-class examples, and complete 7 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-22",
@@ -8975,9 +9052,10 @@
         "ap-mt-u8-207",
         "ap-mt-u8-208",
         "ap-mt-u8-209",
-        "ap-mt-u8-210"
+        "ap-mt-u8-210",
+        "ap-mt-u8-298"
       ],
-      "recommendedAction": "Study The Seven Diatonic Church Modes and Characteristic Scale-Degree Identification, verify all pitch-class examples, and complete 5 aligned Music Theory items."
+      "recommendedAction": "Study The Seven Diatonic Church Modes and Characteristic Scale-Degree Identification, verify all pitch-class examples, and complete 6 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-23",
@@ -8990,9 +9068,10 @@
         "ap-mt-u8-212",
         "ap-mt-u8-213",
         "ap-mt-u8-214",
-        "ap-mt-u8-215"
+        "ap-mt-u8-215",
+        "ap-mt-u8-299"
       ],
-      "recommendedAction": "Study Phrase Relationships: Musical Sentences, Period Variants, Phrase Elision, and Extension, verify all pitch-class examples, and complete 5 aligned Music Theory items."
+      "recommendedAction": "Study Phrase Relationships: Musical Sentences, Period Variants, Phrase Elision, and Extension, verify all pitch-class examples, and complete 6 aligned Music Theory items."
     },
     {
       "id": "ap-mt-route-24",
@@ -9005,9 +9084,10 @@
         "ap-mt-u8-217",
         "ap-mt-u8-218",
         "ap-mt-u8-219",
-        "ap-mt-u8-220"
+        "ap-mt-u8-220",
+        "ap-mt-u8-300"
       ],
-      "recommendedAction": "Study Common Formal Sections: Binary Variants, Ternary (ABA), Strophic, and Through-Composed Forms, verify all pitch-class examples, and complete 5 aligned Music Theory items."
+      "recommendedAction": "Study Common Formal Sections: Binary Variants, Ternary (ABA), Strophic, and Through-Composed Forms, verify all pitch-class examples, and complete 6 aligned Music Theory items."
     }
   ],
   "studySessionPlans": [
@@ -9021,7 +9101,7 @@
       "steps": [
         "Read all 3 sections of Unit 1: Music Fundamentals I — Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 30 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 38 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9040,7 +9120,7 @@
       "steps": [
         "Read all 3 sections of Unit 2: Music Fundamentals II — Minor Scales and Key Signatures, Melody, Timbre, and Texture and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 35 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 50 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9059,7 +9139,7 @@
       "steps": [
         "Read all 3 sections of Unit 3: Music Fundamentals III — Triads and Seventh Chords and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 25 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 32 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9078,7 +9158,7 @@
       "steps": [
         "Read all 3 sections of Unit 4: Harmony and Voice Leading I — Chord Function, Cadence, and Phrase and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 30 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 44 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9097,7 +9177,7 @@
       "steps": [
         "Read all 3 sections of Unit 5: Harmony and Voice Leading II — Chord Progressions and Predominant Function and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 30 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 44 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9116,7 +9196,7 @@
       "steps": [
         "Read all 3 sections of Unit 6: Harmony and Voice Leading III — Embellishments, Motives, and Melodic Devices and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 30 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 42 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9135,7 +9215,7 @@
       "steps": [
         "Read all 3 sections of Unit 7: Harmony and Voice Leading IV — Secondary Function and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 25 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 32 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9154,7 +9234,7 @@
       "steps": [
         "Read all 3 sections of Unit 8: Modes and Form and review the 4-node conceptual diagram.",
         "Complete all 3 inline Music Theory knowledge checks without peeking at rationales.",
-        "Drill 15 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
+        "Drill 18 unit-aligned items checking pitch spelling, inversions, and voice-leading rules.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9395,7 +9475,15 @@
         "ap-mt-u1-027",
         "ap-mt-u1-028",
         "ap-mt-u1-029",
-        "ap-mt-u1-030"
+        "ap-mt-u1-030",
+        "ap-mt-u1-221",
+        "ap-mt-u1-222",
+        "ap-mt-u1-223",
+        "ap-mt-u1-224",
+        "ap-mt-u1-225",
+        "ap-mt-u1-226",
+        "ap-mt-u1-227",
+        "ap-mt-u1-228"
       ],
       "officialWeightRange": "8%-12%"
     },
@@ -9444,7 +9532,22 @@
         "ap-mt-u2-062",
         "ap-mt-u2-063",
         "ap-mt-u2-064",
-        "ap-mt-u2-065"
+        "ap-mt-u2-065",
+        "ap-mt-u2-229",
+        "ap-mt-u2-230",
+        "ap-mt-u2-231",
+        "ap-mt-u2-232",
+        "ap-mt-u2-233",
+        "ap-mt-u2-234",
+        "ap-mt-u2-235",
+        "ap-mt-u2-236",
+        "ap-mt-u2-237",
+        "ap-mt-u2-238",
+        "ap-mt-u2-239",
+        "ap-mt-u2-240",
+        "ap-mt-u2-241",
+        "ap-mt-u2-242",
+        "ap-mt-u2-243"
       ],
       "officialWeightRange": "10%-14%"
     },
@@ -9483,7 +9586,14 @@
         "ap-mt-u3-087",
         "ap-mt-u3-088",
         "ap-mt-u3-089",
-        "ap-mt-u3-090"
+        "ap-mt-u3-090",
+        "ap-mt-u3-244",
+        "ap-mt-u3-245",
+        "ap-mt-u3-246",
+        "ap-mt-u3-247",
+        "ap-mt-u3-248",
+        "ap-mt-u3-249",
+        "ap-mt-u3-250"
       ],
       "officialWeightRange": "8%-12%"
     },
@@ -9527,7 +9637,21 @@
         "ap-mt-u4-117",
         "ap-mt-u4-118",
         "ap-mt-u4-119",
-        "ap-mt-u4-120"
+        "ap-mt-u4-120",
+        "ap-mt-u4-251",
+        "ap-mt-u4-252",
+        "ap-mt-u4-253",
+        "ap-mt-u4-254",
+        "ap-mt-u4-255",
+        "ap-mt-u4-256",
+        "ap-mt-u4-257",
+        "ap-mt-u4-258",
+        "ap-mt-u4-259",
+        "ap-mt-u4-260",
+        "ap-mt-u4-261",
+        "ap-mt-u4-262",
+        "ap-mt-u4-263",
+        "ap-mt-u4-264"
       ],
       "officialWeightRange": "12%-18%"
     },
@@ -9571,7 +9695,21 @@
         "ap-mt-u5-147",
         "ap-mt-u5-148",
         "ap-mt-u5-149",
-        "ap-mt-u5-150"
+        "ap-mt-u5-150",
+        "ap-mt-u5-265",
+        "ap-mt-u5-266",
+        "ap-mt-u5-267",
+        "ap-mt-u5-268",
+        "ap-mt-u5-269",
+        "ap-mt-u5-270",
+        "ap-mt-u5-271",
+        "ap-mt-u5-272",
+        "ap-mt-u5-273",
+        "ap-mt-u5-274",
+        "ap-mt-u5-275",
+        "ap-mt-u5-276",
+        "ap-mt-u5-277",
+        "ap-mt-u5-278"
       ],
       "officialWeightRange": "12%-18%"
     },
@@ -9615,7 +9753,19 @@
         "ap-mt-u6-177",
         "ap-mt-u6-178",
         "ap-mt-u6-179",
-        "ap-mt-u6-180"
+        "ap-mt-u6-180",
+        "ap-mt-u6-279",
+        "ap-mt-u6-280",
+        "ap-mt-u6-281",
+        "ap-mt-u6-282",
+        "ap-mt-u6-283",
+        "ap-mt-u6-284",
+        "ap-mt-u6-285",
+        "ap-mt-u6-286",
+        "ap-mt-u6-287",
+        "ap-mt-u6-288",
+        "ap-mt-u6-289",
+        "ap-mt-u6-290"
       ],
       "officialWeightRange": "10%-15%"
     },
@@ -9654,7 +9804,14 @@
         "ap-mt-u7-202",
         "ap-mt-u7-203",
         "ap-mt-u7-204",
-        "ap-mt-u7-205"
+        "ap-mt-u7-205",
+        "ap-mt-u7-291",
+        "ap-mt-u7-292",
+        "ap-mt-u7-293",
+        "ap-mt-u7-294",
+        "ap-mt-u7-295",
+        "ap-mt-u7-296",
+        "ap-mt-u7-297"
       ],
       "officialWeightRange": "8%-13%"
     },
@@ -9683,7 +9840,10 @@
         "ap-mt-u8-217",
         "ap-mt-u8-218",
         "ap-mt-u8-219",
-        "ap-mt-u8-220"
+        "ap-mt-u8-220",
+        "ap-mt-u8-298",
+        "ap-mt-u8-299",
+        "ap-mt-u8-300"
       ],
       "officialWeightRange": "6%-10%"
     }
@@ -9780,7 +9940,8 @@
         "ap-mt-u7-201",
         "ap-mt-u8-206",
         "ap-mt-u8-211",
-        "ap-mt-u8-216"
+        "ap-mt-u8-216",
+        "ap-mt-u1-221"
       ]
     },
     {
@@ -9832,7 +9993,8 @@
         "ap-mt-u7-202",
         "ap-mt-u8-207",
         "ap-mt-u8-212",
-        "ap-mt-u8-217"
+        "ap-mt-u8-217",
+        "ap-mt-u1-222"
       ]
     },
     {
@@ -9884,7 +10046,8 @@
         "ap-mt-u7-203",
         "ap-mt-u8-208",
         "ap-mt-u8-213",
-        "ap-mt-u8-218"
+        "ap-mt-u8-218",
+        "ap-mt-u1-223"
       ]
     }
   ],

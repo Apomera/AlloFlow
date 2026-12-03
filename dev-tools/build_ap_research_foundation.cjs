@@ -26,6 +26,7 @@ const { buildResearchStudyLayers } = require('./ap_research_study_layers.cjs');
 const { RESEARCH_ITEMS_U1_U2 } = require('./ap_research_items_u1_u2.cjs');
 const { RESEARCH_ITEMS_U3_U4 } = require('./ap_research_items_u3_u4.cjs');
 const { RESEARCH_ITEMS_U5 } = require('./ap_research_items_u5.cjs');
+const { RESEARCH_ITEMS_DEEPENING } = require('./ap_research_items_deepening.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-research-foundation-pilot';
@@ -221,15 +222,25 @@ function main() {
     return obj;
   });
 
-  // 3. Build 200 Original Items with exact 50/50/50/50 A-D balance
+  // 3. Build 300 Original Items with exact 75/75/75/75 A-D balance (preserving existing 200 IDs)
   const rawItems = [
     ...RESEARCH_ITEMS_U1_U2,
     ...RESEARCH_ITEMS_U3_U4,
     ...RESEARCH_ITEMS_U5,
+    ...RESEARCH_ITEMS_DEEPENING,
   ];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 AP Research items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP Research items, got ${rawItems.length}.`);
   }
+
+  let itemMathCheckCount = 0;
+  for (const raw of rawItems) {
+    if (typeof raw.mathCheck === 'function') {
+      raw.mathCheck();
+      itemMathCheckCount += 1;
+    }
+  }
+  const verifiedMethodologyRoutineCount = frameworkChecks.length + itemMathCheckCount;
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];
   const sourceByUrl = new Map(PUBLIC_SOURCES.map((s) => [s.url, s]));
@@ -367,6 +378,7 @@ function main() {
       questBigIdeas: RESEARCH_PRACTICES,
       learningObjectiveCatalog,
       verifiedFrameworkCheckCount: frameworkChecks.length,
+      verifiedMethodologyRoutineCount,
     },
     sourceCatalog: PUBLIC_SOURCES,
     rightsPolicy: {
@@ -455,7 +467,7 @@ function main() {
   writeGeneratedFile(libOut, `${JSON.stringify(library, null, 2)}\n`);
 
   console.log(
-    `Built ${PACK_ID} ${VERSION}: ${items.length} items across ${domains.length} QUEST units (${OFFICIAL_TOPIC_IDS.length} topics 1.1-5.4), ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ${studyLayers.constructedResponseWorkshops.length} Academic Paper & POD workshops.`
+    `Built ${PACK_ID} ${VERSION}: ${items.length} items across ${domains.length} QUEST units (${OFFICIAL_TOPIC_IDS.length} topics 1.1-5.4), ${sections.length} banks, ${chapters.length} chapters (${chapters.reduce((s, c) => s + c.sections.length, 0)} sections), ${studyLayers.constructedResponseWorkshops.length} Academic Paper & POD workshops, ${verifiedMethodologyRoutineCount} verified methodology/quantitative routines.`
   );
 }
 

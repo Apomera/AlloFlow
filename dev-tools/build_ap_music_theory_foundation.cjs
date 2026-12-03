@@ -27,6 +27,7 @@ const { MUSIC_THEORY_ITEMS_U1_U2 } = require('./ap_music_theory_items_u1_u2.cjs'
 const { MUSIC_THEORY_ITEMS_U3_U4 } = require('./ap_music_theory_items_u3_u4.cjs');
 const { MUSIC_THEORY_ITEMS_U5_U6 } = require('./ap_music_theory_items_u5_u6.cjs');
 const { MUSIC_THEORY_ITEMS_U7_U8 } = require('./ap_music_theory_items_u7_u8.cjs');
+const { MUSIC_THEORY_ITEMS_WAVE11 } = require('./ap_music_theory_items_wave11.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-music-theory-foundation-pilot';
@@ -124,8 +125,8 @@ function buildChoiceRationales(rationale, wrongReasons, targetIdx) {
 
 function main() {
   const mathChecks = verifyMusicTheoryMath();
-  if (mathChecks.length < 65) {
-    throw new Error(`Expected >= 65 verified AP Music Theory routines, got ${mathChecks.length}.`);
+  if (mathChecks.length < 105) {
+    throw new Error(`Expected >= 105 verified AP Music Theory routines, got ${mathChecks.length}.`);
   }
 
   // 1. Build 8 Chapters x 3 rich sections = 24 sections, 24 balanced inline KCs
@@ -225,15 +226,16 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Text-Accessible Items with exact 55/55/55/55 A-D balance
+  // 3. Build 300 Original Text-Accessible Items with exact 75/75/75/75 A-D balance
   const rawItems = [
     ...MUSIC_THEORY_ITEMS_U1_U2,
     ...MUSIC_THEORY_ITEMS_U3_U4,
     ...MUSIC_THEORY_ITEMS_U5_U6,
     ...MUSIC_THEORY_ITEMS_U7_U8,
+    ...MUSIC_THEORY_ITEMS_WAVE11,
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 AP Music Theory items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP Music Theory items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];
@@ -297,7 +299,7 @@ function main() {
     };
   });
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 60 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;

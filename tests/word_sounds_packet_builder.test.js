@@ -245,11 +245,12 @@ describe('(d) a word with no recording', () => {
   });
 
   it('an activity it cannot build is an exception, not an error', async () => {
-    const built = await build({ activities: ['isolation', 'manipulation', 'read_sentence', 'decoding', 'no_such_activity'] });
+    // 2026-12-01 (Wave 68): decoding (Read & Match) is now supported; sentence_match remains outside word-list-only builds.
+    const built = await build({ activities: ['isolation', 'manipulation', 'read_sentence', 'sentence_match', 'no_such_activity'] });
     expect(built.manifest.activities.built).toEqual(['isolation']);
     expect(built.exceptions.filter((e) => e.word === null).map((e) => [e.activity, e.reason])).toEqual([
       ['manipulation', 'this activity cannot be built without AI or a teacher yet'], ['read_sentence', 'this activity cannot be built without AI or a teacher yet'],
-      ['decoding', 'this activity cannot be built without AI or a teacher yet'], ['no_such_activity', 'unknown activity']]);
+      ['sentence_match', 'this activity cannot be built without AI or a teacher yet'], ['no_such_activity', 'unknown activity']]);
   });
 
   it.skipIf(!tool.ffmpegOnPath())('ffmpeg turns a real WebM bank clip into a 22,050 Hz mono WAV', async () => {
@@ -755,7 +756,8 @@ describe('(k) answer choices come only from words with a clip, and a trial build
     // except, worried, chocolate ...: words the picker offers as soon as they have a recording.
     expect(unsplit.length).toBeGreaterThan(40);
     expect(unsplit).toEqual(expect.arrayContaining(['except', 'worried', 'chocolate']));
-    const activities = builder.SUPPORTED_ACTIVITIES.filter((id) => !['word_families', 'rhyming'].includes(id));
+    // 2026-12-01 (Wave 68): syllable_blending requires curated compounds and decoding requires pictures: true.
+    const activities = builder.SUPPORTED_ACTIVITIES.filter((id) => !['word_families', 'rhyming', 'syllable_blending', 'decoding'].includes(id));
     const built = await build({ words: ['cat', 'except', 'worried', 'chocolate'], activities, banks: { ...PAGE_BANKS, kokoroWords: everyWord }, seed: 1 });
     expect(built.html.length).toBeGreaterThan(1000);
     expect(built.manifest.words.used).toEqual(['cat', 'except', 'worried', 'chocolate']);

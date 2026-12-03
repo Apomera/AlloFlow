@@ -7,26 +7,26 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 220,
-    "bankCount": 44,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      55,
-      55,
-      55,
-      55
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-zh-u1": 37,
-      "ap-zh-u2": 37,
-      "ap-zh-u3": 37,
-      "ap-zh-u4": 37,
-      "ap-zh-u5": 36,
-      "ap-zh-u6": 36
+      "ap-zh-u1": 50,
+      "ap-zh-u2": 50,
+      "ap-zh-u3": 50,
+      "ap-zh-u4": 50,
+      "ap-zh-u5": 50,
+      "ap-zh-u6": 50
     },
     "topicCount": 36,
     "expectedTopicCount": 36,
-    "minItemsPerTopic": 6,
-    "chineseScriptItems": 220,
+    "minItemsPerTopic": 8,
+    "chineseScriptItems": 300,
     "chapterCount": 6,
     "sectionCount": 24,
     "knowledgeCheckCount": 24,
@@ -35,6 +35,7 @@
     "workshopCount": 4,
     "frameworkCheckCount": 5,
     "japaneseOverlapCount": 0,
+    "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -47,12 +48,12 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 6 Cultural Themes/Units, 36 CED topics (1.1-6.6, >= 6 items/topic), and 4 course skills are covered.",
+      "description": "All 6 Cultural Themes/Units (50 items each), 36 CED topics (1.1-6.6, >= 8 items/topic), and 4 course skills are covered.",
       "status": "pass"
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass"
     },
     {
@@ -132,27 +133,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "8ab97f154deb6e2057acfb34c73f3b460aa21464bc84fd54580f39985e078bf9",
-      "deploySha256": "8ab97f154deb6e2057acfb34c73f3b460aa21464bc84fd54580f39985e078bf9"
+      "sourceSha256": "e059558bc898b43b2dd3aa2a91c592ecf7f81a16185a07ba3d74b8d73fe322b1",
+      "deploySha256": "e059558bc898b43b2dd3aa2a91c592ecf7f81a16185a07ba3d74b8d73fe322b1"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "078f6fbd61967e416dde5144cfa94105073aa375a176ee9dff9f753475eaff4a",
-      "deploySha256": "078f6fbd61967e416dde5144cfa94105073aa375a176ee9dff9f753475eaff4a"
+      "sourceSha256": "dcaa6209fe310533d960241b2335cc77c68e2103ec02c4dc8cc1adf7385eb90e",
+      "deploySha256": "dcaa6209fe310533d960241b2335cc77c68e2103ec02c4dc8cc1adf7385eb90e"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_chinese_language_foundation_pilot.json",
-      "sha256": "8ab97f154deb6e2057acfb34c73f3b460aa21464bc84fd54580f39985e078bf9",
-      "bytes": 908370
+      "sha256": "e059558bc898b43b2dd3aa2a91c592ecf7f81a16185a07ba3d74b8d73fe322b1",
+      "bytes": 1233768
     },
     "library": {
       "path": "test_prep/ap_chinese_language_foundation_pilot_learning_library.json",
-      "sha256": "078f6fbd61967e416dde5144cfa94105073aa375a176ee9dff9f753475eaff4a",
-      "bytes": 529303
+      "sha256": "dcaa6209fe310533d960241b2335cc77c68e2103ec02c4dc8cc1adf7385eb90e",
+      "bytes": 533215
     }
   }
 }

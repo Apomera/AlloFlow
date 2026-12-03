@@ -4,12 +4,13 @@
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.OnboardingCoach) {
-    console.log('[CDN] OnboardingCoach already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] OnboardingCoach already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[OnboardingCoach] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[OnboardingCoach] React not found on window'); return; }
 
 var ONBOARDING_COACH_A11Y_CSS_ID = "allo-onboarding-coach-a11y-css";
 function _ensureOnboardingCoachA11yCss() {
@@ -20,6 +21,14 @@ function _ensureOnboardingCoachA11yCss() {
   style.textContent = [
     '[data-onboarding-coach="true"], [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-dark [data-onboarding-coach="true"] [role="dialog"], .theme-dark [data-onboarding-coach="true"] [role="alertdialog"] { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }',
+    '.theme-dark [data-onboarding-coach="true"] [role="dialog"] [data-help-key], .theme-dark [data-onboarding-coach="true"] [role="dialog"] textarea { background: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+    '.theme-dark [data-onboarding-coach="true"] [role="dialog"] h2, .theme-dark [data-onboarding-coach="true"] [role="dialog"] h3, .theme-dark [data-onboarding-coach="true"] [role="dialog"] p, .theme-dark [data-onboarding-coach="true"] [role="dialog"] strong, .theme-dark [data-onboarding-coach="true"] [role="alertdialog"] h2, .theme-dark [data-onboarding-coach="true"] [role="alertdialog"] p { color: #f1f5f9 !important; }',
+    '.theme-contrast [data-onboarding-coach="true"] [role="dialog"], .theme-contrast [data-onboarding-coach="true"] [role="alertdialog"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+    '.theme-contrast [data-onboarding-coach="true"] [role="dialog"] :where(div, button, textarea, h2, h3, p, span, strong) { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+    '.theme-contrast [data-onboarding-coach="true"]:focus-visible, .theme-contrast [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-onboarding-coach="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]), [data-onboarding-coach="true"] [role="alertdialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
+    '[data-onboarding-coach="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) [data-help-key], [data-onboarding-coach="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) textarea { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     "@media (forced-colors: active) {",
     '  [data-onboarding-coach="true"] [role="dialog"], [data-onboarding-coach="true"] [role="alertdialog"] { border: 2px solid CanvasText !important; }',
     '  [data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -55,6 +64,8 @@ function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallba
     if (rootHost && dialog) {
       Array.prototype.slice.call(rootHost.children || []).forEach(function(child) {
         if (!child || child === dialog || child.contains(dialog)) return;
+        if (!child.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(child.tagName)) return;
+        if (typeof child.matches === "function" && child.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [role="log"], [data-allo-reading-settings]')) return;
         var role = child.getAttribute && child.getAttribute("role");
         if (role === "status" || role === "alert" || role === "log" || child.hasAttribute && child.hasAttribute("aria-live")) return;
         hiddenSiblings.push({
@@ -88,6 +99,7 @@ function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallba
     var initial = initialFocusRef && initialFocusRef.current;
     (initial || getFocusable()[0] || dialog).focus();
     var onKeyDown = function(event) {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.defaultPrevented || !dialog.isConnected) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       var topTrap = stack[stack.length - 1];
@@ -448,6 +460,162 @@ function OnboardingCoach(props) {
   };
   useCoachDialogFocus(isOpen, panelRef, closePanel, null, launcherRef);
   useCoachDialogFocus(showConsent, consentRef, handleConsentDecline, consentDeclineRef, panelRef);
+  var coachSpeechMountedRef = React.useRef(true);
+  var bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
+  var bt = function(str) {
+    return bionicOn && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" && typeof str === "string" ? window.__alloBionicReact(str) : str;
+  };
+  var _rtState = React.useState(function() {
+    try {
+      return typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" ? (window.__alloReadingSettings.get() || {}).readingTheme || "default" : "default";
+    } catch (_) {
+      return "default";
+    }
+  });
+  var readingTheme = _rtState[0], setReadingTheme = _rtState[1];
+  var _rsState = React.useState(function() {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  var rsReady = _rsState[0], setRsReady = _rsState[1];
+  var _spState = React.useState(false);
+  var isSpeaking = _spState[0], setIsSpeaking = _spState[1];
+  var speakingRef = React.useRef(false);
+  var isCoachGlobalMuted = function() {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  var stopCoachSpeech = React.useCallback(function() {
+    speakingRef.current = false;
+    if (coachSpeechMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
+  React.useEffect(function() {
+    if (!isOpen && speakingRef.current) stopCoachSpeech();
+  }, [isOpen, stopCoachSpeech]);
+  React.useEffect(function() {
+    coachSpeechMountedRef.current = true;
+    var syncRs = function() {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        var avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    var onMute = function() {
+      if (isCoachGlobalMuted()) stopCoachSpeech();
+    };
+    var onSpeechState = function(ev) {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (coachSpeechMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
+    return function() {
+      coachSpeechMountedRef.current = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      if (speakingRef.current) stopCoachSpeech();
+    };
+  }, [stopCoachSpeech]);
+  var openCoachReadingSettings = function() {
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {
+    }
+  };
+  var toggleCoachSpeech = function() {
+    if (speakingRef.current) {
+      stopCoachSpeech();
+      return;
+    }
+    if (isCoachGlobalMuted()) return;
+    var text = [
+      copy("onboarding.panel_title", "Hi! I\u2019m AlloBot."),
+      copy("onboarding.panel_subtitle", "Pick the option that best fits how you\u2019ll use AlloFlow today."),
+      copy("onboarding.listen_guide", "You can pick a starting role, launch the guided tour, or open Ask AlloBot for general questions without typing student data.")
+    ].join(" ");
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        var p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: function() {
+            speakingRef.current = false;
+            if (coachSpeechMountedRef.current) setIsSpeaking(false);
+          },
+          onError: function() {
+            speakingRef.current = false;
+            if (coachSpeechMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") {
+          p.then(function() {
+            speakingRef.current = false;
+            if (coachSpeechMountedRef.current) setIsSpeaking(false);
+          }).catch(function() {
+            speakingRef.current = false;
+            if (coachSpeechMountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.onend = function() {
+          speakingRef.current = false;
+          if (coachSpeechMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = function() {
+          speakingRef.current = false;
+          if (coachSpeechMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (coachSpeechMountedRef.current) setIsSpeaking(false);
+  };
+  var canOpenCoachReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   var handleResetConversation = function() {
     if (!confirmReset) {
       setConfirmReset(true);
@@ -715,9 +883,11 @@ function OnboardingCoach(props) {
         padding: "20px"
       },
       onMouseDown: function(e) {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: function(e) {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         var shouldClose = backdropDownRef.current && e.target === e.currentTarget;
         backdropDownRef.current = false;
         if (shouldClose) closePanel();
@@ -732,6 +902,7 @@ function OnboardingCoach(props) {
         "aria-modal": "true",
         "aria-labelledby": "onboarding-panel-title",
         "aria-describedby": "onboarding-panel-description",
+        "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
         onClick: function(e) {
           e.stopPropagation();
         },
@@ -753,7 +924,54 @@ function OnboardingCoach(props) {
         alignItems: "center",
         justifyContent: "space-between",
         borderRadius: "20px 20px 0 0"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "12px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "32px" }, "aria-hidden": "true" }, "\u{1F916}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "onboarding-panel-title", style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, t("onboarding.panel_title") || "Hi! I\u2019m AlloBot."), /* @__PURE__ */ React.createElement("p", { id: "onboarding-panel-description", style: { margin: "2px 0 0", fontSize: "12px", opacity: 0.9 } }, t("onboarding.panel_subtitle") || "Pick the option that best fits how you\u2019ll use AlloFlow today."))), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "12px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "32px" }, "aria-hidden": "true" }, "\u{1F916}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "onboarding-panel-title", style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, t("onboarding.panel_title") || "Hi! I\u2019m AlloBot."), /* @__PURE__ */ React.createElement("p", { id: "onboarding-panel-description", style: { margin: "2px 0 0", fontSize: "12px", color: "#eef2ff" } }, bt(t("onboarding.panel_subtitle") || "Pick the option that best fits how you\u2019ll use AlloFlow today.")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 } }, canOpenCoachReadingSettings && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-onboarding-reading-settings": "true",
+          "data-help-key": "onboarding_reading_settings",
+          "aria-haspopup": "dialog",
+          onClick: openCoachReadingSettings,
+          "aria-label": copy("reading_settings.title", "Reading settings"),
+          title: copy("reading_settings.title", "Reading settings"),
+          className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-700",
+          style: {
+            background: "rgba(255,255,255,0.18)",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.35)",
+            borderRadius: "8px",
+            padding: "6px 10px",
+            minWidth: "44px",
+            minHeight: "44px",
+            cursor: "pointer",
+            fontSize: "12px",
+            fontWeight: 700
+          }
+        },
+        "Aa"
+      ), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-onboarding-listen": "true",
+          "data-help-key": "onboarding_listen",
+          "aria-pressed": isSpeaking,
+          onClick: toggleCoachSpeech,
+          className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-700",
+          style: {
+            background: isSpeaking ? "#ffffff" : "rgba(255,255,255,0.18)",
+            color: isSpeaking ? "#312e81" : "#fff",
+            border: "1px solid rgba(255,255,255,0.35)",
+            borderRadius: "8px",
+            padding: "6px 12px",
+            minHeight: "44px",
+            cursor: "pointer",
+            fontSize: "12px",
+            fontWeight: 700
+          }
+        },
+        isSpeaking ? copy("common.stop", "Stop") : copy("common.listen", "Listen")
+      ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -774,7 +992,7 @@ function OnboardingCoach(props) {
           }
         },
         "\u2715"
-      )),
+      ))),
       /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 22px", display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(
         "div",
         {
@@ -1022,7 +1240,7 @@ function OnboardingCoach(props) {
           borderRadius: "10px",
           background: "#fff7ed",
           border: "1px solid #fb923c",
-          fontSize: "11px",
+          fontSize: "12px",
           color: "#9a3412",
           lineHeight: 1.5
         } }, /* @__PURE__ */ React.createElement("strong", null, t("onboarding.coach_no_backend_title") || "AlloBot Coach needs Google Gemini."), /* @__PURE__ */ React.createElement("br", null), t("onboarding.coach_no_backend_body") || "Switch your AI backend to Google Gemini in Settings, or use the static help cards above.")), coachAvailable && conversation.length > 0 && /* @__PURE__ */ React.createElement(
@@ -1085,7 +1303,7 @@ function OnboardingCoach(props) {
             color: "#3b0764",
             lineHeight: 1.5,
             borderTopLeftRadius: "4px"
-          } }, /* @__PURE__ */ React.createElement("div", { "aria-live": "polite", "aria-busy": "true", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { display: "inline-block", marginRight: "6px" } }, "\u{1F916}"), /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.9, fontWeight: 700 } }, t("onboarding.coach_thinking") || "AlloBot is thinking\u2026"), thinkingPhase >= 1 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "11px", color: "#6d28d9" } }, t("onboarding.coach_thinking_long") || "Still working \u2014 Gemini is taking a moment.")), thinkingPhase >= 2 && /* @__PURE__ */ React.createElement(
+          } }, /* @__PURE__ */ React.createElement("div", { "aria-live": "polite", "aria-busy": "true", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { display: "inline-block", marginRight: "6px" } }, "\u{1F916}"), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700 } }, t("onboarding.coach_thinking") || "AlloBot is thinking\u2026"), thinkingPhase >= 1 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "12px", color: "#6d28d9" } }, t("onboarding.coach_thinking_long") || "Still working \u2014 Gemini is taking a moment.")), thinkingPhase >= 2 && /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -1098,7 +1316,7 @@ function OnboardingCoach(props) {
                 background: "#fff",
                 border: "1px solid #d4d4d8",
                 color: "#3f3f46",
-                fontSize: "11px",
+                fontSize: "12px",
                 fontWeight: 700,
                 cursor: "pointer"
               }
@@ -1111,7 +1329,7 @@ function OnboardingCoach(props) {
           borderRadius: "10px",
           background: "#fef2f2",
           border: "1px solid #fca5a5",
-          fontSize: "11px",
+          fontSize: "12px",
           color: "#7f1d1d",
           lineHeight: 1.5
         } }, /* @__PURE__ */ React.createElement("strong", null, (function() {
@@ -1143,7 +1361,7 @@ function OnboardingCoach(props) {
               background: "#fff",
               border: "1px solid #fca5a5",
               color: "#7f1d1d",
-              fontSize: "11px",
+              fontSize: "12px",
               fontWeight: 700,
               cursor: "pointer"
             }
@@ -1184,7 +1402,7 @@ function OnboardingCoach(props) {
             },
             /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, chip.kind === "pick_mode" ? "\u{1F9ED}" : chip.kind === "start_tour" ? "\u{1F3AF}" : chip.kind === "open_help" ? "\u{1F4DA}" : "\u{1F517}"),
             /* @__PURE__ */ React.createElement("span", null, label),
-            isEducator && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "10px", opacity: 0.7 } }, "\u{1F510}")
+            isEducator && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "12px" } }, "\u{1F510}")
           );
         })), coachAvailable && scrubPreview.flags.length > 0 && /* @__PURE__ */ React.createElement(
           "div",
@@ -1196,7 +1414,7 @@ function OnboardingCoach(props) {
               borderRadius: "10px",
               background: scrubPreview.riskLevel === "high" ? "#fef2f2" : "#fefce8",
               border: "1px solid " + (scrubPreview.riskLevel === "high" ? "#fca5a5" : "#fde047"),
-              fontSize: "11px",
+              fontSize: "12px",
               color: scrubPreview.riskLevel === "high" ? "#7f1d1d" : "#713f12",
               lineHeight: 1.5
             }
@@ -1406,6 +1624,7 @@ function OnboardingCoach(props) {
         "aria-modal": "true",
         "aria-labelledby": "onboarding-consent-title",
         "aria-describedby": "onboarding-consent-description",
+        "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
         style: {
           background: "#fff",
           borderRadius: "20px",
@@ -1464,5 +1683,5 @@ function OnboardingCoach(props) {
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.OnboardingCoach = { OnboardingCoach: OnboardingCoach };
-  console.log('[CDN] OnboardingCoach loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] OnboardingCoach loaded');
 })();

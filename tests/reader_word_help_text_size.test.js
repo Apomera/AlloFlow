@@ -216,7 +216,7 @@ describe('Immersive Reader heading hierarchy, dark-theme syllable contrast, and 
       letterSpacing: 0,
       setLetterSpacing: () => {},
     })));
-    const soundsBtn = [...host.querySelectorAll('button')].find(b => /Sounds/i.test(b.textContent));
+    const soundsBtn = [...host.querySelectorAll('#immersive-word-grammar-panel button')].find(b => /Sounds/i.test(b.textContent));
     expect(soundsBtn).toBeTruthy();
     expect(soundsBtn.getAttribute('aria-pressed')).toBe('true');
     const slider = host.querySelector('input[type="range"][aria-label="Text size"]');

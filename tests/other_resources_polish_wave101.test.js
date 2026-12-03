@@ -245,7 +245,7 @@ describe('Wave 101 polish — doc_pipeline, AssignmentCenter, FabStack, Onboardi
   it('polishes view_assignment_center_module.js with scoped a11y CSS, modifier-safe keyboard guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_assignment_center_module.js');
     const ast = auditModuleAst('view_assignment_center_module.js');
-    expect(ast.reactBtnTotal).toBe(19);
+    expect(ast.reactBtnTotal).toBe(21);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -422,7 +422,7 @@ describe('Wave 101 polish — doc_pipeline, AssignmentCenter, FabStack, Onboardi
   it('polishes onboarding_coach_module.js with scoped a11y CSS, modifier-safe keyboard guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('onboarding_coach_module.js');
     const ast = auditModuleAst('onboarding_coach_module.js');
-    expect(ast.reactBtnTotal).toBe(15);
+    expect(ast.reactBtnTotal).toBe(17);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

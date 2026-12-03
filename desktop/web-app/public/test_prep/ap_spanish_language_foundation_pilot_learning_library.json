@@ -5,7 +5,7 @@
   "packId": "ap-spanish-language-foundation-pilot",
   "version": "1.0.0-internal-preview",
   "title": "AP Spanish Language and Culture Foundation Pilot Learning Library",
-  "description": "An independently authored text-accessible AP Spanish Language and Culture foundation pilot with 220 original multiple-choice items featuring authentic original Spanish texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 6/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.",
+  "description": "An independently authored text-accessible AP Spanish Language and Culture foundation pilot with 340 original multiple-choice items featuring authentic original Spanish texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 9/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.",
   "status": "preview",
   "visibility": "internal",
   "released": false,
@@ -19,7 +19,7 @@
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-spanish-language-and-culture",
     "pilotVersion": "ap-spanish-language-foundation-v1",
-    "pilotNote": "Foundation pilot only: 220 original text-accessible items covering all 6 AP Spanish Language and Culture units, all 36 official CED topics (1.1-6.6, min 6/topic), and all 4 communicative/interpretive skills (SPL1-SPL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.",
+    "pilotNote": "Foundation pilot only: 340 original text-accessible items covering all 6 AP Spanish Language and Culture units, all 36 official CED topics (1.1-6.6, min 9/topic), and all 4 communicative/interpretive skills (SPL1-SPL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.",
     "themes": [
       {
         "id": "FC",
@@ -16595,8 +16595,8 @@
       "domainId": "families-in-different-societies",
       "domain": "Unit 1: Families in Different Societies",
       "title": "Unit 1: Families in Different Societies",
-      "summary": "Unit 1: Families in Different Societies (15%-18%) — 37 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 37,
+      "summary": "Unit 1: Families in Different Societies (15%-18%) — 57 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 57,
       "recommendedOrder": [
         "Familias extensas, convivencia y roles cambiantes (Topics 1.1-1.2)",
         "Costumbres, valores y celebraciones comunitarias (Topic 1.3)",
@@ -16638,8 +16638,8 @@
       "domainId": "language-and-culture-on-identity",
       "domain": "Unit 2: Language, Culture & Identity",
       "title": "Unit 2: The Influence of Language and Culture on Identity",
-      "summary": "Unit 2: The Influence of Language and Culture on Identity (15%-18%) — 37 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 37,
+      "summary": "Unit 2: The Influence of Language and Culture on Identity (15%-18%) — 57 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 57,
       "recommendedOrder": [
         "Identidad personal, lengua y diversidad dialectal (Topics 2.1-2.2)",
         "Bilingüismo, lenguas originarias e hibridez cultural (Topic 2.3)",
@@ -16681,8 +16681,8 @@
       "domainId": "influences-of-beauty-and-art",
       "domain": "Unit 3: Influences of Beauty & Art",
       "title": "Unit 3: Influences of Beauty and Art",
-      "summary": "Unit 3: Influences of Beauty and Art (15%-18%) — 37 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 37,
+      "summary": "Unit 3: Influences of Beauty and Art (15%-18%) — 57 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 57,
       "recommendedOrder": [
         "Definiciones de la belleza, artes visuales y arquitectura (Topics 3.1-3.2)",
         "Literatura, poesía y narrativa hispánica (Topic 3.3)",
@@ -16724,8 +16724,8 @@
       "domainId": "science-and-technology-in-our-lives",
       "domain": "Unit 4: Science & Technology",
       "title": "Unit 4: How Science and Technology Affect Our Lives",
-      "summary": "Unit 4: How Science and Technology Affect Our Lives (15%-18%) — 37 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 37,
+      "summary": "Unit 4: How Science and Technology Affect Our Lives (15%-18%) — 57 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 57,
       "recommendedOrder": [
         "Acceso tecnológico y brecha digital (Topic 4.1)",
         "Innovación médica, telemedicina y privacidad digital (Topics 4.2-4.3)",
@@ -16767,8 +16767,8 @@
       "domainId": "factors-impacting-quality-of-life",
       "domain": "Unit 5: Quality of Life",
       "title": "Unit 5: Factors That Impact the Quality of Life",
-      "summary": "Unit 5: Factors That Impact the Quality of Life (15%-18%) — 36 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 36,
+      "summary": "Unit 5: Factors That Impact the Quality of Life (15%-18%) — 56 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 56,
       "recommendedOrder": [
         "Vida contemporánea y equilibrio laboral (Topic 5.1)",
         "Vivienda, urbanismo, educación y movilidad social (Topics 5.2-5.3)",
@@ -16810,8 +16810,8 @@
       "domainId": "environmental-political-societal-challenges",
       "domain": "Unit 6: Global Challenges",
       "title": "Unit 6: Environmental, Political, and Societal Challenges",
-      "summary": "Unit 6: Environmental, Political, and Societal Challenges (15%-18%) — 36 ítems originales distribuidos en 6 temas oficiales del CED.",
-      "itemCount": 36,
+      "summary": "Unit 6: Environmental, Political, and Societal Challenges (15%-18%) — 56 ítems originales distribuidos en 6 temas oficiales del CED.",
+      "itemCount": 56,
       "recommendedOrder": [
         "Cambio climático, biodiversidad y gestión del agua (Topics 6.1-6.2)",
         "Migración, fronteras y respuestas humanitarias (Topic 6.3)",

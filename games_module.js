@@ -453,7 +453,23 @@ const GameThemeToggle = () => {
     isContrast = !!document.querySelector(".theme-contrast");
   } catch (e) {
   }
-  return /* @__PURE__ */ React.createElement(
+  const canOpenReading = typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function";
+  const rawRsLabel = typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT("settings.reading_settings") : "";
+  const rsLabel = rawRsLabel && rawRsLabel !== "settings.reading_settings" ? rawRsLabel : "Reading settings";
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, canOpenReading && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-game-reading-settings": "true",
+      onClick: (e) => {
+        if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(e.currentTarget);
+      },
+      className: "min-w-11 min-h-11 px-2.5 py-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700",
+      "aria-label": rsLabel,
+      title: rsLabel
+    },
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xs font-black tracking-tight" }, "Aa")
+  ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => {
@@ -465,8 +481,8 @@ const GameThemeToggle = () => {
       type: "button"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isContrast ? "\u{1F441}" : isDark ? "\u{1F319}" : "\u2600\uFE0F"),
-    /* @__PURE__ */ React.createElement("span", { className: "text-[0.6875rem] font-bold" }, isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light"))
-  );
+    /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold" }, isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light"))
+  ));
 };
 const SpeakButton = ({ text, size = 13, className = "" }) => {
   const { t } = useContext(LanguageContext);

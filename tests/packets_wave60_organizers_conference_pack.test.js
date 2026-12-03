@@ -147,7 +147,8 @@ describe('Wave 60: Static CSP, Script Counts, Zero Inline Styles, and Zero Raw U
   it('keeps script counts unchanged, zero inline style attributes, and zero raw URLs', () => {
     const pageSpecs = [
       { file: 'packets-read-along.html', expectedScripts: 11, allowHeadCspUrls: true },
-      { file: 'packets-stem-lab.html', expectedScripts: 9, allowHeadCspUrls: false },
+      // 2026-12-01: packets-stem-lab.html has 10 scripts after adding packets_read_aloud_stem_lab.js.
+      { file: 'packets-stem-lab.html', expectedScripts: 10, allowHeadCspUrls: false },
       { file: 'packets-results.html', expectedScripts: 5, allowHeadCspUrls: false },
     ];
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;

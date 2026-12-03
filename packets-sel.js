@@ -81,7 +81,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -133,80 +133,15 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Symbol Studio Quick Board / Strategy starter packs for SEL & Self-Regulation
-  var QUICK_BOARDS = [
-    {
-      id: 'sel_qb_body_check',
-      quickBoard: true,
-      activity: 'mixed',
-      mixedTools: ['sel_calm_toolkit', 'sel_udl_reflect'],
-      gradeBand: 'Grades K-12',
-      name: 'Body Check / Interoception',
-      title: 'Body Check & Interoception Quick Board',
-      summary: 'Notice everyday body cues (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath) and pair each with a regulation choice.',
-      bodyCues: [
-        { cue: 'Fast heart', choice: 'Take 4 slow breaths' },
-        { cue: 'Tight shoulders', choice: 'Roll and drop shoulders' },
-        { cue: 'Butterflies', choice: 'Drink water and pause' },
-        { cue: 'Tired eyes', choice: 'Rest eyes for 1 minute' },
-        { cue: 'Wiggly hands', choice: 'Wall push-ups or squeeze stress ball' },
-        { cue: 'Calm breath', choice: 'Ready to keep learning' },
-      ],
-      calm: {
-        prompt: 'Scan your body privately from head to toe, notice any body cue, and choose a matching regulation tool.',
-        breakMinutes: 3,
-        breakCardTitle: 'Body Check Reset Pass',
-      },
-      reflect: {
-        goalQuestion: 'What body cues do I notice right now? (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath)',
-        nextQuestion: 'Which matching regulation choice will help my body feel steady?',
-        supportsText: 'Fast heart: Take 4 slow breaths, Tight shoulders: Roll and drop shoulders, Butterflies: Drink water and pause, Tired eyes: Rest eyes for 1 minute, Wiggly hands: Wall push-ups or stress ball, Calm breath: Ready to keep learning',
-      },
-    },
-    {
-      id: 'sel_qb_calming_corner',
-      quickBoard: true,
-      activity: 'mixed',
-      mixedTools: ['sel_first_then', 'sel_calm_toolkit'],
-      gradeBand: 'Grades K-12',
-      name: 'Calming Corner Choices',
-      title: 'Calming Corner Choices Menu',
-      summary: 'Concrete offline calming menu with 8 actionable reset options ready for classroom calming corners or desk strips.',
-      calmingChoices: [
-        'Take 4 deep breaths',
-        'Count to 10',
-        'Drink water',
-        'Wall push-ups',
-        'Stretch arms',
-        'Quiet reading',
-        'Squeeze stress ball',
-        'Ask for a 2-minute walk',
-      ],
-      firstThen: {
-        firstLabel: 'Choose 1 calming corner option',
-        thenLabel: 'Return to my task ready to learn',
-        stepsText: [
-          'Take 4 deep breaths',
-          'Count to 10',
-          'Drink water',
-          'Wall push-ups',
-          'Stretch arms',
-          'Quiet reading',
-          'Squeeze stress ball',
-          'Ask for a 2-minute walk',
-        ].join('\n'),
-      },
-      calm: {
-        prompt: 'Pick one concrete calming corner activity from the menu, take a quiet reset, and return when ready.',
-        breakMinutes: 2,
-        breakCardTitle: 'Calming Corner Reset Pass',
-      },
-    },
-  ];
+  // Symbol Studio Quick Board / Strategy starter packs live in packet_sel_builder.js (single source of truth).
+  function getQuickBoards() {
+    return (builder && typeof builder.quickBoards === 'function') ? builder.quickBoards() : [];
+  }
 
   function findQuickBoard(id) {
-    for (var i = 0; i < QUICK_BOARDS.length; i++) {
-      if (QUICK_BOARDS[i].id === id) return QUICK_BOARDS[i];
+    var list = getQuickBoards();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
     }
     return null;
   }
@@ -317,7 +252,7 @@
       if (parsed.calm && typeof parsed.calm === 'object') Object.assign(base.calm, parsed.calm);
       if (parsed.reflect && typeof parsed.reflect === 'object') Object.assign(base.reflect, parsed.reflect);
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.wsFont = normalizePrintFont(parsed.wsFont);
@@ -379,7 +314,7 @@
     var list = $('starter-list');
     if (!list) return;
     list.textContent = '';
-    builder.STARTER_SETS.concat(QUICK_BOARDS).forEach(function (s) {
+    builder.STARTER_SETS.concat(getQuickBoards()).forEach(function (s) {
       var actTitle = s.quickBoard ? 'Quick Board' : (s.activity === 'mixed' ? 'All 4 Tools' : (builder.ADAPTERS[s.activity] ? builder.ADAPTERS[s.activity].title : s.activity));
       var card = el('button', 'starter-card');
       card.type = 'button';
@@ -425,7 +360,7 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -440,11 +375,13 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
   }
 
   function updateSupportsSummary() {
@@ -468,12 +405,33 @@
     $('f-ft-first').value = state.firstThen.firstLabel || '';
     $('f-ft-then').value = state.firstThen.thenLabel || '';
     $('f-ft-steps').value = state.firstThen.stepsText || '';
+    if ($('f-ft-steps') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-ft-steps'), {
+        itemLabel: 'Step',
+        maxRows: 8,
+        columns: [{ label: 'Checklist step', placeholder: 'e.g. Read the directions' }],
+        defaultRow: 'Next step',
+      });
+    }
     drawPrintPreview();
 
     if ($('f-ck-title')) $('f-ck-title').value = (state.chunks && state.chunks.taskTitle) || '';
     if ($('f-ck-prompt')) $('f-ck-prompt').value = (state.chunks && state.chunks.prompt) || '';
     if ($('f-ck-focus-default')) $('f-ck-focus-default').checked = !!(state.chunks && state.chunks.defaultFocusOnly);
-    if ($('f-ck-steps')) $('f-ck-steps').value = (state.chunks && state.chunks.stepsText) || '';
+    if ($('f-ck-steps')) {
+      $('f-ck-steps').value = (state.chunks && state.chunks.stepsText) || '';
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+        window.AlloPacketHandoff.mountPipeRowEditor($('f-ck-steps'), {
+          itemLabel: 'Step',
+          maxRows: 10,
+          columns: [
+            { label: 'Task step', placeholder: 'e.g. Read directions' },
+            { label: 'Minutes (optional)', placeholder: 'e.g. 2 min' },
+          ],
+          defaultRow: 'Next step | 3 min',
+        });
+      }
+    }
 
     $('f-tm-focus').value = String(state.timer.focusMinutes || 5);
     $('f-tm-break').value = String(state.timer.breakMinutes || 2);
@@ -486,6 +444,14 @@
     $('f-ur-goal').value = state.reflect.goalQuestion || '';
     $('f-ur-next').value = state.reflect.nextQuestion || '';
     $('f-ur-supports').value = state.reflect.supportsText || '';
+    if ($('f-ur-supports') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-ur-supports'), {
+        itemLabel: 'Support',
+        maxRows: 10,
+        columns: [{ label: 'Support option', placeholder: 'e.g. Read aloud' }],
+        defaultRow: 'Extra support',
+      });
+    }
 
     var boxes = document.querySelectorAll('#mixed-tools input[type="checkbox"]');
     for (var i = 0; i < boxes.length; i++) {
@@ -497,6 +463,7 @@
 
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -1311,6 +1278,22 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
+      var actionsRow = $('save') && $('save').parentNode;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built && built.html ? { name: built.name || 'sel-toolkit.html', bytes: built.html } : null;
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+          bytes: result.bytes,
+          homeLanguages: cfg.homeLanguages,
+          stationMode: !!cfg.stationMode,
+          qrSealed: !!cfg.qrPublicKey,
+          nonScored: true,
+        });
+      }
 
       var actTitle = result.activity === 'mixed'
         ? 'Daily Executive Function & UDL Toolkit'
@@ -1777,7 +1760,7 @@
   }
 
   window.AlloPacketSelMaker = {
-    QUICK_BOARDS: QUICK_BOARDS,
+    QUICK_BOARDS: (window.AlloPacketSel && typeof window.AlloPacketSel.quickBoards === 'function') ? window.AlloPacketSel.quickBoards() : [],
     WS_PRINT_FONTS: WS_PRINT_FONTS,
     getPrintOpts: getPrintOpts,
     buildPrintableSelHtml: buildPrintableSelHtml,

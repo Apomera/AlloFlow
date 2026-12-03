@@ -22,7 +22,7 @@
   var MAX_ROSTER_BYTES = 256 * 1024;
   var PRESET_KEY = 'alloflow-ra-presets/1', MAX_PRESETS = 20, MAX_QUESTIONS = 10;
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var AUDIO_CLIP_RE = /^data:audio\/(?:mpeg|mp3|wav);base64,[A-Za-z0-9+/]+=*$/;
   // The app's English syllable table. A word it marks "check" (it is not sure of the break) is left whole.
   var table = (win.AlloModules && win.AlloModules.SyllableTableEn) || null;
@@ -44,7 +44,11 @@
     { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
     { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
     { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
-    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' },
+    { code: 'so', label: 'Somali (Soomaali)' },
+    { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
+    { code: 'sw', label: 'Swahili (Kiswahili)' },
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -59,6 +63,8 @@
       cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
+    var sb = win.AlloPacketStationBilingual;
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
   }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
@@ -965,6 +971,46 @@
       ' Teacher estimate only (never shown to students; works best on English prose, not poetry or word lists).';
   }
 
+  function updateSyllablePreview(sentences) {
+    var statsEl = $('passage-stats');
+    if (!statsEl || !statsEl.parentNode) return;
+    var previewEl = $('syllable-preview');
+    if (!previewEl) {
+      previewEl = el('p', 'hint', '');
+      previewEl.id = 'syllable-preview';
+      previewEl.hidden = true;
+      statsEl.parentNode.insertBefore(previewEl, statsEl.nextSibling);
+    }
+    var lang = ($('f-lang') && $('f-lang').value) ? String($('f-lang').value).toLowerCase() : 'en';
+    var rows = Array.isArray(sentences) ? sentences : [];
+    if (lang !== 'en' || !rows.length || !table) {
+      previewEl.textContent = '';
+      previewEl.hidden = true;
+      return;
+    }
+    var seen = Object.create(null);
+    var samples = [];
+    for (var si = 0; si < rows.length && samples.length < 5; si++) {
+      var rawWords = String((rows[si] && rows[si].text) || '').match(/[A-Za-z]+(?:'[A-Za-z]+)*/g) || [];
+      for (var wi = 0; wi < rawWords.length && samples.length < 5; wi++) {
+        var clean = rawWords[wi].toLowerCase();
+        if (clean.length < 5 || seen[clean]) continue;
+        var parts = syllablesOf(clean);
+        if (Array.isArray(parts) && parts.length >= 2) {
+          seen[clean] = true;
+          samples.push(parts.join('\u00b7'));
+        }
+      }
+    }
+    if (!samples.length) {
+      previewEl.textContent = '';
+      previewEl.hidden = true;
+      return;
+    }
+    previewEl.textContent = 'Syllable breaks preview: ' + samples.join(', ');
+    previewEl.hidden = false;
+  }
+
   function readPassage() {
     var text = String($('f-text').value || '');
     state.sentences = builder.splitPassage(text);
@@ -978,13 +1024,17 @@
       var words = state.sentences.reduce(function (acc, row) { return acc + String(row.text || '').split(/\s+/).filter(Boolean).length; }, 0);
       if (words > 0) {
         var mins = Math.max(1, Math.round(words / 130));
-        statsEl.textContent = count(words, 'word') + ' · about ' + count(mins, 'minute') + ' to read';
+        var paceCue = words < 45
+          ? 'short warm-up text'
+          : (words <= 180 ? 'good length for a 1-minute repeated-reading sprint' : 'multi-minute guided read-along');
+        statsEl.textContent = count(words, 'word') + ' \u00b7 about ' + count(mins, 'minute') + ' to read \u00b7 ' + paceCue;
         statsEl.hidden = false;
       } else {
         statsEl.textContent = '';
         statsEl.hidden = true;
       }
     }
+    updateSyllablePreview(state.sentences);
     updateReadability(state.sentences);
   }
 
@@ -1880,6 +1930,16 @@
       list.appendChild(li);
     });
   }
+  var chkChoicesEditor = null;
+  var chkEventsEditor = null;
+  function focusPipeOrField(editor, field) {
+    var target = null;
+    if (editor && editor.node) {
+      target = editor.node.querySelector('.pipe-card input') || editor.node.querySelector('.pipe-editor-head button');
+    }
+    if (!target) target = field;
+    if (target && typeof target.focus === 'function') target.focus();
+  }
   function addCheckQuestionFromForm() {
     setText('chk-problem', '');
     setText('chk-said', '');
@@ -1900,7 +1960,7 @@
       var choices = parseCheckChoices($('chk-choices') && $('chk-choices').value);
       if (choices.length < 2) {
         setText('chk-problem', 'Enter 2 to 4 choices (one per line or comma-separated).');
-        if ($('chk-choices')) $('chk-choices').focus();
+        focusPipeOrField(chkChoicesEditor, $('chk-choices'));
         return;
       }
       var ans = Math.floor(Number(($('chk-answer') && $('chk-answer').value) || 0));
@@ -1914,7 +1974,7 @@
       var events = parseOrderEvents($('chk-events') && $('chk-events').value);
       if (events.length < 3) {
         setText('chk-problem', 'Enter 3 to 4 events, one per line, in the right order.');
-        if ($('chk-events')) $('chk-events').focus();
+        focusPipeOrField(chkEventsEditor, $('chk-events'));
         return;
       }
       q.events = events;
@@ -1938,6 +1998,8 @@
     if ($('chk-prompt')) $('chk-prompt').value = '';
     if ($('chk-choices')) $('chk-choices').value = '';
     if ($('chk-events')) $('chk-events').value = '';
+    if (chkChoicesEditor) chkChoicesEditor.sync();
+    if (chkEventsEditor) chkEventsEditor.sync();
     if ($('chk-answer')) $('chk-answer').value = '0';
     if ($('chk-tf-answer')) $('chk-tf-answer').value = '0';
     state.unsaved = true;
@@ -2360,6 +2422,22 @@
       }
     }
     show('save', true);
+    var raActionsRow = $('save') && $('save').parentNode;
+    if (raActionsRow && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      var raPlBtn = win.AlloPacketHandoff.mountAddToPlaylistButton(raActionsRow, function () {
+        return state.built && state.built.html ? { name: state.built.name || 'read-along.html', bytes: state.built.html } : null;
+      });
+      if (raPlBtn) raPlBtn.hidden = false;
+    }
+    if (raActionsRow && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderReadinessBar === 'function') {
+      win.AlloPacketHandoff.renderReadinessBar(raActionsRow, {
+        bytes: state.built && state.built.bytes,
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        stationMode: !!state.stationMode,
+        qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+        extra: count(state.sentences.length, 'sentence'),
+      });
+    }
     show('download-bundle', !!(win.AlloPacketZip && typeof win.AlloPacketZip.create === 'function'));
   }
   function drawBatch() {
@@ -3540,18 +3618,85 @@
       setText('file-problem', 'This page could not load the part that makes .zip files. Load the page again.');
       return;
     }
-    try {
-      var zip = win.AlloPacketZip.create();
-      zip.add('01-Interactive-Read-Along.html', state.built.html);
-      zip.add('02-Student-Worksheet.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(false)));
-      zip.add('03-Teacher-Answer-Key.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(true)));
-      var parts = zip.finish();
-      var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
-      download(url, titleStem() + '-classroom-bundle.zip');
-      win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-    } catch (error) {
-      setText('file-problem', 'The classroom bundle .zip could not be made (' + said(error) + ').');
+    var finishZip = function (docxLib, cardsLib) {
+      try {
+        var zip = win.AlloPacketZip.create();
+        zip.add('01-Interactive-Read-Along.html', state.built.html);
+        zip.add('02-Student-Worksheet.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(false)));
+        zip.add('03-Teacher-Answer-Key.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(true)));
+        if (docxLib && typeof docxLib.buildReadAlongDocx === 'function') {
+          try {
+            var cfg = activeReadAlongDocxSettings();
+            var model = buildReadAlongDocxPayload(cfg);
+            var docxRes = docxLib.buildReadAlongDocx(model, {
+              zip: win.AlloPacketZip,
+              filename: '04-Editable-Worksheet.docx',
+              syllablesOn: cfg.syllablesOn,
+              boldStart: cfg.boldStart,
+              dictOn: cfg.dictOn,
+              showSupports: cfg.showSupports,
+              fontFamily: cfg.fontFamily,
+              pageSize: cfg.pageSize,
+              bilingualLang: cfg.bilingualLang,
+              syllableLookup: model.syllableLookup,
+            });
+            var docxBytes = docxRes instanceof Uint8Array ? docxRes : (docxRes && docxRes.bytes ? docxRes.bytes : null);
+            if (docxBytes) zip.add('04-Editable-Worksheet.docx', docxBytes);
+          } catch (_) {}
+        }
+        try {
+          var cnHtml = buildReadAlongCornellHtml();
+          if (cnHtml) zip.add('05-Cornell-Notes.html', cnHtml);
+        } catch (_) {}
+        if (docxLib && typeof docxLib.buildCornellNotesDocx === 'function') {
+          try {
+            var cnPayload = buildReadAlongCornellPayload();
+            var cnRes = docxLib.buildCornellNotesDocx({
+              title: cnPayload.title,
+              vocabWords: cnPayload.vocabWords,
+              prompts: cnPayload.prompts,
+              fontFamily: cnPayload.fontFamily,
+              pageSize: cnPayload.pageSize,
+              bilingualLang: cnPayload.bilingualLang,
+              selfReflection: cnPayload.selfReflection,
+            }, {
+              zip: win.AlloPacketZip,
+              filename: '06-Cornell-Notes.docx',
+              fontFamily: cnPayload.fontFamily,
+              pageSize: cnPayload.pageSize,
+              bilingualLang: cnPayload.bilingualLang,
+              selfReflection: cnPayload.selfReflection,
+            });
+            var cnBytes = cnRes instanceof Uint8Array ? cnRes : (cnRes && cnRes.bytes ? cnRes.bytes : null);
+            if (cnBytes) zip.add('06-Cornell-Notes.docx', cnBytes);
+          } catch (_) {}
+        }
+        if (cardsLib && typeof cardsLib.buildReadAlongAudioHtml === 'function') {
+          try {
+            var audioHtml = cardsLib.buildReadAlongAudioHtml(currentReadAlongPreviewPayload());
+            if (audioHtml) zip.add('07-Worksheet-Audio-Player.html', audioHtml);
+          } catch (_) {}
+        }
+        var parts = zip.finish();
+        var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
+        download(url, titleStem() + '-classroom-bundle.zip');
+        win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      } catch (error) {
+        setText('file-problem', 'The classroom bundle .zip could not be made (' + said(error) + ').');
+      }
+    };
+    var existingDocx = win.AlloPacketDocx || win.AlloPacketsDocx || null;
+    var existingCards = win.AlloPacketPrintCards || null;
+    if (existingDocx && existingCards) {
+      finishZip(existingDocx, existingCards);
+      return;
     }
+    Promise.all([
+      existingDocx ? Promise.resolve(existingDocx) : ensureDocx().catch(function () { return null; }),
+      existingCards ? Promise.resolve(existingCards) : (typeof ensurePrintCards === 'function' ? ensurePrintCards().catch(function () { return null; }) : Promise.resolve(null)),
+    ]).then(function (libs) {
+      finishZip(libs[0] || win.AlloPacketDocx || win.AlloPacketsDocx || null, libs[1] || win.AlloPacketPrintCards || null);
+    });
   }
   function drawPreview() {
     var box = $('live-preview'), card = $('preview-card');
@@ -4005,7 +4150,7 @@
       refreshSoon();
     });
     if ($('f-page-mode')) $('f-page-mode').addEventListener('change', function () { state.unsaved = true; readPassage(); draw(); refreshFile(); });
-    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateReadability(state.sentences); draw(); refreshFile(); });
+    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); });
     if ($('f-pos')) $('f-pos').addEventListener('change', function () {
       state.unsaved = true;
       syncPosCustomizerUi();
@@ -4041,6 +4186,28 @@
     if ($('chk-suggest')) $('chk-suggest').addEventListener('click', suggestCheckQuestions);
     if ($('chk-help-mode')) $('chk-help-mode').addEventListener('change', function () { state.unsaved = true; refreshFile(); });
     if ($('chk-phase')) $('chk-phase').addEventListener('input', function () { state.unsaved = true; refreshSoon(); });
+    if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      if ($('chk-choices')) {
+        chkChoicesEditor = win.AlloPacketHandoff.mountPipeRowEditor($('chk-choices'), {
+          itemLabel: 'Choice',
+          minRows: 0,
+          maxRows: 4,
+          emptyLabel: 'Add 2 to 4 choices',
+          columns: [{ label: 'Answer choice', placeholder: 'e.g. To stay dry in the rain', wide: true }],
+          defaultRow: '',
+        });
+      }
+      if ($('chk-events')) {
+        chkEventsEditor = win.AlloPacketHandoff.mountPipeRowEditor($('chk-events'), {
+          itemLabel: 'Event',
+          minRows: 0,
+          maxRows: 4,
+          emptyLabel: 'Add 3 to 4 events in order',
+          columns: [{ label: 'Story event', placeholder: 'e.g. First, the fox found a trail', wide: true }],
+          defaultRow: '',
+        });
+      }
+    }
     syncCheckPageAndEvidence();
     if ($('f-dict')) $('f-dict').addEventListener('change', function () {
       state.unsaved = true;
@@ -4336,6 +4503,10 @@
         if (c && studentCodes.indexOf(c) < 0 && studentCodes.length < 40) studentCodes.push(c);
       });
     }
+    if (studentCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = studentCodes.join('\n');
+      drawBatch();
+    }
     var wcpmSummary = typeof draft.wcpmSummary === 'string' ? draft.wcpmSummary.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
     var topMiscue = typeof draft.topMiscuePattern === 'string' ? draft.topMiscuePattern.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     var parts = ['ORF repeated-reading follow-up ready (Practice / Repeated Reading mode).'];
@@ -4425,12 +4596,18 @@
       }
     });
     if (state.customSupports.length && $('custom-supports-panel')) $('custom-supports-panel').open = true;
+    var raCodes = (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.cleanStudentCodes === 'function')
+      ? win.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (raCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = raCodes.join('\n');
+      drawBatch();
+    }
     state.unsaved = true;
     syncSupportCards();
     draw();
     refreshFile();
     show('reopen', true);
-    reopenNote('Imported passage and supports from AlloFlow.');
+    reopenNote('Imported passage and supports from AlloFlow.' + (raCodes.length ? (' Students pre-filled in batch list: ' + raCodes.join(', ') + '.') : ''));
     return true;
   }
 
@@ -4479,6 +4656,112 @@
     downloadReadAlongDocx: downloadReadAlongDocx,
     buildReadAlongDocxPayload: buildReadAlongDocxPayload,
   };
-  win.AlloPacketReadAlongPage = { state: state, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
+  var STARTER_PASSAGES = [
+    {
+      id: 'ra_g12_garden_seed',
+      label: 'Grades 1–2 · Narrative: The Garden Seed',
+      title: 'The Garden Seed',
+      lang: 'en',
+      text: 'Sam put a small seed in a red pot. He gave the seed a cup of water and set the pot by the sunny glass door.\n\nEach day Sam checked the dark soil. On day five, a tiny green stem poked up into the light. Sam smiled and drew the little plant in his notebook.',
+    },
+    {
+      id: 'ra_g23_rain_clouds',
+      label: 'Grades 2–3 · Science: How Rain Clouds Form',
+      title: 'How Rain Clouds Form',
+      lang: 'en',
+      text: 'Warm sunlight heats water in lakes, rivers, and oceans. Tiny drops rise into the air as invisible water vapor. That step is called evaporation.\n\nHigh above the ground, the air grows much cooler. The water vapor cools down and gathers into tiny droplets around specks of dust to form clouds. When the droplets join together and become heavy, they fall back to Earth as rain or snow.',
+    },
+    {
+      id: 'ra_g35_signals_sea',
+      label: 'Grades 3–5 · History: Signals Across the Sea',
+      title: 'Signals Across the Sea',
+      lang: 'en',
+      text: 'Long before radio maps or satellite signals, coastal lighthouses guided ships past hidden rocks at night. Keepers climbed narrow spiral stairs each evening to trim wicks, polish glass lenses, and keep a steady beam turning over the waves.\n\nEach lighthouse flashed its own timing pattern so captains could tell one rocky point from another in thick fog. Even today, many historic towers still stand along steep cliffs as landmarks of careful seamanship.',
+    },
+    {
+      id: 'ra_g45_library_lantern',
+      label: 'Grades 4–5 · Narrative: The Library Lantern',
+      title: 'The Library Lantern',
+      lang: 'en',
+      text: 'When a summer storm knocked out power across Maple Street, the neighborhood library grew quiet and dim. Instead of closing early, Ms. Alvarez carried three rechargeable lanterns to the reading tables.\n\nStudents gathered around the warm pool of light to share adventure chapters aloud. By the time the ceiling lamps flickered back on an hour later, nobody wanted to stop at the end of the page.',
+    },
+    {
+      id: 'ra_g68_ocean_vents',
+      label: 'Grades 6–8 · Science: Life Near Deep Ocean Vents',
+      title: 'Life Near Deep Ocean Vents',
+      lang: 'en',
+      text: 'Miles beneath the sunlit surface of the ocean, cold water seeps through cracks in the volcanic seafloor and heats up near molten rock. Mineral-rich plumes shoot back out through tall chimney-like vents in total darkness.\n\nBecause sunlight never reaches these depths, plants cannot use photosynthesis. Instead, specialized bacteria convert chemical energy from dissolved minerals into food, supporting giant tube worms, pale crabs, and thriving deep-sea ecosystems.',
+    },
+    {
+      id: 'ra_g68_town_budget',
+      label: 'Grades 6–8 · Civics: How a Town Budget Works',
+      title: 'How a Town Budget Works',
+      lang: 'en',
+      text: 'Every spring, local town council members hold open meetings to decide how to spend public revenue for the coming year. Residents speak during public comment to share priorities such as repairing sidewalks, keeping parks clean, or adding evening hours at the public library.\n\nBecause funds are limited, leaders must weigh trade-offs carefully before voting. Publishing the final budget lets every neighbor see how shared resources support daily community services.',
+    },
+    {
+      id: 'ra_g912_hilo_bike_shop',
+      label: 'Grades 9–12 · Hi-Lo: First Shift at the Bike Shop',
+      title: 'First Shift at the Bike Shop',
+      lang: 'en',
+      text: 'Jordan arrived ten minutes early for the first Saturday shift at Cedar Street Cycles. The repair rack already held three commuter bikes with flat tires and loose brake cables.\n\nElena, the lead mechanic, showed Jordan how to check tire pressure, inspect each rim for glass, and test every brake lever before returning a bike to its owner. By closing time, Jordan had logged five clean repairs and learned that steady checklists save both time and mistakes.',
+    },
+    {
+      id: 'ra_es_jardin_escuela',
+      label: 'Spanish (Español): El jardín de la escuela',
+      title: 'El jardín de la escuela',
+      lang: 'es',
+      text: 'Nuestra clase cuida un pequeño jardín detrás de la escuela. Cada martes regamos las plantas de tomate y revisamos si hay hojas nuevas.\n\nCuando salen los primeros tomates rojos, los compartimos con las familias y escribimos notas sobre cómo crecieron con sol y agua.',
+    },
+  ];
+
+  function populateStarterPassages() {
+    var sel = $('f-starter-passage');
+    if (!sel) return;
+    sel.textContent = '';
+    var first = el('option', '', 'Start from a ready passage...');
+    first.value = '';
+    sel.appendChild(first);
+    STARTER_PASSAGES.forEach(function (st) {
+      var wc = String(st.text || '').trim().split(/\s+/).filter(Boolean).length;
+      var opt = el('option', '', st.label + (wc ? (' (' + wc + ' words)') : ''));
+      opt.value = st.id;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', function () {
+      var id = sel.value;
+      if (!id) return;
+      var picked = null;
+      for (var i = 0; i < STARTER_PASSAGES.length; i++) {
+        if (STARTER_PASSAGES[i].id === id) { picked = STARTER_PASSAGES[i]; break; }
+      }
+      if (!picked) return;
+      cancelMic();
+      cancelMake();
+      if ($('f-title')) $('f-title').value = picked.title;
+      if ($('f-text')) $('f-text').value = picked.text;
+      if ($('f-lang') && picked.lang) {
+        $('f-lang').value = picked.lang;
+        $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+      }
+      state.unsaved = true;
+      readPassage();
+      draw();
+      if (useDictPics() && win.AlloPacketMyWords) syncMyPictures().then(function () { refreshFile(); });
+      refreshFile();
+      setText('passage-problem', '');
+      sel.value = '';
+    });
+  }
+
+  win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
+  function wireForget() {
+    var btn = $('forget');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      try { if (win.localStorage) win.localStorage.removeItem(PRESET_KEY); } catch (_) {}
+      if ($('forget-said')) $('forget-said').textContent = 'Saved support presets cleared from this browser.';
+    });
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { start(); populateStarterPassages(); wireForget(); }); else { start(); populateStarterPassages(); wireForget(); }
 })();

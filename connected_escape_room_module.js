@@ -268,7 +268,7 @@ configure: operate a device using 2-4 controls, each with 2-6 distinct options a
 sequence: arrange 3-6 distinct artifacts using items and order (a permutation of the item indices). Explain the ordering criterion in the evidence. Do not put items in their correct order by default.
 route: optional coordinate navigation ONLY when appropriate to the source's mathematics; grid has size 3-6, originX, originY, dx, dy. The destination must lie inside the grid. Require two evidence discoveries; explicitly state the origin in one and displacement in the other. Never invent unrelated coordinate questions for a non-math lesson.
 unlock: one final door requiring the products of BOTH reasoning branches, opened by using the recovered parts/evidence.
-Each configure/sequence/route must have a learningObjective, an exact sourceQuote copied from SOURCE (max 600 characters), and an explanation of its unique solution. Invent narrative props freely but do not invent lesson facts. Make clues explicit enough to solve without guessing. Do not reveal another device's answer in an unrelated clue. Avoid decorative ciphers and arbitrary quiz-to-number codes.
+Each configure/sequence/route must have a learningObjective, an exact sourceQuote copied from SOURCE (max 600 characters), and an explanation of its unique solution. Never copy quiz metadata labels like "Answer key:" or "Choices (including distractors):" into clues, rewards, explanations, or sourceQuote. Vary correctIndex positions across controls so winning settings are not always option 0. Invent narrative props freely but do not invent lesson facts. Make clues explicit enough to solve without guessing. Do not reveal another device's answer in an unrelated clue. Avoid decorative ciphers and arbitrary quiz-to-number codes.
 Every interaction must be fully completable by one person, while allowing teammates to investigate in parallel. Never require simultaneous actions, a minimum player count, or private role knowledge. Keep the mission and clues suitable for solo play as well as teams. Construct the solution first, then ensure every clue supports it. Provide three graduated hints (orientation, specific reasoning, explicit solution). Use concise prose and useful feedback in reward.text describing what visibly changed.
 SCHEMA:
 {"version":1,"title":"...","mission":"...","debrief":"A short explanation connecting the discoveries to the learning","exitNodeId":"door","areas":[{"id":"archive","name":"...","description":"..."}],"nodes":[{"id":"notes","areaId":"archive","type":"inspect","name":"Field notes","description":"What players observe","instruction":"Record the evidence","requires":[],"hints":["...","...","..."],"reward":{"id":"evidence-a","kind":"evidence","name":"...","text":"Actual evidence used by a later device"}},{"id":"device","areaId":"archive","type":"configure","name":"...","description":"...","instruction":"...","requires":["evidence-a","evidence-b"],"controls":[{"label":"...","options":["...","..."],"correctIndex":1},{"label":"...","options":["...","..."],"correctIndex":0}],"learningObjective":"...","sourceQuote":"exact words from source","explanation":"why these settings work","hints":["...","...","..."],"reward":{"id":"part-a","kind":"tool","name":"...","text":"The device releases a component"}}]}
@@ -316,6 +316,10 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
   function autoRepairRoom(raw, source) {
     if (!plain(raw)) return { room: raw, fixes: [] };
     const fixes = [], room = { ...raw };
+    if (room.version == null || room.version === "1") {
+      room.version = VERSION;
+      fixes.push("version");
+    }
     const renames = { area: /* @__PURE__ */ new Map(), node: /* @__PURE__ */ new Map(), reward: /* @__PURE__ */ new Map() }, taken = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
     if (Array.isArray(raw.areas)) raw.areas.forEach((a) => {
       if (plain(a) && safeKey(a.id)) taken.add(a.id);
@@ -341,15 +345,49 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
       fixes.push("id:" + id);
       return next;
     };
+    const toInt = (v) => typeof v === "string" && /^-?\d+$/.test(v.trim()) ? Number(v.trim()) : v;
     if (Array.isArray(raw.areas)) room.areas = raw.areas.map((a) => plain(a) ? { ...a, id: rename("area", a.id) } : a);
     if (Array.isArray(raw.nodes)) {
       const nodes = raw.nodes.map((n) => plain(n) ? { ...n, id: rename("node", n.id), reward: plain(n.reward) ? { ...n.reward, id: rename("reward", n.reward.id) } : n.reward } : n);
       const remap = (kind, id) => renames[kind].get(id) ?? id;
+      const rewardKinds = /* @__PURE__ */ new Map();
+      nodes.forEach((n) => {
+        if (plain(n) && plain(n.reward) && typeof n.reward.id === "string") rewardKinds.set(n.reward.id, n.reward.kind);
+      });
       room.nodes = nodes.map((n) => {
         if (!plain(n)) return n;
         const next = { ...n, areaId: remap("area", n.areaId) };
-        if (Array.isArray(n.requires)) next.requires = n.requires.map((id) => remap("reward", id));
+        if (Array.isArray(n.requires)) next.requires = [...new Set(n.requires.map((id) => remap("reward", id)))];
         if (n.toolId != null) next.toolId = remap("reward", n.toolId);
+        if (next.type === "use-tool" && typeof next.toolId === "string" && rewardKinds.get(next.toolId) === "tool" && Array.isArray(next.requires) && !next.requires.includes(next.toolId) && next.requires.length < 6) {
+          next.requires = [...next.requires, next.toolId];
+          fixes.push("tool-req:" + next.id);
+        }
+        if (next.type === "configure" && Array.isArray(n.controls)) {
+          next.controls = n.controls.map((c) => {
+            if (!plain(c)) return c;
+            const ci = toInt(c.correctIndex);
+            if (ci !== c.correctIndex) {
+              fixes.push("ctrl-idx:" + next.id);
+              return { ...c, correctIndex: ci };
+            }
+            return c;
+          });
+        }
+        if (next.type === "sequence" && Array.isArray(n.order)) {
+          const coerced = n.order.map(toInt);
+          if (coerced.some((v, idx) => v !== n.order[idx])) {
+            next.order = coerced;
+            fixes.push("order-idx:" + next.id);
+          }
+        }
+        if (next.type === "route" && plain(n.grid)) {
+          const g = { size: toInt(n.grid.size), originX: toInt(n.grid.originX), originY: toInt(n.grid.originY), dx: toInt(n.grid.dx), dy: toInt(n.grid.dy) };
+          if (["size", "originX", "originY", "dx", "dy"].some((k) => g[k] !== n.grid[k])) {
+            next.grid = g;
+            fixes.push("grid:" + next.id);
+          }
+        }
         if (Array.isArray(n.hints) && n.hints.length > 3 && n.hints.slice(0, 3).every((h) => text(h, 450))) {
           next.hints = n.hints.slice(0, 3);
           fixes.push("hints:" + n.id);
@@ -364,6 +402,31 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
         return next;
       });
       if (typeof raw.exitNodeId === "string") room.exitNodeId = remap("node", raw.exitNodeId);
+      const exits = room.nodes.filter((n) => plain(n) && n.type === "unlock");
+      if (exits.length === 1 && room.exitNodeId !== exits[0].id) {
+        room.exitNodeId = exits[0].id;
+        fixes.push("exit:" + exits[0].id);
+      }
+      if (exits.length === 1 && Array.isArray(exits[0].requires) && exits[0].requires.length > 2) {
+        const byReward = new Map(room.nodes.filter((n) => plain(n) && plain(n.reward)).map((n) => [n.reward.id, n]));
+        const ancestorsOf = (rewardId, seen = /* @__PURE__ */ new Set()) => {
+          const origin = byReward.get(rewardId);
+          if (!origin || !Array.isArray(origin.requires)) return seen;
+          for (const req of origin.requires) {
+            if (!seen.has(req)) {
+              seen.add(req);
+              ancestorsOf(req, seen);
+            }
+          }
+          return seen;
+        };
+        const reqs = exits[0].requires;
+        const pruned = reqs.filter((r) => !reqs.some((other) => other !== r && ancestorsOf(other).has(r)));
+        if (pruned.length >= 2 && pruned.length < reqs.length) {
+          exits[0].requires = pruned;
+          fixes.push("exit-requires");
+        }
+      }
     }
     return { room, fixes };
   }
@@ -470,15 +533,35 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
       accepted = true;
     } else if (!available(room, progress, node)) code = "locked";
     else if (r.kind === "hint") {
-      const level = Math.min(3, hintLevel(progress, node.id) + 1);
-      patch["hints." + node.id + ".h" + level] = true;
-      code = "hint";
-      accepted = true;
+      const policy = ctx.hintPolicy === "teacher-only" || ctx.hintPolicy === "after-try" ? ctx.hintPolicy : "open";
+      const currentLevel = hintLevel(progress, node.id);
+      const nodeAttempts = Number(_cerOwn(progress?.attempts, node.id) ? progress.attempts[node.id] : 0) || 0;
+      const requested = /^[1-3]$/.test(r.value) ? Number(r.value) : 0;
+      if (policy === "teacher-only") {
+        code = "hints-teacher-only";
+      } else if (policy === "after-try" && currentLevel === 0 && nodeAttempts < 1 && !["inspect", "unlock"].includes(node.type)) {
+        code = "try-first";
+      } else if (requested && requested <= currentLevel) {
+        code = "hint-already";
+        accepted = true;
+      } else if (currentLevel >= 3) {
+        code = "hint-already";
+        accepted = true;
+      } else {
+        const level = requested && requested === currentLevel + 1 ? requested : Math.min(3, currentLevel + 1);
+        patch["hints." + node.id + ".h" + level] = true;
+        code = "hint";
+        accepted = true;
+      }
     } else if (r.value === solutionValue(room, node)) {
       patch["solved." + node.id] = true;
       code = node.id === room.exitNodeId ? "escaped" : "discovered";
       accepted = true;
-    } else code = "try-again";
+    } else {
+      const prevAttempts = Number(_cerOwn(progress?.attempts, node.id) ? progress.attempts[node.id] : 0) || 0;
+      patch["attempts." + node.id] = prevAttempts + 1;
+      code = "try-again";
+    }
     patch["receipts." + r.requestId] = { uid, nodeId: r.nodeId, code, accepted };
     return patch;
   }
@@ -501,14 +584,16 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     const retained = new Set(Object.values(plain(requests) ? requests : {}).filter((r) => validRequest(r, attemptId)).map((r) => r.requestId));
     return Object.keys(plain(progress?.receipts) ? progress.receipts : {}).filter((id) => !retained.has(id));
   }
-  function createSession(room, hostId, roster = {}) {
+  function createSession(room, hostId, roster = {}, options = {}) {
     const attemptId = identity("escape");
     const safeRoster = plain(roster) ? roster : {};
+    const opts = plain(options) ? options : {};
+    const hintPolicy = ["open", "after-try", "teacher-only"].includes(opts.hintPolicy) ? opts.hintPolicy : "open";
     const teams = {};
     Object.keys(safeRoster).forEach((uid) => {
       if (uid && !["__proto__", "constructor", "prototype"].includes(uid)) teams[uid] = "All";
     });
-    return { mode: "connected-room", isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, room: { theme: room?.title || "", description: room?.mission || "" }, puzzles: [], objects: [], connectedRoom: room, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: emptyProgress() } } } };
+    return { mode: "connected-room", isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, hintPolicy, room: { theme: room?.title || "", description: room?.mission || "" }, puzzles: [], objects: [], connectedRoom: room, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: emptyProgress() } } } };
   }
   function initialDraft(node) {
     if (!plain(node)) return "";
@@ -617,12 +702,12 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
   var cerMd2 = () => window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null ? "" : String(v), plain: (v) => v == null ? "" : String(v) };
   function PendingActionNotice({ room, action, onSelect, onControlFocus, t }) {
     if (!action) return null;
-    const { request, sending, slow, error, needsRecovery, retryBlocked, onRetry } = action;
+    const { request, sending, slow, error, needsRecovery, retryBlocked, onRetry, onCancel } = action;
     const node = room.nodes.find((n) => n.id === request.nodeId);
     if (!node) return null;
     return /* @__PURE__ */ React2.createElement("div", { className: "cer-alert", "data-pending-action": true, onFocusCapture: (event) => onControlFocus(event.target) }, /* @__PURE__ */ React2.createElement("p", null, /* @__PURE__ */ React2.createElement("strong", null, request.kind === "hint" ? tr2(t, "pending_hint_for", "Hint requested for {name}", { name: cerMd2().plain(node.name) }) : tr2(t, "pending_action_for", "Action submitted for {name}", { name: cerMd2().plain(node.name) }))), /* @__PURE__ */ React2.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, sending ? slow ? tr2(t, "sending_slow", "Your action is still being sent. Keep this tab open while the connection finishes.") : tr2(t, "sending", "Sending your action\u2026") : error ? tr2(t, "retry_action_ready", "Your action is ready to retry.") : needsRecovery ? tr2(t, "restored_action_ready", "Your saved action has not been confirmed. You can retry the same action now.") : tr2(t, "awaiting_teacher", "Waiting for the teacher to confirm your action. Team progress changes after confirmation.")), /* @__PURE__ */ React2.createElement("p", { className: "cer-muted" }, tr2(t, "prepare_while_waiting", "You can read clues and prepare settings on other ready objects. Submit another action after this one is confirmed.")), (slow || error || needsRecovery) && /* @__PURE__ */ React2.createElement("p", null, error || needsRecovery ? tr2(t, "retry_kept_action", "Retry sends this same action. Settings you prepare on other objects stay in your draft.") : sending ? tr2(t, "pending_send_help", "A send is already in progress. You can continue exploring while it finishes.") : tr2(t, "slow_confirmation", "Confirmation is taking longer. Your action is kept. Check the connection and make sure the teacher\u2019s live session is open.")), /* @__PURE__ */ React2.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React2.createElement("button", { type: "button", "data-return-pending": true, onClick: () => onSelect(node.id) }, tr2(t, "return_pending", "Return to {name}", { name: cerMd2().plain(node.name) })), (slow || error || needsRecovery) && /* @__PURE__ */ React2.createElement("button", { type: "button", "data-retry-pending": true, "aria-disabled": retryBlocked, onClick: () => {
       if (!retryBlocked) onRetry();
-    } }, tr2(t, "retry_same", "Retry this action"))));
+    } }, tr2(t, "retry_same", "Retry this action")), (error || needsRecovery) && !sending && typeof onCancel === "function" && /* @__PURE__ */ React2.createElement("button", { type: "button", "data-cancel-pending": true, onClick: onCancel }, tr2(t, "cancel_pending", "Cancel unsent action"))));
   }
 
   // connected_escape_room_learning.js
@@ -637,9 +722,12 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
       objects: solved.map((node) => ({
         id: node.id,
         name: node.name,
+        type: node.type,
         objective: node.learningObjective || "",
         explanation: node.explanation || "",
         sourceQuote: node.sourceQuote || "",
+        hints: hintLevel(progress, node.id),
+        attempts: Number(progress?.attempts?.[node.id]) || 0,
         evidence: node.requires.filter((id) => collected.has(id)).map((id) => {
           const origin = collected.get(id);
           return { id: origin.id, name: origin.reward.name, text: origin.reward.text };
@@ -662,6 +750,16 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
   }
 
   // connected_escape_room_solo.js
+  function roomFingerprint(room) {
+    const value = JSON.stringify(room);
+    let h1 = 2166136261, h2 = 3735928559;
+    for (let i = 0; i < value.length; i++) {
+      const ch = value.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 16777619);
+      h2 = Math.imul(h2 ^ ch, 2654435761);
+    }
+    return (h1 >>> 0).toString(16) + ":" + (h2 >>> 0).toString(16) + ":" + value.length;
+  }
   function soloStorageKey(room, uid = "local") {
     const value = JSON.stringify(room);
     let hash = 2166136261;
@@ -669,9 +767,11 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     return "allo-connected-solo:" + encodeURIComponent(uid || "local") + ":" + (hash >>> 0).toString(16);
   }
   function restoreSolo(room, raw) {
-    var _a, _b;
-    const fresh = { version: 1, room: JSON.stringify(room), attemptId: identity("solo"), progress: emptyProgress() };
-    if (!raw || raw.version !== 1 || raw.room !== fresh.room || typeof raw.attemptId !== "string" || !/^solo_[a-zA-Z0-9_-]{1,100}$/.test(raw.attemptId)) return fresh;
+    var _a, _b, _c;
+    const fingerprint = roomFingerprint(room);
+    const fresh = { version: 1, roomHash: fingerprint, attemptId: identity("solo"), progress: emptyProgress() };
+    const matchesRoom = raw && (raw.roomHash === fingerprint || typeof raw.room === "string" && raw.room === JSON.stringify(room));
+    if (!raw || raw.version !== 1 || !matchesRoom || typeof raw.attemptId !== "string" || !/^solo_[a-zA-Z0-9_-]{1,100}$/.test(raw.attemptId)) return fresh;
     fresh.attemptId = raw.attemptId;
     for (let pass = 0; pass < room.nodes.length; pass++) for (const node of room.nodes) {
       if (raw.progress?.solved?.[node.id] === true && available(room, fresh.progress, node)) fresh.progress.solved[node.id] = true;
@@ -679,6 +779,10 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     for (const node of room.nodes) if (available(room, fresh.progress, node)) {
       for (let h = 1; h <= 3 && raw.progress?.hints?.[node.id]?.["h" + h] === true; h++) {
         ((_a = fresh.progress.hints)[_b = node.id] || (_a[_b] = {}))["h" + h] = true;
+      }
+      const attempts = Number(raw.progress?.attempts?.[node.id]);
+      if (Number.isInteger(attempts) && attempts > 0 && attempts <= 200) {
+        ((_c = fresh.progress).attempts || (_c.attempts = {}))[node.id] = attempts;
       }
     }
     return fresh;
@@ -718,6 +822,279 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     }
   }
 
+  // connected_escape_room_quality.js
+  var META_PREFIX = /^(?:Answer key|Correct answer|Choices\s*\(including distractors\)|Prompt|Explanation)\s*:\s*/i;
+  function cleanQuote(raw) {
+    if (typeof raw !== "string") return "";
+    return raw.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !/^(?:Answer key|Correct answer|Choices\s*\(including distractors\))\s*:/i.test(line)).map((line) => line.replace(META_PREFIX, "").trim()).filter(Boolean).join(" ").trim();
+  }
+  function sanitizeSourceForDisplay(raw, learnerMode = false) {
+    if (typeof raw !== "string") return "";
+    if (!learnerMode) return raw;
+    return raw.split(/\r?\n/).filter((line) => !/^\s*(?:Answer key|Correct answer|Explanation)\s*:/i.test(line)).join("\n").trim();
+  }
+  var normLower = (v) => String(v == null ? "" : v).normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+  function auditRoomQuality(room) {
+    const issues = [], warnings = [];
+    if (!room || !Array.isArray(room.nodes)) return { issues, warnings, ok: true };
+    const rewardNames = /* @__PURE__ */ new Map();
+    const configurePositions = [];
+    for (const node of room.nodes) {
+      if (!node || typeof node !== "object") continue;
+      const label = node.name || node.id || "object";
+      const rName = normLower(node.reward?.name);
+      if (rName) {
+        if (rewardNames.has(rName)) warnings.push({ nodeId: node.id, code: "duplicate-reward-name", text: `${label}: discovery name duplicates "${rewardNames.get(rName)}".` });
+        else rewardNames.set(rName, label);
+      }
+      if (Array.isArray(node.hints)) {
+        const seen = /* @__PURE__ */ new Set();
+        for (const h of node.hints) {
+          const key = normLower(h);
+          if (key && seen.has(key)) {
+            warnings.push({ nodeId: node.id, code: "duplicate-hint", text: `${label}: two hints have identical text.` });
+            break;
+          }
+          seen.add(key);
+        }
+      }
+      const totalChars = [node.description, node.instruction, node.reward?.text, node.explanation].reduce((sum, s) => sum + (typeof s === "string" ? s.length : 0), 0);
+      if (totalChars > 2200) warnings.push({ nodeId: node.id, code: "heavy-reading-load", text: `${label}: high reading load (${totalChars} chars) \u2014 consider shortening clues.` });
+      if (["configure", "sequence", "route"].includes(node.type)) {
+        if (node.explanation && node.sourceQuote && normLower(node.explanation) === normLower(node.sourceQuote)) {
+          warnings.push({ nodeId: node.id, code: "quote-equals-explanation", text: `${label}: explanation repeats the lesson quote verbatim instead of explaining why the solution works.` });
+        }
+        if (typeof node.sourceQuote === "string" && /(?:Answer key|Choices\s*\(including distractors\))\s*:/i.test(node.sourceQuote)) {
+          issues.push({ nodeId: node.id, code: "quote-metadata-leak", text: `${label}: lesson quote includes assessment metadata labels (sanitized automatically for learners).` });
+        }
+      }
+      if (node.type === "configure" && Array.isArray(node.controls)) {
+        const instrLower = normLower(`${node.description || ""} ${node.instruction || ""}`);
+        const earlyHintsLower = Array.isArray(node.hints) ? normLower(`${node.hints[0] || ""} ${node.hints[1] || ""}`) : "";
+        node.controls.forEach((ctrl, idx) => {
+          if (!ctrl || !Array.isArray(ctrl.options)) return;
+          const lowerOpts = ctrl.options.map(normLower);
+          if (new Set(lowerOpts).size !== lowerOpts.length) {
+            issues.push({ nodeId: node.id, code: "duplicate-options", text: `${label} (${ctrl.label || "control " + (idx + 1)}): options differ only by capitalization or spacing.` });
+          }
+          const correctOpt = ctrl.options[ctrl.correctIndex];
+          configurePositions.push(ctrl.correctIndex);
+          const correctNorm = normLower(correctOpt);
+          if (correctNorm.length >= 12 && instrLower.includes(correctNorm)) {
+            warnings.push({ nodeId: node.id, code: "giveaway-instruction", text: `${label}: instruction or description contains the exact winning option "${correctOpt}".` });
+          }
+          if (correctNorm.length >= 12 && earlyHintsLower.includes(correctNorm)) {
+            warnings.push({ nodeId: node.id, code: "early-hint-leak", text: `${label}: Hint 1 or Hint 2 names the exact winning option "${correctOpt}".` });
+          }
+        });
+      }
+      if (node.type === "sequence" && Array.isArray(node.items) && Array.isArray(node.order)) {
+        const lowerItems = node.items.map(normLower);
+        if (new Set(lowerItems).size !== lowerItems.length) {
+          issues.push({ nodeId: node.id, code: "duplicate-items", text: `${label}: sequence items differ only by capitalization or spacing.` });
+        }
+        if (node.order.every((v, i) => v === i)) {
+          warnings.push({ nodeId: node.id, code: "identity-sequence", text: `${label}: items are stored in already-solved order [0,1,2...].` });
+        }
+      }
+    }
+    if (configurePositions.length >= 3 && new Set(configurePositions).size === 1) {
+      warnings.push({ nodeId: null, code: "positional-bias", text: `All device controls use option #${configurePositions[0] + 1} as the correct setting \u2014 rebalance option order to prevent pattern guessing.` });
+    }
+    return { issues, warnings, ok: issues.length === 0 };
+  }
+  function balanceRoomOptionPositions(room) {
+    if (!room || !Array.isArray(room.nodes)) return room;
+    let slot = 0;
+    const nodes = room.nodes.map((node) => {
+      if (!node || node.type !== "configure" || !Array.isArray(node.controls)) return node;
+      const controls = node.controls.map((ctrl) => {
+        if (!ctrl || !Array.isArray(ctrl.options) || ctrl.options.length < 2 || !Number.isInteger(ctrl.correctIndex)) return ctrl;
+        const len = ctrl.options.length;
+        const targetIndex = slot % len;
+        slot += 1;
+        const shift = (ctrl.correctIndex - targetIndex + len) % len;
+        if (shift === 0) return ctrl;
+        const rotated = ctrl.options.slice(shift).concat(ctrl.options.slice(0, shift));
+        return { ...ctrl, options: rotated, correctIndex: targetIndex };
+      });
+      return { ...node, controls };
+    });
+    return { ...room, nodes };
+  }
+  function diagnosticFeedback(room, node, submittedValue) {
+    if (!room || !node) return "";
+    if (node.type === "use-tool") {
+      return "That tool did not work on this object. Check your clues to see which tool fits this task.";
+    }
+    if (node.type === "configure" && Array.isArray(node.controls)) {
+      const parts = String(submittedValue || "").split(",");
+      const total = node.controls.length;
+      if (parts.length === total) {
+        const matched = node.controls.filter((ctrl, idx) => String(ctrl.correctIndex) === parts[idx]).length;
+        if (matched === 0) return `0 of ${total} settings match yet. Compare each control with the evidence in your journal.`;
+        if (matched < total) return `${matched} of ${total} settings match. Keep what fits the evidence and adjust the remaining ${total - matched === 1 ? "control" : "controls"}.`;
+      }
+      return "Those settings did not activate the device. Compare each control with the evidence in your journal and try again.";
+    }
+    if (node.type === "sequence" && Array.isArray(node.order)) {
+      const parts = String(submittedValue || "").split(",").map(Number);
+      const total = node.order.length;
+      if (parts.length === total && parts.every(Number.isInteger)) {
+        const matched = node.order.filter((expected, idx) => parts[idx] === expected).length;
+        if (matched === 0) return `0 of ${total} items are in the right position yet. Check the ordering rule in your clues.`;
+        if (matched < total) return `${matched} of ${total} items are in the right position. Re-check the order criterion in your clues and adjust the rest.`;
+      }
+      return "That order did not activate the mechanism. Re-check the ordering rule in your journal and try again.";
+    }
+    if (node.type === "route" && node.grid) {
+      const [x, y] = String(submittedValue || "").split(",").map(Number);
+      const tx = node.grid.originX + node.grid.dx;
+      const ty = node.grid.originY + node.grid.dy;
+      if (Number.isInteger(x) && Number.isInteger(y)) {
+        if (x === ty && y === tx && tx !== ty) {
+          return "Columns (East) and rows (North) look swapped. Remember: East increases columns (first number); North increases rows (second number).";
+        }
+        if (x === tx && y !== ty) return "Your column (East\u2013West) is right, but the row (North\u2013South) needs adjustment.";
+        if (y === ty && x !== tx) return "Your row (North\u2013South) is right, but the column (East\u2013West) needs adjustment.";
+        return "Neither column nor row matches yet. Re-check both the starting coordinate and the East/North shift in your clues.";
+      }
+    }
+    return "";
+  }
+  function solutionSummary(room, node) {
+    if (!room || !node) return "";
+    if (node.type === "inspect") return "Inspect to collect " + (node.reward?.name || "discovery") + ".";
+    if (node.type === "unlock") return "Open after collecting all required branch discoveries.";
+    if (node.type === "use-tool") {
+      const origin = (room.nodes || []).find((n) => n?.reward?.id === node.toolId);
+      return "Use tool: " + (origin?.reward?.name || node.toolId || "");
+    }
+    if (node.type === "configure" && Array.isArray(node.controls)) {
+      return node.controls.map((c) => `${c.label}: ${c.options?.[c.correctIndex] ?? ""}`).join(" \xB7 ");
+    }
+    if (node.type === "sequence" && Array.isArray(node.items) && Array.isArray(node.order)) {
+      return node.order.map((idx, pos) => `${pos + 1}. ${node.items[idx] ?? ""}`).join(" \u2192 ");
+    }
+    if (node.type === "route" && node.grid) {
+      const tx = node.grid.originX + node.grid.dx;
+      const ty = node.grid.originY + node.grid.dy;
+      return `Target: column ${tx}, row ${ty} (from (${node.grid.originX}, ${node.grid.originY}) shifted by dx ${node.grid.dx}, dy ${node.grid.dy})`;
+    }
+    return "";
+  }
+  function buildRetrievalCheck(room) {
+    if (!room || !Array.isArray(room.nodes)) return [];
+    const reasoning2 = room.nodes.filter((n) => n && ["configure", "sequence", "route"].includes(n.type));
+    return reasoning2.slice(0, 2).map((node) => {
+      if (node.type === "configure" && Array.isArray(node.controls) && node.controls.length) {
+        const ctrl = node.controls[0];
+        return {
+          id: node.id,
+          prompt: `Quick recall (${node.name}): Which setting worked for "${ctrl.label}"?`,
+          options: Array.isArray(ctrl.options) ? ctrl.options.slice() : [],
+          correctIndex: ctrl.correctIndex,
+          explanation: node.explanation || ""
+        };
+      }
+      if (node.type === "sequence" && Array.isArray(node.items) && Array.isArray(node.order) && node.order.length >= 2) {
+        const firstIndex = node.order[0];
+        return {
+          id: node.id,
+          prompt: `Quick recall (${node.name}): Which step came FIRST in the correct order?`,
+          options: node.items.slice(),
+          correctIndex: firstIndex,
+          explanation: node.explanation || ""
+        };
+      }
+      if (node.type === "route" && node.grid) {
+        const tx = node.grid.originX + node.grid.dx;
+        const ty = node.grid.originY + node.grid.dy;
+        const size = node.grid.size || 4;
+        const choices = [`Column ${tx}, Row ${ty}`];
+        const distractors = [
+          tx !== ty ? `Column ${ty}, Row ${tx}` : `Column ${Math.min(size, tx + 1)}, Row ${ty}`,
+          `Column ${node.grid.originX}, Row ${node.grid.originY}`,
+          `Column ${Math.max(1, tx - 1)}, Row ${Math.min(size, ty + 1)}`
+        ];
+        for (const d of distractors) if (!choices.includes(d) && choices.length < 3) choices.push(d);
+        return {
+          id: node.id,
+          prompt: `Quick recall (${node.name}): Which coordinate was the destination?`,
+          options: choices,
+          correctIndex: 0,
+          explanation: node.explanation || ""
+        };
+      }
+      return null;
+    }).filter(Boolean);
+  }
+  var _cerEscHtml = (value) => String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  var _cerStopWords = /* @__PURE__ */ new Set(["about", "above", "after", "again", "against", "because", "before", "between", "could", "during", "every", "first", "found", "great", "house", "large", "might", "never", "other", "place", "point", "right", "should", "since", "small", "sound", "still", "study", "their", "there", "these", "thing", "think", "those", "three", "through", "under", "water", "where", "which", "while", "without", "world", "would", "write"]);
+  function auditEscapeReflectionEvidence(reflectionText, room) {
+    const text2 = String(reflectionText || "").trim();
+    const normText = normLower(text2);
+    const words = text2 ? text2.split(/\s+/).filter(Boolean) : [];
+    const nodes = room && Array.isArray(room.nodes) ? room.nodes.filter((n) => n && typeof n === "object") : [];
+    const matchedDiscoveries = [];
+    const seen = /* @__PURE__ */ new Set();
+    nodes.forEach((node) => {
+      const label = String(node.reward?.name || node.name || "").trim();
+      const id = String(node.id || label);
+      if (!label || seen.has(id)) return;
+      const candidates = [node.reward?.name, node.name].map(normLower).filter((s) => s.length >= 3);
+      const quoteTokens = cleanQuote(node.sourceQuote || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length >= 6 && !_cerStopWords.has(w));
+      const uniqueQuoteTokens = [...new Set(quoteTokens)];
+      const directHit = candidates.some((c) => normText.includes(c));
+      const phraseTokens = candidates.join(" ").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 5 && !_cerStopWords.has(w));
+      const tokenHits = phraseTokens.length >= 2 && phraseTokens.filter((w) => normText.includes(w)).length >= 2;
+      const quoteHit = uniqueQuoteTokens.length >= 2 && uniqueQuoteTokens.filter((w) => normText.includes(w)).length >= 2;
+      if (directHit || tokenHits || quoteHit) {
+        seen.add(id);
+        matchedDiscoveries.push({ id, name: label });
+      }
+    });
+    const hasTransferOrReasoning = /\b(for example|for instance|such as|in real life|real-world|similar to|another example|like when|connects? to|worked together|combined|because|therefore|leads? to|caused|as a result|which shows|applies? to)\b/i.test(text2);
+    const totalDiscoveries = nodes.filter((n) => n && (n.reward?.name || n.name)).length;
+    const targetCount = Math.min(2, totalDiscoveries);
+    return {
+      wordCount: words.length,
+      matchedDiscoveries,
+      totalDiscoveries,
+      targetCount,
+      meetsTwoDiscoveryGoal: targetCount > 0 ? matchedDiscoveries.length >= targetCount : words.length >= 12,
+      hasTransferOrReasoning
+    };
+  }
+  function buildEscapeDebriefPortfolioHtml(opts) {
+    const cfg = opts && typeof opts === "object" ? opts : {};
+    const room = cfg.room && typeof cfg.room === "object" ? cfg.room : {};
+    const progress = cfg.progress && typeof cfg.progress === "object" ? cfg.progress : {};
+    const reflectionText = String(cfg.reflectionText || "").trim();
+    const studentName = String(cfg.studentName || "").trim();
+    const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === "object" ? cfg.teacherOverride : null;
+    const audit = cfg.evidenceAudit && typeof cfg.evidenceAudit === "object" ? cfg.evidenceAudit : auditEscapeReflectionEvidence(reflectionText, room);
+    const nodes = Array.isArray(room.nodes) ? room.nodes.filter(Boolean) : [];
+    const solvedCount = nodes.filter((n) => progress.solved && progress.solved[n.id] === true).length;
+    const hintsUsed = progress.hints && typeof progress.hints === "object" ? Object.values(progress.hints).reduce((sum, v) => sum + Math.max(0, Number(v) || 0), 0) : 0;
+    const retriesTotal = progress.attempts && typeof progress.attempts === "object" ? Object.values(progress.attempts).reduce((sum, v) => sum + Math.max(0, Number(v) || 0), 0) : 0;
+    let exportedDate = "";
+    try {
+      exportedDate = (/* @__PURE__ */ new Date()).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    } catch (_) {
+      exportedDate = "";
+    }
+    const esc = _cerEscHtml;
+    const trailHtml = nodes.filter((n) => ["configure", "sequence", "route", "use-tool"].includes(n.type)).map((node) => {
+      const q = cleanQuote(node.sourceQuote || "");
+      const nHints = Math.max(0, Number(progress.hints && progress.hints[node.id]) || 0);
+      const nTries = Math.max(0, Number(progress.attempts && progress.attempts[node.id]) || 0);
+      return `<div class="trail-item"><h3>${esc(node.name || node.id)}${node.reward?.name ? " &rarr; " + esc(node.reward.name) : ""}</h3><p class="meta-line">Retries: ${nTries} &bull; Hints revealed: ${nHints}/3</p>${node.objective ? `<p><strong>Learning connection:</strong> ${esc(node.objective)}</p>` : ""}${node.explanation ? `<p><strong>Why it worked:</strong> ${esc(node.explanation)}</p>` : ""}${q ? `<blockquote>${esc(q)}</blockquote>` : ""}</div>`;
+    }).join("");
+    const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || "Reviewed")}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p></section>` : "";
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Escape Room Debrief Portfolio: ${esc(room.title || "Escape Room")}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#0f172a}h2{font-size:15px;margin:0 0 10px;color:#115e59;border-left:4px solid #14b8a6;padding-left:8px}h3{font-size:13px;margin:0 0 4px;color:#1e293b}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.reflection{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #0d9488;padding:12px;border-radius:6px}.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pill{background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px}.trail-item{border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px}.trail-item:first-child{border-top:none;padding-top:0;margin-top:0}.meta-line{font-size:11px;color:#64748b;margin:0 0 4px}blockquote{margin:6px 0 0;padding:6px 10px;background:#fffbeb;border-left:3px solid #f59e0b;font-size:12px;color:#78350f}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#128275; ${esc(room.title || "Connected Escape Room Debrief")}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ""}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Discoveries:</strong> ${solvedCount}/${nodes.length}</span><span><strong>Hints Revealed:</strong> ${hintsUsed}</span><span><strong>Retries:</strong> ${retriesTotal}</span></div></header>${overrideHtml}${room.mission ? `<section class="card"><h2>Mission &amp; Debrief</h2><p>${esc(room.mission)}</p>${room.debrief ? `<p>${esc(room.debrief)}</p>` : ""}</section>` : ""}<section class="card"><h2>Student Evidence &amp; Connection Reflection</h2><div class="reflection">${reflectionText ? esc(reflectionText) : "(No reflection written yet.)"}</div><div class="pills"><span class="pill">Words: ${audit.wordCount}</span><span class="pill">Discoveries Referenced: ${audit.matchedDiscoveries.length}/${audit.totalDiscoveries}</span><span class="pill">${audit.hasTransferOrReasoning ? "&#10003; Includes Reasoning / Example" : "Tip: Add a connection or real-world example"}</span><span class="pill">UDL: 0% spelling/mechanics penalty</span></div>${audit.matchedDiscoveries.length > 0 ? `<p class="meta-line" style="margin-top:8px"><strong>Matched discoveries:</strong> ${audit.matchedDiscoveries.map((d) => esc(d.name)).join(", ")}</p>` : ""}</section>${trailHtml ? `<section class="card"><h2>Discovery &amp; Concept Trail</h2>${trailHtml}</section>` : ""}<footer>Generated by AlloFlow Escape Room &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  }
+
   // connected_escape_room_debrief.jsx
   var React3 = window.React;
   var tr3 = (t, key, fallback, params = {}) => {
@@ -725,10 +1102,28 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     return Object.entries(params).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), typeof value === "string" && value && value !== full ? value : fallback);
   };
   var cerMd3 = () => window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null ? "" : String(v), plain: (v) => v == null ? "" : String(v) };
-  function PersonalReflection({ room, scope, t }) {
+  function QuickRetrievalCheck({ room, t }) {
+    const items = React3.useMemo(() => buildRetrievalCheck(room), [room]), md = cerMd3();
+    const [answers, setAnswers] = React3.useState({});
+    if (!items.length) return null;
+    return /* @__PURE__ */ React3.createElement("section", { className: "cer-evidence-context", "data-debrief-retrieval": true, "aria-label": tr3(t, "retrieval_check", "Quick concept check") }, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "retrieval_check", "Quick concept check")), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "retrieval_check_help", "Check your memory of the key concepts from memory (unscored).")), items.map((item, qIdx) => {
+      const picked = answers[item.id];
+      const answered = picked !== void 0;
+      const right = answered && picked === item.correctIndex;
+      return /* @__PURE__ */ React3.createElement("div", { key: item.id, style: { marginTop: qIdx ? 12 : 0 } }, /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, md.inline(item.prompt))), /* @__PURE__ */ React3.createElement("div", { className: "cer-row", role: "group", "aria-label": md.plain(item.prompt) }, item.options.map((opt, idx) => /* @__PURE__ */ React3.createElement("button", { type: "button", key: idx, "data-retrieval-option": `${item.id}-${idx}`, "aria-pressed": picked === idx, onClick: () => setAnswers((prev) => ({ ...prev, [item.id]: idx })) }, md.inline(opt)))), answered && /* @__PURE__ */ React3.createElement("p", { role: "status", className: right ? "cer-alert cer-success" : "cer-alert cer-warn" }, right ? tr3(t, "retrieval_correct", "Spot on!") : tr3(t, "retrieval_retry", "Close \u2014 compare with the explanation below:"), " ", item.explanation ? md.inline(item.explanation) : ""));
+    }));
+  }
+  function PersonalReflection({ room, progress, scope, t }) {
+    const urlsRef = React3.useRef([]);
+    React3.useEffect(() => () => {
+      urlsRef.current.forEach(([url, timer]) => {
+        clearTimeout(timer);
+        URL.revokeObjectURL(url);
+      });
+    }, []);
     const storage = () => {
       try {
-        const isUnauthStudent = typeof window !== "undefined" && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true) && (!scope || scope === "local" || /:local$/.test(String(scope)));
+        const isUnauthStudent = typeof window !== "undefined" && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true) && (!scope || scope === "local" || /:local(?::|$)/.test(String(scope)));
         return isUnauthStudent ? window.sessionStorage : window.localStorage;
       } catch (_) {
         return null;
@@ -743,22 +1138,50 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
       setText(next.text);
       setStatus(next.status);
     }, [storageKey]);
+    const evidenceAudit = React3.useMemo(() => auditEscapeReflectionEvidence(text2, room), [text2, room]);
     const download = () => {
       const blob = new Blob([cerMd3().plain(room.title) + "\n\n" + text2], { type: "text/plain;charset=utf-8" }), url = URL.createObjectURL(blob), link = document.createElement("a");
       link.href = url;
       link.download = "escape-room-reflection.txt";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        const timer = setTimeout(() => URL.revokeObjectURL(url), 6e4);
+        urlsRef.current.push([url, timer]);
+      }
+    };
+    const downloadHtmlPortfolio = () => {
+      const html = buildEscapeDebriefPortfolioHtml({ room, progress, reflectionText: text2, evidenceAudit });
+      const slug = String(cerMd3().plain(room.title) || "escape-room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36) || "escape-room";
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `escape-debrief-portfolio-${slug}.html`;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        const timer = setTimeout(() => URL.revokeObjectURL(url), 6e4);
+        urlsRef.current.push([url, timer]);
+      }
     };
     return /* @__PURE__ */ React3.createElement("section", { "data-room-personal-reflection": true }, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "personal_reflection_title", "Your explanation")), /* @__PURE__ */ React3.createElement("p", null, tr3(t, "personal_reflection_help", "Explain how two discoveries connect, then apply the idea to a new example. This response is unscored. Save it on this device or download it to share with your teacher.")), /* @__PURE__ */ React3.createElement("label", null, tr3(t, "personal_reflection_label", "My evidence, connection, and new example"), /* @__PURE__ */ React3.createElement("textarea", { maxLength: 4e3, value: text2, onChange: (event) => {
       setText(event.target.value);
       setStatus("unsaved");
-    } })), /* @__PURE__ */ React3.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React3.createElement("button", { type: "button", disabled: !scope, onClick: () => setStatus(saveReflection(storage(), room, scope, text2) ? "saved" : "unavailable") }, tr3(t, "personal_reflection_save", "Save on this device")), /* @__PURE__ */ React3.createElement("button", { type: "button", disabled: !text2.trim(), onClick: download }, tr3(t, "personal_reflection_download", "Download my explanation"))), /* @__PURE__ */ React3.createElement("p", { role: "status", className: "cer-muted" }, status === "saved" ? tr3(t, "personal_reflection_saved", "Saved on this device. This has not been sent to your teacher.") : status === "unavailable" ? tr3(t, "personal_reflection_unavailable", "Device storage is unavailable. Your text remains here; download a copy before leaving.") : status === "preview" ? tr3(t, "personal_reflection_preview", "Preview responses are not saved.") : status === "unsaved" ? tr3(t, "personal_reflection_unsaved", "Changes not yet saved.") : ""));
+    } })), text2.trim().length > 0 && /* @__PURE__ */ React3.createElement("div", { className: "cer-row", "data-cer-reflection-evidence": true, style: { marginTop: 8, marginBottom: 8, flexWrap: "wrap", gap: 6 } }, /* @__PURE__ */ React3.createElement("span", { className: "cer-status-pill" }, evidenceAudit.meetsTwoDiscoveryGoal ? `\u2713 ${tr3(t, "reflection_evidence_met", "Referenced {n}/{total} discoveries", { n: evidenceAudit.matchedDiscoveries.length, total: evidenceAudit.totalDiscoveries })}` : tr3(t, "reflection_evidence_tip", "Tip: Name {target}+ discoveries from your trail ({n} matched)", { target: evidenceAudit.targetCount, n: evidenceAudit.matchedDiscoveries.length })), /* @__PURE__ */ React3.createElement("span", { className: "cer-status-pill" }, evidenceAudit.hasTransferOrReasoning ? `\u2713 ${tr3(t, "reflection_transfer_met", "Includes reasoning / example")}` : tr3(t, "reflection_transfer_tip", "Tip: Add a connection or real-world example")), /* @__PURE__ */ React3.createElement("small", { className: "cer-muted" }, tr3(t, "reflection_udl_note", "UDL: ideas & evidence only (0% spelling penalty)"))), /* @__PURE__ */ React3.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React3.createElement("button", { type: "button", disabled: !scope, onClick: () => setStatus(saveReflection(storage(), room, scope, text2) ? "saved" : "unavailable") }, tr3(t, "personal_reflection_save", "Save on this device")), /* @__PURE__ */ React3.createElement("button", { type: "button", disabled: !text2.trim(), onClick: download }, tr3(t, "personal_reflection_download", "Download my explanation")), /* @__PURE__ */ React3.createElement("button", { type: "button", "data-cer-download-portfolio-html": true, onClick: downloadHtmlPortfolio }, tr3(t, "personal_reflection_download_portfolio", "Download debrief portfolio (HTML)"))), /* @__PURE__ */ React3.createElement("p", { role: "status", className: "cer-muted" }, status === "saved" ? tr3(t, "personal_reflection_saved", "Saved on this device. This has not been sent to your teacher.") : status === "unavailable" ? tr3(t, "personal_reflection_unavailable", "Device storage is unavailable. Your text remains here; download a copy before leaving.") : status === "preview" ? tr3(t, "personal_reflection_preview", "Preview responses are not saved.") : status === "unsaved" ? tr3(t, "personal_reflection_unsaved", "Changes not yet saved.") : ""));
   }
   function RoomDebrief({ room, progress, solo = false, teacher = false, onSelect, headingRef, reflectionScope, t }) {
     const recap = roomDebrief(room, progress), md = cerMd3();
     if (!recap) return null;
-    return /* @__PURE__ */ React3.createElement("section", { className: "cer-panel cer-debrief", "data-room-debrief": true, "aria-label": tr3(t, "debrief", "Room debrief") }, /* @__PURE__ */ React3.createElement("h3", { ref: headingRef, tabIndex: -1 }, tr3(t, "exit_open", "The exit is open!")), /* @__PURE__ */ React3.createElement("p", null, md.inline(room.debrief)), /* @__PURE__ */ React3.createElement("p", null, solo ? tr3(t, "solo_recap", "You connected {count} discoveries to open the exit.", { count: recap.discoveries }) : tr3(t, "shared_recap", "Your team connected {count} discoveries to open the exit.", { count: recap.discoveries })), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, solo ? tr3(t, "solo_support_recap", "Hints revealed: {hints}", { hints: recap.hints }) : tr3(t, "support_recap", "Hints revealed: {hints} \xB7 Objects completed with teacher support: {supported}", { hints: recap.hints, supported: recap.supported })), /* @__PURE__ */ React3.createElement("details", { "data-debrief-trail": true }, /* @__PURE__ */ React3.createElement("summary", null, tr3(t, "review_discovery_trail", "Review how the discoveries fit together")), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "debrief_trail_help", "Open an object to connect the evidence you found with its discovery and reasoning.")), recap.objects.map((object) => /* @__PURE__ */ React3.createElement("details", { key: object.id, "data-debrief-object": object.id }, /* @__PURE__ */ React3.createElement("summary", null, md.inline(object.name)), object.objective && /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, tr3(t, "learning_connection", "Learning connection: ")), md.inline(object.objective)), object.evidence.length > 0 && /* @__PURE__ */ React3.createElement("div", { className: "cer-evidence-context" }, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "evidence_used", "Evidence that connected this object")), object.evidence.map((item) => /* @__PURE__ */ React3.createElement("div", { key: item.id }, /* @__PURE__ */ React3.createElement("strong", null, md.inline(item.name)), /* @__PURE__ */ React3.createElement("p", null, md.inline(item.text))))), object.explanation && /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "why_it_worked", "Why it worked")), /* @__PURE__ */ React3.createElement("div", null, md.block(object.explanation))), object.sourceQuote && /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "lesson_connection", "From the lesson")), /* @__PURE__ */ React3.createElement("blockquote", null, md.inline(object.sourceQuote))), /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, md.inline(object.discovery.name))), /* @__PURE__ */ React3.createElement("p", null, md.inline(object.discovery.text)), object.supported && /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "teacher_assisted", "Completed with teacher support")), onSelect && /* @__PURE__ */ React3.createElement("button", { type: "button", "data-revisit-object": object.id, onClick: () => onSelect(object.id) }, tr3(t, "revisit_object", "Revisit {name}", { name: md.plain(object.name) }))))), /* @__PURE__ */ React3.createElement("details", { "data-debrief-discussion": true }, /* @__PURE__ */ React3.createElement("summary", null, teacher ? tr3(t, "discuss_learning", "Discuss the learning together") : solo ? tr3(t, "reflect_learning", "Reflect on what you discovered") : tr3(t, "team_reflect_learning", "Reflect with your team")), /* @__PURE__ */ React3.createElement("ul", { className: "cer-facts" }, /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_clue", "Which clue helped you most? Explain how it changed your thinking.")), /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_connections", "Choose two discoveries from different parts of the room. How did they work together to open the exit?")), /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_transfer", "Where else could you use an idea from this lesson? Give an example."))), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "reflection_help", "Use the discovery review as evidence. You can discuss these prompts or reflect quietly at your own pace."))), !teacher && /* @__PURE__ */ React3.createElement(PersonalReflection, { key: reflectionScope || "preview", room, scope: reflectionScope, t }));
+    const reasoningObjects = recap.objects.filter((obj) => ["configure", "sequence", "route"].includes(obj.type));
+    return /* @__PURE__ */ React3.createElement("section", { className: "cer-panel cer-debrief", "data-room-debrief": true, "aria-label": tr3(t, "debrief", "Room debrief") }, /* @__PURE__ */ React3.createElement("h3", { ref: headingRef, tabIndex: -1 }, tr3(t, "exit_open", "The exit is open!")), /* @__PURE__ */ React3.createElement("p", null, md.inline(room.debrief)), /* @__PURE__ */ React3.createElement("p", null, solo ? tr3(t, "solo_recap", "You connected {count} discoveries to open the exit.", { count: recap.discoveries }) : tr3(t, "shared_recap", "Your team connected {count} discoveries to open the exit.", { count: recap.discoveries })), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, solo ? tr3(t, "solo_support_recap", "Hints revealed: {hints}", { hints: recap.hints }) : tr3(t, "support_recap", "Hints revealed: {hints} \xB7 Objects completed with teacher support: {supported}", { hints: recap.hints, supported: recap.supported })), reasoningObjects.length > 0 && /* @__PURE__ */ React3.createElement("div", { className: "cer-evidence-context", "data-debrief-key-concepts": true }, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "key_concepts_unlocked", "Key concepts unlocked")), reasoningObjects.map((obj) => /* @__PURE__ */ React3.createElement("div", { key: obj.id, style: { marginBottom: 10 } }, /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, md.inline(obj.name)), obj.objective ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, " \u2014 ", md.inline(obj.objective)) : null, (obj.hints > 0 || obj.attempts > 0) && /* @__PURE__ */ React3.createElement("small", { className: "cer-muted" }, " \xB7 ", [obj.attempts > 0 ? tr3(t, "retries_count", "{count} retries", { count: obj.attempts }) : "", obj.hints > 0 ? tr3(t, "hints_count_short", "{count}/3 hints", { count: obj.hints }) : ""].filter(Boolean).join(" \xB7 "))), obj.explanation && /* @__PURE__ */ React3.createElement("p", null, md.inline(obj.explanation))))), !teacher && /* @__PURE__ */ React3.createElement(QuickRetrievalCheck, { room, t }), /* @__PURE__ */ React3.createElement("details", { "data-debrief-trail": true }, /* @__PURE__ */ React3.createElement("summary", null, tr3(t, "review_discovery_trail", "Review how the discoveries fit together")), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "debrief_trail_help", "Open an object to connect the evidence you found with its discovery and reasoning.")), recap.objects.map((object) => {
+      const displayQuote = cleanQuote(object.sourceQuote);
+      return /* @__PURE__ */ React3.createElement("details", { key: object.id, "data-debrief-object": object.id }, /* @__PURE__ */ React3.createElement("summary", null, md.inline(object.name), (object.hints > 0 || object.attempts > 0) && /* @__PURE__ */ React3.createElement("small", { className: "cer-muted" }, " (", [object.attempts > 0 ? `${object.attempts} retry` : "", object.hints > 0 ? `${object.hints} hint` : ""].filter(Boolean).join(", "), ")")), object.objective && /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, tr3(t, "learning_connection", "Learning connection: ")), md.inline(object.objective)), object.evidence.length > 0 && /* @__PURE__ */ React3.createElement("div", { className: "cer-evidence-context" }, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "evidence_used", "Evidence that connected this object")), object.evidence.map((item) => /* @__PURE__ */ React3.createElement("div", { key: item.id }, /* @__PURE__ */ React3.createElement("strong", null, md.inline(item.name)), /* @__PURE__ */ React3.createElement("p", null, md.inline(item.text))))), object.explanation && /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "why_it_worked", "Why it worked")), /* @__PURE__ */ React3.createElement("div", null, md.block(object.explanation))), displayQuote && /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement("h4", null, tr3(t, "lesson_connection", "From the lesson")), /* @__PURE__ */ React3.createElement("blockquote", null, md.inline(displayQuote))), /* @__PURE__ */ React3.createElement("p", null, /* @__PURE__ */ React3.createElement("strong", null, md.inline(object.discovery.name))), /* @__PURE__ */ React3.createElement("p", null, md.inline(object.discovery.text)), object.supported && /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "teacher_assisted", "Completed with teacher support")), onSelect && /* @__PURE__ */ React3.createElement("button", { type: "button", "data-revisit-object": object.id, onClick: () => onSelect(object.id) }, tr3(t, "revisit_object", "Revisit {name}", { name: md.plain(object.name) })));
+    })), /* @__PURE__ */ React3.createElement("details", { "data-debrief-discussion": true }, /* @__PURE__ */ React3.createElement("summary", null, teacher ? tr3(t, "discuss_learning", "Discuss the learning together") : solo ? tr3(t, "reflect_learning", "Reflect on what you discovered") : tr3(t, "team_reflect_learning", "Reflect with your team")), /* @__PURE__ */ React3.createElement("ul", { className: "cer-facts" }, /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_clue", "Which clue helped you most? Explain how it changed your thinking.")), /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_connections", "Choose two discoveries from different parts of the room. How did they work together to open the exit?")), /* @__PURE__ */ React3.createElement("li", null, tr3(t, "reflection_transfer", "Where else could you use an idea from this lesson? Give an example."))), /* @__PURE__ */ React3.createElement("p", { className: "cer-muted" }, tr3(t, "reflection_help", "Use the discovery review as evidence. You can discuss these prompts or reflect quietly at your own pace."))), !teacher && /* @__PURE__ */ React3.createElement(PersonalReflection, { key: reflectionScope || "preview", room, progress, scope: reflectionScope, t }));
   }
 
   // connected_escape_room_collaboration.jsx
@@ -817,7 +1240,7 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     return Object.entries(params).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), typeof value === "string" && value && value !== full ? value : fallback);
   };
   var cerMd5 = () => window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null ? "" : String(v), plain: (v) => v == null ? "" : String(v) };
-  function TeacherSupport({ room, progress, busy, onWrite, t }) {
+  function TeacherSupport({ room, progress, busy, onWrite, requestedNode, t }) {
     const hintId = React5.useId(), md = cerMd5();
     const [selection, setSelection] = useState2({ nodeId: "", level: 1 }), [reason, setReason] = useState2("guidance");
     const [confirmation, setConfirmation] = useState2(null), [notice, setNotice] = useState2("");
@@ -833,6 +1256,15 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
         mounted.current = false;
       };
     }, []);
+    useEffect2(() => {
+      if (!requestedNode?.nodeId) return;
+      if (ready.some((n) => n.id === requestedNode.nodeId)) {
+        setSelection({ nodeId: requestedNode.nodeId, level: Math.min(3, hintLevel(progress, requestedNode.nodeId) + 1) });
+        setConfirmation(null);
+        setNotice("");
+        pickerRef.current?.focus();
+      }
+    }, [requestedNode?.seq]);
     useEffect2(() => {
       if (confirmation) cancelRef.current?.focus();
     }, [confirmation]);
@@ -882,8 +1314,9 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
           if (choice.kind === "rescue") {
             focusPicker.current = true;
             setConfirmation(null);
+            setSelection({ nodeId: "", level: 1 });
           }
-          setNotice(choice.kind === "hint" ? tr5(t, "hint_shared_confirmed", "Hint {number} shared for {name}.", { number: choice.level, name: md.plain(current.room.nodes.find((n) => n.id === choice.nodeId).name) }) : tr5(t, "rescue_shared_confirmed", "Teacher support recorded. The discovery is now shared with the team."));
+          setNotice(choice.kind === "hint" ? tr5(t, "hint_shared_confirmed", "Hint {number} shared for {name}.", { number: choice.level, name: md.plain(current.room.nodes.find((n) => n.id === choice.nodeId)?.name || "") }) : tr5(t, "rescue_shared_confirmed", "Teacher support recorded. The discovery is now shared with the team."));
         }
       } finally {
         sending.current = false;
@@ -963,7 +1396,7 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     return Object.entries(params).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), typeof value === "string" && value && value !== full ? value : fallback);
   };
   var cerMd6 = () => window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null ? "" : String(v), plain: (v) => v == null ? "" : String(v) };
-  function RoomTransfer({ room, source, language, disabled, unsaved, onOpen, onReading, t }) {
+  function RoomTransfer({ room, source, language, disabled, unsaved, learnerMode = false, onOpen, onReading, t }) {
     const [candidate, setCandidate] = useState3(null), [error, setError] = useState3(""), [notice, setNotice] = useState3("");
     const request = useRef3(0), inputRef = useRef3(null), summaryRef = useRef3(null), urls = useRef3(/* @__PURE__ */ new Map());
     useEffect3(() => () => {
@@ -1023,7 +1456,7 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
       }
     };
     const compatible = candidate && roomFileCompatibility(candidate, source, language);
-    return /* @__PURE__ */ React6.createElement("details", { className: "cer-library", "data-room-transfer": true }, /* @__PURE__ */ React6.createElement("summary", { ref: summaryRef }, tr6(t, "room_files", "Download or import a room")), /* @__PURE__ */ React6.createElement("p", { className: "cer-muted" }, tr6(t, "file_contents", "Room files include the lesson excerpt, clues, hints, and solutions. Roster information, live-session details, and play progress are not included. To import, open the same lesson and language in the other browser.")), /* @__PURE__ */ React6.createElement("button", { type: "button", "data-download-room": true, disabled: disabled || !room, onClick: download }, tr6(t, "download_room", "Download room file")), /* @__PURE__ */ React6.createElement("label", null, tr6(t, "choose_room_file", "Choose a room file"), /* @__PURE__ */ React6.createElement("input", { ref: inputRef, "data-import-room": true, type: "file", accept: ".json,.alloroom.json,application/json", disabled, onChange: choose })), /* @__PURE__ */ React6.createElement("p", { className: notice ? "cer-muted" : "sr-only", role: "status", "aria-live": "polite" }, notice), error && /* @__PURE__ */ React6.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), candidate && /* @__PURE__ */ React6.createElement("section", { className: "cer-panel", "data-room-file-preview": true, "aria-label": tr6(t, "file_preview", "Room file preview") }, /* @__PURE__ */ React6.createElement("h3", null, cerMd6().inline(candidate.room.title)), /* @__PURE__ */ React6.createElement("p", null, tr6(t, "file_summary", "{language} \xB7 {objects} objects \xB7 {areas} areas", { language: candidate.language, objects: candidate.room.nodes.length, areas: candidate.room.areas.length })), /* @__PURE__ */ React6.createElement("details", null, /* @__PURE__ */ React6.createElement("summary", null, tr6(t, "file_source", "Lesson excerpt in the file")), /* @__PURE__ */ React6.createElement("p", { tabIndex: 0, style: { whiteSpace: "pre-wrap", maxHeight: 220, overflowY: "auto" } }, candidate.source)), compatible === "compatible" ? /* @__PURE__ */ React6.createElement("p", null, unsaved ? tr6(t, "file_replace_warning", "Opening this file replaces your unsaved preview. Save or download that preview first if you want to keep it.") : tr6(t, "file_ready", "This file matches the current lesson and language. It is ready to open for review, solo play, or a live session.")) : /* @__PURE__ */ React6.createElement("p", { className: "cer-alert", role: "alert" }, compatible === "language" ? tr6(t, "file_language_mismatch", "The room language differs from the current lesson language. Switch to {language}, then choose the file again.", { language: candidate.language }) : tr6(t, "file_lesson_mismatch", "This file belongs to a different lesson excerpt. Open the matching lesson first, then choose this file again.")), /* @__PURE__ */ React6.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React6.createElement("button", { type: "button", "data-open-imported": true, disabled: disabled || compatible !== "compatible", onClick: () => {
+    return /* @__PURE__ */ React6.createElement("details", { className: "cer-library", "data-room-transfer": true }, /* @__PURE__ */ React6.createElement("summary", { ref: summaryRef }, tr6(t, "room_files", "Download or import a room")), /* @__PURE__ */ React6.createElement("p", { className: "cer-muted" }, tr6(t, "file_contents", "Room files include the lesson excerpt, clues, hints, and solutions. Roster information, live-session details, and play progress are not included. To import, open the same lesson and language in the other browser.")), /* @__PURE__ */ React6.createElement("button", { type: "button", "data-download-room": true, disabled: disabled || !room, onClick: download }, tr6(t, "download_room", "Download room file")), /* @__PURE__ */ React6.createElement("label", null, tr6(t, "choose_room_file", "Choose a room file"), /* @__PURE__ */ React6.createElement("input", { ref: inputRef, "data-import-room": true, type: "file", accept: ".json,.alloroom.json,application/json", disabled, onChange: choose })), /* @__PURE__ */ React6.createElement("p", { className: notice ? "cer-muted" : "sr-only", role: "status", "aria-live": "polite" }, notice), error && /* @__PURE__ */ React6.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), candidate && /* @__PURE__ */ React6.createElement("section", { className: "cer-panel", "data-room-file-preview": true, "aria-label": tr6(t, "file_preview", "Room file preview") }, /* @__PURE__ */ React6.createElement("h3", null, cerMd6().inline(candidate.room.title)), /* @__PURE__ */ React6.createElement("p", null, tr6(t, "file_summary", "{language} \xB7 {objects} objects \xB7 {areas} areas", { language: candidate.language, objects: candidate.room.nodes.length, areas: candidate.room.areas.length })), /* @__PURE__ */ React6.createElement("details", null, /* @__PURE__ */ React6.createElement("summary", null, tr6(t, "file_source", "Lesson excerpt in the file")), /* @__PURE__ */ React6.createElement("p", { tabIndex: 0, style: { whiteSpace: "pre-wrap", maxHeight: 220, overflowY: "auto" } }, sanitizeSourceForDisplay(candidate.source, learnerMode))), compatible === "compatible" ? /* @__PURE__ */ React6.createElement("p", null, unsaved ? tr6(t, "file_replace_warning", "Opening this file replaces your unsaved preview. Save or download that preview first if you want to keep it.") : tr6(t, "file_ready", "This file matches the current lesson and language. It is ready to open for review, solo play, or a live session.")) : /* @__PURE__ */ React6.createElement("p", { className: "cer-alert", role: "alert" }, compatible === "language" ? tr6(t, "file_language_mismatch", "The room language differs from the current lesson language. Switch to {language}, then choose the file again.", { language: candidate.language }) : tr6(t, "file_lesson_mismatch", "This file belongs to a different lesson excerpt. Open the matching lesson first, then choose this file again.")), /* @__PURE__ */ React6.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React6.createElement("button", { type: "button", "data-open-imported": true, disabled: disabled || compatible !== "compatible", onClick: () => {
       if (onOpen(candidate.room)) {
         setCandidate(null);
         setNotice(tr6(t, "file_opened", "Imported room opened. Review its clues, then save it or start playing."));
@@ -1038,7 +1471,7 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
 
   // connected_escape_room_navigation.jsx
   var React7 = window.React;
-  var { useState: useState4, useEffect: useEffect4, useRef: useRef4 } = React7;
+  var { useState: useState4, useEffect: useEffect4, useRef: useRef4, useMemo } = React7;
   var tr7 = (t, key, fallback, params = {}) => {
     const full = "connected_escape." + key, value = typeof t === "function" ? t(full, params) : "";
     return Object.entries(params).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), typeof value === "string" && value && value !== full ? value : fallback);
@@ -1049,19 +1482,20 @@ The schema objects illustrate fields only; return a COMPLETE room of 7-12 object
     return /* @__PURE__ */ React7.createElement("details", { "data-investigation-guide": true }, /* @__PURE__ */ React7.createElement("summary", null, tr7(t, "investigation_guide", "Investigation guide"), " \xB7 ", ready === 1 ? tr7(t, "one_open_lead", "1 object ready") : tr7(t, "open_leads", "{count} objects ready", { count: ready })), /* @__PURE__ */ React7.createElement("p", { className: "cer-muted" }, tr7(t, "guide_help", "Explore any ready object in any area. More discoveries open new investigations. Selecting an object keeps your unfinished settings.")), /* @__PURE__ */ React7.createElement("div", { className: "cer-guide-areas" }, areas.map((area) => /* @__PURE__ */ React7.createElement("section", { key: area.id, "aria-label": md.plain(area.name) }, /* @__PURE__ */ React7.createElement("h3", null, md.inline(area.name)), /* @__PURE__ */ React7.createElement("p", { className: "cer-muted" }, tr7(t, "area_progress", "{count}/{total} discoveries collected", { count: area.objects.filter((n) => n.status === "complete").length, total: area.objects.length })), /* @__PURE__ */ React7.createElement("ul", { className: "cer-guide-objects" }, area.objects.map((object) => /* @__PURE__ */ React7.createElement("li", { key: object.id }, /* @__PURE__ */ React7.createElement("button", { type: "button", "data-guide-object": object.id, "aria-pressed": selectedId === object.id, onClick: () => onSelect(object.id) }, /* @__PURE__ */ React7.createElement("span", null, md.inline(object.name)), /* @__PURE__ */ React7.createElement("small", null, object.status === "complete" ? tr7(t, "complete", "Complete") : object.status === "ready" ? tr7(t, "available", "Ready to investigate") : tr7(t, "needs_discoveries", "Needs discoveries"))))))))));
   }
   function DiscoveryUpdate({ room, progress, solo, onSelect, t }) {
-    const roomKey = JSON.stringify(room), md = cerMd7();
+    const roomKey = useMemo(() => JSON.stringify(room), [room]), md = cerMd7();
     const previous = useRef4({ roomKey, progress }), [update, setUpdate] = useState4({ discoveries: [], opened: [] });
+    const finished = complete(room, progress);
     const fingerprint = room.nodes.map((n) => progress?.solved?.[n.id] === true ? "1" : "0").join("");
     useEffect4(() => {
-      if (previous.current.roomKey !== roomKey) setUpdate({ discoveries: [], opened: [] });
+      if (previous.current.roomKey !== roomKey || finished) setUpdate({ discoveries: [], opened: [] });
       else {
         const next = discoveryUpdate(room, previous.current.progress, progress);
         if (next.discoveries.length) setUpdate(next);
       }
       previous.current = { roomKey, progress: { solved: { ...progress?.solved } } };
-    }, [roomKey, fingerprint]);
+    }, [roomKey, fingerprint, finished]);
     const opened = update.opened.filter((n) => progress?.solved?.[n.id] !== true);
-    return /* @__PURE__ */ React7.createElement("div", { "data-discovery-update": true }, /* @__PURE__ */ React7.createElement("p", { className: update.discoveries.length ? "cer-alert" : "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, update.discoveries.length > 0 && /* @__PURE__ */ React7.createElement(React7.Fragment, null, solo ? tr7(t, "your_latest_discoveries", "Collected: {items}", { items: update.discoveries.map((n) => md.plain(n.name)).join(" \xB7 ") }) : tr7(t, "team_latest_discoveries", "New shared discoveries: {items}", { items: update.discoveries.map((n) => md.plain(n.name)).join(" \xB7 ") }), opened.length > 0 && /* @__PURE__ */ React7.createElement(React7.Fragment, null, " ", tr7(t, "new_investigations", "Now ready: {items}", { items: opened.map((n) => md.plain(n.name)).join(" \xB7 ") })))), opened.length > 0 && /* @__PURE__ */ React7.createElement("div", { className: "cer-row" }, opened.map((node) => /* @__PURE__ */ React7.createElement("button", { type: "button", key: node.id, "data-new-lead": node.id, onClick: () => onSelect(node.id) }, tr7(t, "investigate_next", "Investigate {name}", { name: md.plain(node.name) })))));
+    return /* @__PURE__ */ React7.createElement("div", { "data-discovery-update": true }, /* @__PURE__ */ React7.createElement("p", { className: update.discoveries.length ? "cer-alert cer-success" : "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, update.discoveries.length > 0 && /* @__PURE__ */ React7.createElement(React7.Fragment, null, solo ? tr7(t, "your_latest_discoveries", "Collected: {items}", { items: update.discoveries.map((n) => md.plain(n.name)).join(" \xB7 ") }) : tr7(t, "team_latest_discoveries", "New shared discoveries: {items}", { items: update.discoveries.map((n) => md.plain(n.name)).join(" \xB7 ") }), opened.length > 0 && /* @__PURE__ */ React7.createElement(React7.Fragment, null, " ", tr7(t, "new_investigations", "Now ready: {items}", { items: opened.map((n) => md.plain(n.name)).join(" \xB7 ") })))), update.discoveries.length > 0 && /* @__PURE__ */ React7.createElement("div", { className: "cer-row" }, opened.map((node) => /* @__PURE__ */ React7.createElement("button", { type: "button", key: node.id, "data-new-lead": node.id, onClick: () => onSelect(node.id) }, tr7(t, "investigate_next", "Investigate {name}", { name: md.plain(node.name) }))), /* @__PURE__ */ React7.createElement("button", { type: "button", "data-dismiss-discovery": true, onClick: () => setUpdate({ discoveries: [], opened: [] }) }, tr7(t, "dismiss", "Dismiss"))));
   }
 
   // connected_escape_room_library.js
@@ -1290,7 +1724,10 @@ PLAYER MATERIAL END
         }
       };
       isolate();
-      const observer = new MutationObserver(isolate);
+      const observer = new MutationObserver((records) => {
+        if (records.every((r) => dialog && (dialog === r.target || dialog.contains(r.target)))) return;
+        isolate();
+      });
       observer.observe(document.body, { childList: true, subtree: true });
       const focusable = () => [...dialog.querySelectorAll("button,input,select,textarea,summary,a[href],[tabindex]")].filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[inert]") && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && ![...dialog.querySelectorAll("details:not([open])")].some((d) => d.contains(el) && el !== d.querySelector("summary")));
       dialog.querySelector("button")?.focus();
@@ -1342,7 +1779,7 @@ PLAYER MATERIAL END
 
   // connected_escape_room_source.jsx
   var React8 = window.React;
-  var { useState: useState5, useEffect: useEffect6, useRef: useRef5, useMemo } = React8;
+  var { useState: useState5, useEffect: useEffect6, useRef: useRef5, useMemo: useMemo2 } = React8;
   var tr8 = (t, key, fallback, params = {}) => {
     const full = "connected_escape." + key, value = typeof t === "function" ? t(full, params) : "";
     return Object.entries(params).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), typeof value === "string" && value && value !== full ? value : fallback);
@@ -1374,15 +1811,19 @@ PLAYER MATERIAL END
     }, []);
     return runtime.errors.get(scope) || "";
   }
-  var css = `.cer{--control:#778198;--cb:#f6f7fc;--cp:#fff;--ci:#20243d;--cs:#535d75;--cl:#ccd2e3;--ca:#5036ab;--cf:#eeebfc;--cok:#15803d;color:var(--ci);background:var(--cb);font:400 1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}.dark .cer,.theme-dark .cer{--control:#8c99b5;--cb:#171b29;--cp:#232a3c;--ci:#f4f5fb;--cs:#c3cbe0;--cl:#4f5b77;--ca:#c6b9ff;--cf:#393250;--cok:#4ade80}.theme-contrast .cer{--control:#facc15;--cb:#000;--cp:#000;--ci:#fff;--cs:#fde047;--cl:#facc15;--ca:#facc15;--cf:#1a1a00;--cok:#facc15}.cer *{box-sizing:border-box}.cer :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}.cer h2{font-size:1.5em;font-weight:750;margin:0 0 8px}.cer h3{font-size:1.1em;font-weight:700;margin:0 0 10px}.cer p{margin:8px 0 14px}.cer button,.cer input,.cer select,.cer textarea{font:inherit}.cer button{min-width:44px;min-height:44px;padding:9px 13px;border:1px solid var(--cl);border-radius:10px;background:var(--cp);color:var(--ci);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.cer button:hover:enabled,.cer button[aria-pressed=true]{background:var(--cf);border-color:var(--ca)}.cer button:disabled,.cer button[aria-disabled=true]{opacity:.6;cursor:default}.cer :focus-visible{outline:3px solid var(--ca);outline-offset:3px}.cer .cer-primary{background:var(--ca);color:var(--cp);font-weight:650}.dark .cer .cer-primary,.theme-dark .cer .cer-primary{color:#171b29}.theme-contrast .cer .cer-primary{color:#000}.cer .cer-primary:hover:enabled{background:var(--ci);color:var(--cp)}.cer input,.cer select,.cer textarea{width:100%;min-width:0;min-height:44px;border:1px solid var(--cl);border-radius:8px;border-color:var(--control);background:var(--cp);color:var(--ci);padding:8px}.cer textarea{min-height:90px}.cer label{display:block;margin:9px 0}.cer small,.cer .cer-muted{color:var(--cs);font-size:.87em}.cer .cer-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cer .cer-between{justify-content:space-between}.cer .cer-status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--cl);background:var(--cf);font-size:.85em;font-weight:700}.cer .cer-panel{background:var(--cp);border:1px solid var(--cl);padding:18px;border-radius:14px;min-width:0}.cer .cer-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px}.cer .cer-objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.cer .cer-objects button{text-align:left;min-height:75px}.cer .cer-objects button[data-object-status=solved]{border-left:4px solid var(--cok)}.cer .cer-objects button[data-object-status=available]{border-left:4px solid var(--ca)}.cer .cer-objects button[data-object-status=locked]{border-style:dashed;opacity:.85}.cer .cer-objects small{display:block;margin-top:4px}.cer .cer-journal p{border-left:3px solid var(--cl);padding-left:12px;white-space:pre-wrap}.cer .cer-journal h3{margin-top:15px}.cer .cer-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.cer .cer-sequence{list-style:none;padding:0}.cer .cer-sequence li{display:flex;align-items:center;gap:7px;margin:7px 0;padding:7px 0;border-bottom:1px solid var(--cl)}.cer .cer-sequence li span{flex:1;min-width:0}.cer .cer-alert{padding:12px;border:1px solid var(--cl);border-radius:10px;background:var(--cf);margin:12px 0}.cer .cer-error{color:#9e1d36;background:#fff1f3;border-color:#e4a1ad}.dark .cer .cer-error,.theme-dark .cer .cer-error{color:#ffdbe1;background:#4c2031}.theme-contrast .cer .cer-error{color:#fff;background:#000;border-color:#facc15}.cer details{margin:12px 0;border-top:1px solid var(--cl);padding-top:10px}.cer summary{cursor:pointer;font-weight:650;min-height:44px;padding:10px 0}.cer .cer-progress{height:8px;border-radius:5px;background:var(--cl);overflow:hidden;margin:14px 0}.cer .cer-progress>div{height:100%;background:var(--ca);transition:width .25s ease}.cer-overlay{position:fixed;inset:0;z-index:9999;overflow:auto}.cer-shell{max-width:1150px;margin:0 auto;padding:22px}.cer-modal-backdrop{position:fixed;inset:0;z-index:10000;background:#101528bb;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px}.cer-modal{width:min(1050px,100%);padding:24px;border-radius:18px;box-shadow:0 15px 60px #0005}.cer-teacher{border:1px solid var(--cl);border-radius:16px;padding:20px}.cer .cer-map{display:block;width:100%;max-width:420px;margin:auto}.cer .cer-map text{font:16px system-ui;fill:var(--ci)}.cer .cer-map line{stroke:var(--control);stroke-width:1}.cer .cer-map circle{fill:var(--ca)}.cer .cer-directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:310px;margin:10px auto}.cer .cer-directions button:first-child{grid-column:2}.cer .cer-directions button:nth-child(2){grid-column:1}.cer .cer-evidence-context{background:var(--cf);border:1px solid var(--cl);border-radius:10px;padding:14px;margin:14px 0}.cer .cer-evidence-context h4{margin:0 0 10px;font-size:1em}.cer .cer-evidence-context p{white-space:pre-wrap;margin:4px 0 12px}.cer .cer-evidence-context div:last-child p{margin-bottom:0}.cer .cer-activity-list{list-style:none;padding:0;display:grid;gap:10px}.cer .cer-activity-list li{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cer .cer-activity-list small{flex-basis:100%}.cer .cer-activity-waiting{color:var(--ca)}.cer .cer-guide-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}.cer .cer-guide-objects{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cer .cer-guide-objects button{width:100%;text-align:left}.cer .cer-guide-objects small{display:block}.cer .cer-reading-nav{margin:14px 0}.cer .cer-debrief{margin:16px 0}.cer .cer-debrief h4{margin:12px 0 6px}.cer blockquote{margin:12px 0;border-left:3px solid var(--cl);padding-left:12px;white-space:pre-wrap}.cer .cer-library{background:var(--cp);border:1px solid var(--cl);border-radius:12px;padding:12px}.cer .cer-facts{padding-left:20px}.cer .cer-facts li{margin:8px 0}.cer [tabindex],.cer button,.cer summary{scroll-margin:16px}.cer .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(prefers-reduced-motion:reduce){.cer,.cer *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){.cer button,.cer input,.cer select,.cer textarea,.cer-panel{border:1px solid ButtonText}.cer :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.cer .cer-progress>div{background:Highlight}.cer .cer-map circle{fill:CanvasText}.cer .cer-map line{stroke:CanvasText}.cer .cer-map text{fill:CanvasText}}@media(max-width:640px){.cer .cer-layout{grid-template-columns:1fr}.cer-shell,.cer-modal{padding:15px}.cer .cer-panel{padding:14px}.cer .cer-objects{grid-template-columns:repeat(2,minmax(0,1fr))}.cer .cer-controls{grid-template-columns:1fr}.cer-modal-backdrop{padding:12px 6px}.cer input,.cer select,.cer textarea{font-size:max(1rem,16px)}}`;
+  var css = `.cer{--control:#778198;--cb:#f6f7fc;--cp:#fff;--ci:#20243d;--cs:#535d75;--cl:#ccd2e3;--ca:#5036ab;--cf:#eeebfc;--cok:#15803d;--cok-bg:#ecfdf5;--cok-bd:#86efac;--cwarn:#92400e;--cwarn-bg:#fffbeb;--cwarn-bd:#fcd34d;color:var(--ci);background:var(--cb);font:400 1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}.dark .cer,.theme-dark .cer{--control:#8c99b5;--cb:#171b29;--cp:#232a3c;--ci:#f4f5fb;--cs:#c3cbe0;--cl:#4f5b77;--ca:#c6b9ff;--cf:#393250;--cok:#4ade80;--cok-bg:#123224;--cok-bd:#22c55e;--cwarn:#fde68a;--cwarn-bg:#3b2d12;--cwarn-bd:#f59e0b}.theme-contrast .cer{--control:#facc15;--cb:#000;--cp:#000;--ci:#fff;--cs:#fde047;--cl:#facc15;--ca:#facc15;--cf:#1a1a00;--cok:#facc15;--cok-bg:#000;--cok-bd:#facc15;--cwarn:#facc15;--cwarn-bg:#000;--cwarn-bd:#facc15}.cer *{box-sizing:border-box}.cer :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}.cer h2{font-size:1.5em;font-weight:750;margin:0 0 8px}.cer h3{font-size:1.1em;font-weight:700;margin:0 0 10px}.cer p{margin:8px 0 14px}.cer button,.cer input,.cer select,.cer textarea{font:inherit}.cer button{min-width:44px;min-height:44px;padding:9px 13px;border:1px solid var(--cl);border-radius:10px;background:var(--cp);color:var(--ci);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.cer button:hover:enabled,.cer button[aria-pressed=true]{background:var(--cf);border-color:var(--ca)}.cer button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ca)}.cer button:disabled,.cer button[aria-disabled=true]{opacity:.6;cursor:default}.cer :focus-visible{outline:3px solid var(--ca);outline-offset:3px}.cer .cer-primary{background:var(--ca);color:var(--cp);font-weight:650}.dark .cer .cer-primary,.theme-dark .cer .cer-primary{color:#171b29}.theme-contrast .cer .cer-primary{color:#000}.cer .cer-primary:hover:enabled{background:var(--ci);color:var(--cp)}.cer input,.cer select,.cer textarea{width:100%;min-width:0;min-height:44px;border:1px solid var(--cl);border-radius:8px;border-color:var(--control);background:var(--cp);color:var(--ci);padding:8px}.cer textarea{min-height:90px}.cer label{display:block;margin:9px 0}.cer small,.cer .cer-muted{color:var(--cs);font-size:.87em}.cer .cer-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cer .cer-between{justify-content:space-between}.cer .cer-status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--cl);background:var(--cf);font-size:.85em;font-weight:700}.cer .cer-type-tag{display:inline-block;padding:2px 7px;border-radius:999px;border:1px solid var(--cl);background:var(--cb);color:var(--cs);font-size:.75em;font-weight:700;letter-spacing:.02em;margin-inline-end:6px}.cer .cer-panel{background:var(--cp);border:1px solid var(--cl);padding:18px;border-radius:14px;min-width:0}.cer .cer-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:14px}.cer .cer-objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:10px 0}.cer .cer-objects button{text-align:start;min-height:75px;unicode-bidi:plaintext}.cer .cer-objects button[data-object-status=solved]{border-inline-start:4px solid var(--cok)}.cer .cer-objects button[data-object-status=available]{border-inline-start:4px solid var(--ca)}.cer .cer-objects button[data-object-status=locked]{border-style:dashed;opacity:.85}.cer .cer-objects small{display:block;margin-top:4px}.cer .cer-journal p{border-inline-start:3px solid var(--cl);padding-inline-start:12px;white-space:pre-wrap}.cer .cer-journal h3{margin-top:15px}.cer .cer-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.cer .cer-choice-group{border:1px solid var(--cl);border-radius:10px;padding:10px;background:var(--cb);margin-bottom:10px}.cer .cer-choice-group legend,.cer .cer-choice-label{font-weight:700;margin-bottom:8px;display:block}.cer .cer-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.cer .cer-choice-card{text-align:start;padding:10px 12px;min-height:48px;display:flex;flex-direction:column;gap:3px;justify-content:center}.cer .cer-choice-card[aria-pressed=true]{background:var(--cf);border-color:var(--ca);box-shadow:inset 0 0 0 2px var(--ca);font-weight:650}.cer .cer-sequence{list-style:none;padding:0}.cer .cer-sequence li{display:flex;align-items:center;gap:7px;margin:7px 0;padding:7px 0;border-bottom:1px solid var(--cl)}.cer .cer-sequence li span{flex:1;min-width:0}.cer .cer-alert{padding:12px;border:1px solid var(--cl);border-radius:10px;background:var(--cf);margin:10px 0}.cer .cer-success{background:var(--cok-bg);border-color:var(--cok-bd);color:var(--ci)}.cer .cer-warn{background:var(--cwarn-bg);border-color:var(--cwarn-bd);color:var(--cwarn)}.cer .cer-error{color:#9e1d36;background:#fff1f3;border-color:#e4a1ad}.dark .cer .cer-error,.theme-dark .cer .cer-error{color:#ffdbe1;background:#4c2031}.theme-contrast .cer .cer-error{color:#fff;background:#000;border-color:#facc15}.cer details{margin:10px 0;border-top:1px solid var(--cl);padding-top:8px}.cer summary{cursor:pointer;font-weight:650;min-height:44px;padding:8px 0}.cer .cer-progress{height:8px;border-radius:5px;background:var(--cl);overflow:hidden;margin:10px 0}.cer .cer-progress>div{height:100%;background:var(--ca);transition:width .25s ease}.cer-overlay{position:fixed;inset:0;z-index:9999;overflow:auto}.cer-shell{max-width:1150px;margin:0 auto;padding:20px}.cer-modal-backdrop{position:fixed;inset:0;z-index:10000;background:#101528bb;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px}.cer-modal{width:min(1050px,100%);padding:24px;border-radius:18px;box-shadow:0 15px 60px #0005}.cer-teacher{border:1px solid var(--cl);border-radius:16px;padding:20px}.cer .cer-map{display:block;width:100%;max-width:420px;margin:auto}.cer .cer-map text{font:15px system-ui;fill:var(--ci)}.cer .cer-map line{stroke:var(--control);stroke-width:1}.cer .cer-map circle.cer-map-pos{fill:var(--ca)}.cer .cer-map circle.cer-map-hit{fill:transparent;cursor:pointer}.cer .cer-map circle.cer-map-hit:hover{fill:var(--cf);stroke:var(--ca);stroke-width:2}.cer .cer-map polyline.cer-map-trail{fill:none;stroke:var(--ca);stroke-width:2.5;stroke-dasharray:4 4;opacity:.65}.cer .cer-directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:310px;margin:10px auto}.cer .cer-directions button:first-child{grid-column:2}.cer .cer-directions button:nth-child(2){grid-column:1}.cer .cer-evidence-context{background:var(--cf);border:1px solid var(--cl);border-radius:10px;padding:14px;margin:12px 0}.cer .cer-evidence-context h4{margin:0 0 8px;font-size:1em}.cer .cer-evidence-context p{white-space:pre-wrap;margin:4px 0 10px}.cer .cer-evidence-context div:last-child p{margin-bottom:0}.cer .cer-activity-list{list-style:none;padding:0;display:grid;gap:10px}.cer .cer-activity-list li{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cer .cer-activity-list small{flex-basis:100%}.cer .cer-activity-waiting{color:var(--ca)}.cer .cer-guide-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}.cer .cer-guide-objects{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cer .cer-guide-objects button{width:100%;text-align:start}.cer .cer-guide-objects small{display:block}.cer .cer-reading-nav{margin:10px 0}.cer .cer-debrief{margin:14px 0}.cer .cer-debrief h4{margin:12px 0 6px}.cer .cer-hint-stack{display:grid;gap:8px;margin-top:8px}.cer .cer-hint-item{padding:8px 10px;border-radius:8px;background:var(--cp);border:1px solid var(--cl)}.cer blockquote{margin:12px 0;border-inline-start:3px solid var(--cl);padding-inline-start:12px;white-space:pre-wrap}.cer .cer-library{background:var(--cp);border:1px solid var(--cl);border-radius:12px;padding:12px}.cer .cer-facts{padding-inline-start:20px}.cer .cer-facts li{margin:8px 0}.cer [tabindex],.cer button,.cer summary{scroll-margin:16px}.cer .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(prefers-reduced-motion:reduce){.cer,.cer *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){.cer button,.cer input,.cer select,.cer textarea,.cer-panel{border:1px solid ButtonText}.cer button[aria-pressed=true],.cer .cer-primary{border:2px solid Highlight!important;outline:2px solid Highlight}.cer .cer-objects button[data-object-status=solved]{border-inline-start:4px solid Highlight}.cer :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.cer .cer-progress>div{background:Highlight}.cer .cer-map circle.cer-map-pos{fill:CanvasText}.cer .cer-map line{stroke:CanvasText}.cer .cer-map text{fill:CanvasText}}@media(max-width:760px){.cer .cer-layout{grid-template-columns:1fr}.cer-shell,.cer-modal{padding:14px}.cer .cer-panel{padding:14px}.cer .cer-objects{grid-template-columns:repeat(2,minmax(0,1fr))}.cer .cer-controls{grid-template-columns:1fr}.cer-modal-backdrop{padding:12px 6px}.cer input,.cer select,.cer textarea{font-size:max(1rem,16px)}}`;
   function Styles() {
     return /* @__PURE__ */ React8.createElement("style", null, css);
   }
-  function roomStatus(t, code, solo = false) {
+  function roomStatus(t, code, solo = false, diagnostic = "") {
+    if (code === "try-again" && diagnostic) return diagnostic;
     const values = {
       discovered: "Discovery confirmed. Your team\u2019s journal and inventory are updated.",
       escaped: "The exit is open. Your team completed the room.",
       hint: "The next hint is now shared with your team.",
+      "hint-already": "That hint is already open for your team.",
+      "try-first": "Try solving this object at least once before unlocking a hint.",
+      "hints-teacher-only": "Your teacher is sharing hints directly for this room.",
       already: "A teammate already completed this object. Your progress is shared.",
       "try-again": "That did not activate the device. Compare its settings with the evidence in your journal and try again.",
       locked: "Find the required discoveries first, then try this interaction again.",
@@ -1391,11 +1832,28 @@ PLAYER MATERIAL END
       finished: "Your team has already opened the exit.",
       invalid: "This action is no longer available. Reopen the object and try again."
     };
-    const personal = { discovered: "Discovery collected. Your journal and inventory are updated.", escaped: "The exit is open. You completed the room.", hint: "Your next hint is ready.", already: "You already completed this object.", finished: "You have already opened the exit." };
+    const personal = { discovered: "Discovery collected. Your journal and inventory are updated.", escaped: "The exit is open. You completed the room.", hint: "Your next hint is ready.", "hint-already": "That hint is already open.", already: "You already completed this object.", finished: "You have already opened the exit." };
     return solo && personal[code] ? tr8(t, "solo_status_" + code, personal[code]) : tr8(t, "status_" + code, values[code] || values.invalid);
   }
+  function statusTone(code) {
+    if (["discovered", "escaped", "already"].includes(code)) return "success";
+    if (["try-again", "locked", "paused", "try-first", "hints-teacher-only"].includes(code)) return "warn";
+    return "info";
+  }
+  function nodeTypeLabel(t, type) {
+    const map = { inspect: "Inspect", "use-tool": "Use tool", configure: "Device", sequence: "Order", route: "Route", unlock: "Exit" };
+    return tr8(t, "type_" + type, map[type] || type);
+  }
   function RouteMap({ node, position, onChange, disabled, t }) {
-    const size = node.grid.size, step = 230 / (size - 1);
+    const size = node.grid.size, step = 220 / (size - 1);
+    const [trail, setTrail] = useState5([position]);
+    useEffect6(() => {
+      setTrail((prev) => {
+        const last = prev[prev.length - 1];
+        if (last && last[0] === position[0] && last[1] === position[1]) return prev;
+        return [...prev.slice(-11), position];
+      });
+    }, [position[0], position[1]]);
     const moveBy = (dx, dy) => {
       if (disabled) return;
       const next = [position[0] + dx, position[1] + dy];
@@ -1409,18 +1867,36 @@ PLAYER MATERIAL END
       event.preventDefault();
       moveBy(delta[0], delta[1]);
     };
-    return /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("svg", { className: "cer-map", viewBox: "0 0 300 295", role: "img", "aria-label": tr8(t, "position", "Position: column {x}, row {y}.", { x: position[0], y: position[1] }) }, /* @__PURE__ */ React8.createElement("text", { x: "150", y: "20", textAnchor: "middle" }, tr8(t, "north_rows", "North \u2191 \xB7 Rows")), Array.from({ length: size }, (_, i) => /* @__PURE__ */ React8.createElement("g", { key: i }, /* @__PURE__ */ React8.createElement("line", { x1: 40 + i * step, y1: "35", x2: 40 + i * step, y2: "265" }), /* @__PURE__ */ React8.createElement("line", { x1: "40", y1: 35 + i * step, x2: "270", y2: 35 + i * step }), /* @__PURE__ */ React8.createElement("text", { x: 40 + i * step, y: "288", textAnchor: "middle" }, i + 1), /* @__PURE__ */ React8.createElement("text", { x: "21", y: 271 - i * step, textAnchor: "middle" }, i + 1))), /* @__PURE__ */ React8.createElement("circle", { cx: 40 + (position[0] - 1) * step, cy: 265 - (position[1] - 1) * step, r: "8" })), /* @__PURE__ */ React8.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, tr8(t, "position", "Position: column {x}, row {y}.", { x: position[0], y: position[1] }), " ", tr8(t, "axis_rule", "East increases columns; north increases rows.")), /* @__PURE__ */ React8.createElement("div", { className: "cer-directions", role: "group", "aria-label": tr8(t, "move_controls", "Direction controls"), onKeyDown: onDirectionKeyDown }, [["north", "North", 0, 1], ["west", "West", -1, 0], ["south", "South", 0, -1], ["east", "East", 1, 0]].map(([id, label, dx, dy]) => /* @__PURE__ */ React8.createElement("button", { type: "button", key: id, "data-direction": id, disabled, "aria-disabled": disabled || position[0] + dx < 1 || position[0] + dx > size || position[1] + dy < 1 || position[1] + dy > size, onClick: () => moveBy(dx, dy) }, tr8(t, id, label)))));
+    const cxOf = (col) => 42 + (col - 1) * step;
+    const cyOf = (row) => 258 - (row - 1) * step;
+    const trailPoints = trail.map(([c, r]) => `${cxOf(c)},${cyOf(r)}`).join(" ");
+    return /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("svg", { className: "cer-map", viewBox: "0 0 304 316", role: "img", "aria-label": tr8(t, "position", "Position: column {x}, row {y}.", { x: position[0], y: position[1] }) }, /* @__PURE__ */ React8.createElement("text", { x: "152", y: "20", textAnchor: "middle" }, tr8(t, "north_rows", "North \u2191 \xB7 Rows")), Array.from({ length: size }, (_, i) => /* @__PURE__ */ React8.createElement("g", { key: i }, /* @__PURE__ */ React8.createElement("line", { x1: 42 + i * step, y1: "38", x2: 42 + i * step, y2: "258" }), /* @__PURE__ */ React8.createElement("line", { x1: "42", y1: 38 + i * step, x2: "262", y2: 38 + i * step }), /* @__PURE__ */ React8.createElement("text", { x: 42 + i * step, y: "280", textAnchor: "middle" }, i + 1), /* @__PURE__ */ React8.createElement("text", { x: "20", y: 264 - i * step, textAnchor: "middle" }, i + 1))), /* @__PURE__ */ React8.createElement("text", { x: "152", y: "304", textAnchor: "middle" }, tr8(t, "east_columns", "East \u2192 \xB7 Columns")), trail.length > 1 && /* @__PURE__ */ React8.createElement("polyline", { className: "cer-map-trail", points: trailPoints }), Array.from({ length: size }, (_, ci) => Array.from({ length: size }, (_2, ri) => {
+      const col = ci + 1, row = ri + 1;
+      return /* @__PURE__ */ React8.createElement("circle", { key: `${col}-${row}`, className: "cer-map-hit", "data-route-cell": `${col},${row}`, cx: cxOf(col), cy: cyOf(row), r: Math.min(18, step / 2.2), onClick: () => {
+        if (!disabled) onChange([col, row]);
+      } }, /* @__PURE__ */ React8.createElement("title", null, `Column ${col}, Row ${row}`));
+    })), /* @__PURE__ */ React8.createElement("circle", { className: "cer-map-pos", cx: cxOf(position[0]), cy: cyOf(position[1]), r: "8" })), /* @__PURE__ */ React8.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, tr8(t, "position", "Position: column {x}, row {y}.", { x: position[0], y: position[1] }), " ", tr8(t, "axis_rule", "East increases columns; north increases rows."), " ", /* @__PURE__ */ React8.createElement("span", { className: "cer-muted" }, tr8(t, "route_tip", "Tap any intersection on the grid, use the buttons, or press arrow keys."))), /* @__PURE__ */ React8.createElement("div", { className: "cer-directions", role: "group", "aria-label": tr8(t, "move_controls", "Direction controls"), onKeyDown: onDirectionKeyDown }, [["north", "North", 0, 1], ["west", "West", -1, 0], ["south", "South", 0, -1], ["east", "East", 1, 0]].map(([id, label, dx, dy]) => /* @__PURE__ */ React8.createElement("button", { type: "button", key: id, "data-direction": id, disabled, "aria-disabled": disabled || position[0] + dx < 1 || position[0] + dx > size || position[1] + dy < 1 || position[1] + dy > size, onClick: () => moveBy(dx, dy) }, tr8(t, id, label)))));
   }
-  function RoomView({ room, progress, onAction, disabled = false, notice = "", workspaceKey, activityData, pendingAction, solo = false, t }) {
+  function RoomView({ room, progress, onAction, disabled = false, notice = "", noticeTone = "info", workspaceKey, activityData, pendingAction, solo = false, hintPolicy = "open", t }) {
     const [workspace, setWorkspace, storageStatus] = useRoomWorkspace(room, workspaceKey), detailRef = useRef5(null), journalRef = useRef5(null), focusSelection = useRef5(false), submittedFocus = useRef5(null), debriefRef = useRef5(null), noticeRef = useRef5(null), pendingControlRef = useRef5(null);
     const md = cerMd8();
     const [movementNotice, setMovementNotice] = useState5("");
+    const [confirmHint3, setConfirmHint3] = useState5(false);
+    const [dismissedNotice, setDismissedNotice] = useState5("");
+    useEffect6(() => {
+      setDismissedNotice("");
+    }, [notice]);
     const { selectedId, drafts } = workspace;
     const areaId = room.nodes.find((n) => n.id === selectedId)?.areaId || room.areas[0].id;
-    const selectObject = (id, focus = false) => {
+    const selectObject = (id, focus = false, scrollMobile = false) => {
       if (!room.nodes.some((n) => n.id === id)) return;
       focusSelection.current = focus;
+      setConfirmHint3(false);
+      if (id !== selectedId && notice) setDismissedNotice(notice);
       setWorkspace((previous) => ({ ...previous, selectedId: id }));
+      if (scrollMobile && typeof window !== "undefined" && window.innerWidth <= 760) {
+        setTimeout(() => detailRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" }), 20);
+      }
     };
     useEffect6(() => {
       if (focusSelection.current) {
@@ -1445,51 +1921,73 @@ PLAYER MATERIAL END
     const missing = node.requires.filter((id) => !found.some((item) => item.id === id)).map((id) => md.plain(room.nodes.find((n) => n.reward.id === id)?.reward.name || id));
     const draft = drafts[node.id] ?? initialDraft(node), change = (value2) => setWorkspace((previous) => ({ ...previous, drafts: { ...previous.drafts, [node.id]: value2 } }));
     const value = Array.isArray(draft) ? draft.join(",") : String(draft), incomplete = node.type === "configure" ? draft.some((v) => v === "") : node.type === "use-tool" ? draft === "" : false, hintCount = hintLevel(progress, node.id);
+    const nodeAttempts = Number(progress.attempts?.[node.id]) || 0;
+    const showHintControl = !["inspect", "unlock"].includes(node.type);
+    const hintsTeacherOnly = !solo && hintPolicy === "teacher-only";
+    const hintsNeedTry = !solo && hintPolicy === "after-try" && hintCount === 0 && nodeAttempts < 1;
+    const visibleNotice = notice && notice !== dismissedNotice ? notice : "";
+    const alertClass = noticeTone === "success" ? "cer-alert cer-success" : noticeTone === "warn" ? "cer-alert cer-warn" : "cer-alert";
     const progressPct = room.nodes.length ? Math.round(100 * found.length / room.nodes.length) : 0;
     const activeAreaNodes = room.nodes.filter((n) => n.areaId === areaId);
     const activeAreaSolved = activeAreaNodes.filter((n) => progress.solved?.[n.id] === true).length;
-    return /* @__PURE__ */ React8.createElement("div", { className: "cer-room" }, /* @__PURE__ */ React8.createElement("header", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, md.inline(room.mission)), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("span", null, solo ? tr8(t, "solo_room", "Solo room \xB7 Explore at your own pace") : tr8(t, "shared_room", "One room \xB7 Shared discoveries")), /* @__PURE__ */ React8.createElement("span", { "aria-live": "polite" }, tr8(t, "progress", "{count} of {total} discoveries", { count: found.length, total: room.nodes.length }), " (", progressPct, "%)")), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": solo ? tr8(t, "solo_progress", "Your progress") : tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": tr8(t, "progress", "{count} of {total} discoveries", { count: found.length, total: room.nodes.length }) + " (" + progressPct + "%)" }, /* @__PURE__ */ React8.createElement("div", { style: { width: progressPct + "%" } }))), storageStatus === "unavailable" && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert", role: "status" }, tr8(t, "draft_unavailable", "Draft recovery is unavailable in this tab. Keep the room open to preserve your unfinished settings.")), !finished && workspaceKey && storageStatus === "saved" && Object.keys(drafts).length > 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "draft_saved", "Your unfinished settings are saved in this tab.")), /* @__PURE__ */ React8.createElement("p", { ref: noticeRef, tabIndex: -1, "data-action-feedback": true, className: notice ? "cer-alert" : "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, notice), /* @__PURE__ */ React8.createElement("p", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, movementNotice), /* @__PURE__ */ React8.createElement(PendingActionNotice, { room, action: pendingAction, onSelect: (id) => selectObject(id, true), onControlFocus: (element) => {
+    const foundTools = found.filter((item) => item.kind === "tool");
+    const displayQuote = cleanQuote(node.sourceQuote);
+    const requestHint = () => {
+      const nextLevel = Math.min(3, hintCount + 1);
+      if (nextLevel === 3 && !confirmHint3) {
+        setConfirmHint3(true);
+        return;
+      }
+      setConfirmHint3(false);
+      onAction(node.id, "hint", String(nextLevel));
+    };
+    return /* @__PURE__ */ React8.createElement("div", { className: "cer-room" }, /* @__PURE__ */ React8.createElement("header", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, md.inline(room.mission)), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("span", null, solo ? tr8(t, "solo_room", "Solo room \xB7 Explore at your own pace") : tr8(t, "shared_room", "One room \xB7 Shared discoveries")), /* @__PURE__ */ React8.createElement("span", { "aria-live": "polite" }, tr8(t, "progress", "{count} of {total} discoveries", { count: found.length, total: room.nodes.length }), " (", progressPct, "%)")), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": solo ? tr8(t, "solo_progress", "Your progress") : tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": tr8(t, "progress", "{count} of {total} discoveries", { count: found.length, total: room.nodes.length }) + " (" + progressPct + "%)" }, /* @__PURE__ */ React8.createElement("div", { style: { width: progressPct + "%" } }))), storageStatus === "unavailable" && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-warn", role: "status" }, tr8(t, "draft_unavailable", "Draft recovery is unavailable in this tab. Keep the room open to preserve your unfinished settings.")), !finished && workspaceKey && storageStatus === "saved" && Object.keys(drafts).length > 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "draft_saved", "Your unfinished settings are saved in this tab.")), /* @__PURE__ */ React8.createElement("p", { ref: noticeRef, tabIndex: -1, "data-action-feedback": true, className: visibleNotice ? alertClass : "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, visibleNotice), /* @__PURE__ */ React8.createElement("p", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, movementNotice), /* @__PURE__ */ React8.createElement(PendingActionNotice, { room, action: pendingAction, onSelect: (id) => selectObject(id, true), onControlFocus: (element) => {
       pendingControlRef.current = element;
-    }, t }), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, solo, reflectionScope: workspaceKey, headingRef: debriefRef, onSelect: (id) => selectObject(id, true), t }), /* @__PURE__ */ React8.createElement(DiscoveryUpdate, { room, progress, solo, onSelect: (id) => selectObject(id, true), t }), /* @__PURE__ */ React8.createElement(InvestigationGuide, { room, progress, selectedId: node.id, onSelect: (id) => selectObject(id, true), t }), activityData && /* @__PURE__ */ React8.createElement(TeamActivityBoard, { room, progress, ...activityData, onSelect: (id) => selectObject(id, true), t }), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "aria-label": tr8(t, "areas", "Room areas") }, room.areas.map((area) => {
+    }, t }), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, solo, reflectionScope: workspaceKey, headingRef: debriefRef, onSelect: (id) => selectObject(id, true), t }), /* @__PURE__ */ React8.createElement(DiscoveryUpdate, { room, progress, solo, onSelect: (id) => selectObject(id, true), t }), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "aria-label": tr8(t, "areas", "Room areas") }, room.areas.map((area) => {
       const areaNodes = room.nodes.filter((n) => n.areaId === area.id);
       const areaSolved = areaNodes.filter((n) => progress.solved?.[n.id] === true).length;
-      return /* @__PURE__ */ React8.createElement("button", { type: "button", key: area.id, "data-area-id": area.id, "data-area-solved": areaSolved, "data-area-total": areaNodes.length, title: `${areaSolved} of ${areaNodes.length} complete`, "aria-pressed": areaId === area.id, onClick: () => selectObject(areaNodes[0]?.id || selectedId) }, md.inline(area.name));
-    })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("p", { className: "cer-muted", style: { margin: "8px 0 4px" } }, md.inline(room.areas.find((a) => a.id === areaId)?.description)), /* @__PURE__ */ React8.createElement("span", { className: "cer-status-pill", "data-active-area-progress": true }, activeAreaSolved === activeAreaNodes.length && activeAreaNodes.length > 0 ? `All ${activeAreaNodes.length} complete in this area` : `${activeAreaSolved}/${activeAreaNodes.length} complete in this area`)), /* @__PURE__ */ React8.createElement("div", { role: "group", className: "cer-objects", "aria-label": tr8(t, "objects", "Objects to inspect") }, activeAreaNodes.map((n) => {
+      const firstReady = areaNodes.find((n) => progress.solved?.[n.id] !== true && available(room, progress, n));
+      return /* @__PURE__ */ React8.createElement("button", { type: "button", key: area.id, "data-area-id": area.id, "data-area-solved": areaSolved, "data-area-total": areaNodes.length, title: `${areaSolved} of ${areaNodes.length} complete`, "aria-pressed": areaId === area.id, onClick: () => selectObject(firstReady?.id || areaNodes[0]?.id || selectedId) }, md.inline(area.name));
+    })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("p", { className: "cer-muted", style: { margin: "6px 0 4px" } }, md.inline(room.areas.find((a) => a.id === areaId)?.description)), /* @__PURE__ */ React8.createElement("span", { className: "cer-status-pill", "data-active-area-progress": true }, activeAreaSolved === activeAreaNodes.length && activeAreaNodes.length > 0 ? `All ${activeAreaNodes.length} complete in this area` : `${activeAreaSolved}/${activeAreaNodes.length} complete in this area`)), /* @__PURE__ */ React8.createElement("div", { role: "group", className: "cer-objects", "aria-label": tr8(t, "objects", "Objects to inspect") }, activeAreaNodes.map((n) => {
       const isSolved = progress.solved?.[n.id] === true;
       const isReady = !isSolved && available(room, progress, n);
       const status = isSolved ? "solved" : isReady ? "available" : "locked";
-      return /* @__PURE__ */ React8.createElement("button", { type: "button", key: n.id, "data-object": n.id, "data-object-status": status, "aria-pressed": node.id === n.id, onClick: () => selectObject(n.id) }, md.inline(n.name), /* @__PURE__ */ React8.createElement("small", null, isSolved ? tr8(t, "complete", "Complete") : isReady ? tr8(t, "available", "Ready to investigate") : tr8(t, "needs_discoveries", "Needs discoveries")));
-    })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-reading-nav" }, finished && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => debriefRef.current?.focus() }, tr8(t, "jump_debrief", "Jump to room debrief")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => detailRef.current?.focus() }, tr8(t, "jump_object", "Jump to selected object")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => journalRef.current?.focus() }, tr8(t, "jump_journal", "Jump to journal"))), /* @__PURE__ */ React8.createElement("div", { className: "cer-layout" }, /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", "aria-label": md.plain(node.name) }, /* @__PURE__ */ React8.createElement("h3", { ref: detailRef, tabIndex: -1 }, md.inline(node.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(node.description)), !accessible && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert" }, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "requires", "Needed: {items}", { items: missing.join(" \xB7 ") })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, node.requires.filter((id) => !found.some((item) => item.id === id)).map((id) => {
+      return /* @__PURE__ */ React8.createElement("button", { type: "button", key: n.id, "data-object": n.id, "data-object-status": status, "aria-pressed": node.id === n.id, onClick: () => selectObject(n.id, false, true) }, md.inline(n.name), /* @__PURE__ */ React8.createElement("small", null, /* @__PURE__ */ React8.createElement("span", { className: "cer-type-tag" }, nodeTypeLabel(t, n.type)), isSolved ? tr8(t, "complete", "Complete") : isReady ? tr8(t, "available", "Ready to investigate") : tr8(t, "needs_discoveries", "Needs discoveries")));
+    })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-reading-nav" }, finished && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => debriefRef.current?.focus() }, tr8(t, "jump_debrief", "Jump to room debrief")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => detailRef.current?.focus() }, tr8(t, "jump_object", "Jump to selected object")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => journalRef.current?.focus() }, tr8(t, "jump_journal", "Jump to journal"))), /* @__PURE__ */ React8.createElement("div", { className: "cer-layout" }, /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", "aria-label": md.plain(node.name) }, /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between", style: { alignItems: "baseline" } }, /* @__PURE__ */ React8.createElement("h3", { ref: detailRef, tabIndex: -1 }, md.inline(node.name)), /* @__PURE__ */ React8.createElement("span", { className: "cer-type-tag", "data-active-object-type": node.type }, nodeTypeLabel(t, node.type))), /* @__PURE__ */ React8.createElement("p", null, md.inline(node.description)), !accessible && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert cer-warn" }, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "requires", "Needed: {items}", { items: missing.join(" \xB7 ") })), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, node.requires.filter((id) => !found.some((item) => item.id === id)).map((id) => {
       const origin = room.nodes.find((n) => n.reward.id === id);
       return /* @__PURE__ */ React8.createElement("button", { type: "button", key: id, "data-find-clue": id, onClick: () => selectObject(origin.id, true) }, tr8(t, "find_clue", "Investigate {object}", { object: md.plain(origin.name) }));
-    }))), !solved && /* @__PURE__ */ React8.createElement(EvidenceContext, { node, found, t }), solved ? /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", null, md.inline(node.reward.text)), progress.assisted?.[node.id] && /* @__PURE__ */ React8.createElement("small", null, tr8(t, "teacher_assisted", "Completed with teacher support"))) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", null, md.inline(node.instruction)), /* @__PURE__ */ React8.createElement("fieldset", { disabled: blocked, style: { border: 0, padding: 0, margin: 0, minWidth: 0 } }, /* @__PURE__ */ React8.createElement("legend", { className: "sr-only" }, md.inline(node.name)), node.type === "configure" && /* @__PURE__ */ React8.createElement("div", { className: "cer-controls" }, node.controls.map((control, i) => /* @__PURE__ */ React8.createElement("label", { key: i }, md.inline(control.label), /* @__PURE__ */ React8.createElement("select", { "data-control": i, value: draft[i], onChange: (event) => change(draft.map((v, j) => j === i ? event.target.value : v)) }, /* @__PURE__ */ React8.createElement("option", { value: "" }, tr8(t, "choose_setting", "Choose a setting")), control.options.map((option, j) => /* @__PURE__ */ React8.createElement("option", { key: j, value: j }, md.plain(option))))))), node.type === "use-tool" && /* @__PURE__ */ React8.createElement("label", null, tr8(t, "inventory_tool", "Tool from your inventory"), /* @__PURE__ */ React8.createElement("select", { "data-tool": true, value: draft, onChange: (event) => change(event.target.value) }, /* @__PURE__ */ React8.createElement("option", { value: "" }, tr8(t, "choose_tool", "Choose a tool")), found.filter((item) => item.kind === "tool").map((item) => /* @__PURE__ */ React8.createElement("option", { key: item.id, value: room.nodes.findIndex((n) => n.reward.id === item.id) }, md.plain(item.name))))), node.type === "sequence" && /* @__PURE__ */ React8.createElement("ol", { className: "cer-sequence" }, draft.map((itemIndex, i) => /* @__PURE__ */ React8.createElement("li", { key: itemIndex }, /* @__PURE__ */ React8.createElement("span", null, i + 1, ". ", md.inline(node.items[itemIndex])), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-move-up": itemIndex, "aria-label": tr8(t, "move_up", "Move {item} earlier", { item: md.plain(node.items[itemIndex]) }), disabled: blocked, "aria-disabled": blocked || i === 0, onClick: () => {
+    }))), !solved && /* @__PURE__ */ React8.createElement(EvidenceContext, { node, found, t }), solved ? /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-success" }, md.inline(node.reward.text)), ["configure", "sequence", "route"].includes(node.type) && (node.explanation || node.learningObjective) && /* @__PURE__ */ React8.createElement("div", { className: "cer-evidence-context", "data-solved-concept-card": true }, /* @__PURE__ */ React8.createElement("h4", null, tr8(t, "why_it_worked", "Why it worked")), node.learningObjective && /* @__PURE__ */ React8.createElement("p", null, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "learning_connection", "Learning connection: ")), md.inline(node.learningObjective)), node.explanation && /* @__PURE__ */ React8.createElement("div", null, md.block(node.explanation)), displayQuote && /* @__PURE__ */ React8.createElement("blockquote", null, md.inline(displayQuote))), progress.assisted?.[node.id] && /* @__PURE__ */ React8.createElement("small", null, tr8(t, "teacher_assisted", "Completed with teacher support"))) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", null, md.inline(node.instruction)), /* @__PURE__ */ React8.createElement("fieldset", { disabled: blocked, style: { border: 0, padding: 0, margin: 0, minWidth: 0 } }, /* @__PURE__ */ React8.createElement("legend", { className: "sr-only" }, md.inline(node.name)), node.type === "configure" && /* @__PURE__ */ React8.createElement("div", { "data-configure-cards": true }, node.controls.map((control, i) => /* @__PURE__ */ React8.createElement("div", { key: i, className: "cer-choice-group", role: "group", "aria-label": md.plain(control.label) }, /* @__PURE__ */ React8.createElement("span", { className: "cer-choice-label" }, md.inline(control.label)), /* @__PURE__ */ React8.createElement("div", { className: "cer-choice-grid" }, control.options.map((option, j) => /* @__PURE__ */ React8.createElement("button", { key: j, type: "button", className: "cer-choice-card", "data-control-card": `${i}-${j}`, "aria-pressed": draft[i] === String(j), onClick: () => change(draft.map((v, k) => k === i ? String(j) : v)) }, md.inline(option)))))), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "use_list_controls", "Use list controls")), /* @__PURE__ */ React8.createElement("div", { className: "cer-controls" }, node.controls.map((control, i) => /* @__PURE__ */ React8.createElement("label", { key: i }, md.inline(control.label), /* @__PURE__ */ React8.createElement("select", { "data-control": i, value: draft[i], onChange: (event) => change(draft.map((v, j) => j === i ? event.target.value : v)) }, /* @__PURE__ */ React8.createElement("option", { value: "" }, tr8(t, "choose_setting", "Choose a setting")), control.options.map((option, j) => /* @__PURE__ */ React8.createElement("option", { key: j, value: j }, md.plain(option))))))))), node.type === "use-tool" && /* @__PURE__ */ React8.createElement("div", { "data-tool-cards": true }, /* @__PURE__ */ React8.createElement("div", { className: "cer-choice-group", role: "group", "aria-label": tr8(t, "inventory_tool", "Tool from your inventory") }, /* @__PURE__ */ React8.createElement("span", { className: "cer-choice-label" }, tr8(t, "inventory_tool", "Tool from your inventory")), foundTools.length === 0 ? /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "empty_inventory", "No tools collected yet.")) : /* @__PURE__ */ React8.createElement("div", { className: "cer-choice-grid" }, foundTools.map((item) => {
+      const toolIndex = String(room.nodes.findIndex((n) => n.reward.id === item.id));
+      return /* @__PURE__ */ React8.createElement("button", { key: item.id, type: "button", className: "cer-choice-card", "data-tool-card": toolIndex, "aria-pressed": draft === toolIndex, onClick: () => change(toolIndex) }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(item.name)), /* @__PURE__ */ React8.createElement("small", null, md.inline(item.text)));
+    }))), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "use_list_controls", "Use list controls")), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "inventory_tool", "Tool from your inventory"), /* @__PURE__ */ React8.createElement("select", { "data-tool": true, value: draft, onChange: (event) => change(event.target.value) }, /* @__PURE__ */ React8.createElement("option", { value: "" }, tr8(t, "choose_tool", "Choose a tool")), foundTools.map((item) => /* @__PURE__ */ React8.createElement("option", { key: item.id, value: room.nodes.findIndex((n) => n.reward.id === item.id) }, md.plain(item.name))))))), node.type === "sequence" && /* @__PURE__ */ React8.createElement("ol", { className: "cer-sequence" }, draft.map((itemIndex, i) => /* @__PURE__ */ React8.createElement("li", { key: itemIndex }, /* @__PURE__ */ React8.createElement("span", null, i + 1, ". ", md.inline(node.items[itemIndex])), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-move-up": itemIndex, "aria-label": tr8(t, "move_up", "Move {item} earlier", { item: md.plain(node.items[itemIndex]) }), disabled: blocked, "aria-disabled": blocked || i === 0, onClick: () => {
       if (i === 0) return;
       const next = draft.slice();
       [next[i - 1], next[i]] = [next[i], next[i - 1]];
       change(next);
-      setMovementNotice(next.map((item, index) => index + 1 + ". " + md.plain(node.items[item])).join("; "));
+      setMovementNotice(tr8(t, "moved_position", "{item} moved to position {pos} of {total}.", { item: md.plain(node.items[itemIndex]), pos: i, total: next.length }));
     } }, "\u2191"), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-move-down": itemIndex, "aria-label": tr8(t, "move_down", "Move {item} later", { item: md.plain(node.items[itemIndex]) }), disabled: blocked, "aria-disabled": blocked || i === draft.length - 1, onClick: () => {
       if (i === draft.length - 1) return;
       const next = draft.slice();
       [next[i + 1], next[i]] = [next[i], next[i + 1]];
       change(next);
-      setMovementNotice(next.map((item, index) => index + 1 + ". " + md.plain(node.items[item])).join("; "));
+      setMovementNotice(tr8(t, "moved_position", "{item} moved to position {pos} of {total}.", { item: md.plain(node.items[itemIndex]), pos: i + 2, total: next.length }));
     } }, "\u2193")))), node.type === "route" && /* @__PURE__ */ React8.createElement(RouteMap, { node, position: draft, onChange: change, disabled: blocked, t }), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", className: "cer-primary", "data-submit-object": node.id, disabled: actionBlocked || incomplete, onClick: (event) => {
       submittedFocus.current = { id: node.id, element: event.currentTarget };
+      setConfirmHint3(false);
       onAction(node.id, "interact", ["inspect", "unlock"].includes(node.type) ? "" : value);
-    } }, node.type === "inspect" ? tr8(t, "record", "Collect discovery") : node.type === "use-tool" ? tr8(t, "use_tool", "Use selected tool") : node.type === "route" ? tr8(t, "search_here", "Search this location") : node.type === "unlock" ? tr8(t, "open_exit", "Use discoveries to open the exit") : tr8(t, "activate", "Activate device")), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-hint-object": node.id, disabled: actionBlocked || hintCount >= 3, onClick: () => onAction(node.id, "hint", "") }, tr8(t, "next_hint", "Next hint"), " (", hintCount, "/3)")))), /* @__PURE__ */ React8.createElement("div", { className: hintCount > 0 ? "cer-alert" : void 0, "aria-live": "polite", "aria-atomic": "true" }, hintCount > 0 && /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_hint", "Hint {level}", { level: hintCount }) : tr8(t, "shared_hint", "Shared hint {level}", { level: hintCount })), /* @__PURE__ */ React8.createElement("p", null, md.inline(node.hints[hintCount - 1]))))), /* @__PURE__ */ React8.createElement("aside", { className: "cer-journal", ref: journalRef, tabIndex: -1, "aria-label": solo ? tr8(t, "solo_journal_label", "Your journal and inventory") : tr8(t, "journal", "Team journal and inventory") }, /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_journal", "Your journal") : tr8(t, "journal_title", "Team journal")), found.filter((item) => item.kind !== "tool").length === 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, solo ? tr8(t, "solo_no_evidence", "The evidence you collect will appear here.") : tr8(t, "no_evidence", "Evidence collected by anyone in your team will appear here.")), found.filter((item) => item.kind !== "tool").map((item) => /* @__PURE__ */ React8.createElement("div", { key: item.id }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(item.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(item.text)))), /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_inventory", "Your inventory") : tr8(t, "inventory", "Shared inventory")), found.filter((item) => item.kind === "tool").length === 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "empty_inventory", "No tools collected yet.")), found.filter((item) => item.kind === "tool").map((item) => /* @__PURE__ */ React8.createElement("details", { key: item.id }, /* @__PURE__ */ React8.createElement("summary", null, md.inline(item.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(item.text)))))));
+    } }, node.type === "inspect" ? tr8(t, "record", "Collect discovery") : node.type === "use-tool" ? tr8(t, "use_tool", "Use selected tool") : node.type === "route" ? tr8(t, "search_here", "Search this location") : node.type === "unlock" ? tr8(t, "open_exit", "Use discoveries to open the exit") : tr8(t, "activate", "Activate device")), showHintControl && !hintsTeacherOnly && /* @__PURE__ */ React8.createElement("button", { type: "button", "data-hint-object": node.id, disabled: actionBlocked || hintCount >= 3 || hintsNeedTry, title: hintsNeedTry ? tr8(t, "try_before_hint", "Try solving this object once before unlocking a hint.") : void 0, onClick: requestHint }, tr8(t, "next_hint", "Next hint"), " (", hintCount, "/3)")), showHintControl && hintsNeedTry && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted", "data-hint-policy-note": true }, tr8(t, "try_before_hint", "Try solving this object once before unlocking a hint.")), showHintControl && hintsTeacherOnly && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted", "data-hint-policy-note": true }, tr8(t, "hints_teacher_managed", "Hints for this live room are shared by your teacher.")), confirmHint3 && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert cer-warn", role: "group", "data-confirm-hint-3": true, "aria-label": tr8(t, "confirm_hint_3_label", "Confirm final hint") }, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "confirm_hint_3", "Hint 3 gives the full solution. Reveal it anyway?")), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-confirm-hint-3-yes": true, onClick: requestHint }, tr8(t, "reveal_full_solution", "Show full solution")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => setConfirmHint3(false) }, tr8(t, "keep_trying", "Keep trying")))))), /* @__PURE__ */ React8.createElement("div", { className: hintCount > 0 ? "cer-alert" : void 0, "aria-live": "polite", "aria-atomic": "true" }, hintCount > 0 && /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_hints_heading", "Hints ({count}/3)", { count: hintCount }) : tr8(t, "shared_hints_heading", "Shared hints ({count}/3)", { count: hintCount })), /* @__PURE__ */ React8.createElement("div", { className: "cer-hint-stack" }, node.hints.slice(0, hintCount).map((hintText, idx) => /* @__PURE__ */ React8.createElement("div", { key: idx, className: "cer-hint-item", "data-hint-step": idx + 1 }, /* @__PURE__ */ React8.createElement("small", null, tr8(t, "hint_step_label", "Hint {level}", { level: idx + 1 })), /* @__PURE__ */ React8.createElement("p", { style: { margin: "4px 0 0" } }, md.inline(hintText)))))))), /* @__PURE__ */ React8.createElement("aside", { className: "cer-journal", ref: journalRef, tabIndex: -1, "aria-label": solo ? tr8(t, "solo_journal_label", "Your journal and inventory") : tr8(t, "journal", "Team journal and inventory") }, /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_journal", "Your journal") : tr8(t, "journal_title", "Team journal")), found.filter((item) => item.kind !== "tool").length === 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, solo ? tr8(t, "solo_no_evidence", "The evidence you collect will appear here.") : tr8(t, "no_evidence", "Evidence collected by anyone in your team will appear here.")), found.filter((item) => item.kind !== "tool").map((item) => /* @__PURE__ */ React8.createElement("div", { key: item.id }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(item.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(item.text)))), /* @__PURE__ */ React8.createElement("h3", null, solo ? tr8(t, "solo_inventory", "Your inventory") : tr8(t, "inventory", "Shared inventory")), foundTools.length === 0 && /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "empty_inventory", "No tools collected yet.")), foundTools.map((item) => /* @__PURE__ */ React8.createElement("details", { key: item.id }, /* @__PURE__ */ React8.createElement("summary", null, md.inline(item.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(item.text)))))), /* @__PURE__ */ React8.createElement(InvestigationGuide, { room, progress, selectedId: node.id, onSelect: (id) => selectObject(id, true), t }), activityData && /* @__PURE__ */ React8.createElement(TeamActivityBoard, { room, progress, ...activityData, onSelect: (id) => selectObject(id, true), t }));
   }
   function ConnectedSolo({ room, user, onExit, t }) {
     const storageKey = soloStorageKey(room, user?.uid);
     const [state, setState] = useState5(() => {
       try {
         const raw = sessionStorage.getItem(storageKey);
-        return restoreSolo(room, raw && raw.length < 4e4 ? JSON.parse(raw) : null);
+        return restoreSolo(room, raw && raw.length < 12e4 ? JSON.parse(raw) : null);
       } catch (_) {
         return restoreSolo(room, null);
       }
     });
-    const [notice, setNotice] = useState5(""), [storageError, setStorageError] = useState5(false), [confirm, setConfirm] = useState5(false);
+    const [notice, setNotice] = useState5(""), [noticeTone, setNoticeTone] = useState5("info"), [storageError, setStorageError] = useState5(false), [confirm, setConfirm] = useState5(false);
     const current = useRef5(state), exitRef = useRef5(null), restartRef = useRef5(null), cancelRef = useRef5(null);
     const workspaceKey = storageKey + ":workspace:" + state.attemptId;
     current.current = state;
@@ -1511,7 +2009,10 @@ PLAYER MATERIAL END
       const result = soloAction(room, current.current, nodeId, kind, value);
       current.current = result.state;
       setState(result.state);
-      setNotice(roomStatus(t, result.code, true));
+      const node = room.nodes.find((n) => n.id === nodeId);
+      const diag = result.code === "try-again" ? diagnosticFeedback(room, node, value) : "";
+      setNoticeTone(statusTone(result.code));
+      setNotice(roomStatus(t, result.code, true, diag));
     };
     const restart = () => {
       try {
@@ -1521,6 +2022,7 @@ PLAYER MATERIAL END
       const next = restoreSolo(room, null);
       current.current = next;
       setState(next);
+      setNoticeTone("info");
       setNotice(tr8(t, "solo_restarted", "Your room has restarted. Discoveries and hints are reset."));
       setConfirm(false);
       restartRef.current?.focus();
@@ -1535,10 +2037,10 @@ PLAYER MATERIAL END
     } }, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "solo_restart_confirm", "Restart your solo attempt? Your discoveries, hints, and unfinished settings will reset.")), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: restart }, tr8(t, "solo_restart_yes", "Reset my progress")), /* @__PURE__ */ React8.createElement("button", { type: "button", ref: cancelRef, onClick: () => {
       setConfirm(false);
       restartRef.current?.focus();
-    } }, tr8(t, "cancel", "Cancel")))), /* @__PURE__ */ React8.createElement(RoomView, { key: workspaceKey, room, progress: state.progress, workspaceKey, onAction: action, notice, solo: true, t }));
+    } }, tr8(t, "cancel", "Cancel")))), /* @__PURE__ */ React8.createElement(RoomView, { key: workspaceKey, room, progress: state.progress, workspaceKey, onAction: action, notice, noticeTone, solo: true, t }));
   }
   function ConnectedSetup({ callGemini, inputText, generatedContent, language = "English", activeSessionCode, appId, sessionData, onClose, onLaunched, user, allowLive = !!activeSessionCode, learnerMode = false, t }) {
-    const source = useMemo(() => sourceText(inputText, generatedContent), [inputText, generatedContent]), md = cerMd8();
+    const source = useMemo2(() => sourceText(inputText, generatedContent), [inputText, generatedContent]), md = cerMd8();
     const [room, setRoom] = useState5(null), [stage, setStage] = useState5(""), [error, setError] = useState5("");
     const [library, setLibrary] = useState5({ entries: [] }), [libraryChoice, setLibraryChoice] = useState5(null), libraryCancelRef = useRef5(null), libraryPickerRef = useRef5(null), librarySummaryRef = useRef5(null), previousLibraryChoice = useRef5(null);
     useEffect6(() => {
@@ -1548,7 +2050,7 @@ PLAYER MATERIAL END
     }, [libraryChoice]);
     const savedEntry = library.entries.find((entry) => sameRoom(entry.room, room));
     const libraryError = (error2) => error2?.message === "library-full" ? tr8(t, "library_full", "This lesson already has eight saved rooms in this language. Open and remove a room you no longer need before saving another. Your current room stays open.") : error2?.message === "library-invalid" ? tr8(t, "library_invalid", "The saved-room library could not be read. Existing saved data has been kept. You can generate and play a room, but saving is unavailable until the stored library is repaired.") : tr8(t, "save_failed", "This room could not be saved in this browser. Keep this page open to retain it, and try saving again.");
-    const [theme, setTheme] = useState5(""), [level, setLevel] = useState5(""), [structure, setStructure] = useState5("parallel");
+    const [theme, setTheme] = useState5(""), [level, setLevel] = useState5(""), [structure, setStructure] = useState5("parallel"), [liveHintPolicy, setLiveHintPolicy] = useState5("after-try");
     const [previewVersion, setPreviewVersion] = useState5(0), [soloOpen, setSoloOpen] = useState5(false), [review, setReview] = useState5(null), [reviewStep, setReviewStep] = useState5(null);
     const firstView = learnerMode ? "play" : "review";
     const aiOff = !_aiUsable("text", callGemini), learnerNoAi = learnerMode && aiOff;
@@ -1557,7 +2059,7 @@ PLAYER MATERIAL END
       aiDoor = aiOff && !learnerMode && typeof window.__alloAiSetupDoorway === "function" ? window.__alloAiSetupDoorway("text", t) : null;
     } catch (_) {
     }
-    const [view, setView] = useState5(firstView), [preview, setPreview] = useState5(emptyProgress), [previewNotice, setPreviewNotice] = useState5(""), [saved, setSaved] = useState5(false);
+    const [view, setView] = useState5(firstView), [preview, setPreview] = useState5(emptyProgress), [previewNotice, setPreviewNotice] = useState5(""), [previewTone, setPreviewTone] = useState5("info"), [saved, setSaved] = useState5(false);
     const [failure, setFailure] = useState5(null), [confirmLaunch, setConfirmLaunch] = useState5(false), [showSolutions, setShowSolutions] = useState5(!learnerMode);
     const requestRef = useRef5(0), dialogRef = useRef5(null), closeRef = useRef5(onClose), scopeRef = useRef5("");
     const scope = appId + ":" + activeSessionCode + ":" + language + ":" + source;
@@ -1656,8 +2158,11 @@ PLAYER MATERIAL END
         setLibrary(next);
         setSaved(true);
         setReview(null);
+        setFailure(null);
+        setConfirmLaunch(false);
         setPreview(emptyProgress());
         setPreviewNotice("");
+        setPreviewTone("info");
         setPreviewVersion((n) => n + 1);
         setView(firstView);
         setLibraryChoice(null);
@@ -1703,7 +2208,7 @@ PLAYER MATERIAL END
         if (requestRef.current !== id || scopeRef.current !== startedScope) return;
         if (current?.escapeRoomState?.isActive) throw Error(tr8(t, "end_current", "End the current escape room before launching another."));
         if (current?.quizState?.isActive) throw Error(tr8(t, "end_quiz", "End the current live quiz before launching the shared room."));
-        const state = createSession(specification, current?.hostId || sessionData?.hostId || fb.auth?.currentUser?.uid || "", current?.roster || {});
+        const state = createSession(specification, current?.hostId || sessionData?.hostId || fb.auth?.currentUser?.uid || "", current?.roster || {}, { hintPolicy: liveHintPolicy });
         try {
           setLibrary(saveLibraryRoom(localStorage, source, language, specification));
           setSaved(true);
@@ -1724,13 +2229,17 @@ PLAYER MATERIAL END
     const edit = (nodeId, field, value) => {
       setSaved(false);
       setReview(null);
+      setFailure(null);
+      setConfirmLaunch(false);
       setPreview(emptyProgress());
       setPreviewNotice("");
+      setPreviewTone("info");
       setPreviewVersion((n) => n + 1);
       setRoom((previous) => nodeId === null ? { ...previous, [field]: value } : { ...previous, nodes: previous.nodes.map((node) => {
         if (node.id !== nodeId) return node;
         if (field === "rewardText") return { ...node, reward: { ...node.reward, text: value } };
         if (/^hint[0-2]$/.test(field)) return { ...node, hints: node.hints.map((hint, index) => index === Number(field.slice(-1)) ? value : hint) };
+        if (field === "controls" || field === "items" || field === "order" || field === "grid") return { ...node, [field]: value };
         return { ...node, [field]: value };
       }) });
     };
@@ -1742,9 +2251,12 @@ PLAYER MATERIAL END
         setRoom(next);
         setSaved(library.entries.some((entry) => sameRoom(entry.room, next)));
         setReview(null);
+        setFailure(null);
+        setConfirmLaunch(false);
         setView(firstView);
         setPreview(emptyProgress());
         setPreviewNotice("");
+        setPreviewTone("info");
         setPreviewVersion((n) => n + 1);
         setError("");
         return true;
@@ -1805,9 +2317,22 @@ PLAYER MATERIAL END
     const previewAction = (nodeId, kind, value) => {
       const request = { attemptId: "preview", requestId: identity("preview"), nodeId, kind, value };
       const patch = planRequest(room, preview, request, "teacher", { attemptId: "preview", active: true, paused: false });
+      const code = patch["receipts." + request.requestId]?.code;
+      const node = room.nodes.find((n) => n.id === nodeId);
+      const diag = code === "try-again" ? diagnosticFeedback(room, node, value) : "";
       setPreview(mergeProgress(preview, patch));
-      setPreviewNotice(roomStatus(t, patch["receipts." + request.requestId]?.code));
+      setPreviewTone(statusTone(code));
+      setPreviewNotice(roomStatus(t, code, learnerMode, diag));
     };
+    const qualityAudit = useMemo2(() => room ? auditRoomQuality(room) : { issues: [], warnings: [], ok: true }, [room]);
+    const roomChars = useMemo2(() => {
+      try {
+        return room ? JSON.stringify(room).length : 0;
+      } catch (_) {
+        return 0;
+      }
+    }, [room]);
+    const learnerPreviewWorkspaceKey = useMemo2(() => room && learnerMode ? soloStorageKey(room, user?.uid) + ":preview" : void 0, [room, learnerMode, user?.uid]);
     const readiness = (() => {
       const tried = room ? room.nodes.filter((n) => preview?.solved?.[n.id] === true).length : 0;
       const check = !review ? "none" : !review.complete ? "incomplete" : review.checks.every((c) => c.status === "matched") ? "matched" : "concerns";
@@ -1820,7 +2345,7 @@ PLAYER MATERIAL END
     useEffect6(() => {
       if (readiness.ready) setConfirmLaunch(false);
     }, [readiness.ready]);
-    return /* @__PURE__ */ React8.createElement("div", { className: "cer-modal-backdrop" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("section", { className: "cer cer-modal", role: "dialog", "aria-modal": "true", tabIndex: -1, "aria-label": tr8(t, "setup_title", "Create an escape room"), ref: dialogRef }, /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("h2", null, tr8(t, "setup_title", "Create an escape room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: stage === "launching", onClick: onClose }, tr8(t, "close", "Close"))), error && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), failure && /* @__PURE__ */ React8.createElement("div", { className: "cer-row", "data-generation-failure": true }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-repair-again": true, disabled: !!stage || !!libraryChoice || aiOff, title: aiDoor?.title || void 0, onClick: () => generate(failure.candidate) }, tr8(t, "repair_again", "Ask the AI to repair it again")), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "technical_details", "Technical details")), /* @__PURE__ */ React8.createElement("p", { style: { whiteSpace: "pre-wrap" } }, failure.detail))), soloOpen && room ? /* @__PURE__ */ React8.createElement(ConnectedSolo, { key: soloStorageKey(room, user?.uid), room, user, onExit: () => setSoloOpen(false), t }) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "setup_intro", "AI creates connected clues from your lesson. Review the room, then play solo or launch it collaboratively from a live session.")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "room_language", "Room language: {language}", { language })), aiDoor?.disabled && typeof window.AlloAiSetupNotice === "function" && /* @__PURE__ */ React8.createElement("div", { "data-cer-ai-setup": true }, /* @__PURE__ */ React8.createElement(window.AlloAiSetupNotice, { t })), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "source_preview", "Lesson excerpt used for generation")), /* @__PURE__ */ React8.createElement("p", { style: { whiteSpace: "pre-wrap", maxHeight: 220, overflowY: "auto" }, tabIndex: 0 }, source)), /* @__PURE__ */ React8.createElement(RoomTransfer, { key: scope, room, source, language, disabled: !!stage || !!libraryChoice, unsaved: !!room && !saved, onOpen: openImported, onReading: (reading) => setStage(reading ? "importing" : ""), t }), /* @__PURE__ */ React8.createElement("details", { className: "cer-library", "data-room-library": true }, /* @__PURE__ */ React8.createElement("summary", { ref: librarySummaryRef }, tr8(t, "saved_rooms", "Saved rooms for this lesson"), " \xB7 ", library.entries.length, "/", ROOM_LIBRARY_LIMIT), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "library_help", "Keep up to eight rooms per lesson and language in this browser. Opening a saved room lets you resume its solo progress in this tab or launch it with a class.")), library.entries.length === 0 ? /* @__PURE__ */ React8.createElement("p", null, tr8(t, "library_empty", "No saved rooms yet. Generate a room, then save it or start playing.")) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("label", null, tr8(t, "choose_saved_room", "Open a saved room"), /* @__PURE__ */ React8.createElement("select", { "data-saved-room-picker": true, ref: libraryPickerRef, value: savedEntry?.id || "", disabled: !!stage || !!libraryChoice, onChange: (event) => {
+    return /* @__PURE__ */ React8.createElement("div", { className: "cer-modal-backdrop" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("section", { className: "cer cer-modal", role: "dialog", "aria-modal": "true", tabIndex: -1, "aria-label": tr8(t, "setup_title", "Create an escape room"), ref: dialogRef }, /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("h2", null, tr8(t, "setup_title", "Create an escape room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: stage === "launching", onClick: onClose }, tr8(t, "close", "Close"))), error && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), failure && /* @__PURE__ */ React8.createElement("div", { className: "cer-row", "data-generation-failure": true }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-repair-again": true, disabled: !!stage || !!libraryChoice || aiOff, title: aiDoor?.title || void 0, onClick: () => generate(failure.candidate) }, tr8(t, "repair_again", "Ask the AI to repair it again")), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "technical_details", "Technical details")), /* @__PURE__ */ React8.createElement("p", { style: { whiteSpace: "pre-wrap" } }, failure.detail))), soloOpen && room ? /* @__PURE__ */ React8.createElement(ConnectedSolo, { key: soloStorageKey(room, user?.uid), room, user, onExit: () => setSoloOpen(false), t }) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("p", null, tr8(t, "setup_intro", "AI creates connected clues from your lesson. Review the room, then play solo or launch it collaboratively from a live session.")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "room_language", "Room language: {language}", { language })), aiDoor?.disabled && typeof window.AlloAiSetupNotice === "function" && /* @__PURE__ */ React8.createElement("div", { "data-cer-ai-setup": true }, /* @__PURE__ */ React8.createElement(window.AlloAiSetupNotice, { t })), (!learnerMode || showSolutions) && /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "source_preview", "Lesson excerpt used for generation")), /* @__PURE__ */ React8.createElement("p", { style: { whiteSpace: "pre-wrap", maxHeight: 220, overflowY: "auto" }, tabIndex: 0 }, sanitizeSourceForDisplay(source, learnerMode))), /* @__PURE__ */ React8.createElement(RoomTransfer, { key: scope, room, source, language, disabled: !!stage || !!libraryChoice, unsaved: !!room && !saved, learnerMode, onOpen: openImported, onReading: (reading) => setStage(reading ? "importing" : ""), t }), /* @__PURE__ */ React8.createElement("details", { className: "cer-library", "data-room-library": true }, /* @__PURE__ */ React8.createElement("summary", { ref: librarySummaryRef }, tr8(t, "saved_rooms", "Saved rooms for this lesson"), " \xB7 ", library.entries.length, "/", ROOM_LIBRARY_LIMIT), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "library_help", "Keep up to eight rooms per lesson and language in this browser. Opening a saved room lets you resume its solo progress in this tab or launch it with a class.")), library.entries.length === 0 ? /* @__PURE__ */ React8.createElement("p", null, tr8(t, "library_empty", "No saved rooms yet. Generate a room, then save it or start playing.")) : /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("label", null, tr8(t, "choose_saved_room", "Open a saved room"), /* @__PURE__ */ React8.createElement("select", { "data-saved-room-picker": true, ref: libraryPickerRef, value: savedEntry?.id || "", disabled: !!stage || !!libraryChoice, onChange: (event) => {
       const id = event.target.value;
       if (!id) return;
       if (room && !saved) setLibraryChoice({ kind: "load", id });
@@ -1835,22 +2360,31 @@ PLAYER MATERIAL END
     } }, /* @__PURE__ */ React8.createElement("p", null, libraryChoice.kind === "remove" ? tr8(t, "remove_saved_confirm", "Remove this room from the browser library? The currently open room and solo progress in this tab will stay available.") : tr8(t, "open_saved_confirm", "Open the saved room and discard unsaved changes to this preview?")), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => libraryChoice.kind === "remove" ? removeSaved(libraryChoice.id) : openSaved(libraryChoice.id) }, libraryChoice.kind === "remove" ? tr8(t, "confirm_remove_saved", "Remove from library") : tr8(t, "confirm_open_saved", "Discard changes and open")), /* @__PURE__ */ React8.createElement("button", { type: "button", ref: libraryCancelRef, onClick: () => {
       setLibraryChoice(null);
       libraryPickerRef.current?.focus();
-    } }, tr8(t, "cancel", "Cancel"))))), !learnerNoAi && /* @__PURE__ */ React8.createElement("div", { className: "cer-controls" }, /* @__PURE__ */ React8.createElement("label", null, tr8(t, "theme", "Setting or theme (optional)"), /* @__PURE__ */ React8.createElement("input", { value: theme, maxLength: 180, onChange: (e) => setTheme(e.target.value), disabled: !!stage || !!libraryChoice })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "learner_level", "Learner level (optional)"), /* @__PURE__ */ React8.createElement("input", { value: level, maxLength: 80, onChange: (e) => setLevel(e.target.value), disabled: !!stage || !!libraryChoice })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "structure", "Room structure"), /* @__PURE__ */ React8.createElement("select", { value: structure, onChange: (e) => setStructure(e.target.value), disabled: !!stage || !!libraryChoice }, /* @__PURE__ */ React8.createElement("option", { value: "parallel" }, tr8(t, "parallel", "Parallel investigations")), /* @__PURE__ */ React8.createElement("option", { value: "discovery" }, tr8(t, "discovery", "Discovery opens two paths"))))), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, !learnerNoAi && /* @__PURE__ */ React8.createElement("button", { type: "button", className: "cer-primary", disabled: !!stage || !!libraryChoice || source.trim().length < 40 || aiOff, title: aiDoor?.title || void 0, onClick: generate }, room ? tr8(t, "generate_another", "Generate another room") : tr8(t, "generate", "Generate escape room")), /* @__PURE__ */ React8.createElement("span", { role: "status" }, stage === "generating" ? tr8(t, "generating", "Creating clues and connected objects\u2026") : stage === "repairing" ? tr8(t, "repairing", "Repairing the room\u2019s puzzle connections\u2026") : stage === "importing" ? tr8(t, "import_reading", "Reading and checking the room file\u2026") : stage === "reviewing" ? tr8(t, "review_step", "Checking {current}/{total}: {name}", reviewStep ? { ...reviewStep, name: md.plain(reviewStep.name) } : { current: 0, total: reviewNodes(room).length, name: "" }) : stage === "launching" ? tr8(t, "launching", "Launching the shared room\u2026") : saved ? tr8(t, "saved", "Room saved in this browser") : "")), !learnerNoAi && source.trim().length < 40 && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert" }, tr8(t, "source_needed", "Add lesson text or generate a quiz before creating an escape room.")), room && /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement(RoomFlowReview, { room, onReview: editReviewedObject, disabled: !!stage || !!libraryChoice, t }), !learnerNoAi && /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", style: { marginTop: 18 }, "aria-label": tr8(t, "playability", "AI playability review"), "data-playability-review": true }, /* @__PURE__ */ React8.createElement("h3", null, tr8(t, "playability", "AI playability review")), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "review_intro", "An independent AI pass tries each device using its available clues, without the answer key or hints. This can flag ambiguity; it does not guarantee a good room.")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "review_calls", "Uses up to {count} additional requests to your configured AI provider. Review is optional; check the clues yourself before playing or launching.", { count: reviewNodes(room).length })), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: !!stage || !!libraryChoice || aiOff, title: aiDoor?.title || void 0, onClick: checkPlayability }, tr8(t, "run_review", "Check playability with AI")), stage === "reviewing" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
+    } }, tr8(t, "cancel", "Cancel"))))), !learnerNoAi && /* @__PURE__ */ React8.createElement("div", { className: "cer-controls" }, /* @__PURE__ */ React8.createElement("label", null, tr8(t, "theme", "Setting or theme (optional)"), /* @__PURE__ */ React8.createElement("input", { value: theme, maxLength: 180, onChange: (e) => setTheme(e.target.value), disabled: !!stage || !!libraryChoice })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "learner_level", "Learner level (optional)"), /* @__PURE__ */ React8.createElement("input", { value: level, maxLength: 80, onChange: (e) => setLevel(e.target.value), disabled: !!stage || !!libraryChoice })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "structure", "Room structure"), /* @__PURE__ */ React8.createElement("select", { value: structure, onChange: (e) => setStructure(e.target.value), disabled: !!stage || !!libraryChoice }, /* @__PURE__ */ React8.createElement("option", { value: "parallel" }, tr8(t, "parallel", "Parallel investigations")), /* @__PURE__ */ React8.createElement("option", { value: "discovery" }, tr8(t, "discovery", "Discovery opens two paths"))), /* @__PURE__ */ React8.createElement("small", { className: "cer-muted" }, structure === "discovery" ? tr8(t, "structure_discovery_help", "A shared tool discovery unlocks two independent reasoning paths.") : tr8(t, "structure_parallel_help", "Two independent reasoning branches run side-by-side and reunite at the exit.")))), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, !learnerNoAi && /* @__PURE__ */ React8.createElement("button", { type: "button", className: "cer-primary", disabled: !!stage || !!libraryChoice || source.trim().length < 40 || aiOff, title: aiDoor?.title || void 0, onClick: generate }, room ? tr8(t, "generate_another", "Generate another room") : tr8(t, "generate", "Generate escape room")), /* @__PURE__ */ React8.createElement("span", { role: "status" }, stage === "generating" ? tr8(t, "generating", "Creating clues and connected objects\u2026") : stage === "repairing" ? tr8(t, "repairing", "Repairing the room\u2019s puzzle connections\u2026") : stage === "importing" ? tr8(t, "import_reading", "Reading and checking the room file\u2026") : stage === "reviewing" ? tr8(t, "review_step", "Checking {current}/{total}: {name}", reviewStep ? { ...reviewStep, name: md.plain(reviewStep.name) } : { current: 0, total: reviewNodes(room).length, name: "" }) : stage === "launching" ? tr8(t, "launching", "Launching the shared room\u2026") : saved ? tr8(t, "saved", "Room saved in this browser") : "")), !learnerNoAi && source.trim().length < 40 && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert" }, tr8(t, "source_needed", "Add lesson text or generate a quiz before creating an escape room.")), room && /* @__PURE__ */ React8.createElement(React8.Fragment, null, (!learnerMode || showSolutions) && /* @__PURE__ */ React8.createElement(RoomFlowReview, { room, onReview: editReviewedObject, disabled: !!stage || !!libraryChoice, t }), !learnerMode && (qualityAudit.issues.length > 0 || qualityAudit.warnings.length > 0) && /* @__PURE__ */ React8.createElement("details", { className: "cer-alert cer-warn", "data-room-quality-audit": true }, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "quality_audit_title", "Quality checks: {count} item(s) to review", { count: qualityAudit.issues.length + qualityAudit.warnings.length })), /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, [...qualityAudit.issues, ...qualityAudit.warnings].map((item, idx) => /* @__PURE__ */ React8.createElement("li", { key: idx }, item.text))), qualityAudit.warnings.some((w) => w.code === "positional-bias") && /* @__PURE__ */ React8.createElement("button", { type: "button", "data-rebalance-options": true, disabled: !!stage || !!libraryChoice, onClick: () => {
+      setSaved(false);
+      setReview(null);
+      setRoom((prev) => balanceRoomOptionPositions(prev));
+    } }, tr8(t, "rebalance_options", "Rebalance option positions"))), !learnerNoAi && /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", style: { marginTop: 18 }, "aria-label": tr8(t, "playability", "AI playability review"), "data-playability-review": true }, /* @__PURE__ */ React8.createElement("h3", null, tr8(t, "playability", "AI playability review")), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "review_intro", "An independent AI pass tries each device using its available clues, without the answer key or hints. This can flag ambiguity; it does not guarantee a good room.")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "review_calls", "Uses up to {count} additional requests to your configured AI provider. Review is optional; check the clues yourself before playing or launching.", { count: reviewNodes(room).length })), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: !!stage || !!libraryChoice || aiOff, title: aiDoor?.title || void 0, onClick: checkPlayability }, tr8(t, "run_review", "Check playability with AI")), stage === "reviewing" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
       requestRef.current++;
       setStage("");
       setReviewStep(null);
       setError(tr8(t, "review_cancelled", "Review stopped. The current provider request may finish, but no further checks will run."));
-    } }, tr8(t, "stop_review", "Stop review")), /* @__PURE__ */ React8.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, review && /* @__PURE__ */ React8.createElement("p", null, !review.complete ? tr8(t, "review_incomplete", "Review incomplete. Some devices could not be checked. Try again when the AI provider is available.") : review.checks.every((c) => c.status === "matched") ? tr8(t, "review_matched", "The reviewer independently matched every device solution. Check its reasoning and try the room before launch.") : tr8(t, "review_concerns", "Some devices need a closer look. Review the findings and clarify their player instructions, or generate another room."))), review && /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, review.checks.map((check) => /* @__PURE__ */ React8.createElement("li", { key: check.nodeId }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(room.nodes.find((n) => n.id === check.nodeId)?.name)), " \xB7 ", check.status === "matched" ? tr8(t, "review_match", "Solution matched") : check.status === "unavailable" ? tr8(t, "review_unavailable", "Not checked") : tr8(t, "review_attention", "Needs review"), check.reason && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.reason)), check.status === "needs-review" && !check.matches && /* @__PURE__ */ React8.createElement("p", null, tr8(t, "review_mismatch", "The reviewer did not reproduce the stored solution from these clues.")), check.suggestion && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.suggestion)), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-edit-reviewed": check.nodeId, disabled: !!stage || !!libraryChoice, onClick: () => editReviewedObject(check.nodeId) }, tr8(t, "edit_reviewed_clues", "Edit this object\u2019s clues")))))), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "aria-label": tr8(t, "preview_views", "Room preview views"), style: { marginTop: 18 } }, /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "review", onClick: () => setView("review") }, tr8(t, "review", "Review clues and solutions")), /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "play", onClick: () => setView("play") }, tr8(t, "try_room", "Try the room")), view === "play" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
+    } }, tr8(t, "stop_review", "Stop review")), /* @__PURE__ */ React8.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, review && /* @__PURE__ */ React8.createElement("p", null, !review.complete ? tr8(t, "review_incomplete", "Review incomplete. Some devices could not be checked. Try again when the AI provider is available.") : review.checks.every((c) => c.status === "matched") ? tr8(t, "review_matched", "The reviewer independently matched every device solution. Check its reasoning and try the room before launch.") : tr8(t, "review_concerns", "Some devices need a closer look. Review the findings and clarify their player instructions, or generate another room."))), review && /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, review.checks.map((check) => {
+      const targetNode = room.nodes.find((n) => n.id === check.nodeId);
+      const prereqNodes = (targetNode?.requires || []).map((rid) => room.nodes.find((x) => x.reward?.id === rid)).filter(Boolean);
+      return /* @__PURE__ */ React8.createElement("li", { key: check.nodeId }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(targetNode?.name)), " \xB7 ", check.status === "matched" ? tr8(t, "review_match", "Solution matched") : check.status === "unavailable" ? tr8(t, "review_unavailable", "Not checked") : tr8(t, "review_attention", "Needs review"), check.reason && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.reason)), check.status === "needs-review" && !check.matches && /* @__PURE__ */ React8.createElement("p", null, tr8(t, "review_mismatch", "The reviewer did not reproduce the stored solution from these clues.")), check.suggestion && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.suggestion)), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-edit-reviewed": check.nodeId, disabled: !!stage || !!libraryChoice, onClick: () => editReviewedObject(check.nodeId) }, tr8(t, "edit_reviewed_clues", "Edit this object\u2019s clues")), prereqNodes.map((pre) => /* @__PURE__ */ React8.createElement("button", { type: "button", key: pre.id, disabled: !!stage || !!libraryChoice, onClick: () => editReviewedObject(pre.id) }, tr8(t, "edit_prereq_clue", "Edit clue: {name}", { name: md.plain(pre.name) })))));
+    }))), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "aria-label": tr8(t, "preview_views", "Room preview views"), style: { marginTop: 18 } }, /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "review", onClick: () => setView("review") }, tr8(t, "review", "Review clues and solutions")), /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "play", onClick: () => setView("play") }, tr8(t, "try_room", "Try the room")), view === "play" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
       setPreview(emptyProgress());
       setPreviewNotice("");
+      setPreviewTone("info");
       setPreviewVersion((n) => n + 1);
-    } }, tr8(t, "reset_preview", "Reset preview"))), view === "play" ? /* @__PURE__ */ React8.createElement(RoomView, { key: previewVersion, room, progress: preview, onAction: previewAction, disabled: !!stage || !!libraryChoice, notice: previewNotice, t }) : /* @__PURE__ */ React8.createElement("section", { style: { marginTop: 16 }, "data-room-editor": true }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-return-room-flow": true, onClick: () => {
+    } }, tr8(t, "reset_preview", "Reset preview"))), view === "play" ? /* @__PURE__ */ React8.createElement(RoomView, { key: previewVersion, room, progress: preview, workspaceKey: learnerPreviewWorkspaceKey, solo: learnerMode, onAction: previewAction, disabled: !!stage || !!libraryChoice, notice: previewNotice, noticeTone: previewTone, t }) : /* @__PURE__ */ React8.createElement("section", { style: { marginTop: 16 }, "data-room-editor": true }, /* @__PURE__ */ React8.createElement("div", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("span", { className: roomChars > MAX_ROOM_CHARS ? "cer-status-pill cer-error" : "cer-status-pill", "data-room-size-meter": true }, roomChars.toLocaleString(), " / ", MAX_ROOM_CHARS.toLocaleString(), " chars")), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-return-room-flow": true, onClick: () => {
       const flow = dialogRef.current?.querySelector("[data-room-flow]");
       if (flow) {
         flow.open = true;
         flow.querySelector("summary")?.focus();
       }
-    } }, tr8(t, "flow_return", "Back to room connections")), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_room_story", "Edit room title, mission, and debrief")), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_title", "Room title"), /* @__PURE__ */ React8.createElement("input", { "data-edit-room-title": true, maxLength: 120, value: room.title, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "title", event.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_mission", "Room mission"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1500, value: room.mission, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "mission", event.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_debrief", "Room debrief text"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1500, value: room.debrief, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "debrief", event.target.value) }))), learnerMode && /* @__PURE__ */ React8.createElement("button", { type: "button", "data-toggle-solutions": true, "aria-pressed": showSolutions, onClick: () => setShowSolutions((value) => !value) }, showSolutions ? tr8(t, "hide_solutions", "Hide solutions") : tr8(t, "show_solutions", "Show solutions")), /* @__PURE__ */ React8.createElement("p", null, md.inline(room.mission)), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "review_guidance", "Check that the clues are clear and the solutions match your lesson. You can edit the story, object descriptions, evidence, and hints. Editing clears the AI review; check playability again after making changes.")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("details", { key: n.id, "data-edit-object": n.id }, /* @__PURE__ */ React8.createElement("summary", null, md.inline(n.name), " \xB7 ", n.requires.length ? tr8(t, "requires", "Needed: {items}", { items: n.requires.map((id) => md.plain(room.nodes.find((x) => x.reward.id === id)?.reward.name)).join(", ") }) : tr8(t, "starting_object", "Starting object")), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "player_instruction", "Player instruction"), /* @__PURE__ */ React8.createElement("textarea", { value: n.instruction, maxLength: 1e3, disabled: !!stage || !!libraryChoice, onChange: (e) => edit(n.id, "instruction", e.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_object_description", "What players observe"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1e3, value: n.description, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "description", event.target.value) })), /* @__PURE__ */ React8.createElement("p", null, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "discovery_label", "Discovery: ")), md.inline(n.reward.name)), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_evidence", "Collected evidence or tool description"), /* @__PURE__ */ React8.createElement("textarea", { "data-edit-evidence": n.id, maxLength: 1200, value: n.reward.text, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "rewardText", event.target.value) })), n.explanation && showSolutions && /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "solution_label", "Solution: ")), md.block(n.explanation)), /* @__PURE__ */ React8.createElement("blockquote", null, md.inline(n.sourceQuote))), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_hints", "Edit the three graduated hints")), n.hints.map((hint, index) => /* @__PURE__ */ React8.createElement("label", { key: index }, tr8(t, "edit_hint_number", "Hint {number}", { number: index + 1 }), /* @__PURE__ */ React8.createElement("textarea", { "data-edit-hint": n.id + "-" + index, maxLength: 450, value: hint, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "hint" + index, event.target.value) }))))))), !learnerMode && /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", style: { marginTop: 18 }, "data-launch-readiness": true, "aria-labelledby": "cer-readiness-title" }, /* @__PURE__ */ React8.createElement("h3", { id: "cer-readiness-title" }, tr8(t, "readiness_title", "Before students play")), /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, /* @__PURE__ */ React8.createElement("li", null, readiness.tried ? tr8(t, "readiness_tried", "Tried in preview: {count} of {total} objects solved.", { count: readiness.tried, total: readiness.total }) : tr8(t, "readiness_not_tried", "Not tried yet. Choose Try the room to play it as a student would.")), /* @__PURE__ */ React8.createElement("li", null, readiness.check === "matched" ? tr8(t, "readiness_check_matched", "AI check: every device solution matched.") : readiness.check === "concerns" ? tr8(t, "readiness_check_concerns", "AI check: some devices need a closer look.") : readiness.check === "incomplete" ? tr8(t, "readiness_check_incomplete", "AI check: incomplete.") : tr8(t, "readiness_check_none", "AI check: not run (optional).")))), confirmLaunch && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert", role: "group", "data-launch-confirm": true, "aria-label": tr8(t, "launch_unchecked_title", "Launch an untried room?"), onKeyDown: (event) => {
+    } }, tr8(t, "flow_return", "Back to room connections")), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_room_story", "Edit room title, mission, and debrief")), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_title", "Room title"), /* @__PURE__ */ React8.createElement("input", { "data-edit-room-title": true, maxLength: 120, value: room.title, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "title", event.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_mission", "Room mission"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1500, value: room.mission, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "mission", event.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_room_debrief", "Room debrief text"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1500, value: room.debrief, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(null, "debrief", event.target.value) }))), learnerMode && /* @__PURE__ */ React8.createElement("button", { type: "button", "data-toggle-solutions": true, "aria-pressed": showSolutions, onClick: () => setShowSolutions((value) => !value) }, showSolutions ? tr8(t, "hide_solutions", "Hide solutions") : tr8(t, "show_solutions", "Show solutions")), /* @__PURE__ */ React8.createElement("p", null, md.inline(room.mission)), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "review_guidance", "Check that the clues are clear and the solutions match your lesson. You can edit the story, object descriptions, evidence, puzzle settings, explanations, and hints. Editing clears the AI review; check playability again after making changes.")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("details", { key: n.id, "data-edit-object": n.id }, /* @__PURE__ */ React8.createElement("summary", null, md.inline(n.name), " \xB7 ", /* @__PURE__ */ React8.createElement("span", { className: "cer-type-tag" }, nodeTypeLabel(t, n.type)), " ", n.requires.length ? tr8(t, "requires", "Needed: {items}", { items: n.requires.map((id) => md.plain(room.nodes.find((x) => x.reward.id === id)?.reward.name)).join(", ") }) : tr8(t, "starting_object", "Starting object")), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "player_instruction", "Player instruction"), /* @__PURE__ */ React8.createElement("textarea", { value: n.instruction, maxLength: 1e3, disabled: !!stage || !!libraryChoice, onChange: (e) => edit(n.id, "instruction", e.target.value) })), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_object_description", "What players observe"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1e3, value: n.description, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "description", event.target.value) })), /* @__PURE__ */ React8.createElement("p", null, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "discovery_label", "Discovery: ")), md.inline(n.reward.name)), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_evidence", "Collected evidence or tool description"), /* @__PURE__ */ React8.createElement("textarea", { "data-edit-evidence": n.id, maxLength: 1200, value: n.reward.text, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "rewardText", event.target.value) })), showSolutions && n.type === "configure" && Array.isArray(n.controls) && /* @__PURE__ */ React8.createElement("details", { "data-edit-mechanics": n.id }, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_controls", "Edit device settings & answer key")), n.controls.map((ctrl, cIdx) => /* @__PURE__ */ React8.createElement("div", { key: cIdx, className: "cer-choice-group" }, /* @__PURE__ */ React8.createElement("label", null, tr8(t, "control_label", "Control {num} label", { num: cIdx + 1 }), /* @__PURE__ */ React8.createElement("input", { maxLength: 100, value: ctrl.label, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "controls", n.controls.map((c, idx) => idx === cIdx ? { ...c, label: ev.target.value } : c)) })), ctrl.options.map((opt, oIdx) => /* @__PURE__ */ React8.createElement("label", { key: oIdx }, tr8(t, "option_label", "Option {num}", { num: oIdx + 1 }), /* @__PURE__ */ React8.createElement("input", { maxLength: 150, value: opt, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "controls", n.controls.map((c, idx) => idx === cIdx ? { ...c, options: c.options.map((o, oi) => oi === oIdx ? ev.target.value : o) } : c)) }))), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "correct_option", "Correct setting"), /* @__PURE__ */ React8.createElement("select", { value: ctrl.correctIndex, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "controls", n.controls.map((c, idx) => idx === cIdx ? { ...c, correctIndex: Number(ev.target.value) } : c)) }, ctrl.options.map((opt, oIdx) => /* @__PURE__ */ React8.createElement("option", { key: oIdx, value: oIdx }, oIdx + 1, ". ", md.plain(opt)))))))), showSolutions && n.type === "sequence" && Array.isArray(n.items) && /* @__PURE__ */ React8.createElement("details", { "data-edit-mechanics": n.id }, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_sequence", "Edit sequence items & order")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, solutionSummary(room, n)), n.items.map((item, sIdx) => /* @__PURE__ */ React8.createElement("label", { key: sIdx }, tr8(t, "item_label", "Item {num}", { num: sIdx + 1 }), /* @__PURE__ */ React8.createElement("input", { maxLength: 180, value: item, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "items", n.items.map((it, idx) => idx === sIdx ? ev.target.value : it)) })))), showSolutions && n.type === "route" && n.grid && /* @__PURE__ */ React8.createElement("details", { "data-edit-mechanics": n.id }, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_route", "Edit route grid & destination")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, solutionSummary(room, n)), /* @__PURE__ */ React8.createElement("div", { className: "cer-controls" }, [["originX", "Origin column"], ["originY", "Origin row"], ["dx", "East shift (dx)"], ["dy", "North shift (dy)"]].map(([field, label]) => /* @__PURE__ */ React8.createElement("label", { key: field }, label, /* @__PURE__ */ React8.createElement("input", { type: "number", value: n.grid[field], disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "grid", { ...n.grid, [field]: Number(ev.target.value) }) }))))), n.explanation && showSolutions && /* @__PURE__ */ React8.createElement(React8.Fragment, null, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "solution_label", "Solution: ")), md.block(n.explanation)), /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_explanation", "Why it worked (explanation)"), /* @__PURE__ */ React8.createElement("textarea", { maxLength: 1200, value: n.explanation, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "explanation", ev.target.value) })), n.learningObjective != null && /* @__PURE__ */ React8.createElement("label", null, tr8(t, "edit_objective", "Learning objective"), /* @__PURE__ */ React8.createElement("input", { maxLength: 300, value: n.learningObjective, disabled: !!stage || !!libraryChoice, onChange: (ev) => edit(n.id, "learningObjective", ev.target.value) })), n.sourceQuote != null && /* @__PURE__ */ React8.createElement("blockquote", null, md.inline(cleanQuote(n.sourceQuote) || n.sourceQuote))), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "edit_hints", "Edit the three graduated hints")), n.hints.map((hint, index) => /* @__PURE__ */ React8.createElement("label", { key: index }, tr8(t, "edit_hint_number", "Hint {number}", { number: index + 1 }), /* @__PURE__ */ React8.createElement("textarea", { "data-edit-hint": n.id + "-" + index, maxLength: 450, value: hint, disabled: !!stage || !!libraryChoice, onChange: (event) => edit(n.id, "hint" + index, event.target.value) }))))))), !learnerMode && /* @__PURE__ */ React8.createElement("section", { className: "cer-panel", style: { marginTop: 18 }, "data-launch-readiness": true, "aria-labelledby": "cer-readiness-title" }, /* @__PURE__ */ React8.createElement("h3", { id: "cer-readiness-title" }, tr8(t, "readiness_title", "Before students play")), /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, /* @__PURE__ */ React8.createElement("li", null, readiness.tried ? tr8(t, "readiness_tried", "Tried in preview: {count} of {total} objects solved.", { count: readiness.tried, total: readiness.total }) : tr8(t, "readiness_not_tried", "Not tried yet. Choose Try the room to play it as a student would.")), /* @__PURE__ */ React8.createElement("li", null, readiness.check === "matched" ? tr8(t, "readiness_check_matched", "AI check: every device solution matched.") : readiness.check === "concerns" ? tr8(t, "readiness_check_concerns", "AI check: some devices need a closer look.") : readiness.check === "incomplete" ? tr8(t, "readiness_check_incomplete", "AI check: incomplete.") : tr8(t, "readiness_check_none", "AI check: not run (optional)."))), allowLive && activeSessionCode && /* @__PURE__ */ React8.createElement("label", { style: { maxWidth: 360 } }, tr8(t, "live_hint_policy", "Live classroom hint policy"), /* @__PURE__ */ React8.createElement("select", { "data-live-hint-policy": true, value: liveHintPolicy, disabled: !!stage || !!libraryChoice, onChange: (e) => setLiveHintPolicy(e.target.value) }, /* @__PURE__ */ React8.createElement("option", { value: "after-try" }, tr8(t, "hint_policy_after_try", "Require 1 try before hints (recommended)")), /* @__PURE__ */ React8.createElement("option", { value: "open" }, tr8(t, "hint_policy_open", "Students can unlock hints anytime")), /* @__PURE__ */ React8.createElement("option", { value: "teacher-only" }, tr8(t, "hint_policy_teacher_only", "Teacher shares hints only"))))), confirmLaunch && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert", role: "group", "data-launch-confirm": true, "aria-label": tr8(t, "launch_unchecked_title", "Launch an untried room?"), onKeyDown: (event) => {
       if (event.key === "Escape" && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
         event.preventDefault();
         event.stopPropagation();
@@ -1865,6 +2399,7 @@ PLAYER MATERIAL END
   function ConnectedHost({ sessionData, activeSessionCode, appId }) {
     const state = sessionData?.escapeRoomState, scope = appId + ":" + activeSessionCode + ":" + state?.attemptId;
     const [retry, setRetry] = useState5(0), timerRef = useRef5(null), mounted = useRef5(true);
+    const roomValid = useMemo2(() => Boolean(state?.connectedRoom && validateRoom(state.connectedRoom).length === 0), [state?.connectedRoom]);
     useEffect6(() => {
       mounted.current = true;
       const listener = () => setRetry((n) => n + 1);
@@ -1877,7 +2412,7 @@ PLAYER MATERIAL END
     }, []);
     useEffect6(() => {
       clearTimeout(timerRef.current);
-      if (state?.mode !== "connected-room" || !state.isActive || !state.connectedRoom || runtime.locks.has(scope) || validateRoom(state.connectedRoom).length) return;
+      if (state?.mode !== "connected-room" || !state.isActive || !state.connectedRoom || runtime.locks.has(scope) || !roomValid) return;
       const wait = (runtime.cooldowns.get(scope) || 0) - Date.now();
       if (wait > 0) {
         timerRef.current = setTimeout(() => setRetry((n) => n + 1), wait);
@@ -1885,8 +2420,10 @@ PLAYER MATERIAL END
       }
       let progress = progressOf(state);
       const pending = pendingHostActions(state, sessionData?.roster, progress);
-      if (!pending.length) return;
-      if (Object.keys(progress.receipts || {}).length >= 2048) {
+      const receiptCount = Object.keys(progress.receipts || {}).length;
+      const prunable = receiptKeysToPrune(progress, state.teamProgress?.All?.connectedActions, state.attemptId);
+      if (!pending.length && !(receiptCount >= 2048 && prunable.length > 0)) return;
+      if (receiptCount >= 2048 && prunable.length === 0) {
         if (!runtime.errors.has(scope)) {
           runtime.errors.set(scope, "This room has reached its action limit. Restart it to continue.");
           runtime.emit();
@@ -1894,13 +2431,15 @@ PLAYER MATERIAL END
         return;
       }
       let patch = {};
-      for (const [uid, request] of pending.slice(0, 20)) {
-        const next = planRequest(state.connectedRoom, progress, request, uid, { attemptId: state.attemptId, active: state.isActive, paused: state.isPaused });
-        if (Object.keys(patch).length > 0 && Object.keys(patch).length + Object.keys(next).length > 50) break;
-        progress = mergeProgress(progress, next);
-        patch = { ...patch, ...next };
+      if (receiptCount < 2048) {
+        for (const [uid, request] of pending.slice(0, 20)) {
+          const next = planRequest(state.connectedRoom, progress, request, uid, { attemptId: state.attemptId, active: state.isActive, paused: state.isPaused, hintPolicy: state.hintPolicy });
+          if (Object.keys(patch).length > 0 && Object.keys(patch).length + Object.keys(next).length > 50) break;
+          progress = mergeProgress(progress, next);
+          patch = { ...patch, ...next };
+        }
       }
-      if (!Object.keys(patch).length) return;
+      if (!Object.keys(patch).length && prunable.length === 0) return;
       runtime.locks.add(scope);
       runtime.emit();
       (async () => {
@@ -1908,12 +2447,14 @@ PLAYER MATERIAL END
           const { fb, ref } = connection(appId, activeSessionCode);
           const update = scopedPatch(state, patch);
           const pruneLimit = Math.max(0, 55 - Object.keys(update).length);
-          if (typeof fb.deleteField === "function" && pruneLimit > 0) for (const id of receiptKeysToPrune(progressOf(state), state.teamProgress?.All?.connectedActions, state.attemptId).slice(0, pruneLimit)) {
+          if (typeof fb.deleteField === "function" && pruneLimit > 0) for (const id of prunable.slice(0, pruneLimit)) {
             update["escapeRoomState.teamProgress.All.connected." + state.attemptId + ".receipts." + id] = fb.deleteField();
           }
-          await fb.updateDoc(ref, update);
-          runtime.errors.delete(scope);
-          runtime.cooldowns.set(scope, Date.now() + 200);
+          if (Object.keys(update).length) {
+            await fb.updateDoc(ref, update);
+            runtime.errors.delete(scope);
+            runtime.cooldowns.set(scope, Date.now() + 200);
+          }
         } catch (_) {
           runtime.errors.set(scope, "Student actions are waiting for confirmation. Reconnecting\u2026");
           runtime.cooldowns.set(scope, Date.now() + 5e3);
@@ -1922,17 +2463,19 @@ PLAYER MATERIAL END
           runtime.emit();
         }
       })();
-    }, [scope, state, sessionData?.roster, retry]);
+    }, [scope, state, sessionData?.roster, retry, roomValid]);
     return null;
   }
   function ConnectedStudent({ sessionData, user, activeSessionCode, targetAppId, t }) {
     const state = sessionData?.escapeRoomState, room = state?.connectedRoom, progress = progressOf(state);
     const scope = targetAppId + ":" + activeSessionCode + ":" + state?.attemptId + ":" + user?.uid;
-    const [pending, setPending] = useState5(null), [sending, setSending] = useState5(false), [error, setError] = useState5(""), [notice, setNotice] = useState5(""), [joining, setJoining] = useState5(false), [slow, setSlow] = useState5(false), [recovered, setRecovered] = useState5(false);
+    const [pending, setPending] = useState5(null), [sending, setSending] = useState5(false), [error, setError] = useState5(""), [notice, setNotice] = useState5(""), [noticeTone, setNoticeTone] = useState5("info"), [joining, setJoining] = useState5(false), [slow, setSlow] = useState5(false), [recovered, setRecovered] = useState5(false);
     const scopeRef = useRef5(scope), pendingRef = useRef5(null), mounted = useRef5(true), joinRef = useRef5(false), sendRef = useRef5(null), overlayRef = useRef5(null);
     scopeRef.current = scope;
     const storageKey = "allo-connected-pending:" + scope, currentReceipt = matchingReceipt(progress, pending, user?.uid);
     const overlayOpen = Boolean(room && state?.mode === "connected-room" && state.isActive);
+    const invalid = useMemo2(() => room ? validateRoom(room) : ["missing"], [room]);
+    const inRoster = Boolean(user?.uid && sessionData?.roster?.[user.uid]);
     useEffect6(() => {
       mounted.current = true;
       return () => {
@@ -1967,6 +2510,7 @@ PLAYER MATERIAL END
           node.setAttribute("aria-hidden", "true");
           hiddenNodes.push({ node, hadInert, prevHidden });
         });
+        if (!overlay.contains(document.activeElement)) overlay.focus?.();
       }
       return () => {
         hiddenNodes.forEach(({ node, hadInert, prevHidden }) => {
@@ -1994,6 +2538,7 @@ PLAYER MATERIAL END
       setSending(false);
       setError("");
       setNotice("");
+      setNoticeTone("info");
       setSlow(false);
       setJoining(false);
       setRecovered(false);
@@ -2030,26 +2575,61 @@ PLAYER MATERIAL END
     };
     useEffect6(() => {
       if (state?.isActive && state?.mode === "connected-room" && state.teams?.[user?.uid] !== "All") join();
-    }, [scope, state?.isActive]);
+    }, [scope, state?.isActive, inRoster]);
     useEffect6(() => {
-      if (!pending || !currentReceipt || currentReceipt.uid !== user?.uid) return;
-      setNotice(tr8(t, "object_action_result", "{name}: {message}", { name: cerMd8().plain(room.nodes.find((n) => n.id === pending.nodeId)?.name || ""), message: roomStatus(t, currentReceipt.code) }));
-      setError("");
-      setPending(null);
-      pendingRef.current = null;
-      setSending(false);
-      setSlow(false);
-      try {
-        sessionStorage.removeItem(storageKey);
-      } catch (_) {
+      if (!pending) return;
+      if (currentReceipt && currentReceipt.uid === user?.uid) {
+        const targetNode = room?.nodes?.find((n) => n.id === pending.nodeId);
+        const diag = currentReceipt.code === "try-again" ? diagnosticFeedback(room, targetNode, pending.value) : "";
+        setNoticeTone(statusTone(currentReceipt.code));
+        setNotice(tr8(t, "object_action_result", "{name}: {message}", { name: cerMd8().plain(targetNode?.name || ""), message: roomStatus(t, currentReceipt.code, false, diag) }));
+        setError("");
+        setPending(null);
+        pendingRef.current = null;
+        setSending(false);
+        setSlow(false);
+        setRecovered(false);
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch (_) {
+        }
+        return;
       }
-    }, [pending?.requestId, currentReceipt, scope]);
+      if ((error || recovered) && !sending && progress?.solved?.[pending.nodeId] === true) {
+        const targetNode = room?.nodes?.find((n) => n.id === pending.nodeId);
+        setNoticeTone("success");
+        setNotice(tr8(t, "object_action_result", "{name}: {message}", { name: cerMd8().plain(targetNode?.name || ""), message: roomStatus(t, "already") }));
+        setError("");
+        setPending(null);
+        pendingRef.current = null;
+        setSlow(false);
+        setRecovered(false);
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch (_) {
+        }
+      }
+    }, [pending?.requestId, currentReceipt, progress?.solved?.[pending?.nodeId], error, recovered, sending, scope]);
     useEffect6(() => {
       if (!pending) return;
       setSlow(false);
       const timer = setTimeout(() => setSlow(true), 12e3);
       return () => clearTimeout(timer);
     }, [pending?.requestId]);
+    const cancelPending = () => {
+      if (sending) return;
+      pendingRef.current = null;
+      setPending(null);
+      setError("");
+      setSlow(false);
+      setRecovered(false);
+      setNoticeTone("info");
+      setNotice(tr8(t, "pending_cancelled", "Unsent action cleared. You can review your settings and try again."));
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch (_) {
+      }
+    };
     const transmit = async (request) => {
       if (!mounted.current || scopeRef.current !== scope || pendingRef.current?.requestId !== request.requestId || sendRef.current?.scope === scope && sendRef.current?.requestId === request.requestId) return;
       const started = scope, transmission = { scope, requestId: request.requestId };
@@ -2078,6 +2658,7 @@ PLAYER MATERIAL END
       pendingRef.current = request;
       setPending(request);
       setNotice("");
+      setNoticeTone("info");
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(request));
       } catch (_) {
@@ -2092,16 +2673,16 @@ PLAYER MATERIAL END
       }
     }, [scope, state?.isActive]);
     if (!room || state?.mode !== "connected-room" || !state.isActive) return null;
-    const invalid = validateRoom(room);
-    if (invalid.length) return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, className: "cer cer-overlay" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, /* @__PURE__ */ React8.createElement("p", { role: "alert" }, tr8(t, "invalid_room", "This room could not be opened. Ask the teacher to regenerate it."))));
+    if (invalid.length) return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, tabIndex: -1, className: "cer cer-overlay" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, /* @__PURE__ */ React8.createElement("p", { role: "alert" }, tr8(t, "invalid_room", "This room could not be opened. Ask the teacher to regenerate it."))));
     const joined = state.teams?.[user?.uid] === "All", atLimit = Object.keys(progress.receipts || {}).length >= 2048;
-    return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, className: "cer cer-overlay", role: "region", "aria-label": tr8(t, "live_room", "Collaborative escape room") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, atLimit && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert", role: "status" }, tr8(t, "action_limit", "This room has reached its action limit. Ask the teacher to restart it. Your team can still review its discoveries.")), !joined && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert" }, tr8(t, "joining", "Joining your team\u2026"), " ", /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: joining, onClick: join }, tr8(t, "retry_join", "Retry joining"))), state.isPaused && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert", role: "status" }, tr8(t, "paused", "Room paused. You can still inspect objects and read the journal. Your draft is kept.")), error && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), /* @__PURE__ */ React8.createElement(RoomView, { key: scope, workspaceKey: "allo-connected-workspace:" + scope, activityData: { actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, uid: user?.uid }, room, progress, onAction: action, pendingAction: pending ? { request: pending, sending, slow, error, needsRecovery: recovered && !samePendingRequest(state.teamProgress?.All?.connectedActions?.[user?.uid], pending), retryBlocked: sending || state.isPaused || atLimit, onRetry: () => transmit(pending) } : null, disabled: !joined || state.isPaused || atLimit, notice, t })));
+    return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, tabIndex: -1, className: "cer cer-overlay", role: "region", "aria-label": tr8(t, "live_room", "Collaborative escape room") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, atLimit && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-warn", role: "status" }, tr8(t, "action_limit", "This room has reached its action limit. Ask the teacher to restart it. Your team can still review its discoveries.")), !joined && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert" }, tr8(t, "joining", "Joining your team\u2026"), " ", /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: joining, onClick: join }, tr8(t, "retry_join", "Retry joining"))), state.isPaused && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-warn", role: "status" }, tr8(t, "paused", "Room paused. You can still inspect objects and read the journal. Your draft is kept.")), error && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), /* @__PURE__ */ React8.createElement(RoomView, { key: scope, workspaceKey: "allo-connected-workspace:" + scope, activityData: { actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, uid: user?.uid }, room, progress, onAction: action, pendingAction: pending ? { request: pending, sending, slow, error, needsRecovery: recovered && !samePendingRequest(state.teamProgress?.All?.connectedActions?.[user?.uid], pending), retryBlocked: sending || state.isPaused || atLimit, onRetry: () => transmit(pending), onCancel: cancelPending } : null, disabled: !joined || state.isPaused || atLimit, notice, noticeTone, hintPolicy: state.hintPolicy || "open", t })));
   }
   function ConnectedTeacher(props) {
     const { sessionData, activeSessionCode, appId, t } = props, md = cerMd8();
     const state = sessionData?.escapeRoomState, room = state?.connectedRoom, progress = progressOf(state);
-    const [busy, setBusy] = useState5(false), [error, setError] = useState5(""), [confirm, setConfirm] = useState5("");
+    const [busy, setBusy] = useState5(false), [error, setError] = useState5(""), [confirm, setConfirm] = useState5(""), [requestedSupport, setRequestedSupport] = useState5(null), [elapsedMin, setElapsedMin] = useState5(0);
     const busyRef = useRef5(false), scopeRef = useRef5(""), mountedRef = useRef5(true), confirmCancelRef = useRef5(null), confirmTriggerRef = useRef5(null);
+    const invalid = useMemo2(() => room ? validateRoom(room) : ["missing"], [room]);
     useEffect6(() => {
       mountedRef.current = true;
       return () => {
@@ -2115,6 +2696,16 @@ PLAYER MATERIAL END
         confirmTriggerRef.current = null;
       }
     }, [confirm]);
+    useEffect6(() => {
+      if (!state?.startedAt || !state?.isActive) {
+        setElapsedMin(0);
+        return void 0;
+      }
+      const updateElapsed = () => setElapsedMin(Math.max(0, Math.floor((Date.now() - state.startedAt) / 6e4)));
+      updateElapsed();
+      const timer = setInterval(updateElapsed, 3e4);
+      return () => clearInterval(timer);
+    }, [state?.startedAt, state?.isActive]);
     const scope = appId + ":" + activeSessionCode + ":" + state?.attemptId;
     scopeRef.current = scope;
     const hostError = useRuntimeError(scope);
@@ -2149,36 +2740,36 @@ PLAYER MATERIAL END
       }
     };
     if (!room || state?.mode !== "connected-room" || !state.isActive) return null;
-    const invalid = validateRoom(room);
     if (invalid.length) return /* @__PURE__ */ React8.createElement("div", { className: "cer cer-teacher" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("p", { role: "alert" }, tr8(t, "invalid_room", "This room could not be opened. Ask the teacher to regenerate it.")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: () => write({ "escapeRoomState.isActive": false }) }, tr8(t, "end", "End room")));
     const found = inventory(room, progress);
     const teacherPct = room.nodes.length ? Math.round(100 * found.length / room.nodes.length) : 0;
-    const teacherState = state.isPaused ? "paused" : complete(room, progress) ? "complete" : "live";
+    const isComplete = complete(room, progress);
+    const teacherState = state.isPaused ? "paused" : isComplete ? "complete" : "live";
     const waiting = pendingHostActions(state, sessionData?.roster, progress).length;
     const changeLifecycle = async (action) => {
       if (action === "restart") {
-        const next = createSession(room, state.hostId, sessionData.roster);
+        const next = createSession(room, state.hostId, sessionData.roster, { hintPolicy: state.hintPolicy || "open" });
         if (await write({ escapeRoomState: next }) && mountedRef.current) setConfirm("");
       }
       if (action === "end" && await write({ "escapeRoomState.isActive": false, "escapeRoomState.isPaused": false }) && mountedRef.current) setConfirm("");
     };
-    return /* @__PURE__ */ React8.createElement("section", { className: "cer cer-teacher", "aria-label": tr8(t, "teacher_controls", "Escape room teacher controls") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement(ConnectedHost, { ...props }), /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "teacher_intro", "Everyone investigates the same room. Discoveries and hints are shared."))), /* @__PURE__ */ React8.createElement("strong", { className: "cer-status-pill", "data-room-state": teacherState }, state.isPaused ? tr8(t, "paused_short", "Paused") : complete(room, progress) ? tr8(t, "complete", "Complete") : tr8(t, "live", "Live"))), /* @__PURE__ */ React8.createElement("p", { role: "status" }, tr8(t, "teacher_progress", "{count}/{total} discoveries \xB7 {waiting} actions awaiting confirmation", { count: found.length, total: room.nodes.length, waiting }), " (", teacherPct, "%)"), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": `${found.length} of ${room.nodes.length} discoveries (${teacherPct}%)` }, /* @__PURE__ */ React8.createElement("div", { style: { width: teacherPct + "%" } })), (error || hostError) && /* @__PURE__ */ React8.createElement("p", { role: "alert", className: "cer-alert cer-error" }, error || hostError), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => write({ "escapeRoomState.isPaused": !state.isPaused }) }, state.isPaused ? tr8(t, "resume", "Resume room") : tr8(t, "pause", "Pause room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
+    return /* @__PURE__ */ React8.createElement("section", { className: "cer cer-teacher", "aria-label": tr8(t, "teacher_controls", "Escape room teacher controls") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement(ConnectedHost, { ...props }), /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "teacher_intro", "Everyone investigates the same room. Discoveries and hints are shared."))), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("span", { className: "cer-status-pill", "data-elapsed-minutes": true }, tr8(t, "elapsed_time", "Elapsed: {min}m", { min: elapsedMin })), /* @__PURE__ */ React8.createElement("strong", { className: "cer-status-pill", "data-room-state": teacherState }, state.isPaused ? tr8(t, "paused_short", "Paused") : isComplete ? tr8(t, "complete", "Complete") : tr8(t, "live", "Live")))), /* @__PURE__ */ React8.createElement("p", { role: "status" }, tr8(t, "teacher_progress", "{count}/{total} discoveries \xB7 {waiting} actions awaiting confirmation", { count: found.length, total: room.nodes.length, waiting }), " (", teacherPct, "%)"), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": `${found.length} of ${room.nodes.length} discoveries (${teacherPct}%)` }, /* @__PURE__ */ React8.createElement("div", { style: { width: teacherPct + "%" } })), (error || hostError) && /* @__PURE__ */ React8.createElement("p", { role: "alert", className: "cer-alert cer-error" }, error || hostError), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => write({ "escapeRoomState.isPaused": !state.isPaused }) }, state.isPaused ? tr8(t, "resume", "Resume room") : tr8(t, "pause", "Pause room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
       confirmTriggerRef.current = event.currentTarget;
       setConfirm("restart");
     } }, tr8(t, "restart", "Restart this room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
       confirmTriggerRef.current = event.currentTarget;
       setConfirm("end");
-    } }, tr8(t, "end", "End room"))), confirm && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert", onKeyDown: (event) => {
+    } }, tr8(t, "end", "End room")), /* @__PURE__ */ React8.createElement("label", { style: { margin: 0, minWidth: 210 } }, /* @__PURE__ */ React8.createElement("span", { className: "sr-only" }, tr8(t, "live_hint_policy", "Live classroom hint policy")), /* @__PURE__ */ React8.createElement("select", { "data-teacher-hint-policy": true, "aria-label": tr8(t, "live_hint_policy", "Live classroom hint policy"), value: state.hintPolicy || "open", disabled: busy || runtime.locks.has(scope), onChange: (e) => write({ "escapeRoomState.hintPolicy": e.target.value }) }, /* @__PURE__ */ React8.createElement("option", { value: "after-try" }, tr8(t, "hint_policy_after_try", "Hints: After 1 try")), /* @__PURE__ */ React8.createElement("option", { value: "open" }, tr8(t, "hint_policy_open", "Hints: Students anytime")), /* @__PURE__ */ React8.createElement("option", { value: "teacher-only" }, tr8(t, "hint_policy_teacher_only", "Hints: Teacher only"))))), confirm && /* @__PURE__ */ React8.createElement("div", { className: "cer-alert", onKeyDown: (event) => {
       if (event.key === "Escape" && !busy && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
         event.preventDefault();
         event.stopPropagation();
         setConfirm("");
       }
-    } }, /* @__PURE__ */ React8.createElement("p", null, confirm === "restart" ? tr8(t, "restart_confirm", "Restart this room for everyone? Shared progress and hints will reset. The generated room stays the same.") : tr8(t, "end_confirm", "End this room for everyone and return to the lesson?")), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => changeLifecycle(confirm) }, confirm === "restart" ? tr8(t, "confirm_restart", "Restart for everyone") : tr8(t, "confirm_end", "End for everyone")), /* @__PURE__ */ React8.createElement("button", { ref: confirmCancelRef, type: "button", disabled: busy, onClick: () => setConfirm("") }, tr8(t, "cancel", "Cancel")))), /* @__PURE__ */ React8.createElement(TeamActivityBoard, { room, progress, actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, roster: sessionData.roster, t }), /* @__PURE__ */ React8.createElement("div", { className: "cer-layout" }, /* @__PURE__ */ React8.createElement("section", null, /* @__PURE__ */ React8.createElement("h3", null, tr8(t, "team_path", "Team discovery path")), room.areas.map((a) => {
+    } }, /* @__PURE__ */ React8.createElement("p", null, confirm === "restart" ? tr8(t, "restart_confirm", "Restart this room for everyone? Shared progress and hints will reset. The generated room stays the same.") : isComplete ? tr8(t, "end_confirm_complete", "End this room for everyone and return to the lesson? Students still viewing the debrief or writing a reflection will leave this screen.") : tr8(t, "end_confirm", "End this room for everyone and return to the lesson?")), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => changeLifecycle(confirm) }, confirm === "restart" ? tr8(t, "confirm_restart", "Restart for everyone") : tr8(t, "confirm_end", "End for everyone")), /* @__PURE__ */ React8.createElement("button", { ref: confirmCancelRef, type: "button", disabled: busy, onClick: () => setConfirm("") }, tr8(t, "cancel", "Cancel")))), /* @__PURE__ */ React8.createElement(TeamActivityBoard, { room, progress, actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, roster: sessionData.roster, onSelect: (nodeId) => setRequestedSupport({ nodeId, seq: Date.now() }), t }), /* @__PURE__ */ React8.createElement("div", { className: "cer-layout" }, /* @__PURE__ */ React8.createElement("section", null, /* @__PURE__ */ React8.createElement("h3", null, tr8(t, "team_path", "Team discovery path")), room.areas.map((a) => {
       const areaNodes = room.nodes.filter((n) => n.areaId === a.id);
       const areaSolved = areaNodes.filter((n) => progress.solved?.[n.id] === true).length;
-      return /* @__PURE__ */ React8.createElement("div", { key: a.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(a.name), " ", /* @__PURE__ */ React8.createElement("small", null, "(", areaSolved, "/", areaNodes.length, ")")), /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, areaNodes.map((n) => /* @__PURE__ */ React8.createElement("li", { key: n.id }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(n.name)), " \xB7 ", progress.solved?.[n.id] ? tr8(t, "complete", "Complete") : available(room, progress, n) ? tr8(t, "available", "Ready to investigate") : tr8(t, "needs_discoveries", "Needs discoveries"), " ", hintLevel(progress, n.id) > 0 && /* @__PURE__ */ React8.createElement("small", null, " \xB7 ", tr8(t, "hint_count", "{count}/3 hints shared", { count: hintLevel(progress, n.id) })), progress.assisted?.[n.id] && /* @__PURE__ */ React8.createElement("small", null, " \xB7 ", tr8(t, "teacher_assisted", "Completed with teacher support"))))));
-    })), /* @__PURE__ */ React8.createElement(TeacherSupport, { key: scope, room, progress, busy: busy || !!confirm || runtime.locks.has(scope), onWrite: (patch) => write(scopedPatch(state, patch)), t })), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "solutions", "Teacher clues and solutions")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("section", { key: n.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(n.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(n.instruction)), /* @__PURE__ */ React8.createElement("div", null, md.block(n.explanation || n.reward.text)), /* @__PURE__ */ React8.createElement("ol", null, n.hints.map((h, i) => /* @__PURE__ */ React8.createElement("li", { key: i }, md.inline(h))))))), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, teacher: true, t }));
+      return /* @__PURE__ */ React8.createElement("div", { key: a.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(a.name), " ", /* @__PURE__ */ React8.createElement("small", null, "(", areaSolved, "/", areaNodes.length, ")")), /* @__PURE__ */ React8.createElement("ul", { className: "cer-facts" }, areaNodes.map((n) => /* @__PURE__ */ React8.createElement("li", { key: n.id }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(n.name)), " \xB7 ", progress.solved?.[n.id] ? tr8(t, "complete", "Complete") : available(room, progress, n) ? tr8(t, "available", "Ready to investigate") : tr8(t, "needs_discoveries", "Needs discoveries"), " ", (Number(progress.attempts?.[n.id]) || 0) > 0 && /* @__PURE__ */ React8.createElement("small", null, " \xB7 ", tr8(t, "retries_count", "{count} retries", { count: progress.attempts[n.id] })), hintLevel(progress, n.id) > 0 && /* @__PURE__ */ React8.createElement("small", null, " \xB7 ", tr8(t, "hint_count", "{count}/3 hints shared", { count: hintLevel(progress, n.id) })), progress.assisted?.[n.id] && /* @__PURE__ */ React8.createElement("small", null, " \xB7 ", tr8(t, "teacher_assisted", "Completed with teacher support"))))));
+    })), /* @__PURE__ */ React8.createElement(TeacherSupport, { key: scope, room, progress, busy: busy || !!confirm || runtime.locks.has(scope), onWrite: (patch) => write(scopedPatch(state, patch)), requestedNode: requestedSupport, t })), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "solutions", "Teacher clues and solutions")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("section", { key: n.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(n.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(n.instruction)), /* @__PURE__ */ React8.createElement("p", { "data-teacher-solution-key": n.id }, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "answer_key_label", "Answer key: ")), md.inline(solutionSummary(room, n))), /* @__PURE__ */ React8.createElement("div", null, md.block(n.explanation || n.reward.text)), /* @__PURE__ */ React8.createElement("ol", null, n.hints.map((h, i) => /* @__PURE__ */ React8.createElement("li", { key: i }, md.inline(h))))))), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, teacher: true, t }));
   }
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.ConnectedEscapeRoomEngine = connected_escape_room_engine_exports;
@@ -2187,6 +2778,15 @@ PLAYER MATERIAL END
   window.AlloModules.ConnectedEscapeRoomStudent = ConnectedStudent;
   window.AlloModules.ConnectedEscapeRoomTeacher = ConnectedTeacher;
   window.AlloModules.ConnectedEscapeRoomHost = ConnectedHost;
+  window.AlloModules.ConnectedEscapeRoomQuality = {
+    auditRoomQuality,
+    balanceRoomOptionPositions,
+    diagnosticFeedback,
+    solutionSummary,
+    buildRetrievalCheck,
+    auditEscapeReflectionEvidence,
+    buildEscapeDebriefPortfolioHtml
+  };
   window.AlloModules.ConnectedEscapeRoomModule = true;
 })();
 

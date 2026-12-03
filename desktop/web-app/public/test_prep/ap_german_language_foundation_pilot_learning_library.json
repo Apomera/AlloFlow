@@ -8798,9 +8798,13 @@
         "ap-de-u1-009",
         "ap-de-u1-010",
         "ap-de-u1-011",
-        "ap-de-u1-012"
+        "ap-de-u1-012",
+        "ap-de-u1-221",
+        "ap-de-u1-222",
+        "ap-de-u1-223",
+        "ap-de-u1-224"
       ],
-      "recommendedAction": "Study 1.1-1.2 Modern DACH Households & Intergenerational Living, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 1.1-1.2 Modern DACH Households & Intergenerational Living, review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-02",
@@ -8814,9 +8818,11 @@
         "ap-de-u1-015",
         "ap-de-u1-016",
         "ap-de-u1-017",
-        "ap-de-u1-018"
+        "ap-de-u1-018",
+        "ap-de-u1-225",
+        "ap-de-u1-226"
       ],
-      "recommendedAction": "Study 1.3 Vereinskultur & Civic Volunteering (Ehrenamt), review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 1.3 Vereinskultur & Civic Volunteering (Ehrenamt), review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-03",
@@ -8836,9 +8842,14 @@
         "ap-de-u1-027",
         "ap-de-u1-028",
         "ap-de-u1-029",
-        "ap-de-u1-030"
+        "ap-de-u1-030",
+        "ap-de-u1-227",
+        "ap-de-u1-228",
+        "ap-de-u1-229",
+        "ap-de-u1-230",
+        "ap-de-u1-231"
       ],
-      "recommendedAction": "Study 1.4-1.5 Family Traditions, Elternzeit & Work-Family Policy, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 1.4-1.5 Family Traditions, Elternzeit & Work-Family Policy, review the DACH cultural matrices, and complete 17 aligned AP German items."
     },
     {
       "id": "ap-de-route-04",
@@ -8853,9 +8864,11 @@
         "ap-de-u1-034",
         "ap-de-u1-035",
         "ap-de-u1-036",
-        "ap-de-u1-037"
+        "ap-de-u1-037",
+        "ap-de-u1-232",
+        "ap-de-u1-233"
       ],
-      "recommendedAction": "Study 1.6 Formal (Sie) vs. Informal (du) Register & False Friends, review the DACH cultural matrices, and complete 7 aligned AP German items."
+      "recommendedAction": "Study 1.6 Formal (Sie) vs. Informal (du) Register & False Friends, review the DACH cultural matrices, and complete 9 aligned AP German items."
     },
     {
       "id": "ap-de-route-05",
@@ -8875,9 +8888,13 @@
         "ap-de-u2-046",
         "ap-de-u2-047",
         "ap-de-u2-048",
-        "ap-de-u2-049"
+        "ap-de-u2-049",
+        "ap-de-u2-234",
+        "ap-de-u2-235",
+        "ap-de-u2-236",
+        "ap-de-u2-237"
       ],
-      "recommendedAction": "Study 2.1 Pluricentric German: Hochdeutsch, Austrian & Swiss Varieties, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 2.1 Pluricentric German: Hochdeutsch, Austrian & Swiss Varieties, review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-06",
@@ -8891,9 +8908,11 @@
         "ap-de-u2-052",
         "ap-de-u2-053",
         "ap-de-u2-054",
-        "ap-de-u2-055"
+        "ap-de-u2-055",
+        "ap-de-u2-238",
+        "ap-de-u2-239"
       ],
-      "recommendedAction": "Study 2.2 Multilingualism, Anglizismen & Inclusive Language Debates, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 2.2 Multilingualism, Anglizismen & Inclusive Language Debates, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-07",
@@ -8913,9 +8932,14 @@
         "ap-de-u2-064",
         "ap-de-u2-065",
         "ap-de-u2-066",
-        "ap-de-u2-067"
+        "ap-de-u2-067",
+        "ap-de-u2-240",
+        "ap-de-u2-241",
+        "ap-de-u2-242",
+        "ap-de-u2-243",
+        "ap-de-u2-244"
       ],
-      "recommendedAction": "Study 2.3-2.4 Erinnerungskultur, Reunification & Migration Diversity, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 2.3-2.4 Erinnerungskultur, Reunification & Migration Diversity, review the DACH cultural matrices, and complete 17 aligned AP German items."
     },
     {
       "id": "ap-de-route-08",
@@ -8930,9 +8954,11 @@
         "ap-de-u2-071",
         "ap-de-u2-072",
         "ap-de-u2-073",
-        "ap-de-u2-074"
+        "ap-de-u2-074",
+        "ap-de-u2-245",
+        "ap-de-u2-246"
       ],
-      "recommendedAction": "Study 2.5-2.6 Youth Culture, Compound Nouns & Pragmatic Nuance, review the DACH cultural matrices, and complete 7 aligned AP German items."
+      "recommendedAction": "Study 2.5-2.6 Youth Culture, Compound Nouns & Pragmatic Nuance, review the DACH cultural matrices, and complete 9 aligned AP German items."
     },
     {
       "id": "ap-de-route-09",
@@ -8952,9 +8978,13 @@
         "ap-de-u3-083",
         "ap-de-u3-084",
         "ap-de-u3-085",
-        "ap-de-u3-086"
+        "ap-de-u3-086",
+        "ap-de-u3-247",
+        "ap-de-u3-248",
+        "ap-de-u3-249",
+        "ap-de-u3-250"
       ],
-      "recommendedAction": "Study 3.1 Architecture, Bauhaus & Historic Preservation (Denkmalschutz), review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 3.1 Architecture, Bauhaus & Historic Preservation (Denkmalschutz), review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-10",
@@ -8968,9 +8998,11 @@
         "ap-de-u3-089",
         "ap-de-u3-090",
         "ap-de-u3-091",
-        "ap-de-u3-092"
+        "ap-de-u3-092",
+        "ap-de-u3-251",
+        "ap-de-u3-252"
       ],
-      "recommendedAction": "Study 3.2 German-Language Literature & Contemporary Storytelling, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 3.2 German-Language Literature & Contemporary Storytelling, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-11",
@@ -8990,9 +9022,14 @@
         "ap-de-u3-101",
         "ap-de-u3-102",
         "ap-de-u3-103",
-        "ap-de-u3-104"
+        "ap-de-u3-104",
+        "ap-de-u3-253",
+        "ap-de-u3-254",
+        "ap-de-u3-255",
+        "ap-de-u3-256",
+        "ap-de-u3-257"
       ],
-      "recommendedAction": "Study 3.3-3.4 Public Cultural Funding, Cinema & Musical Heritage, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 3.3-3.4 Public Cultural Funding, Cinema & Musical Heritage, review the DACH cultural matrices, and complete 17 aligned AP German items."
     },
     {
       "id": "ap-de-route-12",
@@ -9007,9 +9044,11 @@
         "ap-de-u3-108",
         "ap-de-u3-109",
         "ap-de-u3-110",
-        "ap-de-u3-111"
+        "ap-de-u3-111",
+        "ap-de-u3-258",
+        "ap-de-u3-259"
       ],
-      "recommendedAction": "Study 3.5-3.6 Design, Sustainable Fashion & Konjunktiv Critique, review the DACH cultural matrices, and complete 7 aligned AP German items."
+      "recommendedAction": "Study 3.5-3.6 Design, Sustainable Fashion & Konjunktiv Critique, review the DACH cultural matrices, and complete 9 aligned AP German items."
     },
     {
       "id": "ap-de-route-13",
@@ -9029,9 +9068,13 @@
         "ap-de-u4-120",
         "ap-de-u4-121",
         "ap-de-u4-122",
-        "ap-de-u4-123"
+        "ap-de-u4-123",
+        "ap-de-u4-260",
+        "ap-de-u4-261",
+        "ap-de-u4-262",
+        "ap-de-u4-263"
       ],
-      "recommendedAction": "Study 4.1-4.2 Datenschutz, Digital Literacy & Digitalization Gaps, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 4.1-4.2 Datenschutz, Digital Literacy & Digitalization Gaps, review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-14",
@@ -9045,9 +9088,11 @@
         "ap-de-u4-126",
         "ap-de-u4-127",
         "ap-de-u4-128",
-        "ap-de-u4-129"
+        "ap-de-u4-129",
+        "ap-de-u4-264",
+        "ap-de-u4-265"
       ],
-      "recommendedAction": "Study 4.3 Medical Research & Public Health Innovation, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 4.3 Medical Research & Public Health Innovation, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-15",
@@ -9067,9 +9112,14 @@
         "ap-de-u4-138",
         "ap-de-u4-139",
         "ap-de-u4-140",
-        "ap-de-u4-141"
+        "ap-de-u4-141",
+        "ap-de-u4-266",
+        "ap-de-u4-267",
+        "ap-de-u4-268",
+        "ap-de-u4-269",
+        "ap-de-u4-270"
       ],
-      "recommendedAction": "Study 4.4 Artificial Intelligence, Industrie 4.0 & Bioethics, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 4.4 Artificial Intelligence, Industrie 4.0 & Bioethics, review the DACH cultural matrices, and complete 17 aligned AP German items."
     },
     {
       "id": "ap-de-route-16",
@@ -9084,9 +9134,11 @@
         "ap-de-u4-145",
         "ap-de-u4-146",
         "ap-de-u4-147",
-        "ap-de-u4-148"
+        "ap-de-u4-148",
+        "ap-de-u4-271",
+        "ap-de-u4-272"
       ],
-      "recommendedAction": "Study 4.5-4.6 Energiewende Mobility & Quantitative Data Reading, review the DACH cultural matrices, and complete 7 aligned AP German items."
+      "recommendedAction": "Study 4.5-4.6 Energiewende Mobility & Quantitative Data Reading, review the DACH cultural matrices, and complete 9 aligned AP German items."
     },
     {
       "id": "ap-de-route-17",
@@ -9106,9 +9158,13 @@
         "ap-de-u5-157",
         "ap-de-u5-158",
         "ap-de-u5-159",
-        "ap-de-u5-160"
+        "ap-de-u5-160",
+        "ap-de-u5-273",
+        "ap-de-u5-274",
+        "ap-de-u5-275",
+        "ap-de-u5-276"
       ],
-      "recommendedAction": "Study 5.1 Education Systems & Duale Ausbildung, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 5.1 Education Systems & Duale Ausbildung, review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-18",
@@ -9122,9 +9178,11 @@
         "ap-de-u5-163",
         "ap-de-u5-164",
         "ap-de-u5-165",
-        "ap-de-u5-166"
+        "ap-de-u5-166",
+        "ap-de-u5-277",
+        "ap-de-u5-278"
       ],
-      "recommendedAction": "Study 5.2-5.3 Housing Policy, Urban Planning & Culinary Culture, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 5.2-5.3 Housing Policy, Urban Planning & Culinary Culture, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-19",
@@ -9144,9 +9202,15 @@
         "ap-de-u5-175",
         "ap-de-u5-176",
         "ap-de-u5-177",
-        "ap-de-u5-178"
+        "ap-de-u5-178",
+        "ap-de-u5-279",
+        "ap-de-u5-280",
+        "ap-de-u5-281",
+        "ap-de-u5-282",
+        "ap-de-u5-283",
+        "ap-de-u5-284"
       ],
-      "recommendedAction": "Study 5.4-5.5 Leisure, Outdoor Culture, Health Care & Feierabend, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 5.4-5.5 Leisure, Outdoor Culture, Health Care & Feierabend, review the DACH cultural matrices, and complete 18 aligned AP German items."
     },
     {
       "id": "ap-de-route-20",
@@ -9160,9 +9224,11 @@
         "ap-de-u5-181",
         "ap-de-u5-182",
         "ap-de-u5-183",
-        "ap-de-u5-184"
+        "ap-de-u5-184",
+        "ap-de-u5-285",
+        "ap-de-u5-286"
       ],
-      "recommendedAction": "Study 5.6 Persuasive Argumentation, Passive Voice & Subordinating Syntax, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 5.6 Persuasive Argumentation, Passive Voice & Subordinating Syntax, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-21",
@@ -9182,9 +9248,13 @@
         "ap-de-u6-193",
         "ap-de-u6-194",
         "ap-de-u6-195",
-        "ap-de-u6-196"
+        "ap-de-u6-196",
+        "ap-de-u6-287",
+        "ap-de-u6-288",
+        "ap-de-u6-289",
+        "ap-de-u6-290"
       ],
-      "recommendedAction": "Study 6.1-6.2 Klimaschutz, Mülltrennung & Circular Economy, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 6.1-6.2 Klimaschutz, Mülltrennung & Circular Economy, review the DACH cultural matrices, and complete 16 aligned AP German items."
     },
     {
       "id": "ap-de-route-22",
@@ -9198,9 +9268,11 @@
         "ap-de-u6-199",
         "ap-de-u6-200",
         "ap-de-u6-201",
-        "ap-de-u6-202"
+        "ap-de-u6-202",
+        "ap-de-u6-291",
+        "ap-de-u6-292"
       ],
-      "recommendedAction": "Study 6.3 Social Market Economy, Fachkräftemangel & Fair Trade, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 6.3 Social Market Economy, Fachkräftemangel & Fair Trade, review the DACH cultural matrices, and complete 8 aligned AP German items."
     },
     {
       "id": "ap-de-route-23",
@@ -9220,9 +9292,15 @@
         "ap-de-u6-211",
         "ap-de-u6-212",
         "ap-de-u6-213",
-        "ap-de-u6-214"
+        "ap-de-u6-214",
+        "ap-de-u6-293",
+        "ap-de-u6-294",
+        "ap-de-u6-295",
+        "ap-de-u6-296",
+        "ap-de-u6-297",
+        "ap-de-u6-298"
       ],
-      "recommendedAction": "Study 6.4-6.5 Migration, Democratic Institutions & Press Freedom, review the DACH cultural matrices, and complete 12 aligned AP German items."
+      "recommendedAction": "Study 6.4-6.5 Migration, Democratic Institutions & Press Freedom, review the DACH cultural matrices, and complete 18 aligned AP German items."
     },
     {
       "id": "ap-de-route-24",
@@ -9236,9 +9314,11 @@
         "ap-de-u6-217",
         "ap-de-u6-218",
         "ap-de-u6-219",
-        "ap-de-u6-220"
+        "ap-de-u6-220",
+        "ap-de-u6-299",
+        "ap-de-u6-300"
       ],
-      "recommendedAction": "Study 6.6 Multi-Source Synthesis & Diplomatic/Editorial Register, review the DACH cultural matrices, and complete 6 aligned AP German items."
+      "recommendedAction": "Study 6.6 Multi-Source Synthesis & Diplomatic/Editorial Register, review the DACH cultural matrices, and complete 8 aligned AP German items."
     }
   ],
   "studySessionPlans": [
@@ -9248,11 +9328,11 @@
       "chapterId": "ap-de-ch-01",
       "title": "Session 1: Unit 1 — Families & Communities Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 1: Families in Different Societies (Familie und Gemeinschaft) across all 4 sections and 37 authentic German interpretive MCQs.",
+      "focus": "Master Unit 1: Families in Different Societies (Familie und Gemeinschaft) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 1: Families in Different Societies (Familie und Gemeinschaft) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 37 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9268,11 +9348,11 @@
       "chapterId": "ap-de-ch-02",
       "title": "Session 2: Unit 2 — Language & Cultural Identity Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 2: The Influence of Language and Culture on Identity (Sprache und Identität) across all 4 sections and 37 authentic German interpretive MCQs.",
+      "focus": "Master Unit 2: The Influence of Language and Culture on Identity (Sprache und Identität) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 2: The Influence of Language and Culture on Identity (Sprache und Identität) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 37 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9288,11 +9368,11 @@
       "chapterId": "ap-de-ch-03",
       "title": "Session 3: Unit 3 — Beauty & Aesthetics Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik) across all 4 sections and 37 authentic German interpretive MCQs.",
+      "focus": "Master Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 3: Influences of Beauty and Art (Schönheit und Ästhetik) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 37 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9308,11 +9388,11 @@
       "chapterId": "ap-de-ch-04",
       "title": "Session 4: Unit 4 — Science & Technology Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie) across all 4 sections and 37 authentic German interpretive MCQs.",
+      "focus": "Master Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 4: How Science and Technology Affect Our Lives (Naturwissenschaft und Technologie) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 37 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9328,11 +9408,11 @@
       "chapterId": "ap-de-ch-05",
       "title": "Session 5: Unit 5 — Quality of Life & Contemporary Society Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 5: Factors That Impact the Quality of Life (Alltag und Lebensqualität) across all 4 sections and 36 authentic German interpretive MCQs.",
+      "focus": "Master Unit 5: Factors That Impact the Quality of Life (Alltag und Lebensqualität) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 5: Factors That Impact the Quality of Life (Alltag und Lebensqualität) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 36 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9348,11 +9428,11 @@
       "chapterId": "ap-de-ch-06",
       "title": "Session 6: Unit 6 — Global & Environmental Challenges Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen) across all 4 sections and 36 authentic German interpretive MCQs.",
+      "focus": "Master Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen) across all 4 sections and 50 authentic German interpretive MCQs.",
       "steps": [
         "Read all 4 sections of Unit 6: Environmental, Political, and Societal Challenges (Globale Herausforderungen) and review the 4-node cultural concept diagram.",
         "Complete all 4 inline AP German knowledge checks without peeking at rationales.",
-        "Drill 36 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
+        "Drill 50 unit-aligned comprehension, cultural-perspective, and grammar-in-context items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -9608,7 +9688,20 @@
         "ap-de-u1-034",
         "ap-de-u1-035",
         "ap-de-u1-036",
-        "ap-de-u1-037"
+        "ap-de-u1-037",
+        "ap-de-u1-221",
+        "ap-de-u1-222",
+        "ap-de-u1-223",
+        "ap-de-u1-224",
+        "ap-de-u1-225",
+        "ap-de-u1-226",
+        "ap-de-u1-227",
+        "ap-de-u1-228",
+        "ap-de-u1-229",
+        "ap-de-u1-230",
+        "ap-de-u1-231",
+        "ap-de-u1-232",
+        "ap-de-u1-233"
       ],
       "officialWeightRange": "15%-18%"
     },
@@ -9660,7 +9753,20 @@
         "ap-de-u2-071",
         "ap-de-u2-072",
         "ap-de-u2-073",
-        "ap-de-u2-074"
+        "ap-de-u2-074",
+        "ap-de-u2-234",
+        "ap-de-u2-235",
+        "ap-de-u2-236",
+        "ap-de-u2-237",
+        "ap-de-u2-238",
+        "ap-de-u2-239",
+        "ap-de-u2-240",
+        "ap-de-u2-241",
+        "ap-de-u2-242",
+        "ap-de-u2-243",
+        "ap-de-u2-244",
+        "ap-de-u2-245",
+        "ap-de-u2-246"
       ],
       "officialWeightRange": "15%-18%"
     },
@@ -9712,7 +9818,20 @@
         "ap-de-u3-108",
         "ap-de-u3-109",
         "ap-de-u3-110",
-        "ap-de-u3-111"
+        "ap-de-u3-111",
+        "ap-de-u3-247",
+        "ap-de-u3-248",
+        "ap-de-u3-249",
+        "ap-de-u3-250",
+        "ap-de-u3-251",
+        "ap-de-u3-252",
+        "ap-de-u3-253",
+        "ap-de-u3-254",
+        "ap-de-u3-255",
+        "ap-de-u3-256",
+        "ap-de-u3-257",
+        "ap-de-u3-258",
+        "ap-de-u3-259"
       ],
       "officialWeightRange": "15%-18%"
     },
@@ -9764,7 +9883,20 @@
         "ap-de-u4-145",
         "ap-de-u4-146",
         "ap-de-u4-147",
-        "ap-de-u4-148"
+        "ap-de-u4-148",
+        "ap-de-u4-260",
+        "ap-de-u4-261",
+        "ap-de-u4-262",
+        "ap-de-u4-263",
+        "ap-de-u4-264",
+        "ap-de-u4-265",
+        "ap-de-u4-266",
+        "ap-de-u4-267",
+        "ap-de-u4-268",
+        "ap-de-u4-269",
+        "ap-de-u4-270",
+        "ap-de-u4-271",
+        "ap-de-u4-272"
       ],
       "officialWeightRange": "15%-18%"
     },
@@ -9815,7 +9947,21 @@
         "ap-de-u5-181",
         "ap-de-u5-182",
         "ap-de-u5-183",
-        "ap-de-u5-184"
+        "ap-de-u5-184",
+        "ap-de-u5-273",
+        "ap-de-u5-274",
+        "ap-de-u5-275",
+        "ap-de-u5-276",
+        "ap-de-u5-277",
+        "ap-de-u5-278",
+        "ap-de-u5-279",
+        "ap-de-u5-280",
+        "ap-de-u5-281",
+        "ap-de-u5-282",
+        "ap-de-u5-283",
+        "ap-de-u5-284",
+        "ap-de-u5-285",
+        "ap-de-u5-286"
       ],
       "officialWeightRange": "15%-18%"
     },
@@ -9866,7 +10012,21 @@
         "ap-de-u6-217",
         "ap-de-u6-218",
         "ap-de-u6-219",
-        "ap-de-u6-220"
+        "ap-de-u6-220",
+        "ap-de-u6-287",
+        "ap-de-u6-288",
+        "ap-de-u6-289",
+        "ap-de-u6-290",
+        "ap-de-u6-291",
+        "ap-de-u6-292",
+        "ap-de-u6-293",
+        "ap-de-u6-294",
+        "ap-de-u6-295",
+        "ap-de-u6-296",
+        "ap-de-u6-297",
+        "ap-de-u6-298",
+        "ap-de-u6-299",
+        "ap-de-u6-300"
       ],
       "officialWeightRange": "15%-18%"
     }
@@ -9960,7 +10120,8 @@
         "ap-de-u6-201",
         "ap-de-u6-206",
         "ap-de-u6-211",
-        "ap-de-u6-216"
+        "ap-de-u6-216",
+        "ap-de-u1-221"
       ]
     },
     {
@@ -10012,7 +10173,8 @@
         "ap-de-u6-202",
         "ap-de-u6-207",
         "ap-de-u6-212",
-        "ap-de-u6-217"
+        "ap-de-u6-217",
+        "ap-de-u1-222"
       ]
     },
     {
@@ -10064,7 +10226,8 @@
         "ap-de-u6-203",
         "ap-de-u6-208",
         "ap-de-u6-213",
-        "ap-de-u6-218"
+        "ap-de-u6-218",
+        "ap-de-u1-223"
       ]
     }
   ],

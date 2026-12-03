@@ -194,6 +194,7 @@
     { id: 'st_claim_evidence_write', source: 'choice', activity: 'tiered_writing', starterId: 'ela_claim_evidence_write', domain: 'Writing', gradeBand: 'Grades 6-8', label: 'Claim, Evidence & Reasoning Writing', summary: 'Tiered sentence frames and word bank for an evidence-based paragraph.', defaultMaxItems: 0 },
     { id: 'st_ecosystems_choice', source: 'choice', activity: 'choice_board', starterId: 'sci_ecosystems_choice', domain: 'Science', gradeBand: 'Grades 3-5', label: 'Ecosystems UDL Choice Board', summary: 'Student selects one of three equivalent ways to show ecosystem understanding.', defaultMaxItems: 0 },
     { id: 'st_story_elements_choice', source: 'choice', activity: 'choice_board', starterId: 'ela_story_elements_choice', domain: 'Literacy', gradeBand: 'Grades 3-5', label: 'Story Elements UDL Choice Board', summary: 'Show character, setting, and problem via sort, timeline, or frame response.', defaultMaxItems: 0 },
+    { id: 'st_civic_branches_choice', source: 'choice', activity: 'choice_board', starterId: 'ss_civic_branches_choice', domain: 'Social Studies', gradeBand: 'Grades 6-8', label: 'Branches of Government UDL Choice Board', summary: 'Choose sort, cloze, or writing frame to explain legislative, executive, and judicial powers.', defaultMaxItems: 0 },
     { id: 'st_maze_pond_g23', source: 'maze', activity: 'maze_reading', starterId: 'g2_3_pond_helpers', domain: 'Reading Fluency', gradeBand: 'Grades 2-3', label: 'Maze Reading: Busy Pond (6 blanks)', summary: 'Focused 6-blank contextual reading practice from The Busy Pond.', defaultMaxItems: 6 },
     { id: 'st_maze_monarch_g45', source: 'maze', activity: 'maze_reading', starterId: 'g4_5_monarch_journey', domain: 'Reading Fluency', gradeBand: 'Grades 4-5', label: 'Maze Reading: Monarch Journey (6 blanks)', summary: 'Focused 6-blank contextual reading practice on monarch migration.', defaultMaxItems: 6 },
     { id: 'st_maze_tides_g68', source: 'maze', activity: 'maze_reading', starterId: 'g6_8_tidal_clocks', domain: 'Reading Fluency', gradeBand: 'Grades 6-8', label: 'Maze Reading: Tidal Clocks (6 blanks)', summary: 'Focused 6-blank informational reading practice on ocean tides.', defaultMaxItems: 6 },
@@ -201,20 +202,29 @@
     { id: 'st_manip_frac_equiv_g4', source: 'manipulatives', activity: 'manip_fraction_bars', starterId: 'frac_equiv_g4', domain: 'Math Manipulatives', gradeBand: 'Grades 4-5', label: 'Equivalent Fractions Bars', summary: 'Shade interactive fraction bars to build and compare equivalent fractions.', defaultMaxItems: 0 },
     { id: 'st_manip_numline_g6', source: 'manipulatives', activity: 'manip_number_line', starterId: 'nl_integers_fracs_g6', domain: 'Math Manipulatives', gradeBand: 'Grades 5-6', label: 'Number Line Jumps & Integers', summary: 'Plot values and step across positive and negative numbers on a number line.', defaultMaxItems: 0 },
     { id: 'st_manip_balance_g6', source: 'manipulatives', activity: 'manip_balance_scale', starterId: 'bal_one_step_g6', domain: 'Math Manipulatives', gradeBand: 'Grades 6-7', label: 'One-Step Equations Balance Scale', summary: 'Keep both pans balanced to isolate x visually.', defaultMaxItems: 0 },
+    { id: 'st_manip_clock_g2', source: 'manipulatives', activity: 'manip_clock', starterId: 'clk_tell_time_g2', domain: 'Math Manipulatives', gradeBand: 'Grades 2-4', label: 'Clock & Elapsed Time', summary: 'Set analog clock hands and find elapsed time step by step.', defaultMaxItems: 0 },
+    { id: 'st_manip_area_model_g4', source: 'manipulatives', activity: 'manip_area_model', starterId: 'am_arrays_partial_g4', domain: 'Math Manipulatives', gradeBand: 'Grades 3-5', label: 'Area Model & Partial Products', summary: 'Partition rectangles to build partial products and connect multiplication to area.', defaultMaxItems: 0 },
     { id: 'st_stem_circuit_series', source: 'stemLab', activity: 'stem_circuit', starterId: 'circuit_series_basics', domain: 'STEM Lab', gradeBand: 'Grades 4-6', label: 'Series Circuit Exploration', summary: 'Wire a battery, switch, and bulbs in an interactive circuit simulator.', defaultMaxItems: 0 },
+    { id: 'st_stem_circuit_parallel', source: 'stemLab', activity: 'stem_circuit', starterId: 'circuit_parallel_lab', domain: 'STEM Lab', gradeBand: 'Grades 9-12', label: 'Parallel Circuits & Ohm Law', summary: 'Compare branch currents, switches, and resistance in a parallel circuit.', defaultMaxItems: 0 },
     { id: 'st_stem_data_plants', source: 'stemLab', activity: 'stem_data_explorer', starterId: 'data_plant_growth', domain: 'STEM Lab', gradeBand: 'Grades 3-5', label: 'Plant Growth Data Explorer', summary: 'Inspect real experiment data in an interactive bar chart and table.', defaultMaxItems: 0 },
+    { id: 'st_stem_data_ramps', source: 'stemLab', activity: 'stem_data_explorer', starterId: 'data_ramp_speed', domain: 'STEM Lab', gradeBand: 'Grades 6-8', label: 'Ramp Speed Data Explorer', summary: 'Compare median and range across ramp-height trials in an interactive chart.', defaultMaxItems: 0 },
     { id: 'st_stem_geom_area', source: 'stemLab', activity: 'stem_geometry_grid', starterId: 'geom_area_perimeter', domain: 'STEM Lab', gradeBand: 'Grades 4-6', label: 'Area & Perimeter Tile Grid', summary: 'Build rectangles with target area and perimeter on a live unit grid.', defaultMaxItems: 0 },
+    { id: 'st_stem_geom_angles', source: 'stemLab', activity: 'stem_geometry_grid', starterId: 'geom_angles_triangles', domain: 'STEM Lab', gradeBand: 'Grades 6-8', label: 'Angles & Triangles Geometry', summary: 'Classify acute, right, obtuse, and straight angles and solve triangle sums.', defaultMaxItems: 0 },
+    { id: 'st_stem_forces_lever', source: 'stemLab', activity: 'stem_forces_lever', starterId: 'forces_simple_machines', domain: 'STEM Lab', gradeBand: 'Grades 4-8', label: 'Forces, Levers & Simple Machines', summary: 'Balance weights and fulcrums to explore torque and mechanical advantage.', defaultMaxItems: 0 },
+    { id: 'st_stem_forces_torque', source: 'stemLab', activity: 'stem_forces_lever', starterId: 'forces_torque_ramps', domain: 'STEM Lab', gradeBand: 'Grades 6-12', label: 'Torque & Inclined Ramps', summary: 'Investigate lever torque equilibrium and inclined-plane mechanical advantage.', defaultMaxItems: 0 },
     { id: 'st_life_money', source: 'lifeSkills', activity: 'life_money', starterId: 'ls_money_change', domain: 'Life Skills', gradeBand: 'Grades 6-12', label: 'Making Change & Budgeting', summary: 'Count US bills and coins for exact pay, change, and a $12 grocery budget.', defaultMaxItems: 0 },
     { id: 'st_life_transit', source: 'lifeSkills', activity: 'life_transit', starterId: 'ls_transit_routes', domain: 'Life Skills', gradeBand: 'Grades 6-12', label: 'Transit & Schedule Reading', summary: 'Read departure tables, transfer platforms, and travel times.', defaultMaxItems: 0 },
     { id: 'st_life_kitchen', source: 'lifeSkills', activity: 'life_kitchen', starterId: 'ls_kitchen_safety', domain: 'Life Skills', gradeBand: 'Grades 6-12', label: 'Kitchen & Home Safety', summary: 'Practice safe stove, food handling, and home emergency routines.', defaultMaxItems: 0 },
     { id: 'st_life_laundry', source: 'lifeSkills', activity: 'life_laundry', starterId: 'ls_laundry_care', domain: 'Life Skills', gradeBand: 'Grades 6-12', label: 'Laundry Sorting & Care Tags', summary: 'Sort garments by color and care labels for safe washing and drying.', defaultMaxItems: 0 },
     { id: 'st_life_signs', source: 'lifeSkills', activity: 'life_signs', starterId: 'ls_community_signs', domain: 'Life Skills', gradeBand: 'Grades 4-12', label: 'Community & Safety Signs', summary: 'Identify exit, caution, and accessible route signs in community settings.', defaultMaxItems: 0 },
+    { id: 'st_life_calendar', source: 'lifeSkills', activity: 'life_calendar', starterId: 'ls_calendar_planning', domain: 'Life Skills', gradeBand: 'Grades 6-12', label: 'Calendar & Schedule Planning', summary: 'Check appointments, spot open slots, and plan leave-by times on a weekly calendar.', defaultMaxItems: 0 },
     { id: 'st_sel_first_then', source: 'sel', activity: 'sel_first_then', starterId: 'sel_first_then_routine', domain: 'Focus & UDL', gradeBand: 'Grades K-12', label: 'First-Then & Task Checklist', summary: 'Plan the work steps before diving into the unit.', defaultMaxItems: 0 },
     { id: 'st_sel_calm', source: 'sel', activity: 'sel_calm_toolkit', starterId: 'sel_calm_reset_cards', domain: 'Focus & UDL', gradeBand: 'Grades K-12', label: 'Private Calm Reset Cards', summary: 'Optional private breathing, grounding, and stretch cards between tasks.', defaultMaxItems: 0 },
     { id: 'st_sel_udl_reflect', source: 'sel', activity: 'sel_udl_reflect', starterId: 'sel_udl_goal_check', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Private UDL Reflection & Goal Check', summary: 'Wrap up by choosing which learning supports helped most (notes private by default).', defaultMaxItems: 0 },
+    { id: 'st_sel_task_chunks', source: 'sel', activity: 'sel_task_chunks', starterId: 'sel_task_chunks_routine', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Task Chunks & Step Breakdown', summary: 'Break a bigger assignment into calm, manageable steps with self-paced check-ins.', defaultMaxItems: 0 },
   ];
 
-  // 4 Curated Cross-Curricular Starter Unit Arcs.
+  // 7 Curated Cross-Curricular Starter Unit Arcs spanning Grades 2-12 and Transition.
   var STARTER_ARCS = [
     {
       id: 'arc_sci_lit_g35',
@@ -256,6 +266,36 @@
       adaptiveScaffold: true,
       stageIds: ['st_sel_first_then', 'st_life_money', 'st_life_transit', 'st_sel_calm'],
     },
+    {
+      id: 'arc_early_elem_g23',
+      gradeBand: 'Grades 2-3',
+      subject: 'Early Literacy & Math',
+      name: 'Grades 2-3 Reading, Place Value & Time Arc',
+      title: 'Reading, Place Value & Time Arc',
+      summary: 'Read a 6-blank Busy Pond passage, build numbers with Base-10 blocks, practice analog clocks, and wrap up with a calm reset card.',
+      adaptiveScaffold: true,
+      stageIds: ['st_maze_pond_g23', 'st_manip_base10_g2', 'st_manip_clock_g2', 'st_sel_calm'],
+    },
+    {
+      id: 'arc_stem_engineering_g58',
+      gradeBand: 'Grades 5-8',
+      subject: 'STEM Engineering',
+      name: 'Grades 5-8 Circuits, Levers & Angles Arc',
+      title: 'Circuits, Levers & Angles Arc',
+      summary: 'Wire a series circuit, balance simple-machine levers, classify geometric angles, and close with a private UDL support check.',
+      adaptiveScaffold: true,
+      stageIds: ['st_stem_circuit_series', 'st_stem_forces_lever', 'st_stem_geom_angles', 'st_sel_udl_reflect'],
+    },
+    {
+      id: 'arc_community_indep_g912',
+      gradeBand: 'Grades 9-12 / Transition',
+      subject: 'Community & Executive Function',
+      name: 'High School & Transition Independence Arc',
+      title: 'Community Independence & Focus Arc',
+      summary: 'Plan tasks in calm chunks, practice community signs, weekly calendars, and garment care sorting, and reflect on helpful supports.',
+      adaptiveScaffold: true,
+      stageIds: ['st_sel_task_chunks', 'st_life_signs', 'st_life_calendar', 'st_life_laundry', 'st_sel_udl_reflect'],
+    },
   ];
 
   function stageById(id) {
@@ -282,6 +322,7 @@
       stemLab: g.stemLab || root.AlloPacketStemLab || null,
       lifeSkills: g.lifeSkills || root.AlloPacketLifeSkills || null,
       sel: g.sel || root.AlloPacketSel || null,
+      aac: g.aac || root.AlloPacketAac || null,
     };
   }
 
@@ -301,18 +342,49 @@
     manip_fraction_bars: { source: 'manipulatives', domain: 'Math Manipulatives', badge: 'Math Manipulatives', label: 'Equivalent Fractions Bars', summary: 'Shade interactive fraction bars to build and compare equivalent fractions.', defaultStarterId: 'frac_equiv_g4' },
     manip_number_line: { source: 'manipulatives', domain: 'Math Manipulatives', badge: 'Math Manipulatives', label: 'Number Line Jumps & Integers', summary: 'Plot values and step across positive and negative numbers on a number line.', defaultStarterId: 'nl_integers_fracs_g6' },
     manip_balance_scale: { source: 'manipulatives', domain: 'Math Manipulatives', badge: 'Math Manipulatives', label: 'One-Step Equations Balance Scale', summary: 'Keep both pans balanced to isolate x visually.', defaultStarterId: 'bal_one_step_g6' },
+    manip_clock: { source: 'manipulatives', domain: 'Math Manipulatives', badge: 'Math Manipulatives', label: 'Clock & Elapsed Time', summary: 'Set analog clock hands and find elapsed time step by step.', defaultStarterId: 'clk_tell_time_g2' },
+    manip_area_model: { source: 'manipulatives', domain: 'Math Manipulatives', badge: 'Math Manipulatives', label: 'Area Model & Partial Products', summary: 'Partition rectangles to build partial products and connect multiplication to area.', defaultStarterId: 'am_arrays_partial_g4' },
     stem_circuit: { source: 'stemLab', domain: 'STEM Lab', badge: 'STEM Lab', label: 'Series Circuit Exploration', summary: 'Wire a battery, switch, and bulbs in an interactive circuit simulator.', defaultStarterId: 'circuit_series_basics' },
     stem_data_explorer: { source: 'stemLab', domain: 'STEM Lab', badge: 'STEM Lab', label: 'Plant Growth Data Explorer', summary: 'Inspect real experiment data in an interactive bar chart and table.', defaultStarterId: 'data_plant_growth' },
     stem_geometry_grid: { source: 'stemLab', domain: 'STEM Lab', badge: 'STEM Lab', label: 'Area & Perimeter Tile Grid', summary: 'Build rectangles with target area and perimeter on a live unit grid.', defaultStarterId: 'geom_area_perimeter' },
+    stem_forces_lever: { source: 'stemLab', domain: 'STEM Lab', badge: 'STEM Lab', label: 'Forces, Levers & Simple Machines', summary: 'Balance weights and fulcrums to explore torque and mechanical advantage.', defaultStarterId: 'forces_simple_machines' },
     life_money: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Making Change & Budgeting', summary: 'Count US bills and coins for exact pay, change, and budgeting.', defaultStarterId: 'ls_money_change' },
     life_transit: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Transit & Schedule Reading', summary: 'Read departure tables, transfer platforms, and travel times.', defaultStarterId: 'ls_transit_routes' },
     life_kitchen: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Kitchen & Home Safety', summary: 'Practice safe stove, food handling, and home emergency routines.', defaultStarterId: 'ls_kitchen_safety' },
     life_laundry: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Laundry Sorting & Care Tags', summary: 'Sort garments by color and care labels for safe washing and drying.', defaultStarterId: 'ls_laundry_care' },
     life_signs: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Community & Safety Signs', summary: 'Identify exit, caution, and accessible route signs in community settings.', defaultStarterId: 'ls_community_signs' },
+    life_calendar: { source: 'lifeSkills', domain: 'Life Skills', badge: 'Life Skills', label: 'Calendar & Schedule Planning', summary: 'Check appointments, spot open slots, and plan leave-by times on a weekly calendar.', defaultStarterId: 'ls_calendar_planning' },
     sel_first_then: { source: 'sel', domain: 'Focus & UDL', badge: 'Focus & UDL', label: 'First-Then & Task Checklist', summary: 'Plan the work steps before diving into the unit.', defaultStarterId: 'sel_first_then_routine' },
     sel_calm_toolkit: { source: 'sel', domain: 'Focus & UDL', badge: 'Focus & UDL', label: 'Private Calm Reset Cards', summary: 'Optional private breathing, grounding, and stretch cards between tasks.', defaultStarterId: 'sel_calm_reset_cards' },
     sel_udl_reflect: { source: 'sel', domain: 'Focus & UDL', badge: 'Focus & UDL', label: 'Private UDL Reflection & Goal Check', summary: 'Choose which learning supports helped most (notes private by default).', defaultStarterId: 'sel_udl_goal_check' },
+    sel_task_chunks: { source: 'sel', domain: 'Focus & UDL', badge: 'Focus & UDL', label: 'Task Chunks & Step Breakdown', summary: 'Break a bigger assignment into calm, manageable steps with self-paced check-ins.', defaultStarterId: 'sel_task_chunks_routine' },
+    aac_board: { source: 'aac', domain: 'AAC Boards', badge: 'AAC Boards', label: 'AAC Communication Board', summary: 'Tap core and fringe symbols to build and speak phrases offline.', defaultStarterId: '' },
+    read_along: { source: 'builtin', domain: 'Read-Along', badge: 'Read-Along', label: 'Read-Along Passage', summary: 'Read and listen to a passage with sentence highlighting and supports.', defaultStarterId: '' },
+    symbol_runner: { source: 'builtin', domain: 'Symbol Runner', badge: 'Symbol Runner', label: 'Symbol Runner', summary: 'Match spoken targets with symbols across offline runs.', defaultStarterId: '' },
+    math_rehearsal: { source: 'builtin', domain: 'Math Fact Practice', badge: 'Math Fact Practice', label: 'Math Fact Practice', summary: 'Guided math fact rehearsal with offline feedback.', defaultStarterId: '' },
+    math_ccc: { source: 'builtin', domain: 'Math Fact Practice', badge: 'Math Fact Practice', label: 'Cover-Copy-Compare Math', summary: 'Study, cover, write, and check math facts offline.', defaultStarterId: '' },
+    math_computation: { source: 'builtin', domain: 'Math Check', badge: 'Math Check', label: 'Math Computation', summary: 'Solve math facts offline.', defaultStarterId: '' },
+    missing_number: { source: 'builtin', domain: 'Math Check', badge: 'Math Check', label: 'Missing Number', summary: 'Find the missing number in a sequence.', defaultStarterId: '' },
+    quantity_discrimination: { source: 'builtin', domain: 'Math Check', badge: 'Math Check', label: 'Quantity Comparison', summary: 'Compare two numbers and choose the larger quantity.', defaultStarterId: '' },
+    vocab_meaning: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Meaning', summary: 'Match vocabulary words with their definitions.', defaultStarterId: '' },
+    vocab_word: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Word Match', summary: 'Choose the word that matches a meaning.', defaultStarterId: '' },
+    vocab_blank: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary in Context', summary: 'Pick the vocabulary word that fits a sentence.', defaultStarterId: '' },
+    vocab_picture: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Pictures', summary: 'Connect vocabulary words with offline pictures.', defaultStarterId: '' },
+    vocab_picture_word: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Picture to Word', summary: 'Choose the word that matches an offline picture.', defaultStarterId: '' },
   };
+
+  function resolveSourceForActivity(act) {
+    if (act === 'concept_sort' || act === 'sequence_order' || act === 'tiered_writing' || act === 'choice_board') return 'choice';
+    if (act === 'maze_reading') return 'maze';
+    if (/^manip_/.test(act)) return 'manipulatives';
+    if (/^stem_/.test(act)) return 'stemLab';
+    if (/^life_/.test(act)) return 'lifeSkills';
+    if (/^sel_/.test(act)) return 'sel';
+    if (act === 'aac_board') return 'aac';
+    if (/^(?:vocab_|math_|read_along$|symbol_runner$|missing_number$|quantity_discrimination$)/.test(act)) return 'builtin';
+    if (/^(?:isolation|blending|segmentation|counting|mapping|rhyming|sound_sort|missing_letter|word_families|word_scramble|spelling_bee|decoding|orthography|read_sentence|read_passage|sentence_match|letter_tracing|syllable_counting|syllable_blending|manipulation)$/.test(act)) return 'wordSounds';
+    return '';
+  }
 
   function describeActivity(activity) {
     var key = String(activity || '').trim();
@@ -338,6 +410,9 @@
       stemLab: 'STEM Lab',
       lifeSkills: 'Life Skills',
       sel: 'Focus & UDL',
+      aac: 'AAC Boards',
+      wordSounds: 'Word Sounds',
+      builtin: 'Packet Activity',
     };
     var dom = domainMap[src] || 'Activity';
     return {
@@ -349,16 +424,6 @@
       summary: '',
       defaultStarterId: '',
     };
-  }
-
-  function resolveSourceForActivity(act) {
-    if (act === 'concept_sort' || act === 'sequence_order' || act === 'tiered_writing' || act === 'choice_board') return 'choice';
-    if (act === 'maze_reading') return 'maze';
-    if (/^manip_/.test(act)) return 'manipulatives';
-    if (/^stem_/.test(act)) return 'stemLab';
-    if (/^life_/.test(act)) return 'lifeSkills';
-    if (/^sel_/.test(act)) return 'sel';
-    return '';
   }
 
   function buildStagePayload(spec, builders) {
@@ -486,6 +551,20 @@
         var sell = builders.sel.lessonFromSel({ starterId: starterId, activity: activity });
         items = clone(sell.blocks[0].items);
       }
+    } else if (source === 'aac') {
+      if (!builders.aac || !builders.aac.ADAPTERS || !builders.aac.ADAPTERS[activity]) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketAac.');
+      }
+      adapter = builders.aac.ADAPTERS[activity];
+      extraCss = builders.aac.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        items = clone(spec.items);
+      } else {
+        var aacl = builders.aac.lessonFromAac({ starterId: starterId || 'aac_core_3x4' });
+        items = clone(aacl.blocks[0].items);
+      }
+    } else if ((source === 'builtin' || source === 'wordSounds' || (spec && spec.importedPacket)) && Array.isArray(spec && spec.items) && spec.items.length) {
+      items = clone(spec.items);
     } else {
       throw new Error('Unsupported playlist stage activity: ' + activity);
     }
@@ -501,7 +580,7 @@
       activity: activity,
       starterId: starterId,
       domain: domain,
-      label: label || adapter.title || activity,
+      label: label || (adapter && adapter.title) || activity,
       summary: summary,
       maxItems: maxItems,
       items: items,
@@ -509,7 +588,162 @@
       adapter: adapter,
       extraCss: extraCss,
       extraLabels: extraLabels,
+      importedPacket: !!(spec && spec.importedPacket),
+      blocks: (spec && Array.isArray(spec.blocks) && spec.blocks.length) ? clone(spec.blocks) : null,
+      audio: (spec && spec.audio && typeof spec.audio === 'object') ? clone(spec.audio) : null,
+      images: (spec && spec.images && typeof spec.images === 'object') ? clone(spec.images) : null,
+      activityTitles: (spec && spec.activityTitles && typeof spec.activityTitles === 'object') ? clone(spec.activityTitles) : null,
+      extraMeta: (spec && spec.extraMeta && typeof spec.extraMeta === 'object') ? clone(spec.extraMeta) : null,
     };
+  }
+
+  function resolveActivityRuntime(activity, builders, loader) {
+    var src = resolveSourceForActivity(activity);
+    if (src === 'choice' && builders.sortWrite && builders.sortWrite.ADAPTERS && builders.sortWrite.ADAPTERS[activity]) {
+      return { source: 'choice', adapter: builders.sortWrite.ADAPTERS[activity], extraCss: builders.sortWrite.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'maze' && builders.maze && builders.maze.ADAPTERS && builders.maze.ADAPTERS[activity]) {
+      return { source: 'maze', adapter: builders.maze.ADAPTERS[activity], extraCss: builders.maze.EXTRA_CSS || '', extraLabels: builders.maze.MAZE_LABELS || null, needsWsCore: false };
+    }
+    if (src === 'manipulatives' && builders.manipulatives && builders.manipulatives.ADAPTERS && builders.manipulatives.ADAPTERS[activity]) {
+      return { source: 'manipulatives', adapter: builders.manipulatives.ADAPTERS[activity], extraCss: builders.manipulatives.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'stemLab' && builders.stemLab && builders.stemLab.ADAPTERS && builders.stemLab.ADAPTERS[activity]) {
+      return { source: 'stemLab', adapter: builders.stemLab.ADAPTERS[activity], extraCss: builders.stemLab.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'lifeSkills' && builders.lifeSkills && builders.lifeSkills.ADAPTERS && builders.lifeSkills.ADAPTERS[activity]) {
+      return { source: 'lifeSkills', adapter: builders.lifeSkills.ADAPTERS[activity], extraCss: builders.lifeSkills.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'sel' && builders.sel && builders.sel.ADAPTERS && builders.sel.ADAPTERS[activity]) {
+      return { source: 'sel', adapter: builders.sel.ADAPTERS[activity], extraCss: builders.sel.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'aac' && builders.aac && builders.aac.ADAPTERS && builders.aac.ADAPTERS[activity]) {
+      return { source: 'aac', adapter: builders.aac.ADAPTERS[activity], extraCss: builders.aac.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (loader && loader.CHECK_ADAPTERS && loader.CHECK_ADAPTERS[activity]) {
+      return { source: 'builtin', adapter: loader.CHECK_ADAPTERS[activity], extraCss: '', extraLabels: null, needsWsCore: false, isCheckAdapter: true };
+    }
+    if (loader && loader.ADAPTERS && loader.ADAPTERS[activity]) {
+      return { source: 'wordSounds', adapter: null, extraCss: '', extraLabels: null, needsWsCore: true, isBuiltinWs: true };
+    }
+    return null;
+  }
+
+  function rewriteMediaRefs(node, audioMap, imageMap, depth) {
+    if ((depth || 0) > 12 || node == null) return node;
+    if (typeof node === 'string') {
+      if (audioMap && Object.prototype.hasOwnProperty.call(audioMap, node)) return audioMap[node];
+      if (imageMap && Object.prototype.hasOwnProperty.call(imageMap, node)) return imageMap[node];
+      return node;
+    }
+    if (Array.isArray(node)) {
+      return node.map(function (el) { return rewriteMediaRefs(el, audioMap, imageMap, (depth || 0) + 1); });
+    }
+    if (typeof node === 'object') {
+      var out = {};
+      Object.keys(node).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        out[k] = rewriteMediaRefs(node[k], audioMap, imageMap, (depth || 0) + 1);
+      });
+      return out;
+    }
+    return node;
+  }
+
+  function cleanMediaMap(raw, prefixRe) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+      var v = raw[k];
+      if (typeof v === 'string' && prefixRe.test(v)) out[k] = v;
+    });
+    return out;
+  }
+
+  function importPacketAsStage(input, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var verify = o.verifyCore || root.AlloPacketVerify;
+    var fail = function (why) { return { ok: false, why: why }; };
+    if (!verify || typeof verify.readParts !== 'function') {
+      return fail('This page could not load the file reader. Load the page again.');
+    }
+    var parts = verify.readParts(input);
+    if (parts.refused === 'too_big') return fail('This file is larger than 60 MB.');
+    if (parts.refused === 'empty') return fail('This file is empty.');
+    if (parts.refused) return fail('This browser could not read that file.');
+    if (parts.kind === 'results') return fail('That is a student results file, not an activity packet. Open results on Add up results.');
+    if (!parts.ok || !parts.lesson) return fail('That file is not an AlloFlow packet (.html).');
+    var lesson = parts.lesson;
+    var blocks = (Array.isArray(lesson.blocks) ? lesson.blocks : []).filter(function (b) {
+      return b && typeof b === 'object' && b.activity && b.activity !== 'playlist_roadmap' && Array.isArray(b.items) && b.items.length > 0;
+    });
+    if (!blocks.length) return fail('That packet has no activity items to add.');
+    if (lesson.playlist && Array.isArray(lesson.playlist.stages) && lesson.playlist.stages.length >= MIN_STAGES) {
+      return fail('That file is already a Unit Playlist. Use Open a file I made at the top to edit it.');
+    }
+    var firstAct = String(blocks[0].activity || '');
+    if (firstAct === 'sound_check' || firstAct === 'word_reading_cat') {
+      return fail('Adaptive Sound Skills Check and Word Reading CAT use standalone branching engines and cannot be combined into a playlist.');
+    }
+    var primaryMeta = describeActivity(firstAct);
+    var totalItems = blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
+    var audio = cleanMediaMap(lesson.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i);
+    var images = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i);
+    var title = str(lesson.title || (parts.manifest && parts.manifest.title) || (primaryMeta && primaryMeta.label) || firstAct, 80);
+    var domain = (primaryMeta && primaryMeta.domain) || 'Imported Packet';
+    var extraMeta = {};
+    if (lesson.showLetters === true) extraMeta.showLetters = true;
+    if (lesson.glossary && typeof lesson.glossary === 'object') extraMeta.glossary = clone(lesson.glossary);
+    if (lesson.pos && typeof lesson.pos === 'object') extraMeta.pos = clone(lesson.pos);
+    if (lesson.feedback && typeof lesson.feedback === 'object') extraMeta.feedback = clone(lesson.feedback);
+
+    return {
+      ok: true,
+      needsWordSoundsCore: blocks.some(function (b) { return resolveSourceForActivity(b.activity) === 'wordSounds'; }),
+      needsAac: blocks.some(function (b) { return b.activity === 'aac_board'; }),
+      stage: {
+        stageId: '',
+        importedPacket: true,
+        source: blocks.length === 1 ? ((primaryMeta && primaryMeta.source) || 'imported') : 'imported',
+        activity: firstAct,
+        starterId: '',
+        domain: domain,
+        label: title,
+        summary: 'Imported packet (' + totalItems + (totalItems === 1 ? ' item' : ' items') + ')',
+        maxItems: 0,
+        items: clone(blocks[0].items),
+        blocks: blocks.map(function (b) { return { activity: String(b.activity), items: clone(b.items) }; }),
+        audio: audio,
+        images: images,
+        activityTitles: (lesson.activityTitles && typeof lesson.activityTitles === 'object') ? clone(lesson.activityTitles) : {},
+        extraMeta: extraMeta,
+      },
+    };
+  }
+
+  function mergeReadAloudClipsForSources(sourcesUsed, explicitClips) {
+    if (explicitClips && typeof explicitClips === 'object' && explicitClips.clips) return explicitClips;
+    var reg = root && root.AlloPacketReadAloudClips;
+    if (!reg || typeof reg !== 'object') return null;
+    var keyMap = { manipulatives: 'manipulatives', stemLab: 'stem_lab', lifeSkills: 'life_skills' };
+    var merged = { clips: {}, modes: {}, glue: [], voice: '', humanReviewed: false };
+    var count = 0;
+    (sourcesUsed || []).forEach(function (src) {
+      var rk = keyMap[src];
+      var store = rk && reg[rk];
+      if (!store || typeof store !== 'object' || !store.clips) return;
+      if (!merged.voice && store.voice) merged.voice = store.voice;
+      if (Array.isArray(store.glue)) store.glue.forEach(function (g) { if (merged.glue.indexOf(g) < 0) merged.glue.push(g); });
+      Object.keys(store.clips).forEach(function (k) {
+        if (!Object.prototype.hasOwnProperty.call(merged.clips, k)) {
+          merged.clips[k] = store.clips[k];
+          if (store.modes && store.modes[k]) merged.modes[k] = store.modes[k];
+          count++;
+        }
+      });
+    });
+    return count ? merged : null;
   }
 
   function normalizeGlossary(raw) {
@@ -522,7 +756,7 @@
       if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
-        if (/^(es|pt|fr|ar|vi|zh)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
+        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
           kept[lang] = str(map[lang], 180);
         }
       });
@@ -551,6 +785,7 @@
   function assemblePlaylist(options) {
     var cfg = options && typeof options === 'object' ? options : {};
     var builders = resolveBuilders(cfg.builders);
+    var loader = cfg.loader || (root && root.AlloWordSoundsTakeHome) || null;
     var resolved = resolveStageSpecs(cfg);
     var specs = resolved.specs;
     if (specs.length < MIN_STAGES || specs.length > MAX_STAGES) {
@@ -562,36 +797,82 @@
     var title = str(cfg.title || (resolved.arc && resolved.arc.title) || 'Unit Learning Playlist', 80);
 
     var homeLanguages = Array.isArray(cfg.homeLanguages)
-      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); })
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); })
       : [];
     var bilingualGlossary = normalizeGlossary(cfg.bilingualGlossary);
     var hasGlossary = Object.keys(bilingualGlossary).length > 0;
 
-    // Assign globally unique item IDs across stages and attach adaptive skill tags/hints.
+    // Assign globally unique item IDs across stages, namespace imported media, and attach adaptive skill tags/hints.
     var seenIds = Object.create(null);
     var stretchMap = {};
     var blocks = [];
     var stageMeta = [];
     var actCounts = Object.create(null);
+    var mergedAudio = {};
+    var mergedImages = {};
+    var mergedFeedback = { correct: [], retry: null };
+    var mergedReadAlongMeta = {};
+    var needsWsCore = false;
 
     builtStages.forEach(function (st) {
-      actCounts[st.activity] = (actCounts[st.activity] || 0) + 1;
+      var stBlocks = (st.blocks && st.blocks.length) ? st.blocks : [{ activity: st.activity, items: st.items }];
+      stBlocks.forEach(function (b) {
+        actCounts[b.activity] = (actCounts[b.activity] || 0) + 1;
+      });
     });
 
     builtStages.forEach(function (st, sIdx) {
-      var cleanItems = st.items.map(function (orig, iIdx) {
-        var it = clone(orig);
-        var rawId = str(it.id, 40) || (st.activity + '-' + (iIdx + 1));
-        if (seenIds[rawId]) rawId = 's' + (sIdx + 1) + '-' + rawId;
-        seenIds[rawId] = true;
-        it.id = rawId;
-        if (adaptiveOn) {
-          if (!it.skill && !it.skillTag) it.skill = st.activity;
-          if (!it.hint) it.hint = 'Re-read the prompt carefully and check each part of your answer before trying again.';
+      var audioMap = null;
+      var imageMap = null;
+      if (st.audio && Object.keys(st.audio).length) {
+        audioMap = Object.create(null);
+        Object.keys(st.audio).forEach(function (k) {
+          var nk = 'st' + (sIdx + 1) + '_' + k;
+          audioMap[k] = nk;
+          mergedAudio[nk] = st.audio[k];
+        });
+      }
+      if (st.images && Object.keys(st.images).length) {
+        imageMap = Object.create(null);
+        Object.keys(st.images).forEach(function (k) {
+          var nk = 'st' + (sIdx + 1) + '_' + k;
+          imageMap[k] = nk;
+          mergedImages[nk] = st.images[k];
+        });
+      }
+      if (st.extraMeta) {
+        if (st.extraMeta.showLetters) mergedReadAlongMeta.showLetters = true;
+        if (st.extraMeta.glossary && !mergedReadAlongMeta.glossary) mergedReadAlongMeta.glossary = clone(st.extraMeta.glossary);
+        if (st.extraMeta.pos && !mergedReadAlongMeta.pos) mergedReadAlongMeta.pos = clone(st.extraMeta.pos);
+        if (st.extraMeta.feedback && audioMap) {
+          if (Array.isArray(st.extraMeta.feedback.correct) && !mergedFeedback.correct.length) {
+            mergedFeedback.correct = st.extraMeta.feedback.correct.map(function (k) { return audioMap[k] || k; });
+          }
+          if (st.extraMeta.feedback.retry && !mergedFeedback.retry) {
+            mergedFeedback.retry = audioMap[st.extraMeta.feedback.retry] || st.extraMeta.feedback.retry;
+          }
         }
-        return it;
+      }
+
+      var stBlocks = (st.blocks && st.blocks.length) ? st.blocks : [{ activity: st.activity, items: st.items }];
+      var stageItemCount = 0;
+      stBlocks.forEach(function (b) {
+        var cleanItems = b.items.map(function (orig, iIdx) {
+          var it = (audioMap || imageMap) ? rewriteMediaRefs(clone(orig), audioMap, imageMap, 0) : clone(orig);
+          var rawId = str(it.id, 40) || (b.activity + '-' + (iIdx + 1));
+          if (seenIds[rawId]) rawId = 's' + (sIdx + 1) + '-' + rawId;
+          seenIds[rawId] = true;
+          it.id = rawId;
+          if (adaptiveOn) {
+            if (!it.skill && !it.skillTag) it.skill = b.activity;
+            if (!it.hint) it.hint = 'Re-read the prompt carefully and check each part of your answer before trying again.';
+          }
+          return it;
+        });
+        stageItemCount += cleanItems.length;
+        blocks.push({ activity: b.activity, items: cleanItems });
       });
-      blocks.push({ activity: st.activity, items: cleanItems });
+
       stageMeta.push({
         stageId: st.stageId,
         source: st.source,
@@ -601,7 +882,9 @@
         label: st.label,
         summary: st.summary || '',
         maxItems: st.maxItems,
-        itemCount: cleanItems.length,
+        itemCount: stageItemCount,
+        importedPacket: !!st.importedPacket,
+        blockCount: stBlocks.length,
       });
       if (adaptiveOn && Array.isArray(st.stretchItems) && st.stretchItems.length) {
         stretchMap[st.activity] = (stretchMap[st.activity] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
@@ -635,21 +918,34 @@
     var activityTitles = { playlist_roadmap: 'Unit Roadmap' };
 
     builtStages.forEach(function (st, sIdx) {
-      if (!extraAdapters[st.activity]) {
-        extraAdapters[st.activity] = st.adapter;
-      }
-      if (st.extraCss && !seenSources[st.source]) {
-        seenSources[st.source] = true;
-        cssParts.push(st.extraCss);
-      }
-      if (st.extraLabels) {
-        Object.assign(mergedLabels, st.extraLabels);
-      }
-      var stageHeading = actCounts[st.activity] === 1
-        ? ('Stage ' + (sIdx + 1) + ' of ' + builtStages.length + ': ' + st.label)
-        : (st.adapter.title || st.label);
-      activityTitles[st.activity] = stageHeading;
-      mergedLabels[st.activity + '_title'] = stageHeading;
+      var stBlocks = (st.blocks && st.blocks.length) ? st.blocks : [{ activity: st.activity, items: st.items }];
+      stBlocks.forEach(function (b) {
+        var act = b.activity;
+        var rt = st.adapter && act === st.activity
+          ? { source: st.source, adapter: st.adapter, extraCss: st.extraCss, extraLabels: st.extraLabels, needsWsCore: false }
+          : resolveActivityRuntime(act, builders, loader);
+        if (!rt) {
+          throw new Error('Playlist stage activity "' + act + '" is missing its required builder.');
+        }
+        if (rt.needsWsCore) needsWsCore = true;
+        if (rt.adapter && !extraAdapters[act]) {
+          extraAdapters[act] = rt.adapter;
+        }
+        if (rt.extraCss && !seenSources[rt.source]) {
+          seenSources[rt.source] = true;
+          cssParts.push(rt.extraCss);
+        } else if (rt.source && !seenSources[rt.source]) {
+          seenSources[rt.source] = true;
+        }
+        if (rt.extraLabels) {
+          Object.assign(mergedLabels, rt.extraLabels);
+        }
+        var stageHeading = actCounts[act] === 1
+          ? ('Stage ' + (sIdx + 1) + ' of ' + builtStages.length + ': ' + (stBlocks.length === 1 ? st.label : ((st.activityTitles && st.activityTitles[act]) || st.label)))
+          : ((st.activityTitles && st.activityTitles[act]) || (rt.adapter && rt.adapter.title) || st.label);
+        activityTitles[act] = stageHeading;
+        mergedLabels[act + '_title'] = stageHeading;
+      });
     });
 
     var introStages = stageMeta.map(function (m, i) { return (i + 1) + '. ' + m.label; }).join(' ');
@@ -677,15 +973,18 @@
       mode: 'practice',
       blocks: allBlocks,
       activityTitles: activityTitles,
-      audio: {},
-      images: {},
-      feedback: { correct: [], retry: null },
+      audio: mergedAudio,
+      images: mergedImages,
+      feedback: mergedFeedback,
       playlist: {
         version: VERSION,
         arcId: resolved.arc ? resolved.arc.id : '',
         stages: stageMeta,
       },
     };
+    if (mergedReadAlongMeta.showLetters) lesson.showLetters = true;
+    if (mergedReadAlongMeta.glossary) lesson.glossary = mergedReadAlongMeta.glossary;
+    if (mergedReadAlongMeta.pos) lesson.pos = mergedReadAlongMeta.pos;
     if (adaptiveOn) {
       lesson.adaptiveScaffold = { missThreshold: 2, streakThreshold: 4, maxReinforcements: 4 };
       if (Object.keys(stretchMap).length) lesson.stretchItems = stretchMap;
@@ -701,6 +1000,7 @@
       labels: mergedLabels,
       stages: stageMeta,
       sourcesUsed: Object.keys(seenSources),
+      needsWsCore: needsWsCore,
     };
   }
 
@@ -711,18 +1011,36 @@
   function buildPlaylistPacket(options) {
     var opts = options && typeof options === 'object' ? options : {};
     var loader = resolveLoader(opts.loader);
-    var assembled = assemblePlaylist(opts);
+    var builders = resolveBuilders(opts.builders);
+    var assembled = assemblePlaylist(Object.assign({}, opts, { loader: loader, builders: builders }));
     var lesson = assembled.lesson;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
     var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
     var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
+    var readAloudOn = opts.readAloud !== false;
+    var extraAdapters = Object.assign({}, assembled.extraAdapters);
+    var extraCss = assembled.extraCss;
+    if (readAloudOn && assembled.sourcesUsed.indexOf('choice') >= 0 && builders.choice && typeof builders.choice.wrapChoiceAdapters === 'function') {
+      var choiceMap = {};
+      ['concept_sort', 'sequence_order', 'tiered_writing', 'choice_board'].forEach(function (cid) {
+        if (extraAdapters[cid]) choiceMap[cid] = extraAdapters[cid];
+      });
+      if (Object.keys(choiceMap).length) {
+        Object.assign(extraAdapters, builders.choice.wrapChoiceAdapters(choiceMap, false));
+        if (builders.choice.READ_ALOUD_CSS) extraCss = extraCss + '\n' + builders.choice.READ_ALOUD_CSS;
+      }
+    }
+    var readAloudClips = readAloudOn ? mergeReadAloudClipsForSources(assembled.sourcesUsed, opts.readAloudClips) : null;
 
     var buildOpts = {
-      extraAdapters: assembled.extraAdapters,
-      extraCss: assembled.extraCss,
+      core: assembled.needsWsCore ? (opts.core || root.WS_CORE) : opts.core,
+      extraAdapters: extraAdapters,
+      extraCss: extraCss,
       labels: Object.assign({}, assembled.labels, opts.labels || {}),
       adaptiveScaffold: lesson.adaptiveScaffold || false,
+      readAloud: readAloudOn,
+      readAloudClips: readAloudClips || undefined,
       qrPublicKey: opts.qrPublicKey,
       qrCrypto: opts.qrCrypto,
       stationMode: opts.stationMode === true || lesson.stationMode === true,
@@ -785,22 +1103,43 @@
     }
     var stageBlocks = blocks.filter(function (b) { return b && b.activity !== 'playlist_roadmap' && Array.isArray(b.items); });
     var metaList = (lesson.playlist && Array.isArray(lesson.playlist.stages)) ? lesson.playlist.stages : [];
-    var stages = stageBlocks.map(function (b, idx) {
+    var lessonAudio = cleanMediaMap(lesson.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i);
+    var lessonImages = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i);
+    var stages = [];
+    var blockCursor = 0;
+    var stageCount = metaList.length || stageBlocks.length;
+    for (var idx = 0; idx < stageCount && blockCursor < stageBlocks.length; idx++) {
       var m = metaList[idx] || {};
+      var span = Math.max(1, Math.min(stageBlocks.length - blockCursor, Number(m.blockCount) || 1));
+      var slice = stageBlocks.slice(blockCursor, blockCursor + span);
+      blockCursor += span;
+      var b0 = slice[0];
       var cat = m.stageId ? stageById(m.stageId) : null;
-      var meta = describeActivity(b.activity);
-      return {
+      var meta = describeActivity(b0.activity);
+      var isImported = !!m.importedPacket || span > 1 || (resolveSourceForActivity(b0.activity) === 'builtin') || (resolveSourceForActivity(b0.activity) === 'wordSounds') || (resolveSourceForActivity(b0.activity) === 'aac');
+      var stObj = {
         stageId: m.stageId || (cat ? cat.id : ''),
-        source: m.source || (cat ? cat.source : '') || (meta ? meta.source : '') || resolveSourceForActivity(b.activity),
-        activity: b.activity,
+        source: m.source || (cat ? cat.source : '') || (meta ? meta.source : '') || resolveSourceForActivity(b0.activity),
+        activity: b0.activity,
         starterId: m.starterId || (cat ? cat.starterId : '') || (meta ? meta.defaultStarterId : ''),
         domain: m.domain || (cat ? cat.domain : '') || (meta ? meta.domain : ''),
-        label: str(m.label || (cat ? cat.label : '') || (meta ? meta.label : '') || b.activity, 80),
+        label: str(m.label || (cat ? cat.label : '') || (meta ? meta.label : '') || b0.activity, 80),
         summary: str(m.summary || (cat ? cat.summary : '') || (meta ? meta.summary : ''), 180),
         maxItems: (m.maxItems != null && m.maxItems !== '') ? Math.max(0, Math.floor(Number(m.maxItems) || 0)) : 0,
-        items: clone(b.items),
+        items: clone(b0.items),
       };
-    });
+      if (isImported) {
+        stObj.importedPacket = true;
+        stObj.blocks = slice.map(function (sb) { return { activity: sb.activity, items: clone(sb.items) }; });
+        var prefix = 'st' + (idx + 1) + '_';
+        var stAud = {}, stImg = {};
+        Object.keys(lessonAudio).forEach(function (k) { if (k.indexOf(prefix) === 0) stAud[k] = lessonAudio[k]; });
+        Object.keys(lessonImages).forEach(function (k) { if (k.indexOf(prefix) === 0) stImg[k] = lessonImages[k]; });
+        if (Object.keys(stAud).length) stObj.audio = stAud;
+        if (Object.keys(stImg).length) stObj.images = stImg;
+      }
+      stages.push(stObj);
+    }
     var homeLanguages = [];
     if (lesson.bilingual && Array.isArray(lesson.bilingual.codes)) {
       homeLanguages = lesson.bilingual.codes.map(function (c) { return String(c || '').toLowerCase(); }).filter(Boolean);
@@ -835,6 +1174,7 @@
     describeActivity: describeActivity,
     stageById: stageById,
     arcById: arcById,
+    importPacketAsStage: importPacketAsStage,
     lessonFromPlaylist: lessonFromPlaylist,
     buildPlaylistPacket: buildPlaylistPacket,
     readPlaylistPacket: readPlaylistPacket,

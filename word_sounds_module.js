@@ -131,6 +131,10 @@
       // Light theme only: in dark and high contrast the app theme's own colours must win.
       '.word-sounds-root:not(.theme-dark *):not(.theme-contrast *) .text-gray-400 { color: #6b7280 !important; }',
       '.word-sounds-root:not(.theme-dark *):not(.theme-contrast *) .text-slate-600 { color: #475569 !important; }',
+      '.word-sounds-root:not(.theme-dark *):not(.theme-contrast *) .text-slate-500 { color: #475569 !important; }',
+      '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .word-sounds-root > .bg-white { background-color: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-ink, #0f172a) !important; }',
+      '[data-reading-theme="dark"] .word-sounds-root .text-gray-400, [data-reading-theme="dark"] .word-sounds-root .text-slate-600, [data-reading-theme="dark"] .word-sounds-root .text-slate-500 { color: #cbd5e1 !important; }',
+      '[data-reading-theme="highContrast"] .word-sounds-root .text-gray-400, [data-reading-theme="highContrast"] .word-sounds-root .text-slate-600, [data-reading-theme="highContrast"] .word-sounds-root .text-slate-500 { color: #ffff00 !important; }',
       '/* Word Sounds celebration animations */',
       '@keyframes ws-confetti-fall { 0% { transform: translateY(-10px) rotate(0deg); opacity: 1; } 100% { transform: translateY(120px) rotate(720deg); opacity: 0; } }',
       '@keyframes ws-star-burst { 0% { transform: scale(0) rotate(0deg); opacity: 1; } 50% { transform: scale(1.5) rotate(180deg); opacity: 1; } 100% { transform: scale(0) rotate(360deg); opacity: 0; } }',
@@ -220,6 +224,7 @@
       // WCAG 2.2 AA: Scoped touch-action, explicit focus-visible rings, and forced-colors focus parity (never anchored to shared .fixed.inset-0).
       '.word-sounds-root button, .word-sounds-root input, .word-sounds-root select, .word-sounds-root textarea, .word-sounds-root [role="button"], .word-sounds-root [role="tab"], .word-sounds-minimized button { touch-action: manipulation; }',
       '.word-sounds-root button:focus-visible, .word-sounds-root input:focus-visible, .word-sounds-root select:focus-visible, .word-sounds-root textarea:focus-visible, .word-sounds-root [role="button"]:focus-visible, .word-sounds-root [role="tab"]:focus-visible, .word-sounds-root [tabindex]:focus-visible, .word-sounds-minimized button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+      '.theme-contrast .word-sounds-root :focus-visible, [data-reading-theme="highContrast"] .word-sounds-root :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
       '@media (forced-colors: active) { .word-sounds-root button:focus-visible, .word-sounds-root input:focus-visible, .word-sounds-root select:focus-visible, .word-sounds-root textarea:focus-visible, .word-sounds-root [role="button"]:focus-visible, .word-sounds-root [role="tab"]:focus-visible, .word-sounds-root [tabindex]:focus-visible, .word-sounds-minimized button:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     ].join('\n');
     document.head.appendChild(wsA11yStyle);
@@ -6246,6 +6251,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     previewEpoch.current += 1;
     previewController.current?.abort();
     if (audioRef.current) audioRef.current.pause();
+    try { if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     if (wordSoundsSyllableEditorPlayback?.owner === audioRef) wordSoundsSyllableEditorPlayback = null;
   }, [word, language]);
   const hearWord = async () => {
@@ -8316,7 +8322,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const handleRef = React.useRef(null);
       React.useEffect(() => () => { const handle = handleRef.current; if (handle && typeof handle.close === "function") handle.close(false); }, []);
       const lib = wsReadingLib();
-      if (!lib || typeof lib.openReadingSettings !== "function") return null;
+      const hasGlobal = typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function");
+      if ((!lib || typeof lib.openReadingSettings !== "function") && !hasGlobal) return null;
       const label = (typeof ts === "function" && ts("reading_settings.title")) || "Reading settings";
       return React.createElement("button", {
         type: "button",
@@ -8324,8 +8331,12 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         title: label,
         "aria-haspopup": "dialog",
         "data-ws-reading-settings": "true",
+        "data-help-key": "word_sounds_reading_settings",
         onClick: (event) => {
-          handleRef.current = lib.openReadingSettings({ opener: event.currentTarget, container: (typeof container === "function" ? container() : container) || undefined, t: ts });
+          const opts = { opener: event.currentTarget, container: (typeof container === "function" ? container() : container) || undefined, t: ts };
+          handleRef.current = (lib && typeof lib.openReadingSettings === "function")
+            ? lib.openReadingSettings(opts)
+            : window.__alloOpenReadingSettings(opts);
         },
         className,
       }, "Aa");
@@ -9245,8 +9256,31 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       });
       const [appDark, setAppDark] = React.useState(false);
       React.useLayoutEffect(() => {
-        const el = rootRef.current;
-        setAppDark(!!(el && typeof el.closest === "function" && el.closest(".theme-dark")));
+        const checkDark = () => {
+          const el = rootRef.current;
+          const rt = (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" && window.__alloReadingSettings.get()?.readingTheme) || "";
+          const rootTheme = (typeof document !== "undefined" && (document.documentElement.classList.contains("theme-dark") || document.documentElement.classList.contains("theme-contrast") || (document.body && (document.body.classList.contains("theme-dark") || document.body.classList.contains("theme-contrast"))))) || false;
+          setAppDark(Boolean(
+            rootTheme ||
+            rt === "dark" || rt === "highContrast" ||
+            (el && typeof el.closest === "function" && (el.closest(".theme-dark, .theme-contrast") || el.closest('[data-reading-theme="dark"], [data-reading-theme="highContrast"]')))
+          ));
+        };
+        checkDark();
+        if (typeof window === "undefined") return undefined;
+        window.addEventListener("alloflow:reading-settings-changed", checkDark);
+        let mo = null;
+        try {
+          if (typeof MutationObserver === "function" && document.body) {
+            mo = new MutationObserver(checkDark);
+            mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-reading-theme"] });
+            mo.observe(document.body, { attributes: true, attributeFilter: ["class", "data-reading-theme"] });
+          }
+        } catch (_) {}
+        return () => {
+          window.removeEventListener("alloflow:reading-settings-changed", checkDark);
+          if (mo) try { mo.disconnect(); } catch (_) {}
+        };
       }, []);
       const themeOf = (id) => WS_PRESENT_THEMES[id === "auto" ? (appDark ? "night" : "classic") : id] || WS_PRESENT_THEMES.classic;
       const themeId = look.theme === "auto" ? (appDark ? "night" : "classic") : look.theme;
@@ -10859,6 +10893,11 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const audioInstances = React.useRef(new Map());
       const preparedAudioInstances = React.useRef(new WeakSet());
       const isMountedRef = React.useRef(true);
+      const wsBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+      const wsBionicOn = wsBionicHookRef.current();
+      const wsBt = (text) => (wsBionicOn && typeof text === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function")
+        ? window.__alloBionicReact(text, { lang: wordSoundsLanguage || "English" })
+        : text;
       React.useEffect(() => {
         loadWordAudioBank();
       }, []);
@@ -11027,6 +11066,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           : [];
       const handleDialogKeyDown = (event, onEscape) => {
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
         if (event.key === "Escape" && typeof onEscape === "function") {
           event.preventDefault();
           event.stopPropagation();
@@ -12311,9 +12351,22 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         try { if (feedbackAudioRef.current) { feedbackAudioRef.current.pause(); feedbackAudioRef.current = null; } } catch (e) {}
         try { if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
         try { if (anchorReplayTimeoutRef.current) { clearTimeout(anchorReplayTimeoutRef.current); anchorReplayTimeoutRef.current = null; } } catch (e) {}
+        setIsPlayingAudio(false);
       }, []);
       // On unmount (tool closed), phonemes must not outlive the component.
       React.useEffect(function () { return function () { stopAllWordSoundsAudio(); }; }, [stopAllWordSoundsAudio]);
+      // On global mute, stop any active Word Sounds speech/audio immediately.
+      React.useEffect(function () {
+        if (typeof window === "undefined") return undefined;
+        const onMute = () => {
+          const muted = typeof window.__alloIsGlobalMuted === "function"
+            ? window.__alloIsGlobalMuted()
+            : !!(window.__alloMuted || window.__alloGlobalMute || window._alloGlobalMute);
+          if (muted) stopAllWordSoundsAudio();
+        };
+        window.addEventListener("alloflow-mute-changed", onMute);
+        return () => window.removeEventListener("alloflow-mute-changed", onMute);
+      }, [stopAllWordSoundsAudio]);
       // On minimize (component stays mounted but the tool is "not in use") stop
       // audio; re-enable playback when the tool is restored.
       React.useEffect(function () {
@@ -14840,6 +14893,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
               className:
                 "bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto p-8 text-center border-4 border-violet-200",
             },
+            /*#__PURE__*/ React.createElement(
+              "div",
+              { className: "flex justify-end mb-1" },
+              React.createElement(WsReadingSettingsButton, {
+                ts,
+                container: () => probeResultsDialogRef.current,
+                className: "flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-300 bg-white px-2 text-base font-black text-slate-800 hover:bg-slate-100 transition-colors",
+              }),
+            ),
             /*#__PURE__*/ React.createElement(
               "div",
               { className: "text-4xl mb-3", "aria-hidden": "true" },
@@ -22757,18 +22819,21 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               /*#__PURE__*/ React.createElement(
             "p",
             { className: "text-slate-600" },
-            ts(`word_sounds.${wordSoundsActivity}_prompt`) ||
-              (wordSoundsActivity === "syllable_counting"
-                ? "How many syllables do you hear? Clap for each one"
-                : wordSoundsActivity === "syllable_blending"
-                  ? "Listen to the syllables and blend them together"
-                  : ""),
+            wsBt(
+              ts(`word_sounds.${wordSoundsActivity}_prompt`) ||
+                (wordSoundsActivity === "syllable_counting"
+                  ? "How many syllables do you hear? Clap for each one"
+                  : wordSoundsActivity === "syllable_blending"
+                    ? "Listen to the syllables and blend them together"
+                    : ""),
+            ),
           ),
               /*#__PURE__*/ React.createElement(
             "button",
             { type: "button",
               "aria-label": t("common.read_instructions"),
               onClick: () => {
+                if (isPlayingAudio) { stopAllWordSoundsAudio(); return; }
                 const instKeyMap = {
                   orthography: "inst_spelling_bee",
                   spelling_bee: "inst_spelling_bee",
@@ -27080,6 +27145,15 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               { className: "p-8 text-center" },
               /*#__PURE__*/ React.createElement(
                 "div",
+                { className: "flex justify-end mb-1" },
+                React.createElement(WsReadingSettingsButton, {
+                  ts,
+                  container: () => sessionCompleteDialogRef.current,
+                  className: "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 px-2 text-base font-black text-white hover:bg-white/20 transition-colors",
+                }),
+              ),
+              /*#__PURE__*/ React.createElement(
+                "div",
                 { className: "text-6xl mb-4 animate-bounce motion-reduce:animate-none", "aria-hidden": "true" },
                 accuracy >= 90
                   ? "🏆"
@@ -27105,20 +27179,22 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               ),
               /*#__PURE__*/ React.createElement(
                 "p",
-                { className: "text-white/70" },
-                isParentMode
-                  ? ts("word_sounds.parent_summary", { total: wordSoundsScore.total }) || `Your child practiced ${wordSoundsScore.total} word${wordSoundsScore.total === 1 ? "" : "s"} today \u2014 share this summary with their teacher!`
-                  : (accuracy >= 90
-                    ? ts("word_sounds.session_msg_outstanding") ||
-                    "Outstanding work! You're a phonics champion!"
-                    : accuracy >= 70
-                      ? ts("word_sounds.session_msg_great") ||
-                      "Great job with this activity!"
-                      : accuracy >= 50
-                        ? ts("word_sounds.session_msg_good") ||
-                        "Good effort! Keep practicing!"
-                        : ts("word_sounds.session_msg_nice") ||
-                        "Nice try! Every practice makes you stronger!"),
+                { className: "text-violet-100" },
+                wsBt(
+                  isParentMode
+                    ? ts("word_sounds.parent_summary", { total: wordSoundsScore.total }) || `Your child practiced ${wordSoundsScore.total} word${wordSoundsScore.total === 1 ? "" : "s"} today \u2014 share this summary with their teacher!`
+                    : (accuracy >= 90
+                      ? ts("word_sounds.session_msg_outstanding") ||
+                      "Outstanding work! You're a phonics champion!"
+                      : accuracy >= 70
+                        ? ts("word_sounds.session_msg_great") ||
+                        "Great job with this activity!"
+                        : accuracy >= 50
+                          ? ts("word_sounds.session_msg_good") ||
+                          "Good effort! Keep practicing!"
+                          : ts("word_sounds.session_msg_nice") ||
+                          "Nice try! Every practice makes you stronger!"),
+                ),
               ),
               wordSoundsLevel > 1 &&
                 /*#__PURE__*/ React.createElement(
@@ -28093,6 +28169,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 /*#__PURE__*/ React.createElement(
                   "button",
                   { type: "button",
+                    "data-help-key": "word_sounds_mic_toggle",
                     "aria-label": t("common.voice_input"),
                     onClick: toggleMicInputMode,
                     "aria-pressed": useMicInput,
@@ -28130,6 +28207,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 /*#__PURE__*/ React.createElement(
                   "button",
                   { type: "button",
+                    "data-help-key": "word_sounds_letter_hints",
                     onClick: () => {
                       if (!isProbeMode) setShowLetterHints((prev) => !prev);
                     },
@@ -28211,6 +28289,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 /*#__PURE__*/ React.createElement(
                   "button",
                   { type: "button",
+                    "data-help-key": "word_sounds_instructions_toggle",
                     onClick: () => setPlayInstructions((prev) => !prev),
                     className: `flex items-center gap-1 px-3 py-1 rounded-full border transition-all text-xs font-bold ${playInstructions ? "bg-indigo-100 border-indigo-200 text-indigo-700" : "bg-white/10 border-white/30 text-white/70"}`,
                     title: playInstructions
@@ -28242,6 +28321,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   /*#__PURE__*/ React.createElement(
                   "select",
                   {
+                    "data-help-key": "word_sounds_difficulty",
                     "aria-label": ts("word_sounds.difficulty") || "Difficulty",
                     title: ts("word_sounds.difficulty") || "Difficulty",
                     value: wordSoundsDifficulty || "auto",
@@ -28289,6 +28369,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     "\uD83D\uDC22",
                   ),
                   /*#__PURE__*/ React.createElement("input", {
+                    "data-help-key": "word_sounds_speed",
                     "aria-label": ts("word_sounds.tts_speed") || "Speech Speed",
                     "aria-valuetext": ttsSpeed + "x",
                     type: "range",
@@ -28319,7 +28400,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 !isFixedForm &&
                 /*#__PURE__*/ React.createElement(
                   "label",
-                  { className: "flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs", "data-testid": "ws-sound-space" },
+                  { className: "flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs", "data-testid": "ws-sound-space", "data-help-key": "word_sounds_sound_spacing" },
                   /*#__PURE__*/ React.createElement("span", null, ts("word_sounds.take_home_player_tools_sounds") || "Space between sounds"),
                   /*#__PURE__*/ React.createElement(
                     "select",
@@ -28422,6 +28503,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               className:
                 inPanel ? "rounded-xl bg-white p-2" : "border-b border-slate-200 px-4 py-3 overflow-x-auto",
               "data-ws-activity-tabs": "true",
+              "data-help-key": "word_sounds_activity_tabs",
               onClick: inPanel ? () => setStudentMoreOpen(false) : undefined,
             },
               /*#__PURE__*/ React.createElement(
@@ -28501,6 +28583,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 /*#__PURE__*/ React.createElement(
                 "button",
                 { type: "button",
+                  "data-help-key": "word_sounds_aac_toggle",
                   onClick: () => setAacMode((prev) => !prev),
                   "aria-pressed": !!aacMode,
                   "aria-label": aacMode
@@ -28608,6 +28691,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               type: "button",
               id: "ws-student-more-button",
               "data-ws-student-more": "true",
+              "data-help-key": "word_sounds_student_more",
               "aria-expanded": studentMoreOpen,
               "aria-controls": "ws-student-more-panel",
               "aria-label": ts("word_sounds.student_more") || "More",
@@ -28638,6 +28722,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               { className: "flex flex-wrap items-center gap-2" },
               React.createElement(WsReadingSettingsButton, {
                 ts,
+                container: () => modalRef.current,
                 className: "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 px-2 text-base font-black text-white hover:bg-white/20 transition-colors" + studentHeaderFocusRing,
               }),
               React.createElement(
@@ -28703,7 +28788,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     wsMascotGroup(feedbackMascot, (wordSoundsScore.streak || 0) >= 10 ? "win" : (wordSoundsScore.streak || 0) >= 3 ? "combo" : "wow", studentScreen ? 32 : 48, "-ws-feedback"))
                   : "🎉 ")
                 : "💡 ",
-              wordSoundsFeedback.message,
+              wsBt(wordSoundsFeedback.message),
             ),
           audioNotice &&
             React.createElement(
@@ -28714,14 +28799,14 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 className: (studentScreen ? "ws-stu-banner " : "p-3 ") +
                   "rounded-xl text-center text-sm font-semibold bg-amber-50 text-amber-800 border-2 border-amber-200 flex flex-wrap items-center justify-center gap-3",
               },
-              React.createElement("span", null, "🔇 " + audioNotice),
+              React.createElement("span", null, "🔇 ", wsBt(audioNotice)),
               React.createElement(
                 "button",
                 {
                   type: "button",
                   onClick: retryLastAudio,
                   className: (studentScreen ? "min-h-11 " : "") +
-                    "px-3 py-1 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-400",
+                    "px-3 py-1 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-800 focus-visible:ring-2 focus-visible:ring-amber-400",
                 },
                 ts("word_sounds.audio_retry") || "🔊 Try again",
               ),
@@ -28756,6 +28841,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             handleDialogKeyDown(event, closeSessionDialog);
           },
           "data-ws-student-screen": studentScreen ? "true" : undefined,
+          "data-help-key": "word_sounds_practice_modal",
         },
         stopConfirmDialog,
         /*#__PURE__*/ React.createElement(
@@ -28918,8 +29004,9 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               ),
               /*#__PURE__*/ React.createElement(WsReadingSettingsButton, {
                 ts,
+                container: () => modalRef.current,
                 className:
-                  "ms-auto me-1 flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-base font-black text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700",
+                  "ms-auto me-1 flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-base font-black text-white hover:bg-white/20 transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700",
               }),
               /*#__PURE__*/ React.createElement(
                 "button",
@@ -29054,6 +29141,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     type: "button",
                     onClick: startPresenting,
                     "data-ws-present-open": "true",
+                    "data-help-key": "word_sounds_present_mode",
                     className:
                       "flex items-center gap-1 min-h-11 whitespace-nowrap px-3 py-1.5 bg-white text-violet-800 rounded-full text-sm font-bold hover:bg-violet-50 transition-colors shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700",
                   },
@@ -29073,6 +29161,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   /*#__PURE__*/ React.createElement(
                   "button",
                   { type: "button",
+                    "data-help-key": "word_sounds_review_words",
                     "aria-label": t("common.review_and_edit_word_list"),
                     onClick: () => setShowReviewPanel(true),
                     className:
@@ -29092,6 +29181,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                    {
                      id: "word-sounds-di-script-open",
                      type: "button",
+                    "data-help-key": "word_sounds_lesson_script",
                     "aria-label": ts("word_sounds.di_script_open") || "Open the lesson script",
                     onClick: handleOpenDiScript,
                     disabled: diScriptState === "loading",
@@ -29118,6 +29208,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                       "aria-expanded": shareMenuOpen,
                       "aria-controls": "ws-share-menu",
                       "data-ws-share-open": "true",
+                      "data-help-key": "word_sounds_print_share",
                       onClick: () => setShareMenuOpen((open) => !open),
                       onKeyDown: (event) => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setShareMenuOpen(true); } },
                       className:
@@ -29201,7 +29292,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     try { localStorage.removeItem("alloGardenPhonicsWords"); } catch (e3) {}
                     if (addToast) addToast("🌱 Garden words loaded! Activities will use the student\u2019s vocabulary.", "success");
                   },
-                  className: "px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap"
+                  className: "px-4 py-2 min-h-11 bg-emerald-700 text-white rounded-lg text-sm font-bold hover:bg-emerald-800 transition-colors whitespace-nowrap"
                 }, ts("word_sounds.use_garden_words") || "📖 Use Garden Words"),
                 React.createElement("button", {
                   type: "button",
@@ -29283,7 +29374,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     /*#__PURE__*/ React.createElement(
                     "span",
                     { className: "ml-1 opacity-80" },
-                    ts("word_sounds.ai_gen_fallback") || "Using basic data.",
+                    ts("word_sounds.ai_gen_fallback") || "Using offline word data.",
                   ),
                 ),
               ),
@@ -29328,9 +29419,9 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   ts: ts,
                 })
                 : null,
-              isTeacherMode && wordSoundsDifficulty === "auto" && React.createElement("p", { className: "mx-auto mb-4 max-w-2xl text-center text-xs text-slate-700" }, ts("word_sounds.adaptive_evidence", { count: adaptiveDifficulty.items, words: adaptiveDifficulty.distinctWords }) || `Current activity and support: ${adaptiveDifficulty.items} recent responses across ${adaptiveDifficulty.distinctWords} words. Difficulty moves one step after sustained practice.`,
+              isTeacherMode && wordSoundsDifficulty === "auto" && React.createElement("p", { className: "mx-auto mb-4 max-w-2xl text-center text-xs text-slate-700" }, wsBt(ts("word_sounds.adaptive_evidence", { count: adaptiveDifficulty.items, words: adaptiveDifficulty.distinctWords }) || `Current activity and support: ${adaptiveDifficulty.items} recent responses across ${adaptiveDifficulty.distinctWords} words. Difficulty moves one step after sustained practice.`),
                 lessonPlanConfig && Array.isArray(activitySequence) && activitySequence.length > 0
-                  ? " " + (ts("word_sounds.adaptive_length_note") || "In a lesson, Auto also gives extra practice when fewer than half the first answers in an activity are right: missed words come back first, and the activity ends after 2 right in a row or at its item limit.")
+                  ? wsBt(" " + (ts("word_sounds.adaptive_length_note") || "In a lesson, Auto also gives extra practice when fewer than half the first answers in an activity are right: missed words come back first, and the activity ends after 2 right in a row or at its item limit."))
                   : null),
               renderMicReview(),
               ["decoding", "read_sentence", "read_passage", "sentence_match"].includes(wordSoundsActivity) && !isProbeMode &&
@@ -29341,7 +29432,10 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   "button",
                   {
                     type: "button", "data-ws-hear-instructions": "true",
+                    "data-help-key": "word_sounds_hear_instructions",
+                    "aria-pressed": !!isPlayingAudio,
                     onClick: () => {
+                      if (isPlayingAudio) { stopAllWordSoundsAudio(); return; }
                       const bank = typeof window !== "undefined" ? window.__ALLO_INSTRUCTION_AUDIO : null;
                       const key = typeof INST_KEY_MAP !== "undefined" ? INST_KEY_MAP[wordSoundsActivity] : null;
                       const clip = bank && ((key && bank[key]) || bank[wordSoundsActivity]);

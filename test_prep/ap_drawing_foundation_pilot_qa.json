@@ -7,33 +7,35 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 200,
-    "bankCount": 40,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-draw-u1": 40,
-      "ap-draw-u2": 40,
-      "ap-draw-u3": 40,
-      "ap-draw-u4": 40,
-      "ap-draw-u5": 40
+      "ap-draw-u1": 60,
+      "ap-draw-u2": 60,
+      "ap-draw-u3": 60,
+      "ap-draw-u4": 60,
+      "ap-draw-u5": 60
     },
     "topicCount": 25,
     "expectedTopicCount": 25,
-    "minItemsPerTopic": 8,
+    "minItemsPerTopic": 12,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
     "kcTiedOrLongerPercent": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "frameworkCheckCount": 7,
+    "frameworkCheckCount": 32,
     "artHistoryOverlapCount": 0,
+    "art2dOverlapCount": 0,
     "art3dOverlapCount": 0,
+    "musicTheoryOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -46,12 +48,12 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 Drawing Studio & Portfolio Domains, 25 topics (1.1-5.5, >= 8 items/topic), and 3 skills are covered.",
+      "description": "All 5 Drawing Studio & Portfolio Domains, 25 topics (1.1-5.5, >= 12 items/topic), and 3 skills are covered.",
       "status": "pass"
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC warningCodes, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC warningCodes, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass"
     },
     {
@@ -106,12 +108,12 @@
     },
     {
       "id": "framework-verification",
-      "description": "Programmatic verification of AP Drawing portfolio structure, limits, and 25-topic matrix passes 100%.",
+      "description": "Programmatic verification of AP Drawing portfolio structure, >= 25 proportion/perspective/optics routines, and 25-topic matrix passes 100%.",
       "status": "pass"
     },
     {
       "id": "prompt-originality",
-      "description": "Zero duplicate/high-similarity prompts within AP Drawing AND zero overlaps (Jaccard >= 0.80) against AP Art History or AP 3-D Art and Design.",
+      "description": "Zero duplicate/high-similarity prompts within AP Drawing AND zero overlaps (Jaccard >= 0.80) against AP Art History, AP 2-D, AP 3-D, or AP Music Theory.",
       "status": "pass"
     },
     {
@@ -121,7 +123,7 @@
     },
     {
       "id": "deployment-parity",
-      "description": "Source and deployment mirrors are byte-identical when present.",
+      "description": "Source and deployment mirrors are byte-identical when present (waived with --pre-mirror).",
       "status": "pass"
     }
   ],
@@ -131,27 +133,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
-      "deploySha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9"
+      "sourceSha256": "a044232d48e622163965a14449b72f9950611a686dbbc909a7f932466cc632cd",
+      "deploySha256": "a044232d48e622163965a14449b72f9950611a686dbbc909a7f932466cc632cd"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
-      "deploySha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43"
+      "sourceSha256": "a53653af75f4c9dba8e9984f053e5ff502dddb34ee535a827a44dec2ce082dfb",
+      "deploySha256": "a53653af75f4c9dba8e9984f053e5ff502dddb34ee535a827a44dec2ce082dfb"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_drawing_foundation_pilot.json",
-      "sha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
-      "bytes": 824916
+      "sha256": "a044232d48e622163965a14449b72f9950611a686dbbc909a7f932466cc632cd",
+      "bytes": 1227892
     },
     "library": {
       "path": "test_prep/ap_drawing_foundation_pilot_learning_library.json",
-      "sha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
-      "bytes": 462698
+      "sha256": "a53653af75f4c9dba8e9984f053e5ff502dddb34ee535a827a44dec2ce082dfb",
+      "bytes": 467913
     }
   }
 }

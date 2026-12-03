@@ -76,7 +76,7 @@
   // untimed (an accommodation) is for one student's file: it is not kept, so the page never opens with it on.
   // title: the title of your own problems; readyTitle (2026-11-13): a title for a ready check, empty for the builder's own.
   // learner (2026-11-13): a student's code name for the file. It is not kept: the next file is often for someone else.
-  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, learner: '', stationMode: false }; }
+  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, learner: '', stationMode: false, homeLanguages: [] }; }
 
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only. Never the teacher code or a code name.
@@ -410,15 +410,96 @@
       warnEl.hidden = true;
     }
   }
+  function removeProblemAt(removeIdx) {
+    var parts = typedParts();
+    var kept = parts.filter(function (_, i) { return i !== removeIdx; });
+    state.problems = kept.join('\n').slice(0, MAX_TYPED);
+    if ($('f-problems')) $('f-problems').value = state.problems;
+    remember();
+    drawOwn();
+  }
+  function appendQuickProblems(rawText) {
+    var incoming = String(rawText || '').replace(/^\uFEFF/, '').split(/[,;\r\n]+/).map(cleanProblemPart).filter(Boolean);
+    if (!incoming.length) return false;
+    var existing = typedParts();
+    var merged = existing.concat(incoming);
+    state.problems = merged.join('\n').slice(0, MAX_TYPED);
+    if ($('f-problems')) $('f-problems').value = state.problems;
+    remember();
+    drawOwn();
+    return true;
+  }
+  function mountQuickProblemBar() {
+    var area = $('f-problems');
+    if (!area || !area.parentNode || $('chk-quick-problem')) return;
+    var row = el('p', 'v-quick-row');
+    var inp = el('input');
+    inp.type = 'text';
+    inp.id = 'chk-quick-problem';
+    inp.maxLength = 100;
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = 'Quick add a problem, e.g. 24 / 6 or 7 x 8 (press Enter)';
+    inp.setAttribute('aria-label', 'Quick add a math problem');
+    var addBtn = el('button', 'btn btn-small', '+ Add problem');
+    addBtn.type = 'button';
+    addBtn.id = 'chk-quick-add';
+    var preview = el('p', 'hint', '');
+    preview.id = 'chk-quick-preview';
+    preview.hidden = true;
+    var syncPreview = function () {
+      var raw = String(inp.value || '').trim();
+      if (!raw) {
+        preview.textContent = '';
+        preview.hidden = true;
+        return;
+      }
+      var parts = raw.split(/[,;\r\n]+/).map(cleanProblemPart).filter(Boolean);
+      if (parts.length > 1) {
+        preview.textContent = 'Ready to add ' + count(parts.length, 'problem') + '.';
+        preview.hidden = false;
+        return;
+      }
+      var res = checkPart(parts[0] || raw);
+      preview.textContent = res.ok ? (res.text + ' — ' + res.says) : res.says;
+      preview.hidden = false;
+    };
+    var commit = function () {
+      var val = String(inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      appendQuickProblems(val);
+      inp.value = '';
+      syncPreview();
+      inp.focus();
+    };
+    inp.addEventListener('input', syncPreview);
+    addBtn.addEventListener('click', commit);
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commit();
+      }
+    });
+    row.appendChild(inp);
+    row.appendChild(addBtn);
+    area.parentNode.insertBefore(row, area);
+    area.parentNode.insertBefore(preview, area);
+  }
   function drawOwn() {
     clearTimeout(ownTimer);
     var parts = typedParts(), list = $('own-list');
     ownRows = parts.map(checkPart);
     list.textContent = '';
-    ownRows.forEach(function (row) {
+    ownRows.forEach(function (row, idx) {
       var item = el('li', row.ok ? 'is-ok' : 'is-out');
       item.appendChild(el('span', 'w', row.text));
       item.appendChild(el('span', 's', row.says));
+      var rmBtn = el('button', 'btn btn-text btn-small v-word-rm', 'Remove');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('data-remove-problem', String(idx));
+      rmBtn.setAttribute('aria-label', 'Remove ' + row.text);
+      rmBtn.addEventListener('click', function () { removeProblemAt(idx); });
+      item.appendChild(rmBtn);
       list.appendChild(item);
     });
     var good = ownRows.filter(function (row) { return row.ok; }).length, bad = ownRows.length - good;
@@ -556,7 +637,7 @@
     // 2026-11-17: the recordings of the directions (packets_check_directions.js). The builder puts them only into the two
     // checks for the youngest students, and only when every line of the Get ready screen has one.
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, stationBilingual: window.AlloPacketStationBilingual || null });
+    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, homeLanguages: Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.slice() : undefined, stationBilingual: window.AlloPacketStationBilingual || null });
   }
   function clearBuilt() {
     buildRun++;
@@ -762,6 +843,22 @@
       }
     }
     show('save', true);
+    var chkActionsRow = $('save') && $('save').parentNode;
+    if (chkActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      var chkPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(chkActionsRow, function () {
+        return built && built.html ? { name: built.name || '', bytes: built.html } : null;
+      });
+      if (chkPlBtn) chkPlBtn.hidden = false;
+    }
+    if (chkActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+      window.AlloPacketHandoff.renderReadinessBar(chkActionsRow, {
+        bytes: built.bytes,
+        homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages : [],
+        stationMode: !!state.stationMode,
+        qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
+        extra: count(items, item),
+      });
+    }
     // The paper copy comes from the same lesson, under the file's title. If it cannot be drawn, there is no print button.
     try { drawPaper(Object.assign({}, todo.lesson, { title: result.manifest.title || todo.lesson.title })); } catch (_) { clearPaper(); }
     setText('making-said', 'The file is ready: ' + count(items, item) + ', ' + fileSize(built.bytes) + '.');
@@ -1707,21 +1804,30 @@
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     if (isDraft) {
       handoff.takeDraft().then(function (draft) {
-        if (!draft || draft.kind !== 'math_check') return;
-        var row = readyRow(String(draft.checkId || 'math_computation'));
+        if (!draft || (draft.kind !== 'math_check' && draft.kind !== 'math_number_sense')) return;
+        var wantedId = draft.kind === 'math_number_sense'
+          ? String(draft.measure || 'quantity_discrimination')
+          : String(draft.checkId || 'math_computation');
+        var row = readyRow(wantedId) || readyRow('math_computation');
         if (!row) return;
         var fresh = defaults();
         fresh.check = row.id;
-        var gradeStr = String(draft.grade || '2');
+        var gradeStr = String(draft.grade || (row.grades && row.grades[0]) || '2');
         if (row.grades.indexOf(gradeStr) >= 0) fresh.grades[row.id] = gradeStr;
         var verStr = String(draft.version || 'A').toUpperCase();
         if (['A', 'B', 'C'].indexOf(verStr) >= 0) fresh.version = verStr;
         fresh.untimed = !!draft.untimed;
         if (typeof draft.title === 'string' && draft.title.trim()) fresh.readyTitle = draft.title.trim().slice(0, 80);
         state = fresh;
+        var chkCodes = typeof handoff.cleanStudentCodes === 'function' ? handoff.cleanStudentCodes(draft.studentCodes) : [];
+        if (chkCodes.length && $('f-batch-names')) {
+          $('f-batch-names').value = chkCodes.join('\n');
+          drawBatch();
+        }
         remember();
         goTo(2, true);
-        showReopen('Loaded starter check: ' + row.name + ', ' + gradeWord(fresh.grades[row.id] || gradeStr, false) + ', version ' + fresh.version + '.', [], null);
+        var notes = chkCodes.length ? ['Students (' + chkCodes.length + ' pre-filled in batch list): ' + chkCodes.join(', ') + '.'] : [];
+        showReopen('Loaded ' + (draft.kind === 'math_number_sense' ? 'follow-up check: ' : 'starter check: ') + row.name + ', ' + gradeWord(fresh.grades[row.id] || gradeStr, false) + ', version ' + fresh.version + '.', notes, null);
       }, function () {});
       return;
     }
@@ -1782,6 +1888,7 @@
           $('f-station-mode').parentNode.classList.toggle('is-on', !!state.stationMode);
         }
       }
+      drawBilingualPicker();
       drawBatch();
       makeSoon(30);
     }
@@ -1789,6 +1896,40 @@
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
     }
+  }
+
+  function drawBilingualPicker() {
+    var host = $('bilingual-langs');
+    var sb = window.AlloPacketStationBilingual;
+    if (!host || !sb || typeof sb.listLanguages !== 'function') return;
+    var selected = Array.isArray(state.homeLanguages) ? state.homeLanguages : [];
+    host.textContent = '';
+    host.appendChild(el('p', 'field-label', 'Home-language directions (optional)'));
+    host.appendChild(el('p', 'hint', 'Adds a toggle for offline directions in selected home languages alongside English. Math problems stay unchanged.'));
+    var list = el('p', 'pill-list');
+    sb.listLanguages().forEach(function (lang) {
+      var on = selected.indexOf(lang.code) >= 0;
+      var item = el('label', 'radio' + (on ? ' is-on' : ''));
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.value = lang.code;
+      cb.checked = on;
+      cb.addEventListener('change', function () {
+        var cur = Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [];
+        if (cb.checked) { if (cur.indexOf(lang.code) < 0) cur.push(lang.code); }
+        else { cur = cur.filter(function (c) { return c !== lang.code; }); }
+        state.homeLanguages = cur;
+        item.classList.toggle('is-on', cb.checked);
+        if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, cur);
+        if (step === 3) makeSoon(30);
+      });
+      var sp = el('span', '', lang.name + (lang.nativeName && lang.nativeName !== lang.name ? ' (' + lang.nativeName + ')' : ''));
+      item.appendChild(cb);
+      item.appendChild(sp);
+      list.appendChild(item);
+    });
+    host.appendChild(list);
+    if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
   }
 
   function wire() {
@@ -1804,6 +1945,7 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountQuickProblemBar();
     $('f-problems').addEventListener('input', function () {
       state.problems = this.value.slice(0, MAX_TYPED);
       remember();
@@ -1899,6 +2041,8 @@
         if ($('f-remainders').parentNode && $('f-remainders').parentNode.classList) $('f-remainders').parentNode.classList.remove('is-on');
       }
       if ($('f-batch-names')) $('f-batch-names').value = '';
+      state.homeLanguages = [];
+      drawBilingualPicker();
       show('reopen-note', false);
       reopenPending = null;
       showCode(false);

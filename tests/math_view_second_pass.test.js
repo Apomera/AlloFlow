@@ -520,7 +520,7 @@ describe('MathView second-pass state hardening', () => {
       setGridPoints,
       gridPoints: [{ x: 9, y: 9 }],
     });
-    const openButton = findNode(tree, node => node.type === 'button' && nodeText(node).trim() === 'Open coordinate');
+    const openButton = findNode(tree, node => node.type === 'button' && nodeText(node).trim() === 'Open Coordinate Grid');
     const checkButton = findNode(tree, node => node.type === 'button' && nodeText(node).trim() === 'Check My Manipulative');
     checkButton.props.onClick();
     expect(evaluateMathViewManipulativeResponse).not.toHaveBeenCalled();
@@ -581,7 +581,7 @@ describe('MathView second-pass state hardening', () => {
       gridPoints: [{ x: 2, y: 3 }],
     });
     const panel = findNode(tree, node => node.props?.['data-math-manipulative-response'] === 'coordinate');
-    const openButton = findNode(panel, node => node.type === 'button' && nodeText(node).trim() === 'Open coordinate');
+    const openButton = findNode(panel, node => node.type === 'button' && nodeText(node).trim() === 'Open Coordinate Grid');
     const checkButton = findNode(panel, node => node.type === 'button' && nodeText(node).trim() === 'Check My Manipulative');
     expect(panel).toBeTruthy();
     expect(openButton).toBeTruthy();
@@ -860,7 +860,7 @@ describe('MathView second-pass state hardening', () => {
       setFractionPieces,
       handleStudentInput: vi.fn(),
     });
-    findNode(tree, node => node.type === 'button' && nodeText(node).trim() === 'Open fractions').props.onClick();
+    findNode(tree, node => node.type === 'button' && nodeText(node).trim() === 'Open Fraction Bars').props.onClick();
     expect(setFractionPieces).toHaveBeenLastCalledWith({ numerator: 0, denominator: 12 });
   });
 

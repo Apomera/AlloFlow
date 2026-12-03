@@ -997,7 +997,39 @@ function ProjectSettingsView(props) {
   }, /*#__PURE__*/React.createElement("h4", {
     id: "project-settings-tutor-heading",
     className: "text-xs font-black uppercase tracking-wider text-slate-600"
-  }, tx('project_settings.tutor_guidance', 'Tutor guidance')), /*#__PURE__*/React.createElement("label", {
+  }, tx('project_settings.tutor_guidance', 'Tutor guidance')), /*#__PURE__*/React.createElement("div", {
+    className: "mt-3 grid gap-3 sm:grid-cols-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "proj-socratic-rigor",
+    className: "block text-sm font-bold text-slate-800"
+  }, /*#__PURE__*/React.createElement("span", null, tx('project_settings.socratic_rigor_label', 'Tutor scaffolding rigor')), /*#__PURE__*/React.createElement("select", {
+    id: "proj-socratic-rigor",
+    "data-socratic-rigor-select": true,
+    disabled: !canEditTeacherSettings,
+    value: studentProjectSettings.socraticRigorMode || 'standard',
+    onChange: event => updateSetting('socraticRigorMode', event.target.value),
+    className: "mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "supportive"
+  }, "Supportive (K–2 / ELL)"), /*#__PURE__*/React.createElement("option", {
+    value: "standard"
+  }, "Standard Socratic (Default)"), /*#__PURE__*/React.createElement("option", {
+    value: "honors"
+  }, "Honors Inquiry (DOK 3–4)"))), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "proj-socratic-guard",
+    className: "block text-sm font-bold text-slate-800"
+  }, /*#__PURE__*/React.createElement("span", null, tx('project_settings.socratic_guard_label', 'Quiz & math answer guard')), /*#__PURE__*/React.createElement("select", {
+    id: "proj-socratic-guard",
+    "data-socratic-guard-select": true,
+    disabled: !canEditTeacherSettings,
+    value: studentProjectSettings.socraticAssessmentGuard || 'strict',
+    onChange: event => updateSetting('socraticAssessmentGuard', event.target.value),
+    className: "mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "strict"
+  }, "Strict No-Answer Guard (Default)"), /*#__PURE__*/React.createElement("option", {
+    value: "guided"
+  }, "Guided Worked Hints")))), /*#__PURE__*/React.createElement("label", {
     htmlFor: "proj-socratic-instructions",
     className: "mt-3 block text-sm font-bold text-slate-800"
   }, t('project_settings.socratic_instructions_label')), /*#__PURE__*/React.createElement("p", {

@@ -120,10 +120,10 @@ afterEach(async () => {
 });
 
 describe('Other Resources Polish — Wave 96 (DisproAnalyzer, BrandProfileEditor, SpedTimelines, ColdPathScreens)', () => {
-  it('dispro_analyzer_module.js: 4-way parity, AST 17/17 typed buttons, live DisproAnalyzerPanel WCAG CSS, Escape/tab guards, and 0 axe violations', async () => {
+  it('dispro_analyzer_module.js: 4-way parity, AST 19/19 typed buttons, live DisproAnalyzerPanel WCAG CSS, Escape/tab guards, and 0 axe violations', async () => {
     assertFourWayParity('dispro_analyzer_module.js');
     const ast = auditModuleAst('dispro_analyzer_module.js');
-    expect(ast.reactBtnTotal).toBe(17);
+    expect(ast.reactBtnTotal).toBe(19);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 
@@ -181,10 +181,10 @@ describe('Other Resources Polish — Wave 96 (DisproAnalyzer, BrandProfileEditor
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('brand_profile_editor_module.js: 4-way parity, AST 16/16 typed buttons, live BrandProfileEditor WCAG CSS, Escape guard, and 0 axe violations', async () => {
+  it('brand_profile_editor_module.js: 4-way parity, AST 18/18 typed buttons, live BrandProfileEditor WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('brand_profile_editor_module.js');
     const ast = auditModuleAst('brand_profile_editor_module.js');
-    expect(ast.reactBtnTotal).toBe(16);
+    expect(ast.reactBtnTotal).toBe(18);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 
@@ -232,10 +232,10 @@ describe('Other Resources Polish — Wave 96 (DisproAnalyzer, BrandProfileEditor
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('sped_timelines_module.js: 4-way parity, AST 14/14 typed buttons, live SpedTimelinesPanel WCAG CSS, Escape/tab guards, and 0 axe violations', async () => {
+  it('sped_timelines_module.js: 4-way parity, AST 16/16 typed buttons, live SpedTimelinesPanel WCAG CSS, Escape/tab guards, and 0 axe violations', async () => {
     assertFourWayParity('sped_timelines_module.js');
     const ast = auditModuleAst('sped_timelines_module.js');
-    expect(ast.reactBtnTotal).toBe(14);
+    expect(ast.reactBtnTotal).toBe(16);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

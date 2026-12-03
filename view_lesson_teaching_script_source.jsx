@@ -256,6 +256,11 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       <button ref={back} type="button" className={button} onClick={onBack}>{tr('full_script', 'Full script')}</button>
       <button type="button" className={button} aria-pressed={large} onClick={() => setLarge(value => !value)}>{tr('larger_text', 'Larger text')}</button>
       <button type="button" className={button} aria-pressed={fullscreen} onClick={async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); if (!alive.current) { await document.exitFullscreen(); return; } ownsFullscreen.current = true; } else throw new Error(tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } catch (error) { if (alive.current) setStatus(_ltsText(error?.message || error) || tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } }}>{fullscreen ? tr('exit_fullscreen', 'Exit full screen') : tr('fullscreen', 'Full screen')}</button>
+      {typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && (
+        <button type="button" data-spoken-reading-settings="true" className={button} onClick={() => { try { window.__alloOpenReadingSettings(); } catch (_) {} }} title={tr('reading_settings_tooltip', 'Adjust font, text size, line spacing, and reading theme')}>
+          <span aria-hidden="true">Aa</span> {tr('reading_settings', 'Reading settings')}
+        </button>
+      )}
     </div>
     <h3 className="break-words text-xl font-black">{_ltsText(version.title)}</h3>
     <p className="text-sm text-slate-700">{tr('spoken_hint', 'Only wording addressed to students is shown. Playback stops after each spoken block. Review older scripts for delivery notes before playing.')}</p>
@@ -1181,7 +1186,7 @@ function LessonTeachingScriptPanel(props) {
   const progressLabel = (stageKey && Object.prototype.hasOwnProperty.call(stageMap, stageKey) ? stageMap[stageKey] : '') || _ltsText(hostRun.stage) || tr('generating', 'Preparing the teaching script…');
   if (spokenOnly && version) return <LessonSpokenDirections key={JSON.stringify([version.id, runtime?.spokenSegments?.({ ...version, steps }), !!draft, props.audioProfile, version.inputSnapshot?.settings?.language, plan.config?.language])} initialStepIndex={spokenPosition?.versionId === String(version.id) ? spokenPosition.index : 0} onStepChange={index => setSpokenPosition({ versionId: String(version.id), index })} planId={planId} version={{ ...version, steps }} draft={!!draft} createAudio={props.createTeachingScriptAudio} t={props.t} audioVoice={props.audioVoice} audioSpeed={props.audioSpeed} audioLanguage={version.inputSnapshot?.settings?.language || plan.config?.language || defaultSettings.language} onOpenVoiceSettings={props.onOpenVoiceSettings} onBack={() => { setSpokenOnly(false); scheduleFocus(() => { if (spokenToggle.current?.isConnected) spokenToggle.current.focus(); }); }} />;
   return (
-    <section className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId}>
+    <section className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId} data-help-key="teaching_script_panel">
       <div className="p-4 sm:p-5">
         <h3 id={id + '-title'} className="text-lg font-black text-indigo-950">
           <button ref={panelToggle} type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 rounded-lg" aria-expanded={expanded} aria-controls={id + '-panel'} onClick={() => setExpanded(!expanded)}>
@@ -1291,7 +1296,7 @@ function LessonTeachingScriptPanel(props) {
           {!canGenerate && !canFinishSaving && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{tr('ai_unavailable', 'Script generation needs an available AI connection. Saved versions remain available to read, edit and export.')}</p>}
           {(aiHardBlocked || aiDoor?.disabled) && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' && <window.AlloAiSetupNotice t={props.t} kind="text" />}
           {!!draft && <p className="text-sm text-indigo-900">{tr('finish_edits', 'Save or discard your script edits before generating another version.')}</p>}
-          <p className="text-xs text-slate-600">{tr('history_retention', 'Script versions are kept until you delete them. Deleting a version also removes its saved audio.')}</p>
+          {!version && <p className="text-xs text-slate-600">{tr('history_retention', 'Script versions are kept until you delete them. Deleting a version also removes its saved audio.')}</p>}
           {generationRecovery && <p role="status" className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-950">{generationRecovery.completedChunks === generationRecovery.totalChunks ? tr('resume_save_progress', 'All sections are ready. Finish saving to add the completed script to this lesson.') : generationRecovery.completedChunks === 0 ? tr('resume_setup_progress', 'Your lesson setup is ready. Resume to write the script.') : tr('resume_progress', '{completed} of {total} sections are ready. Resume to finish the remaining sections.').replace('{completed}', String(generationRecovery.completedChunks)).replace('{total}', String(generationRecovery.totalChunks))}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="submit" aria-busy={busy ? 'true' : undefined} className={buttonClass + ' bg-indigo-50'} disabled={!canContinueGeneration || busy || saving || deleting || !!draft || !formReady}>{generationRecovery ? generationRecovery.completedChunks === generationRecovery.totalChunks ? tr('finish_saving', 'Finish saving') : tr('resume', 'Resume script') : error ? tr('retry', 'Try generating again') : tr('generate', 'Generate script')}</button>
@@ -1313,7 +1318,16 @@ function LessonTeachingScriptPanel(props) {
               </select>
             </div>
             {!draft && typeof onUpdateTeachingScript === 'function' && (!planBridged || props.planEditing) && <button ref={editToggle} type="button" className={buttonClass} disabled={busy || saving || deleting} onClick={edit}>{tr('edit', 'Edit script')}</button>}
-            {!draft && typeof onUpdateTeachingScript === 'function' && planBridged && !props.planEditing && <p className="w-full text-sm text-slate-700" data-script-edit-with-plan>{tr('edit_with_plan', 'To change this script, press Edit at the top of the lesson plan.')}</p>}
+            {!draft && typeof onUpdateTeachingScript === 'function' && planBridged && !props.planEditing && (
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-slate-700" data-script-edit-with-plan>
+                <p>{tr('edit_with_plan', 'To change this script, press Edit at the top of the lesson plan.')}</p>
+                {typeof props.onJumpToPlanEdit === 'function' && (
+                  <button type="button" data-script-jump-plan-edit="true" className={buttonClass} onClick={props.onJumpToPlanEdit}>
+                    {tr('jump_to_plan_edit', 'Go to Edit ↑')}
+                  </button>
+                )}
+              </div>
+            )}
             <button ref={spokenToggle} type="button" className={buttonClass} disabled={saving || busy || deleting} onClick={() => setSpokenOnly(true)}>{tr('spoken_view', 'Spoken directions')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('copy')}>{tr('copy', 'Copy text')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('download')}>{tr('download', 'Download text')}</button>

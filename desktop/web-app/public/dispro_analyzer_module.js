@@ -10,12 +10,13 @@
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.DisproAnalyzer) {
-    console.log('[CDN] DisproAnalyzer already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] DisproAnalyzer already loaded, skipping');
     return;
   }
   (function() {
-    if (document.getElementById('allo-live-dispro')) return;
+    if (typeof document !== 'object' || !document || !document.body || document.getElementById('allo-live-dispro')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-dispro';
     liveRegion.setAttribute('aria-live', 'polite');
@@ -26,7 +27,7 @@
     document.body.appendChild(liveRegion);
   })();
   var React = window.React;
-  if (!React) { console.error('[DisproAnalyzer] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[DisproAnalyzer] React not found on window'); return; }
 
 const DISPRO_ANALYSES_KEY = "allo_dispro_analyses_v1";
 const DISPRO_DRAFT_KEY = "allo_dispro_draft_v1";
@@ -274,6 +275,7 @@ function disproDownload(filename, mime, content, addToast, okMsg, failMsg) {
 }
 function disproAnnounce(message) {
   try {
+    if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
     const region = document.getElementById("allo-live-dispro");
     if (region) {
       region.textContent = "";
@@ -308,15 +310,15 @@ function DisproChart({ rows, tt }) {
       role: "img",
       "aria-label": tt("dispro.chart_aria", "Bar chart of each group’s risk ratio versus all other students. Exact values are in the results table above.")
     },
-    ticks.map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { x1: x(v), x2: x(v), y1: MT - 4, y2: H - MB, stroke: v === 1 ? "#898781" : "#e1e0d9", strokeWidth: v === 1 ? "1.5" : "1", strokeDasharray: v === 1 ? "4 3" : "none" }), /* @__PURE__ */ React.createElement("text", { x: x(v), y: H - 8, textAnchor: "middle", fontSize: "10", fill: "#52514e" }, v))),
-    !ticks.includes(1) && /* @__PURE__ */ React.createElement("line", { x1: x(1), x2: x(1), y1: MT - 4, y2: H - MB, stroke: "#898781", strokeWidth: "1.5", strokeDasharray: "4 3" }),
-    /* @__PURE__ */ React.createElement("text", { x: x(1), y: MT - 8, textAnchor: "middle", fontSize: "9", fill: "#52514e" }, tt("dispro.chart_parity", "parity (1.0)")),
+    ticks.map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { className: v === 1 ? "dispro-svg-parity" : "dispro-svg-grid", x1: x(v), x2: x(v), y1: MT - 4, y2: H - MB, stroke: v === 1 ? "#898781" : "#e1e0d9", strokeWidth: v === 1 ? "1.5" : "1", strokeDasharray: v === 1 ? "4 3" : "none" }), /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", x: x(v), y: H - 8, textAnchor: "middle", fontSize: "12", fill: "#52514e" }, v))),
+    !ticks.includes(1) && /* @__PURE__ */ React.createElement("line", { className: "dispro-svg-parity", x1: x(1), x2: x(1), y1: MT - 4, y2: H - MB, stroke: "#898781", strokeWidth: "1.5", strokeDasharray: "4 3" }),
+    /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", x: x(1), y: MT - 6, textAnchor: "middle", fontSize: "12", fill: "#52514e" }, tt("dispro.chart_parity", "parity (1.0)")),
     plotRows.map((r, i) => {
       const y = MT + i * ROW_H + 5;
       const barW = Math.max(1, x(Math.min(r.riskRatio, axisMax)) - x(0));
-      return /* @__PURE__ */ React.createElement("g", { key: r.name }, /* @__PURE__ */ React.createElement("text", { x: ML - 8, y: y + 11, textAnchor: "end", fontSize: "11", fill: "#0b0b0b" }, r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name), /* @__PURE__ */ React.createElement("rect", { x: x(0), y, width: barW, height: "14", rx: "4", fill: "#2a78d6" }, /* @__PURE__ */ React.createElement("title", null, r.name + ": RR " + r.riskRatio.toFixed(2) + " · risk " + disproFmtPct(r.risk) + " vs " + disproFmtPct(r.riskOthers) + " for all others")), /* @__PURE__ */ React.createElement("text", { x: x(0) + barW + 6, y: y + 11, fontSize: "11", fontWeight: "600", fill: "#52514e" }, r.riskRatio.toFixed(2), r.flags.length ? " †" : ""));
+      return /* @__PURE__ */ React.createElement("g", { key: r.name }, /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-label", x: ML - 8, y: y + 11, textAnchor: "end", fontSize: "12", fill: "#0b0b0b" }, r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name), /* @__PURE__ */ React.createElement("rect", { className: "dispro-svg-bar", x: x(0), y, width: barW, height: "14", rx: "4", fill: "#2a78d6" }, /* @__PURE__ */ React.createElement("title", null, r.name + ": RR " + r.riskRatio.toFixed(2) + " · risk " + disproFmtPct(r.risk) + " vs " + disproFmtPct(r.riskOthers) + " for all others")), /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", x: x(0) + barW + 6, y: y + 11, fontSize: "12", fontWeight: "600", fill: "#52514e" }, r.riskRatio.toFixed(2), r.flags.length ? " †" : ""));
     }),
-    /* @__PURE__ */ React.createElement("line", { x1: ML, x2: ML, y1: MT - 4, y2: H - MB, stroke: "#c3c2b7", strokeWidth: "1" })
+    /* @__PURE__ */ React.createElement("line", { className: "dispro-svg-grid", x1: ML, x2: ML, y1: MT - 4, y2: H - MB, stroke: "#c3c2b7", strokeWidth: "1" })
   ));
 }
 const DISPRO_TREND_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"];
@@ -353,9 +355,9 @@ function DisproTrendChart({ trend, tt }) {
       role: "img",
       "aria-label": tt("dispro.trend_aria", "Line chart of each group’s risk ratio across saved analyses. Exact values are in the data table below.")
     },
-    yTicks.map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { x1: ML, x2: ML + PW, y1: py(v), y2: py(v), stroke: v === 1 ? "#898781" : "#e1e0d9", strokeWidth: v === 1 ? "1.5" : "1", strokeDasharray: v === 1 ? "4 3" : "none" }), /* @__PURE__ */ React.createElement("text", { x: ML - 5, y: py(v) + 3.5, textAnchor: "end", fontSize: "10", fill: "#52514e" }, v))),
-    /* @__PURE__ */ React.createElement("text", { x: ML + 4, y: py(1) - 4, fontSize: "9", fill: "#52514e" }, tt("dispro.chart_parity", "parity (1.0)")),
-    trend.points.map((p, i) => /* @__PURE__ */ React.createElement("text", { key: p.id, x: px(i), y: H - 8, textAnchor: "middle", fontSize: "10", fill: "#52514e" }, p.date)),
+    yTicks.map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { className: v === 1 ? "dispro-svg-parity" : "dispro-svg-grid", x1: ML, x2: ML + PW, y1: py(v), y2: py(v), stroke: v === 1 ? "#898781" : "#e1e0d9", strokeWidth: v === 1 ? "1.5" : "1", strokeDasharray: v === 1 ? "4 3" : "none" }), /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", x: ML - 5, y: py(v) + 4, textAnchor: "end", fontSize: "12", fill: "#52514e" }, v))),
+    /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", x: ML + 4, y: py(1) - 4, fontSize: "12", fill: "#52514e" }, tt("dispro.chart_parity", "parity (1.0)")),
+    trend.points.map((p, i) => /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-axis", key: p.id, x: px(i), y: H - 8, textAnchor: "middle", fontSize: "12", fill: "#52514e" }, p.date)),
     trend.groups.map((g, gi) => {
       const arr = trend.series[g];
       const color = DISPRO_TREND_COLORS[gi];
@@ -369,22 +371,22 @@ function DisproTrendChart({ trend, tt }) {
         }
       });
       if (current.length) segments.push(current);
-      return /* @__PURE__ */ React.createElement("g", { key: g }, segments.map((seg, si) => seg.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { key: si, points: seg.map((pt) => pt[0] + "," + pt[1]).join(" "), fill: "none", stroke: color, strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) : null), arr.map((v, i) => v != null ? /* @__PURE__ */ React.createElement("circle", { key: i, cx: px(i), cy: py(v), r: "4", fill: color, stroke: "#ffffff", strokeWidth: "2" }, /* @__PURE__ */ React.createElement("title", null, g + " · " + trend.points[i].date + " · RR " + v.toFixed(2))) : null));
+      return /* @__PURE__ */ React.createElement("g", { key: g }, segments.map((seg, si) => seg.length > 1 ? /* @__PURE__ */ React.createElement("polyline", { className: "dispro-svg-line", key: si, points: seg.map((pt) => pt[0] + "," + pt[1]).join(" "), fill: "none", stroke: color, strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round" }) : null), arr.map((v, i) => v != null ? /* @__PURE__ */ React.createElement("circle", { className: "dispro-svg-dot", key: i, cx: px(i), cy: py(v), r: "4", fill: color, stroke: "#ffffff", strokeWidth: "2" }, /* @__PURE__ */ React.createElement("title", null, g + " · " + trend.points[i].date + " · RR " + v.toFixed(2))) : null));
     }),
-    ends.map((e) => /* @__PURE__ */ React.createElement("text", { key: e.g, x: ML + PW + 8, y: e.y + 3.5, fontSize: "11", fontWeight: "600", fill: "#52514e" }, e.g.length > 14 ? e.g.slice(0, 13) + "…" : e.g, " ", e.v.toFixed(2)))
+    ends.map((e) => /* @__PURE__ */ React.createElement("text", { className: "dispro-svg-label", key: e.g, x: ML + PW + 8, y: e.y + 4, fontSize: "12", fontWeight: "600", fill: "#52514e" }, e.g.length > 14 ? e.g.slice(0, 13) + "…" : e.g, " ", e.v.toFixed(2)))
   )), /* @__PURE__ */ React.createElement("details", { className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "text-xs text-slate-600 underline decoration-dotted cursor-pointer min-h-11 inline-flex items-center" }, tt("dispro.trend_table", "Data table")), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "mt-1 text-xs border-collapse" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_group", "Group")), trend.points.map((p) => /* @__PURE__ */ React.createElement("th", { key: p.id, scope: "col", className: "text-left p-1 text-slate-600" }, p.date)))), /* @__PURE__ */ React.createElement("tbody", null, trend.groups.map((g) => /* @__PURE__ */ React.createElement("tr", { key: g, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1 font-normal text-slate-700" }, g), trend.series[g].map((v, i) => /* @__PURE__ */ React.createElement("td", { key: i, className: "p-1 text-slate-700" }, v == null ? "—" : v.toFixed(2))))))))), trend.omitted.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-800 mt-1" }, tt("dispro.trend_omitted", "Not charted (over the 8-series limit):"), " ", trend.omitted.join(", "), " — ", tt("dispro.trend_omitted_hint", "still present in each saved analysis.")));
 }
 function DisproResults({ analysis, result, tt }) {
   const flagged = result.rows.filter((r) => r.flags.length > 0);
   const overallRate = result.totals.enrollment > 0 ? disproFmtPct(result.totals.students / result.totals.enrollment) : "—";
-  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { "data-dispro-highlights": "true", className: "mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white px-3 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold uppercase tracking-wide text-slate-600" }, tt("dispro.hl_enrollment", "Total enrolled")), /* @__PURE__ */ React.createElement("span", { className: "block text-base font-bold text-slate-900 tabular-nums" }, result.totals.enrollment.toLocaleString())), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white px-3 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold uppercase tracking-wide text-slate-600" }, tt("dispro.hl_overall", "Overall outcome rate")), /* @__PURE__ */ React.createElement("span", { className: "block text-base font-bold text-slate-900 tabular-nums" }, overallRate, " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600" }, "(", result.totals.students.toLocaleString(), ")"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border px-3 py-2 " + (flagged.length > 0 ? "border-amber-300 bg-amber-50" : "border-emerald-200 bg-emerald-50") }, /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold uppercase tracking-wide " + (flagged.length > 0 ? "text-amber-900" : "text-emerald-900") }, tt("dispro.hl_stability", "Cell stability")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold " + (flagged.length > 0 ? "text-amber-900" : "text-emerald-900") }, flagged.length > 0 ? flagged.length + " " + tt("dispro.hl_flagged", "group(s) with caution †") : tt("dispro.hl_stable", "All cells meet floor")))), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto bg-white border border-slate-300 rounded-xl p-2 mt-2" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "text-left text-sm font-bold text-slate-700 p-1" }, analysis.outcomeLabel || tt("dispro.results_caption", "Results"), " — ", analysis.date), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 text-slate-600" }, tt("dispro.col_group", "Group")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_enrollment", "Enrollment")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_students", "Students w/ outcome")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_risk", "Risk index")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_rr", "Risk ratio")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_composition", "Outcome share vs enrollment share")))), /* @__PURE__ */ React.createElement("tbody", null, result.rows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.name, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1.5 font-normal text-slate-800" }, r.name, r.flags.length > 0 && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, " †")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, r.enrollment), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, r.students), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, disproFmtPct(r.risk)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold " + (r.riskRatio != null && r.riskRatio >= 2 ? "text-rose-800" : "text-slate-800") }, disproFmtRatio(r.riskRatio), r.altRiskRatio != null && (r.flags.indexOf("small_comparison") !== -1 || r.flags.indexOf("zero_comparison_risk") !== -1) && /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-normal text-slate-600" }, tt("dispro.alt_short", "alt"), " ", r.altRiskRatio.toFixed(2))), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, disproFmtPct(r.outcomeShare), " vs ", disproFmtPct(r.enrollShare)))), /* @__PURE__ */ React.createElement("tr", { className: "border-t-2 border-slate-300" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1.5 font-bold text-slate-700" }, tt("dispro.total", "Total")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold text-slate-700" }, result.totals.enrollment), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold text-slate-700" }, result.totals.students), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, result.totals.enrollment > 0 ? disproFmtPct(result.totals.students / result.totals.enrollment) : "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5" }), /* @__PURE__ */ React.createElement("td", { className: "p-1.5" }))))), /* @__PURE__ */ React.createElement(DisproChart, { rows: result.rows, tt }), result.altComparison && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-lg p-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tt("dispro.alt_note_title", "Alternate comparison on file:")), " ", result.altComparison.label, " — ", result.altComparison.students, "/", result.altComparison.enrollment, " (", disproFmtPct(result.altComparison.risk, 2), ").", " ", tt("dispro.alt_note", "Where the in-district comparison is flagged unstable, the table shows the alternate risk ratio (group risk ÷ this risk) beneath the standard one — the 34 CFR 300.647 pattern for small comparison groups.")), flagged.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 border border-amber-300 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-amber-900" }, tt("dispro.flags_title", "† Stability cautions")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-0.5 text-xs text-amber-900 list-disc pl-4" }, flagged.map((r) => r.flags.map((f) => /* @__PURE__ */ React.createElement("li", { key: r.name + f }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, r.name, ":"), " ", tt("dispro.flag_" + f, DISPRO_FLAG_TEXT[f])))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, tt("dispro.integrity_note", "Risk ratios compare each group to all other students (the federal comparison method) and describe patterns in this data — they do not establish causes, and no threshold here constitutes a formal finding: states set their own risk-ratio thresholds and minimum cell/n-sizes under 34 CFR 300.647, typically over multiple years. Elevated numbers are a prompt for root-cause review (referral practices, policy application, climate), not a verdict. Counts must be unduplicated students. All computation happens on this device.")));
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { "data-dispro-highlights": "true", className: "mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white px-3 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold uppercase tracking-wide text-slate-600" }, tt("dispro.hl_enrollment", "Total enrolled")), /* @__PURE__ */ React.createElement("span", { className: "block text-base font-bold text-slate-900 tabular-nums" }, result.totals.enrollment.toLocaleString())), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white px-3 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold uppercase tracking-wide text-slate-600" }, tt("dispro.hl_overall", "Overall outcome rate")), /* @__PURE__ */ React.createElement("span", { className: "block text-base font-bold text-slate-900 tabular-nums" }, overallRate, " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600" }, "(", result.totals.students.toLocaleString(), ")"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border px-3 py-2 " + (flagged.length > 0 ? "border-amber-300 bg-amber-50" : "border-emerald-200 bg-emerald-50") }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold uppercase tracking-wide " + (flagged.length > 0 ? "text-amber-900" : "text-emerald-900") }, tt("dispro.hl_stability", "Cell stability")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold " + (flagged.length > 0 ? "text-amber-900" : "text-emerald-900") }, flagged.length > 0 ? flagged.length + " " + tt("dispro.hl_flagged", "group(s) with caution †") : tt("dispro.hl_stable", "All cells meet floor")))), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto bg-white border border-slate-300 rounded-xl p-2 mt-2" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "text-left text-sm font-bold text-slate-700 p-1" }, analysis.outcomeLabel || tt("dispro.results_caption", "Results"), " — ", analysis.date), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 text-slate-600" }, tt("dispro.col_group", "Group")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_enrollment", "Enrollment")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_students", "Students with outcome")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_risk", "Risk index")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_rr", "Risk ratio")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("dispro.col_composition", "Outcome share vs enrollment share")))), /* @__PURE__ */ React.createElement("tbody", null, result.rows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.name, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1.5 font-normal text-slate-800" }, r.name, r.flags.length > 0 && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, " †")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, r.enrollment), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, r.students), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, disproFmtPct(r.risk)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold " + (r.riskRatio != null && r.riskRatio >= 2 ? "text-rose-800" : "text-slate-800") }, disproFmtRatio(r.riskRatio), r.altRiskRatio != null && (r.flags.indexOf("small_comparison") !== -1 || r.flags.indexOf("zero_comparison_risk") !== -1) && /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-normal text-slate-600" }, tt("dispro.alt_short", "alt"), " ", r.altRiskRatio.toFixed(2))), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, disproFmtPct(r.outcomeShare), " vs ", disproFmtPct(r.enrollShare)))), /* @__PURE__ */ React.createElement("tr", { className: "border-t-2 border-slate-300" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1.5 font-bold text-slate-700" }, tt("dispro.total", "Total")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold text-slate-700" }, result.totals.enrollment), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center font-bold text-slate-700" }, result.totals.students), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, result.totals.enrollment > 0 ? disproFmtPct(result.totals.students / result.totals.enrollment) : "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5" }), /* @__PURE__ */ React.createElement("td", { className: "p-1.5" }))))), /* @__PURE__ */ React.createElement(DisproChart, { rows: result.rows, tt }), result.altComparison && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-lg p-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tt("dispro.alt_note_title", "Alternate comparison on file:")), " ", result.altComparison.label, " — ", result.altComparison.students, "/", result.altComparison.enrollment, " (", disproFmtPct(result.altComparison.risk, 2), ").", " ", tt("dispro.alt_note", "Where the in-district comparison is flagged unstable, the table shows the alternate risk ratio (group risk ÷ this risk) beneath the standard one — the 34 CFR 300.647 pattern for small comparison groups.")), flagged.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 border border-amber-300 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-amber-900" }, tt("dispro.flags_title", "† Stability cautions")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-0.5 text-xs text-amber-900 list-disc pl-4" }, flagged.map((r) => r.flags.map((f) => /* @__PURE__ */ React.createElement("li", { key: r.name + f }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, r.name, ":"), " ", tt("dispro.flag_" + f, DISPRO_FLAG_TEXT[f])))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, tt("dispro.integrity_note", "Risk ratios compare each group to all other students (the federal comparison method) and describe patterns in this data — they do not establish causes, and no threshold here constitutes a formal finding: states set their own risk-ratio thresholds and minimum cell/n-sizes under 34 CFR 300.647, typically over multiple years. Elevated numbers are a prompt for root-cause review (referral practices, policy application, climate), not a verdict. Counts must be unduplicated students. All computation happens on this device.")));
 }
 function _ensureDisproAnalyzerA11yCss() {
   if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
   if (document.getElementById("allo-dispro-analyzer-a11y-css")) return;
   const style = document.createElement("style");
   style.id = "allo-dispro-analyzer-a11y-css";
-  style.textContent = '[data-dispro-analyzer="true"] button,[data-dispro-analyzer="true"] a,[data-dispro-analyzer="true"] summary,[data-dispro-analyzer="true"] [role="tab"],[data-dispro-analyzer="true"] [role="button"],[data-dispro-analyzer="true"] input,[data-dispro-analyzer="true"] select,[data-dispro-analyzer="true"] textarea{touch-action:manipulation}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-dispro-analyzer="true"] button,[data-dispro-analyzer="true"] a,[data-dispro-analyzer="true"] summary,[data-dispro-analyzer="true"] [role="tab"],[data-dispro-analyzer="true"] [role="button"],[data-dispro-analyzer="true"] input,[data-dispro-analyzer="true"] select,[data-dispro-analyzer="true"] textarea{touch-action:manipulation}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}.theme-contrast [data-dispro-analyzer="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-label{fill:#f1f5f9 !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#cbd5e1 !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-grid{stroke:#334155 !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#94a3b8 !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#60a5fa !important}.theme-dark [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#0f172a !important}.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-label,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#ffff00 !important}.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-grid,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#ffff00 !important}.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#00ff00 !important}.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#000000 !important}[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #f8fafc) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white{background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-label,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-axis{fill:var(--allo-rt-fg, #0f172a) !important}@media (forced-colors: active){[data-dispro-analyzer="true"][role="dialog"]{border:2px solid CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-label,[data-dispro-analyzer="true"] .dispro-svg-axis{fill:CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-grid,[data-dispro-analyzer="true"] .dispro-svg-parity{stroke:CanvasText !important}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
 function DisproAnalyzerPanel(props) {
@@ -461,7 +463,7 @@ function DisproAnalyzerPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -516,11 +518,13 @@ function DisproAnalyzerPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopDisproSpeechRef.current === "function") stopDisproSpeechRef.current();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
       }
@@ -730,6 +734,162 @@ function DisproAnalyzerPanel(props) {
     { id: "saved", label: tt("dispro.tab_saved", "Saved"), icon: "🗂️" },
     { id: "trends", label: tt("dispro.tab_trends", "Trends"), icon: "📈" }
   ];
+  const disproMountedRef = React.useRef(true);
+  const bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
+  const bt = (str) => bionicOn && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" && typeof str === "string" ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" ? (window.__alloReadingSettings.get() || {}).readingTheme || "default" : "default";
+    } catch (_) {
+      return "default";
+    }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isDisproGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    if (typeof window.__alloIsGlobalMuted === "function") {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {
+      }
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopDisproSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (disproMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
+  }, []);
+  const stopDisproSpeechRef = React.useRef(stopDisproSpeech);
+  stopDisproSpeechRef.current = stopDisproSpeech;
+  const handleDisproClose = () => {
+    stopDisproSpeech();
+    if (typeof onCloseRef.current === "function") onCloseRef.current();
+  };
+  React.useEffect(() => {
+    disproMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || "default");
+        }
+        const avail = typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isDisproGlobalMuted()) stopDisproSpeech();
+    };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (disproMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== "undefined") {
+      window.addEventListener("alloflow:reading-settings-changed", syncRs);
+      window.addEventListener("alloflow:module-registry-changed", syncRs);
+      window.addEventListener("alloflow-mute-changed", onMute);
+      window.addEventListener("allo-speech-state", onSpeechState);
+    }
+    return () => {
+      disproMountedRef.current = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("alloflow:reading-settings-changed", syncRs);
+        window.removeEventListener("alloflow:module-registry-changed", syncRs);
+        window.removeEventListener("alloflow-mute-changed", onMute);
+        window.removeEventListener("allo-speech-state", onSpeechState);
+      }
+      if (speakingRef.current) stopDisproSpeech();
+    };
+  }, [stopDisproSpeech]);
+  const openDisproReadingSettings = () => {
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== "undefined" && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === "function") {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {
+    }
+  };
+  const toggleDisproSpeech = () => {
+    if (speakingRef.current) {
+      stopDisproSpeech();
+      return;
+    }
+    if (isDisproGlobalMuted()) return;
+    const tabHint = tab === "analyze" ? tt("dispro.listen_analyze", "You are in the Analyze tab. Enter or paste aggregate enrollment and outcome counts to compute risk ratios locally.") : tab === "saved" ? tt("dispro.listen_saved", "You are in the Saved tab. Review, export, or compare saved aggregate analyses stored on this device.") : tt("dispro.listen_trends", "You are in the Trends tab. Compare risk ratios across saved analyses over time.");
+    const text = [
+      tt("dispro.title", "Disproportionality Analyzer") + ".",
+      tt("dispro.subtitle", "Risk ratios from aggregate counts — computed entirely on this device."),
+      tabHint,
+      tt("dispro.listen_privacy", "Metrics are descriptive only and do not declare a formal finding under 34 CFR 300.647. No subgroup labels or counts are read aloud.")
+    ].join(" ");
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (disproMountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (disproMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            speakingRef.current = false;
+            if (disproMountedRef.current) setIsSpeaking(false);
+          }).catch(() => {
+            speakingRef.current = false;
+            if (disproMountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (disproMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (disproMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {
+    }
+    speakingRef.current = false;
+    if (disproMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenDisproReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   return /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -737,15 +897,17 @@ function DisproAnalyzerPanel(props) {
       style: { zIndex: 260 },
       role: "presentation",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         backdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
         const allow = backdropDownRef.current;
         backdropDownRef.current = false;
-        if (allow && e.target === e.currentTarget) onClose();
+        if (allow && e.target === e.currentTarget) handleDisproClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-dispro-analyzer": "true", tabIndex: -1, "data-help-key": "dispro_panel", className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "dispro-title", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "dispro-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⚖️"), " ", tt("dispro.title", "Disproportionality Analyzer")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("dispro.subtitle", "Risk ratios from aggregate counts — computed entirely on this device."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("dispro.close_aria", "Close Disproportionality Analyzer") }, "✕")), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("dispro.tabs_aria", "Analyzer sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-dispro-analyzer": "true", tabIndex: -1, "data-help-key": "dispro_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "dispro-title", "aria-describedby": "dispro-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "dispro-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⚖️"), " ", tt("dispro.title", "Disproportionality Analyzer")), /* @__PURE__ */ React.createElement("p", { id: "dispro-subtitle", className: "text-xs text-slate-600" }, bt(tt("dispro.subtitle", "Risk ratios from aggregate counts — computed entirely on this device.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenDisproReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-reading-settings": "true", "data-help-key": "dispro_reading_settings", "aria-haspopup": "dialog", onClick: openDisproReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-listen": "true", "data-help-key": "dispro_listen", "aria-pressed": isSpeaking, onClick: toggleDisproSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleDisproClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("dispro.close_aria", "Close Disproportionality Analyzer") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("dispro.tabs_aria", "Analyzer sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -800,7 +962,7 @@ function DisproAnalyzerPanel(props) {
         placeholder: tt("dispro.title_placeholder", "e.g. Fall semester ODRs"),
         className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
       }
-    ))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, tt("dispro.entry_caption", "Group counts entry")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_group", "Group")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_enrollment", "Enrollment")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_students_short", "Students w/ outcome (unduplicated)")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tt("dispro.col_actions", "Row actions"))))), /* @__PURE__ */ React.createElement("tbody", null, draft.groups.map((g, i) => /* @__PURE__ */ React.createElement("tr", { key: i }, /* @__PURE__ */ React.createElement("td", { className: "p-1" }, /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, tt("dispro.entry_caption", "Group counts entry")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_group", "Group")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_enrollment", "Enrollment")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, tt("dispro.col_students_short", "Students with outcome (unduplicated)")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tt("dispro.col_actions", "Row actions"))))), /* @__PURE__ */ React.createElement("tbody", null, draft.groups.map((g, i) => /* @__PURE__ */ React.createElement("tr", { key: i }, /* @__PURE__ */ React.createElement("td", { className: "p-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -866,7 +1028,7 @@ function DisproAnalyzerPanel(props) {
         value: pasteText,
         onChange: (e) => setPasteText(e.target.value),
         placeholder: "Group,Enrollment,Students\nStudents with IEPs,120,18\nAll other students,880,44",
-        className: "w-full text-xs font-mono border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className: "w-full min-h-11 text-xs font-mono border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       }
     ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: applyPaste, className: "mt-1 min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("dispro.paste_apply", "Load rows"))), /* @__PURE__ */ React.createElement("details", { className: "mt-2" }, /* @__PURE__ */ React.createElement("summary", { className: "text-xs text-slate-600 underline decoration-dotted cursor-pointer min-h-11 inline-flex items-center" }, tt("dispro.alt_toggle", "Alternate comparison (optional — for small comparison groups)")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap gap-2 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-40" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "dispro-alt-label", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("dispro.alt_label", "Comparison population")), /* @__PURE__ */ React.createElement(
       "input",
@@ -887,7 +1049,7 @@ function DisproAnalyzerPanel(props) {
         onChange: (e) => setDraft((d) => ({ ...d, altComparison: { ...d.altComparison || {}, enrollment: e.target.value } })),
         className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
       }
-    )), /* @__PURE__ */ React.createElement("div", { className: "w-32" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "dispro-alt-students", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("dispro.col_students_short2", "Students w/ outcome")), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "w-32" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "dispro-alt-students", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("dispro.col_students_short2", "Students with outcome")), /* @__PURE__ */ React.createElement(
       "input",
       {
         id: "dispro-alt-students",
@@ -994,5 +1156,5 @@ function DisproAnalyzerPanel(props) {
       DISPRO_OUTCOME_PRESETS: DISPRO_OUTCOME_PRESETS
     }
   };
-  console.log('[CDN] DisproAnalyzer loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] DisproAnalyzer loaded');
 })();

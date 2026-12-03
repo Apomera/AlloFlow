@@ -31595,6 +31595,15 @@
       "finish": "Hiểu rồi!",
       "replay": "Mẹo",
       "replay_aria": "Hiện hướng dẫn"
+    },
+    "listen": {
+      "button": "Nghe",
+      "hint": "Nghe: nhấp hoặc chạm vào văn bản trong công cụ để nghe đọc. Alt+R đọc phần đang chọn hoặc mục đang lấy nét. Nhấn Alt+R lần nữa hoặc Esc để dừng.",
+      "no_voice": "Không có giọng đọc cho ngôn ngữ này trên thiết bị",
+      "sr_note": "Bạn đang dùng trình đọc màn hình? Hãy tắt tính năng Nghe."
+    },
+    "narration": {
+      "tool_voice_title": "Công cụ này mặc định đọc to — nhấp để tắt lời thuyết minh"
     }
   },
   "glossary_health": {

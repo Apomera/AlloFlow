@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "packId": "nclex-rn-foundation-pilot",
+  "libraryId": "nclex-rn-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-01",
+  "preMirrorMode": false,
+  "metrics": {
+    "itemCount": 240,
+    "domainCounts": {
+      "nclex-safe-effective-care": 70,
+      "nclex-health-promotion": 30,
+      "nclex-psychosocial-integrity": 30,
+      "nclex-physiological-integrity": 110
+    },
+    "topicCoverageCount": 24,
+    "minItemsPerTopic": 7,
+    "skillCounts": {
+      "CJ4": 61,
+      "CJ3": 17,
+      "CJ5": 85,
+      "CJ6": 20,
+      "CJ1": 33,
+      "CJ2": 24
+    },
+    "answerDistribution": [
+      60,
+      60,
+      60,
+      60
+    ],
+    "verifiedClinicalRoutines": 91,
+    "verifiedRoutinesPassed": 91,
+    "chapterCount": 6,
+    "sectionCount": 24,
+    "knowledgeCheckCount": 24,
+    "knowledgeCheckAnswerDistribution": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "knowledgeCheckTiedOrLongerCount": 0,
+    "flashcardCount": 24,
+    "workshopCount": 4,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "nclex-rn-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "NCSBN NCLEX-RN Next Generation (NGN) Public Test Plan",
+    "itemCount": 240,
+    "units": {
+      "declaredCount": 4,
+      "representedCount": 4,
+      "missing": [],
+      "itemsPerUnit": {
+        "nclex-safe-effective-care": 70,
+        "nclex-health-promotion": 30,
+        "nclex-psychosocial-integrity": 30,
+        "nclex-physiological-integrity": 110
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 24,
+      "representedCount": 24,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 24,
+      "minItemsPerDeclaredTopic": 7,
+      "medianItemsPerDeclaredTopic": 9,
+      "itemsPerTopic": {
+        "RN1.1": 10,
+        "RN1.2": 10,
+        "RN1.3": 10,
+        "RN1.4": 10,
+        "RN2.1": 8,
+        "RN2.2": 8,
+        "RN2.3": 7,
+        "RN2.4": 7,
+        "RN3.1": 8,
+        "RN3.2": 8,
+        "RN3.3": 7,
+        "RN3.4": 7,
+        "RN4.1": 8,
+        "RN4.2": 8,
+        "RN4.3": 7,
+        "RN4.4": 7,
+        "RN5.1": 12,
+        "RN5.2": 15,
+        "RN5.3": 14,
+        "RN5.4": 14,
+        "RN6.1": 14,
+        "RN6.2": 14,
+        "RN6.3": 14,
+        "RN6.4": 13
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 240,
+      "counts": {
+        "0": 60,
+        "1": 60,
+        "2": 60,
+        "3": 60
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 240,
+      "keyCycleSharePercent": 19.7,
+      "keyLongestSharePercent": 37.5,
+      "keyLongerByQuarterSharePercent": 7.1,
+      "distractorRationaleCount": 720,
+      "distinctDistractorRationaleCount": 720,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 6,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 36,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 12,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 6,
+      "sectionCount": 24,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 1624,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, workforce-vocational category, and internal-preview boundaries are consistent.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "description": "All 4 official NCSBN Client Needs categories (70/30/30/110 = 240 items), all 24 topics, and all 6 NGN skills are covered.",
+      "passedChecks": 36,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [60,60,60,60] / [6,6,6,6] A-D balance, and choice-length parity.",
+      "passedChecks": 987,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "technical-verification",
+      "description": "At least 50 NCLEX-RN clinical/pharmacology quantitative routines pass direct programmatic verification in Node with 0 failures.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.",
+      "passedChecks": 264,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and NGN skill.",
+      "passedChecks": 240,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers match declared summary counts (6 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 6 aids, 6 diagrams, 6 quickRef, 36 glossary, 6 playbooks, 4 NGN workshops, 12 sessions).",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 NGN workshops satisfy all uniqueness and depth invariants.",
+      "passedChecks": 59,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (NCSBN, CDC, NIH/MedlinePlus, AHRQ, AHA, ISMP) and native-original provenance markers are complete.",
+      "passedChecks": 240,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Unofficial, non-affiliated NCSBN/NCLEX disclaimer and zero copyrighted exam content flags remain intact.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library.",
+      "passedChecks": 3,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero internal or cross-pack (MCAT, DAT, AP Bio, AP Chem, AP Psych, TEAS 7, NREMT EMT) exact/near-duplicate prompt pairs (Jaccard >= 0.80) exist.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "passedChecks": 1,
+      "failedChecks": 0,
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "passedChecks": 2,
+      "failedChecks": 0,
+      "status": "pass"
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "797c0d746b454f5a0097323d323dc4494e2a855472263f1e2c072ad9e46097af",
+      "deploySha256": "797c0d746b454f5a0097323d323dc4494e2a855472263f1e2c072ad9e46097af"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "06392bab6fcbfe22ad1e3dd19b4660011b6fe33b8f5ef7862fcab8fc3973ecd5",
+      "deploySha256": "06392bab6fcbfe22ad1e3dd19b4660011b6fe33b8f5ef7862fcab8fc3973ecd5"
+    }
+  ],
+  "structuralFindings": []
+}

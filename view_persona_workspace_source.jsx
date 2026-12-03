@@ -50,6 +50,15 @@ function PersonaWorkspaceView({
     return str;
   };
   const stripControlChars = (raw) => String(raw == null ? '' : raw).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  const scrollPersonaCarousel = (event, delta) => {
+    const btn = event && event.currentTarget;
+    const el = btn && btn.parentElement && btn.parentElement.nextElementSibling;
+    if (!el || typeof el.scrollBy !== 'function') return;
+    const doc = el.ownerDocument;
+    const view = doc && doc.defaultView;
+    const reduce = (doc && !!doc.querySelector('.reduce-motion')) || (view && view.matchMedia && view.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    el.scrollBy({ left: delta, behavior: reduce ? 'auto' : 'smooth' });
+  };
   const crisisPattern = /\b(?:kill\s+myself|end\s+my\s+life|commit\s+suicide|suicid(?:e|al)|want\s+to\s+die|hurt\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
   const getEditorFocusables = (dialog) => {
     if (!dialog || typeof dialog.querySelectorAll !== 'function') return [];
@@ -86,11 +95,13 @@ function PersonaWorkspaceView({
     }
   })();
   const editorQuests = Array.isArray(personaTeacherEditor?.quests) ? personaTeacherEditor.quests.filter((q) => q && typeof q === 'object') : [];
+  const editorStarterQuestions = Array.isArray(personaTeacherEditor?.suggestedQuestions) ? personaTeacherEditor.suggestedQuestions.map((q) => String(q == null ? '' : q)) : [];
   const editorCrisisDetected = !!personaTeacherEditor && (
     crisisPattern.test(String(personaTeacherEditor.role || '')) ||
     crisisPattern.test(String(personaTeacherEditor.context || '')) ||
     crisisPattern.test(String(personaTeacherEditor.guardrails || '')) ||
-    editorQuests.some((q) => crisisPattern.test(String(q.text || '')))
+    editorQuests.some((q) => crisisPattern.test(String(q.text || ''))) ||
+    editorStarterQuestions.some((q) => crisisPattern.test(String(q || '')))
   );
   return (
 <Boundary fallbackMessage={safeT('persona.error_boundary_fallback')}>
@@ -129,7 +140,7 @@ function PersonaWorkspaceView({
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex bg-white/60 p-1 rounded-lg border border-yellow-200 shrink-0">
+                            <div data-help-key="persona_mode_toggle" className="flex bg-white/60 p-1 rounded-lg border border-yellow-200 shrink-0">
                                 <button type="button"
                                     aria-pressed={safeMode === 'single'}
                                     aria-label={safeT('persona.mode_single') || 'Single interview'}
@@ -160,6 +171,7 @@ function PersonaWorkspaceView({
                                     <span>{safeT('persona.resume_retention')}</span>
                                     <select
                                         aria-label={safeT('persona.resume_retention')}
+                                        title={workspaceLabel('resume_off_warning', 'Choosing Off immediately clears saved interview snapshots on this device.')}
                                         disabled={isProcessing || isGeneratingPersona}
                                         defaultValue={(() => { try { return String(typeof normalizePersonaResumeDays === 'function' ? normalizePersonaResumeDays(localStorage.getItem('allo_persona_resume_days')) : 14); } catch (_) { return '14'; } })()}
                                         onChange={async (e) => {
@@ -216,12 +228,20 @@ function PersonaWorkspaceView({
                             const sourceTopic = String(sourceBinding?.topic || '').trim().slice(0, 300);
                             const sourceFingerprint = String(sourceBinding?.fingerprint || '').trim().slice(0, 160);
                             const sourceExcerpt = String(sourceBinding?.excerpt || '').trim().slice(0, 800);
+                            const indexedSourceParagraphs = (() => {
+                                try {
+                                    const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
+                                    const rawSourceText = String(sourceBinding?.extendedExcerpt || sourceBinding?.excerpt || '').trim();
+                                    if (!rawSourceText || typeof rigorApi?.indexSourceParagraphs !== 'function') return [];
+                                    return rigorApi.indexSourceParagraphs(rawSourceText).paragraphs || [];
+                                } catch (_) { return []; }
+                            })();
                             if (!sourceBinding && safeLinks.length === 0 && safeQueries.length === 0) return null;
                             const disclosureCount = safeLinks.length + safeQueries.length + (sourceBinding ? 1 : 0);
                             return (
-                                <details className="mx-3 mb-2 max-h-40 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700">
+                                <details className="mx-3 mb-2 max-h-48 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700">
                                     <summary className="min-h-11 flex items-center cursor-pointer font-bold text-sky-900">
-                                        {safeT('persona.verified_sources') || 'Sources and search context'} ({disclosureCount})
+                                        {safeT('persona.verified_sources') || 'Sources and search context'} ({disclosureCount}){indexedSourceParagraphs.length > 0 ? ` · ¶1–¶${indexedSourceParagraphs.length}` : ''}
                                     </summary>
                                     {sourceBinding && (
                                         <div className="mt-2 rounded-md border border-sky-100 bg-white/70 p-2">
@@ -231,7 +251,19 @@ function PersonaWorkspaceView({
                                                     {sourceFingerprint}
                                                 </p>
                                             )}
-                                            {sourceExcerpt && (
+                                            {indexedSourceParagraphs.length > 0 ? (
+                                                <blockquote className="mt-2 border-s-2 border-sky-200 ps-2 text-slate-600 space-y-1.5" aria-label={safeT('persona.bound_source_excerpt') || 'Bound lesson source excerpt'}>
+                                                    {indexedSourceParagraphs.slice(0, 8).map((para) => (
+                                                        <p key={para.index} data-persona-workspace-source-para={para.index} className="leading-relaxed">
+                                                            <span className="mr-1.5 inline-block rounded bg-sky-100 px-1 py-0.5 font-mono text-[11px] font-bold text-sky-900">{para.tag}</span>
+                                                            {para.text}
+                                                        </p>
+                                                    ))}
+                                                    {indexedSourceParagraphs.length > 8 && (
+                                                        <p className="text-[11px] italic text-slate-500">+{indexedSourceParagraphs.length - 8} more indexed paragraphs available inside the interview Source Drawer.</p>
+                                                    )}
+                                                </blockquote>
+                                            ) : sourceExcerpt && (
                                                 <blockquote className="mt-2 border-s-2 border-sky-200 ps-2 text-slate-600" aria-label={safeT('persona.bound_source_excerpt') || 'Bound lesson source excerpt'}>
                                                     {sourceExcerpt}{String(sourceBinding?.excerpt || '').trim().length > sourceExcerpt.length ? '…' : ''}
                                                 </blockquote>
@@ -260,7 +292,25 @@ function PersonaWorkspaceView({
                                 </details>
                             );
                         })()}
-                        <div className="flex flex-nowrap gap-4 sm:gap-6 overflow-auto p-3 sm:p-6 custom-scrollbar flex-grow min-h-0 items-start sm:items-center snap-x snap-mandatory z-10 w-full bg-slate-50/50 relative">
+                        {candidateList.length > 1 && (
+                            <div className="mx-3 mb-1.5 flex items-center justify-end gap-2 print:hidden">
+                                <button
+                                    type="button"
+                                    data-persona-carousel-prev="true"
+                                    onClick={(e) => scrollPersonaCarousel(e, -340)}
+                                    aria-label={workspaceLabel('carousel_prev', 'Previous character')}
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >← {workspaceLabel('prev', 'Prev')}</button>
+                                <button
+                                    type="button"
+                                    data-persona-carousel-next="true"
+                                    onClick={(e) => scrollPersonaCarousel(e, 340)}
+                                    aria-label={workspaceLabel('carousel_next', 'Next character')}
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >{workspaceLabel('next', 'Next')} →</button>
+                            </div>
+                        )}
+                        <div data-persona-carousel-track="true" className="flex flex-nowrap gap-4 sm:gap-6 overflow-auto p-3 sm:p-6 custom-scrollbar flex-grow min-h-0 items-start sm:items-center snap-x snap-mandatory z-10 w-full bg-slate-50/50 relative">
                             {isGeneratingPersona && (
                                 <div role="status" aria-live="polite" className="absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-lg">
                                     <div className="relative">
@@ -430,13 +480,26 @@ function PersonaWorkspaceView({
                                             </h3>
                                             <p className="text-xs text-slate-600">{personaTeacherEditor.candidateName}</p>
                                         </div>
-                                        <button
-                                            type="button"
-                                            autoFocus
-                                            aria-label={safeT('common.close') || 'Close'}
-                                            onClick={() => { if (typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null); }}
-                                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
-                                        >×</button>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                data-persona-editor-reading-settings="true"
+                                                aria-label={safeT('reading_settings.title') || 'Reading settings'}
+                                                title={safeT('reading_settings.title') || 'Reading settings'}
+                                                onClick={(e) => {
+                                                    const view = e && e.currentTarget && e.currentTarget.ownerDocument && e.currentTarget.ownerDocument.defaultView;
+                                                    if (view && typeof view.__alloOpenReadingSettings === 'function') view.__alloOpenReadingSettings(e.currentTarget);
+                                                }}
+                                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                                            >Aa</button>
+                                            <button
+                                                type="button"
+                                                autoFocus
+                                                aria-label={safeT('common.close') || 'Close'}
+                                                onClick={() => { if (typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null); }}
+                                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                                            >×</button>
+                                        </div>
                                     </div>
                                     <div className="space-y-5 p-5">
                                         {editorCrisisDetected && (
@@ -574,6 +637,59 @@ function PersonaWorkspaceView({
                                                 className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 + {safeT('persona.add_quest') || 'Add quest'}
+                                            </button>
+                                        </fieldset>
+                                        <fieldset data-persona-starter-questions-editor className="space-y-3">
+                                            <legend className="text-sm font-black text-slate-800">
+                                                {safeT('persona.edit_starter_questions') || 'Starter questions (also used in Role Swap)'}{' '}
+                                                <span className="ml-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{editorStarterQuestions.length}/6</span>
+                                            </legend>
+                                            {editorStarterQuestions.map((questionText, qIdx) => (
+                                                <div key={qIdx} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_auto] md:items-end">
+                                                    <label className="space-y-1 text-xs font-bold text-slate-700">
+                                                        <span>{'Starter question ' + (qIdx + 1)}</span>
+                                                        <input
+                                                            data-persona-starter-question-input={qIdx}
+                                                            value={questionText || ''}
+                                                            maxLength={500}
+                                                            placeholder="e.g. Why did you take that risk in ¶2?"
+                                                            onChange={(event) => {
+                                                                if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                                updatePersonaTeacherEditor({
+                                                                    suggestedQuestions: editorStarterQuestions.map((item, idx) => idx === qIdx ? stripControlChars(event.target.value) : item)
+                                                                });
+                                                            }}
+                                                            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900"
+                                                        />
+                                                    </label>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={'Remove starter question ' + (qIdx + 1)}
+                                                        onClick={() => {
+                                                            if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                            updatePersonaTeacherEditor({
+                                                                suggestedQuestions: editorStarterQuestions.filter((_, idx) => idx !== qIdx)
+                                                            });
+                                                        }}
+                                                        className="min-h-11 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
+                                                    >
+                                                        {safeT('persona.remove_quest') || 'Remove'}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                            <button
+                                                type="button"
+                                                data-persona-add-starter-question
+                                                disabled={editorStarterQuestions.length >= 6}
+                                                onClick={() => {
+                                                    if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                    updatePersonaTeacherEditor({
+                                                        suggestedQuestions: [...editorStarterQuestions, '']
+                                                    });
+                                                }}
+                                                className="min-h-11 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                + Add starter question
                                             </button>
                                         </fieldset>
                                     </div>

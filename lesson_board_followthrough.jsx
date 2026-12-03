@@ -53,7 +53,7 @@ export function ReportPreview({ report, t }) {
     <ConceptReview report={report} t={t}/>{report.learners.map(learner => <details key={learner.uid} data-report-learner><summary>{learner.name}</summary><p>{tr(t, 'personal_progress', 'First responses correct: {first}. Latest responses correct: {latest}. Locations attempted: {total}.', { first: learner.firstCorrectCount, latest: learner.latestCorrectCount, total: learner.attemptedLocations })}</p>{learner.assistedCount > 0 && <p data-report-assisted>{tr(t, 'assisted_count', '{count} activities were answered correctly only after the answer was shown.', { count: learner.assistedCount })}</p>}<h4>{tr(t, 'report_practice', 'Suggested practice')}</h4>{learner.practice.length ? <ul>{learner.practice.map(item => <li key={item.id}>{item.name}: {practiceReason(t, item.reason)}</li>)}</ul> : <p>{tr(t, 'report_no_practice', 'No review priorities are identified in the resolved activities so far.')}</p>}</details>)}<ResponsePatterns report={report} t={t}/><CoveragePanel coverage={report.coverage} compact t={t}/></>;
 }
 // Missed first responses grouped by stop, so an answer many learners shared stands out.
-function ResponsePatterns({ report, t }) {
+export function ResponsePatterns({ report, t }) {
   const stops = new Map();
   for (const learner of report.learners) for (const location of learner.locations) if (location.firstCorrect === false && location.firstResponse) {
     const stop = stops.get(location.id) || { name: location.name, counts: new Map() };

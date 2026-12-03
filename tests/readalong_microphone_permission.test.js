@@ -34,7 +34,7 @@ afterEach(()=>{
 const flush=async()=>act(async()=>{for(let i=0;i<10;i++)await Promise.resolve();});
 function render(extra={}){props={...props,...extra};act(()=>root.render(React.createElement(M.KaraokeReaderOverlay,props)));}
 const find=text=>[...host.querySelectorAll('button')].find(button=>button.textContent.includes(text));
-const recordButton=()=>find(props.isTeacher?'Record my voice':'Record this sentence')||find('Record my reading')||find('Stop recording');
+const recordButton=()=>find(props.isTeacher?'Record my voice':'Practice this sentence')||find('Record my reading')||find('Stop recording');
 const mainPlay=()=>host.querySelector('button[aria-busy][aria-pressed]');
 const pending=()=>host.querySelector('[data-recording-permission-pending]');
 const click=button=>{expect(button).toBeTruthy();act(()=>button.click());};

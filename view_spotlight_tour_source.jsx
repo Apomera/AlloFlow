@@ -11,6 +11,22 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
 }
+.theme-contrast #spotlight-message-panel :focus-visible,
+#spotlight-message-panel[data-reading-theme="highContrast"] :focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) {
+  background-color: var(--allo-rt-bg, #ffffff) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  border-color: var(--allo-rt-border, #cbd5e1) !important;
+}
+#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-title,
+#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body,
+#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body p,
+#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body span {
+  color: var(--allo-rt-fg, #0f172a) !important;
+}
 @media (forced-colors: active) {
   #spotlight-message-panel {
     border: 2px solid CanvasText !important;
@@ -84,6 +100,26 @@ function SpotlightTourView(props) {
   var isDark = resolvedTheme === 'dark';
   var isLight = !isContrast && !isDark;
   var canReadAloud = typeof window !== 'undefined' && (typeof window.callTTS === 'function' || (typeof window.speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance === 'function'));
+  var bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function () { return false; });
+  var bionicOn = bionicHookRef.current();
+  var bt = function (s) {
+    return (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+      ? window.__alloBionicReact(s)
+      : s;
+  };
+  var _rtPair = React.useState(function () {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  var readingTheme = _rtPair[0], setReadingTheme = _rtPair[1];
+  var canOpenReadingSettings = function () {
+    return typeof window !== 'undefined' && (
+      (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+      !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+    );
+  };
+  var _rsPair = React.useState(canOpenReadingSettings);
+  var rsReady = _rsPair[0], setRsReady = _rsPair[1];
+  var hasReadingTheme = Boolean(readingTheme && readingTheme !== 'default');
   var dismissSpotlight = React.useCallback(function () {
     if (typeof setIsSpotlightMode === 'function') setIsSpotlightMode(false);
     if (typeof setSpotlightMessage === 'function') setSpotlightMessage('');
@@ -97,6 +133,7 @@ function SpotlightTourView(props) {
   React.useEffect(function () {
     if (typeof document === 'undefined') return undefined;
     var onDocumentKeyDown = function (e) {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
@@ -118,7 +155,7 @@ function SpotlightTourView(props) {
       if (spotlightOpenTimeRef && spotlightOpenTimeRef.current && (Date.now() - spotlightOpenTimeRef.current < 500)) return;
       var target = e.target;
       if (panelRef.current && target && panelRef.current.contains(target)) return;
-      if (target && typeof target.closest === 'function' && target.closest('[data-help-ignore="true"]')) return;
+      if (target && typeof target.closest === 'function' && target.closest('[data-help-ignore="true"], [data-allo-reading-settings]')) return;
       // Keep the highlighted target control directly operable without dismissing first.
       if (tourRect && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
         var pad = 8;
@@ -166,11 +203,45 @@ function SpotlightTourView(props) {
     var a = _ttsAudioRef.current; _ttsAudioRef.current = null;
     if (a === 'device-voice') { try { window.speechSynthesis.cancel(); } catch (e) {} }
     else if (a) { try { a.pause(); a.src = ''; } catch (e) {} }
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (e) {}
     var u = _ttsUrlRef.current; _ttsUrlRef.current = null;
     if (u) { try { URL.revokeObjectURL(u); } catch (e) {} }
     setTtsState('idle');
   }, [_clearReadingHighlight]);
-  React.useEffect(function () { return _stopTts; }, [_stopTts]); // stop on unmount
+  React.useEffect(function () {
+    if (typeof window === 'undefined') return _stopTts;
+    var syncReading = function (e) {
+      setRsReady(canOpenReadingSettings());
+      try {
+        var nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    var onMute = function () {
+      try {
+        var muted = typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted || !!window.__alloMuted);
+        if (muted) _stopTts();
+      } catch (_) {}
+    };
+    var onSpeechState = function (e) {
+      var d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) _stopTts();
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return function () {
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      _stopTts();
+    };
+  }, [_stopTts]); // stop on unmount
   var _msgTitle = (spotlightMessage && spotlightMessage.title) || '';
   var _msgText = (spotlightMessage && spotlightMessage.text) || '';
   var _readableLines = String(_msgText || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
@@ -396,11 +467,9 @@ function SpotlightTourView(props) {
                     ref={panelRef}
                     data-spotlight-theme={resolvedTheme}
                     data-spotlight-dock={spotlightDock}
-                    role="dialog"
-                    aria-modal="false"
-                    aria-labelledby="spotlight-message-title"
-                    aria-describedby="spotlight-message-body"
-                    onKeyDown={function (e) { if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); dismissSpotlight(); } }}
+                    data-reading-theme={hasReadingTheme ? readingTheme : undefined}
+                    role="dialog" aria-modal="false" aria-labelledby="spotlight-message-title" aria-describedby="spotlight-message-body"
+                    onKeyDown={function (e) { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); dismissSpotlight(); } }}
                     className={`p-6 rounded-2xl relative overflow-visible group transition-all duration-300 motion-reduce:transition-none ${
                       isContrast
                         ? 'bg-black border-4 border-yellow-400 text-yellow-300'
@@ -408,7 +477,10 @@ function SpotlightTourView(props) {
                           ? 'bg-slate-900/95 backdrop-blur-2xl shadow-[0_0_40px_rgba(139,92,246,0.3)] border border-white/10 ring-1 ring-white/20 text-slate-100'
                           : 'bg-white backdrop-blur-xl shadow-2xl border-2 border-indigo-200 text-slate-900'
                     }`}
-                    style={{
+                    style={hasReadingTheme ? {
+                      backgroundColor: 'var(--allo-rt-bg, #ffffff)',
+                      color: 'var(--allo-rt-fg, #0f172a)',
+                    } : {
                       backgroundColor: isContrast ? '#000000' : (isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.98)'),
                       color: isContrast ? '#fde047' : (isDark ? '#f8fafc' : '#0f172a'),
                     }}
@@ -427,6 +499,32 @@ function SpotlightTourView(props) {
                             {_msgTitle || _helpTitleFallback}
                          </h3>
                          <div className="flex items-center gap-1 shrink-0">
+                           {rsReady && (
+                             <button
+                                 type="button"
+                                 data-help-ignore="true"
+                                 data-spotlight-reading-settings="true"
+                                 aria-haspopup="dialog"
+                                 aria-label={_label('reading_settings.title', 'Reading & Display Settings')}
+                                 title={_label('reading_settings.title', 'Reading & Display Settings')}
+                                 onClick={(e) => {
+                                     e.preventDefault();
+                                     e.stopPropagation();
+                                     var opts = { opener: e.currentTarget, container: panelRef.current, t: t };
+                                     if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                                     else if (window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                                 }}
+                                 className={`w-11 h-11 inline-flex items-center justify-center rounded-full border text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
+                                   isContrast
+                                     ? 'border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black focus-visible:ring-yellow-300'
+                                     : isDark
+                                       ? 'border-white/15 text-slate-100 bg-white/10 hover:text-white hover:bg-white/20 focus-visible:ring-white'
+                                       : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 hover:text-slate-950 focus-visible:ring-indigo-700'
+                                 }`}
+                             >
+                                <span aria-hidden="true">Aa</span>
+                             </button>
+                           )}
                            {canReadAloud && (
                              <button
                                  type="button"
@@ -490,7 +588,7 @@ function SpotlightTourView(props) {
                                                 if (iIdx % 2 === 1) {
                                                      return <em key={`i-${bIdx}-${iIdx}`} className={isContrast ? 'italic text-yellow-300 font-serif' : isDark ? 'italic text-indigo-200 font-serif' : 'italic text-slate-600 font-serif'}>{sub}</em>;
                                                 }
-                                                return sub;
+                                                return <React.Fragment key={`t-${bIdx}-${iIdx}`}>{bt(sub)}</React.Fragment>;
                                             });
                                         });
                                     };
@@ -527,7 +625,7 @@ function SpotlightTourView(props) {
                               data-help-ignore="true"
                               data-spotlight-open-tour="true"
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); _stopTts(); onOpenInTour(); }}
-                              className={`min-h-9 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
+                              className={`min-h-11 inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
                                 isContrast
                                   ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300'
                                   : isDark
@@ -550,11 +648,11 @@ function SpotlightTourView(props) {
                         <span className={`ml-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                            {canReadAloud && (
                               <>
-                                 <kbd className={`px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>R</kbd>
+                                 <kbd className={`px-1.5 py-0.5 rounded border text-xs font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>R</kbd>
                                  <span>{_label('tour.shortcut_read', 'read')} ·</span>
                               </>
                            )}
-                           <kbd className={`px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>Esc</kbd>
+                           <kbd className={`px-1.5 py-0.5 rounded border text-xs font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>Esc</kbd>
                            <span>{_label('tour.shortcut_close', 'close')}</span>
                         </span>
                      </div>

@@ -3108,7 +3108,7 @@ const SimpleBarChart = React.memo(({ data, color = "indigo" }) => {
                 x={x + barWidth / 2}
                 y={y - 5}
                 textAnchor="middle"
-                className="fill-slate-500 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity motion-reduce:transition-none"
+                className="fill-slate-700 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity motion-reduce:transition-none"
               >
                 {d.value}
               </text>
@@ -3116,7 +3116,7 @@ const SimpleBarChart = React.memo(({ data, color = "indigo" }) => {
                 x={x + barWidth / 2}
                 y={height - 5}
                 textAnchor="middle"
-                className="fill-slate-400 text-xs uppercase tracking-wider font-medium"
+                className="fill-slate-600 text-xs uppercase tracking-wider font-medium"
               >
                 {d.label.length > 5 ? d.label.substring(0, 4) + '.' : d.label}
               </text>
@@ -3219,11 +3219,15 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
     const plain = text => text == null ? '' : String(text);
     return { inline: plain, block: plain, plain };
   };
+  const cleanText = val => String(val == null ? '' : val)
+    .replace(/\[\[KEY:[^\]]*\]\]\s*/gi, '')
+    .replace(/^\s*(?:\*\*|__)?Verified Correct Answer:\s*(?:\*\*|__)?\s*/i, '')
+    .trim();
   const tr = (key, fallback, params = {}) => {
     const fullKey = `concept_quest.${key}`;
     const translated = typeof t === 'function' ? t(fullKey, params) : '';
     if (typeof translated === 'string' && translated && translated !== fullKey) return translated;
-    return Object.keys(params).reduce((text, name) => text.replace(`{${name}}`, params[name]), fallback);
+    return Object.keys(params).reduce((text, name) => String(text).split(`{${name}}`).join(String(params[name] == null ? '' : params[name])), String(fallback == null ? '' : fallback));
   };
   const gameLabel = (entry, type, field = 'name') => {
     if (!entry) return '';
@@ -3242,6 +3246,10 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
   const [questSyncError, setQuestSyncError] = useState('');
   const questWriteRef = useRef('');
   const [localAction, setLocalAction] = useState(null);
+  const [localVote, setLocalVote] = useState(null);
+  const manualAbilityScopeRef = useRef('');
+  const lastSubmittedRef = useRef(null);
+  const overlayRef = useRef(null);
   const encounterFocusRef = useRef(null);
   const pauseFocusRef = useRef(null);
   const currentScopeRef = useRef('');
@@ -3253,26 +3261,106 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
   const currentRoom = engine?.getRoom?.(quest, quest?.currentRoomId);
   const rooms = quest?.rooms || [];
   const validVotes = engine?.currentVotes?.(quest, progress.questVotes, progress.questVoteTurns) || {};
-  const myVote = validVotes[user?.uid];
+  const myVote = validVotes[user?.uid] || (localVote?.scope === actionScope ? localVote.roomId : undefined);
   const validActions = engine?.currentActions?.(quest, progress.questActions) || {};
   const myAction = validActions[user?.uid] || (localAction?.scope === actionScope ? localAction.value : null);
   const myRole = progress.questRoles?.[user?.uid];
-  const peerRoster = Object.entries(sessionData?.roster || {}).filter(([uid, entry]) => entry && uid !== user?.uid).map(([uid, entry]) => ({ ...entry, uid }));
+  const myRoleObj = (quest?.roles || engine?.ROLES || []).find(r => r.id === myRole) || null;
+  const peerMap = new Map();
+  Object.entries(sessionData?.roster || {}).forEach(([uid, entry]) => {
+    if (!entry || uid === user?.uid) return;
+    peerMap.set(uid, { uid, name: entry.displayName || entry.name || entry.nickname || tr('classmate', 'Classmate') });
+  });
+  (Array.isArray(quest?.partyRoster) ? quest.partyRoster : []).forEach(entry => {
+    if (!entry || !entry.uid || entry.uid === user?.uid || peerMap.has(entry.uid)) return;
+    peerMap.set(entry.uid, { uid: entry.uid, name: entry.displayName || entry.name || entry.nickname || tr('classmate', 'Classmate') });
+  });
+  const peerRoster = Array.from(peerMap.values());
+  const peerKey = peerRoster.map(entry => entry.uid).join('|');
 
   useEffect(() => {
-    if (!escapeState?.isActive || !user?.uid || !activeSessionCode || userTeam === 'All') return;
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-concept-quest-student-a11y-css')) return;
+    const style = document.createElement('style');
+    style.id = 'allo-concept-quest-student-a11y-css';
+    style.textContent =
+      '[data-concept-quest-student="true"] button,[data-concept-quest-student="true"] summary,[data-concept-quest-student="true"] input,[data-concept-quest-student="true"] select,[data-concept-quest-student="true"] label{touch-action:manipulation}' +
+      '@media (forced-colors: active){[data-concept-quest-student="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-student="true"] [aria-pressed="true"]{outline:2px solid Highlight !important;forced-color-adjust:none}[data-concept-quest-student="true"] [role="progressbar"]{border:1px solid CanvasText !important}[data-concept-quest-student="true"] [role="progressbar"]>div{background:Highlight !important;forced-color-adjust:none}}' +
+      '@media (prefers-reduced-motion: reduce){[data-concept-quest-student="true"],[data-concept-quest-student="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    document.head.appendChild(style);
+  }, []);
+
+  useEffect(() => {
+    if (!quest || !engine || escapeState?.isActive === false || typeof document === 'undefined') return undefined;
+    const root = overlayRef.current;
+    const isolated = [];
+    const seen = new Set();
+    let cursor = root;
+    while (cursor && cursor.parentElement) {
+      const parent = cursor.parentElement;
+      Array.from(parent.children).forEach(sibling => {
+        if (!sibling || sibling === cursor || seen.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        seen.add(sibling);
+        isolated.push({ sibling, hadInert: sibling.hasAttribute('inert'), ariaHidden: sibling.getAttribute('aria-hidden') });
+        try { sibling.inert = true; } catch (_) {}
+        try { sibling.setAttribute('inert', ''); } catch (_) {}
+        try { sibling.setAttribute('aria-hidden', 'true'); } catch (_) {}
+      });
+      if (parent === document.body) break;
+      cursor = parent;
+    }
+    const scrollLock = typeof window !== 'undefined' ? (window.__alloScrollLockState || (window.__alloScrollLockState = { count: 0, prev: '' })) : null;
+    const body = document.body;
+    let scrollLocked = false;
+    if (body && scrollLock) {
+      scrollLocked = true;
+      if (++scrollLock.count === 1) { scrollLock.prev = body.style.overflow; body.style.overflow = 'hidden'; }
+    }
+    return () => {
+      if (scrollLocked && body && scrollLock) {
+        scrollLock.count = Math.max(0, scrollLock.count - 1);
+        if (scrollLock.count === 0) body.style.overflow = scrollLock.prev;
+      }
+      isolated.forEach(({ sibling, hadInert, ariaHidden }) => {
+        if (!sibling || !sibling.isConnected) return;
+        if (!hadInert) {
+          try { sibling.inert = false; } catch (_) {}
+          try { sibling.removeAttribute('inert'); } catch (_) {}
+        }
+        if (ariaHidden == null) { try { sibling.removeAttribute('aria-hidden'); } catch (_) {} }
+        else if (ariaHidden !== 'true') { try { sibling.setAttribute('aria-hidden', ariaHidden); } catch (_) {} }
+      });
+    };
+  }, [!!quest, !!engine, escapeState?.isActive !== false]);
+
+  useEffect(() => {
+    if (!escapeState?.isActive || !user?.uid || !activeSessionCode || userTeam === 'All') return undefined;
+    let alive = true;
+    let retryTimer = null;
+    let attempts = 0;
     const assign = async () => {
       try {
         const sessionRef = doc(db, 'artifacts', targetAppId, 'public', 'data', 'sessions', activeSessionCode);
         await updateDoc(sessionRef, { [`escapeRoomState.teams.${user.uid}`]: 'All' });
-      } catch (error) { warnLog('Concept Quest party assignment failed:', error); }
+      } catch (error) {
+        warnLog('Concept Quest party assignment failed:', error);
+        if (alive && attempts < 3) {
+          attempts += 1;
+          retryTimer = setTimeout(() => { if (alive) assign(); }, attempts * 1500);
+        }
+      }
     };
     assign();
+    return () => { alive = false; if (retryTimer) clearTimeout(retryTimer); };
   }, [escapeState?.isActive, user?.uid, activeSessionCode, targetAppId, userTeam]);
 
   useEffect(() => {
-    setAnswerIndex(null); setLocalAction(null); setQuestSyncError(''); setIsSubmitting(false); questWriteRef.current = '';
+    setAnswerIndex(null); setLocalAction(null); setLocalVote(null); setQuestSyncError(''); setIsSubmitting(false); questWriteRef.current = '';
   }, [actionScope]);
+  useEffect(() => {
+    if (myAction || !myRoleObj?.abilityId || manualAbilityScopeRef.current === actionScope) return;
+    setAbilityId(myRoleObj.abilityId);
+  }, [myRoleObj?.abilityId, actionScope, !!myAction]);
   useEffect(() => {
     if (!myAction) return;
     setAnswerIndex(myAction.answerIndex); setAbilityId(myAction.abilityId);
@@ -3284,7 +3372,7 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
   }, [actionScope, quest?.phase, escapeState?.isPaused]);
   useEffect(() => {
     if (supportTargetUid && !peerRoster.some(entry => entry.uid === supportTargetUid)) setSupportTargetUid('');
-  }, [supportTargetUid, sessionData?.roster]);
+  }, [supportTargetUid, peerKey]);
 
   if (!quest || !engine || escapeState?.isActive === false) return null;
   const writeChoice = async (field, value) => {
@@ -3300,30 +3388,62 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
       const updates = { [`escapeRoomState.teamProgress.All.${field}.${user.uid}`]: value };
       if (field === 'questVotes' && quest.actionSchema === 1) updates[`escapeRoomState.teamProgress.All.questVoteTurns.${user.uid}`] = turnKey;
       await updateDoc(sessionRef, updates);
-      if (currentScopeRef.current === requestScope && field === 'questActions') setLocalAction({ scope: requestScope, value });
+      if (currentScopeRef.current === requestScope && field === 'questActions') {
+        setLocalAction({ scope: requestScope, value });
+        const chosenText = currentRoom?.challenge?.options?.[value.answerIndex] || '';
+        lastSubmittedRef.current = {
+          prompt: currentRoom?.challenge?.prompt || '',
+          answerIndex: value.answerIndex,
+          optionText: chosenText,
+          turn: quest.turn,
+        };
+      }
+      if (currentScopeRef.current === requestScope && field === 'questVotes') {
+        setLocalVote({ scope: requestScope, roomId: value });
+      }
       playSound?.('click');
     } catch (error) { warnLog('Concept Quest action failed:', error); if (currentScopeRef.current === requestScope) setQuestSyncError(tr('choice_sync_failed', 'Your choice could not be saved. Try again when the connection returns.')); }
     finally { if (questWriteRef.current === requestScope) { questWriteRef.current = ''; setIsSubmitting(false); } }
   };
   const currentEnemy = currentRoom?.enemy;
   const adjacent = (currentRoom?.neighbors || []).map(id => rooms.find(room => room.id === id)).filter(Boolean);
-  const partyHpPercent = Math.round((quest.party.hp / quest.party.maxHp) * 100);
-  const enemyHpPercent = currentEnemy ? Math.round((currentEnemy.hp / currentEnemy.maxHp) * 100) : 0;
+  const partyHpPercent = quest.party?.maxHp > 0 ? Math.min(100, Math.max(0, Math.round((quest.party.hp / quest.party.maxHp) * 100))) : 0;
+  const enemyHpPercent = currentEnemy && currentEnemy.maxHp > 0 ? Math.min(100, Math.max(0, Math.round((currentEnemy.hp / currentEnemy.maxHp) * 100))) : 0;
   const debrief = engine.createDebrief?.(quest);
   const neededSigils = engine.requiredSigils(quest);
+  const clearedIds = new Set(quest.cleared || []);
+  const voteCountsByRoom = {};
+  Object.values(validVotes).forEach(rid => { if (rid) voteCountsByRoom[rid] = (voteCountsByRoom[rid] || 0) + 1; });
+  if (localVote?.scope === actionScope && localVote.roomId && !validVotes[user?.uid]) {
+    voteCountsByRoom[localVote.roomId] = (voteCountsByRoom[localVote.roomId] || 0) + 1;
+  }
+  const activeEventDesc = cleanText(quest.activeEvent?.description);
+  const lastRoundExplanation = cleanText(quest.lastRound?.explanation);
+  const mineForLastRound = lastSubmittedRef.current && quest.lastRound && (
+    (quest.lastRound.prompt && lastSubmittedRef.current.prompt === quest.lastRound.prompt)
+    || lastSubmittedRef.current.turn === quest.turn - 1
+  ) ? lastSubmittedRef.current : null;
+  const talkPromptByAbility = {
+    analyze: tr('talk_analyze', 'Share which detail helped you rule out other options.'),
+    connect: tr('talk_connect', 'Share how this idea connects to something from earlier in the lesson.'),
+    explain: tr('talk_explain', 'Practice explaining your answer in your own words to a partner.'),
+    defend: tr('talk_defend', 'Be ready to share one piece of evidence that backs up your answer.'),
+  };
 
   return (
-    <div className="fixed inset-0 z-[9999] overflow-auto bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-white" role="region" aria-labelledby="concept-quest-title">
-      {questSyncError && <p role="alert" className="m-3 rounded-lg bg-red-950 p-3 text-red-100">{questSyncError}</p>}
-      {escapeState.isPaused && <div ref={pauseFocusRef} tabIndex={-1} role="status" className="sticky top-0 z-30 border-b border-amber-300 bg-amber-100 p-3 text-center font-bold text-amber-900">{tr('paused_notice', 'Quest paused. Your choices are saved while the teacher prepares the next step.')}</div>}
-      <header className="sticky top-0 z-20 border-b border-indigo-400/30 bg-slate-950/95 p-3 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div><h2 id="concept-quest-title" className="text-xl font-black">🗺️ {quest.title}</h2><p className="text-xs text-indigo-200">{tr('turn_room', 'Turn {turn} · {room}', { turn: quest.turn, room: currentRoom?.name || '' })}</p></div>
-          <div role="group" className="flex flex-wrap gap-3 text-sm font-bold" aria-label={tr('party_health_aria', 'Party health {current} of {maximum}', { current: quest.party.hp, maximum: quest.party.maxHp })}><span>❤️ {quest.party.hp}/{quest.party.maxHp}</span><span>🛡️ {quest.party.shield || 0}</span><span>✨ {quest.party.xp || 0} XP</span><span>🔷 {(quest.sigils || []).length}/{neededSigils}</span></div>
+    <div ref={overlayRef} data-concept-quest-student="true" className="fixed inset-0 z-[9999] overflow-auto bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-white" role="region" aria-labelledby="concept-quest-title">
+      <header className="sticky top-0 z-20 border-b border-indigo-400/30 bg-slate-950/95 backdrop-blur">
+        {escapeState.isPaused && <div ref={pauseFocusRef} tabIndex={-1} role="status" className="border-b border-amber-300 bg-amber-100 p-3 text-center font-bold text-amber-950">{tr('paused_notice', 'Quest paused. Your choices are saved while the teacher prepares the next step.')}</div>}
+        <div className="p-3">
+          {questSyncError && <p role="alert" className="mx-auto mb-2 max-w-6xl rounded-lg border border-red-400/50 bg-red-950 p-3 text-sm text-red-100">{questSyncError}</p>}
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+            <div><h2 id="concept-quest-title" className="text-xl font-black"><span aria-hidden="true">🗺️ </span>{quest.title}</h2><p className="text-xs text-indigo-200">{tr('turn_room', 'Turn {turn} · {room}', { turn: quest.turn, room: currentRoom?.name || '' })}{myRoleObj ? ` · ${gameLabel(myRoleObj, 'role')}` : ''}</p></div>
+            <div role="group" className="flex flex-wrap gap-3 text-sm font-bold" aria-label={tr('party_health_aria', 'Party health {current} of {maximum}', { current: quest.party.hp, maximum: quest.party.maxHp })}><span><span aria-hidden="true">❤️ </span>{quest.party.hp}/{quest.party.maxHp}</span><span><span aria-hidden="true">🛡️ </span>{quest.party.shield || 0}</span><span><span aria-hidden="true">✨ </span>{quest.party.xp || 0} XP</span><span><span aria-hidden="true">🔷 </span>{(quest.sigils || []).length}/{neededSigils}</span></div>
+          </div>
+          <div role="progressbar" aria-label={tr('party_hp', 'Party HP')} aria-valuemin={0} aria-valuemax={quest.party.maxHp} aria-valuenow={quest.party.hp} className="mx-auto mt-2 h-2 max-w-6xl overflow-hidden rounded-full bg-slate-700"><div className="h-full bg-emerald-500 transition-all motion-reduce:transition-none" style={{ width: `${partyHpPercent}%` }} /></div>
         </div>
-        <div role="progressbar" aria-label={tr('party_hp', 'Party HP')} aria-valuemin={0} aria-valuemax={quest.party.maxHp} aria-valuenow={quest.party.hp} className="mx-auto mt-2 h-2 max-w-6xl overflow-hidden rounded-full bg-slate-700"><div className="h-full bg-emerald-500 transition-all motion-reduce:transition-none" style={{ width: `${partyHpPercent}%` }} /></div>
       </header>
-      <main className="mx-auto grid max-w-6xl gap-5 p-4 lg:grid-cols-[1.25fr_.75fr]">
+      <div className="mx-auto grid max-w-6xl gap-5 p-4 lg:grid-cols-[1.25fr_.75fr]">
         <section className="rounded-2xl border border-indigo-400/30 bg-slate-900/80 p-4" aria-labelledby="quest-map-heading">
           <h3 id="quest-map-heading" className="mb-3 text-lg font-black">{tr('cooperative_map', 'Cooperative map')}</h3>
           <div role="group" className="relative grid grid-cols-2 gap-2 rounded-xl border border-slate-700 bg-slate-950/70 p-2 sm:block sm:h-[360px] sm:p-0" aria-label={tr('map_aria', 'Eight-room game map')}>
@@ -3331,40 +3451,44 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
             {rooms.map(room => {
               const isCurrent = room.id === quest.currentRoomId;
               const isVisited = (quest.visited || []).includes(room.id);
+              const isCleared = clearedIds.has(room.id);
               const isAdjacent = (currentRoom?.neighbors || []).includes(room.id);
               const isLocked = room.kind === 'boss' && (quest.sigils || []).length < (neededSigils);
+              const isMyVote = myVote === room.id;
+              const roomVoteCount = voteCountsByRoom[room.id] || 0;
               const lockedSuffix = isLocked ? tr('room_locked_suffix', ', locked until more concept sigils are earned') : '';
               const currentSuffix = isCurrent ? tr('room_current_suffix', ', current room') : '';
-              return <button key={room.id} type="button" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus:outline-none focus:ring-4 focus:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={myVote === room.id} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix })}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}</span>{room.name}</button>;
+              const clearedSuffix = isCleared && !isCurrent ? tr('room_cleared_suffix', ', cleared') : '';
+              return <button key={room.id} type="button" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isMyVote ? 'border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={isMyVote} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}{isCleared && !isCurrent ? ' ✓' : ''}</span>{room.name}{quest.phase === 'explore' && isAdjacent && roomVoteCount > 0 && <span className="mt-0.5 block text-[10px] font-black text-yellow-200">({roomVoteCount})</span>}</button>;
             })}
           </div>
-          <div className="mt-3 rounded-xl bg-indigo-950/60 p-3"><p className="font-bold">{currentRoom?.emoji} {currentRoom?.name}</p><p className="text-sm text-indigo-100">{tr('concept_label', 'Concept: {concept}', { concept: currentRoom?.concept || '' })}</p>
-            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-left text-xs focus:ring-4 focus:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800'}`}><strong>{role.emoji} {gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-300">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
-            {quest.phase === 'explore' && <div className="mt-3"><p className="mb-2 text-sm">{tr('vote_instruction', 'Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.', { count: neededSigils })}</p><div className="flex flex-wrap gap-2">{adjacent.map(room => { const locked = room.kind === 'boss' && (quest.sigils || []).length < (neededSigils); return <button key={room.id} type="button" disabled={isSubmitting || escapeState.isPaused || locked} onClick={() => writeChoice('questVotes', room.id)} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus:ring-4 focus:ring-yellow-300 disabled:opacity-50 ${myVote === room.id ? 'bg-yellow-400 text-slate-950' : 'bg-indigo-700 hover:bg-indigo-600'}`}>{locked ? '🔒' : room.emoji} {room.name}</button>; })}</div>{myVote && <p role="status" className="mt-2 text-sm text-yellow-200">{tr('vote_recorded', 'Your vote is recorded.')}</p>}</div>}
+          <div className="mt-3 rounded-xl bg-indigo-950/60 p-3"><p className="font-bold"><span aria-hidden="true">{currentRoom?.emoji} </span>{currentRoom?.name}</p><p className="text-sm text-indigo-100">{tr('concept_label', 'Concept: {concept}', { concept: currentRoom?.concept || '' })}</p>
+            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><strong><span aria-hidden="true">{role.emoji} </span>{gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-200">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
+            {quest.phase === 'explore' && <div className="mt-3"><p className="mb-2 text-sm">{tr('vote_instruction', 'Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.', { count: neededSigils })}</p><div className="flex flex-wrap gap-2">{adjacent.map(room => { const locked = room.kind === 'boss' && (quest.sigils || []).length < (neededSigils); const count = voteCountsByRoom[room.id] || 0; const isCleared = clearedIds.has(room.id); return <button key={room.id} type="button" disabled={isSubmitting || escapeState.isPaused || locked} onClick={() => writeChoice('questVotes', room.id)} aria-pressed={myVote === room.id} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50 ${myVote === room.id ? 'bg-yellow-400 text-slate-950' : 'bg-indigo-700 hover:bg-indigo-600 text-white'}`}><span aria-hidden="true">{locked ? '🔒' : room.emoji} </span>{room.name}{isCleared ? ' ✓' : ''}{count > 0 ? ` (${count})` : ''}</button>; })}</div>{myVote && <p role="status" className="mt-2 text-sm text-yellow-200">{tr('vote_recorded', 'Your vote is recorded.')}</p>}</div>}
           </div>
         </section>
         <section className={`space-y-4 lg:col-start-2 lg:row-start-1 ${quest.phase === 'battle' ? 'order-first lg:order-none' : ''}`} aria-label={tr('current_encounter_aria', 'Current encounter')}>
-          <h3 ref={encounterFocusRef} tabIndex={-1} className="text-lg font-black focus:outline-none focus:ring-2 focus:ring-yellow-300">{tr('phase_' + quest.phase, quest.phase === 'battle' ? 'Choose your action' : quest.phase === 'explore' ? 'Choose a path together' : quest.phase === 'defeat' ? 'Regroup with your teacher' : 'Quest complete')}</h3>
+          <h3 ref={encounterFocusRef} tabIndex={-1} className="text-lg font-black focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">{tr('phase_' + quest.phase, quest.phase === 'battle' ? 'Choose your action' : quest.phase === 'explore' ? 'Choose a path together' : quest.phase === 'defeat' ? 'Regroup with your teacher' : 'Quest complete')}</h3>
           {isSubmitting && <p role="status" className="text-sm text-cyan-200">{tr('saving_choice', 'Saving your choice…')}</p>}
-          {quest.activeEvent && <div className="rounded-2xl border-2 border-amber-300 bg-amber-950/70 p-4" role="status" aria-live="polite"><p className="text-xs font-black uppercase text-amber-300">{tr('teacher_event', 'Teacher GM event')}</p><h3 className="text-lg font-black">{_cqLiveMd().inline(quest.activeEvent.title)}</h3><p className="mt-1 text-sm">{_cqLiveMd().inline(quest.activeEvent.description)}</p></div>}
-          {quest.lastRound && <div className="rounded-2xl border border-cyan-400/40 bg-cyan-950/60 p-4" role="status" aria-live="polite"><p className="font-black">{tr('round_recap', 'Round recap: {correct}/{total} checks succeeded', { correct: quest.lastRound.correct, total: quest.lastRound.total })}</p><p className="mt-1 text-sm">{tr('damage_recap', 'The party dealt {damage} damage and took {incoming}.', { damage: quest.lastRound.damage, incoming: quest.lastRound.incoming })}</p>{quest.lastRound.combo && <p className="mt-1 font-bold text-yellow-200">⚡ {tr('combo_full', 'Concept Combo! Three different abilities worked together.')}</p>}{quest.lastRound.synergyCount > 0 && <p className="text-sm text-emerald-200">{tr('role_synergies_activated', '{count} role synergies activated.', { count: quest.lastRound.synergyCount })}</p>}{quest.lastRound.assistedCount > 0 && <p className="text-sm text-sky-200">🤝 {tr('peer_assists_activated', '{count} peer assists activated.', { count: quest.lastRound.assistedCount })}</p>}{quest.lastRound.encounterRule && <p className="mt-1 rounded-lg bg-slate-900/60 p-2 text-sm text-cyan-100">{_cqLiveMd().inline(quest.lastRound.encounterRule)}</p>}<details className="mt-2 text-sm"><summary className="cursor-pointer font-bold">{tr('review_concept', 'Review the concept')}</summary><p className="mt-1 font-bold text-cyan-100">{_cqLiveMd().inline(quest.lastRound.prompt)}</p><div className="mt-1 text-cyan-100">{_cqLiveMd().block(quest.lastRound.explanation)}</div></details></div>}
+          {quest.activeEvent && <div className="rounded-2xl border-2 border-amber-300 bg-amber-950/70 p-4" role="status" aria-live="polite"><p className="text-xs font-black uppercase text-amber-300">{tr('teacher_event', 'Teacher GM event')}</p><h3 className="text-lg font-black">{_cqLiveMd().inline(quest.activeEvent.title)}</h3><p className="mt-1 text-sm">{_cqLiveMd().inline(activeEventDesc)}</p></div>}
+          {quest.lastRound && <div data-cq-student-recap className="rounded-2xl border border-cyan-400/40 bg-cyan-950/60 p-4" role="status" aria-live="polite"><p className="font-black">{tr('round_recap', 'Round recap: {correct}/{total} checks succeeded', { correct: quest.lastRound.correct, total: quest.lastRound.total })}</p><p className="mt-1 text-sm">{tr('damage_recap', 'The party dealt {damage} damage and took {incoming}.', { damage: quest.lastRound.damage, incoming: quest.lastRound.incoming })}</p>{mineForLastRound && quest.lastRound.correctIndex != null && <p data-cq-personal-feedback className={`mt-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold ${mineForLastRound.answerIndex === quest.lastRound.correctIndex ? 'bg-emerald-900/80 text-emerald-100' : 'bg-amber-900/80 text-amber-100'}`}>{mineForLastRound.answerIndex === quest.lastRound.correctIndex ? tr('personal_correct', '✓ Your choice ({letter}) was correct!', { letter: String.fromCharCode(65 + mineForLastRound.answerIndex) }) : tr('personal_incorrect', 'You chose {letter}. Correct answer: {correctLetter}. {answer}', { letter: String.fromCharCode(65 + mineForLastRound.answerIndex), correctLetter: String.fromCharCode(65 + quest.lastRound.correctIndex), answer: quest.lastRound.correctAnswer || '' })}</p>}{quest.lastRound.combo && <p className="mt-1 font-bold text-yellow-200"><span aria-hidden="true">⚡ </span>{tr('combo_full', 'Concept Combo! Three different abilities worked together.')}</p>}{quest.lastRound.synergyCount > 0 && <p className="text-sm text-emerald-200">{tr('role_synergies_activated', '{count} role synergies activated.', { count: quest.lastRound.synergyCount })}</p>}{quest.lastRound.assistedCount > 0 && <p className="text-sm text-sky-200"><span aria-hidden="true">🤝 </span>{tr('peer_assists_activated', '{count} peer assists activated.', { count: quest.lastRound.assistedCount })}</p>}{Array.isArray(quest.lastRound.optionCounts) && quest.lastRound.optionCounts.some(c => c > 0) && <p className="mt-1 text-xs text-cyan-200">{tr('choice_distribution', 'Class choices:')} {quest.lastRound.optionCounts.map((count, idx) => `${String.fromCharCode(65 + idx)}: ${count}${quest.lastRound.correctIndex === idx ? ' ✓' : ''}`).join(' · ')}</p>}{quest.lastRound.encounterRule && <p className="mt-1 rounded-lg bg-slate-900/60 p-2 text-sm text-cyan-100">{_cqLiveMd().inline(quest.lastRound.encounterRule)}</p>}<details open className="mt-2 text-sm"><summary className="cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">{tr('review_concept', 'Review the concept')}</summary><p className="mt-1 font-bold text-cyan-100">{_cqLiveMd().inline(quest.lastRound.prompt)}</p>{quest.lastRound.correctAnswer && <p className="mt-1 text-emerald-200 font-semibold">{tr('correct_answer_label', 'Correct answer: {answer}', { answer: quest.lastRound.correctAnswer })}</p>}{lastRoundExplanation && <div className="mt-1 text-cyan-100">{_cqLiveMd().block(lastRoundExplanation)}</div>}</details></div>}
           {quest.phase === 'battle' && currentEnemy && <div className="rounded-2xl border border-fuchsia-400/40 bg-slate-900 p-4">
             <div className="text-center"><div className="text-6xl" aria-hidden="true">{currentEnemy.emoji}</div><h3 className="text-xl font-black">{currentEnemy.name}</h3><p className="text-sm text-fuchsia-200">{tr('misconception_about', 'A misconception about {concept}', { concept: currentRoom.concept })}</p>{currentRoom.kind === 'puzzle' && <p className="mt-1 text-xs font-bold text-cyan-200">{tr('reasoning_lock_student', 'Reasoning Lock: reach two-thirds class consensus for bonus damage.')}</p>}{currentRoom.kind === 'boss' && <p className="mt-1 text-xs font-bold text-yellow-200">{tr('mastery_barrier_student', 'Mastery Barrier: reach 60% class accuracy to break through.')}</p>}</div>
-            <div role="progressbar" aria-valuemin={0} aria-valuemax={currentEnemy.maxHp} aria-valuenow={currentEnemy.hp} className="my-3 h-3 overflow-hidden rounded-full bg-slate-700" aria-label={tr('enemy_health_aria', 'Enemy health {current} of {maximum}', { current: currentEnemy.hp, maximum: currentEnemy.maxHp })}><div className="h-full bg-fuchsia-500" style={{ width: `${enemyHpPercent}%` }} /></div>
+            <div role="progressbar" aria-valuemin={0} aria-valuemax={currentEnemy.maxHp} aria-valuenow={currentEnemy.hp} className="my-3 h-3 overflow-hidden rounded-full bg-slate-700" aria-label={tr('enemy_health_aria', 'Enemy health {current} of {maximum}', { current: currentEnemy.hp, maximum: currentEnemy.maxHp })}><div className="h-full bg-fuchsia-500 transition-all motion-reduce:transition-none" style={{ width: `${enemyHpPercent}%` }} /></div>
             <fieldset disabled={!!myAction || isSubmitting || escapeState.isPaused} className="min-w-0 space-y-3"><legend className="max-w-full whitespace-pre-wrap break-words font-bold">{_cqLiveMd().inline(currentRoom.challenge.prompt)}</legend>
               {currentRoom.challenge.question_en && <p data-concept-quest-question-translation className="whitespace-pre-wrap break-words text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.question_en)}</p>}
               {currentRoom.challenge.imageUrl && <img data-concept-quest-question-image src={currentRoom.challenge.imageUrl} alt={currentRoom.challenge.imageAltText || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="max-h-72 w-full rounded-lg bg-white object-contain" />}
-              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => <button type="button" key={ability.id} onClick={() => setAbilityId(ability.id)} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-left text-xs focus:ring-4 focus:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800'}`}><span className="font-black">{ability.emoji} {gameLabel(ability, 'ability')}</span><span className="mt-1 block text-slate-300">{gameLabel(ability, 'ability', 'description')}</span></button>)}</div>
-              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 shrink-0"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
-              {peerRoster.length > 0 && <div className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1 text-xs font-bold ${supportId === support.id ? 'border-sky-300 bg-sky-800' : 'border-slate-600 bg-slate-800'}`}>{support.emoji} {gameLabel(support, 'support')}</button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
-              <button type="button" onClick={() => answerIndex != null && writeChoice('questActions', { abilityId, roleId: myRole || '', answerIndex, submittedAt: Date.now(), ...(quest.actionSchema === 1 ? { turnKey } : {}), ...(supportTargetUid ? { supportId, supportTargetUid } : {}) })} disabled={answerIndex == null} className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 py-2 font-black hover:bg-emerald-500 disabled:opacity-50">{tr('commit_turn', 'Commit turn')}</button>
-            </fieldset>{myAction && <p role="status" className="mt-3 rounded-lg bg-emerald-950 p-2 text-center text-sm text-emerald-200">{tr('committed_notice', 'Turn committed. Discuss your reasoning while the co-GM resolves the round.')}</p>}
+              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => { const hasSynergy = myRoleObj?.abilityId === ability.id; return <button type="button" key={ability.id} onClick={() => { manualAbilityScopeRef.current = actionScope; setAbilityId(ability.id); }} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><span className="font-black"><span aria-hidden="true">{ability.emoji} </span>{gameLabel(ability, 'ability')}</span>{hasSynergy && <span data-cq-role-synergy-badge className="ml-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-black text-amber-200">★ +1</span>}<span className="mt-1 block text-slate-200">{gameLabel(ability, 'ability', 'description')}</span></button>; })}</div>
+              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/70'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 h-4 w-4 shrink-0 accent-yellow-400"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
+              {peerRoster.length > 0 && <div data-cq-peer-support className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1.5">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1.5 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? 'border-sky-300 bg-sky-800 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}><span className="block font-bold"><span aria-hidden="true">{support.emoji} </span>{gameLabel(support, 'support')}</span><span className="mt-0.5 block text-[10px] font-normal text-sky-100">{gameLabel(support, 'support', 'description')}</span></button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
+              <button type="button" onClick={() => answerIndex != null && writeChoice('questActions', { abilityId, roleId: myRole || '', answerIndex, submittedAt: Date.now(), ...(quest.actionSchema === 1 ? { turnKey } : {}), ...(supportTargetUid ? { supportId, supportTargetUid } : {}) })} disabled={answerIndex == null} className="min-h-12 w-full rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50">{tr('commit_turn', 'Commit turn')}</button>
+            </fieldset>{myAction && <div role="status" className="mt-3 rounded-lg bg-emerald-950 p-2.5 text-center text-sm text-emerald-100"><p className="font-bold">{tr('committed_notice', 'Turn committed. Discuss your reasoning while the co-GM resolves the round.')}</p>{talkPromptByAbility[myAction.abilityId] && <p className="mt-1 text-xs text-emerald-200">{talkPromptByAbility[myAction.abilityId]}</p>}</div>}
           </div>}
-          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}</>}</div>}
-          {quest.phase === 'defeat' && <div className="rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center" role="alert"><h3 className="text-2xl font-black">{tr('regroup_title', 'The party needs a regroup')}</h3><p>{tr('regroup_body', 'The teacher can introduce help, an item, or a new challenge—this is not an individual loss.')}</p></div>}
-          <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4"><h3 className="font-black">{tr('shared_inventory', 'Shared inventory')}</h3>{quest.inventory.length ? <ul className="mt-2 space-y-2 text-sm">{quest.inventory.map((item, index) => <li key={`${item.id}-${index}`} className="rounded-lg bg-slate-800 p-2">{item.emoji} <strong>{item.name}</strong> — {item.description}</li>)}</ul> : <p className="mt-2 text-sm text-slate-300">{tr('inventory_empty', 'Items awarded or generated by the teacher appear here.')}</p>}</div>
+          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl" aria-hidden="true">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}{debrief.needsReview && <p className="mt-1 text-sm text-amber-200">{tr('worth_revisiting', 'Worth revisiting together: {concept} ({accuracy}%)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })}</p>}{Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-1.5 text-left text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5"><span>{entry.concept}</span><strong>{entry.accuracy}%</strong></li>)}</ul>}</>}</div>}
+          {quest.phase === 'defeat' && <div className="rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center" role="alert"><h3 className="text-2xl font-black">{tr('regroup_title', 'The party needs a regroup')}</h3><p className="mt-1 text-sm text-rose-100">{tr('regroup_body_rally', 'Ask your teacher to Rally (+3 HP) or use a healing item to revive the party—this is a team regroup, not an individual loss.')}</p></div>}
+          <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4"><h3 className="font-black">{tr('shared_inventory', 'Shared inventory')}</h3>{quest.inventory.length ? <ul className="mt-2 space-y-2 text-sm">{quest.inventory.map((item, index) => <li key={`${item.id}-${index}`} className="rounded-lg bg-slate-800 p-2"><span aria-hidden="true">{item.emoji} </span><strong>{item.name}</strong> — {item.description}</li>)}</ul> : <p className="mt-2 text-sm text-slate-300">{tr('inventory_empty', 'Items awarded or generated by the teacher appear here.')}</p>}</div>
         </section>
-      </main>
+      </div>
     </div>
   );
 });
@@ -3409,6 +3533,16 @@ function alloLiveEscapeClockPatch(latest, expected, action, now = Date.now()) {
   if (!state || state.startedAt !== expected.startedAt || (!state.isActive && !state.isGameOver)) return null;
   const patch = values => Object.fromEntries(Object.entries(values).map(([key,value]) => ['escapeRoomState.' + key,value]));
   if (action === 'end') return patch({isActive:false,isGameOver:false,isPaused:false,endsAt:null});
+  if (action === 'reopen-time') {
+    if (!state.isActive || !state.isGameOver || state.gameOverReason !== 'time') return null;
+    const acknowledged = {...state.timeSupportAcknowledged};
+    alloLiveEscapePendingTimeRequests(state,latest.roster).forEach(([uid,learner]) => { acknowledged[uid] = learner.signalAt; });
+    return patch({isGameOver:false,gameOverReason:null,isPaused:false,timerEnabled:true,timeRemaining:300,endsAt:now + 300000,timeSupportAcknowledged:acknowledged});
+  }
+  if (action === 'reopen-untimed') {
+    if (!state.isActive || !state.isGameOver || state.gameOverReason !== 'time') return null;
+    return patch({isGameOver:false,gameOverReason:null,isPaused:false,timerEnabled:false,timeRemaining:0,endsAt:null});
+  }
   if (!state.isActive || state.isGameOver) return null;
   const remaining = alloLiveEscapeSeconds(state,now), timed = state.timerEnabled !== false;
   if (action === 'expire') return timed && !state.isPaused && state.endsAt === expected.endsAt && Number.isFinite(state.endsAt) && remaining <= 0 ? patch({timeRemaining:0,isGameOver:true,gameOverReason:'time'}) : null;
@@ -3482,13 +3616,22 @@ function useLiveEscapeSeconds(state) {
 }
 function alloLiveEscapeAnswer(puzzle, answer, type) {
   const normalize = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  const loose = value => normalize(value).replace(/[.!?]+$/g, '').replace(/^(?:the|a|an)\s+/i, '').trim();
   if (type === 'mcq') return Number.isInteger(answer) && answer === puzzle.correctIndex;
   if (type === 'sequence') return Array.isArray(answer) && JSON.stringify(answer) === JSON.stringify(puzzle.correctOrder);
   if (type === 'matching') return Array.isArray(answer) && answer.length === puzzle.pairs?.length
     && new Set(answer.map(pair => pair.left)).size === answer.length
     && new Set(answer.map(pair => pair.right)).size === answer.length
     && answer.every(pair => puzzle.pairs.some(expected => expected.left === pair.left && expected.right === pair.right));
-  return !!normalize(answer) && [puzzle.answer, ...(puzzle.acceptedAnswers || [])].some(value => value != null && normalize(value) === normalize(answer));
+  const normAns = normalize(answer);
+  if (!normAns) return false;
+  const candidates = [puzzle.answer, ...(Array.isArray(puzzle.acceptedAnswers) ? puzzle.acceptedAnswers : []), ...(Array.isArray(puzzle.acceptableAnswers) ? puzzle.acceptableAnswers : [])];
+  if (type === 'scramble') {
+    const compactAns = normAns.replace(/\s+/g, '');
+    return candidates.some(value => value != null && (normalize(value) === normAns || normalize(value).replace(/\s+/g, '') === compactAns));
+  }
+  const looseAns = loose(answer);
+  return candidates.some(value => value != null && (normalize(value) === normAns || (looseAns && loose(value) === looseAns)));
 }
 function alloLiveSequenceIndices(puzzle) {
   const items = puzzle?.items || [];
@@ -3499,6 +3642,20 @@ function alloLiveSequenceIndices(puzzle) {
   return indices.length === items.length && !indices.includes(-1) ? indices : items.map((_, i) => i);
 }
 function alloLiveFieldKey(value) { return encodeURIComponent(String(value)).replace(/\./g, '%2E'); }
+function alloLiveEscapeFormatAnswer(puzzle) {
+  if (!puzzle) return '';
+  if ((!puzzle.type || puzzle.type === 'mcq') && Array.isArray(puzzle.options) && Number.isInteger(puzzle.correctIndex)) return puzzle.options[puzzle.correctIndex] || '';
+  if (puzzle.type === 'sequence' && Array.isArray(puzzle.items)) {
+    const validOrder = Array.isArray(puzzle.correctOrder) && puzzle.correctOrder.length === puzzle.items.length && puzzle.correctOrder.every(i => Number.isInteger(i) && i >= 0 && i < puzzle.items.length);
+    return (validOrder ? puzzle.correctOrder.map(i => puzzle.items[i]) : puzzle.items).join(' → ');
+  }
+  if (puzzle.type === 'matching' && Array.isArray(puzzle.pairs)) return puzzle.pairs.map(p => `${p.left} ↔ ${p.right}`).join(' · ');
+  return puzzle.answer || '';
+}
+function alloLiveEscapeTypeLabel(type) {
+  const labels = { mcq: 'Multiple Choice', cipher: 'Riddle', riddle: 'Riddle', fillin: 'Fill in the blank', scramble: 'Word Scramble', sequence: 'Order Steps', matching: 'Match Pairs' };
+  return labels[type || 'mcq'] || type || 'Multiple Choice';
+}
 
 const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeSessionCode, targetAppId, t, playSound, setIsEscapeTimerRunning }) => { if (typeof t === 'function') _alloW2DTFn = t;
   // Quiz text uses the Assess view's light markdown when it is loaded; plain text otherwise.
@@ -3549,6 +3706,8 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   const [matchingPairs, setMatchingPairs] = useState([]);
   const [matchingSelected, setMatchingSelected] = useState(null);
   const [puzzleActionNotice, setPuzzleActionNotice] = useState('');
+  const [wrongFeedback, setWrongFeedback] = useState('');
+  const [scrambleTileOrder, setScrambleTileOrder] = useState(null);
   const puzzleActionFocusRef = useRef(null);
   const sequenceButtonsRef = useRef({});
   const matchingButtonsRef = useRef({});
@@ -3578,6 +3737,11 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   };
   const selectMatchingItem = (side,item) => {
     if (matchingPairs.some(pair => pair[side] === item)) return;
+    if (matchingSelected && matchingSelected.side === side && matchingSelected.item === item) {
+      setMatchingSelected(null);
+      setPuzzleActionNotice(alloLiveEscapeText(t,'escape_room.match_deselected_notice','{item} deselected.',{item}));
+      return;
+    }
     if (matchingSelected && matchingSelected.side !== side) {
       const pair = side === 'left' ? {left:item,right:matchingSelected.item} : {left:matchingSelected.item,right:item};
       setMatchingPairs(previous => [...previous,pair]); setMatchingSelected(null);
@@ -3610,6 +3774,8 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
     const puzzle = (escapeState.puzzles || []).find(p => p.linkedObjectId === selectedPuzzle || p.id === selectedPuzzle);
     if (puzzle) draftsRef.current[puzzle.id] = { input: userInput, sequence: sequenceOrder, pairs: matchingPairs, selected: matchingSelected };
     setSelectedPuzzle(null);
+    setWrongFeedback('');
+    setScrambleTileOrder(null);
     window.setTimeout(() => { if (!puzzleTriggerRef.current?.disabled) puzzleTriggerRef.current?.focus(); else escapeMainRef.current?.focus(); }, 0);
   };
   const openPuzzleDialog = (event, objectId) => {
@@ -3623,6 +3789,8 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
     setMatchingSelected(draft.selected || null);
     puzzleActionFocusRef.current = null;
     setPuzzleActionNotice('');
+    setWrongFeedback('');
+    setScrambleTileOrder(null);
     setSyncError('');
     setSelectedPuzzle(objectId);
   };
@@ -3648,14 +3816,44 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   const objects = escapeState.objects || [];
   const teamEscaped = teamProgress.isEscaped;
   const roomTimedOut = escapeState.timerEnabled !== false && !isPaused && timeRemaining <= 0 && Number.isFinite(escapeState.endsAt);
+  const overlayOpen = !!(escapeState.isActive || escapeState.isGameOver) && !!escapeState.room;
   const teamColors = {
-    Red: { bg: 'bg-red-500', text: 'text-red-500', border: 'border-red-500', light: 'bg-red-100' },
-    Blue: { bg: 'bg-blue-500', text: 'text-blue-500', border: 'border-blue-500', light: 'bg-blue-100' },
-    Green: { bg: 'bg-green-500', text: 'text-green-500', border: 'border-green-500', light: 'bg-green-100' },
-    Yellow: { bg: 'bg-yellow-500', text: 'text-yellow-500', border: 'border-yellow-500', light: 'bg-yellow-100' },
-    All: { bg: 'bg-purple-500', text: 'text-purple-500', border: 'border-purple-500', light: 'bg-purple-100' }
+    Red: { bg: 'bg-red-600', badgeText: 'text-white', text: 'text-red-300', border: 'border-red-500', light: 'bg-red-100' },
+    Blue: { bg: 'bg-blue-600', badgeText: 'text-white', text: 'text-blue-300', border: 'border-blue-500', light: 'bg-blue-100' },
+    Green: { bg: 'bg-green-700', badgeText: 'text-white', text: 'text-green-300', border: 'border-green-500', light: 'bg-green-100' },
+    Yellow: { bg: 'bg-yellow-400', badgeText: 'text-slate-950', text: 'text-yellow-300', border: 'border-yellow-400', light: 'bg-yellow-100' },
+    All: { bg: 'bg-purple-600', badgeText: 'text-white', text: 'text-purple-300', border: 'border-purple-500', light: 'bg-purple-100' }
   };
   const myTeamColors = teamColors[userTeam] || teamColors.Blue;
+  useEffect(() => {
+    if (!overlayOpen || typeof document === 'undefined' || !document.body) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const rootNode = escapeMainRef.current || escapeStateScreenRef.current;
+    const hidden = [];
+    if (rootNode) {
+      let ancestor = rootNode;
+      while (ancestor && ancestor.parentNode && ancestor.parentNode !== document.body) ancestor = ancestor.parentNode;
+      if (ancestor && ancestor.parentNode === document.body) {
+        Array.from(document.body.children).forEach(child => {
+          if (child === ancestor || child.hasAttribute('data-live-connection-banner')) return;
+          if (!child.inert) {
+            hidden.push({ el: child, prevAriaHidden: child.getAttribute('aria-hidden') });
+            child.inert = true;
+            child.setAttribute('aria-hidden', 'true');
+          }
+        });
+      }
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      hidden.forEach(({ el, prevAriaHidden }) => {
+        el.inert = false;
+        if (prevAriaHidden === null) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', prevAriaHidden);
+      });
+    };
+  }, [overlayOpen, userTeam, teamEscaped, teamGameOver, escapeState.isGameOver, roomTimedOut]);
   useEffect(() => {
     const completedState = escapeState.isGameOver || roomTimedOut || teamGameOver || teamEscaped;
     if (!userTeam || completedState) escapeStateScreenRef.current?.focus();
@@ -3670,14 +3868,16 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
     const escapedTeams = allTeams.filter(team =>
       alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles).isEscaped && team !== userTeam
     );
-    const newEscapes = escapedTeams.filter(t => !lastEscapedTeams.includes(t));
+    const newEscapes = escapedTeams.filter(teamName => !lastEscapedTeams.includes(teamName));
+    if (escapedTeams.length !== lastEscapedTeams.length || escapedTeams.some((teamName, idx) => lastEscapedTeams[idx] !== teamName)) {
+      setLastEscapedTeams(escapedTeams);
+    }
     if (newEscapes.length > 0 && !teamEscaped) {
       playSound?.('notification');
       setTeamEscapeToast(newEscapes[0]);
       const _toastTimer = setTimeout(() => setTeamEscapeToast(null), 4000);
       return () => clearTimeout(_toastTimer);
     }
-    setLastEscapedTeams(escapedTeams);
   }, [escapeState.teamProgress]);
   useEffect(() => {
     if (teamEscaped) {
@@ -3689,8 +3889,15 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   }, [teamEscaped]);
   useEffect(() => {
     if (escapeState?.isActive && user && activeSessionCode && !userTeam) {
-      const teamOptions = isCoopMode ? ['All'] : ['Red', 'Blue', 'Green', 'Yellow'];
-      const assignedColor = teamOptions[Math.floor(Math.random() * teamOptions.length)];
+      const configuredTeams = allTeams.filter(teamName => teamName !== 'All');
+      const teamOptions = isCoopMode ? ['All'] : (configuredTeams.length ? configuredTeams : ['Red', 'Blue', 'Green', 'Yellow']);
+      const counts = Object.fromEntries(teamOptions.map(name => [name, 0]));
+      Object.values(escapeState.teams || {}).forEach(teamName => {
+        if (Object.prototype.hasOwnProperty.call(counts, teamName)) counts[teamName] += 1;
+      });
+      const minCount = Math.min(...Object.values(counts));
+      const leastPopulated = teamOptions.filter(name => counts[name] === minCount);
+      const assignedColor = leastPopulated[Math.floor(Math.random() * leastPopulated.length)];
       const joinTeam = async () => {
         try {
           const effectiveAppId = targetAppId || appId;
@@ -3707,14 +3914,14 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   }, [escapeState?.isActive, user, activeSessionCode, userTeam, targetAppId, isCoopMode]);
   useEffect(() => {
     draftsRef.current = {};
-    setSelectedPuzzle(null); setUserInput(''); setSequenceOrder([]); setMatchingPairs([]); setMatchingSelected(null); setSyncError('');
+    setSelectedPuzzle(null); setUserInput(''); setSequenceOrder([]); setMatchingPairs([]); setMatchingSelected(null); setWrongFeedback(''); setScrambleTileOrder(null); setSyncError('');
   }, [activeSessionCode, escapeState.startedAt, userTeam]);
   const handleSubmitAnswer = async (puzzleId, answer, answerType) => {
     if (!userTeam || !activeSessionCode || submissionRef.current || isPaused || !escapeState.isActive || escapeState.isGameOver || teamGameOver || teamEscaped || (escapeState.timerEnabled !== false && timeRemaining <= 0)) return;
     const puzzle = puzzles.find(p => p.id === puzzleId);
     if (!puzzle || solvedPuzzlesSet.has(puzzleId) || (typeof answer === 'string' && !answer.trim())) return;
     const isCorrect = alloLiveEscapeAnswer(puzzle, answer, answerType);
-    submissionRef.current = true; setIsSubmitting(true); setSyncError('');
+    submissionRef.current = true; setIsSubmitting(true); setSyncError(''); setWrongFeedback('');
     try {
     if (isCorrect) {
       playSound?.('correct');
@@ -3762,6 +3969,16 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
           [`escapeRoomState.teamProgress.${userTeam}.wrongAttempts`]: teamWrongAttempts + 1,
           [`escapeRoomState.teamProgress.${userTeam}.isGameOver`]: isGameOver
         });
+        let detail = alloLiveEscapeText(t, 'escape_room.live_wrong_nudge', 'Not quite — check a support step or talk it over with your team.');
+        if (answerType === 'sequence' && Array.isArray(answer) && Array.isArray(puzzle.correctOrder)) {
+          const rightSpot = answer.filter((itemIdx, pos) => itemIdx === puzzle.correctOrder[pos]).length;
+          detail = alloLiveEscapeText(t, 'escape_room.sequence_partial', '{right} of {total} items are in the right spot.', { right: rightSpot, total: puzzle.correctOrder.length });
+        } else if (answerType === 'matching' && Array.isArray(answer) && Array.isArray(puzzle.pairs)) {
+          const rightPairs = answer.filter(pair => puzzle.pairs.some(expected => expected.left === pair.left && expected.right === pair.right)).length;
+          detail = alloLiveEscapeText(t, 'escape_room.matching_partial', '{right} of {total} pairs match. Remove a pair and try another partner.', { right: rightPairs, total: puzzle.pairs.length });
+        }
+        const livesSuffix = teamMaxLives < 99 ? ` (${newLives} ${newLives === 1 ? 'life' : 'lives'} left)` : '';
+        setWrongFeedback(detail + livesSuffix);
       } catch (e) {
         throw e;
       }
@@ -3771,12 +3988,37 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       setSyncError('Your answer could not be saved. Your work is still here; try submitting again.');
     } finally { submissionRef.current = false; setIsSubmitting(false); }
   };
+  const renderLiveDebrief = () => puzzles.length > 0 && (
+    <details open data-live-escape-debrief className="mt-6 w-full max-w-2xl mx-auto text-left rounded-2xl border border-white/20 bg-slate-900/80 p-4 text-slate-100">
+      <summary className="cursor-pointer font-bold text-sm text-indigo-200 select-none">
+        {alloLiveEscapeText(t, 'escape_room.debrief_heading', 'What You Solved & Learned')} ({solvedPuzzlesSet.size}/{puzzles.length})
+      </summary>
+      <ul className="mt-3 space-y-2.5 text-sm">
+        {puzzles.map((puzzle, idx) => {
+          const wasSolved = solvedPuzzlesSet.has(puzzle.id);
+          const answerText = alloLiveEscapeFormatAnswer(puzzle);
+          return (
+            <li key={puzzle.id || idx} className={`rounded-xl border p-3 ${wasSolved ? 'border-slate-700 bg-slate-800/70' : 'border-amber-400/40 bg-amber-950/30'}`}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-semibold text-white">{idx + 1}. {_quizLiveMd().inline(puzzle.question || '')}</span>
+                <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${wasSolved ? 'bg-emerald-900/70 text-emerald-200' : 'bg-amber-900/70 text-amber-200'}`}>
+                  {wasSolved ? alloLiveEscapeText(t, 'escape_room.solved', 'Solved') : alloLiveEscapeText(t, 'escape_room.review_needed', 'Review')}
+                </span>
+              </div>
+              {answerText && <p className="mt-1 text-xs font-semibold text-emerald-300">{alloLiveEscapeText(t, 'escape_room.key_idea', 'Key idea')}: {_quizLiveMd().inline(answerText)}</p>}
+              {puzzle.explanation && <p className="mt-1 text-xs text-slate-200">{_quizLiveMd().inline(puzzle.explanation)}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
   if ((!escapeState.isActive && !escapeState.isGameOver) || !escapeState.room) return null;
   if (!userTeam) {
     return (
       <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-live="polite" aria-busy="true" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-purple-900 via-slate-900 to-indigo-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <div className="text-center text-white">
-          <RefreshCw className="w-12 h-12 animate-spin motion-reduce:animate-none mx-auto mb-4 text-purple-700" aria-hidden="true" />
+          <RefreshCw className="w-12 h-12 animate-spin motion-reduce:animate-none mx-auto mb-4 text-purple-300" aria-hidden="true" />
           <p className="text-xl font-bold">{t('escape_room.waiting_host')}</p>
         </div>
       </div>
@@ -3784,12 +4026,12 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   }
   if ((escapeState.isGameOver || roomTimedOut || teamGameOver) && !teamEscaped) {
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
-        <div className="text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500">
-          <div className="text-9xl mb-6 animate-pulse motion-reduce:animate-none">💀</div>
-          <h2 id="escape-room-game-over-title" className="text-5xl font-black mb-4 text-red-600">{t('escape_room.game_over')}</h2>
-          <p id="escape-room-game-over-description" className="text-2xl text-slate-300 mb-6">{t((escapeState.isGameOver || roomTimedOut) && !teamGameOver ? 'escape_room.time_up' : 'escape_room.life_lost')}</p><p className="text-slate-200 mb-6">{t('escape_room.waiting_host')}</p>
-          <div className="flex gap-4 justify-center text-lg">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+        <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
+          <div className="text-8xl mb-4 animate-pulse motion-reduce:animate-none" aria-hidden="true">💀</div>
+          <h2 id="escape-room-game-over-title" className="text-5xl font-black mb-4 text-red-300">{t('escape_room.game_over')}</h2>
+          <p id="escape-room-game-over-description" className="text-2xl text-slate-200 mb-4">{t((escapeState.isGameOver || roomTimedOut) && !teamGameOver ? 'escape_room.time_up' : 'escape_room.life_lost')}</p><p className="text-slate-200 mb-6">{t('escape_room.waiting_host')}</p>
+          <div className="flex flex-wrap gap-4 justify-center text-lg">
             <span className="px-4 py-2 bg-slate-800 rounded-lg">
               {t('escape_room.puzzles_remaining')}: {puzzles.length - solvedPuzzlesSet.size}
             </span>
@@ -3797,6 +4039,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
               {t('escape_room.wrong_attempts')}: {teamWrongAttempts}
             </span>
           </div>
+          {renderLiveDebrief()}
         </div>
       </div>
     );
@@ -3806,10 +4049,10 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles).isEscaped
     ).length === 1;
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <ConfettiEffect isActive={showConfetti} />
-        <div className="text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500">
-          <div className="text-9xl mb-6 animate-bounce motion-reduce:animate-none">{isFirstToEscape ? '🏆' : '🎉'}</div>
+        <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
+          <div className="text-8xl mb-4 animate-bounce motion-reduce:animate-none" aria-hidden="true">{isFirstToEscape ? '🏆' : '🎉'}</div>
           <h2 id="escape-room-escaped-title" className="text-5xl font-black mb-4">
             {isCoopMode ? t('escape_room.class_escaped') : (isFirstToEscape ? t('escape_room.first_escape') : t('escape_room.escaped'))}
           </h2>
@@ -3817,10 +4060,11 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             {isCoopMode ? t('escape_room.everyone_escaped') : t('escape_room.team_escaped', { team: userTeam })}
           </p>
           {!isCoopMode && (
-            <div className={`mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full ${myTeamColors.bg} text-white font-bold text-xl`}>
+            <div className={`mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full ${myTeamColors.bg} ${myTeamColors.badgeText} font-bold text-xl`}>
               {t('escape_room.your_team')}: {userTeam}
             </div>
           )}
+          {renderLiveDebrief()}
         </div>
       </div>
     );
@@ -3836,8 +4080,8 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             <h2 id="escape-room-active-title" className="text-white font-bold text-lg">{escapeState.room?.theme || t('escape_room.title')}</h2>
           </div>
           <div className="flex items-center flex-wrap gap-3">
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${myTeamColors.bg} text-white font-bold text-sm`} data-help-key="escape_room_team">
-              <Users size={14} />
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${myTeamColors.bg} ${myTeamColors.badgeText} font-bold text-sm`} data-help-key="escape_room_team">
+              <Users size={14} aria-hidden="true" />
               {t(`escape_room.team_${userTeam.toLowerCase()}`, { defaultValue: `${userTeam} Team` })}
             </div>
             <div className="text-white font-mono" data-help-key="escape_room_progress">
@@ -3942,8 +4186,8 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
           >
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-xs px-2 py-0.5 bg-purple-600 text-white rounded-full uppercase font-bold">
-                  {currentPuzzle.type || 'mcq'}
+                <span className="text-xs px-2.5 py-1 bg-purple-600 text-white rounded-full uppercase font-bold tracking-wide">
+                  {alloLiveEscapeTypeLabel(currentPuzzle.type)}
                 </span>
               </div>
               <button type="button" data-initial-focus="true" onClick={closePuzzleDialog} data-help-key="escape_room_close_btn" className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:ring-2 focus-visible:ring-white rounded-full" aria-label={t('common.close')}>
@@ -3953,6 +4197,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             {renderTimeSupport()}
             <h2 id="escape-room-puzzle-question" className="text-xl text-white font-bold mb-4">{_quizLiveMd().inline(currentPuzzle.question)}</h2>
             {syncError && <p role="alert" className="mb-3 rounded-lg bg-red-950 p-3 text-red-100">{syncError}</p>}
+            {wrongFeedback && <p role="alert" data-live-puzzle-wrong-feedback className="mb-3 rounded-lg border border-amber-400/60 bg-amber-950/90 p-3 text-sm font-semibold text-amber-100">{wrongFeedback}</p>}
             <fieldset disabled={isSubmitting || isPaused} aria-busy={isSubmitting} className="min-w-0">
             <legend className="sr-only">{t('escape_room.submit_answer')}</legend>
             {isSubmitting && <p role="status" className="text-purple-200 mb-3">{t('common.saving', { defaultValue: 'Saving…' })}</p>}
@@ -3970,12 +4215,10 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                     const sessionRef=doc(db,'artifacts',effectiveAppId,'public','data','sessions',activeSessionCode);
                     const patch={ [`escapeRoomState.teamProgress.${userTeam}.supportSteps.${hintSupport.key}.step${hintSupport.level+1}`]:true };
                     if (!hintSupport.level) Object.assign(patch,teamProgress.progressVersion===2?{
-                      [`escapeRoomState.teamProgress.${userTeam}.revealedHints.${alloLiveFieldKey(currentPuzzle.id)}`]:true,
-                      [`escapeRoomState.teamProgress.${userTeam}.hintedAt.${alloLiveFieldKey(currentPuzzle.id)}`]:Date.now()
+                      [`escapeRoomState.teamProgress.${userTeam}.revealedHints.${alloLiveFieldKey(currentPuzzle.id)}`]:true
                     }:{
                       [`escapeRoomState.teamProgress.${userTeam}.hintsRemaining`]:teamHintsRemaining-1,
-                      [`escapeRoomState.teamProgress.${userTeam}.revealedHints.${currentPuzzle.id}`]:true,
-                      [`escapeRoomState.teamProgress.${userTeam}.streak`]:0
+                      [`escapeRoomState.teamProgress.${userTeam}.revealedHints.${currentPuzzle.id}`]:true
                     });
                     await updateDoc(sessionRef,patch);playSound?.('notification');
                   }catch(e){warnLog('Failed to use hint:',e);setSyncError('The support step could not be saved. Try again.');}
@@ -3992,7 +4235,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                     key={idx}
                     onClick={() => handleSubmitAnswer(currentPuzzle.id, idx, 'mcq')}
                     data-help-key="escape_room_mcq_option"
-                    className="w-full text-left p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
+                    className="w-full min-h-11 text-left p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
                   >
                     <span className="inline-block w-8 font-bold text-purple-200">{String.fromCharCode(65+idx)}.</span>
                     {_quizLiveMd().inline(opt)}
@@ -4003,44 +4246,21 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             {(currentPuzzle.type === 'cipher' || currentPuzzle.type === 'riddle') && (
               <div className="space-y-4">
                 {currentPuzzle.encodedText && (
-                  <div className="bg-slate-900 p-4 rounded-lg font-mono text-purple-300 text-center">
-                    {currentPuzzle.encodedText}
+                  <div className="bg-slate-900 p-4 rounded-xl border border-purple-500/30 text-purple-100 text-center text-base leading-relaxed">
+                    {_quizLiveMd().inline(currentPuzzle.encodedText)}
                   </div>
                 )}
-                <input aria-label={t('common.escape_room_enter_answer')}
-                  type="text"
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder={t('escape_room.enter_answer')}
-                  data-help-key="escape_room_cipher_input"
-                  className="w-full p-4 bg-slate-700 text-white rounded-xl border-2 border-slate-600 focus:border-purple-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 focus-visible:ring-2 focus-visible:ring-purple-300"
-                />
-                <button type="button"
-                  disabled={!userInput.trim()} onClick={() => handleSubmitAnswer(currentPuzzle.id, userInput, 'cipher')}
-                  data-help-key="escape_room_cipher_submit"
-                  className="w-full p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
-                >
-                  {t('escape_room.submit_answer')}
-                </button>
-              </div>
-            )}
-            {currentPuzzle.type === 'fillin' && (
-              <div className="space-y-4">
-                {currentPuzzle.sentence && (
-                  <div className="bg-slate-900 p-4 rounded-lg text-white text-center text-lg">
-                    {_quizLiveMd().inline(currentPuzzle.sentence.replace(/_+/g, userInput ? `[${userInput}]` : '______'))}
-                  </div>
-                )}
-                {currentPuzzle.wordbank && currentPuzzle.wordbank.length > 0 ? (
+                {Array.isArray(currentPuzzle.wordbank) && currentPuzzle.wordbank.length > 0 ? (
                   <div className="space-y-3">
-                    <p className="text-xs text-slate-400 text-center uppercase font-bold">{t('escape_room.select_word') || 'Select the correct word:'}</p>
-                    <div className="flex flex-wrap gap-2 justify-center">
+                    <p className="text-xs text-slate-300 text-center uppercase font-bold">{t('escape_room.select_word') || 'Select the correct word:'}</p>
+                    <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label={t('escape_room.select_word') || 'Select the correct word'}>
                       {currentPuzzle.wordbank.map((word, idx) => (
                         <button type="button"
                           key={idx}
                           onClick={() => setUserInput(word)}
                           aria-pressed={userInput === word}
-                          className={`px-4 py-2 rounded-lg font-bold transition-all motion-reduce:transition-none ${
+                          data-help-key="escape_room_cipher_wordbank_option"
+                          className={`min-h-11 px-4 py-2 rounded-lg font-bold transition-all motion-reduce:transition-none ${
                             userInput === word
                               ? 'bg-purple-600 text-white ring-2 ring-purple-300'
                               : 'bg-slate-700 text-white hover:bg-slate-600'
@@ -4057,6 +4277,55 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                     type="text"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && userInput.trim()) { e.preventDefault(); handleSubmitAnswer(currentPuzzle.id, userInput, 'cipher'); } }}
+                    placeholder={t('escape_room.enter_answer')}
+                    data-help-key="escape_room_cipher_input"
+                    className="w-full p-4 bg-slate-700 text-white rounded-xl border-2 border-slate-600 focus:border-purple-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 focus-visible:ring-2 focus-visible:ring-purple-300"
+                  />
+                )}
+                <button type="button"
+                  disabled={!userInput.trim()} onClick={() => handleSubmitAnswer(currentPuzzle.id, userInput, 'cipher')}
+                  data-help-key="escape_room_cipher_submit"
+                  className="w-full min-h-11 p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none disabled:opacity-50"
+                >
+                  {t('escape_room.submit_answer')}
+                </button>
+              </div>
+            )}
+            {currentPuzzle.type === 'fillin' && (
+              <div className="space-y-4">
+                {currentPuzzle.sentence && (
+                  <div className="bg-slate-900 p-4 rounded-lg text-white text-center text-lg">
+                    {_quizLiveMd().inline(currentPuzzle.sentence.replace(/_{3,}/, () => userInput ? `[${userInput}]` : '______'))}
+                  </div>
+                )}
+                {currentPuzzle.wordbank && currentPuzzle.wordbank.length > 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-xs text-slate-300 text-center uppercase font-bold">{t('escape_room.select_word') || 'Select the correct word:'}</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {currentPuzzle.wordbank.map((word, idx) => (
+                        <button type="button"
+                          key={idx}
+                          onClick={() => setUserInput(word)}
+                          aria-pressed={userInput === word}
+                          className={`min-h-11 px-4 py-2 rounded-lg font-bold transition-all motion-reduce:transition-none ${
+                            userInput === word
+                              ? 'bg-purple-600 text-white ring-2 ring-purple-300'
+                              : 'bg-slate-700 text-white hover:bg-slate-600'
+                          }`}
+                        >
+                          {word}
+                          {userInput === word && <span aria-hidden="true" className="ms-2">✓ {alloLiveEscapeText(t,'escape_room.selected','Selected')}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <input aria-label={t('common.escape_room_enter_answer')}
+                    type="text"
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && userInput.trim()) { e.preventDefault(); handleSubmitAnswer(currentPuzzle.id, userInput, 'fillin'); } }}
                     placeholder={t('escape_room.enter_answer')}
                     data-help-key="escape_room_fillin_input"
                     className="w-full p-4 bg-slate-700 text-white rounded-xl border-2 border-slate-600 focus:border-purple-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 focus-visible:ring-2 focus-visible:ring-purple-300"
@@ -4064,40 +4333,68 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                 )}
                 <button type="button"
                   onClick={() => handleSubmitAnswer(currentPuzzle.id, userInput, 'fillin')}
-                  disabled={!userInput}
+                  disabled={!userInput.trim()}
                   data-help-key="escape_room_fillin_submit"
-                  className="w-full p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none disabled:opacity-50"
+                  className="w-full min-h-11 p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none disabled:opacity-50"
                 >
                   {t('escape_room.submit_answer')}
                 </button>
               </div>
             )}
-            {currentPuzzle.type === 'scramble' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {(currentPuzzle.displayLetters || Array.from(currentPuzzle.scrambledWord || '')).map((letter, idx) => (
-                    <span key={idx} className="w-10 h-10 flex items-center justify-center bg-purple-700 text-white font-bold rounded-lg text-xl">
-                      {letter}
-                    </span>
-                  ))}
+            {currentPuzzle.type === 'scramble' && (() => {
+              const baseTiles = currentPuzzle.displayLetters || Array.from(currentPuzzle.scrambledWord || '');
+              const activeTiles = Array.isArray(scrambleTileOrder) && scrambleTileOrder.length === baseTiles.length ? scrambleTileOrder : baseTiles;
+              const typedCounts = {};
+              Array.from(userInput.toLocaleUpperCase()).forEach(ch => { if (ch.trim()) typedCounts[ch] = (typedCounts[ch] || 0) + 1; });
+              return (
+                <div className="space-y-4">
+                  <p className="text-xs text-slate-300 text-center">{alloLiveEscapeText(t, 'escape_room.scramble_tap_hint', 'Tap letter tiles or type the unscrambled word below.')}</p>
+                  <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label={alloLiveEscapeText(t, 'escape_room.letter_tiles', 'Letter tiles')}>
+                    {activeTiles.map((letter, idx) => {
+                      const upper = String(letter || '').toLocaleUpperCase();
+                      const isUsed = typedCounts[upper] > 0;
+                      if (isUsed) typedCounts[upper] -= 1;
+                      return (
+                        <button type="button"
+                          key={idx}
+                          onClick={() => setUserInput(prev => prev + letter)}
+                          aria-label={`${alloLiveEscapeText(t, 'escape_room.add_letter', 'Add letter')} ${letter}`}
+                          data-scramble-tile={idx}
+                          className={`min-w-11 min-h-11 px-2 flex items-center justify-center font-bold rounded-lg text-xl transition-colors motion-reduce:transition-none ${isUsed ? 'bg-purple-950 text-purple-300 border border-purple-500/40' : 'bg-purple-700 hover:bg-purple-600 text-white border border-purple-400'}`}
+                        >
+                          {letter}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <button type="button" onClick={() => setUserInput(prev => Array.from(prev).slice(0, -1).join(''))} disabled={!userInput} className="min-h-11 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold disabled:opacity-40">{alloLiveEscapeText(t, 'common.backspace', 'Backspace')}</button>
+                    <button type="button" onClick={() => setUserInput('')} disabled={!userInput} className="min-h-11 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold disabled:opacity-40">{alloLiveEscapeText(t, 'common.clear', 'Clear')}</button>
+                    <button type="button" onClick={() => {
+                      const next = activeTiles.slice();
+                      for (let i = next.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [next[i], next[j]] = [next[j], next[i]]; }
+                      setScrambleTileOrder(next);
+                    }} className="min-h-11 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">{alloLiveEscapeText(t, 'escape_room.shuffle_tiles', 'Shuffle tiles')}</button>
+                  </div>
+                  <input aria-label={t('common.escape_room_unscramble_placeholder')}
+                    type="text"
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && userInput.trim()) { e.preventDefault(); handleSubmitAnswer(currentPuzzle.id, userInput, 'scramble'); } }}
+                    placeholder={t('escape_room.unscramble_placeholder')}
+                    data-help-key="escape_room_scramble_input"
+                    className="w-full p-4 bg-slate-700 text-white rounded-xl border-2 border-slate-600 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-300 text-center font-mono text-xl uppercase"
+                  />
+                  <button type="button"
+                    disabled={!userInput.trim()} onClick={() => handleSubmitAnswer(currentPuzzle.id, userInput, 'scramble')}
+                    data-help-key="escape_room_scramble_submit"
+                    className="w-full min-h-11 p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none disabled:opacity-50"
+                  >
+                    {t('escape_room.check_word')}
+                  </button>
                 </div>
-                <input aria-label={t('common.escape_room_unscramble_placeholder')}
-                  type="text"
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder={t('escape_room.unscramble_placeholder')}
-                  data-help-key="escape_room_scramble_input"
-                  className="w-full p-4 bg-slate-700 text-white rounded-xl border-2 border-slate-600 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-300 text-center font-mono text-xl uppercase"
-                />
-                <button type="button"
-                  disabled={!userInput.trim()} onClick={() => handleSubmitAnswer(currentPuzzle.id, userInput, 'scramble')}
-                  data-help-key="escape_room_scramble_submit"
-                  className="w-full p-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
-                >
-                  {t('escape_room.check_word')}
-                </button>
-              </div>
-            )}
+              );
+            })()}
             {currentPuzzle.type === 'sequence' && (
               <div className="space-y-4" data-help-key="escape_room_sequence_container">
                 <p className="text-sm text-purple-300 italic mb-2">{alloLiveEscapeText(t,'escape_room.sequence_button_instructions','Use Move up and Move down to arrange the items, then check the sequence.')}</p>
@@ -4138,22 +4435,29 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                 {sequenceOrder.length === 0 && (
                   <button type="button"
                     onClick={() => setSequenceOrder(alloLiveSequenceIndices(currentPuzzle))}
-                    className="w-full p-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
+                    className="w-full min-h-11 p-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
                   >
                     {t('escape_room.start_ordering') || 'Start Ordering'}
                   </button>
                 )}
                 {sequenceOrder.length > 0 && (
-                  <button type="button"
-                    onClick={() => {
-                      const originalItems = currentPuzzle.items || [];
-                      const orderIndices = sequenceOrder;
-                      handleSubmitAnswer(currentPuzzle.id, orderIndices, 'sequence');
-                    }}
-                    className="w-full p-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
-                  >
-                    {t('escape_room.check_sequence')}
-                  </button>
+                  <div className="flex gap-2">
+                    <button type="button"
+                      onClick={() => { setSequenceOrder(alloLiveSequenceIndices(currentPuzzle)); setPuzzleActionNotice(alloLiveEscapeText(t, 'escape_room.sequence_reset_notice', 'Sequence reset to starting order.')); }}
+                      className="min-h-11 px-4 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
+                    >
+                      {alloLiveEscapeText(t, 'escape_room.reset_order', 'Reset order')}
+                    </button>
+                    <button type="button"
+                      onClick={() => {
+                        const orderIndices = sequenceOrder;
+                        handleSubmitAnswer(currentPuzzle.id, orderIndices, 'sequence');
+                      }}
+                      className="flex-1 min-h-11 p-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
+                    >
+                      {t('escape_room.check_sequence')}
+                    </button>
+                  </div>
                 )}
               </div>
             )}
@@ -4174,7 +4478,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -4198,7 +4502,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -4225,7 +4529,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                   <button type="button"
                     ref={matchingSubmitRef}
                     onClick={() => handleSubmitAnswer(currentPuzzle.id, matchingPairs, 'matching')}
-                    className="w-full p-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
+                    className="w-full min-h-11 p-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none"
                   >
                     {t('escape_room.submit_answer')}
                   </button>
@@ -4263,10 +4567,10 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       {teamEscapeToast && (
         <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10002] animate-in motion-reduce:animate-none slide-in-from-bottom duration-300">
           <div className={`flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl border-2 ${teamColors[teamEscapeToast]?.border || 'border-purple-500'} bg-slate-900`}>
-            <span className="text-3xl">🚪</span>
+            <span className="text-3xl" aria-hidden="true">🚪</span>
             <div>
               <p className="text-white font-bold">{t('escape_room.team_escaped', { team: teamEscapeToast })}</p>
-              <p className="text-slate-600 text-sm">{t('escape_room.hurry_up')}</p>
+              <p className="text-slate-300 text-sm">{t('escape_room.hurry_up')}</p>
             </div>
           </div>
         </div>
@@ -4306,12 +4610,29 @@ const LessonBoardLoader = React.memo(({ variant, ...props }) => {
   const View = typeof window !== 'undefined' ? window.AlloModules?.['LessonBoard' + variant] : null;
   return ready && View ? <View {...props}/> : <div role="status">{props.t?.('lesson_board.loading', { defaultValue: 'Loading the lesson board…' }) || 'Loading the lesson board…'}</div>;
 });
+const ConceptQuestStudentLoader = React.memo(props => {
+  const [ready, setReady] = useState(() => typeof window !== 'undefined' && !!window.AlloModules?.ConceptQuestEngine);
+  useEffect(() => {
+    if (ready || typeof window === 'undefined') return undefined;
+    let ticks = 0;
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (window.AlloModules?.ConceptQuestEngine) { setReady(true); clearInterval(timer); return; }
+      if (++ticks >= 240) clearInterval(timer);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [ready]);
+  if (ready && typeof window !== 'undefined' && window.AlloModules?.ConceptQuestEngine) {
+    return <StudentConceptQuestOverlay {...props} />;
+  }
+  return <div role="status" className="fixed inset-0 z-[9999] grid place-items-center bg-slate-950 p-8 text-center text-white"><p className="text-lg font-bold">{props.t?.('concept_quest.loading_student', { defaultValue: 'Loading Concept Quest…' }) || 'Loading Concept Quest…'}</p></div>;
+});
 const StudentEscapeRoomOverlay = React.memo(props => (
   props.sessionData?.escapeRoomState?.mode === 'lesson-board' ? <LessonBoardLoader variant="Student" {...props}/> :
   props.sessionData?.escapeRoomState?.mode === 'connected-room'
     ? <ConnectedEscapeRoomLoader variant="Student" {...props} /> :
   props.sessionData?.escapeRoomState?.mode === 'concept-quest'
-    ? <StudentConceptQuestOverlay {...props} />
+    ? <ConceptQuestStudentLoader {...props} />
     : <ClassicStudentEscapeRoomOverlay {...props} />
 ));
 
@@ -4360,7 +4681,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
     setShowEndConfirm(false);
     if (endGameFocusTimerRef.current) clearTimeout(endGameFocusTimerRef.current);
     endGameFocusTimerRef.current = setTimeout(() => {
-      if (endGameTriggerRef.current && endGameTriggerRef.current.isConnected !== false) endGameTriggerRef.current.focus();
+      if (endGameTriggerRef.current && endGameTriggerRef.current.isConnected !== false) endGameTriggerRef.current?.focus();
     }, 0);
   };
   const requestEndGame = (event) => {
@@ -4394,11 +4715,11 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
   const isCoopMode = escapeState.isCoopMode || false;
   const isPaused = escapeState.isPaused || false;
   const teamColors = {
-    Red: { bg: 'bg-red-500', text: 'text-red-600', light: 'bg-red-100' },
-    Blue: { bg: 'bg-blue-500', text: 'text-blue-600', light: 'bg-blue-100' },
-    Green: { bg: 'bg-green-500', text: 'text-green-600', light: 'bg-green-100' },
-    Yellow: { bg: 'bg-yellow-500', text: 'text-yellow-600', light: 'bg-yellow-100' },
-    All: { bg: 'bg-purple-500', text: 'text-purple-600', light: 'bg-purple-100' }
+    Red: { bg: 'bg-red-500', text: 'text-red-700', light: 'bg-red-100' },
+    Blue: { bg: 'bg-blue-500', text: 'text-blue-700', light: 'bg-blue-100' },
+    Green: { bg: 'bg-green-600', text: 'text-green-700', light: 'bg-green-100' },
+    Yellow: { bg: 'bg-yellow-500', text: 'text-amber-800', light: 'bg-yellow-100' },
+    All: { bg: 'bg-purple-500', text: 'text-purple-700', light: 'bg-purple-100' }
   };
   const allTeams = Object.keys(escapeState.teamProgress || {});
   const puzzles = escapeState.puzzles || [];
@@ -4412,6 +4733,64 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
   // the bad deps from the build artifact without backporting to source.
   const escapedTeams = allTeams.filter(team => alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles).isEscaped);
   const studentsAssigned = Object.keys(escapeState.teams || {}).length;
+  const writeTeamPatch = async (patch, notice) => {
+    if (controlRef.current || !activeSessionCode || !appId) return false;
+    const request = {scope:controlScope};
+    controlRef.current = request; setControlBusy(true); setControlError('');
+    try {
+      const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
+      await updateDoc(sessionRef, patch);
+      if (controlScopeRef.current !== request.scope || controlRef.current !== request) return false;
+      if (notice) setControlNotice(notice);
+      return true;
+    } catch (error) {
+      warnLog('Live escape room team update failed:', error);
+      if (controlScopeRef.current === request.scope && controlRef.current === request) setControlError('The session could not be updated. Check the connection and try again.');
+      return false;
+    } finally { if (controlRef.current === request) { controlRef.current = null; setControlBusy(false); } }
+  };
+  const handleReviveTeam = async (team, progress) => {
+    const raw = escapeState.teamProgress?.[team] || {};
+    const currentMax = Number.isFinite(progress.maxLives) ? progress.maxLives : 3;
+    if (currentMax >= 99) return;
+    const patch = raw.progressVersion === 2
+      ? {
+          [`escapeRoomState.teamProgress.${team}.maxLives`]: Math.min(98, currentMax + 1),
+          [`escapeRoomState.teamProgress.${team}.isGameOver`]: false
+        }
+      : {
+          [`escapeRoomState.teamProgress.${team}.lives`]: (Number.isFinite(progress.lives) ? progress.lives : 0) + 1,
+          [`escapeRoomState.teamProgress.${team}.maxLives`]: Math.max(currentMax, (Number.isFinite(progress.lives) ? progress.lives : 0) + 1),
+          [`escapeRoomState.teamProgress.${team}.isGameOver`]: false
+        };
+    await writeTeamPatch(patch, alloLiveEscapeText(t, 'escape_room.team_revived_notice', 'Added 1 life to {team} Team.', { team }));
+  };
+  const handlePushTeamHint = async (team, progress) => {
+    const raw = escapeState.teamProgress?.[team] || {};
+    const solvedSet = new Set(progress.solvedPuzzles || []);
+    const target = puzzles.find(p => {
+      if (!p || solvedSet.has(p.id)) return false;
+      const hs = alloLiveEscapeHints(p, raw);
+      return hs.steps.length > 0 && hs.level < hs.steps.length;
+    });
+    if (!target) return;
+    const hs = alloLiveEscapeHints(target, raw);
+    const patch = {
+      [`escapeRoomState.teamProgress.${team}.supportSteps.${hs.key}.step${hs.level + 1}`]: true
+    };
+    if (!hs.level) {
+      patch[`escapeRoomState.teamProgress.${team}.revealedHints.${raw.progressVersion === 2 ? alloLiveFieldKey(target.id) : target.id}`] = true;
+      if (raw.progressVersion === 2) {
+        patch[`escapeRoomState.teamProgress.${team}.maxHints`] = (Number.isFinite(raw.maxHints) ? raw.maxHints : 3) + 1;
+      }
+    }
+    await writeTeamPatch(patch, alloLiveEscapeText(t, 'escape_room.hint_pushed_notice', 'Sent a free support step to {team} Team.', { team }));
+  };
+  const handleReassignStudent = async (uid, nextTeam) => {
+    if (!uid || !nextTeam || escapeState.teams?.[uid] === nextTeam) return;
+    const name = sessionData?.roster?.[uid]?.name || uid;
+    await writeTeamPatch({ [`escapeRoomState.teams.${uid}`]: nextTeam }, alloLiveEscapeText(t, 'escape_room.student_moved_notice', 'Moved {name} to {team} Team.', { name, team: nextTeam }));
+  };
   const handlePauseToggle = async () => {
     if (escapeState.isGameOver) return;
     await writeControl(isPaused ? 'resume' : 'pause');
@@ -4425,6 +4804,17 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
     if (applied) {
       warningsRef.current.clear(); setControlNotice(addTimeText + ' · ' + formatTime(applied['escapeRoomState.timeRemaining']));
     }
+  };
+  const handleReopenTime = async () => {
+    if (!escapeState.isGameOver || escapeState.gameOverReason !== 'time') return;
+    const applied = await writeControl('reopen-time');
+    if (applied) {
+      warningsRef.current.clear(); setControlNotice(alloLiveEscapeText(t, 'escape_room.reopened_with_time', 'Reopened with 5 more minutes.'));
+    }
+  };
+  const handleReopenUntimed = async () => {
+    if (!escapeState.isGameOver || escapeState.gameOverReason !== 'time') return;
+    if (await writeControl('reopen-untimed')) setControlNotice(turnOffText);
   };
   const handleTurnOffTime = async () => {
     if (escapeState.isGameOver || escapeState.timerEnabled === false) return;
@@ -4444,25 +4834,35 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
       {controlError && <p role="alert" className="mb-3 rounded-lg bg-red-100 p-3 text-red-900">{controlError}</p>}
       <p role="status" aria-live="polite" className={controlNotice ? 'mb-3 font-bold text-purple-900' : 'sr-only'}>{controlNotice}</p>
       <p role="status" aria-live="polite" className={timeRequests.length && escapeState.timerEnabled !== false ? 'mb-3 rounded-lg bg-amber-100 p-3 font-bold text-amber-950' : 'sr-only'}>{timeRequests.length > 0 && escapeState.timerEnabled !== false ? alloLiveEscapeText(t, 'escape_room.time_requests_notice', '{count} learner(s) requested a slower pace. Add time or turn the time limit off.', { count: timeRequests.length }) : ''}</p>
-      {escapeState.isGameOver && <p role="status" className="mb-3 font-bold text-red-800">{t('escape_room.time_up')} · {t('escape_room.end_game')}</p>}
+      {escapeState.isGameOver && (
+        <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 p-3">
+          <span className="font-bold text-red-800">{t('escape_room.time_up')} · {t('escape_room.end_game')}</span>
+          {escapeState.gameOverReason === 'time' && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" data-escape-reopen-time onClick={handleReopenTime} disabled={controlBusy} className="min-h-11 rounded-full border border-purple-500 bg-white px-3 py-1.5 text-xs font-bold text-purple-900 hover:bg-purple-50 disabled:opacity-50">{alloLiveEscapeText(t, 'escape_room.reopen_five_min', 'Reopen (+5 min)')}</button>
+              <button type="button" data-escape-reopen-untimed onClick={handleReopenUntimed} disabled={controlBusy} className="min-h-11 rounded-full border border-purple-500 bg-white px-3 py-1.5 text-xs font-bold text-purple-900 hover:bg-purple-50 disabled:opacity-50">{alloLiveEscapeText(t, 'escape_room.reopen_untimed', 'Reopen untimed')}</button>
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
         <div className="flex items-center flex-wrap gap-2">
-          <DoorOpen className="text-purple-600" size={20} />
+          <DoorOpen className="text-purple-600" size={20} aria-hidden="true" />
           <h3 className="font-bold text-purple-900">{escapeState.room?.theme || t('escape_room.title')}</h3>
           {isCoopMode && (
-            <span className="text-xs bg-purple-200 text-purple-700 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-xs bg-purple-200 text-purple-800 px-2 py-0.5 rounded-full font-bold">
               {t('escape_room.coop_mode')}
             </span>
           )}
           {isPaused && (
-            <span className="text-xs bg-yellow-200 text-yellow-800 px-2 py-0.5 rounded-full font-bold animate-pulse motion-reduce:animate-none">
+            <span className="text-xs bg-yellow-200 text-yellow-900 px-2 py-0.5 rounded-full font-bold animate-pulse motion-reduce:animate-none">
               ⏸️ {t('escape_room.game_paused')}
             </span>
           )}
         </div>
         <div className="flex items-center flex-wrap gap-2">
-          <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full font-bold">
-            {studentsAssigned} {t('escape_room.teams_competing', { count: allTeams.length })}
+          <span className="text-xs bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full font-bold">
+            {studentsAssigned} {alloLiveEscapeText(t, 'common.students', 'students')} · {t('escape_room.teams_competing', { count: allTeams.length })}
           </span>
           <span className={`px-3 py-1 rounded-full font-mono font-bold text-sm ${escapeState.timerEnabled !== false && timeRemaining < 60 ? 'bg-red-600 text-white' : 'bg-slate-700 text-white'}`}>
             <Clock size={12} className="inline mr-1" aria-hidden="true" />
@@ -4472,28 +4872,40 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
           <button type="button" data-escape-time-off onClick={handleTurnOffTime} disabled={controlBusy || escapeState.isGameOver || escapeState.timerEnabled === false} aria-pressed={escapeState.timerEnabled === false} className="min-h-11 rounded-full border border-purple-400 bg-white px-3 py-2 text-sm font-bold text-purple-900 focus:ring-4 focus:ring-purple-300 disabled:opacity-50">{turnOffText}</button>
           <button type="button"
             onClick={handlePauseToggle} disabled={controlBusy || escapeState.isGameOver} aria-pressed={isPaused}
-            className={`px-4 py-2 rounded-full font-bold text-sm transition-colors motion-reduce:transition-none whitespace-nowrap ${isPaused ? 'bg-green-700 hover:bg-green-800 text-white' : 'bg-yellow-300 hover:bg-yellow-400 text-slate-950'}`}
+            className={`min-h-11 px-4 py-2 rounded-full font-bold text-sm transition-colors motion-reduce:transition-none whitespace-nowrap ${isPaused ? 'bg-green-700 hover:bg-green-800 text-white' : 'bg-yellow-300 hover:bg-yellow-400 text-slate-950'}`}
           >
             {isPaused ? '▶️ ' + t('escape_room.resume') : '⏸️ ' + t('escape_room.pause')}
           </button>
           <button type="button"
             onClick={requestEndGame} disabled={controlBusy}
-            className="px-4 py-2 rounded-full font-bold text-sm bg-red-600 hover:bg-red-700 text-white transition-colors motion-reduce:transition-none whitespace-nowrap"
+            className="min-h-11 px-4 py-2 rounded-full font-bold text-sm bg-red-600 hover:bg-red-700 text-white transition-colors motion-reduce:transition-none whitespace-nowrap"
           >
             {t('escape_room.end_game')}
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className={`grid gap-3 ${allTeams.length <= 1 ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-4'}`}>
         {allTeams.map(team => {
-          const progress = alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles);
+          const raw = escapeState.teamProgress?.[team] || {};
+          const progress = alloLiveEscapeProgress(raw, puzzles);
           const solved = (progress.solvedPuzzles || []).length;
           const percent = totalPuzzles > 0 ? Math.round((solved / totalPuzzles) * 100) : 0;
           const colors = teamColors[team] || teamColors.Blue;
           const escaped = progress.isEscaped;
-          const memberCount = Object.values(escapeState.teams || {}).filter(t => t === team).length;
+          const memberCount = Object.values(escapeState.teams || {}).filter(teamName => teamName === team).length;
+          const tMaxLives = Number.isFinite(progress.maxLives) ? progress.maxLives : 3;
+          const tLives = Number.isFinite(progress.lives) ? progress.lives : tMaxLives;
+          const tHints = Number.isFinite(progress.hintsRemaining) ? progress.hintsRemaining : 3;
+          const tWrong = progress.wrongAttempts || 0;
+          const canRevive = !escaped && tMaxLives < 99 && (progress.isGameOver || tLives < tMaxLives);
+          const solvedSet = new Set(progress.solvedPuzzles || []);
+          const canPushHint = !escaped && !progress.isGameOver && puzzles.some(p => {
+            if (!p || solvedSet.has(p.id)) return false;
+            const hs = alloLiveEscapeHints(p, raw);
+            return hs.steps.length > 0 && hs.level < hs.steps.length;
+          });
           return (
-            <div key={team} className={`p-3 rounded-xl border-2 ${escaped ? 'border-green-400 bg-green-50' : 'border-slate-200 bg-white'}`}>
+            <div key={team} className={`p-3 rounded-xl border-2 ${escaped ? 'border-green-400 bg-green-50' : progress.isGameOver ? 'border-red-300 bg-red-50/50' : 'border-slate-200 bg-white'}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className={`font-bold ${colors.text}`}>{team}</span>
                 <span className="text-xs text-slate-600">{memberCount} 👤</span>
@@ -4501,11 +4913,30 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
               <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-2">
                 <div className={`h-full ${colors.bg} transition-all motion-reduce:transition-none duration-500`} style={{ width: `${percent}%` }} />
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-600">{solved}/{totalPuzzles}</span>
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="text-slate-700 font-semibold">{solved}/{totalPuzzles}</span>
                 {progress.isGameOver && <span className="text-red-800 font-bold">{t('escape_room.game_over')}</span>}
-                {escaped && <span className="text-green-600 font-bold">🏆 {t('escape_room.escaped')}</span>}
+                {escaped && <span className="text-green-700 font-bold">🏆 {t('escape_room.escaped')}</span>}
               </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+                <span>❤️ {tMaxLives >= 99 ? '∞' : `${tLives}/${tMaxLives}`}</span>
+                <span>💡 {tHints}</span>
+                {tWrong > 0 && <span className="text-amber-800 font-semibold">✗ {tWrong}</span>}
+              </div>
+              {(canRevive || canPushHint) && (
+                <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                  {canRevive && (
+                    <button type="button" data-escape-revive-team={team} disabled={controlBusy} onClick={() => handleReviveTeam(team, progress)} className="min-h-9 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">
+                      {progress.isGameOver ? alloLiveEscapeText(t, 'escape_room.revive_team', 'Revive (+1 life)') : alloLiveEscapeText(t, 'escape_room.add_life', '+1 life')}
+                    </button>
+                  )}
+                  {canPushHint && (
+                    <button type="button" data-escape-push-hint={team} disabled={controlBusy} onClick={() => handlePushTeamHint(team, progress)} className="min-h-9 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
+                      {alloLiveEscapeText(t, 'escape_room.push_hint', 'Push hint')}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -4520,6 +4951,50 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
           </span>
         </div>
       )}
+      <div className="mt-3 flex flex-col gap-2">
+        {!isCoopMode && allTeams.length > 1 && studentsAssigned > 0 && (
+          <details data-escape-teacher-roster className="rounded-xl border border-purple-200 bg-white/90 p-3 text-sm">
+            <summary className="cursor-pointer font-bold text-purple-900 select-none">
+              {alloLiveEscapeText(t, 'escape_room.team_roster_reassign', 'Team roster & reassign')} ({studentsAssigned})
+            </summary>
+            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {Object.entries(escapeState.teams || {}).map(([uid, currentTeam]) => {
+                const studentName = sessionData?.roster?.[uid]?.name || uid;
+                return (
+                  <div key={uid} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5">
+                    <span className="truncate font-medium text-slate-800">{studentName}</span>
+                    <select aria-label={`${alloLiveEscapeText(t, 'escape_room.reassign_student', 'Reassign team for')} ${studentName}`} value={currentTeam} disabled={controlBusy} onChange={(e) => handleReassignStudent(uid, e.target.value)} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
+                      {allTeams.map(teamOption => <option key={teamOption} value={teamOption}>{teamOption}</option>)}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        )}
+        {puzzles.length > 0 && (
+          <details data-escape-teacher-key className="rounded-xl border border-purple-200 bg-white/90 p-3 text-sm">
+            <summary className="cursor-pointer font-bold text-purple-900 select-none">
+              {alloLiveEscapeText(t, 'escape_room.answer_key_debrief', 'Answer key & debrief guide')} ({puzzles.length})
+            </summary>
+            <ol className="mt-2.5 space-y-2 text-xs text-slate-800">
+              {puzzles.map((puzzle, idx) => {
+                const solvedByCount = allTeams.filter(teamName => (alloLiveEscapeProgress(escapeState.teamProgress?.[teamName], puzzles).solvedPuzzles || []).includes(puzzle.id)).length;
+                return (
+                  <li key={puzzle.id || idx} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-slate-900">{idx + 1}. {puzzle.question}</span>
+                      <span className="shrink-0 rounded-full bg-purple-100 px-2 py-0.5 font-bold text-purple-900">{solvedByCount}/{allTeams.length}</span>
+                    </div>
+                    <p className="mt-1 font-semibold text-emerald-800">{alloLiveEscapeText(t, 'escape_room.answer_label', 'Answer')}: {alloLiveEscapeFormatAnswer(puzzle)}</p>
+                    {puzzle.explanation && <p className="mt-0.5 text-slate-700">{puzzle.explanation}</p>}
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        )}
+      </div>
       {showEndConfirm && (
         <div className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4" role="presentation">
           <div
@@ -4567,25 +5042,51 @@ const ConceptQuestTeacherControlsLoader = React.memo(props => {
     return typeof translated === 'string' && translated && translated !== fullKey ? translated : fallback;
   };
   const [ready, setReady] = useState(() => !!window.AlloModules?.ConceptQuestTeacherControls);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   useEffect(() => {
     if (window.AlloModules?.ConceptQuestTeacherControls) { setReady(true); return; }
+    const markFailed = () => { if (typeof setLoadFailed === 'function') setLoadFailed(true); };
     const existing = document.querySelector('script[data-allo-concept-quest-teacher]');
-    if (existing) { existing.addEventListener('load', () => setReady(true), { once: true }); return; }
+    if (existing) {
+      if (existing.dataset && existing.dataset.alloConceptQuestFailed === 'true') {
+        existing.remove();
+      } else {
+        existing.addEventListener('load', () => setReady(true), { once: true });
+        existing.addEventListener('error', markFailed, { once: true });
+        return;
+      }
+    }
     const script = document.createElement('script');
     script.dataset.alloConceptQuestTeacher = 'true';
     const configure = window.__alloConfigureTrustedScript;
-    if (typeof configure !== 'function') return;
+    if (typeof configure !== 'function') { markFailed(); return; }
     try { configure(script, 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js'); }
-    catch (_) { return; }
+    catch (_) { markFailed(); return; }
     script.onload = () => setReady(true);
     script.onerror = () => {
-      script.onerror = null;
-      try { configure(script, './concept_quest_teacher_module.js'); } catch (_) {}
+      script.onerror = () => {
+        if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
+        markFailed();
+      };
+      try { configure(script, './concept_quest_teacher_module.js'); } catch (_) {
+        if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
+        markFailed();
+      }
     };
     document.head.appendChild(script);
-  }, []);
+  }, [retryCount]);
   const ConceptControls = window.AlloModules?.ConceptQuestTeacherControls;
-  return ready && ConceptControls ? <ConceptControls {...props} /> : <div role="status" className="rounded-xl bg-indigo-50 p-4 text-indigo-800">{tr('loading_teacher_controls', 'Loading Concept Quest co-GM controls…')}</div>;
+  if (ready && ConceptControls) return <ConceptControls {...props} />;
+  if (loadFailed) {
+    return (
+      <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <span>{tr('teacher_controls_load_failed', 'Concept Quest co-GM controls could not load. Check your connection and retry.')}</span>
+        <button type="button" onClick={() => { setLoadFailed(false); setRetryCount(c => c + 1); }} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{tr('retry', 'Retry')}</button>
+      </div>
+    );
+  }
+  return <div role="status" className="rounded-xl bg-indigo-50 p-4 text-indigo-800">{tr('loading_teacher_controls', 'Loading Concept Quest co-GM controls…')}</div>;
 });
 
 const EscapeRoomTeacherControls = React.memo(props => {
@@ -4661,10 +5162,10 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     //      written for the runtime consumer at AlloFlowANTI.txt:11444 which
     //      uses it as a fallback when generatedContent isn't yet hydrated.
     //      Both sources are now reconciled via the same useEffect below.
-    const [quizRoutingRulesByQ, setQuizRoutingRulesByQ] = useState(() => {
+    const _seedQuizRoutingRulesFromContent = (content) => {
       const seeded = {};
-      const qs = (generatedContent && generatedContent.data && Array.isArray(generatedContent.data.questions))
-        ? generatedContent.data.questions : [];
+      const qs = (content && content.data && Array.isArray(content.data.questions))
+        ? content.data.questions : [];
       qs.forEach((q, i) => {
         if (q && Array.isArray(q.routingRules) && q.routingRules.length > 0) {
           // Stamp version on legacy rules that lack one so subsequent edits
@@ -4678,7 +5179,15 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
         }
       });
       return seeded;
-    });
+    };
+    const [quizRoutingRulesByQ, setQuizRoutingRulesByQ] = useState(() => _seedQuizRoutingRulesFromContent(generatedContent));
+    const routingContentKey = String(generatedContent?.id || generatedContent?.meta || '') + ':' + (Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions.length : 0);
+    const prevRoutingContentKeyRef = useRef(routingContentKey);
+    useEffect(() => {
+      if (prevRoutingContentKeyRef.current === routingContentKey) return;
+      prevRoutingContentKeyRef.current = routingContentKey;
+      setQuizRoutingRulesByQ(_seedQuizRoutingRulesFromContent(generatedContent));
+    }, [routingContentKey, generatedContent]);
     const [showQuizRoutingPanel, setShowQuizRoutingPanel] = useState(false);
     useEffect(() => {
       // Mirror to window for the legacy runtime consumer fallback.
@@ -4775,10 +5284,16 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
         const next = { ...prev };
         next[currentQuestionIndex] = (next[currentQuestionIndex] || []).map(r => {
           if (r.id !== rid) return r;
+          let nextWhen = patch.when ? { ...r.when, ...patch.when } : r.when;
+          if (patch.when && patch.when.predicate === 'in' && !Array.isArray(nextWhen.value)) {
+            nextWhen = { ...nextWhen, value: nextWhen.value ? [nextWhen.value] : [] };
+          } else if (patch.when && patch.when.predicate === 'eq' && Array.isArray(nextWhen.value)) {
+            nextWhen = { ...nextWhen, value: nextWhen.value[0] || '' };
+          }
           return {
             ...r,
             version: (typeof r.version === 'number' ? r.version : 0) + 1,
-            when: patch.when ? { ...r.when, ...patch.when } : r.when,
+            when: nextWhen,
             then: patch.then ? { ...r.then, ...patch.then } : r.then,
           };
         });
@@ -5034,30 +5549,35 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     );
     const generateBossAsset = async () => {
         if (bossStats?.image || bossStats?.isGenerating || typeof onGenerateImage !== 'function' || _teacherAiDoor(t, 'images')?.disabled) return;
+        const identity = bossIdentityRef.current;
         try {
             const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
             await updateDoc(sessionRef, { "quizState.bossStats.isGenerating": true });
             const topic = generatedContent.meta || "General Knowledge";
             const prompt = `Pixel art boss monster representing '${topic}'. Retro 8-bit video game sprite. Threatening but cute. White background. Isolated character.`;
             let imageUrl = await onGenerateImage(prompt, 300, 0.8);
-            if (onRefineImage && imageUrl) {
+            if (onRefineImage && typeof imageUrl === 'string' && imageUrl.indexOf(',') !== -1) {
                  try {
                      const rawBase64 = imageUrl.split(',')[1];
-                     const refined = await onRefineImage(
-                         "Remove all text, letters, labels, damage numbers, and UI elements. Remove background to make it transparent. Ensure clean pixel art sprite borders.",
-                         rawBase64
-                     );
-                     if (refined) imageUrl = refined;
+                     if (rawBase64) {
+                         const refined = await onRefineImage(
+                             "Remove all text, letters, labels, damage numbers, and UI elements. Remove background to make it transparent. Ensure clean pixel art sprite borders.",
+                             rawBase64
+                         );
+                         if (refined) imageUrl = refined;
+                     }
                  } catch (e) {
                      warnLog("Boss refinement failed, using original", e);
                  }
             }
+            if (bossIdentityRef.current !== identity) return;
             await updateDoc(sessionRef, {
                 "quizState.bossStats.image": imageUrl,
                 "quizState.bossStats.isGenerating": false
             });
         } catch (e) {
             warnLog("Boss Gen Failed", e);
+            if (bossIdentityRef.current !== identity) return;
             const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
             try { await updateDoc(sessionRef, { "quizState.bossStats.isGenerating": false }); } catch(e) { warnLog('Firestore sync failed:', e); }
         }
@@ -5086,7 +5606,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const handleStartQuestion = async () => {
         if (quizBusy || quizWriteRef.current || phase === 'answering' || !question || ['boss-defeated', 'class-defeated', 'battle-complete', 'closed'].includes(phase)) return;
         const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
-        try { await writeQuiz(sessionRef, { "quizState.roundId": Date.now().toString(36) + Math.random().toString(36).slice(2, 8), "quizState.phase": "answering", "quizState.responses": {}, "quizState.responseReceipts": {}, "quizState.currentQuestionIndex": currentQuestionIndex, "quizState.bossStats.lastDamage": 0 }); } catch(e) { warnLog('Firestore sync failed:', e); }
+        const startPatch = { "quizState.roundId": Date.now().toString(36) + Math.random().toString(36).slice(2, 8), "quizState.phase": "answering", "quizState.responses": {}, "quizState.responseReceipts": {}, "quizState.currentQuestionIndex": currentQuestionIndex, "quizState.lastRoundStats": {}, "quizState.bossStats.lastDamage": 0, "quizState.bossStats.lastClassDamage": 0, "quizState.bossStats.lastComboBonus": 0, "quizState.bossStats.roundFeedback": null };
+        try { await writeQuiz(sessionRef, startPatch); } catch(e) { warnLog('Firestore sync failed:', e); }
     };
     const handleBossPacingAdjustment = async (kind) => {
         if (mode !== 'boss-battle' || !bossStats || bossPacingLocked || quizWriteRef.current || !['rally', 'soften', 'intensify'].includes(kind)) return;
@@ -5165,7 +5686,22 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                     ? Math.max(0, Math.min(1, grade.scoreFraction))
                     : (grade.isCorrect === true ? 1 : 0);
             };
-            if (mode === 'boss-battle' && liveQuestionSummary.gameScorable && !(scoredAnsweredCount === 0 && unscoredReceiptCount > 0)) {
+            const alreadyScoredBossRound = Boolean(quizState.roundId && bossStats?.lastScoredRoundId === quizState.roundId);
+            const alreadyScoredTeamRound = Boolean(quizState.roundId && quizState.lastScoredRoundId === quizState.roundId);
+            const topDistractorRow = !liveQuestionSummary.unscored
+                ? detailedStats
+                    .filter(row => row && !row.isCorrect && Number(row.value) > 0)
+                    .sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0))[0] || null
+                : null;
+            const topMisconception = topDistractorRow
+                ? {
+                    label: String(topDistractorRow.label || '').slice(0, 12),
+                    text: _quizLiveMd().plain(topDistractorRow.text || '').slice(0, 120),
+                    count: Number(topDistractorRow.value) || 0,
+                    percent: Number(topDistractorRow.percent) || 0
+                }
+                : null;
+            if (mode === 'boss-battle' && liveQuestionSummary.gameScorable && !(scoredAnsweredCount === 0 && unscoredReceiptCount > 0) && !alreadyScoredBossRound) {
                 const evaluatedResponses = Object.values(responses || {}).map(gradeLiveResponse).filter(grade => grade.evaluable);
                 const correctCount = evaluatedResponses.filter(grade => grade.isCorrect === true).length;
                 const totalResponses = evaluatedResponses.length;
@@ -5199,12 +5735,14 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 updatePayload["quizState.bossStats.masteryStreak"] = masteryStreak;
                 updatePayload["quizState.bossStats.lastComboBonus"] = comboBonus;
                 updatePayload["quizState.bossStats.phaseName"] = bossPhaseName;
+                if (quizState.roundId) updatePayload["quizState.bossStats.lastScoredRoundId"] = quizState.roundId;
                 updatePayload["quizState.bossStats.roundFeedback"] = {
                     accuracy: Math.round(answerAccuracy * 100),
                     scoredResponses: totalResponses,
                     excludedReceipts: unscoredReceiptCount,
                     masteryStreak,
                     comboBonus,
+                    topMisconception,
                     explanation: question?.explanation || question?.rationale || ''
                 };
                 const battleLogEntry = {
@@ -5218,7 +5756,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                     accuracy: Math.round(answerAccuracy * 100),
                     masteryStreak,
                     comboBonus,
-                    bossPhase: bossPhaseName
+                    bossPhase: bossPhaseName,
+                    topMisconception
                 };
                 const existingLog = bossStats?.battleLog || [];
                 updatePayload["quizState.bossStats.battleLog"] = [...existingLog, battleLogEntry];
@@ -5248,7 +5787,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 }
 
             }
-            else if (mode === 'boss-battle') {
+            else if (mode === 'boss-battle' && !alreadyScoredBossRound) {
                 updatePayload['quizState.bossStats.lastDamage'] = 0;
                 updatePayload['quizState.bossStats.lastClassDamage'] = 0;
                 updatePayload['quizState.bossStats.roundFeedback'] = { scoringPaused: true, explanation: unscoredReceiptCount > 0 && scoredAnsweredCount === 0
@@ -5261,7 +5800,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                     updatePayload['quizState.bossStats.endReason'] = hasScoredRounds ? 'questions-complete' : 'no-scored-items';
                 }
             }
-            else if (mode === 'team-showdown' && liveQuestionSummary.gameScorable) {
+            else if (mode === 'team-showdown' && liveQuestionSummary.gameScorable && !alreadyScoredTeamRound) {
                 const currentScores = sessionData.quizState.teamScores || {};
                 const teamStats = {};
                 Object.entries(responses || {}).forEach(([uid, responseValue]) => {
@@ -5281,10 +5820,14 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 // correct (833) — rewarding non-participation. Every teammate now
                 // counts in the denominator, so answering (and being right) is the
                 // only way to score.
+                const hasActiveRoster = roster && Object.keys(roster).length > 0;
                 const teamMemberCounts = {};
-                Object.values(sessionData.quizState.teams || {}).forEach((color) => {
-                    if (color) teamMemberCounts[color] = (teamMemberCounts[color] || 0) + 1;
+                Object.entries(sessionData.quizState.teams || {}).forEach(([uid, color]) => {
+                    if (color && (!hasActiveRoster || Object.prototype.hasOwnProperty.call(roster, uid))) {
+                        teamMemberCounts[color] = (teamMemberCounts[color] || 0) + 1;
+                    }
                 });
+                if (quizState.roundId) updatePayload["quizState.lastScoredRoundId"] = quizState.roundId;
                 Object.keys(Object.assign({}, teamMemberCounts, teamStats)).forEach((team) => {
                     const stats = teamStats[team] || { total: 0, correct: 0, earned: 0 };
                     const denominator = Math.max(stats.total, teamMemberCounts[team] || 0, 1);
@@ -5296,7 +5839,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                         points: pointsEarned,
                         percent: Math.round(percentage * 100),
                         earnedCredit: stats.earned,
-                        responded: stats.total
+                        responded: stats.total,
+                        teamSize: denominator
                     };
                 });
             }
@@ -5318,7 +5862,11 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 "quizState.phase": "idle",
                 "quizState.responses": {},
                 "quizState.responseReceipts": {},
-                "quizState.bossStats.lastDamage": 0
+                "quizState.lastRoundStats": {},
+                "quizState.bossStats.lastDamage": 0,
+                "quizState.bossStats.lastClassDamage": 0,
+                "quizState.bossStats.lastComboBonus": 0,
+                "quizState.bossStats.roundFeedback": null
             });
         } catch (e) { warnLog("Unhandled error in handleNextQuestion:", e); }
     };
@@ -5333,7 +5881,11 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 "quizState.phase": "idle",
                 "quizState.responses": {},
                 "quizState.responseReceipts": {},
-                "quizState.bossStats.lastDamage": 0
+                "quizState.lastRoundStats": {},
+                "quizState.bossStats.lastDamage": 0,
+                "quizState.bossStats.lastClassDamage": 0,
+                "quizState.bossStats.lastComboBonus": 0,
+                "quizState.bossStats.roundFeedback": null
             });
         } catch (e) { warnLog("Unhandled error in handlePrevQuestion:", e); }
     };
@@ -5351,17 +5903,24 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             return (q && (q.question || q.text)) || '';
         };
         return (
-            <div className="mt-5 w-full max-w-sm mx-auto text-left bg-black/30 rounded-xl p-3 max-h-44 overflow-y-auto">
-                <div className="text-xs font-black uppercase tracking-widest text-white/70 mb-2">{t('quiz.boss.debrief_title') || 'Battle debrief — accuracy by question'}</div>
+            <div className="mt-5 w-full max-w-sm mx-auto text-left bg-black/30 rounded-xl p-3 max-h-48 overflow-y-auto">
+                <div className="text-xs font-black uppercase tracking-widest text-white/80 mb-2">{t('quiz.boss.debrief_title') || 'Battle debrief — accuracy by question'}</div>
                 {log.map((e, i) => (
-                    <div key={i} className="flex items-center gap-2 mb-1" title={qText(e.questionIndex)}>
-                        <span className="text-xs font-bold text-white/80 w-7 shrink-0">Q{(e.questionIndex ?? i) + 1}</span>
-                        <div className="flex-1 h-2.5 bg-white/15 rounded-full overflow-hidden">
-                            <div className={`h-full ${e.accuracy >= 70 ? 'bg-emerald-400' : e.accuracy >= 40 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${Math.max(4, e.accuracy)}%` }}></div>
+                    <div key={i} className="mb-1.5" title={qText(e.questionIndex)}>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-white/90 w-7 shrink-0">Q{(e.questionIndex ?? i) + 1}</span>
+                            <div className="flex-1 h-2.5 bg-white/15 rounded-full overflow-hidden">
+                                <div className={`h-full ${e.accuracy >= 70 ? 'bg-emerald-400' : e.accuracy >= 40 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${Math.max(4, e.accuracy)}%` }}></div>
+                            </div>
+                            <span className="text-xs font-bold text-white w-9 text-right shrink-0">{e.accuracy}%</span>
+                            {log.length > 1 && e === worst && e.accuracy < 70 && (
+                                <span className="text-xs font-black text-rose-200 bg-rose-900/60 border border-rose-400/40 rounded px-1 py-0.5 shrink-0" title={t('quiz.boss.debrief_reteach_title') || 'Lowest accuracy — a reteach candidate'}>{t('quiz.boss.debrief_reteach') || 'reteach?'}</span>
+                            )}
                         </div>
-                        <span className="text-xs font-bold text-white w-9 text-right shrink-0">{e.accuracy}%</span>
-                        {log.length > 1 && e === worst && e.accuracy < 70 && (
-                            <span className="text-xs font-black text-rose-200 bg-rose-900/60 border border-rose-400/40 rounded px-1 py-0.5 shrink-0" title={t('quiz.boss.debrief_reteach_title') || 'Lowest accuracy — a reteach candidate'}>{t('quiz.boss.debrief_reteach') || 'reteach?'}</span>
+                        {e.topMisconception && e.accuracy < 80 && (
+                            <div className="mt-0.5 pl-9 text-[11px] text-amber-200 truncate" data-boss-debrief-misconception="true">
+                                Top distractor: {e.topMisconception.label ? `${e.topMisconception.label} — ` : ''}{e.topMisconception.text} ({e.topMisconception.percent}%)
+                            </div>
                         )}
                     </div>
                 ))}
@@ -5379,6 +5938,10 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
         const newMode = e.target.value;
         const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
         const updates = { "quizState.phase": "idle", "quizState.mode": newMode, "quizState.responses": {}, "quizState.responseReceipts": {} };
+        updates["quizState.lastRoundStats"] = {};
+        if (newMode === 'team-showdown') {
+            updates["quizState.teamScores"] = {};
+        }
         if (restart) {
             updates['quizState.currentQuestionIndex'] = 0;
             updates['quizState.roundId'] = 'battle-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -5453,9 +6016,9 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             {quizError && <p role="alert" className="m-3 rounded-lg bg-red-100 p-3 font-bold text-red-900">{quizError}</p>}
             {quizBusy && <p role="status" className="px-4 py-2 text-indigo-900">{_alloW2DT("teacher.ui.updating_the_live_quiz", "Updating the live quiz…")}</p>}
             <div className="bg-indigo-900 text-white p-4 flex justify-between items-center flex-wrap gap-4">
-                <h3 className="font-bold flex items-center gap-2"><MonitorPlay size={20} className="text-teal-700"/> {t('quiz.live_control_center')}</h3>
+                <h3 className="font-bold flex items-center gap-2"><MonitorPlay size={20} aria-hidden="true" className="text-teal-300"/> {t('quiz.live_control_center')}</h3>
                 <div className="flex items-center gap-4">
-                     <select aria-label={t('common.selection')}
+                     <select aria-label={_alloW2DT("teacher.ui.live_quiz_mode", "Live quiz mode")}
                         value={mode || 'live-pulse'} disabled={quizBusy || phase === 'answering' || answeredCount > 0} title={_alloW2DT("teacher.ui.choose_a_mode_before_starting_an", "Choose a mode before starting an unanswered round.")} data-help-key="quiz_mode_select"
                         onChange={handleModeChange}
                         className="bg-indigo-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-600 focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
@@ -5546,8 +6109,12 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 </ul>
               </div>
             )}
-            <div className="bg-slate-50 border-b border-slate-200 p-4">
-                <div className="flex flex-col md:flex-row gap-4">
+            <details open className="bg-slate-50 border-b border-slate-200" data-live-quiz-roster-drawer="true">
+                <summary className="px-4 py-2.5 text-xs font-bold text-slate-700 uppercase tracking-wider cursor-pointer select-none hover:bg-slate-100 flex items-center justify-between gap-2">
+                    <span>{t('groups.title')} &amp; {t('groups.roster_title')} ({totalStudents})</span>
+                    <span className="text-[11px] font-medium normal-case tracking-normal text-slate-600">Collapse before projecting to keep student names private</span>
+                </summary>
+                <div className="p-4 pt-2 flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
                         <h4 className="text-xs font-bold text-slate-600 uppercase mb-2">{t('groups.title')}</h4>
                         <div className="flex gap-2 mb-3">
@@ -5577,7 +6144,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs uppercase font-bold text-slate-600">{t('groups.resource_label')}</span>
-                                        <select aria-label={t('common.selection')}
+                                        <select aria-label={`${group.name}: ${t('groups.resource_label')}`}
                                             value={group.resourceId || ""} data-help-key="quiz_group_resource_select"
                                             onChange={(e) => handleSetGroupResource(gid, e.target.value)}
                                             disabled={isPushingResource[gid] === 'pushing'}
@@ -5601,7 +6168,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs uppercase font-bold text-slate-600">{t('groups.language_label') || 'Quiz Language'}</span>
-                                        <select aria-label={t('common.selection')}
+                                        <select aria-label={`${group.name}: ${t('groups.language_label') || 'Quiz Language'}`}
                                             value={group.language || ""} data-help-key="quiz_group_language_select"
                                             onChange={(e) => handleSetGroupLanguage(gid, e.target.value)}
                                             className="text-xs p-1 rounded border border-slate-400 w-full truncate bg-slate-50"
@@ -5701,12 +6268,12 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     const groupId = student.groupId;
                                     const groupName = groupId && groups[groupId] ? groups[groupId].name : null;
                                     return (
-                                        <div key={uid} className={`relative p-2 rounded border text-xs ${groupName ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-100'}`}>
+                                        <div key={uid} className={`relative p-2 rounded border text-xs focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-1 ${groupName ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-200'}`}>
                                             <div className="font-bold truncate" title={student.displayName}>{student.displayName || _alloW2DT("teacher.ui.anonymous", "Anonymous")}</div>
-                                            <div className={`mt-1 text-xs font-mono truncat ${groupName ? 'text-indigo-600' : 'text-slate-600'}`}>
+                                            <div className={`mt-1 text-xs font-mono truncate ${groupName ? 'text-indigo-700' : 'text-slate-600'}`}>
                                                 {groupName || t('groups.main_class')}
                                             </div>
-                                            <select aria-label={t('common.selection')}
+                                            <select aria-label={`${student.displayName || _alloW2DT("teacher.ui.anonymous", "Anonymous")}: ${t('groups.move_to')}`}
                                                 onChange={(e) => handleAssignStudent(uid, e.target.value || null)} data-help-key="quiz_assign_student_select"
                                                 value={groupId || ""}
                                                 className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -5727,7 +6294,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                         </div>
                     </div>
                 </div>
-            </div>
+            </details>
             <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="flex flex-col justify-between h-full">
                      <div className="mb-6">
@@ -5875,17 +6442,42 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              <option value="eq">{_alloW2DT("teacher.ui.is", "is")}</option>
                                              <option value="in">{_alloW2DT("teacher.ui.is_one_of", "is one of")}</option>
                                          </select>
-                                         <select
-                                             aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
-                                             value={rule.when.predicate === 'in' ? '' : rule.when.value}
-                                             onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
-                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                                         >
-                                             <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
-                                             {(question?.options || []).map((opt, oi) => (
-                                                 <option key={oi} value={opt}>{String.fromCharCode(65 + oi)}: {_quizLiveMd().plain(opt)}</option>
-                                             ))}
-                                         </select>
+                                         {rule.when.predicate === 'in' ? (
+                                             <div role="group" aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'} className="flex flex-wrap items-center gap-1.5 border border-slate-300 rounded px-2 py-1 bg-slate-50" data-routing-in-options="true">
+                                                 {(question?.options || []).map((opt, oi) => {
+                                                     const selectedList = Array.isArray(rule.when.value) ? rule.when.value : [];
+                                                     const checked = selectedList.includes(opt);
+                                                     return (
+                                                         <label key={oi} className="inline-flex items-center gap-1 text-xs text-slate-700 cursor-pointer">
+                                                             <input
+                                                                 type="checkbox"
+                                                                 checked={checked}
+                                                                 onChange={() => {
+                                                                     const nextList = checked
+                                                                         ? selectedList.filter(v => v !== opt)
+                                                                         : selectedList.concat([opt]);
+                                                                     updateQuizRoutingRule(rule.id, { when: { value: nextList } });
+                                                                 }}
+                                                                 className="cursor-pointer"
+                                                             />
+                                                             <span>{String.fromCharCode(65 + oi)}: {_quizLiveMd().plain(opt)}</span>
+                                                         </label>
+                                                     );
+                                                 })}
+                                             </div>
+                                         ) : (
+                                             <select
+                                                 aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
+                                                 value={Array.isArray(rule.when.value) ? (rule.when.value[0] || '') : (rule.when.value || '')}
+                                                 onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
+                                                 className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             >
+                                                 <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
+                                                 {(question?.options || []).map((opt, oi) => (
+                                                     <option key={oi} value={opt}>{String.fromCharCode(65 + oi)}: {_quizLiveMd().plain(opt)}</option>
+                                                 ))}
+                                             </select>
+                                         )}
                                          <span className="text-slate-600">{_alloW2DT("teacher.ui.assign_to", "→ assign to")}</span>
                                          <select
                                              aria-label={t('teacher.quiz_routing.target_group_aria') || 'Target group'}
@@ -6043,7 +6635,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              </div>
                                          )}
                                          {phase === 'revealed' && bossStats.lastDamage > 0 && (
-                                             <div className={`absolute top-0 right-[-20px] font-black z-20 stroke-white drop-shadow-md animate-[bounce_0.5s_infinite] motion-reduce:animate-none ${bossStats.lastDamage >= (bossStats.maxHP || 1000) * 0.15 ? 'text-yellow-500 text-6xl' : 'text-red-600 text-4xl'}`}>
+                                             <div className={`absolute top-0 right-[-20px] font-black z-20 stroke-white drop-shadow-md animate-[bounce_0.5s_infinite] motion-reduce:animate-none ${bossStats.lastDamage >= (bossStats.maxHP || 1000) * 0.15 ? 'text-amber-700 text-6xl' : 'text-red-700 text-4xl'}`}>
                                                  {bossStats.lastDamage >= (bossStats.maxHP || 1000) * 0.15 ? '💥 ' : ''}-{bossStats.lastDamage}
                                              </div>
                                          )}
@@ -6053,43 +6645,52 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                      <p className="mb-3 max-w-sm text-center text-xs text-slate-600">{phase === 'answering' ? _alloW2DT("teacher.ui.reveal_results_before_changing_battle_health", "Reveal results before changing battle health or publishing an event.") : bossBattleEnded ? _alloW2DT("teacher.ui.battle_finished_restart_to_change_health", "Battle finished. Restart to change health or publish another event.") : _alloW2DT("teacher.ui.correct_answers_help_the_class_attack", "Correct answers help the class attack. Strong rounds build a combo. Pacing controls apply between questions.")}</p>
                                      {unscoredReceiptCount > 0 && <p role="status" className="mb-3 max-w-sm rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{unscoredReceiptCount} {_alloW2DT("teacher.ui.participation_only_submission_s_these_are", "participation-only submission(s). These are excluded from damage calculations.")}</p>}
                                      {phase === 'revealed' && bossStats.roundFeedback?.scoringPaused && <p role="status" className="mb-3 max-w-sm rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">{bossStats.roundFeedback.explanation}</p>}
+                                     {phase === 'revealed' && !bossStats.roundFeedback?.scoringPaused && bossStats.roundFeedback?.topMisconception && (
+                                         <p role="status" data-boss-round-misconception="true" className="mb-3 max-w-sm rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                                             Top distractor: {bossStats.roundFeedback.topMisconception.label ? `${bossStats.roundFeedback.topMisconception.label} — ` : ''}{bossStats.roundFeedback.topMisconception.text} ({bossStats.roundFeedback.topMisconception.percent}%)
+                                         </p>
+                                     )}
                                      <div role="group" className="mb-3 flex flex-wrap justify-center gap-2" aria-label={t('concept_quest.boss_pacing_aria')}><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('rally')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_rally_class_hp')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('soften')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_expose_weakness')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('intensify')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg border border-red-300 bg-white px-3 text-xs font-bold text-red-800">{t('concept_quest.boss_intensify_monster')}</button></div>
                                      <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-left"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
                                      <div className={`w-full max-w-sm bg-slate-300 h-8 rounded-full border-4 relative overflow-hidden shadow-inner mb-2 ${bossStats.currentHP > 0 && (bossStats.currentHP / bossStats.maxHP) < 0.25 ? 'border-red-500 animate-pulse motion-reduce:animate-none' : 'border-slate-400'}`}>
                                          <div
-                                            role="progressbar" aria-label={t('concept_quest.monster_health_label')} aria-valuemin={0} aria-valuemax={bossStats.maxHP || 1} aria-valuenow={Math.min(bossStats.maxHP || 1, Math.max(0, bossStats.currentHP || 0))}
+                                            role="progressbar" aria-label={t('concept_quest.monster_health_label')} aria-valuemin={0} aria-valuemax={bossStats.maxHP || 1} aria-valuenow={Math.min(bossStats.maxHP || 1, Math.max(0, bossStats.currentHP || 0))} aria-valuetext={`${Math.round(bossStats.currentHP)} / ${bossStats.maxHP} ${t('quiz.hp')}`}
                                             className={`h-full transition-all motion-reduce:transition-none duration-1000 ease-out ${(bossStats.currentHP / bossStats.maxHP) < 0.25 ? 'bg-gradient-to-r from-red-700 to-red-500' : 'bg-gradient-to-r from-red-600 to-orange-500'}`}
                                             style={{ width: `${Math.min(100, Math.max(0, (bossStats.currentHP / (bossStats.maxHP || 1)) * 100))}%` }}
                                          ></div>
-                                         <div className="absolute inset-0 flex items-center justify-center text-xs font-black text-white drop-shadow-md">
-                                             {Math.round(bossStats.currentHP)} / {bossStats.maxHP} {t('quiz.hp')}
+                                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                             <span className="text-xs font-black text-white bg-slate-900/75 px-2 py-0.5 rounded-full">
+                                                 {Math.round(bossStats.currentHP)} / {bossStats.maxHP} {t('quiz.hp')}
+                                             </span>
                                          </div>
                                      </div>
                                      <div className="w-full max-w-sm bg-slate-300 h-6 rounded-full border-4 border-slate-400 relative overflow-hidden shadow-inner mb-2">
                                          <div
-                                            role="progressbar" aria-label={t('concept_quest.class_health_label')} aria-valuemin={0} aria-valuemax={bossStats.classMaxHP || 100} aria-valuenow={Math.min(bossStats.classMaxHP || 100, Math.max(0, bossStats.classHP ?? 100))}
+                                            role="progressbar" aria-label={t('concept_quest.class_health_label')} aria-valuemin={0} aria-valuemax={bossStats.classMaxHP || 100} aria-valuenow={Math.min(bossStats.classMaxHP || 100, Math.max(0, bossStats.classHP ?? 100))} aria-valuetext={`${Math.round(bossStats.classHP ?? 100)} / ${bossStats.classMaxHP || 100} ${t('quiz.hp')}`}
                                             className="h-full bg-gradient-to-r from-green-600 to-emerald-400 transition-all motion-reduce:transition-none duration-1000 ease-out"
                                             style={{ width: `${Math.min(100, Math.max(0, ((bossStats.classHP ?? 100) / (bossStats.classMaxHP || 100)) * 100))}%` }}
                                          ></div>
-                                         <div className="absolute inset-0 flex items-center justify-center text-xs font-black text-white drop-shadow-md">
-                                             {t('quiz.boss.class_hp')}: {Math.round(bossStats.classHP ?? 100)} / {bossStats.classMaxHP || 100}
+                                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                             <span className="text-xs font-black text-white bg-slate-900/75 px-2 rounded-full">
+                                                 {t('quiz.boss.class_hp')}: {Math.round(bossStats.classHP ?? 100)} / {bossStats.classMaxHP || 100}
+                                             </span>
                                          </div>
                                      </div>
                                      {phase === 'revealed' && bossStats.lastClassDamage > 0 && (
-                                         <div className="text-orange-600 font-bold text-sm mb-2 animate-pulse motion-reduce:animate-none">
+                                         <div className="text-orange-700 font-bold text-sm mb-2 animate-pulse motion-reduce:animate-none">
                                              {t('quiz.boss.counter_attack_msg', { damage: bossStats.lastClassDamage })}
                                          </div>
                                      )}
                                      {phase === 'revealed' && (
                                          <div className="mt-2 text-center">
                                              {(bossStats.classHP ?? 100) <= 0 ? (
-                                                 <div className="text-red-600 font-black text-2xl animate-bounce motion-reduce:animate-none">{t('quiz.boss.class_defeat_msg')}</div>
+                                                 <div className="text-red-700 font-black text-2xl animate-bounce motion-reduce:animate-none">{t('quiz.boss.class_defeat_msg')}</div>
                                              ) : bossStats.currentHP <= 0 ? (
-                                                 <div className="text-green-600 font-black text-2xl animate-bounce motion-reduce:animate-none">{t('quiz.boss.victory_msg')}</div>
+                                                 <div className="text-green-700 font-black text-2xl animate-bounce motion-reduce:animate-none">{t('quiz.boss.victory_msg')}</div>
                                              ) : bossStats.lastDamage > 0 ? (
-                                                 <div className="text-red-500 font-bold">{t('quiz.boss.attack_msg', { damage: bossStats.lastDamage })}</div>
+                                                 <div className="text-red-700 font-bold">{t('quiz.boss.attack_msg', { damage: bossStats.lastDamage })}</div>
                                              ) : (
-                                                 <div className="text-slate-600 font-bold">{t('quiz.boss.miss_msg')}</div>
+                                                 <div className="text-slate-700 font-bold">{t('quiz.boss.miss_msg')}</div>
                                              )}
                                          </div>
                                      )}
@@ -6102,8 +6703,9 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              const maxScore = Math.max(2000, ...Object.values(teamScores || {}));
                                              const height = Math.max(5, (score / maxScore) * 100);
                                              const colors = {
-                                                 Red: 'bg-red-500', Blue: 'bg-blue-500', Green: 'bg-green-500', Yellow: 'bg-yellow-400',
+                                                 Red: 'bg-red-500', Blue: 'bg-blue-500', Green: 'bg-green-500', Yellow: 'bg-amber-400 border border-amber-500',
                                              };
+                                             const roundStat = sessionData.quizState.lastRoundStats?.[team];
                                              return (
                                                  <div key={team} className="flex flex-col items-center justify-end h-full w-16 group relative">
                                                      <span className="mb-1 font-black text-slate-700 text-sm">{score}</span>
@@ -6111,10 +6713,13 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                         className={`w-full rounded-t-lg transition-all motion-reduce:transition-none duration-700 ease-out ${colors[team]} shadow-lg`}
                                                         style={{ height: `${height}%` }}
                                                      ></div>
-                                                     <span className="mt-2 text-xs font-bold uppercase text-slate-600">{t(`quiz.teams.${team.toLowerCase()}`)}</span>
-                                                     {phase === 'revealed' && sessionData.quizState.lastRoundStats?.[team]?.points > 0 && (
-                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-300 text-indigo-900 text-xs font-black px-2 py-1 rounded shadow-sm animate-bounce motion-reduce:animate-none whitespace-nowrap z-10">
-                                                             +{sessionData.quizState.lastRoundStats[team].points}
+                                                     <span className="mt-2 text-xs font-bold uppercase text-slate-700">{t(`quiz.teams.${team.toLowerCase()}`)}</span>
+                                                     {phase === 'revealed' && roundStat && roundStat.teamSize > 0 && (
+                                                         <span className="text-[11px] font-mono text-slate-600" data-team-participation={team}>{roundStat.responded || 0}/{roundStat.teamSize}</span>
+                                                     )}
+                                                     {phase === 'revealed' && roundStat?.points > 0 && (
+                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-300 text-indigo-950 text-xs font-black px-2 py-1 rounded shadow-sm animate-bounce motion-reduce:animate-none whitespace-nowrap z-10">
+                                                             +{roundStat.points}
                                                          </div>
                                                      )}
                                                  </div>
@@ -6127,8 +6732,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                          </>
                      )}
                      {(phase === 'revealed' || bossBattleEnded) && !liveQuestionSummary.unscored && liveAnswerGuide && (
-                         <div className="mt-6 w-full bg-green-100 border border-green-200 text-green-800 p-4 rounded-xl text-center animate-in motion-reduce:animate-none slide-in-from-bottom-2 shadow-sm z-10">
-                             <span className="block text-xs font-black uppercase tracking-widest text-green-600 mb-1">{t('quiz.correct_answer_label')}</span>
+                         <div className="mt-6 w-full bg-green-100 border border-green-300 text-green-900 p-4 rounded-xl text-center animate-in motion-reduce:animate-none slide-in-from-bottom-2 shadow-sm z-10">
+                             <span className="block text-xs font-black uppercase tracking-widest text-green-800 mb-1">{t('quiz.correct_answer_label')}</span>
                              <span className="text-lg font-bold">{_quizLiveMd().inline(liveAnswerGuide)}</span>
                          </div>
                      )}
@@ -6257,6 +6862,560 @@ const _tdEvaluateQuizForStudent = (quiz, responses) => {
   return { total: questions.length, correct, scorePct: (correct / questions.length) * 100, missedQuestions };
 };
 
+const _tdGetAdventureRubricApi = () => {
+  try {
+    return (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AdventureRubric) || null;
+  } catch (_) {
+    return null;
+  }
+};
+
+// Privacy-safe Persona deliverable aggregator: reads ONLY learner-submitted
+// persona-reflection (incl. role-swap) and persona-summary records. Never reads
+// private local interview session artifacts.
+const _tdSummarizePersonaDeliverables = (items) => {
+  const safeItems = (Array.isArray(items) ? items : []).filter(item => item && (item.type === 'persona-reflection' || item.type === 'persona-summary'));
+  try {
+    const api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaRigor;
+    if (api && typeof api.summarizePersonaDeliverables === 'function') {
+      return api.summarizePersonaDeliverables(safeItems);
+    }
+  } catch (_) {}
+  let reflectionCount = 0;
+  let scoreSum = 0;
+  let roleSwapCount = 0;
+  let revisedCount = 0;
+  let evidenceChecked = 0;
+  let evidenceGrounded = 0;
+  const questionCraft = { good: 0, neutral: 0, poor: 0, coached: 0, freeform: 0 };
+  safeItems.forEach(item => {
+    const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+    if (item.type === 'persona-reflection' && cfg.kind === 'role-swap') {
+      roleSwapCount += 1;
+      return;
+    }
+    if (item.type === 'persona-reflection') {
+      const rub = cfg.rubric && typeof cfg.rubric === 'object' ? cfg.rubric : null;
+      const sc = rub && Number.isFinite(Number(rub.score)) ? Number(rub.score) : (Number.isFinite(Number(cfg.score)) ? Number(cfg.score) : null);
+      if (sc !== null) {
+        reflectionCount += 1;
+        scoreSum += Math.max(0, Math.min(100, sc));
+      }
+      if (rub && rub.evidenceCheck && typeof rub.evidenceCheck === 'object') {
+        evidenceChecked += 1;
+        if (rub.evidenceCheck.hasGroundedEvidence) evidenceGrounded += 1;
+      }
+      if (Number(cfg.revisionCount) > 0) revisedCount += 1;
+    }
+    const qc = cfg.questionCraft && typeof cfg.questionCraft === 'object' ? cfg.questionCraft : null;
+    if (qc) {
+      ['good', 'neutral', 'poor', 'coached', 'freeform'].forEach(k => {
+        const n = Number(qc[k]);
+        if (Number.isFinite(n) && n > 0) questionCraft[k] += Math.min(999, Math.round(n));
+      });
+    }
+  });
+  const tiered = questionCraft.good + questionCraft.neutral + questionCraft.poor;
+  return {
+    reflectionCount,
+    avgReflectionScore: reflectionCount > 0 ? Math.round(scoreSum / reflectionCount) : null,
+    roleSwapCount,
+    revisedCount,
+    evidenceRatePct: evidenceChecked > 0 ? Math.round((evidenceGrounded / evidenceChecked) * 100) : null,
+    questionCraft,
+    strongChoicePct: tiered > 0 ? Math.round((questionCraft.good / tiered) * 100) : null
+  };
+};
+
+// Privacy-safe Socratic Tutor deliverable aggregator: reads ONLY learner-submitted
+// socratic-checkin records (Teach-Back checks & Offline Study Notes) plus aggregate
+// turn counts. Never exposes unsubmitted scratchpad chat transcripts.
+const _tdSummarizeSocraticDeliverables = (items, chatMeta) => {
+  const safeItems = (Array.isArray(items) ? items : []).filter(item => item && item.type === 'socratic-checkin');
+  try {
+    const api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SocraticRigor;
+    if (api && typeof api.summarizeSocraticDeliverables === 'function') {
+      return api.summarizeSocraticDeliverables(safeItems, chatMeta);
+    }
+  } catch (_) {}
+  let checkInCount = 0;
+  let offlineNoteCount = 0;
+  let scoreSum = 0;
+  let scoredCount = 0;
+  let revisedCount = 0;
+  let evidenceChecked = 0;
+  let evidenceGrounded = 0;
+  let maxHintStep = 0;
+  safeItems.forEach(item => {
+    const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+    if (cfg.kind === 'offline-study-note') {
+      offlineNoteCount += 1;
+    } else {
+      checkInCount += 1;
+      const sc = Number(cfg.score);
+      if (Number.isFinite(sc)) { scoredCount += 1; scoreSum += Math.max(0, Math.min(100, sc)); }
+    }
+    if (Number(cfg.revisionCount) > 0) revisedCount += 1;
+    if (cfg.evidenceCheck && typeof cfg.evidenceCheck === 'object') {
+      evidenceChecked += 1;
+      if (cfg.evidenceCheck.hasGroundedEvidence) evidenceGrounded += 1;
+    }
+    const hs = Number(cfg.maxHintStep);
+    if (Number.isFinite(hs) && hs > maxHintStep) maxHintStep = Math.min(4, Math.round(hs));
+  });
+  let turnCount = 0;
+  if (chatMeta && typeof chatMeta === 'object') {
+    if (Array.isArray(chatMeta.messages)) turnCount = chatMeta.messages.filter(m => m && m.role === 'user').length;
+    else if (Number.isFinite(Number(chatMeta.messageCount))) turnCount = Math.max(0, Math.floor(Number(chatMeta.messageCount) / 2));
+  }
+  return {
+    checkInCount,
+    offlineNoteCount,
+    totalDeliverables: checkInCount + offlineNoteCount,
+    avgScore: scoredCount > 0 ? Math.round(scoreSum / scoredCount) : null,
+    revisedCount,
+    evidenceRatePct: evidenceChecked > 0 ? Math.round((evidenceGrounded / evidenceChecked) * 100) : null,
+    turnCount,
+    maxHintStep
+  };
+};
+
+// Deterministic DBQ synthesis deliverable aggregator: pairs history DBQ items
+// with student.responses[item.id] (_essayText, _aiFeedback, _selfScores, _annotations).
+const _tdVerifyDbqEssayQuotesFallback = (essayText, docs) => {
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.DbqView && window.AlloModules.DbqView.helpers;
+    if (h && typeof h.dbqVerifyEssayQuotes === 'function') {
+      return h.dbqVerifyEssayQuotes(essayText, docs);
+    }
+  } catch (_) {}
+  const text = String(essayText || '');
+  const list = Array.isArray(docs) ? docs : [];
+  const norm = (s) => String(s || '').toLowerCase().replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d\u2033«»"]/g, ' ').replace(/[^a-z0-9'\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const citedDocs = list.filter(doc => {
+    const id = String((doc && doc.id) || '').trim();
+    if (!id || !text) return false;
+    const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?:^|[^a-z0-9])(?:document|doc\\.?)\\s+' + esc + '(?=$|[^a-z0-9])', 'i').test(text);
+  }).map(doc => ({ id: String(doc.id), title: String(doc.title || '') }));
+  const matchedQuotes = [];
+  const unverifiedQuotes = [];
+  const seen = new Set();
+  const qRe = /"([^"\n]{10,500})"|\u201c([^\u201d\n]{10,500})\u201d/g;
+  let m;
+  while ((m = qRe.exec(text)) !== null) {
+    const raw = String(m[1] || m[2] || '').trim();
+    const nq = norm(raw);
+    if (nq.length < 10 || seen.has(nq)) continue;
+    seen.add(nq);
+    const hit = list.find(doc => doc && doc.id && norm(doc.excerpt).includes(nq));
+    if (hit) matchedQuotes.push({ docId: String(hit.id), docTitle: String(hit.title || ''), quote: raw });
+    else unverifiedQuotes.push(raw);
+  }
+  return { citedDocs, citedDocIds: citedDocs.map(d => d.id), matchedQuotes, unverifiedQuotes };
+};
+
+const _tdSummarizeDbqDeliverables = (student) => {
+  const history = Array.isArray(student?.history) ? student.history : [];
+  const responses = (student?.responses && typeof student.responses === 'object') ? student.responses : {};
+  const dbqItems = history.filter(item => item && item.type === 'dbq');
+  let draftedCount = 0;
+  let scoredCount = 0;
+  let scoreSum = 0;
+  let totalDocsCited = 0;
+  let totalDocsPossible = 0;
+  let revisedCount = 0;
+  let selfAssessedCount = 0;
+  let accurateEvidenceCount = 0;
+  let flaggedEvidenceCount = 0;
+  let verifiedQuotesCount = 0;
+
+  dbqItems.forEach(item => {
+    const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
+    const docs = Array.isArray(item.data?.documents) ? item.data.documents : [];
+    const essayText = String(resp._essayText || '').trim();
+    const aiFb = resp._aiFeedback && typeof resp._aiFeedback === 'object' && !resp._aiFeedback.error ? resp._aiFeedback : null;
+    const selfScores = resp._selfScores && typeof resp._selfScores === 'object' ? resp._selfScores : {};
+    if (Object.values(selfScores).some(v => ['1', '2', '3', '4'].includes(String(v)))) {
+      selfAssessedCount += 1;
+    }
+    if (essayText) {
+      draftedCount += 1;
+      const verified = _tdVerifyDbqEssayQuotesFallback(essayText, docs);
+      totalDocsCited += verified.citedDocs.length;
+      totalDocsPossible += docs.length;
+      verifiedQuotesCount += verified.matchedQuotes.length;
+    }
+    if (aiFb && [1, 2, 3, 4].includes(Number(aiFb.overallScore))) {
+      scoredCount += 1;
+      scoreSum += Number(aiFb.overallScore);
+      if (Number(aiFb.revisionCount) > 0) revisedCount += 1;
+      if (Array.isArray(aiFb.evidenceChecks)) {
+        aiFb.evidenceChecks.forEach(c => {
+          if (c && c.status === 'accurate') accurateEvidenceCount += 1;
+          else if (c && (c.status === 'misread' || c.status === 'not_in_document')) flaggedEvidenceCount += 1;
+        });
+      }
+    }
+  });
+
+  return {
+    dbqCount: dbqItems.length,
+    draftedCount,
+    scoredCount,
+    avgEssayScore: scoredCount > 0 ? Number((scoreSum / scoredCount).toFixed(1)) : null,
+    totalDocsCited,
+    totalDocsPossible,
+    avgDocsCited: draftedCount > 0 ? Number((totalDocsCited / draftedCount).toFixed(1)) : null,
+    revisedCount,
+    selfAssessedCount,
+    accurateEvidenceCount,
+    flaggedEvidenceCount,
+    verifiedQuotesCount
+  };
+};
+
+const _tdIsPlayableAdventureItem = (item) => !!(
+  item && item.type === 'adventure' &&
+  !(item.data && (item.data.kind === 'student-story' || item.data.kind === 'offline-adventure' || item.data.kind === 'offline-reflection' || item.data.offlineStory))
+);
+
+const _tdExtractAdventurePortfolio = (item) => {
+  if (!item) return null;
+  const api = _tdGetAdventureRubricApi();
+  if (api && typeof api.extractAdventureWritingPortfolio === 'function') {
+    try { return api.extractAdventureWritingPortfolio(item); } catch (_) {}
+  }
+  const snap = (item.data && item.data.snapshot) ? item.data.snapshot : (item.data || null);
+  if (!snap || typeof snap !== 'object') return null;
+  const hist = Array.isArray(snap.history) ? snap.history : [];
+  const turns = [];
+  let pendingScene = null;
+  let pendingChoice = null;
+  hist.forEach((entry) => {
+    if (!entry || typeof entry !== 'object') return;
+    if (entry.type === 'scene') pendingScene = entry;
+    else if (entry.type === 'choice') pendingChoice = entry;
+    else if (entry.type === 'feedback') {
+      const cons = entry.consequence && typeof entry.consequence === 'object' ? entry.consequence : null;
+      const rubEval = (entry.rubricEvaluation && typeof entry.rubricEvaluation === 'object')
+        ? entry.rubricEvaluation
+        : (cons && cons.rubricEvaluation && typeof cons.rubricEvaluation === 'object' ? cons.rubricEvaluation : null);
+      const choiceEval = (entry.choiceEvaluation && typeof entry.choiceEvaluation === 'object')
+        ? entry.choiceEvaluation
+        : (cons && cons.choiceEvaluation && typeof cons.choiceEvaluation === 'object' ? cons.choiceEvaluation : null);
+      const isFreetext = (pendingChoice && pendingChoice.source === 'freetext') || !!rubEval;
+      if (isFreetext || !!choiceEval || (pendingChoice && pendingChoice.text)) {
+        const drafts = Array.isArray(entry.drafts) ? entry.drafts : (cons && Array.isArray(cons.drafts) ? cons.drafts : []);
+        const improved = drafts.length >= 2 && Number(drafts[drafts.length - 1]?.weightedScore || 0) > Number(drafts[0]?.weightedScore || 0);
+        turns.push({
+          turnNumber: turns.length + 1,
+          source: (pendingChoice && pendingChoice.source) || (rubEval ? 'freetext' : 'option'),
+          sceneText: String((pendingScene && pendingScene.text) || '').slice(0, 600),
+          writingTask: (pendingScene && pendingScene.writingTask) || (cons && cons.writingTask) || null,
+          responseText: String((pendingChoice && pendingChoice.text) || (cons && cons.choice) || ''),
+          optionalRationaleText: String((choiceEval && choiceEval.optionalRationaleText) || '').slice(0, 1000),
+          drafts,
+          improvedOnRevision: improved,
+          rubricEvaluation: rubEval,
+          choiceEvaluation: choiceEval,
+          outcomeType: (rubEval && rubEval.outcomeType) || (choiceEval && choiceEval.outcomeType) || (cons && cons.reasoning) || 'neutral',
+          explanation: String((cons && cons.explanation) || entry.text || ''),
+          concepts: (rubEval && Array.isArray(rubEval.conceptsDemonstrated) && rubEval.conceptsDemonstrated.length)
+            ? rubEval.conceptsDemonstrated
+            : ((cons && Array.isArray(cons.concepts)) ? cons.concepts : []),
+          evidenceChecks: (rubEval && Array.isArray(rubEval.evidenceChecks)) ? rubEval.evidenceChecks : [],
+          misconceptions: (rubEval && Array.isArray(rubEval.misconceptions))
+            ? rubEval.misconceptions
+            : (choiceEval && choiceEval.misconceptionTag ? [String(choiceEval.misconceptionTag)] : [])
+        });
+      }
+      pendingScene = null;
+      pendingChoice = null;
+    }
+  });
+  const rated = turns.filter((x) => !!x.rubricEvaluation);
+  let overallSum = 0;
+  let revisedCount = 0;
+  let improvedOnRevisionCount = 0;
+  const critMap = {};
+  const evidenceFlags = { accurate: 0, partial: 0, misread: 0, not_in_source: 0, unsupported: 0 };
+  const misconceptions = [];
+  rated.forEach((turn) => {
+    const r = turn.rubricEvaluation;
+    overallSum += Number(r.weightedScore) || 0;
+    if (turn.drafts.length >= 2) {
+      revisedCount++;
+      if (turn.improvedOnRevision) improvedOnRevisionCount++;
+    }
+    (Array.isArray(r.criteria) ? r.criteria : []).forEach((c) => {
+      if (!critMap[c.id]) critMap[c.id] = { id: c.id, name: c.name || c.id, sum: 0, count: 0, weight: c.weight, coachingOnly: !!c.coachingOnly };
+      critMap[c.id].sum += Number(c.level) || 0;
+      critMap[c.id].count += 1;
+    });
+    (r.evidenceChecks || []).forEach((ec) => {
+      if (ec && Object.prototype.hasOwnProperty.call(evidenceFlags, ec.status)) evidenceFlags[ec.status]++;
+    });
+    (r.misconceptions || []).forEach((m) => { if (m) misconceptions.push(String(m)); });
+  });
+  let choiceEvaluatedCount = 0;
+  let choiceOptimalCount = 0;
+  let choiceMisconceptionCount = 0;
+  const spiraledMastered = [];
+  const spiraledSet = new Set();
+  let pendingSpiralTag = '';
+  const _normSp = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+  hist.forEach((hEntry) => {
+    if (!hEntry || typeof hEntry !== 'object') return;
+    if (hEntry.type === 'scene') {
+      const rawSp = typeof hEntry.spiraledConcept === 'string'
+        ? hEntry.spiraledConcept
+        : (hEntry.scene && typeof hEntry.scene.spiraledConcept === 'string' ? hEntry.scene.spiraledConcept : '');
+      pendingSpiralTag = rawSp.trim().slice(0, 180);
+      return;
+    }
+    if (hEntry.type !== 'feedback') return;
+    const hCons = hEntry.consequence && typeof hEntry.consequence === 'object' ? hEntry.consequence : null;
+    const hRub = (hEntry.rubricEvaluation && typeof hEntry.rubricEvaluation === 'object') ? hEntry.rubricEvaluation : (hCons && hCons.rubricEvaluation && typeof hCons.rubricEvaluation === 'object' ? hCons.rubricEvaluation : null);
+    const ce = (hEntry.choiceEvaluation && typeof hEntry.choiceEvaluation === 'object')
+      ? hEntry.choiceEvaluation
+      : (hCons && hCons.choiceEvaluation && typeof hCons.choiceEvaluation === 'object' ? hCons.choiceEvaluation : null);
+    if (ce) {
+      choiceEvaluatedCount++;
+      if (ce.tier === 'optimal') choiceOptimalCount++;
+      if (ce.tier === 'misconception') choiceMisconceptionCount++;
+      if (ce.misconceptionTag) misconceptions.push(String(ce.misconceptionTag));
+    }
+    if (pendingSpiralTag) {
+      const spKey = _normSp(pendingSpiralTag);
+      const ok = (ce && ce.tier === 'optimal') || (hRub && Number(hRub.weightedScore) >= 3.0);
+      const tags = [];
+      if (ce && ce.misconceptionTag) tags.push(_normSp(ce.misconceptionTag));
+      if (hRub && Array.isArray(hRub.misconceptions)) hRub.misconceptions.forEach((m) => tags.push(_normSp(m)));
+      if (spKey && ok && !tags.includes(spKey) && !spiraledSet.has(spKey)) {
+        spiraledSet.add(spKey);
+        spiraledMastered.push(pendingSpiralTag);
+      }
+      pendingSpiralTag = '';
+    }
+  });
+  const frozenRubric = snap.activeRubric || snap.rubricSnapshot || null;
+  const avgOverall = rated.length > 0 ? Number((overallSum / rated.length).toFixed(2)) : null;
+  const verbatimCopyTurns = rated.filter((t) => t.rubricEvaluation && (t.rubricEvaluation.verbatimCopyWarning || (Array.isArray(t.rubricEvaluation.capsApplied) && t.rubricEvaluation.capsApplied.includes('verbatim_copy_cap')))).length;
+  const needsSupport = (rated.length > 0 && (
+    (avgOverall !== null && avgOverall < 2.5) ||
+    (evidenceFlags.misread || 0) > 0 ||
+    (evidenceFlags.not_in_source || 0) > 0 ||
+    verbatimCopyTurns > 0
+  )) || (choiceEvaluatedCount >= 2 && choiceMisconceptionCount >= 2);
+  return {
+    version: 1,
+    title: item.title || snap.sourceTopic || 'Adventure Writing Portfolio',
+    level: Math.max(1, Number(snap.level ?? item.data?.level) || 1),
+    turnCount: Number(snap.turnCount) || turns.length,
+    gradeLabel: (frozenRubric && frozenRubric.gradeLabel) || snap.gradeLevel || '',
+    rigorMode: (frozenRubric && frozenRubric.rigorMode) || (snap.rigorConfig && snap.rigorConfig.rigorMode) || '',
+    conventionsPolicy: (frozenRubric && frozenRubric.conventionsPolicy) || (snap.rigorConfig && snap.rigorConfig.conventionsPolicy) || '',
+    standards: (frozenRubric && Array.isArray(frozenRubric.standards)) ? frozenRubric.standards : [],
+    hasRubricData: rated.length > 0,
+    ratedTurnCount: rated.length,
+    totalTurnCount: turns.length,
+    avgOverallScore: avgOverall,
+    criterionAverages: Object.values(critMap).map((row) => ({
+      id: row.id,
+      name: row.name,
+      average: row.count > 0 ? Number((row.sum / row.count).toFixed(2)) : 0,
+      count: row.count,
+      weight: row.weight,
+      coachingOnly: row.coachingOnly
+    })),
+    revisedCount,
+    improvedOnRevisionCount,
+    evidenceFlags,
+    verbatimCopyTurns,
+    choiceEvaluatedCount,
+    choiceOptimalCount,
+    choiceMisconceptionCount,
+    spiraledMastered,
+    needsSupport,
+    turnTrajectory: rated.map((t) => ({ turn: t.turnNumber, score: Number((Number(t.rubricEvaluation?.weightedScore) || 0).toFixed(2)), band: t.rubricEvaluation?.band || 'developing' })),
+    misconceptions,
+    concepts: [],
+    turns
+  };
+};
+
+const _tdGetStudentLatestAdventure = (student) => {
+  const hist = (student && Array.isArray(student.history)) ? student.history : [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    if (_tdIsPlayableAdventureItem(hist[i])) return hist[i];
+  }
+  return null;
+};
+
+const _tdGetStudentAdventurePortfolio = (student) => {
+  const adv = _tdGetStudentLatestAdventure(student);
+  return adv ? _tdExtractAdventurePortfolio(adv) : null;
+};
+
+const _tdAggregateClassAdventureWriting = (dashboardData) => {
+  const api = _tdGetAdventureRubricApi();
+  if (api && typeof api.aggregateClassAdventureAnalytics === 'function') {
+    try { return api.aggregateClassAdventureAnalytics(dashboardData || []); } catch (_) {}
+  }
+  const list = Array.isArray(dashboardData) ? dashboardData : [];
+  let studentsWithWriting = 0;
+  let studentsWithChoiceDiag = 0;
+  let totalChoicesEvaluated = 0;
+  let totalChoicesOptimal = 0;
+  let overallSum = 0;
+  let totalRevisions = 0;
+  let totalImproved = 0;
+  let misreadStudentCount = 0;
+  let needsSupportCount = 0;
+  let verbatimCopyStudentCount = 0;
+  const critMap = {};
+  const misconceptMap = {};
+  list.forEach((student) => {
+    const portfolio = _tdGetStudentAdventurePortfolio(student);
+    if (!portfolio) return;
+    if (portfolio.choiceEvaluatedCount > 0) {
+      studentsWithChoiceDiag++;
+      totalChoicesEvaluated += portfolio.choiceEvaluatedCount;
+      totalChoicesOptimal += portfolio.choiceOptimalCount || 0;
+    }
+    const seen = new Set();
+    (portfolio.misconceptions || []).forEach((m) => {
+      const k = String(m || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().slice(0, 120);
+      if (!k || seen.has(k)) return;
+      seen.add(k);
+      if (!misconceptMap[k]) misconceptMap[k] = { text: m, count: 0 };
+      misconceptMap[k].count++;
+    });
+    if (!portfolio.hasRubricData) {
+      if (portfolio.needsSupport) needsSupportCount++;
+      return;
+    }
+    studentsWithWriting++;
+    overallSum += portfolio.avgOverallScore || 0;
+    totalRevisions += portfolio.revisedCount || 0;
+    totalImproved += portfolio.improvedOnRevisionCount || 0;
+    if (((portfolio.evidenceFlags?.misread || 0) + (portfolio.evidenceFlags?.not_in_source || 0)) > 0) {
+      misreadStudentCount++;
+    }
+    if (portfolio.verbatimCopyTurns > 0) verbatimCopyStudentCount++;
+    if (portfolio.needsSupport) needsSupportCount++;
+    (portfolio.criterionAverages || []).forEach((c) => {
+      if (!critMap[c.id]) critMap[c.id] = { id: c.id, name: c.name, sum: 0, count: 0, coachingOnly: !!c.coachingOnly };
+      critMap[c.id].sum += c.average;
+      critMap[c.id].count += 1;
+    });
+  });
+  const classCriterionAverages = Object.values(critMap).map((r) => ({
+    id: r.id,
+    name: r.name,
+    average: r.count > 0 ? Number((r.sum / r.count).toFixed(2)) : 0,
+    studentCount: r.count,
+    coachingOnly: r.coachingOnly
+  }));
+  const scoredCriteria = classCriterionAverages.filter((c) => !c.coachingOnly);
+  const weakestCriterion = (scoredCriteria.length ? scoredCriteria : classCriterionAverages).slice().sort((a, b) => a.average - b.average)[0] || null;
+  const diagDenom = Math.max(studentsWithWriting, studentsWithChoiceDiag);
+  return {
+    studentsWithWriting,
+    studentsWithChoiceDiag,
+    totalChoicesEvaluated,
+    totalChoicesOptimal,
+    choiceOptimalRate: totalChoicesEvaluated > 0 ? Math.round((totalChoicesOptimal / totalChoicesEvaluated) * 100) : null,
+    avgOverallRubric: studentsWithWriting > 0 ? Number((overallSum / studentsWithWriting).toFixed(2)) : null,
+    classCriterionAverages,
+    weakestCriterion,
+    totalRevisions,
+    totalImproved,
+    revisionImprovementRate: totalRevisions > 0 ? Math.round((totalImproved / totalRevisions) * 100) : null,
+    misreadStudentCount,
+    verbatimCopyStudentCount,
+    needsSupportCount,
+    classMisconceptions: Object.values(misconceptMap)
+      .filter((row) => row.count >= 2 || (diagDenom > 0 && (row.count / diagDenom) >= 0.2))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8)
+      .map((row) => ({
+        category: studentsWithWriting > 0 ? 'adventureWriting' : 'adventureChoices',
+        text: row.text,
+        count: row.count,
+        totalStudents: diagDenom,
+        pct: diagDenom > 0 ? Math.round((row.count / diagDenom) * 100) : 0
+      }))
+  };
+};
+
+const _tdRenderClassAdventureWritingReportHtml = (aw, escFn) => {
+  if (!aw || (!aw.studentsWithWriting && !aw.studentsWithChoiceDiag)) return '';
+  const esc = typeof escFn === 'function' ? escFn : (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const critRows = (Array.isArray(aw.classCriterionAverages) ? aw.classCriterionAverages : []).map((c) => `
+    <tr>
+      <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #1e293b;">${esc(c.name)}</td>
+      <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold; color: #4338ca;">${Number(c.average || 0).toFixed(2)} / 4</td>
+      <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; color: #475569;">${Number(c.studentCount || 0)}</td>
+    </tr>
+  `).join('');
+  const miscList = (Array.isArray(aw.classMisconceptions) && aw.classMisconceptions.length > 0)
+    ? `<ul style="list-style: none; padding: 0; margin: 12px 0 0;">${aw.classMisconceptions.slice(0, 6).map((m) => `
+        <li style="margin-bottom: 8px; padding: 10px 12px; background: #faf5ff; border-left: 4px solid #7e22ce; border-radius: 4px; font-size: 13px;">
+          <strong style="color: #581c87;">${esc(m.text)}</strong>
+          <span style="margin-left: 8px; color: #6b21a8; font-size: 11px;">(${Number(m.count || 0)}/${Number(m.totalStudents || 0)} students · ${Number(m.pct || 0)}%)</span>
+        </li>
+      `).join('')}</ul>`
+    : '';
+  const hasChoiceRate = aw.choiceOptimalRate !== null && aw.choiceOptimalRate !== undefined && Number.isFinite(Number(aw.choiceOptimalRate));
+  const choiceCardHtml = hasChoiceRate ? `
+      <div style="flex: 1; padding: 14px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; text-align: center;">
+        <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0369a1;">Optimal Choices</div>
+        <div style="font-size: 26px; font-weight: bold; color: #0c4a6e;">${Number(aw.choiceOptimalRate)}%</div>
+      </div>` : '';
+  const reportHeading = aw.studentsWithWriting > 0 ? '✍️ Adventure Writing &amp; Rubric Summary' : '🧭 Adventure Decision Summary';
+  return `
+    <h2 style="color: #1e293b; margin-top: 36px; margin-bottom: 8px;">${reportHeading}</h2>
+    <p style="font-size: 11px; color: #64748b; margin: 0 0 16px;">AI rubric estimates and choice diagnoses are formative teacher-reviewable evidence, not unreviewed final grades.</p>
+    <div style="display: flex; gap: 14px; margin-bottom: 18px;">
+      ${aw.studentsWithWriting > 0 ? `<div style="flex: 1; padding: 14px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; text-align: center;">
+        <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #3730a3;">Class Rubric Avg</div>
+        <div style="font-size: 26px; font-weight: bold; color: #312e81;">${aw.avgOverallRubric !== null ? Number(aw.avgOverallRubric).toFixed(2) : '—'} / 4</div>
+      </div>
+      <div style="flex: 1; padding: 14px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; text-align: center;">
+        <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #6b21a8;">Students w/ Writing</div>
+        <div style="font-size: 26px; font-weight: bold; color: #581c87;">${Number(aw.studentsWithWriting || 0)}</div>
+      </div>
+      <div style="flex: 1; padding: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; text-align: center;">
+        <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #065f46;">Revisions Improved</div>
+        <div style="font-size: 26px; font-weight: bold; color: #047857;">${aw.revisionImprovementRate !== null ? (Number(aw.revisionImprovementRate) + '%') : '—'}</div>
+      </div>
+      <div style="flex: 1; padding: 14px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; text-align: center;">
+        <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #9f1239;">Source Misreads</div>
+        <div style="font-size: 26px; font-weight: bold; color: #be123c;">${Number(aw.misreadStudentCount || 0)}</div>
+      </div>` : ''}
+      ${choiceCardHtml}
+    </div>
+    ${critRows ? `<table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px;"><thead><tr style="background: #f1f5f9;"><th style="text-align: left; padding: 8px 10px; color: #475569;">Criterion</th><th style="text-align: right; padding: 8px 10px; color: #475569;">Class Avg</th><th style="text-align: right; padding: 8px 10px; color: #475569;">Students</th></tr></thead><tbody>${critRows}</tbody></table>` : ''}
+    ${miscList}
+  `;
+};
+
+const _tdDownloadHtmlDocument = (filename, title, bodyHtml) => {
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${esc(title)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:28px auto;padding:0 18px;color:#0f172a;background:#f8fafc;}@media print{body{background:#fff;margin:0;padding:12px;}.page-break{page-break-before:always;}}</style></head><body>${bodyHtml}</body></html>`;
+  const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+};
+
 const calculateAnalyticsMetrics = (dashboardData) => {
   if (!dashboardData || !Array.isArray(dashboardData) || dashboardData.length === 0) {
     return {
@@ -6276,7 +7435,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
     const history = student.history || [];
     const responses = student.responses || {};
     let studentHasQuiz = false;
-    const adventureItems = history.filter(item => item.type === 'adventure' && !(item.data && (item.data.kind === 'student-story' || item.data.kind === 'offline-reflection' || item.data.offlineStory)));
+    const adventureItems = history.filter(item => _tdIsPlayableAdventureItem(item));
     if (adventureItems.length > 0) {
         const lastAdventure = adventureItems[adventureItems.length - 1];
         // The game saves progress under data.snapshot; data.level is the legacy shape.
@@ -6418,7 +7577,11 @@ const LongitudinalProgressChart = React.memo(({ logs }) => {
 // future deterministic per-tool analysis.
 const _BUILTIN_METRIC_REGISTRY = [
   { id: 'quiz',            label: 'Quizzes',            icon: '📝', color: 'indigo',  count: (s) => (s.history || []).filter(h => h && h.type === 'quiz').length },
-  { id: 'adventure',       label: 'Adventures',         icon: '🗺️', color: 'purple',  count: (s) => (s.history || []).filter(h => h && h.type === 'adventure').length },
+  {
+    id: 'adventure', label: 'Adventures', icon: '🗺️', color: 'purple',
+    count: (s) => (s.history || []).filter(h => h && h.type === 'adventure').length,
+    misconceptions: (dashboardData) => (_tdAggregateClassAdventureWriting(dashboardData)?.classMisconceptions || []),
+  },
   { id: 'glossary',        label: 'Glossaries',         icon: '📖', color: 'sky',     count: (s) => (s.history || []).filter(h => h && h.type === 'glossary').length },
   { id: 'simplified',      label: 'Leveled Texts',      icon: '📄', color: 'blue',    count: (s) => (s.history || []).filter(h => h && h.type === 'simplified').length },
   { id: 'outline',         label: 'Visual Organizers',  icon: '📊', color: 'cyan',    count: (s) => (s.history || []).filter(h => h && h.type === 'outline').length },
@@ -6858,7 +8021,7 @@ function _wordCount(str) {
 // (e.g. 'noteTaking', 'sentenceFrames', 'conceptSort') that the rendering
 // section uses to group + style the patterns.
 function _computeCrossToolMisconceptions(dashboardData) {
-  const out = { noteTaking: [], sentenceFrames: [], conceptSort: [] };
+  const out = { noteTaking: [], sentenceFrames: [], conceptSort: [], adventureWriting: [] };
   getTeacherMetricRegistry().forEach(entry => {
     if (typeof entry.misconceptions !== 'function') return;
     try {
@@ -6921,7 +8084,7 @@ const _NotebookQualityCard = ({ tone, label, value, suffix, denom, hint }) => {
 // Hidden when no signals trigger their thresholds (avoids noise).
 const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
   const signals = React.useMemo(() => _computeCrossToolMisconceptions(dashboardData), [dashboardData]);
-  if (signals.noteTaking.length === 0 && signals.sentenceFrames.length === 0 && signals.conceptSort.length === 0) return null;
+  if (signals.noteTaking.length === 0 && signals.sentenceFrames.length === 0 && signals.conceptSort.length === 0 && (signals.adventureWriting || []).length === 0) return null;
   return (
     <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-400" data-help-key="dashboard_cross_tool_misconceptions">
       <h3 className="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
@@ -6962,7 +8125,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
         </div>
       )}
       {signals.conceptSort.length > 0 && (
-        <div>
+        <div className={(signals.adventureWriting || []).length > 0 ? 'mb-4' : ''}>
           <h4 className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">🃏 {t('dashboard.cross_misconceptions.concept_sort_label') || 'Concept Sort misplacement patterns'}</h4>
           <ul className="space-y-2">
             {signals.conceptSort.slice(0, 6).map((s, i) => (
@@ -6972,6 +8135,21 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
                   <span className="text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}× ({s.missPct}%)</span>
                 </div>
                 <div className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.correct_category", "Correct category:")} <span className="font-bold">"{s.correctLabel}"</span>{_alloW2DT("teacher.ui.likely_conflation_between_these_two_concepts", ". Likely conflation between these two concepts.")}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(signals.adventureWriting || []).length > 0 && (
+        <div>
+          <h4 className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">🗺️ Adventure Writing Misconceptions</h4>
+          <ul className="space-y-2">
+            {signals.adventureWriting.slice(0, 6).map((s, i) => (
+              <li key={i} className="bg-purple-50 border-l-4 border-purple-400 rounded-r-md p-3">
+                <div className="flex justify-between items-baseline gap-2">
+                  <span className="text-sm font-bold text-purple-900">{s.text}</span>
+                  <span className="text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}/{s.totalStudents} students ({s.pct}%)</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -7061,6 +8239,2518 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
               </div>
           </form>
       </div>
+  );
+});
+
+// ── SocraticMasteryReviewCard ────────────────────────────────────────────
+// Privacy-safe teacher review for learner-submitted Socratic Teach-Back
+// Mastery Check-Ins and Offline Study Notes inside Student Detail, with local
+// teacher grade override and standalone HTML Study Sheet export.
+const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'socratic-checkin') return null;
+
+  const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+  const isOffline = cfg.kind === 'offline-study-note';
+  const score = !isOffline && Number.isFinite(Number(cfg.score)) ? Math.max(0, Math.min(100, Math.round(Number(cfg.score)))) : null;
+  const band = cfg.proficiencyBand || null;
+  const criteria = (!isOffline && cfg.criteria && typeof cfg.criteria === 'object') ? cfg.criteria : null;
+  const evCheck = (cfg.evidenceCheck && typeof cfg.evidenceCheck === 'object') ? cfg.evidenceCheck : null;
+  const revCount = Number.isFinite(Number(cfg.revisionCount)) ? Math.max(0, Math.round(Number(cfg.revisionCount))) : 0;
+  const revDelta = Number.isFinite(Number(cfg.revisionDelta)) ? Math.round(Number(cfg.revisionDelta)) : null;
+  const standards = Array.isArray(cfg.targetStandards) ? cfg.targetStandards.filter(Boolean).slice(0, 6) : [];
+  const critRows = criteria ? [
+    { key: 'accuracy', label: 'Conceptual Accuracy', data: criteria.accuracy },
+    { key: 'evidence', label: 'Lesson Evidence / Example', data: criteria.evidence },
+    { key: 'clarity', label: 'Own-Words Reasoning', data: criteria.clarity }
+  ].filter(r => r && r.data && Number.isFinite(Number(r.data.score))) : [];
+  const explanationText = String(cfg.explanation || (typeof item.data === 'string' ? item.data : '') || '').trim();
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportStudySheet = () => {
+    const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.SocraticRigor : null;
+    if (!rigorApi || typeof rigorApi.buildSocraticStudySheetHtml !== 'function') {
+      if (addToast) addToast('Socratic Study Sheet exporter is still loading.', 'info');
+      return;
+    }
+    const html = rigorApi.buildSocraticStudySheetHtml({
+      studentName: studentName || 'Student',
+      topic: cfg.topic || String(item.title || '').replace(/^Socratic Check-In:\s*/i, '').trim() || 'Lesson Study Check-In',
+      kind: isOffline ? 'offline-study-note' : 'teach-back',
+      explanation: explanationText,
+      score,
+      proficiencyBand: band,
+      criteria,
+      evidenceCheck: evCheck,
+      feedback: cfg.feedback || '',
+      nextStep: cfg.nextStep || '',
+      revisionCount: revCount,
+      revisionDelta: revDelta,
+      targetStandards: standards,
+      dokLevel: cfg.dokLevel || '',
+      teacherOverride: teacherOverride || null
+    });
+    const safeSlug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    const filename = `socratic-study-sheet-${safeSlug}.html`;
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Socratic Study Sheet exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-socratic-mastery-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${isOffline ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-teal-100 text-teal-900 border-teal-200'}`}>
+            {isOffline ? 'Offline Study Note' : 'Socratic Teach-Back'}
+          </span>
+          {score !== null && (
+            <span className="text-xs font-black bg-teal-50 text-teal-900 px-2.5 py-0.5 rounded-full border border-teal-200">
+              Mastery Check: {score}/100{band ? ` · ${band}` : ''}
+            </span>
+          )}
+          {revCount > 0 && (
+            <span className="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              Revised ×{revCount}{revDelta !== null ? ` (${revDelta >= 0 ? '+' : ''}${revDelta} pts)` : ''}
+            </span>
+          )}
+          {Number(cfg.maxHintStep) > 0 && (
+            <span className="text-xs font-semibold bg-sky-50 text-sky-900 px-2.5 py-0.5 rounded-full border border-sky-200">
+              Max Hint Step {cfg.maxHintStep}/4
+            </span>
+          )}
+          {evCheck && (
+            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${evCheck.hasGroundedEvidence ? 'bg-teal-50 text-teal-900 border-teal-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
+              {evCheck.hasGroundedEvidence
+                ? `✓ Lesson evidence${Array.isArray(evCheck.citedParagraphs) && evCheck.citedParagraphs.length ? ' (' + evCheck.citedParagraphs.map(n => '¶' + n).join(', ') + ')' : ''}`
+                : 'Needs ¶N / lesson detail'}
+            </span>
+          )}
+          {cfg.dokLevel && <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">{cfg.dokLevel}</span>}
+          {standards.map((s, i) => <span key={i} className="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">{s.code || s}</span>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-socratic-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportStudySheet}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-socratic-export-sheet"
+          >
+            <FileDown size={13} /> Export Study Sheet
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-socratic-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-socratic-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Proficient or 90/100"
+              aria-label="Teacher socratic grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or accommodation note"
+              aria-label="Teacher socratic grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {critRows.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="teacher-socratic-rubric-grid">
+          {critRows.map(row => {
+            const sc = Math.max(0, Math.min(4, Math.round(Number(row.data.score))));
+            return (
+              <div key={row.key} className="p-3 rounded-lg bg-white border border-slate-200">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                  <span>{row.label}</span>
+                  <span className="text-teal-800 tabular-nums">{sc}/4</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div className={`h-full rounded-full ${sc >= 3 ? 'bg-teal-600' : sc === 2 ? 'bg-amber-400' : 'bg-rose-400'}`} style={{ width: `${(sc / 4) * 100}%` }} />
+                </div>
+                {row.data.note && <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{row.data.note}</p>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800">
+        <strong className="uppercase tracking-wider text-slate-600 block mb-1">Student Own-Words Explanation</strong>
+        <p className="whitespace-pre-wrap leading-relaxed">{explanationText}</p>
+      </div>
+
+      {cfg.misconceptionFlag && (
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-950">
+          <strong className="uppercase tracking-wider text-rose-800 mr-1">Misconception Flag:</strong>
+          <span>{cfg.misconceptionFlag}</span>
+        </div>
+      )}
+      {cfg.nextStep && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
+          <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+          <span>{cfg.nextStep}</span>
+        </div>
+      )}
+    </div>
+  );
+});
+
+// ── DbqReviewCard ────────────────────────────────────────────────────────
+// Structured teacher review for student DBQ synthesis essays, deterministic
+// quote verification, AI evidence accuracy checks, rubric comparison, local
+// teacher grade overrides, and CSP-hardened standalone HTML Portfolio export.
+const DbqReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'dbq') return null;
+
+  const dbqData = (item.data && typeof item.data === 'object') ? item.data : {};
+  const docs = Array.isArray(dbqData.documents) ? dbqData.documents : [];
+  const rubric = Array.isArray(dbqData.rubric) ? dbqData.rubric : [];
+  const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
+  const essayText = String(resp._essayText || '').trim();
+  const wordCount = essayText ? essayText.split(/\s+/).filter(Boolean).length : 0;
+  const aiFeedback = resp._aiFeedback && typeof resp._aiFeedback === 'object' && !resp._aiFeedback.error ? resp._aiFeedback : null;
+  const selfScores = (resp._selfScores && typeof resp._selfScores === 'object') ? resp._selfScores : {};
+  const annotations = (resp._annotations && typeof resp._annotations === 'object') ? resp._annotations : {};
+  const verified = _tdVerifyDbqEssayQuotesFallback(essayText, docs);
+  const revCount = aiFeedback && Number.isFinite(Number(aiFeedback.revisionCount)) ? Math.max(0, Math.round(Number(aiFeedback.revisionCount))) : 0;
+  const revDelta = aiFeedback && Number.isFinite(Number(aiFeedback.revisionDelta)) ? Math.round(Number(aiFeedback.revisionDelta)) : null;
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportDbqPortfolio = () => {
+    const dbqHelpers = typeof window !== 'undefined' ? window.AlloModules?.DbqView?.helpers : null;
+    const title = dbqData.title || item.title || 'Document-Based Question';
+    let html = '';
+    if (dbqHelpers && typeof dbqHelpers.dbqBuildPortfolioHtml === 'function') {
+      html = dbqHelpers.dbqBuildPortfolioHtml({
+        studentName: studentName || 'Student',
+        title,
+        synthesisPrompt: dbqData.synthesisPrompt || '',
+        essayText,
+        docs,
+        rubric,
+        selfScores,
+        aiFeedback,
+        verifiedEvidence: verified,
+        annotations,
+        teacherOverride: teacherOverride ? { grade: teacherOverride.score || '', note: teacherOverride.note || '' } : null
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>DBQ Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:14px 0}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-radius:6px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Words:</strong> ${wordCount} &bull; <strong>Docs Cited:</strong> ${verified.citedDocs.length}/${docs.length}</p>${teacherOverride && (teacherOverride.score || teacherOverride.note) ? `<div class="card"><strong>Teacher Final Grade:</strong> ${esc(teacherOverride.score || '')} ${teacherOverride.note ? '— ' + esc(teacherOverride.note) : ''}</div>` : ''}${dbqData.synthesisPrompt ? `<div class="card"><strong>Prompt:</strong> ${esc(dbqData.synthesisPrompt)}</div>` : ''}<div class="card"><h2>Synthesis Essay</h2><div class="essay">${esc(essayText || '(No essay draft written yet.)')}</div></div>${aiFeedback ? `<div class="card"><strong>AI Score:</strong> ${esc(aiFeedback.overallScore)}/4 (UDL 0% conventions penalty)</div>` : ''}</body></html>`;
+    }
+    const safeSlug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dbq-portfolio-${safeSlug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('DBQ Portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-dbq-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300">
+            DBQ Synthesis
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+            {wordCount} words
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
+            Docs Cited: {verified.citedDocs.length}/{docs.length}
+          </span>
+          {verified.matchedQuotes.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+              ✓ {verified.matchedQuotes.length} verified quote{verified.matchedQuotes.length === 1 ? '' : 's'}
+            </span>
+          )}
+          {aiFeedback && [1, 2, 3, 4].includes(Number(aiFeedback.overallScore)) && (
+            <span className="text-xs font-black px-2.5 py-0.5 rounded-full border bg-emerald-100 text-emerald-900 border-emerald-300">
+              AI Score: {aiFeedback.overallScore}/4
+            </span>
+          )}
+          {revCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-900 border-sky-200">
+              Revised ×{revCount}{revDelta !== null ? ` (${revDelta >= 0 ? '+' : ''}${revDelta} level)` : ''}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-dbq-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportDbqPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-dbq-export-portfolio"
+          >
+            <FileDown size={13} /> Export DBQ Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-dbq-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-dbq-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official DBQ Teacher Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. 3.5/4 or Proficient"
+              aria-label="Teacher DBQ grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher DBQ grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {dbqData.synthesisPrompt && (
+        <div className="p-3 rounded-lg bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950">
+          <strong className="uppercase tracking-wider text-indigo-800 block mb-1">Synthesis Prompt</strong>
+          <p className="leading-relaxed">{dbqData.synthesisPrompt}</p>
+        </div>
+      )}
+
+      <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800">
+        <strong className="uppercase tracking-wider text-slate-600 block mb-1">Student Synthesis Essay</strong>
+        <p className="whitespace-pre-wrap leading-relaxed font-serif text-sm">{essayText || '(No synthesis essay draft submitted yet.)'}</p>
+      </div>
+
+      {rubric.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" data-testid="teacher-dbq-rubric-grid">
+          {rubric.map((row, i) => {
+            const crit = String((row && row.criteria) || '').trim();
+            if (!crit) return null;
+            const aiVal = aiFeedback && aiFeedback.rubricScores && [1, 2, 3, 4].includes(Number(aiFeedback.rubricScores[crit])) ? Number(aiFeedback.rubricScores[crit]) : null;
+            const selfVal = ['1', '2', '3', '4'].includes(String(selfScores[crit])) ? Number(selfScores[crit]) : null;
+            return (
+              <div key={crit + '-' + i} className="p-3 rounded-lg bg-white border border-slate-200">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-800 gap-2">
+                  <span>{crit}</span>
+                  <span className="text-indigo-800 tabular-nums shrink-0">{aiVal !== null ? `AI ${aiVal}/4` : 'AI —'}{selfVal !== null ? ` · Self ${selfVal}/4` : ''}</span>
+                </div>
+                {aiVal !== null && (
+                  <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className={`h-full rounded-full ${aiVal >= 3 ? 'bg-emerald-600' : aiVal === 2 ? 'bg-amber-400' : 'bg-rose-400'}`} style={{ width: `${(aiVal / 4) * 100}%` }} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {(verified.matchedQuotes.length > 0 || verified.unverifiedQuotes.length > 0 || (aiFeedback && Array.isArray(aiFeedback.evidenceChecks) && aiFeedback.evidenceChecks.length > 0)) && (
+        <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2 text-xs" data-testid="teacher-dbq-evidence-panel">
+          <strong className="uppercase tracking-wider text-slate-600 block">Source Evidence &amp; Quote Verification</strong>
+          {verified.matchedQuotes.length > 0 && (
+            <ul className="space-y-1 text-emerald-900">
+              {verified.matchedQuotes.map((q, qi) => (
+                <li key={qi}><span className="font-bold">✓ Doc {q.docId}:</span> &ldquo;{q.quote}&rdquo;</li>
+              ))}
+            </ul>
+          )}
+          {verified.unverifiedQuotes.length > 0 && (
+            <ul className="space-y-1 text-amber-900">
+              {verified.unverifiedQuotes.map((q, qi) => (
+                <li key={qi}><span className="font-bold">? Unmatched quote:</span> &ldquo;{q}&rdquo;</li>
+              ))}
+            </ul>
+          )}
+          {aiFeedback && Array.isArray(aiFeedback.evidenceChecks) && aiFeedback.evidenceChecks.length > 0 && (
+            <ul className="space-y-1 pt-1 border-t border-slate-100">
+              {aiFeedback.evidenceChecks.map((check, ci) => (
+                <li key={ci} className={check.status === 'accurate' ? 'text-emerald-800' : check.status === 'misread' ? 'text-amber-900' : 'text-rose-700'}>
+                  <span className="font-bold">Doc {check.doc} ({check.status}):</span> {check.note || ''}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {aiFeedback && (aiFeedback.thesisFeedback || aiFeedback.evidenceFeedback || aiFeedback.nextSteps) && (
+        <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200 space-y-1.5 text-xs text-slate-800">
+          {aiFeedback.thesisFeedback && <p><strong className="text-indigo-800">Thesis:</strong> {aiFeedback.thesisFeedback}</p>}
+          {aiFeedback.evidenceFeedback && <p><strong className="text-blue-800">Evidence:</strong> {aiFeedback.evidenceFeedback}</p>}
+          {aiFeedback.nextSteps && <p><strong className="text-amber-900">Next Step:</strong> {aiFeedback.nextSteps}</p>}
+        </div>
+      )}
+    </div>
+  );
+});
+
+const _tdActivityKeyFallback = (item, part, question) => {
+  const h = (val) => {
+    const text = String(val == null ? '' : val).trim();
+    let hash = 5381;
+    for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+    return (hash >>> 0).toString(36);
+  };
+  const slug = String(question == null ? '' : question).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  const title = item && typeof item.title === 'string' ? item.title : '';
+  return 'activity:' + h((item && item.kind) + '|' + title) + ':' + part + ':' + h(question) + (slug ? ':' + slug : '');
+};
+
+const _tdAuditActivityFallback = (items, answers) => {
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrainstormView && window.AlloModules.BrainstormView.helpers;
+    if (h && typeof h.activityAuditResponses === 'function') return h.activityAuditResponses(items, answers, '');
+  } catch (_) {}
+  const list = Array.isArray(items) ? items : [];
+  const ans = answers && typeof answers === 'object' ? answers : {};
+  const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
+  const prompts = [];
+  list.forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const title = String(item.title || '').trim();
+    if (item.kind === 'discussion') {
+      if (item.openingQuestion && String(item.openingQuestion).trim()) {
+        prompts.push({ kind: 'discussion', title, part: 'opening', depth: 'opening', question: String(item.openingQuestion).trim(), key: _tdActivityKeyFallback(item, 'opening', item.openingQuestion), answerKey: '' });
+      }
+      (Array.isArray(item.questionSets) ? item.questionSets : []).forEach(set => {
+        (Array.isArray(set?.questions) ? set.questions : []).filter(q => String(q || '').trim()).forEach(q => {
+          prompts.push({ kind: 'discussion', title, part: 'question', depth: String(set?.depth || ''), question: String(q).trim(), key: _tdActivityKeyFallback(item, 'question', q), answerKey: '' });
+        });
+      });
+    } else if (item.kind === 'jigsaw') {
+      (Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : []).filter(c => c && String(c.q || '').trim()).forEach(c => {
+        prompts.push({ kind: 'jigsaw', title, part: 'check', depth: 'accountability', question: String(c.q).trim(), key: _tdActivityKeyFallback(item, 'check', c.q), answerKey: typeof c.answer === 'string' ? c.answer.trim() : '' });
+      });
+    }
+  });
+  let answeredCount = 0;
+  let totalWords = 0;
+  let reasoningCount = 0;
+  const enriched = prompts.map(p => {
+    const response = typeof ans[p.key] === 'string' ? ans[p.key].trim() : '';
+    const words = response ? response.split(/\s+/).filter(Boolean).length : 0;
+    const hasReasoning = !!response && evidenceRe.test(response);
+    if (response) { answeredCount += 1; totalWords += words; if (hasReasoning) reasoningCount += 1; }
+    return { ...p, response, words, hasReasoning };
+  });
+  return { totalPrompts: enriched.length, answeredCount, completionPct: enriched.length ? Math.round((answeredCount / enriched.length) * 100) : 0, totalWords, reasoningCount, prompts: enriched };
+};
+
+// ── ActivityReviewCard ───────────────────────────────────────────────────
+// Structured teacher review for Interactive Discussion & Jigsaw Activities,
+// showing learner answers, deterministic evidence/reasoning flags, teacher
+// reference keys, persisted grade override, and CSP-hardened HTML export.
+const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'brainstorm' || !Array.isArray(item.data)) return null;
+  const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
+  const audit = _tdAuditActivityFallback(item.data, resp);
+  if (audit.totalPrompts === 0) return null;
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportActivityPortfolio = () => {
+    const bsHelpers = typeof window !== 'undefined' ? window.AlloModules?.BrainstormView?.helpers : null;
+    const title = item.title || 'Interactive Activity';
+    let html = '';
+    if (bsHelpers && typeof bsHelpers.activityBuildPortfolioHtml === 'function') {
+      html = bsHelpers.activityBuildPortfolioHtml({
+        studentName: studentName || 'Student',
+        title,
+        items: item.data,
+        answers: resp,
+        audit,
+        teacherOverride: teacherOverride || null,
+        includeTeacherKey: true
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Activity Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4f46e5;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.a{white-space:pre-wrap;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalPrompts} &bull; <strong>Evidence/Reasoning:</strong> ${audit.reasoningCount}</p>${audit.prompts.map((p, i) => `<div class="card"><p><strong>${i + 1}. ${esc(p.question)}</strong></p><div class="a">${esc(p.response || '(No response)')}</div>${p.answerKey ? `<p><em>Key: ${esc(p.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+    }
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `activity-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Activity Portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-activity-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-cyan-100 text-cyan-900 border-cyan-300">
+            Interactive Activity
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
+            Answered: {audit.answeredCount}/{audit.totalPrompts} ({audit.completionPct}%)
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+            {audit.totalWords} words
+          </span>
+          {audit.reasoningCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+              ✓ Reasoning/evidence in {audit.reasoningCount}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-activity-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportActivityPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-activity-export-portfolio"
+          >
+            <FileDown size={13} /> Export Activity Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-activity-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-activity-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Activity Teacher Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Proficient or 10/10"
+              aria-label="Teacher activity grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher activity grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-2.5">
+        {audit.prompts.map((p, idx) => (
+          <div key={p.key || idx} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-800">{idx + 1}. {p.question}</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  {p.kind === 'jigsaw' ? 'Jigsaw Check' : (p.depth || 'Discussion')}
+                </span>
+                {p.hasReasoning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
+              </div>
+            </div>
+            <p className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
+              {p.response || '(No student response recorded yet.)'}
+            </p>
+            {p.answerKey && (
+              <details className="text-emerald-900">
+                <summary className="cursor-pointer font-bold">Teacher reference answer key</summary>
+                <p className="mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 whitespace-pre-wrap">{p.answerKey}</p>
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+const _tdScaffoldBlankPattern = /(\[(?!\s*\d+(?:\s*[,;-]\s*\d+)*\s*\])[^\]\n]*\](?!\())/;
+const _tdAuditScaffoldFallback = (data, responses) => {
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules?.SentenceFramesView?.helpers;
+    if (h && typeof h.scaffoldAuditDraft === 'function') return h.scaffoldAuditDraft(data, responses);
+  } catch (_) {}
+  const safeData = data && typeof data === 'object' ? data : {};
+  const resp = responses && typeof responses === 'object' ? responses : {};
+  const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
+  let totalCount = 0;
+  let answeredCount = 0;
+  let assembled = '';
+  const entries = [];
+  if (safeData.mode === 'paragraph' && typeof safeData.text === 'string') {
+    const parts = String(safeData.text).split(_tdScaffoldBlankPattern).map((part, index) => ({
+      text: part,
+      responseKey: index % 2 === 1 ? 'paragraph-' + index : null
+    }));
+    const blanks = parts.filter(p => p.responseKey);
+    totalCount = blanks.length;
+    blanks.forEach((b, i) => {
+      const val = String(resp[b.responseKey] || '').trim();
+      if (val) answeredCount += 1;
+      entries.push({ prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`, response: val });
+    });
+    assembled = parts.map(p => p.responseKey ? (String(resp[p.responseKey] || '').trim() || '_____') : p.text).join('').trim();
+  } else {
+    const items = Array.isArray(safeData.items) ? safeData.items : [];
+    items.forEach((item, idx) => {
+      if (!item || typeof item.text !== 'string' || !item.text.trim()) return;
+      if (item.isSelected === false || item.selected === false) return;
+      totalCount += 1;
+      const ans = String(resp[idx] || '').trim();
+      if (ans) answeredCount += 1;
+      entries.push({ prompt: item.text.trim(), response: ans, tier: item.tier || '' });
+    });
+    assembled = entries
+      .filter(e => e.response)
+      .map(e => (e.prompt.includes('___') ? e.prompt.replace(/_{2,}/, () => e.response) : `${e.prompt} ${e.response}`))
+      .join('\n\n');
+  }
+  const studentOnlyText = entries.map(e => e.response).filter(Boolean).join(' ');
+  const wordCount = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean).length : 0;
+  const wordBank = (Array.isArray(safeData.wordBank) ? safeData.wordBank : []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
+  const normCombined = (studentOnlyText + ' ' + assembled).toLowerCase();
+  const usedWordBank = wordBank.filter(w => normCombined.includes(w.toLowerCase()));
+  return {
+    totalCount,
+    answeredCount,
+    completionPct: totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0,
+    wordCount,
+    usedWordBank,
+    usedWordBankCount: usedWordBank.length,
+    totalWordBankCount: wordBank.length,
+    hasReasoningOrEvidence: Boolean(studentOnlyText && evidenceRe.test(studentOnlyText)),
+    assembled,
+    entries
+  };
+};
+
+const _tdMathStableHashFallback = (value) => {
+  const text = String(value == null ? '' : value);
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+};
+
+const _tdMathProblemKeyFallback = (problem, index, resourceId) => {
+  const supplied = problem && (problem.id != null ? String(problem.id) : (problem.problemId != null ? String(problem.problemId) : '')).trim();
+  if (supplied) {
+    return Object.prototype.hasOwnProperty.call(Object.prototype, supplied)
+      ? 'problem-id-' + _tdMathStableHashFallback((resourceId || 'math') + '|' + supplied)
+      : supplied;
+  }
+  const seed = [
+    resourceId || 'legacy-math',
+    problem && (problem.question || problem.problem || ''),
+    problem && (problem.answer || problem.correct_answer || ''),
+    problem && (problem.taskType || '')
+  ].join('|');
+  return 'problem-' + _tdMathStableHashFallback(seed) + '-' + index;
+};
+
+const _tdResolveMathResourceRecords = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
+  const rid = item?.id;
+  const rawResp = (studentResponses && rid && studentResponses[rid] && typeof studentResponses[rid] === 'object') ? studentResponses[rid] : {};
+  const rawAns = (mathAnswers && rid && mathAnswers[rid] && typeof mathAnswers[rid] === 'object')
+    ? mathAnswers[rid]
+    : (mathAnswers && typeof mathAnswers === 'object' && !Array.isArray(mathAnswers) ? mathAnswers : {});
+  const mergedAns = { ...rawAns, ...rawResp };
+  const rawChecks = (mathCheckResults && rid && mathCheckResults[rid] && typeof mathCheckResults[rid] === 'object') ? { ...mathCheckResults[rid] } : {};
+  const rawHints = (mathHintData && rid && mathHintData[rid] && typeof mathHintData[rid] === 'object') ? { ...mathHintData[rid] } : {};
+  if (rid && mathCheckResults && typeof mathCheckResults === 'object') {
+    Object.keys(mathCheckResults).forEach(k => {
+      if (k.startsWith(rid + '-')) {
+        const suffix = k.slice(rid.length + 1);
+        if (!Object.prototype.hasOwnProperty.call(rawChecks, suffix)) rawChecks[suffix] = mathCheckResults[k];
+      }
+    });
+  }
+  if (rid && mathHintData && typeof mathHintData === 'object') {
+    Object.keys(mathHintData).forEach(k => {
+      if (k.startsWith(rid + '-')) {
+        const suffix = k.slice(rid.length + 1);
+        if (!Object.prototype.hasOwnProperty.call(rawHints, suffix)) rawHints[suffix] = mathHintData[k];
+      }
+    });
+  }
+  return { ans: mergedAns, checks: rawChecks, hints: rawHints };
+};
+
+const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
+  const problems = Array.isArray(item?.data?.problems)
+    ? item.data.problems.filter(Boolean)
+    : (Array.isArray(item?.data) ? item.data.filter(Boolean) : []);
+  const { ans, checks, hints } = _tdResolveMathResourceRecords(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules?.MathView?.helpers;
+    if (h && typeof h.mathAuditWork === 'function') return h.mathAuditWork(problems, ans, checks, hints, item?.id);
+  } catch (_) {}
+  let attemptedCount = 0;
+  let checkedCount = 0;
+  let correctCount = 0;
+  let partialCount = 0;
+  let scoreSum = 0;
+  let totalHintsUsed = 0;
+  let solutionsViewedCount = 0;
+  const rows = problems.map((prob, idx) => {
+    const key = prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id);
+    const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key]
+      : (Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
+    const studentWork = String(answerVal == null ? '' : answerVal).trim();
+    const cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key]
+      : (Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
+    const hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key]
+      : (Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
+    const hintsUsed = Math.max(
+      Number(cr && cr.hintsUsed) || 0,
+      Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0)
+    );
+    const solutionViewed = !!(cr && cr.solutionViewed === true);
+    if (studentWork) attemptedCount += 1;
+    const verdict = cr && cr.checked && ['correct', 'partial', 'incorrect'].includes(cr.verdict) ? cr.verdict : null;
+    const score = verdict && Number.isFinite(Number(cr.score)) ? Math.max(0, Math.min(100, Math.round(Number(cr.score)))) : null;
+    if (verdict) {
+      checkedCount += 1;
+      if (verdict === 'correct') correctCount += 1;
+      if (verdict === 'partial') partialCount += 1;
+      if (score !== null) scoreSum += score;
+    }
+    totalHintsUsed += hintsUsed;
+    if (solutionViewed) solutionsViewedCount += 1;
+    return {
+      index: idx,
+      key,
+      title: String(prob.title || (`Problem ${idx + 1}`)),
+      question: String(prob.question || prob.problem || ''),
+      answer: prob.answer != null ? String(prob.answer) : '',
+      steps: Array.isArray(prob.steps) ? prob.steps : [],
+      studentWork,
+      verdict,
+      score,
+      feedback: cr && typeof cr.feedback === 'string' ? cr.feedback : '',
+      hintsUsed,
+      solutionViewed
+    };
+  });
+  return {
+    totalProblems: rows.length,
+    attemptedCount,
+    checkedCount,
+    correctCount,
+    partialCount,
+    avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
+    totalHintsUsed,
+    solutionsViewedCount,
+    rows
+  };
+};
+
+const _tdAuditConceptSortFallback = (reasoningText, data) => {
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules?.ConceptSortView?.helpers;
+    if (h && typeof h.conceptSortAuditReasoning === 'function') return h.conceptSortAuditReasoning(reasoningText, data);
+  } catch (_) {}
+  const text = String(reasoningText || '').trim();
+  const lower = text.toLowerCase();
+  const words = text ? text.split(/\s+/).filter(Boolean) : [];
+  const cats = Array.isArray(data?.categories) ? data.categories.filter(Boolean) : [];
+  const items = Array.isArray(data?.items) ? data.items.filter(Boolean) : [];
+  const matchedCategories = cats
+    .filter(c => { const lbl = String(c.label || '').trim().toLowerCase(); return lbl.length >= 3 && lower.includes(lbl); })
+    .map(c => String(c.label).trim());
+  const matchedItems = items
+    .filter(it => { const txt = String(it.content || '').trim().toLowerCase(); return txt.length >= 3 && lower.includes(txt); })
+    .map(it => String(it.content).trim());
+  const hasRuleOrPattern = /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  return {
+    wordCount: words.length,
+    matchedCategories,
+    totalCategories: cats.length,
+    matchedItems,
+    totalItems: items.length,
+    hasRuleOrPattern
+  };
+};
+
+const _tdAuditTimelineFallback = (reasoningText, items) => {
+  try {
+    const h = typeof window !== 'undefined' && window.AlloModules?.TimelineView?.helpers;
+    if (h && typeof h.timelineAuditReasoning === 'function') return h.timelineAuditReasoning(reasoningText, items);
+  } catch (_) {}
+  const text = String(reasoningText || '').trim();
+  const lower = text.toLowerCase();
+  const words = text ? text.split(/\s+/).filter(Boolean) : [];
+  const list = Array.isArray(items) ? items.filter(it => it && typeof it === 'object') : [];
+  const matchedSteps = [];
+  list.forEach((it, idx) => {
+    const dateStr = String(it.date || '').trim();
+    const eventStr = String(it.event || '').trim();
+    const dateHit = dateStr.length >= 3 && lower.includes(dateStr.toLowerCase());
+    const eventTokens = eventStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5);
+    const uniqueEventTokens = [...new Set(eventTokens)];
+    const eventHit = (eventStr.length >= 5 && lower.includes(eventStr.toLowerCase()))
+      || (uniqueEventTokens.length >= 2 && uniqueEventTokens.filter(w => lower.includes(w)).length >= 2);
+    if (dateHit || eventHit) {
+      matchedSteps.push({ index: idx + 1, label: dateStr || eventStr.slice(0, 40) });
+    }
+  });
+  const hasCausalOrOrderReasoning = /\b(first|next|then|after|before|finally|because|led\s+to|leads\s+to|caused|causes|resulted\s+in|as\s+a\s+result|therefore|triggered|depends\s+on|sequence|order)\b/i.test(text);
+  return {
+    wordCount: words.length,
+    matchedSteps,
+    totalSteps: list.length,
+    hasCausalOrOrderReasoning
+  };
+};
+
+const _tdSummarizeMathAndScaffolds = (student) => {
+  const hist = Array.isArray(student?.history) ? student.history : [];
+  const responses = (student?.responses && typeof student.responses === 'object') ? student.responses : {};
+  const mathChecks = (student?.mathCheckResults && typeof student.mathCheckResults === 'object') ? student.mathCheckResults : {};
+  const mathHints = (student?.mathHintData && typeof student.mathHintData === 'object') ? student.mathHintData : {};
+  const mathAnswers = student?.mathStudentAnswers || student?.mathAnswers || {};
+  let mathScoreSum = 0;
+  let mathScoredCount = 0;
+  let mathProblemsChecked = 0;
+  let scaffoldAnswered = 0;
+  let scaffoldTotal = 0;
+  hist.forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    if (item.type === 'math') {
+      const mAudit = _tdAuditMathFallback(item, responses, mathChecks, mathHints, mathAnswers);
+      mathProblemsChecked += mAudit.checkedCount;
+      mAudit.rows.forEach(r => {
+        if (r.verdict && r.score !== null) {
+          mathScoreSum += r.score;
+          mathScoredCount += 1;
+        }
+      });
+    } else if (item.type === 'sentence-frames') {
+      const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
+      const sAudit = _tdAuditScaffoldFallback(item.data, resp);
+      scaffoldAnswered += sAudit.answeredCount;
+      scaffoldTotal += sAudit.totalCount;
+    }
+  });
+  return {
+    mathAvgScore: mathScoredCount > 0 ? Math.round(mathScoreSum / mathScoredCount) : null,
+    mathProblemsChecked,
+    scaffoldAnswered,
+    scaffoldTotal,
+    scaffoldCompletionPct: scaffoldTotal > 0 ? Math.round((scaffoldAnswered / scaffoldTotal) * 100) : 0
+  };
+};
+
+// ── SentenceFramesReviewCard ─────────────────────────────────────────────
+// Structured teacher review for Writing Scaffolds (list & paragraph modes),
+// showing assembled draft, word-bank usage, deterministic reasoning/evidence
+// badge, persisted teacher grade override, and CSP-hardened HTML export.
+const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'sentence-frames' || !item.data) return null;
+  const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
+  const audit = _tdAuditScaffoldFallback(item.data, resp);
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportPortfolio = () => {
+    const sfHelpers = typeof window !== 'undefined' ? window.AlloModules?.SentenceFramesView?.helpers : null;
+    const title = item.title || 'Writing Scaffolds';
+    let html = '';
+    if (sfHelpers && typeof sfHelpers.scaffoldBuildPortfolioHtml === 'function') {
+      html = sfHelpers.scaffoldBuildPortfolioHtml({
+        title,
+        studentName: studentName || 'Student',
+        data: item.data,
+        responses: resp,
+        audit,
+        teacherOverride: teacherOverride || null
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%) &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(audit.assembled || '(No responses written yet.)')}</div></div></body></html>`;
+    }
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `writing-scaffolds-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Writing Scaffolds portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-sentence-frames-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300">
+            Writing Scaffolds
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
+            Completed: {audit.answeredCount}/{audit.totalCount} ({audit.completionPct}%)
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+            {audit.wordCount} words
+          </span>
+          {audit.totalWordBankCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
+              Word Bank: {audit.usedWordBankCount}/{audit.totalWordBankCount}
+            </span>
+          )}
+          {audit.hasReasoningOrEvidence && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+              ✓ Evidence / Reasoning
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-sentence-frames-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-sentence-frames-export-portfolio"
+          >
+            <FileDown size={13} /> Export Writing Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-sentence-frames-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-sentence-frames-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Writing Scaffolds Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Proficient or 92/100"
+              aria-label="Teacher writing scaffolds grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher writing scaffolds grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Assembled Student Draft</div>
+        <div className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-rose-400 px-3 py-2 rounded-r">
+          {audit.assembled || '(No student writing recorded yet.)'}
+        </div>
+        {audit.usedWordBank.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1 pt-1">
+            <span className="text-[11px] font-bold text-slate-600 mr-1">Word Bank Used:</span>
+            {audit.usedWordBank.map((w, i) => (
+              <span key={i} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{w}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {audit.entries.length > 0 && (
+        <details className="text-xs text-slate-700">
+          <summary className="cursor-pointer font-bold text-slate-800">Prompt-by-prompt breakdown ({audit.answeredCount}/{audit.totalCount})</summary>
+          <div className="mt-2 space-y-2">
+            {audit.entries.map((entry, idx) => (
+              <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                <div className="font-semibold text-slate-800">{idx + 1}. {entry.prompt}</div>
+                <div className="whitespace-pre-wrap text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded">
+                  {entry.response || '(Not answered yet)'}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+});
+
+// ── MathWorkReviewCard ───────────────────────────────────────────────────
+// Structured teacher review for Math Lab work: per-problem student steps,
+// verdict/score/hints-used pills, solution-viewed transparency, collapsible
+// teacher worked steps/answer key, grade override, and CSP-hardened export.
+const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentResponses, mathCheckResults, mathHintData, mathAnswers, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'math') return null;
+  const audit = _tdAuditMathFallback(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
+  if (audit.totalProblems === 0) return null;
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportPortfolio = () => {
+    const mathHelpers = typeof window !== 'undefined' ? window.AlloModules?.MathView?.helpers : null;
+    const title = item.title || 'Math Practice';
+    const subject = item.data?.subject || item.config?.subject || '';
+    let html = '';
+    if (mathHelpers && typeof mathHelpers.mathBuildPortfolioHtml === 'function') {
+      html = mathHelpers.mathBuildPortfolioHtml({
+        title,
+        subject,
+        studentName: studentName || 'Student',
+        audit,
+        includeAnswerKey: true,
+        teacherOverride: teacherOverride || null
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? ' &bull; <strong>Checked Avg:</strong> ' + audit.avgScore + '%' : ''} &bull; <strong>Hints Used:</strong> ${audit.totalHintsUsed}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || 'Unchecked')}${r.score !== null ? ' ' + r.score + '%' : ''})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || '(No work entered)')}</div>${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+    }
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `math-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Math Lab portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-math-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300">
+            Math Practice
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
+            Attempted: {audit.attemptedCount}/{audit.totalProblems}
+          </span>
+          {audit.avgScore !== null && (
+            <span className="text-xs font-black px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-300">
+              Checked Avg: {audit.avgScore}% ({audit.checkedCount} checked)
+            </span>
+          )}
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
+            Hints Used: {audit.totalHintsUsed}
+          </span>
+          {audit.solutionsViewedCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-50 text-purple-900 border-purple-200">
+              Solutions Viewed: {audit.solutionsViewedCount}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-math-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-math-export-portfolio"
+          >
+            <FileDown size={13} /> Export Math Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-math-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-math-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Math Practice Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. 88% or Proficient"
+              aria-label="Teacher math grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher math grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-2.5">
+        {audit.rows.map((row) => (
+          <div key={row.key || row.index} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-800">{row.index + 1}. {row.title}</span>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                  row.verdict === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : row.verdict === 'partial' ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : row.verdict === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200'
+                }`}>
+                  {row.verdict ? `${row.verdict}${row.score !== null ? ` · ${row.score}%` : ''}` : 'Unchecked'}
+                </span>
+                {row.hintsUsed > 0 && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                    {row.hintsUsed} hint{row.hintsUsed === 1 ? '' : 's'}
+                  </span>
+                )}
+                {row.solutionViewed && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
+                    Solution viewed
+                  </span>
+                )}
+              </div>
+            </div>
+            {row.question && <p className="text-slate-700">{row.question}</p>}
+            <div className="whitespace-pre-wrap font-mono text-slate-800 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
+              {row.studentWork || '(No student work entered yet.)'}
+            </div>
+            {row.feedback && (
+              <p className="text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2.5 py-1.5">
+                <strong>Coaching Feedback:</strong> {row.feedback}
+              </p>
+            )}
+            {(row.answer || (Array.isArray(row.steps) && row.steps.length > 0)) && (
+              <details className="text-emerald-900">
+                <summary className="cursor-pointer font-bold">Teacher worked steps &amp; verified answer</summary>
+                <div className="mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1">
+                  {row.answer && <p><strong>Verified Answer:</strong> {row.answer}</p>}
+                  {Array.isArray(row.steps) && row.steps.length > 0 && (
+                    <ol className="list-decimal pl-4 space-y-0.5">
+                      {row.steps.map((st, sIdx) => (
+                        <li key={sIdx}>{st?.explanation || st?.latex || String(st || '')}</li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+// ── ConceptSortReviewCard ────────────────────────────────────────────────
+// Structured teacher review for Concept Sort reasoning, sort attempt
+// misplacements, collapsible teacher sorting key, grade override, and
+// CSP-hardened HTML portfolio export.
+const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'concept-sort' || !item.data) return null;
+  const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
+  const reasoningText = String(resp.reasoning || '').trim();
+  const audit = _tdAuditConceptSortFallback(reasoningText, item.data);
+  const gc = (gameCompletions && typeof gameCompletions === 'object' && !Array.isArray(gameCompletions)) ? gameCompletions : {};
+  const allAttempts = (Array.isArray(gc.conceptSortAttempt) ? gc.conceptSortAttempt : []).concat(Array.isArray(gc.conceptSort) ? gc.conceptSort : []).filter(Boolean);
+  const attempts = allAttempts.filter(a => !a.resourceId || a.resourceId === item.id);
+  const cats = Array.isArray(item.data.categories) ? item.data.categories.filter(Boolean) : [];
+  const cards = Array.isArray(item.data.items) ? item.data.items.filter(Boolean) : [];
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportPortfolio = () => {
+    const csHelpers = typeof window !== 'undefined' ? window.AlloModules?.ConceptSortView?.helpers : null;
+    const title = item.title || 'Concept Sort';
+    let html = '';
+    if (csHelpers && typeof csHelpers.conceptSortBuildPortfolioHtml === 'function') {
+      html = csHelpers.conceptSortBuildPortfolioHtml({
+        title,
+        studentName: studentName || 'Student',
+        data: item.data,
+        reasoningText,
+        audit,
+        attempts,
+        includeAnswerKey: true,
+        teacherOverride: teacherOverride || null
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+    }
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `concept-sort-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Concept Sort portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-concept-sort-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-violet-100 text-violet-900 border-violet-300">
+            Concept Sort
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
+            Categories: {audit.matchedCategories.length}/{audit.totalCategories}
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+            Cards: {audit.matchedItems.length}/{audit.totalItems} · {audit.wordCount} words
+          </span>
+          {audit.hasRuleOrPattern && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+              ✓ Sorting rule stated
+            </span>
+          )}
+          {attempts.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
+              Sort Attempts: {attempts.length}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-concept-sort-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-concept-sort-export-portfolio"
+          >
+            <FileDown size={13} /> Export Sort Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-concept-sort-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-concept-sort-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Concept Sort Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Meets Standard or 4/4"
+              aria-label="Teacher concept sort grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher concept sort grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Sorting Rule &amp; Reasoning</div>
+        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-violet-400 px-3 py-2 rounded-r">
+          {reasoningText || '(No student sorting explanation recorded yet.)'}
+        </p>
+      </div>
+
+      {attempts.length > 0 && (
+        <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-xs space-y-1.5">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Recorded Sort Attempts ({attempts.length})</div>
+          <ul className="space-y-1">
+            {attempts.slice(-5).map((att, idx) => {
+              const inc = Array.isArray(att.incorrectPlacements) ? att.incorrectPlacements : [];
+              return (
+                <li key={idx} className="text-slate-800">
+                  <strong>Attempt {idx + 1}:</strong>{' '}
+                  {att.score != null ? `Score ${att.score}` : 'Completed'}
+                  {inc.length > 0
+                    ? ` · Misplaced: ${inc.slice(0, 4).map(m => m?.item || m?.content || m?.label || 'card').join(', ')}`
+                    : ' · All placements accurate'}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {cats.length > 0 && (
+        <details className="text-xs text-emerald-900">
+          <summary className="cursor-pointer font-bold">Teacher reference sorting key ({cats.length} categories)</summary>
+          <div className="mt-1.5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
+            {cats.map((c, idx) => {
+              const catCards = cards.filter(it => String(it.categoryId) === String(c.id));
+              return (
+                <p key={c.id || idx}>
+                  <strong>{c.label}:</strong> {catCards.length ? catCards.map(it => it.content).join(', ') : '(No cards)'}
+                </p>
+              );
+            })}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+});
+
+// ── TimelineReviewCard ───────────────────────────────────────────────────
+// Structured teacher review for Timeline sequence & causation reasoning,
+// deterministic step/causal-link audit, collapsible teacher sequence key,
+// grade override, and CSP-hardened HTML portfolio export.
+const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'timeline') return null;
+  const items = Array.isArray(item.data)
+    ? item.data.filter(it => it && typeof it === 'object')
+    : (Array.isArray(item.data?.items) ? item.data.items.filter(it => it && typeof it === 'object') : []);
+  const progressionLabel = (!Array.isArray(item.data) && item.data?.progressionLabel) ? String(item.data.progressionLabel) : '';
+  const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
+  const reasoningText = String(resp.reasoning || '').trim();
+  const audit = _tdAuditTimelineFallback(reasoningText, items);
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportPortfolio = () => {
+    const tlHelpers = typeof window !== 'undefined' ? window.AlloModules?.TimelineView?.helpers : null;
+    const title = item.title || 'Timeline Sequence';
+    let html = '';
+    if (tlHelpers && typeof tlHelpers.timelineBuildPortfolioHtml === 'function') {
+      html = tlHelpers.timelineBuildPortfolioHtml({
+        title,
+        progressionLabel,
+        studentName: studentName || 'Student',
+        items,
+        reasoningText,
+        audit,
+        includeOrderedKey: true,
+        teacherOverride: teacherOverride || null
+      });
+    } else {
+      const esc = _tdEscapeHtml;
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+    }
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `timeline-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Timeline portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-timeline-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-blue-100 text-blue-900 border-blue-300">
+            Timeline
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
+            Steps Referenced: {audit.matchedSteps.length}/{audit.totalSteps}
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+            {audit.wordCount} words
+          </span>
+          {progressionLabel && (
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-slate-50 text-slate-700 border-slate-200">
+              Axis: {progressionLabel}
+            </span>
+          )}
+          {audit.hasCausalOrOrderReasoning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+              ✓ Cause / order reasoning
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-timeline-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-timeline-export-portfolio"
+          >
+            <FileDown size={13} /> Export Timeline Portfolio
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-timeline-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-timeline-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Timeline Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Proficient or 10/10"
+              aria-label="Teacher timeline grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher timeline grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Order &amp; Causation Reasoning</div>
+        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-blue-400 px-3 py-2 rounded-r">
+          {reasoningText || '(No student sequence explanation recorded yet.)'}
+        </p>
+        {audit.matchedSteps.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1 pt-1">
+            <span className="text-[11px] font-bold text-slate-600 mr-1">Steps Cited:</span>
+            {audit.matchedSteps.map((st, idx) => (
+              <span key={idx} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                #{st.index} {st.label}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {items.length > 0 && (
+        <details className="text-xs text-emerald-900">
+          <summary className="cursor-pointer font-bold">Teacher reference sequence ({items.length} steps)</summary>
+          <ol className="mt-1.5 list-decimal pl-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
+            {items.map((it, idx) => (
+              <li key={idx}><strong>{it.date || `Step ${idx + 1}`}:</strong> {it.event || ''}</li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </div>
+  );
+});
+
+// ── PersonaReflectionReviewCard ──────────────────────────────────────────
+// Structured teacher review for learner-submitted Persona Reflections and
+// Role Swap entries inside Student Detail, with local teacher score override
+// and standalone CSP-hardened HTML Inquiry Portfolio export. Never reads
+// private local interview transcripts.
+const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'persona-reflection') return null;
+
+  const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+  const isRoleSwap = cfg.kind === 'role-swap';
+  const roleSwap = (isRoleSwap && cfg.roleSwap && typeof cfg.roleSwap === 'object') ? cfg.roleSwap : null;
+  const rubric = (!isRoleSwap && cfg.rubric && typeof cfg.rubric === 'object') ? cfg.rubric : null;
+  const score = rubric && Number.isFinite(Number(rubric.score))
+    ? Math.max(0, Math.min(100, Math.round(Number(rubric.score))))
+    : (Number.isFinite(Number(cfg.score)) ? Math.max(0, Math.min(100, Math.round(Number(cfg.score)))) : null);
+  const band = rubric?.proficiencyBand || null;
+  const criteria = (rubric && rubric.criteria && typeof rubric.criteria === 'object') ? rubric.criteria : null;
+  const evCheck = (rubric && rubric.evidenceCheck && typeof rubric.evidenceCheck === 'object') ? rubric.evidenceCheck : null;
+  const qc = (cfg.questionCraft && typeof cfg.questionCraft === 'object') ? cfg.questionCraft : null;
+  const revCount = Number.isFinite(Number(cfg.revisionCount)) ? Math.max(0, Math.round(Number(cfg.revisionCount))) : 0;
+  const revDelta = Number.isFinite(Number(cfg.revisionDelta)) ? Math.round(Number(cfg.revisionDelta)) : null;
+  const standards = Array.isArray(cfg.targetStandards) ? cfg.targetStandards.filter(Boolean).slice(0, 6) : [];
+  const critRows = criteria ? [
+    { key: 'insight', label: 'Claim & Insight', data: criteria.insight },
+    { key: 'evidence', label: 'Interview & Source Evidence', data: criteria.evidence },
+    { key: 'perspective', label: 'Perspective & Synthesis', data: criteria.perspective },
+    criteria.conventions ? { key: 'conventions', label: 'Writing Conventions', data: criteria.conventions } : null
+  ].filter(r => r && r.data && Number.isFinite(Number(r.data.score))) : [];
+  const qcTiered = qc ? ((Number(qc.good) || 0) + (Number(qc.neutral) || 0) + (Number(qc.poor) || 0)) : 0;
+  const qcFree = qc ? (Number(qc.freeform) || 0) : 0;
+  const reflectionText = String(cfg.reflectionText || (!isRoleSwap && typeof item.data === 'string' ? item.data : '') || '').trim();
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportPortfolio = () => {
+    const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
+    if (!rigorApi || typeof rigorApi.buildInquiryPortfolioHtml !== 'function') {
+      if (addToast) addToast('Inquiry Portfolio exporter is still loading.', 'info');
+      return;
+    }
+    const subject = String(item.title || '').replace(/^Reflection:\s*/i, '').trim() || 'Historical Interview';
+    const roleSwapBody = isRoleSwap && roleSwap && Array.isArray(roleSwap.entries)
+      ? roleSwap.entries.map((entry, idx) => `Q${idx + 1} (${entry.speaker || 'Figure'}): ${entry.question || ''}\nResponse: ${entry.answer || ''}${entry.evidence ? `\nEvidence: "${entry.evidence}"${entry.evidenceFound ? ' [Verified in source]' : ''}` : ''}`).join('\n\n')
+      : '';
+    const html = rigorApi.buildInquiryPortfolioHtml({
+      studentName: studentName || 'Student',
+      subjectName: subject,
+      reflectionPrompt: cfg.reflectionPrompt || '',
+      reflectionText: isRoleSwap ? (roleSwapBody || String(item.data || '')) : reflectionText,
+      score,
+      proficiencyBand: band,
+      feedback: (teacherOverride?.score || teacherOverride?.note)
+        ? `Teacher Grade: ${teacherOverride.score || 'Reviewed'}${teacherOverride.note ? ' — ' + teacherOverride.note : ''}`
+        : (rubric?.strengths && rubric.strengths.length ? rubric.strengths.join(' ') : ''),
+      nextStep: rubric?.nextStep || '',
+      criteria,
+      evidenceCheck: evCheck,
+      questionCraft: qc,
+      revisionCount: revCount,
+      revisionDelta: revDelta,
+      targetStandards: standards,
+      dokLevel: cfg.dokLevel || ''
+    });
+    const safeSlug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    const filename = `persona-portfolio-${safeSlug}.html`;
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Persona Inquiry Portfolio exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-persona-reflection-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${isRoleSwap ? 'bg-teal-100 text-teal-900 border-teal-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200'}`}>
+            {isRoleSwap ? 'Role Swap' : 'Interview Reflection'}
+          </span>
+          {score !== null && (
+            <span className="text-xs font-black bg-indigo-50 text-indigo-900 px-2.5 py-0.5 rounded-full border border-indigo-200">
+              AI Estimate: {score}/100{band ? ` · ${band}` : ''}
+            </span>
+          )}
+          {revCount > 0 && (
+            <span className="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              Revised ×{revCount}{revDelta !== null ? ` (${revDelta >= 0 ? '+' : ''}${revDelta} pts)` : ''}
+            </span>
+          )}
+          {evCheck && (
+            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${evCheck.hasGroundedEvidence ? 'bg-teal-50 text-teal-900 border-teal-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
+              {evCheck.hasGroundedEvidence
+                ? `✓ Grounded evidence${Array.isArray(evCheck.citedParagraphs) && evCheck.citedParagraphs.length ? ' (' + evCheck.citedParagraphs.map(n => '¶' + n).join(', ') + ')' : ''}`
+                : 'No verified source quotes'}
+            </span>
+          )}
+          {cfg.dokLevel && (
+            <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">{cfg.dokLevel}</span>
+          )}
+          {standards.map((s, i) => (
+            <span key={i} className="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">{s.code || s}</span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-persona-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPortfolio}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-persona-export-portfolio"
+          >
+            <FileDown size={13} /> Export Portfolio
+          </button>
+        </div>
+      </div>
+
+      {!isRoleSwap && (
+        <p className="text-xs text-slate-600 italic">
+          AI rubric estimates are formative teacher-reviewable evidence, not unreviewed final grades. Private interview transcripts remain learner-only.
+        </p>
+      )}
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-persona-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-persona-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. 92/100, Proficient, or 4/4"
+              aria-label="Teacher persona grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or accommodation note"
+              aria-label="Teacher persona grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {isRoleSwap && roleSwap ? (
+        <div className="space-y-3" data-testid="teacher-persona-role-swap-entries">
+          {(Array.isArray(roleSwap.entries) ? roleSwap.entries : []).map((entry, idx) => (
+            <div key={idx} className="rounded-lg border border-teal-200 bg-white p-3 space-y-1.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-teal-900">Response as {entry.speaker || 'Figure'}</span>
+                {entry.evidenceFound && (
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">✓ Verified in source</span>
+                )}
+              </div>
+              {entry.question && <p className="text-slate-600"><strong>Prompt:</strong> {entry.question}</p>}
+              {entry.answer && <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{entry.answer}</p>}
+              {entry.evidence && <blockquote className="border-l-2 border-teal-400 pl-2.5 italic text-slate-700">“{entry.evidence}”</blockquote>}
+            </div>
+          ))}
+          {roleSwap.selfCheck && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+              <span className="font-bold">Student Self-Check:</span>
+              {roleSwap.selfCheck.inCharacter && <span className="rounded bg-slate-100 border border-slate-200 px-2 py-0.5">✓ In character</span>}
+              {roleSwap.selfCheck.usesEvidence && <span className="rounded bg-slate-100 border border-slate-200 px-2 py-0.5">✓ Used evidence</span>}
+              {roleSwap.selfCheck.accurate && <span className="rounded bg-slate-100 border border-slate-200 px-2 py-0.5">✓ Checked accuracy</span>}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {critRows.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="teacher-persona-rubric-grid">
+              {critRows.map(row => {
+                const sc = Math.max(0, Math.min(4, Math.round(Number(row.data.score))));
+                return (
+                  <div key={row.key} className="p-3 rounded-lg bg-white border border-slate-200">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                      <span>{row.label}</span>
+                      <span className="text-indigo-700 tabular-nums">{sc}/4</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                      <div className={`h-full rounded-full ${sc >= 3 ? 'bg-emerald-500' : sc === 2 ? 'bg-amber-400' : 'bg-rose-400'}`} style={{ width: `${(sc / 4) * 100}%` }} />
+                    </div>
+                    {row.data.note && <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{row.data.note}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {cfg.reflectionPrompt && (
+            <div className="p-3 rounded-lg bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-950">
+              <strong className="uppercase tracking-wider text-indigo-800 block mb-1">Reflection Prompt</strong>
+              <p>{cfg.reflectionPrompt}</p>
+            </div>
+          )}
+          {reflectionText && (
+            <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800">
+              <strong className="uppercase tracking-wider text-slate-600 block mb-1">Student Reflection</strong>
+              <p className="whitespace-pre-wrap leading-relaxed">{reflectionText}</p>
+            </div>
+          )}
+          {evCheck && Array.isArray(evCheck.matchedSourceQuotes) && evCheck.matchedSourceQuotes.length > 0 && (
+            <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-teal-950">
+              <strong className="uppercase tracking-wider text-teal-800 block mb-1">Verified Lesson Quotes Cited</strong>
+              <ul className="list-disc pl-4 space-y-1">
+                {evCheck.matchedSourceQuotes.map((q, i) => <li key={i}>“{q}”</li>)}
+              </ul>
+            </div>
+          )}
+          {(qcTiered > 0 || qcFree > 0) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2">
+              <strong className="text-slate-800">Inquiry Profile:</strong>
+              {qcTiered > 0 && <span>Strong {Number(qc.good) || 0} · Baseline {Number(qc.neutral) || 0} · Developing {Number(qc.poor) || 0}</span>}
+              {qcFree > 0 && <span>{qcTiered > 0 ? ' · ' : ''}Self-authored {qcFree}</span>}
+            </div>
+          )}
+          {rubric?.nextStep && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
+              <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+              <span>{rubric.nextStep}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+});
+
+// ── AdventureWritingReviewCard ───────────────────────────────────────────
+// Turn-by-turn Adventure Free-Response writing & rubric evidence review for
+// teachers inside the Student Detail panel, with local teacher grade override
+// and one-click standalone HTML portfolio export.
+const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, onExportPortfolio, addToast }) => {
+  const portfolio = React.useMemo(() => _tdExtractAdventurePortfolio(item), [item]);
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+  const [expandedTurns, setExpandedTurns] = React.useState({});
+  const [copiedBlurb, setCopiedBlurb] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!portfolio) return null;
+
+  const api = _tdGetAdventureRubricApi();
+  const rigorLabel = (api?.RIGOR_MODES?.[portfolio.rigorMode]?.label)
+    || ({ standards: 'Standards-Aligned Workshop', mastery: 'Mastery Check', exploratory: 'Casual Creative Play' }[portfolio.rigorMode])
+    || 'Adventure';
+  const convLabel = (api?.CONVENTIONS_POLICIES?.[portfolio.conventionsPolicy]?.shortLabel)
+    || ({ coaching_0: 'Grammar Coaching (0%)', balanced_15: 'Balanced Grammar (15%)', strict_35: 'Strict Grammar (35%)', language_50: 'Language Focus (50%)' }[portfolio.conventionsPolicy])
+    || '';
+
+  const toggleTurn = (turnNum) => setExpandedTurns((prev) => ({ ...prev, [turnNum]: !prev[turnNum] }));
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, {
+      score: overrideScore.trim(),
+      note: overrideNote.trim()
+    });
+    setShowOverrideForm(false);
+  };
+
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+
+  const handleCopySummary = async () => {
+    const blurb = (api && typeof api.buildTeacherFeedbackBlurb === 'function')
+      ? api.buildTeacherFeedbackBlurb(portfolio, { studentName, teacherOverride })
+      : `${studentName || 'Student'} completed ${portfolio.ratedTurnCount} Adventure writing task(s) with an AI rubric average of ${portfolio.avgOverallScore !== null ? portfolio.avgOverallScore.toFixed(2) : 'N/A'}/4.`;
+    if (!blurb) return;
+    try {
+      if (navigator?.clipboard?.writeText) await navigator.clipboard.writeText(blurb);
+      setCopiedBlurb(true);
+      setTimeout(() => setCopiedBlurb(false), 2200);
+      if (addToast) addToast('Teacher writing summary copied to clipboard.', 'success');
+    } catch (_) {
+      if (addToast) addToast('Could not copy automatically — export the HTML portfolio instead.', 'info');
+    }
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-adventure-writing-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full border border-purple-200">{rigorLabel}</span>
+          {convLabel && (
+            <span className="text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200">{convLabel}</span>
+          )}
+          {portfolio.gradeLabel && (
+            <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">{portfolio.gradeLabel}</span>
+          )}
+          <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">Level {portfolio.level}</span>
+          {(portfolio.standards || []).slice(0, 5).map((s, i) => (
+            <span key={i} className="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">{s.code || s}</span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && (
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+              data-testid="teacher-adv-copy-summary"
+            >
+              {copiedBlurb ? '✓ Copied Summary' : '📋 Copy Summary'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm((v) => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors"
+            data-testid="teacher-adv-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          {onExportPortfolio && (
+            <button
+              type="button"
+              onClick={onExportPortfolio}
+              className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition-colors flex items-center gap-1"
+              data-testid="teacher-adv-export-portfolio"
+            >
+              <FileDown size={13} /> Export Writing Portfolio
+            </button>
+          )}
+        </div>
+      </div>
+
+      <p className="text-xs text-slate-600 italic">
+        AI rubric estimates are formative teacher-reviewable evidence, not unreviewed final grades.
+      </p>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adv-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-adv-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. 3.5/4, Proficient, or 90%"
+              aria-label="Teacher grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or IEP accommodation note"
+              aria-label="Teacher grade override rationale"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {portfolio.hasRubricData ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
+            <div className="text-[11px] font-bold uppercase text-indigo-700">AI Rubric Avg</div>
+            <div className="text-xl font-black text-indigo-900">{portfolio.avgOverallScore.toFixed(2)}<span className="text-xs font-semibold text-indigo-700"> / 4</span></div>
+            <div className="text-[11px] text-indigo-700">{portfolio.ratedTurnCount} graded turn{portfolio.ratedTurnCount === 1 ? '' : 's'}</div>
+          </div>
+          {(portfolio.criterionAverages || []).map((c) => (
+            <div key={c.id} className="p-3 rounded-lg bg-white border border-slate-200">
+              <div className="text-[11px] font-bold text-slate-600 leading-tight">{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</div>
+              <div className="text-lg font-black text-slate-800 mt-0.5">{c.average.toFixed(1)}<span className="text-xs font-semibold text-slate-500"> / 4</span></div>
+            </div>
+          ))}
+          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <div className="text-[11px] font-bold uppercase text-emerald-700">Revisions</div>
+            <div className="text-lg font-black text-emerald-900">{portfolio.improvedOnRevisionCount} / {portfolio.revisedCount}</div>
+            <div className="text-[11px] text-emerald-700">improved drafts</div>
+          </div>
+          {portfolio.choiceEvaluatedCount > 0 && (
+            <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
+              <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+              <div className="text-lg font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
+              <div className="text-[11px] text-sky-700">evaluated decisions</div>
+            </div>
+          )}
+        </div>
+      ) : portfolio.choiceEvaluatedCount > 0 ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
+            <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+            <div className="text-xl font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
+            <div className="text-[11px] text-sky-700">{Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}% evidence-optimal</div>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div className="text-[11px] font-bold uppercase text-slate-600">Decisions Recorded</div>
+            <div className="text-xl font-black text-slate-800">{portfolio.totalTurnCount}</div>
+            <div className="text-[11px] text-slate-600">Story Level {portfolio.level}</div>
+          </div>
+          <div className={`p-3 rounded-lg border ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`}>
+            <div className={`text-[11px] font-bold uppercase ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>Misconception Traps</div>
+            <div className={`text-xl font-black ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-900' : 'text-emerald-900'}`}>{portfolio.choiceMisconceptionCount || 0}</div>
+            <div className={`text-[11px] ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>distractors triggered</div>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          Level {portfolio.level} · {portfolio.totalTurnCount} recorded adventure turn{portfolio.totalTurnCount === 1 ? '' : 's'} (no rubric-graded free-response writing turns recorded yet).
+        </div>
+      )}
+
+      {((portfolio.evidenceFlags?.misread || 0) + (portfolio.evidenceFlags?.not_in_source || 0)) > 0 && (
+        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center gap-2">
+          <AlertCircle size={15} className="text-rose-600 shrink-0" />
+          <span>
+            <strong>Evidence alert:</strong> {portfolio.evidenceFlags.misread || 0} source misread(s) and {portfolio.evidenceFlags.not_in_source || 0} claim(s) not found in the reading.
+          </span>
+        </div>
+      )}
+      {(portfolio.verbatimCopyTurns || 0) > 0 && (
+        <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center gap-2" data-testid="teacher-adv-verbatim-alert">
+          <AlertCircle size={15} className="text-amber-700 shrink-0" />
+          <span>
+            <strong>Originality coaching note:</strong> {portfolio.verbatimCopyTurns} turn{portfolio.verbatimCopyTurns === 1 ? '' : 's'} had heavy unquoted verbatim copying from the reading. Coach quoting + explaining in own words.
+          </span>
+        </div>
+      )}
+      {Array.isArray(portfolio.spiraledMastered) && portfolio.spiraledMastered.length > 0 && (
+        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-center gap-2" data-testid="teacher-adv-spiraled-mastered">
+          <span>
+            <strong>✨ Mastered on revisit:</strong> Conquered earlier misconception(s) in a fresh context — {portfolio.spiraledMastered.join('; ')}.
+          </span>
+        </div>
+      )}
+
+      {portfolio.turns.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Turn-by-Turn Writing Evidence ({portfolio.turns.length})</div>
+          {portfolio.turns.map((turn) => {
+            const r = turn.rubricEvaluation;
+            const ce = turn.choiceEvaluation;
+            const isOpen = expandedTurns[turn.turnNumber] ?? (turn.turnNumber <= 2);
+            const bandTone = !r ? 'bg-slate-100 text-slate-700 border-slate-200'
+              : r.band === 'exemplary' ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : r.band === 'proficient' ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
+              : r.band === 'developing' ? 'bg-amber-100 text-amber-900 border-amber-300'
+              : 'bg-rose-100 text-rose-800 border-rose-300';
+            const choiceTone = !ce ? 'bg-slate-100 text-slate-700 border-slate-200'
+              : ce.tier === 'optimal' ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : ce.tier === 'plausible_tradeoff' ? 'bg-sky-100 text-sky-800 border-sky-300'
+              : ce.tier === 'partial_evidence' ? 'bg-amber-100 text-amber-900 border-amber-300'
+              : 'bg-rose-100 text-rose-800 border-rose-300';
+            return (
+              <div key={turn.turnNumber} className="rounded-lg border border-slate-300 bg-white overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleTurn(turn.turnNumber)}
+                  aria-expanded={isOpen}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-left transition-colors"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-black text-slate-800">Turn {turn.turnNumber}</span>
+                    {turn.writingTask?.archetypeLabel && (
+                      <span className="text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">{turn.writingTask.archetypeLabel}</span>
+                    )}
+                    {turn.drafts.length >= 2 && (
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                        {turn.drafts.length} drafts{turn.improvedOnRevision ? ' · Improved' : ''}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {r ? (
+                      <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${bandTone}`}>
+                        AI Est: {Number(r.weightedScore).toFixed(2)}/4 ({r.bandLabel})
+                      </span>
+                    ) : ce ? (
+                      <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${choiceTone}`}>
+                        {ce.tierLabel || ce.tier}{ce.readingAnchor ? ` · ${ce.readingAnchor}` : ''}
+                      </span>
+                    ) : null}
+                    <span className="text-xs text-slate-500 font-bold">{isOpen ? '▾' : '▸'}</span>
+                  </div>
+                </button>
+                {isOpen && (
+                  <div className="p-3.5 space-y-3 text-xs border-t border-slate-200">
+                    {turn.writingTask?.prompt && (
+                      <div className="p-2.5 rounded-md bg-indigo-50/70 border-l-4 border-indigo-500 text-slate-800">
+                        <div className="font-bold text-indigo-900 uppercase text-[11px] mb-0.5">Assigned Writing Task</div>
+                        <div>{turn.writingTask.prompt}</div>
+                      </div>
+                    )}
+                    <div className="p-2.5 rounded-md bg-slate-50 border border-slate-200 text-slate-900 whitespace-pre-wrap">
+                      <div className="font-bold text-slate-600 uppercase text-[11px] mb-1">Student Response ({studentName || 'Student'})</div>
+                      {turn.responseText || <span className="italic text-slate-500">No text captured.</span>}
+                    </div>
+                    {ce && (ce.rationale || turn.optionalRationaleText) && (
+                      <div className="p-2.5 rounded-md bg-sky-50 border border-sky-200 text-sky-950 space-y-1">
+                        <div className="font-bold text-sky-900 uppercase text-[11px]">Decision Diagnosis{ce.readingAnchor ? ` (${ce.readingAnchor})` : ''}</div>
+                        {ce.rationale && <div>{ce.rationale}</div>}
+                        {turn.optionalRationaleText && <div className="border-l-2 border-sky-400 pl-2 text-slate-700"><strong>Student Rationale:</strong> {turn.optionalRationaleText}</div>}
+                      </div>
+                    )}
+                    {turn.drafts.length >= 2 && (
+                      <details className="rounded-md border border-slate-200 bg-slate-50/60 p-2">
+                        <summary className="cursor-pointer font-bold text-indigo-700">Compare Drafts ({turn.drafts.length} attempts)</summary>
+                        <div className="mt-2 space-y-2">
+                          {turn.drafts.map((dr, dIdx) => (
+                            <div key={dIdx} className="p-2 bg-white rounded border-l-4 border-slate-400">
+                              <div className="font-bold text-slate-700">
+                                Draft {dIdx + 1}{dr.weightedScore ? ` · AI Est ${Number(dr.weightedScore).toFixed(2)}/4` : ''}
+                              </div>
+                              <div className="whitespace-pre-wrap text-slate-800 mt-0.5">{dr.text || ''}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                    {r && Array.isArray(r.criteria) && r.criteria.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {r.criteria.map((c) => (
+                          <div key={c.id} className="p-2 rounded border border-slate-200 bg-white">
+                            <div className="flex justify-between items-center font-bold text-slate-800">
+                              <span>{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</span>
+                              <span className="text-indigo-700">{c.level}/4</span>
+                            </div>
+                            {c.note && <div className="text-slate-600 mt-0.5">{c.note}</div>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {turn.evidenceChecks && turn.evidenceChecks.length > 0 && (
+                      <div>
+                        <div className="font-bold text-slate-700 uppercase text-[11px] mb-1">Source Evidence Verification</div>
+                        <ul className="space-y-1">
+                          {turn.evidenceChecks.map((ec, eIdx) => {
+                            const tone = ec.status === 'accurate' ? 'bg-emerald-100 text-emerald-800'
+                              : ec.status === 'partial' ? 'bg-amber-100 text-amber-900'
+                              : 'bg-rose-100 text-rose-800';
+                            return (
+                              <li key={eIdx} className="flex items-start gap-1.5">
+                                <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-[10px] shrink-0 ${tone}`}>
+                                  {String(ec.status || '').replace(/_/g, ' ')}{ec.paragraphRef ? ` ${ec.paragraphRef}` : ''}
+                                </span>
+                                <span className="text-slate-700">
+                                  <strong>{ec.studentClaim}</strong>{ec.note ? ` — ${ec.note}` : ''}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                    {r && Array.isArray(r.grammarIssues) && r.grammarIssues.length > 0 && (
+                      <div className="p-2 rounded bg-amber-50/70 border border-amber-200">
+                        <div className="font-bold text-amber-900 uppercase text-[11px] mb-1">Grammar &amp; Conventions Notes</div>
+                        <ul className="list-disc pl-4 space-y-0.5 text-amber-950">
+                          {r.grammarIssues.map((g, gIdx) => (
+                            <li key={gIdx}><strong>{g.issue}</strong>{g.hint ? ` — ${g.hint}` : ''}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {turn.misconceptions && turn.misconceptions.length > 0 && (
+                      <div className="p-2 rounded bg-rose-50 border border-rose-200 text-rose-900">
+                        <strong>Misconceptions flagged:</strong> {turn.misconceptions.join('; ')}
+                      </div>
+                    )}
+                    {r && r.revisionDirective && (
+                      <div className="text-slate-700">
+                        <strong>Coaching Next Step:</strong> {r.revisionDirective}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+});
+
+// ── ClassAdventureWritingSection ─────────────────────────────────────────
+// Class-wide Adventure Free-Response rubric averages, per-criterion breakdown,
+// revision improvement rate, and shared conceptual misconceptions on Insights.
+const ClassAdventureWritingSection = React.memo(({ adventureWriting, analytics, onJumpToNeedsSupport }) => {
+  const aw = adventureWriting || (analytics && analytics.adventureWriting);
+  if (!aw || (!aw.studentsWithWriting && !aw.studentsWithChoiceDiag)) return null;
+
+  return (
+    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 space-y-5" data-testid="teacher-class-adventure-writing-insights">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+            {aw.studentsWithWriting > 0 ? '✍️ Adventure Writing & Rubric Insights' : '🧭 Adventure Decision Insights'}
+          </h3>
+          <p className="text-xs text-slate-600">
+            {aw.studentsWithWriting > 0
+              ? `Aggregated across ${aw.studentsWithWriting} student${aw.studentsWithWriting === 1 ? '' : 's'} with rubric-evaluated writing`
+              : `Aggregated across ${aw.studentsWithChoiceDiag} student${aw.studentsWithChoiceDiag === 1 ? '' : 's'} with diagnostic multiple-choice turns`}
+            {aw.studentsWithWriting > 0 && aw.studentsWithChoiceDiag > 0 ? ` and ${aw.studentsWithChoiceDiag} with diagnostic multiple-choice turns` : ''} (AI estimates — teacher reviewable per student).
+          </p>
+        </div>
+        {onJumpToNeedsSupport && (aw.needsSupportCount || 0) > 0 && (
+          <button
+            type="button"
+            onClick={onJumpToNeedsSupport}
+            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition-colors"
+            data-testid="teacher-adv-jump-needs-support"
+          >
+            ⚠️ Review {aw.needsSupportCount} student{aw.needsSupportCount === 1 ? '' : 's'} needing support →
+          </button>
+        )}
+      </div>
+      {aw.weakestCriterion && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adv-mini-lesson-focus">
+          <span>
+            <strong>Next-Day Mini-Lesson Focus:</strong> Lowest class criterion is <strong>{aw.weakestCriterion.name}</strong> ({Number(aw.weakestCriterion.average || 0).toFixed(2)} / 4 across {aw.weakestCriterion.studentCount} student{aw.weakestCriterion.studentCount === 1 ? '' : 's'}).
+            {(aw.verbatimCopyStudentCount || 0) > 0 ? ` Also coach paraphrasing vs. direct quotes (${aw.verbatimCopyStudentCount} student${aw.verbatimCopyStudentCount === 1 ? '' : 's'}).` : ''}
+          </span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {aw.studentsWithWriting > 0 && <>
+          <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+            <div className="text-3xl font-black text-indigo-800">{aw.avgOverallRubric !== null ? aw.avgOverallRubric.toFixed(2) : '—'}<span className="text-sm font-bold text-indigo-600"> / 4</span></div>
+            <div className="text-xs font-bold uppercase text-indigo-700 mt-1">Class Rubric Avg</div>
+          </div>
+          <div className="p-4 rounded-xl bg-purple-50 border border-purple-200 text-center">
+            <div className="text-3xl font-black text-purple-800">{aw.studentsWithWriting}</div>
+            <div className="text-xs font-bold uppercase text-purple-700 mt-1">Students w/ Writing</div>
+          </div>
+          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div className="text-3xl font-black text-emerald-800">{aw.revisionImprovementRate !== null ? `${aw.revisionImprovementRate}%` : '—'}</div>
+            <div className="text-xs font-bold uppercase text-emerald-700 mt-1">Revisions Improved</div>
+            <div className="text-[11px] text-emerald-700 mt-0.5">{aw.totalImproved} of {aw.totalRevisions} drafts</div>
+          </div>
+          <div className={`p-4 rounded-xl border text-center ${aw.misreadStudentCount > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`text-3xl font-black ${aw.misreadStudentCount > 0 ? 'text-rose-800' : 'text-slate-700'}`}>{aw.misreadStudentCount}</div>
+            <div className={`text-xs font-bold uppercase mt-1 ${aw.misreadStudentCount > 0 ? 'text-rose-700' : 'text-slate-600'}`}>Source Misread Alerts</div>
+          </div>
+        </>}
+        {aw.choiceOptimalRate !== null && aw.choiceOptimalRate !== undefined && (
+          <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-center" data-testid="teacher-class-choice-accuracy">
+            <div className="text-3xl font-black text-sky-800">{aw.choiceOptimalRate}%</div>
+            <div className="text-xs font-bold uppercase text-sky-700 mt-1">Optimal Choices</div>
+            <div className="text-[11px] text-sky-700 mt-0.5">{aw.totalChoicesOptimal} of {aw.totalChoicesEvaluated} decisions</div>
+          </div>
+        )}
+      </div>
+
+      {Array.isArray(aw.classCriterionAverages) && aw.classCriterionAverages.length > 0 && (
+        <div className="space-y-2.5">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">Class Criterion Averages (1–4 Scale)</h4>
+          <div className="space-y-2">
+            {aw.classCriterionAverages.map((c) => {
+              const pct = Math.max(0, Math.min(100, Math.round((c.average / 4) * 100)));
+              const barColor = c.average >= 3.0 ? 'bg-emerald-500' : c.average >= 2.25 ? 'bg-amber-500' : 'bg-rose-500';
+              return (
+                <div key={c.id} className="space-y-1">
+                  <div className="flex justify-between text-xs font-bold text-slate-700">
+                    <span>{c.name}</span>
+                    <span>{c.average.toFixed(2)} / 4 ({c.studentCount} student{c.studentCount === 1 ? '' : 's'})</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                    <div className={`h-full ${barColor} transition-all`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {Array.isArray(aw.classMisconceptions) && aw.classMisconceptions.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-rose-700">Recurring Adventure Misconceptions</h4>
+          <ul className="space-y-1.5">
+            {aw.classMisconceptions.map((m, idx) => (
+              <li key={idx} className="text-xs bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                <span className="font-semibold text-rose-950">{m.text}</span>
+                <span className="font-bold text-rose-700 bg-white border border-rose-200 px-2 py-0.5 rounded whitespace-nowrap">{m.count}/{m.totalStudents} ({m.pct}%)</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 });
 
@@ -8027,6 +11717,38 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           return next;
       });
   };
+  const [adventureOverrides, setAdventureOverrides] = useState(() => {
+      try {
+          const stored = localStorage.getItem('allo_teacher_adv_overrides_v1');
+          if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
+      } catch (_) {}
+      return new Map();
+  });
+  React.useEffect(() => {
+      try {
+          localStorage.setItem('allo_teacher_adv_overrides_v1', JSON.stringify(Array.from(adventureOverrides.entries())));
+      } catch (_) {}
+  }, [adventureOverrides]);
+  const getAdventureOverride = React.useCallback((studentId, resourceId) => {
+      return adventureOverrides.get(_commentKey(studentId, resourceId)) || null;
+  }, [adventureOverrides]);
+  const saveAdventureOverride = React.useCallback((studentId, resourceId, overrideData) => {
+      setAdventureOverrides(prev => {
+          const next = new Map(prev);
+          const key = _commentKey(studentId, resourceId);
+          if (!overrideData || (!overrideData.score && !overrideData.note)) {
+              next.delete(key);
+          } else {
+              next.set(key, {
+                  score: String(overrideData.score || '').slice(0, 60),
+                  note: String(overrideData.note || '').slice(0, 400),
+                  updatedAt: new Date().toISOString()
+              });
+          }
+          return next;
+      });
+      if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? 'Teacher grade override saved.' : 'Teacher grade override cleared.', 'success');
+  }, [addToast]);
   const [studentFilter, setStudentFilter] = useState('all');
   const [activeTab, setActiveTab] = useState('students');
   const dashboardTabIds = ['students', 'insights', 'behavior', 'stems'];
@@ -8079,6 +11801,9 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           if (studentFilter === 'probes') return s.probeHistory && Object.keys(s.probeHistory).length > 0;
           if (studentFilter === 'surveys') return _tdNormalizeSurveyList(s.surveyResponses).length > 0;
           if (studentFilter === 'notebook') return (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
+          if (studentFilter === 'dbq') return (s.history || []).some(h => h && h.type === 'dbq');
+          if (studentFilter === 'adventure-writing') return !!_tdGetStudentAdventurePortfolio(s)?.hasRubricData;
+          if (studentFilter === 'adventure-needs-support') return !!_tdGetStudentAdventurePortfolio(s)?.needsSupport;
           if (studentFilter === 'graded') return gradedIds.has(s.id);
           if (studentFilter === 'ungraded') return !gradedIds.has(s.id);
           return true;
@@ -8113,6 +11838,284 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           if (addToast) addToast((t('dashboard.bulk.unmarked_graded', { count: removed }) || `Cleared graded flag on ${removed} student${removed === 1 ? '' : 's'}.`), 'info');
           return next;
       });
+  };
+  const _renderSingleAdventurePortfolioHtml = (student, item) => {
+      const api = _tdGetAdventureRubricApi();
+      const studentId = _notesStudentId(student);
+      const override = getAdventureOverride(studentId, item?.id);
+      if (api && typeof api.renderAdventurePortfolioHtml === 'function') {
+          return api.renderAdventurePortfolioHtml(item, {
+              studentName: student?.studentNickname || 'Student',
+              isTeacher: true,
+              teacherOverride: override
+          });
+      }
+      return generateResourceHTML ? _tdSafeReportHtml(generateResourceHTML(item, true, student?.responses || {})) : '<p>Adventure portfolio unavailable.</p>';
+  };
+  const handleExportStudentAdventurePortfolio = (student, item) => {
+      if (!student || !item) return;
+      const bodyHtml = _renderSingleAdventurePortfolioHtml(student, item);
+      const safeName = String(student.studentNickname || 'student').replace(/[^a-z0-9_-]/gi, '_').slice(0, 40);
+      const dateStr = new Date().toISOString().split('T')[0];
+      _tdDownloadHtmlDocument(
+          `Adventure_Writing_Portfolio_${safeName}_${dateStr}.html`,
+          `${student.studentNickname || 'Student'} — Adventure Writing Portfolio`,
+          bodyHtml
+      );
+      if (addToast) addToast('Adventure writing portfolio downloaded.', 'success');
+  };
+  const handleBulkExportAdventurePortfolios = () => {
+      const students = getCurrentFilteredStudents().filter(s => !!_tdGetStudentLatestAdventure(s));
+      if (students.length === 0) {
+          if (addToast) addToast('No filtered students have Adventure sessions to export.', 'info');
+          return;
+      }
+      const sections = students.map((student, idx) => {
+          const item = _tdGetStudentLatestAdventure(student);
+          if (!item) return '';
+          const br = idx > 0 ? '<div class="page-break" style="margin-top:32px;padding-top:24px;border-top:3px dashed #cbd5e1;"></div>' : '';
+          return br + _renderSingleAdventurePortfolioHtml(student, item);
+      }).filter(Boolean).join('\n');
+      const dateStr = new Date().toISOString().split('T')[0];
+      _tdDownloadHtmlDocument(
+          `Class_Adventure_Writing_Portfolios_${dateStr}.html`,
+          `Class Adventure Writing Portfolios (${students.length} students)`,
+          `<header style="margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #cbd5e1;"><h1 style="margin:0;font-size:20px;">Class Adventure Writing Portfolios</h1><p style="margin:4px 0 0;font-size:12px;color:#475569;">${students.length} student${students.length === 1 ? '' : 's'} · Exported ${new Date().toLocaleDateString()} · Print or Save as PDF from your browser.</p></header>${sections}`
+      );
+      if (addToast) addToast(`Exported ${students.length} Adventure writing portfolio${students.length === 1 ? '' : 's'}.`, 'success');
+  };
+  const handleBulkExportPersonaPortfolios = () => {
+      const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
+      if (!rigorApi || typeof rigorApi.buildClassroomInquiryPortfoliosHtml !== 'function') {
+          if (addToast) addToast('Persona Inquiry Portfolio exporter is still loading.', 'info');
+          return;
+      }
+      const entries = [];
+      getCurrentFilteredStudents().forEach(student => {
+          const sid = _notesStudentId(student);
+          const studentName = student.studentNickname || 'Student';
+          (student.history || []).forEach(item => {
+              if (!item || item.type !== 'persona-reflection') return;
+              const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+              const isRoleSwap = cfg.kind === 'role-swap';
+              const rub = (!isRoleSwap && cfg.rubric && typeof cfg.rubric === 'object') ? cfg.rubric : null;
+              const score = rub && Number.isFinite(Number(rub.score))
+                  ? Number(rub.score)
+                  : (Number.isFinite(Number(cfg.score)) ? Number(cfg.score) : null);
+              entries.push({
+                  studentName,
+                  subjectName: String(item.title || '').replace(/^Reflection:\s*/i, '').trim() || 'Historical Interview',
+                  kind: isRoleSwap ? 'role-swap' : 'reflection',
+                  reflectionPrompt: cfg.reflectionPrompt || '',
+                  reflectionText: String(cfg.reflectionText || (!isRoleSwap && typeof item.data === 'string' ? item.data : '') || '').trim(),
+                  roleSwapEntries: isRoleSwap && cfg.roleSwap && Array.isArray(cfg.roleSwap.entries) ? cfg.roleSwap.entries : [],
+                  roleSwapSelfCheck: isRoleSwap && cfg.roleSwap ? cfg.roleSwap.selfCheck : null,
+                  score,
+                  proficiencyBand: rub?.proficiencyBand || null,
+                  criteria: rub?.criteria || null,
+                  evidenceCheck: rub?.evidenceCheck || null,
+                  questionCraft: cfg.questionCraft || null,
+                  revisionCount: Number(cfg.revisionCount || 0),
+                  revisionDelta: Number.isFinite(Number(cfg.revisionDelta)) ? Number(cfg.revisionDelta) : null,
+                  targetStandards: Array.isArray(cfg.targetStandards) ? cfg.targetStandards : [],
+                  dokLevel: cfg.dokLevel || '',
+                  teacherOverride: getAdventureOverride(sid, item.id) || null
+              });
+          });
+      });
+      if (entries.length === 0) {
+          if (addToast) addToast('No filtered students have Persona reflections or Role Swaps to export.', 'info');
+          return;
+      }
+      const html = rigorApi.buildClassroomInquiryPortfoliosHtml(entries, {
+          classLabel: `Class Persona Inquiry Portfolios (${entries.length} deliverable${entries.length === 1 ? '' : 's'})`
+      });
+      const dateStr = new Date().toISOString().split('T')[0];
+      try {
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Class_Persona_Inquiry_Portfolios_${dateStr}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          if (addToast) addToast(`Exported ${entries.length} Persona inquiry portfolio${entries.length === 1 ? '' : 's'}.`, 'success');
+      } catch (_) {}
+  };
+  const handleBulkExportSocraticSheets = () => {
+      const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.SocraticRigor : null;
+      if (!rigorApi || typeof rigorApi.buildClassroomStudySheetsHtml !== 'function') {
+          if (addToast) addToast('Socratic Study Sheet exporter is still loading.', 'info');
+          return;
+      }
+      const entries = [];
+      getCurrentFilteredStudents().forEach(student => {
+          const sid = _notesStudentId(student);
+          const studentName = student.studentNickname || 'Student';
+          (student.history || []).forEach(item => {
+              if (!item || item.type !== 'socratic-checkin') return;
+              const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+              const isOffline = cfg.kind === 'offline-study-note';
+              const score = !isOffline && Number.isFinite(Number(cfg.score)) ? Math.max(0, Math.min(100, Math.round(Number(cfg.score)))) : null;
+              entries.push({
+                  studentName,
+                  topic: cfg.topic || String(item.title || '').replace(/^Socratic Check-In:\s*/i, '').trim() || 'Lesson Study Check-In',
+                  kind: isOffline ? 'offline-study-note' : 'teach-back',
+                  explanation: String(cfg.explanation || (typeof item.data === 'string' ? item.data : '') || '').trim(),
+                  score,
+                  proficiencyBand: cfg.proficiencyBand || null,
+                  criteria: (!isOffline && cfg.criteria && typeof cfg.criteria === 'object') ? cfg.criteria : null,
+                  evidenceCheck: (cfg.evidenceCheck && typeof cfg.evidenceCheck === 'object') ? cfg.evidenceCheck : null,
+                  feedback: cfg.feedback || '',
+                  nextStep: cfg.nextStep || '',
+                  revisionCount: Number(cfg.revisionCount || 0),
+                  revisionDelta: Number.isFinite(Number(cfg.revisionDelta)) ? Number(cfg.revisionDelta) : null,
+                  targetStandards: Array.isArray(cfg.targetStandards) ? cfg.targetStandards : [],
+                  dokLevel: cfg.dokLevel || '',
+                  teacherOverride: getAdventureOverride(sid, item.id) || null
+              });
+          });
+      });
+      if (entries.length === 0) {
+          if (addToast) addToast('No filtered students have submitted Socratic check-ins or offline study notes to export.', 'info');
+          return;
+      }
+      const html = rigorApi.buildClassroomStudySheetsHtml(entries, {
+          classLabel: `Class Socratic Study Sheets (${entries.length} check-in${entries.length === 1 ? '' : 's'})`
+      });
+      const dateStr = new Date().toISOString().split('T')[0];
+      try {
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Class_Socratic_Study_Sheets_${dateStr}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          if (addToast) addToast(`Exported ${entries.length} Socratic study sheet${entries.length === 1 ? '' : 's'}.`, 'success');
+      } catch (_) {}
+  };
+  const handleBulkExportDbqPortfolios = () => {
+      const entries = [];
+      getCurrentFilteredStudents().forEach(student => {
+          const sid = _notesStudentId(student);
+          const studentName = student.studentNickname || 'Student';
+          const responses = (student.responses && typeof student.responses === 'object') ? student.responses : {};
+          (student.history || []).forEach(item => {
+              if (!item || item.type !== 'dbq') return;
+              const dbqData = (item.data && typeof item.data === 'object') ? item.data : {};
+              const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
+              const docs = Array.isArray(dbqData.documents) ? dbqData.documents : [];
+              const essayText = String(resp._essayText || '').trim();
+              entries.push({
+                  studentName,
+                  title: dbqData.title || item.title || 'Document-Based Question',
+                  synthesisPrompt: dbqData.synthesisPrompt || '',
+                  essayText,
+                  docs,
+                  rubric: Array.isArray(dbqData.rubric) ? dbqData.rubric : [],
+                  selfScores: resp._selfScores && typeof resp._selfScores === 'object' ? resp._selfScores : {},
+                  aiFeedback: resp._aiFeedback && typeof resp._aiFeedback === 'object' && !resp._aiFeedback.error ? resp._aiFeedback : null,
+                  verifiedEvidence: _tdVerifyDbqEssayQuotesFallback(essayText, docs),
+                  teacherOverride: getAdventureOverride(sid, item.id) || null
+              });
+          });
+      });
+      if (entries.length === 0) {
+          if (addToast) addToast('No filtered students have DBQ submissions to export.', 'info');
+          return;
+      }
+      const dbqHelpers = typeof window !== 'undefined' ? window.AlloModules?.DbqView?.helpers : null;
+      const classLabel = `Class DBQ Synthesis Portfolios (${entries.length} portfolio${entries.length === 1 ? '' : 's'})`;
+      let html = '';
+      if (dbqHelpers && typeof dbqHelpers.dbqBuildClassroomPortfoliosHtml === 'function') {
+          html = dbqHelpers.dbqBuildClassroomPortfoliosHtml(entries, { classLabel });
+      } else {
+          const esc = _tdEscapeHtml;
+          html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>${esc(classLabel)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}.sheet{border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:18px;page-break-after:always}.essay{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:10px;border-left:3px solid #4f46e5}</style></head><body><h1>${esc(classLabel)}</h1>${entries.map(e => `<article class="sheet"><h2>${esc(e.studentName)} &mdash; ${esc(e.title)}</h2><p>Docs Cited: ${e.verifiedEvidence.citedDocs.length}/${e.docs.length}${e.aiFeedback ? ' &bull; AI Score: ' + esc(e.aiFeedback.overallScore) + '/4' : ''}${e.teacherOverride?.score ? ' &bull; Teacher Grade: ' + esc(e.teacherOverride.score) : ''}</p><div class="essay">${esc(e.essayText || '(No essay draft written yet.)')}</div></article>`).join('')}</body></html>`;
+      }
+      const dateStr = new Date().toISOString().split('T')[0];
+      try {
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Class_DBQ_Synthesis_Portfolios_${dateStr}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          if (addToast) addToast(`Exported ${entries.length} DBQ portfolio${entries.length === 1 ? '' : 's'}.`, 'success');
+      } catch (_) {}
+  };
+  const handleBulkExportNotebooksHtml = () => {
+      const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')));
+      if (students.length === 0) {
+          if (addToast) addToast(t('dashboard.bulk.no_notebook_students') || 'No students in the current filter have notebook entries.', 'info');
+          return;
+      }
+      const esc = _tdEscapeHtml;
+      const dateStr = new Date().toISOString().split('T')[0];
+      const renderNotePlain = (entry) => {
+          const d = (entry && entry.data) || {};
+          const tt = String(d.templateType || entry.type || 'note').toUpperCase();
+          const lines = [];
+          if (Array.isArray(d.cues) || Array.isArray(d.notes)) {
+              const rows = Math.max((d.cues || []).length, (d.notes || []).length);
+              for (let i = 0; i < rows; i++) {
+                  const c = (d.cues && d.cues[i] && d.cues[i].text) || '';
+                  const n = (d.notes && d.notes[i] && d.notes[i].text) || '';
+                  if (c || n) lines.push(`${c ? c + ': ' : ''}${n}`);
+              }
+              if (d.summary) lines.push('Summary: ' + d.summary);
+          } else if (d.hypothesis || d.analysis || d.conclusion) {
+              if (d.hypothesis) lines.push('Hypothesis: ' + d.hypothesis);
+              if (d.analysis) lines.push('Analysis: ' + d.analysis);
+              if (d.conclusion) lines.push('Conclusion: ' + d.conclusion);
+          } else if (d.favoriteLine || d.thinkings) {
+              if (d.favoriteLine) lines.push('Passage: ' + d.favoriteLine);
+              if (d.thinkings) lines.push('Thinking: ' + d.thinkings);
+          } else if (Array.isArray(d.entries)) {
+              d.entries.forEach(en => { if (en && (en.quote || en.response)) lines.push(`"${en.quote || ''}" — ${en.response || ''}`); });
+          } else if (Array.isArray(d.pairs)) {
+              d.pairs.forEach((p, idx) => { if (p && (p.question || p.answer)) lines.push(`Q${idx + 1}: ${p.question || ''} | A: ${p.answer || ''}`); });
+          } else if (Array.isArray(d.blanks)) {
+              d.blanks.forEach(b => { if (b) lines.push(`${b.before || ''} [${b.studentAnswer || '____'}] ${b.after || ''}`); });
+          } else if (Array.isArray(d.sections)) {
+              d.sections.forEach(sec => { if (sec) lines.push(`${sec.label || ''}: ${(Array.isArray(sec.bullets) ? sec.bullets : []).join('; ')}`); });
+          }
+          if (d.connections) lines.push('Connections: ' + d.connections);
+          const fb = d.feedback && typeof d.feedback === 'object' ? d.feedback : null;
+          return `<div class="note-card"><div class="kind">${esc(tt)}</div><h3>${esc(entry.title || 'Notebook Entry')}</h3><div class="body">${lines.length ? lines.map(l => `<p>${esc(l)}</p>`).join('') : '<p class="muted">(Blank entry)</p>'}</div>${fb && fb.strength ? `<div class="coach"><strong>Strength:</strong> ${esc(fb.strength)}${fb.growthNudge ? '<br><strong>Next Step:</strong> ' + esc(fb.growthNudge) : ''}</div>` : ''}</div>`;
+      };
+      const sections = students.map((student, idx) => {
+          const sid = _notesStudentId(student);
+          const notebookEntries = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
+          const entryHtml = notebookEntries.map(entry => {
+              const comments = getCommentsFor(sid, entry.id) || [];
+              const commentsHtml = comments.length ? `<div class="tnotes"><strong>Teacher Notes:</strong><ul>${comments.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul></div>` : '';
+              return renderNotePlain(entry) + commentsHtml;
+          }).join('');
+          const breakCls = idx < students.length - 1 ? 'sheet sheet-break' : 'sheet';
+          return `<article class="${breakCls}"><h2>${esc(student.studentNickname || 'Anonymous')} &mdash; Study Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? 'entry' : 'entries'})</h2>${entryHtml}</article>`;
+      }).join('\n');
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Class Study Notebooks (${students.length} students)</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.tnotes{margin-bottom:10px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks (${students.length} student${students.length === 1 ? '' : 's'})</h1><p class="sub">${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
+      try {
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Class_Study_Notebooks_${dateStr}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          if (addToast) addToast(`Exported HTML study packs for ${students.length} student${students.length === 1 ? '' : 's'}.`, 'success');
+      } catch (_) {}
   };
   const handleBulkExportNotebooksPDF = async () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')));
@@ -8300,6 +12303,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   };
   const { count: studentCount, avgLevel: classAvgLevel } = getClassMetrics();
   const analytics = useMemo(() => calculateAnalyticsMetrics(dashboardData), [dashboardData]);
+  const adventureWritingAnalytics = useMemo(() => _tdAggregateClassAdventureWriting(dashboardData), [dashboardData]);
   const misconceptionChartData = useMemo(() => analytics.misconceptions.map((m, idx) => ({
       label: `Q${idx + 1}`,
       value: m.count
@@ -8465,6 +12469,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                           if (studentFilter === 'probes') return s.probeHistory && Object.keys(s.probeHistory).length > 0;
                                           if (studentFilter === 'surveys') return _tdNormalizeSurveyList(s.surveyResponses).length > 0;
                                           if (studentFilter === 'notebook') return (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
+          if (studentFilter === 'dbq') return (s.history || []).some(h => h && h.type === 'dbq');
                                           if (studentFilter === 'graded') return gradedIds.has(s.id);
                                           if (studentFilter === 'ungraded') return !gradedIds.has(s.id);
                                           return true;
@@ -8617,6 +12622,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     `).join('')}
                 </ul>
             ` : `<p style="font-style: italic; color: #666;">${t('dashboard.insights.no_misconceptions')}</p>`}
+            ${_tdRenderClassAdventureWritingReportHtml(adventureWritingAnalytics, escReport)}
             <h2 style="color: #1e293b; margin-top: 40px; margin-bottom: 20px;">📊 Research & Assessment Data</h2>
             <div style="display: flex; gap: 20px; margin-bottom: 20px;">
                 <div style="flex: 1; padding: 20px; background: #fffbeb; border: 1px solid #fed7aa; border-radius: 8px; text-align: center;">
@@ -8726,7 +12732,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         t('dashboard.csv.header_level'),
         t('dashboard.csv.header_quiz_avg'),
         t('dashboard.csv.header_total_xp')
-    , 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests', ...registryHeaders];
+    , 'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Math Avg Score', 'Math Problems Checked', 'Sentence Frames Completion', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests', ...registryHeaders];
     const _dashCsvCell = (val) => {
         let raw = val === null || val === undefined ? '' : String(val);
         if (typeof val !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw)) raw = "'" + raw;
@@ -8735,9 +12741,37 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const rows = dashboardData.map(student => {
         const name = student.studentNickname || "Anonymous";
         const date = new Date(student.timestamp).toLocaleDateString();
-        const adventureItem = student.history.slice().reverse().find(item => item.type === 'adventure' && !(item.data && (item.data.kind === 'student-story' || item.data.kind === 'offline-reflection' || item.data.offlineStory)));
+        const adventureItem = _tdGetStudentLatestAdventure(student);
         const adventureLevel = adventureItem && adventureItem.data ? Number(adventureItem.data.snapshot?.level ?? adventureItem.data.level) : NaN;
         const level = Number.isFinite(adventureLevel) && adventureLevel > 0 ? adventureLevel : "N/A";
+        const advPortfolio = adventureItem ? _tdExtractAdventurePortfolio(adventureItem) : null;
+        const advRubricAvg = advPortfolio && advPortfolio.hasRubricData && advPortfolio.avgOverallScore !== null ? advPortfolio.avgOverallScore.toFixed(2) : "N/A";
+        const advOptimalChoices = advPortfolio && advPortfolio.choiceEvaluatedCount > 0 ? `${advPortfolio.choiceOptimalCount}/${advPortfolio.choiceEvaluatedCount} (${Math.round((advPortfolio.choiceOptimalCount / advPortfolio.choiceEvaluatedCount) * 100)}%)` : "N/A";
+        const advRevisionsImproved = advPortfolio && advPortfolio.hasRubricData ? `${advPortfolio.improvedOnRevisionCount}/${advPortfolio.revisedCount}` : "N/A";
+        const advOverride = adventureItem ? getAdventureOverride(_notesStudentId(student), adventureItem.id) : null;
+        const advTeacherGrade = advOverride && advOverride.score ? advOverride.score : "N/A";
+        const advNeedsSupport = advPortfolio && (advPortfolio.hasRubricData || advPortfolio.choiceEvaluatedCount > 0) ? (advPortfolio.needsSupport ? 'Yes' : 'No') : 'N/A';
+        const personaSummary = _tdSummarizePersonaDeliverables(student.history || []);
+        const personaReflectionCount = personaSummary.reflectionCount || 0;
+        const personaReflectionAvg = personaSummary.avgReflectionScore !== null ? `${personaSummary.avgReflectionScore}/100` : 'N/A';
+        const personaRoleSwapCount = personaSummary.roleSwapCount || 0;
+        const personaItemsForGrade = (student.history || []).filter(h => h && h.type === 'persona-reflection');
+        const personaGradeEntry = personaItemsForGrade.slice().reverse().map(h => getAdventureOverride(_notesStudentId(student), h.id)).find(ov => ov && ov.score);
+        const personaTeacherGrade = personaGradeEntry?.score || 'N/A';
+        const socraticSummary = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatHistory);
+        const socraticCheckInCount = socraticSummary.totalDeliverables || 0;
+        const socraticAvg = socraticSummary.avgScore !== null ? `${socraticSummary.avgScore}/100` : 'N/A';
+        const socraticTurns = socraticSummary.turnCount || 0;
+        const dbqSummary = _tdSummarizeDbqDeliverables(student);
+        const dbqEssayAvg = dbqSummary.avgEssayScore !== null ? `${dbqSummary.avgEssayScore.toFixed(1)}/4` : 'N/A';
+        const dbqDocsCited = dbqSummary.draftedCount > 0 ? `${dbqSummary.totalDocsCited}/${dbqSummary.totalDocsPossible}` : 'N/A';
+        const dbqItemsForGrade = (student.history || []).filter(h => h && h.type === 'dbq');
+        const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map(h => getAdventureOverride(_notesStudentId(student), h.id)).find(ov => ov && ov.score);
+        const dbqTeacherGrade = dbqGradeEntry?.score || 'N/A';
+        const mathScaffoldSummary = _tdSummarizeMathAndScaffolds(student);
+        const mathAvgScore = mathScaffoldSummary.mathAvgScore !== null ? `${mathScaffoldSummary.mathAvgScore}%` : 'N/A';
+        const mathProblemsChecked = mathScaffoldSummary.mathProblemsChecked || 0;
+        const sentenceFramesCompletion = mathScaffoldSummary.scaffoldTotal > 0 ? `${mathScaffoldSummary.scaffoldAnswered}/${mathScaffoldSummary.scaffoldTotal} (${mathScaffoldSummary.scaffoldCompletionPct}%)` : 'N/A';
         let totalQuizScore = 0;
         let quizCount = 0;
         const quizzes = student.history.filter(h => h.type === 'quiz');
@@ -8768,7 +12802,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         // Registry-driven per-tool counts (extends with each new registry entry,
         // including externally-registered tools)
         const registryCounts = getTeacherMetricRegistry().map(entry => entry.count(student));
-        return [name, date, level, quizAvg, xp, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(',');
+        return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(',');
     });
     const csvContent = [headers.map(_dashCsvCell).join(","), ...rows].join("\r\n");
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -8897,6 +12931,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  <div className="h-4 w-px bg-slate-300 hidden sm:block"></div>
                                  <span className="text-xs font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full border border-purple-200 flex items-center gap-1">
                                     <MapIcon size={12} /> {t('dashboard.detail.adventure_badge', { level: getStudentLevel(selectedStudent.history) })}
+                                    {(() => {
+                                        const p = _tdGetStudentAdventurePortfolio(selectedStudent);
+                                        return p && p.hasRubricData && p.avgOverallScore !== null
+                                            ? <span className="ml-1 bg-white/80 text-indigo-800 px-1.5 py-0.5 rounded-full border border-purple-200">{p.avgOverallScore.toFixed(2)}/4 ({p.ratedTurnCount} tasks)</span>
+                                            : null;
+                                    })()}
                                  </span>
                                  <span className="text-xs font-bold bg-green-100 text-green-700 px-3 py-1 rounded-full border border-green-200 flex items-center gap-1">
                                     <CheckSquare size={12} /> {t('dashboard.detail.quiz_badge', { count: quizHistory.length })}
@@ -9097,14 +13137,108 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 </p>
                             )}
                             <div className="bg-slate-50 rounded-lg p-4 border border-slate-100 overflow-x-auto">
-                                <div
-                                    className="prose prose-sm max-w-none text-slate-700 leading-relaxed"
-                                    dangerouslySetInnerHTML={{
-                                        __html: generateResourceHTML
-                                            ? _tdSafeReportHtml(generateResourceHTML(item, true, selectedStudent.responses || {}))
-                                            : '<p>Error: Renderer not available.</p>',
-                                    }}
-                                />
+                                {_tdIsPlayableAdventureItem(item) ? (
+                                    <AdventureWritingReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        onExportPortfolio={() => handleExportStudentAdventurePortfolio(selectedStudent, item)}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'persona-reflection' ? (
+                                    <PersonaReflectionReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'socratic-checkin' ? (
+                                    <SocraticMasteryReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'dbq' ? (
+                                    <DbqReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'brainstorm' && Array.isArray(item.data) && item.data.some(x => x && (x.kind === 'discussion' || x.kind === 'jigsaw')) ? (
+                                    <ActivityReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'sentence-frames' ? (
+                                    <SentenceFramesReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'math' ? (
+                                    <MathWorkReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        mathCheckResults={selectedStudent.mathCheckResults || {}}
+                                        mathHintData={selectedStudent.mathHintData || {}}
+                                        mathAnswers={selectedStudent.mathStudentAnswers || selectedStudent.mathAnswers || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'concept-sort' ? (
+                                    <ConceptSortReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        gameCompletions={selectedStudent.gameCompletions || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : item && item.type === 'timeline' ? (
+                                    <TimelineReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
+                                ) : (
+                                    <div
+                                        className="prose prose-sm max-w-none text-slate-700 leading-relaxed"
+                                        dangerouslySetInnerHTML={{
+                                            __html: generateResourceHTML
+                                                ? _tdSafeReportHtml(generateResourceHTML(item, true, selectedStudent.responses || {}))
+                                                : '<p>Error: Renderer not available.</p>',
+                                        }}
+                                    />
+                                )}
                     </div>
                     <TeacherCommentThread
                         studentId={_notesStudentId(selectedStudent)}
@@ -9178,6 +13312,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                              const filteredStudents = getCurrentFilteredStudents();
                              const filteredCount = filteredStudents.length;
                              const filteredNotebookCount = filteredStudents.filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'))).length;
+                             const filteredAdventureCount = filteredStudents.filter(s => !!_tdGetStudentLatestAdventure(s)).length;
+                             const filteredPersonaCount = filteredStudents.filter(s => (s.history || []).some(h => h && h.type === 'persona-reflection')).length;
+                             const filteredSocraticCount = filteredStudents.filter(s => (s.history || []).some(h => h && h.type === 'socratic-checkin')).length;
+                             const filteredDbqCount = filteredStudents.filter(s => (s.history || []).some(h => h && h.type === 'dbq')).length;
                              if (filteredCount === 0) return null;
                              return (
                                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap bg-slate-50 border border-slate-200 rounded-xl p-2" data-help-key="dashboard_bulk_actions_toolbar">
@@ -9201,6 +13339,40 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                          title={filteredNotebookCount === 0 ? (t('dashboard.bulk.no_notebook_in_filter') || 'No filtered students have notebook entries') : (t('dashboard.bulk.export_notebooks_tooltip') || 'Export all filtered students\' notebooks as one PDF (cut-apart classroom set)')}
                                      ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.export_notebooks", "📓 Export notebooks (")}{filteredNotebookCount})</span><span className="sm:hidden">📓 PDF ({filteredNotebookCount})</span></button>
                                      <button type="button"
+                                         data-testid="teacher-bulk-export-notebooks-html"
+                                         onClick={handleBulkExportNotebooksHtml}
+                                         disabled={filteredNotebookCount === 0}
+                                         className="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         title={filteredNotebookCount === 0 ? 'No filtered students have notebook entries' : 'Export all filtered students\' study notebooks as a fast, offline-safe HTML study packet (CSP-hardened)'}
+                                     ><span className="hidden sm:inline">📄 Export Notebook HTML ({filteredNotebookCount})</span><span className="sm:hidden">📄 Notes HTML ({filteredNotebookCount})</span></button>
+                                     <button type="button"
+                                         onClick={handleBulkExportAdventurePortfolios}
+                                         disabled={filteredAdventureCount === 0}
+                                         className="text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         title={filteredAdventureCount === 0 ? 'No filtered students have Adventure sessions' : 'Export all filtered students\' Adventure writing portfolios as a printable HTML pack'}
+                                     ><span className="hidden sm:inline">🗺️ Export Adventure portfolios ({filteredAdventureCount})</span><span className="sm:hidden">🗺️ Portfolios ({filteredAdventureCount})</span></button>
+                                     <button type="button"
+                                         data-testid="teacher-bulk-export-persona-portfolios"
+                                         onClick={handleBulkExportPersonaPortfolios}
+                                         disabled={filteredPersonaCount === 0}
+                                         className="text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         title={filteredPersonaCount === 0 ? 'No filtered students have Persona reflections or Role Swaps' : 'Export all filtered students\' Persona inquiry portfolios as a printable HTML pack (private transcripts excluded)'}
+                                     ><span className="hidden sm:inline">🎭 Export Persona portfolios ({filteredPersonaCount})</span><span className="sm:hidden">🎭 Persona ({filteredPersonaCount})</span></button>
+                                     <button type="button"
+                                         data-testid="teacher-bulk-export-socratic-sheets"
+                                         onClick={handleBulkExportSocraticSheets}
+                                         disabled={filteredSocraticCount === 0}
+                                         className="text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         title={filteredSocraticCount === 0 ? 'No filtered students have submitted Socratic check-ins or offline study notes' : 'Export all filtered students\' Socratic Teach-Back check-ins and offline study notes as a printable HTML pack (private scratchpad chat excluded)'}
+                                     ><span className="hidden sm:inline">💬 Export Socratic sheets ({filteredSocraticCount})</span><span className="sm:hidden">💬 Socratic ({filteredSocraticCount})</span></button>
+                                     <button type="button"
+                                         data-testid="teacher-bulk-export-dbq-portfolios"
+                                         onClick={handleBulkExportDbqPortfolios}
+                                         disabled={filteredDbqCount === 0}
+                                         className="text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         title={filteredDbqCount === 0 ? 'No filtered students have DBQ submissions' : 'Export all filtered students\' DBQ synthesis portfolios as a printable HTML pack'}
+                                     ><span className="hidden sm:inline">📜 Export DBQ portfolios ({filteredDbqCount})</span><span className="sm:hidden">📜 DBQ ({filteredDbqCount})</span></button>
+                                     <button type="button"
                                          onClick={handleBulkGenerateFeedback}
                                          disabled={filteredNotebookCount === 0 || !!_teacherAiDoor(t)?.disabled}
                                          className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
@@ -9212,9 +13384,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          <div className="flex items-center gap-2 flex-wrap">
                              {[
                                  ["all", "👥 All", dashboardData.length],
+                                 ["adventure-writing", "✍️ Has Adventure Writing", dashboardData.filter(s => !!_tdGetStudentAdventurePortfolio(s)?.hasRubricData).length],
+                                 ["adventure-needs-support", "⚠️ Needs Adventure Support", dashboardData.filter(s => !!_tdGetStudentAdventurePortfolio(s)?.needsSupport).length],
                                  ["probes", "📊 Has Probes", dashboardData.filter(s => s.probeHistory && Object.keys(s.probeHistory).length > 0).length],
                                  ["surveys", "📝 Has Surveys", dashboardData.filter(s => _tdNormalizeSurveyList(s.surveyResponses).length > 0).length],
                                  ["notebook", "📓 Has Notebook", dashboardData.filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'))).length],
+                                 ["dbq", "📜 Has DBQ", dashboardData.filter(s => (s.history || []).some(h => h && h.type === 'dbq')).length],
                                  ["graded", "✅ Graded", dashboardData.filter(s => gradedIds.has(s.id)).length],
                                  ["ungraded", "⬜ Ungraded", dashboardData.filter(s => !gradedIds.has(s.id)).length],
                              ].map(([key, label, count]) => (
@@ -9276,13 +13451,64 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                      </span>
                                                  </td>
                                                  <td className="p-4">
-                                                     {level !== "N/A" ? (
-                                                         <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit">
-                                                             <MapIcon size={10} /> {_alloW2DT("teacher.ui.lvl", "Lvl")} {level}
-                                                         </span>
-                                                     ) : (
-                                                         <span className="text-slate-600 text-xs">-</span>
-                                                     )}
+                                                     <div className="flex flex-wrap items-center gap-1.5">
+                                                         {level !== "N/A" ? (
+                                                             <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit">
+                                                                 <MapIcon size={10} /> {_alloW2DT("teacher.ui.lvl", "Lvl")} {level}
+                                                             </span>
+                                                         ) : (
+                                                             <span className="text-slate-600 text-xs">-</span>
+                                                         )}
+                                                         {(() => {
+                                                             const advItem = _tdGetStudentLatestAdventure(student);
+                                                             const advPort = advItem ? _tdExtractAdventurePortfolio(advItem) : null;
+                                                             const advOv = advItem ? getAdventureOverride(_notesStudentId(student), advItem.id) : null;
+                                                             if (!advPort) return null;
+                                                             if (advPort.hasRubricData) {
+                                                                 return (
+                                                                     <span className={`text-xs px-2 py-1 rounded-full font-bold border w-fit ${advPort.needsSupport ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-indigo-50 text-indigo-800 border-indigo-200'}`} title={advPort.needsSupport ? `Needs writing support (AI avg ${advPort.avgOverallScore.toFixed(2)}/4 or evidence/originality alert)` : `AI Rubric Average across ${advPort.ratedTurnCount} graded turn(s)`}>
+                                                                         {advPort.needsSupport ? '⚠️ ' : '✍️ '}{advPort.avgOverallScore.toFixed(1)}/4{advPort.choiceEvaluatedCount > 0 ? ` · 🧭 ${advPort.choiceOptimalCount}/${advPort.choiceEvaluatedCount}` : ''}{advOv && advOv.score ? ` · ${advOv.score}` : ''}
+                                                                     </span>
+                                                                 );
+                                                             }
+                                                             if (advPort.choiceEvaluatedCount > 0) {
+                                                                 const pct = Math.round((advPort.choiceOptimalCount / advPort.choiceEvaluatedCount) * 100);
+                                                                 return (
+                                                                     <span data-testid="teacher-roster-mc-badge" className={`text-xs px-2 py-1 rounded-full font-bold border w-fit ${advPort.needsSupport ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-sky-50 text-sky-800 border-sky-200'}`} title={advPort.needsSupport ? `Needs conceptual support (${advPort.choiceMisconceptionCount} misconception traps triggered)` : `Multiple-Choice optimal rate (${pct}%) across ${advPort.choiceEvaluatedCount} decision(s)`}>
+                                                                         {advPort.needsSupport ? '⚠️ ' : '🧭 '}{advPort.choiceOptimalCount}/{advPort.choiceEvaluatedCount} optimal{advOv && advOv.score ? ` · ${advOv.score}` : ''}
+                                                                     </span>
+                                                                 );
+                                                             }
+                                                             return null;
+                                                         })()}
+                                                         {(() => {
+                                                             const pSum = _tdSummarizePersonaDeliverables(student.history || []);
+                                                             if (!pSum.reflectionCount && !pSum.roleSwapCount) return null;
+                                                             return (
+                                                                 <span data-testid="teacher-roster-persona-badge" className="text-xs px-2 py-1 rounded-full font-bold border bg-teal-50 text-teal-900 border-teal-200 w-fit" title="Submitted Persona Interview Reflections & Role Swaps (private chat transcripts stay local-only)">
+                                                                     🎭 {pSum.avgReflectionScore !== null ? `${pSum.avgReflectionScore}/100` : `${pSum.roleSwapCount} Role Swap`}{pSum.roleSwapCount > 0 && pSum.avgReflectionScore !== null ? ` · ${pSum.roleSwapCount} RS` : ''}
+                                                                 </span>
+                                                             );
+                                                         })()}
+                                                         {(() => {
+                                                             const sSum = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatHistory);
+                                                             if (!sSum.totalDeliverables) return null;
+                                                             return (
+                                                                 <span data-testid="teacher-roster-socratic-badge" className="text-xs px-2 py-1 rounded-full font-bold border bg-sky-50 text-sky-900 border-sky-200 w-fit" title="Submitted Socratic Teach-Back check-ins & offline study notes (private scratchpad chat stays local-only)">
+                                                                     💬 {sSum.avgScore !== null ? `${sSum.avgScore}/100` : `${sSum.offlineNoteCount} Note${sSum.offlineNoteCount === 1 ? '' : 's'}`}{sSum.checkInCount > 0 && sSum.offlineNoteCount > 0 ? ` · ${sSum.offlineNoteCount}N` : ''}
+                                                                 </span>
+                                                             );
+                                                         })()}
+                                                         {(() => {
+                                                             const dSum = _tdSummarizeDbqDeliverables(student);
+                                                             if (!dSum.dbqCount) return null;
+                                                             return (
+                                                                 <span data-testid="teacher-roster-dbq-badge" className="text-xs px-2 py-1 rounded-full font-bold border bg-amber-50 text-amber-900 border-amber-200 w-fit" title="DBQ Synthesis Essay score & deterministic document citation summary">
+                                                                     📜 {dSum.avgEssayScore !== null ? `${dSum.avgEssayScore.toFixed(1)}/4` : (dSum.draftedCount > 0 ? 'Drafted' : `${dSum.dbqCount} DBQ`)}{dSum.draftedCount > 0 ? ` · ${dSum.totalDocsCited}/${dSum.totalDocsPossible} docs` : ''}
+                                                                 </span>
+                                                             );
+                                                         })()}
+                                                     </div>
                                                  </td>
                                                  <td className="p-4 text-right">
                                                      <button type="button"
@@ -9341,7 +13567,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                                         <div className="bg-purple-500 h-full" style={{ width: `${Math.min(100, (analytics.avgAdventureLevel / 10) * 100)}%` }}></div>
                                     </div>
-                                    <p className="text-xs text-slate-600 mt-2 text-center">{t('dashboard.insights.adv_level_desc')}</p>
+                                    <p className="text-xs text-slate-600 mt-2 text-center">
+                                        {adventureWritingAnalytics && adventureWritingAnalytics.avgOverallRubric !== null
+                                            ? `Class Writing Rubric Avg: ${adventureWritingAnalytics.avgOverallRubric.toFixed(2)} / 4 (${adventureWritingAnalytics.studentsWithWriting} student${adventureWritingAnalytics.studentsWithWriting === 1 ? '' : 's'})`
+                                            : t('dashboard.insights.adv_level_desc')}
+                                    </p>
                                 </div>
                             </div>
                             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400">
@@ -9375,6 +13605,125 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                             </div>
                             {/* Cross-tool misconception / completion-gap detection (non-quiz tools) */}
                             <CrossToolMisconceptionsSection dashboardData={dashboardData} t={t} />
+
+                            {/* Class Adventure Writing & Rubric Insights */}
+                            <ClassAdventureWritingSection
+                                adventureWriting={adventureWritingAnalytics}
+                                onJumpToNeedsSupport={() => { setStudentFilter('adventure-needs-support'); setActiveTab('students'); }}
+                            />
+
+                            {/* Class Persona Inquiry Deliverables (privacy-safe: submitted reflections & Role Swaps only) */}
+                            {(() => {
+                                const allPersonaItems = (dashboardData || []).flatMap(s => Array.isArray(s?.history) ? s.history : []);
+                                const classPersona = _tdSummarizePersonaDeliverables(allPersonaItems);
+                                if (!classPersona.reflectionCount && !classPersona.roleSwapCount) return null;
+                                return (
+                                    <div data-testid="teacher-class-persona-insights" className="bg-white p-6 rounded-2xl shadow-sm border border-teal-300 space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <h3 className="text-lg font-bold text-slate-800">Persona Interview Reflections &amp; Role Swap</h3>
+                                                <p className="text-xs text-slate-600">Aggregated strictly from submitted reflections, summaries, and Role Swaps (private local transcripts are never uploaded).</p>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                                            <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3">
+                                                <div className="text-2xl font-black text-teal-900">{classPersona.avgReflectionScore !== null ? `${classPersona.avgReflectionScore}/100` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Avg Reflection ({classPersona.reflectionCount})</div>
+                                            </div>
+                                            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
+                                                <div className="text-2xl font-black text-indigo-900">{classPersona.evidenceRatePct !== null ? `${classPersona.evidenceRatePct}%` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Grounded Evidence Rate</div>
+                                            </div>
+                                            <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                                                <div className="text-2xl font-black text-amber-900">{classPersona.strongChoicePct !== null ? `${classPersona.strongChoicePct}%` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Strong Question Picks</div>
+                                            </div>
+                                            <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-3">
+                                                <div className="text-2xl font-black text-purple-900">{classPersona.roleSwapCount}</div>
+                                                <div className="text-xs font-bold text-slate-600">Role Swaps · {classPersona.revisedCount} Revised</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Class Socratic Tutor Mastery Check-Ins (privacy-safe: submitted Teach-Back checks & aggregate turn counts) */}
+                            {(() => {
+                                const allSocraticItems = (dashboardData || []).flatMap(s => Array.isArray(s?.history) ? s.history : []);
+                                const totalSocraticTurns = (dashboardData || []).reduce((sum, s) => sum + (_tdSummarizeSocraticDeliverables([], s?.socraticChatHistory).turnCount || 0), 0);
+                                const classSocratic = _tdSummarizeSocraticDeliverables(allSocraticItems, null);
+                                if (!classSocratic.totalDeliverables && !totalSocraticTurns) return null;
+                                return (
+                                    <div data-testid="teacher-class-socratic-insights" className="bg-white p-6 rounded-2xl shadow-sm border border-sky-300 space-y-4">
+                                        <div>
+                                            <h3 className="text-lg font-bold text-slate-800">Socratic Tutor Teach-Back &amp; Study Check-Ins</h3>
+                                            <p className="text-xs text-slate-600">Aggregated from learner-submitted Teach-Back check-ins, offline study notes, and aggregate turn counts (private scratchpad chat is never displayed).</p>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                                            <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3">
+                                                <div className="text-2xl font-black text-teal-900">{classSocratic.avgScore !== null ? `${classSocratic.avgScore}/100` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Avg Teach-Back ({classSocratic.checkInCount})</div>
+                                            </div>
+                                            <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3">
+                                                <div className="text-2xl font-black text-sky-900">{classSocratic.evidenceRatePct !== null ? `${classSocratic.evidenceRatePct}%` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Lesson Evidence Rate</div>
+                                            </div>
+                                            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
+                                                <div className="text-2xl font-black text-indigo-900">{totalSocraticTurns}</div>
+                                                <div className="text-xs font-bold text-slate-600">Tutoring Turns</div>
+                                            </div>
+                                            <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                                                <div className="text-2xl font-black text-amber-900">{classSocratic.offlineNoteCount}</div>
+                                                <div className="text-xs font-bold text-slate-600">Offline Notes · {classSocratic.revisedCount} Revised</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Class DBQ Synthesis & Evidence Insights */}
+                            {(() => {
+                                const summaries = (dashboardData || []).map(student => _tdSummarizeDbqDeliverables(student));
+                                const totalDbqs = summaries.reduce((sum, x) => sum + x.dbqCount, 0);
+                                if (!totalDbqs) return null;
+                                const totalDrafted = summaries.reduce((sum, x) => sum + x.draftedCount, 0);
+                                const totalScored = summaries.reduce((sum, x) => sum + x.scoredCount, 0);
+                                const weightedScoreSum = summaries.reduce((sum, x) => sum + (x.avgEssayScore !== null ? x.avgEssayScore * x.scoredCount : 0), 0);
+                                const classAvgEssay = totalScored > 0 ? (weightedScoreSum / totalScored).toFixed(1) : null;
+                                const totalCited = summaries.reduce((sum, x) => sum + x.totalDocsCited, 0);
+                                const avgDocsCited = totalDrafted > 0 ? (totalCited / totalDrafted).toFixed(1) : null;
+                                const totalRevised = summaries.reduce((sum, x) => sum + x.revisedCount, 0);
+                                const totalSelfAssessed = summaries.reduce((sum, x) => sum + x.selfAssessedCount, 0);
+                                const totalVerifiedQuotes = summaries.reduce((sum, x) => sum + x.verifiedQuotesCount, 0);
+                                const totalAccurate = summaries.reduce((sum, x) => sum + x.accurateEvidenceCount, 0);
+                                const totalFlagged = summaries.reduce((sum, x) => sum + x.flaggedEvidenceCount, 0);
+                                return (
+                                    <div data-testid="teacher-class-dbq-insights" className="bg-white p-6 rounded-2xl shadow-sm border border-amber-300 space-y-4">
+                                        <div>
+                                            <h3 className="text-lg font-bold text-slate-800">DBQ Synthesis &amp; Source Evidence</h3>
+                                            <p className="text-xs text-slate-600">Aggregated across {totalDbqs} DBQ assignment{totalDbqs === 1 ? '' : 's'} · deterministic quote checks &amp; UDL 0% conventions rubric estimates.</p>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                                            <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                                                <div className="text-2xl font-black text-amber-900">{classAvgEssay !== null ? `${classAvgEssay}/4` : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Avg Essay ({totalScored} scored)</div>
+                                            </div>
+                                            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3">
+                                                <div className="text-2xl font-black text-indigo-900">{avgDocsCited !== null ? avgDocsCited : '—'}</div>
+                                                <div className="text-xs font-bold text-slate-600">Avg Docs Cited ({totalVerifiedQuotes} quotes)</div>
+                                            </div>
+                                            <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                                                <div className="text-2xl font-black text-emerald-900">{totalAccurate}</div>
+                                                <div className="text-xs font-bold text-slate-600">Accurate Checks · {totalFlagged} Flagged</div>
+                                            </div>
+                                            <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3">
+                                                <div className="text-2xl font-black text-sky-900">{totalRevised}</div>
+                                                <div className="text-xs font-bold text-slate-600">Revised · {totalSelfAssessed} Self-Assessed</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                             {/* Class Notebook Activity — note-taking + anchor-chart aggregated across roster */}
                             <ClassNotebookSection dashboardData={dashboardData} callGemini={callGemini} addToast={addToast} t={t} />
@@ -9967,4 +14316,21 @@ window.AlloModules.EscapeRoomTeacherControls  = EscapeRoomTeacherControls;
 window.AlloModules.TeacherLiveQuizControls    = TeacherLiveQuizControls;
 window.AlloModules.LongitudinalProgressChart  = LongitudinalProgressChart;
 window.AlloModules.LearnerProgressView        = LearnerProgressView;
+window.AlloModules.AdventureWritingReviewCard = AdventureWritingReviewCard;
+window.AlloModules.PersonaReflectionReviewCard = PersonaReflectionReviewCard;
+window.AlloModules.SocraticMasteryReviewCard = SocraticMasteryReviewCard;
+window.AlloModules.DbqReviewCard = DbqReviewCard;
+window.AlloModules.ActivityReviewCard = ActivityReviewCard;
+window.AlloModules.SentenceFramesReviewCard = SentenceFramesReviewCard;
+window.AlloModules.MathWorkReviewCard = MathWorkReviewCard;
+window.AlloModules.ConceptSortReviewCard = ConceptSortReviewCard;
+window.AlloModules.TimelineReviewCard = TimelineReviewCard;
+window.AlloModules.ClassAdventureWritingSection = ClassAdventureWritingSection;
+window.AlloModules.TeacherAdventureWritingInternals = {
+  extractPortfolio: _tdExtractAdventurePortfolio,
+  aggregateClass: _tdAggregateClassAdventureWriting,
+  calculateAnalyticsMetrics: calculateAnalyticsMetrics,
+  renderClassReportHtml: _tdRenderClassAdventureWritingReportHtml,
+  summarizeMathAndScaffolds: _tdSummarizeMathAndScaffolds
+};
 window.AlloModules.TeacherDashboard           = TeacherDashboard;

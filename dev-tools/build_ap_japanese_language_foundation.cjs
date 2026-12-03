@@ -26,6 +26,7 @@ const { buildJapaneseStudyLayers } = require('./ap_japanese_language_study_layer
 const { JAPANESE_ITEMS_U1_U2 } = require('./ap_japanese_language_items_u1_u2.cjs');
 const { JAPANESE_ITEMS_U3_U4 } = require('./ap_japanese_language_items_u3_u4.cjs');
 const { JAPANESE_ITEMS_U5_U6 } = require('./ap_japanese_language_items_u5_u6.cjs');
+const { JAPANESE_ITEMS_WAVE10 } = require('./ap_japanese_language_items_wave10.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-japanese-language-foundation-pilot';
@@ -223,9 +224,10 @@ function main() {
     ...JAPANESE_ITEMS_U1_U2,
     ...JAPANESE_ITEMS_U3_U4,
     ...JAPANESE_ITEMS_U5_U6,
+    ...JAPANESE_ITEMS_WAVE10,
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 AP Japanese items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP Japanese items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];

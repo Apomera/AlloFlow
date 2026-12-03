@@ -52,6 +52,62 @@ function _safeTimelineImageSrc(url) {
   }
   return '';
 }
+function _tlEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function timelineAuditReasoning(reasoningText, items) {
+  const text = String(reasoningText || '').trim();
+  const lower = text.toLowerCase();
+  const words = text ? text.split(/\s+/).filter(Boolean) : [];
+  const list = Array.isArray(items) ? items.filter(it => it && typeof it === 'object') : [];
+  const matchedSteps = [];
+  list.forEach((it, idx) => {
+    const dateStr = String(it.date || '').trim();
+    const eventStr = String(it.event || '').trim();
+    const dateHit = dateStr.length >= 3 && lower.includes(dateStr.toLowerCase());
+    const eventTokens = eventStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5);
+    const uniqueEventTokens = [...new Set(eventTokens)];
+    const eventHit = eventStr.length >= 5 && lower.includes(eventStr.toLowerCase()) || uniqueEventTokens.length >= 2 && uniqueEventTokens.filter(w => lower.includes(w)).length >= 2;
+    if (dateHit || eventHit) {
+      matchedSteps.push({
+        index: idx + 1,
+        label: dateStr || eventStr.slice(0, 40)
+      });
+    }
+  });
+  const hasCausalOrOrderReasoning = /\b(first|next|then|after|before|finally|because|led\s+to|leads\s+to|caused|causes|resulted\s+in|as\s+a\s+result|therefore|triggered|depends\s+on|sequence|order)\b/i.test(text);
+  return {
+    wordCount: words.length,
+    matchedSteps,
+    totalSteps: list.length,
+    hasCausalOrOrderReasoning
+  };
+}
+function timelineBuildPortfolioHtml(opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const items = Array.isArray(cfg.items) ? cfg.items.filter(it => it && typeof it === 'object') : [];
+  const reasoningText = String(cfg.reasoningText || '').trim();
+  const audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : timelineAuditReasoning(reasoningText, items);
+  const title = String(cfg.title || 'Timeline Sequence Portfolio');
+  const progressionLabel = String(cfg.progressionLabel || '').trim();
+  const studentName = String(cfg.studentName || '').trim();
+  const includeOrderedKey = cfg.includeOrderedKey === true;
+  const teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  const esc = _tlEscapeHtml;
+  let exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>` : '';
+  const sequenceHtml = includeOrderedKey && items.length ? `<section class="card"><h2>Reference Sequence (${items.length} steps)</h2><ol>${items.map(it => `<li><strong>${esc(it.date || '')}:</strong> ${esc(it.event || '')}</li>`).join('')}</ol></section>` : `<section class="card"><h2>Sequence Summary</h2><p><strong>Total Steps:</strong> ${items.length}${progressionLabel ? ' &bull; <strong>Ordered by:</strong> ' + esc(progressionLabel) : ''}</p><p class="muted">Reference order is withheld in student exports so you can practice sequencing without spoilers.</p></section>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:12px;border-radius:6px}.pill{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}.muted{color:#64748b;font-size:12px}ol{padding-left:20px}li{margin-bottom:6px;font-size:13px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style></head><body><header><h1>&#128338; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header>${overrideHtml}<section class="card"><h2>Student Order &amp; Causation Reasoning</h2><div class="reasoning">${reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)'}</div><p style="margin-top:8px"><span class="pill">${audit.wordCount} words</span> <span class="pill">${audit.hasCausalOrOrderReasoning ? '&#10003; Order / cause-effect reasoning included' : 'Tip: Explain how one step leads to the next'}</span></p></section>${sequenceHtml}<footer>Generated by AlloFlow Timeline &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+}
 
 // Lazy Lucide icon resolution from window.AlloIcons (populated by
 // host at AlloFlowANTI.txt:4930). Avoids threading 16 icon
@@ -88,6 +144,8 @@ function TimelineView(props) {
   const [revealedSteps, setRevealedSteps] = React.useState(() => new Set());
   const [speakingSequence, setSpeakingSequence] = React.useState(false);
   const [timelineActionNotice, setTimelineActionNotice] = React.useState('');
+  const [timelineReasoningOpen, setTimelineReasoningOpen] = React.useState(false);
+  const [localTimelineReasoning, setLocalTimelineReasoning] = React.useState('');
   const announceTimeline = msg => {
     const clean = String(msg || '').trim();
     if (!clean) return;
@@ -454,15 +512,65 @@ function TimelineView(props) {
   };
   var timelineModeDef = !Array.isArray(generatedContent?.data) && generatedContent?.data?.mode && TIMELINE_MODE_DEFINITIONS && Object.prototype.hasOwnProperty.call(TIMELINE_MODE_DEFINITIONS, generatedContent.data.mode) ? TIMELINE_MODE_DEFINITIONS[generatedContent.data.mode] : null;
   var timelineProgressionLabel = !Array.isArray(generatedContent?.data) && generatedContent?.data?.progressionLabel ? String(generatedContent.data.progressionLabel) : '';
+  var timelineResId = generatedContent && generatedContent.id;
+  var tlOwnResp = props.studentResponses && typeof props.studentResponses === 'object' && timelineResId != null && Object.prototype.hasOwnProperty.call(props.studentResponses, timelineResId) ? props.studentResponses[timelineResId] : null;
+  var timelineStudentReasoning = tlOwnResp && typeof tlOwnResp.reasoning === 'string' ? tlOwnResp.reasoning : localTimelineReasoning;
+  var updateTimelineReasoning = function (val) {
+    var nextVal = String(val || '').slice(0, 2000);
+    setLocalTimelineReasoning(nextVal);
+    if (typeof props.handleStudentInput === 'function' && timelineResId != null) {
+      props.handleStudentInput(timelineResId, 'reasoning', nextVal);
+    }
+  };
+  var timelineReasoningAudit = timelineAuditReasoning(timelineStudentReasoning, timelineItems);
+  var downloadTimelinePortfolio = function () {
+    if (!timelineStudentReasoning.trim()) return;
+    var html = timelineBuildPortfolioHtml({
+      studentName: props.studentName || '',
+      title: generatedContent?.title || _timelineReviewLabel(t, 'timeline.default_title', 'Timeline'),
+      progressionLabel: timelineProgressionLabel,
+      items: timelineItems,
+      reasoningText: timelineStudentReasoning,
+      audit: timelineReasoningAudit,
+      includeOrderedKey: false
+    });
+    var slug = String(generatedContent?.title || 'timeline').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'timeline';
+    var blob = new Blob([html], {
+      type: 'text/html;charset=utf-8'
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'timeline-portfolio-' + slug + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    }, 1000);
+  };
   var timelineAllRevealed = timelineItems.length > 0 && timelineItems.every(function (_, idx) {
     return revealedSteps.has(idx);
   });
   var hasTimelineImages = timelineItems.some(function (it) {
     return Boolean(it && _safeTimelineImageSrc(it.image));
   });
+  var visibleStepSpeech = function (item, idx) {
+    var isRevealed = revealedSteps.has(idx);
+    if (studyMaskMode === 'labels' && !isRevealed) {
+      return String(item && item.event || '').replace(/\s+/g, ' ').trim();
+    }
+    if (studyMaskMode === 'events' && !isRevealed) {
+      return String(item && item.date || '').replace(/\s+/g, ' ').trim();
+    }
+    return [item && item.date, item && item.event].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
+  };
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
     "data-timeline-view": "true",
+    "data-help-key": "timeline_workspace",
     className: "space-y-6"
   }, /*#__PURE__*/React.createElement("style", null, '[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] button:focus-visible,[data-timeline-view="true"] input:focus-visible,[data-timeline-view="true"] summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] summary,[data-timeline-view="true"] label{touch-action:manipulation;box-sizing:border-box}.theme-contrast [data-timeline-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(max-width:639px){[data-timeline-move-controls]{flex-direction:row;margin-top:0}[data-timeline-fields]{flex-basis:100%;order:1}}@media(forced-colors:active){[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] summary{border-color:ButtonText!important}}@media(prefers-reduced-motion:reduce){[data-timeline-view="true"] *{animation:none!important;transition:none!important}}'), /*#__PURE__*/React.createElement("div", {
     role: "status",
@@ -562,8 +670,9 @@ function TimelineView(props) {
     "aria-pressed": speakingSequence,
     onClick: function () {
       var allSpoken = timelineItems.map(function (it, i) {
-        return i + 1 + '. ' + [it.date, it.event].filter(Boolean).join(': ');
-      }).join('. ');
+        var part = visibleStepSpeech(it, i);
+        return part ? i + 1 + '. ' + part : '';
+      }).filter(Boolean).join('. ');
       speakTimelineText(allSpoken, true);
     },
     className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingSequence ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-50'}`
@@ -626,7 +735,7 @@ function TimelineView(props) {
   }), t('timeline.validation.issues_header', {
     count: generatedContent.data.validationIssues.length
   }) || `${generatedContent.data.validationIssues.length} structural issue(s) detected`), /*#__PURE__*/React.createElement("ul", {
-    className: "mt-2 text-[12px] text-amber-900 list-disc list-inside space-y-1"
+    className: "mt-2 text-xs text-amber-900 list-disc list-inside space-y-1"
   }, generatedContent.data.validationIssues.filter(iss => iss && typeof iss === 'object').map((iss, i) => /*#__PURE__*/React.createElement("li", {
     key: i
   }, iss.message)))), /*#__PURE__*/React.createElement("button", {
@@ -688,11 +797,14 @@ function TimelineView(props) {
   }) : /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "🔍"), isVerifyingTimeline ? _timelineReviewLabel(t, 'timeline.ai_review.running', 'Running AI review') : _timelineReviewLabel(t, 'timeline.ai_review.action', 'Run AI review'))), /*#__PURE__*/React.createElement("div", {
-    className: "relative pl-12 sm:pl-16 border-l-2 border-indigo-200 space-y-8 my-8"
+    className: "my-6"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "absolute left-[-7px] top-0 font-black text-indigo-700 text-xs uppercase tracking-widest -translate-y-full"
+    "data-timeline-axis-header": "true",
+    className: "mb-3 flex flex-wrap items-center gap-2"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-black text-indigo-700 text-xs uppercase tracking-widest"
   }, t('timeline.start_marker')), !Array.isArray(generatedContent?.data) && generatedContent?.data?.progressionLabel && /*#__PURE__*/React.createElement("div", {
-    className: "absolute left-4 top-[-24px] flex items-center gap-2"
+    className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md"
   }, /*#__PURE__*/React.createElement("span", {
@@ -719,7 +831,9 @@ function TimelineView(props) {
     value: modeKey
   }, def?.label || modeKey)), /*#__PURE__*/React.createElement("option", {
     value: "auto"
-  }, t('timeline.settings.mode_auto') || '✨ Auto-detect'))))), /*#__PURE__*/React.createElement("div", {
+  }, t('timeline.settings.mode_auto') || '✨ Auto-detect')))))), /*#__PURE__*/React.createElement("div", {
+    className: "relative pl-12 sm:pl-16 border-l-2 border-indigo-200 space-y-8"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "absolute left-[-5px] bottom-[-10px] w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[12px] border-t-indigo-200"
   }), isEditingTimeline ? /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
@@ -1063,10 +1177,9 @@ function TimelineView(props) {
       type: "button",
       "data-timeline-listen": idx,
       onClick: () => {
-        const spoken = [item.date, item.event].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
-        speakTimelineText(spoken, false);
+        speakTimelineText(visibleStepSpeech(item, idx), false);
       },
-      "aria-label": (t('common.listen') || 'Listen') + (item.date ? ': ' + item.date : ''),
+      "aria-label": (t('common.listen') || 'Listen') + (studyMaskMode === 'labels' && !revealedSteps.has(idx) ? ': ' + timelinePositionLabel(idx) : item.date ? ': ' + item.date : ''),
       title: t('a11y.read_aloud') || 'Listen',
       className: "shrink-0 min-h-11 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, /*#__PURE__*/React.createElement("span", {
@@ -1172,7 +1285,59 @@ function TimelineView(props) {
     className: "min-h-11 px-4 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-800 text-sm font-bold hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "🔊 "), _timelineReviewLabel(t, 'timeline.listen_instructions', 'Listen to instructions')))))), isTimelineGame && (typeof TimelineGame === 'function' || !!TimelineGame && typeof TimelineGame === 'object') && (typeof ErrorBoundary === 'function' ? /*#__PURE__*/React.createElement(ErrorBoundary, {
+  }, "🔊 "), _timelineReviewLabel(t, 'timeline.listen_instructions', 'Listen to instructions')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-timeline-reasoning-toggle": true,
+    "aria-expanded": timelineReasoningOpen,
+    "aria-controls": "timeline-reasoning-panel",
+    onClick: () => setTimelineReasoningOpen(v => !v),
+    className: `min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${timelineReasoningOpen ? 'border-indigo-400 bg-indigo-100 text-indigo-950 hover:bg-indigo-200/80' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`
+  }, timelineReasoningOpen ? _timelineReviewLabel(t, 'timeline.hide_reasoning', 'Hide sequence notes') : _timelineReviewLabel(t, 'timeline.explain_reasoning', 'Explain the sequence'))), timelineReasoningOpen && /*#__PURE__*/React.createElement("div", {
+    id: "timeline-reasoning-panel",
+    "data-timeline-reasoning": true,
+    className: "w-full max-w-xl mt-5 text-left bg-white rounded-xl border border-indigo-200 p-4 shadow-sm space-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "timeline-reasoning-input",
+    className: "block text-xs font-bold text-indigo-900 uppercase tracking-wider"
+  }, _timelineReviewLabel(t, 'timeline.reasoning_label', 'Why do these steps happen in this order?')), timelineStudentReasoning.trim().length > 0 && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "data-timeline-reasoning-saved": "true",
+    className: "text-xs font-semibold text-emerald-700"
+  }, "✓ ", _timelineReviewLabel(t, 'common.saved_on_device', 'Saved on this device'))), /*#__PURE__*/React.createElement("textarea", {
+    id: "timeline-reasoning-input",
+    rows: 3,
+    maxLength: 2000,
+    value: timelineStudentReasoning,
+    onChange: e => updateTimelineReasoning(e.target.value),
+    placeholder: _timelineReviewLabel(t, 'timeline.reasoning_placeholder', 'Explain how earlier events or steps cause or lead into later ones...'),
+    className: "w-full text-sm border border-slate-300 rounded-lg p-2.5 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }), timelineStudentReasoning.trim().length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-timeline-reasoning-audit": true,
+    className: "flex flex-wrap items-center gap-1.5 text-xs"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 font-bold text-indigo-900"
+  }, timelineReasoningAudit.matchedSteps.length, "/", timelineReasoningAudit.totalSteps, " ", _timelineReviewLabel(t, 'timeline.steps_referenced', 'steps referenced')), timelineReasoningAudit.hasCausalOrOrderReasoning && /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-900"
+  }, "✓ ", _timelineReviewLabel(t, 'timeline.causal_detected', 'Cause/order link included')), /*#__PURE__*/React.createElement("span", {
+    className: "text-slate-600"
+  }, _timelineReviewLabel(t, 'timeline.udl_note', 'UDL: ideas only (0% spelling penalty)'))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2"
+  }, typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
+    t,
+    language: leveledTextLanguage,
+    onTranscript: spoken => {
+      var sep = timelineStudentReasoning && !/\s$/.test(timelineStudentReasoning) ? ' ' : '';
+      updateTimelineReasoning(timelineStudentReasoning + sep + spoken);
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-timeline-download-portfolio": true,
+    disabled: !timelineStudentReasoning.trim(),
+    onClick: downloadTimelinePortfolio,
+    className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "📄 ", _timelineReviewLabel(t, 'timeline.download_portfolio', 'Download Timeline Portfolio (HTML)')))))))), isTimelineGame && (typeof TimelineGame === 'function' || !!TimelineGame && typeof TimelineGame === 'object') && (typeof ErrorBoundary === 'function' ? /*#__PURE__*/React.createElement(ErrorBoundary, {
     fallbackMessage: _timelineReviewLabel(t, 'timeline.game_error', 'Sequence Game encountered an error.')
   }, /*#__PURE__*/React.createElement(TimelineGame, {
     data: generatedContent?.data,
@@ -1192,6 +1357,10 @@ function TimelineView(props) {
     initialImageSize: timelineImageSize
   })));
 }
+TimelineView.helpers = {
+  timelineAuditReasoning: timelineAuditReasoning,
+  timelineBuildPortfolioHtml: timelineBuildPortfolioHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.TimelineView = TimelineView;

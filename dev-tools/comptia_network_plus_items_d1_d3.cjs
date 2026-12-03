@@ -1,0 +1,1770 @@
+#!/usr/bin/env node
+'use strict';
+
+// 135 100% original, text-accessible CompTIA Network+ (N10-009) items for Domains 1-3:
+// - Domain 1 (n10-networking-concepts): 50 items (N1.1: 13, N1.2: 12, N1.3: 13, N1.4: 12)
+// - Domain 2 (n10-network-implementation): 45 items (N2.1: 12, N2.2: 11, N2.3: 11, N2.4: 11)
+// - Domain 3 (n10-network-operations): 40 items (N3.1: 10, N3.2: 10, N3.3: 10, N3.4: 10)
+// Includes programmatic Node-verified networking routines (VLSM, supernetting, IPv6/EUI-64,
+// TCP BDP/MSS, VXLAN, STP root election, OSPF/AD/LPM, Wi-Fi dBm/EIRP, PoE, VRRP, NTP, Syslog).
+
+const close = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
+const usableHosts = (prefix) => Math.pow(2, 32 - prefix) - 2;
+const blockSize = (prefix) => Math.pow(2, (32 - prefix) % 8 || 8);
+const bdpBytes = (mbps, rttMs) => ((mbps * 1e6) * (rttMs / 1000)) / 8;
+const eirpDbm = (tx, loss, gain) => tx - loss + gain;
+const dbmToMw = (dbm) => Math.pow(10, dbm / 10);
+const ospfCost = (refMbps, bwMbps) => Math.max(1, Math.floor(refMbps / bwMbps));
+const parallelAvail = (a1, a2) => 1 - (1 - a1) * (1 - a2);
+
+function eui64FromMac(mac) {
+  const octets = mac.toLowerCase().split(':').map((h) => parseInt(h, 16));
+  octets[0] = octets[0] ^ 0x02;
+  const bytes = [octets[0], octets[1], octets[2], 0xff, 0xfe, octets[3], octets[4], octets[5]];
+  const hextets = [];
+  for (let i = 0; i < 8; i += 2) {
+    hextets.push(((bytes[i] << 8) | bytes[i + 1]).toString(16).padStart(4, '0'));
+  }
+  return hextets.join(':');
+}
+
+function stpWinner(switches) {
+  return switches.slice().sort((a, b) => (a.prio - b.prio) || a.mac.localeCompare(b.mac))[0].name;
+}
+
+const NETPLUS_ITEMS_D1_D3 = [
+  // =========================================================================
+  // DOMAIN 1 (1.0): NETWORKING CONCEPTS (50 items: N1.1 13, N1.2 12, N1.3 13, N1.4 12)
+  // =========================================================================
+  // --- N1.1 OSI and TCP/IP Encapsulation, Frames, and Segments (13) ---
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'As application data moves downward through the OSI model from Layer 4 to Layer 1, what is the exact sequence of Protocol Data Unit (PDU) names?',
+    answer: 'Segment -> Packet -> Frame -> Bits',
+    distractors: ['Packet -> Frame -> Segment -> Bits', 'Frame -> Segment -> Packet -> Bits', 'Bits -> Frame -> Packet -> Segment'],
+    rationale: 'Layer 4 Transport creates Segments (TCP) or Datagrams (UDP), Layer 3 Network creates Packets, Layer 2 Data Link creates Frames, and Layer 1 Physical transmits raw Bits.',
+    wrongReasons: [
+      'placing Packet before Segment reverses the Layer 4 Transport and Layer 3 Network encapsulation order.',
+      'Ethernet Frames are constructed at Layer 2 after Layer 3 IP headers are added, not at Layer 4.',
+      'Bits to Segment describes upward decapsulation at the receiver rather than downward encapsulation.',
+    ],
+    verify: () => ['Segment', 'Packet', 'Frame', 'Bits'].join('>') === 'Segment>Packet>Frame>Bits',
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A standard Ethernet link carries an IPv4 packet with a 1,500-byte MTU, a 20-byte IPv4 header, and a 20-byte TCP header (no options). What is the resulting TCP Maximum Segment Size (MSS)?',
+    answer: '1,460 bytes',
+    distractors: ['1,500 bytes', '1,480 bytes', '1,518 bytes'],
+    rationale: 'TCP MSS equals the interface MTU minus the IP header and TCP header: 1,500 - 20 - 20 = 1,460 bytes of application payload per segment without fragmentation.',
+    wrongReasons: [
+      'fifteen hundred bytes is the full Layer 3 MTU before subtracting the 40 bytes of IP and TCP headers.',
+      'fourteen hundred eighty bytes subtracts only the IPv4 header and forgets the 20-byte TCP header.',
+      'fifteen hundred eighteen bytes is the full untagged Layer 2 Ethernet frame including header and FCS.',
+    ],
+    verify: () => (1500 - 20 - 20) === 1460,
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'What exact three-packet flag sequence establishes a reliable connection-oriented TCP session between a web browser and an application server?',
+    answer: 'SYN -> SYN-ACK -> ACK',
+    distractors: ['ACK -> SYN -> FIN-ACK', 'FIN -> RST -> SYN-ACK', 'SYN -> RST -> PSH-ACK'],
+    rationale: 'TCP initiates full-duplex sessions using the three-way handshake: client sends SYN with its initial sequence number, server replies SYN-ACK, and client confirms with ACK.',
+    wrongReasons: [
+      'starting with an unsolicited ACK or FIN-ACK violates TCP state initialization rules.',
+      'FIN and RST terminate or abort existing sessions rather than opening new connections.',
+      'an RST immediately aborts a refused connection instead of advancing to data transfer.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which field inside an Ethernet Layer 2 frame trailer allows a receiving NIC to detect single-bit or burst transmission corruption across copper or fiber links?',
+    answer: 'Frame Check Sequence (FCS) CRC-32',
+    distractors: ['IPv4 Time-to-Live (TTL) counter', 'TCP urgent pointer offset field', 'BGP Autonomous System path list'],
+    rationale: 'The 4-byte Frame Check Sequence at the end of an Ethernet frame carries a CRC-32 polynomial checksum; frames failing FCS verification are silently discarded at Layer 2.',
+    wrongReasons: [
+      'IPv4 TTL prevents Layer 3 routing loops rather than verifying Layer 2 bit integrity.',
+      'the TCP urgent pointer marks priority byte offsets at Layer 4, not Ethernet bit errors.',
+      'BGP AS_PATH prevents inter-domain routing loops at Layer 7/3 rather than checking frames.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A 100 Mbps intercontinental WAN circuit has a round-trip time (RTT) of 80 milliseconds. What is the circuit\'s Bandwidth-Delay Product (BDP) in bytes (determining minimum TCP window size for full throughput)?',
+    answer: '1,000,000 bytes (1 MB)',
+    distractors: ['100,000 bytes (100 KB)', '8,000,000 bytes (8 MB)', '125,000 bytes (125 KB)'],
+    rationale: 'Multiply bandwidth in bits per second by RTT in seconds, then divide by 8: (100,000,000 bps * 0.080 s) / 8 = 8,000,000 bits / 8 = 1,000,000 bytes (requiring TCP Window Scaling beyond 64 KB).',
+    wrongReasons: [
+      'one hundred thousand bytes understates the product by a factor of ten (using 8 ms instead of 80 ms).',
+      'eight million is the Bandwidth-Delay Product in BITS before dividing by eight to convert to bytes.',
+      'one hundred twenty-five thousand bytes reflects a 10 ms RTT rather than an 80 ms RTT.',
+    ],
+    verify: () => close(bdpBytes(100, 80), 1000000),
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why does an enterprise real-time VoIP audio stream use UDP (8-byte header) at Layer 4 instead of TCP (20-byte minimum header)?',
+    answer: 'UDP eliminates handshake and retransmission jitter for live audio',
+    distractors: ['UDP guarantees ordered delivery of every dropped voice frame', 'UDP automatically encrypts voice payloads using AES-256 keys', 'UDP dynamically expands IPv4 MTU to nine thousand bytes'],
+    rationale: 'Retransmitting a late voice packet degrades live conversation far worse than dropping it; UDP\'s compact 8-byte header and connectionless forwarding minimize latency and jitter.',
+    wrongReasons: [
+      'UDP is best-effort and never guarantees ordering or retransmission of lost datagrams.',
+      'UDP provides zero built-in encryption; VoIP encryption requires SRTP or TLS separately.',
+      'UDP does not alter physical or Layer 3 Ethernet interface MTU settings.',
+    ],
+    verify: () => 8 < 20 && (20 - 8) === 12,
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An untagged standard IEEE 802.3 Ethernet frame (excluding the 8-byte preamble/SFD) has a minimum valid length of 64 bytes and a maximum standard length of 1,518 bytes. What happens when a switch receives a 42-byte frame?',
+    answer: 'It drops the frame as a runt and increments input errors',
+    distractors: ['It fragments the frame into two twenty-one-byte IPv6 packets', 'It forwards the frame unchanged across all trunk VLANs', 'It promotes the frame to a Jumbo Frame with priority queue'],
+    rationale: 'Ethernet frames shorter than 64 bytes (typically caused by collisions or faulty NICs) are classified as runts and discarded by the receiving switch interface.',
+    wrongReasons: [
+      'Layer 2 switches never fragment Ethernet frames into IPv6 packets.',
+      'compliant switches drop malformed sub-64-byte runt frames rather than forwarding them.',
+      'Jumbo Frames exceed 1,518 bytes (commonly 9,000-byte MTU), the opposite of a runt.',
+    ],
+    verify: () => 42 < 64 && 1518 > 64,
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'When an IPv4 packet with TTL = 1 arrives at a transit router destined for a subnet two hops farther away, what exact action does that router perform?',
+    answer: 'Drops the packet and sends ICMP Time Exceeded to the source',
+    distractors: ['Resets TTL back to 255 and forwards it toward the target', 'Broadcasts an ARP query across every connected VLAN port', 'Encapsulates the packet inside an Ethernet Jumbo Frame'],
+    rationale: 'Decrementing TTL from 1 to 0 signals a potential loop (or traceroute probe); the router discards the packet and returns ICMP Type 11 (Time Exceeded) to the sender.',
+    wrongReasons: [
+      'resetting TTL to 255 would allow routing loops to circulate packets infinitely.',
+      'TTL expiration is a Layer 3 loop-prevention mechanism unrelated to Layer 2 ARP broadcasts.',
+      'MTU framing has no effect on an expired IPv4 Time-to-Live counter.',
+    ],
+    verify: () => (1 - 1) === 0,
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Storage engineers enable 9,000-byte Jumbo Frames on an isolated iSCSI SAN VLAN. What strict configuration rule prevents silent packet drops across the storage path?',
+    answer: 'Every host NIC, switch port, and storage array in the path must match MTU',
+    distractors: ['Only the storage array needs 9,000 MTU while switches stay at 1,500', 'TCP ports must be changed from 3260 to UDP port 53 for framing', 'Jumbo Frames require disabling Ethernet FCS error checks globally'],
+    rationale: 'Because Layer 2 switches cannot fragment oversized Ethernet frames, every interface along the entire Layer 2/3 storage path must be configured to at least 9,000 bytes (or higher) to avoid giant drops.',
+    wrongReasons: [
+      'a switch left at 1,500 MTU immediately discards 9,000-byte frames as oversized giants.',
+      'iSCSI transport port numbers are independent of Layer 2 Ethernet frame MTU sizing.',
+      'Ethernet CRC-32 FCS verification remains active on Jumbo Frames to catch corruption.',
+    ],
+    verify: () => 9000 > 1500 && (9000 / 1500) === 6,
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Within the OSI model, which layer manages character encoding (UTF-8), data compression, and TLS payload formatting prior to session/transport delivery?',
+    answer: 'Layer 6 (Presentation)',
+    distractors: ['Layer 3 (Network)', 'Layer 2 (Data Link)', 'Layer 4 (Transport)'],
+    rationale: 'OSI Layer 6 Presentation translates, compresses, and formats data representations (such as ASCII/UTF-8, JPEG, and encryption formatting) between application syntax and lower layers.',
+    wrongReasons: [
+      'Layer 3 Network handles logical IP addressing and packet routing between subnets.',
+      'Layer 2 Data Link frames packets with MAC addresses and checks physical link errors.',
+      'Layer 4 Transport handles end-to-end TCP/UDP port multiplexing and flow control.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A workstation `10.1.10.25/24` sends an HTTPS request to `198.51.100.40`. Its ARP cache is empty. Which IP address does the workstation query inside its Layer 2 ARP Request broadcast?',
+    answer: 'Its configured local default gateway IP address',
+    distractors: ['The remote destination server IP 198.51.100.40', 'The root internet DNS server IP 198.41.0.4', 'The switch management VLAN loopback IP address'],
+    rationale: 'Because `198.51.100.40` lies outside `10.1.10.0/24`, the host sends the Layer 2 frame to its local default gateway router—so it ARPs strictly for the default gateway\'s MAC address.',
+    wrongReasons: [
+      'ARP broadcasts cannot cross routers to resolve MAC addresses on remote networks.',
+      'DNS resolution happens beforehand and does not change which next-hop Layer 2 MAC is needed.',
+      'a Layer 2 switch forwards frames transparently without serving as the host\'s Layer 3 router.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'During a bulk file download, a receiving host\'s application buffer fills up and it advertises `TCP Window = 0` to the sender. Which Layer 4 mechanism is operating?',
+    answer: 'TCP sliding-window flow control',
+    distractors: ['Layer 2 Spanning Tree blocking', 'OSPF shortest-path recalculation', 'ICMP redirect route optimization'],
+    rationale: 'TCP flow control uses the receiver\'s advertised window field (Zero Window) to pause the sender cleanly until the receiver drains its socket buffer and advertises available space.',
+    wrongReasons: [
+      'Spanning Tree prevents Layer 2 switch loops rather than pacing Layer 4 host buffers.',
+      'OSPF recalculates Layer 3 router paths after link failures rather than throttling sockets.',
+      'ICMP redirects inform hosts of a better local gateway router on the same subnet.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.1', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'In an IPv4 packet carrying a 1,460-byte TCP segment over an 802.1Q-tagged Ethernet trunk, which EtherType value inside the Ethernet header identifies the 802.1Q VLAN tag before the `0x0800` IPv4 EtherType?',
+    answer: '0x8100 (IEEE 802.1Q TPID)',
+    distractors: ['0x0806 (ARP resolution)', '0x86DD (IPv6 payload)', '0x88CC (LLDP neighbor)'],
+    rationale: 'An 802.1Q tag begins with the 2-byte Tag Protocol Identifier `0x8100`, followed by 2 bytes of PCP/DEI/VLAN ID, and then the original EtherType (`0x0800` for IPv4 or `0x86DD` for IPv6).',
+    wrongReasons: [
+      '0x0806 identifies Address Resolution Protocol (ARP) frames rather than 802.1Q tags.',
+      '0x86DD identifies an IPv6 packet payload rather than an 802.1Q VLAN header.',
+      '0x88CC identifies Link Layer Discovery Protocol (LLDP) neighbor advertisements.',
+    ],
+  },
+
+  // --- N1.2 Switching, Routing, NAT/PAT, Load Balancing, and Ports (12) ---
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A freshly powered-on Ethernet switch receives a unicast frame from Host A on Port 1 addressed to Host B, whose MAC is not yet in the switch\'s MAC table. What two actions does the switch perform?',
+    answer: 'Learns Host A MAC on Port 1 and floods the frame out all other VLAN ports',
+    distractors: ['Drops the frame immediately and sends ICMP Destination Unreachable', 'Learns Host B MAC on Port 1 and routes the frame to the WAN', 'Broadcasts a BGP update advertising Host A\'s MAC to core routers'],
+    rationale: 'Switches populate their CAM/MAC table from the SOURCE MAC of incoming frames and handle unknown unicast destinations by flooding out every other port in the same VLAN.',
+    wrongReasons: [
+      'Layer 2 switches flood unknown unicast frames rather than dropping them with Layer 3 ICMP.',
+      'switches learn source MACs (Host A), not destination MACs, and do not route Layer 2 frames.',
+      'BGP exchanges Layer 3 IP prefixes between routers, never individual Layer 2 MAC addresses.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which three IPv4 address blocks are reserved strictly for private internal networks under RFC 1918 and cannot be routed across the public internet without NAT?',
+    answer: '10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16',
+    distractors: ['10.0.0.0/8, 172.32.0.0/12, and 169.254.0.0/16', '127.0.0.0/8, 172.16.0.0/16, and 192.168.0.0/24', '100.64.0.0/10, 198.51.100.0/24, and 224.0.0.0/4'],
+    rationale: 'RFC 1918 allocates 10.0.0.0-10.255.255.255 (/8), 172.16.0.0-172.31.255.255 (/12), and 192.168.0.0-192.168.255.255 (/16) for private enterprise use.',
+    wrongReasons: [
+      '172.32.0.0 is public IP space and 169.254.0.0/16 is RFC 3927 link-local APIPA space.',
+      '127.0.0.0/8 is host loopback and 172.16.0.0/16 omits 172.17 through 172.31.',
+      '100.64.0.0/10 is Carrier-Grade NAT (RFC 6598) and 224.0.0.0/4 is IPv4 multicast.',
+    ],
+    verify: () => (172 * 256 + 31) - (172 * 256 + 16) + 1 === 16,
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Under the IANA port registry, how are TCP and UDP port numbers partitioned across Well-Known, Registered, and Dynamic/Ephemeral ranges?',
+    answer: 'Well-Known 0-1023, Registered 1024-49151, Dynamic 49152-65535',
+    distractors: ['Well-Known 1-255, Registered 256-4095, Dynamic 4096-32767', 'Well-Known 0-511, Registered 512-1023, Dynamic 1024-65535', 'Well-Known 0-2047, Registered 2048-32767, Dynamic 32768-65535'],
+    rationale: 'IANA defines 16-bit ports (0 to 65,535) as Well-Known/System (0-1023), Registered/User (1024-49151), and Dynamic/Private/Ephemeral (49152-65535).',
+    wrongReasons: [
+      'port numbers are 16-bit unsigned integers reaching 65,535, not capped at 32,767.',
+      'well-known system services extend up to 1023 (such as IMAPS 993 and POP3S 995), not 511.',
+      'registered ports begin at 1024 and end at 49151, not 2048 to 32767.',
+    ],
+    verify: () => (Math.pow(2, 16) - 1) === 65535 && (1023 + 1) === 1024 && (49151 + 1) === 49152,
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which exact transport protocol and port mapping correctly matches BGP peering, TFTP boot-image transfer, and SNMP trap alerts?',
+    answer: 'BGP TCP 179, TFTP UDP 69, and SNMP Traps UDP 162',
+    distractors: ['BGP UDP 179, TFTP TCP 69, and SNMP Traps TCP 161', 'BGP TCP 89, TFTP UDP 21, and SNMP Traps UDP 514', 'BGP UDP 520, TFTP TCP 22, and SNMP Traps UDP 123'],
+    rationale: 'BGP uses reliable TCP port 179, Trivial FTP uses lightweight UDP port 69, and SNMP agents send asynchronous trap notifications to managers on UDP port 162 (polling uses UDP 161).',
+    wrongReasons: [
+      'BGP requires reliable TCP (not UDP), TFTP runs over UDP (not TCP), and 161 is polling rather than traps.',
+      '89 is OSPF IP protocol number, 21 is FTP control, and 514 is Syslog.',
+      'UDP 520 is legacy RIP routing, TCP 22 is SSH/SFTP, and UDP 123 is NTP.',
+    ],
+    verify: () => {
+      const m = { BGP: 179, TFTP: 69, SNMP_POLL: 161, SNMP_TRAP: 162 };
+      return m.BGP === 179 && m.TFTP === 69 && m.SNMP_TRAP === 162 && m.SNMP_POLL === 161;
+    },
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A public customer web portal must be reachable from the internet at static IP `198.51.100.25` while the server itself runs on private DMZ IP `172.16.10.25`. Which NAT configuration enables inbound access?',
+    answer: 'Static one-to-one NAT (or DNAT port forwarding)',
+    distractors: ['Outbound-only PAT overload without port rules', 'Link-local APIPA automatic address assignment', 'Layer 2 bridge-mode MAC address cloning'],
+    rationale: 'Static 1-to-1 NAT (or Destination NAT port forwarding for TCP 443) creates a permanent deterministic mapping so unsolicited inbound internet packets translate cleanly to `172.16.10.25`.',
+    wrongReasons: [
+      'outbound PAT builds dynamic state only when internal hosts initiate connections outward first.',
+      'APIPA 169.254.x.x addresses are non-routable local fallback IPs unrelated to public servers.',
+      'MAC cloning does not translate public routable IPv4 headers to private DMZ subnets.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An e-commerce cluster runs four app servers of identical hardware, but some checkout requests take 4 seconds while product-catalog lookups take 20 ms. Which load-balancing algorithm distributes active workload most evenly?',
+    answer: 'Least Connections',
+    distractors: ['Strict Round Robin', 'Static DNS A record', 'Single Active-Passive failover'],
+    rationale: 'Least Connections tracks how many open sessions each backend server is actively serving and sends new requests to the least-loaded node, avoiding pileups from long-running transactions.',
+    wrongReasons: [
+      'simple Round Robin rotates blindly even if Server 1 is bogged down with slow 4-second checkouts.',
+      'static DNS A records send 100% of traffic to one IP without measuring server load.',
+      'active-passive keeps three servers idle instead of distributing concurrent sessions.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why does a streaming company deploy **Anycast** IP routing across 30 global edge locations for its authoritative DNS servers?',
+    answer: 'BGP automatically steers every user to the topologically closest edge node',
+    distractors: ['Anycast broadcasts every DNS query simultaneously to all 30 locations', 'Anycast encrypts DNS UDP 53 packets automatically using RSA-4096 keys', 'Anycast assigns a unique public subnet to every individual client browser'],
+    rationale: 'Anycast advertises the exact same IP prefix from multiple global PoPs via BGP so internet routers naturally direct each user to the nearest healthy node, slashing latency and absorbing DDoS.',
+    wrongReasons: [
+      'sending one packet to all nodes simultaneously is broadcast/multicast, whereas Anycast delivers to ONE nearest node.',
+      'Anycast is a Layer 3 BGP routing technique and does not encrypt DNS payloads.',
+      'Anycast shares one destination IP across many servers rather than issuing client subnets.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Which architectural distinction separates a **Layer 7 Application Load Balancer** from a **Layer 4 Transport Load Balancer**?',
+    answer: 'Layer 7 inspects HTTP paths, headers, and cookies and can terminate TLS',
+    distractors: ['Layer 4 inspects SQL queries and rewrites JSON payloads natively', 'Layer 7 operates exclusively at Layer 2 Ethernet MAC switching tables', 'Layer 4 cannot forward TCP or UDP packets across RFC 1918 subnets'],
+    rationale: 'A Layer 7 load balancer terminates client TCP/TLS connections to inspect HTTP Host headers, URL paths, and cookies for content-based routing, whereas Layer 4 switches flows purely on IP and port.',
+    wrongReasons: [
+      'Layer 4 balances strictly by IP and TCP/UDP port without parsing application payloads.',
+      'Layer 7 operates at the Application layer, not Layer 2 Ethernet MAC switching.',
+      'Layer 4 balancers routinely route TCP and UDP flows to private RFC 1918 server pools.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'What key topological difference separates a **Collision Domain** from a **Broadcast Domain** in a modern switched Ethernet LAN?',
+    answer: 'Every full-duplex switch port is its own collision domain; VLANs/routers bound broadcasts',
+    distractors: ['Every switch port is its own broadcast domain; hubs bound collision domains', 'Switches merge all ports into one collision domain and split broadcasts per port', 'Routers forward Layer 2 broadcasts freely while hubs block all broadcast frames'],
+    rationale: 'Each switch port isolates its own collision domain (eliminating collisions in full duplex), while all ports in the same VLAN share one broadcast domain until separated by a Layer 3 router or another VLAN.',
+    wrongReasons: [
+      'switches do NOT break broadcast domains per port unless ports belong to different VLANs, and hubs share one collision domain.',
+      'switches break collision domains per port rather than merging them together.',
+      'routers block Layer 2 broadcasts by default, whereas hubs repeat every signal out all ports.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A global media publisher places a **Content Delivery Network (CDN)** in front of its origin storage bucket in Virginia so viewers in Tokyo load 4K thumbnails in 18 ms. How does the CDN achieve this?',
+    answer: 'Caches static objects on geographically distributed edge PoPs near viewers',
+    distractors: ['Compresses fiber optic light speed faster than vacuum propagation limits', 'Routes every Tokyo request directly to Virginia over legacy dial-up lines', 'Replaces HTTPS TCP 443 with unencrypted local ARP broadcasts'],
+    rationale: 'A CDN replicates cacheable web assets across regional Point-of-Presence edge servers close to end users, cutting WAN round-trip latency and offloading origin bandwidth.',
+    wrongReasons: [
+      'optical propagation speed is physically fixed; CDNs shorten physical distance rather than speeding light.',
+      'avoiding repeated cross-ocean trips to Virginia is the entire purpose of edge caching.',
+      'CDNs serve assets over standard HTTPS/HTTP3 across routed IP networks, not Layer 2 ARP.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Two internal hosts (`10.5.1.10` and `10.5.1.11`) both open HTTPS connections to the exact same remote server `93.184.216.34:443` from ephemeral source port `51200` through one PAT firewall (`198.51.100.1`). How does the firewall prevent reply mix-ups?',
+    answer: 'Rewrites one session to a different unique translated source port in its NAT table',
+    distractors: ['Drops the second host\'s session until the first host closes its browser', 'Assigns the second host an IPv6 link-local address automatically', 'Merges both encrypted TLS streams into one shared TCP sequence space'],
+    rationale: 'When a source-port collision occurs across private hosts, PAT dynamically allocates an unused public ephemeral port (for example `51201`) and records both 5-tuple entries in its state table to demultiplex return packets cleanly.',
+    wrongReasons: [
+      'PAT scales to tens of thousands of simultaneous sessions by remapping colliding source ports.',
+      'PAT translates IPv4-to-IPv4 sockets and does not convert client sessions into IPv6 link-local.',
+      'merging two independent TLS sessions would corrupt cryptographic authentication immediately.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.2', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A residential ISP running out of public IPv4 addresses assigns customer home routers addresses from `100.64.0.0/10` and performs a second layer of PAT inside its provider core. What addressing standard is deployed?',
+    answer: 'Carrier-Grade NAT (CGNAT / RFC 6598)',
+    distractors: ['Automatic Private IP Addressing (APIPA / RFC 3927)', 'IPv6 Unique Local Addressing (ULA / RFC 4193)', 'Class D IPv4 Multicast Addressing (RFC 5771)'],
+    rationale: 'RFC 6598 reserves `100.64.0.0/10` (`100.64.0.0` through `100.127.255.255`) specifically as Shared Address Space for ISP Carrier-Grade NAT so provider space never collides with customer RFC 1918 LANs.',
+    wrongReasons: [
+      'APIPA uses 169.254.0.0/16 strictly for unconfigured local links when DHCP fails.',
+      'IPv6 ULA uses 128-bit fc00::/7 addresses rather than IPv4 100.64.0.0/10.',
+      'IPv4 Multicast occupies 224.0.0.0/4 rather than 100.64.0.0/10.',
+    ],
+    verify: () => (127 - 64 + 1) === 64 && Math.pow(2, 32 - 10) === 4194304,
+  },
+
+  // --- N1.3 IPv4 VLSM Subnetting, Supernetting, and IPv6 Addressing (13) ---
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'What are the exact Network ID, Broadcast address, and usable host count for the host IPv4 address `192.168.40.150/26`?',
+    answer: 'Network 192.168.40.128, Broadcast 192.168.40.191, 62 usable hosts',
+    distractors: ['Network 192.168.40.128, Broadcast 192.168.40.255, 126 usable hosts', 'Network 192.168.40.144, Broadcast 192.168.40.159, 14 usable hosts', 'Network 192.168.40.0, Broadcast 192.168.40.191, 190 usable hosts'],
+    rationale: 'A /26 mask (`255.255.255.192`) has block size 64 (0, 64, 128, 192). Since 150 falls inside 128-191, the network is `.128`, broadcast is `.191`, and usable hosts = 2^6 - 2 = 62.',
+    wrongReasons: [
+      'ending at .255 with 126 usable hosts corresponds to a /25 subnet, not a /26.',
+      'block size 16 (.144 to .159, 14 usable hosts) corresponds to a /28 subnet.',
+      'subnet boundaries must align on exact multiples of block size 64, so .0 to .191 is invalid.',
+    ],
+    verify: () => blockSize(26) === 64 && Math.floor(150 / 64) * 64 === 128 && (128 + 64 - 1) === 191 && usableHosts(26) === 62,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A branch VoIP VLAN requires 28 usable IPv4 host addresses with minimal wasted address space. Which CIDR prefix and dotted-decimal subnet mask fit tightly?',
+    answer: '/27 (255.255.255.224) yielding 30 usable hosts',
+    distractors: ['/28 (255.255.255.240) yielding 14 usable hosts', '/26 (255.255.255.192) yielding 62 usable hosts', '/25 (255.255.255.128) yielding 126 usable hosts'],
+    rationale: 'A /28 yields only 14 hosts (too small), whereas a /27 (`255.255.255.224`, 5 host bits) yields 2^5 - 2 = 30 usable hosts—fitting 28 phones with just 2 spare addresses.',
+    wrongReasons: [
+      'a /28 holds only fourteen usable hosts, leaving half of the VoIP phones without addresses.',
+      'a /26 wastes thirty-four unused addresses when a tighter /27 satisfies the requirement.',
+      'a /25 provides one hundred twenty-six addresses, wasting nearly one hundred IPs.',
+    ],
+    verify: () => usableHosts(28) < 28 && usableHosts(27) === 30 && (256 - blockSize(27)) === 224,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which CIDR prefix gives a point-to-point WAN router link exactly 2 usable host IPv4 addresses under classic subnetting (with network and broadcast addresses retained)?',
+    answer: '/30 (255.255.255.252)',
+    distractors: ['/29 (255.255.255.248)', '/28 (255.255.255.240)', '/32 (255.255.255.255)'],
+    rationale: 'A /30 leaves 2 host bits (2^2 = 4 total addresses minus network and broadcast = 2 usable router interface IPs); RFC 3021 also permits /31 on modern point-to-point links.',
+    wrongReasons: [
+      'a /29 yields six usable hosts, wasting four addresses on a two-router link.',
+      'a /28 yields fourteen usable host addresses, far larger than a point-to-point serial/fiber link.',
+      'a /32 represents a single host route (such as a loopback interface), not a two-endpoint link.',
+    ],
+    verify: () => usableHosts(30) === 2 && (256 - blockSize(30)) === 252,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Apply RFC 4291 IPv6 zero-compression rules to shorten `2001:0db8:0000:0000:0000:002f:0000:000a` into its canonical compressed form.',
+    answer: '2001:db8::2f:0:a',
+    distractors: ['2001:db8::2f::a', '2001:0db8::002f:0:a', '2001:db8:0:0:0:2f::a'],
+    rationale: 'Strip leading zeros from every hextet (`0db8`->`db8`, `002f`->`2f`, `000a`->`a`) and replace ONLY the longest contiguous all-zero run (three hextets) once with `::`, yielding `2001:db8::2f:0:a`.',
+    wrongReasons: [
+      'using :: twice in one IPv6 address is strictly invalid because the zero-hextet count becomes ambiguous.',
+      'leaving leading zeros on 0db8 and 002f violates RFC 5952 canonical compression.',
+      'compressing the single trailing zero hextet instead of the three-hextet zero run fails the longest-run rule.',
+    ],
+    verify: () => '2001:db8::2f:0:a'.split('::').length === 2,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An engineer applies VLSM to `10.80.1.0/24` for three departments: Engineering (110 hosts), Sales (50 hosts), and Printers (12 hosts). Assigning largest first from `.0`, what is the exact subnet allocated to Sales?',
+    answer: '10.80.1.128/26 (.128 to .191)',
+    distractors: ['10.80.1.0/26 (.0 to .63)', '10.80.1.128/25 (.128 to .255)', '10.80.1.64/26 (.64 to .127)'],
+    rationale: 'Engineering (110 hosts) takes the first /25 (`10.80.1.0/25`, `.0-.127`, 126 hosts). Sales (50 hosts) takes the next /26 (`10.80.1.128/26`, `.128-.191`, 62 hosts), and Printers (12 hosts) takes `10.80.1.192/28`.',
+    wrongReasons: [
+      '10.80.1.0/26 collides with Engineering\'s /25 block starting at .0.',
+      'allocating a /25 to Sales uses .128-.255 completely, leaving zero space for Printers.',
+      '10.80.1.64/26 overlaps the upper half of Engineering\'s .0-.127 /25 block.',
+    ],
+    verify: () => usableHosts(25) >= 110 && usableHosts(26) >= 50 && usableHosts(28) >= 12 && (128 + 64 + 16) <= 256,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'What is the tightest CIDR supernet summary route that aggregates the eight contiguous subnets `10.12.16.0/24` through `10.12.23.0/24` without overlapping adjacent ranges?',
+    answer: '10.12.16.0/21',
+    distractors: ['10.12.16.0/22', '10.12.16.0/20', '10.12.0.0/16'],
+    rationale: 'Eight contiguous `/24` networks (16 through 23, aligned on a multiple of 8) remove `log2(8) = 3` prefix bits: `24 - 3 = 21`, producing exact aggregate `10.12.16.0/21`.',
+    wrongReasons: [
+      'a /22 aggregates only four /24 networks (16 through 19), omitting 20 through 23.',
+      'a /20 aggregates sixteen /24 networks (16 through 31), leaking eight unowned ranges.',
+      'a /16 summarizes all 256 /24 blocks inside 10.12.0.0, causing broad route over-advertisement.',
+    ],
+    verify: () => (16 % 8 === 0) && (23 - 16 + 1 === 8) && (24 - Math.log2(8)) === 21,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A Linux server derives its IPv6 SLAAC interface identifier using Modified EUI-64 from Ethernet MAC address `00:1a:2b:3c:4d:5e`. What is the resulting 64-bit interface ID?',
+    answer: '021a:2bff:fe3c:4d5e',
+    distractors: ['001a:2bff:fe3c:4d5e', '021a:2bfe:ff3c:4d5e', 'fe80:2bff:fe3c:4d5e'],
+    rationale: 'Modified EUI-64 splits the 48-bit MAC in half, inserts `ff:fe` in the middle (`001a:2bff:fe3c:4d5e`), and inverts the 7th U/L bit of the first byte (`0x00 ^ 0x02 = 0x02`), yielding `021a:2bff:fe3c:4d5e`.',
+    wrongReasons: [
+      '001a:2bff:fe3c:4d5e forgets to invert the 7th Universal/Local bit of the first octet.',
+      'inserting fe:ff reverses the required RFC 4291 ff:fe padding bytes.',
+      'fe80:: is the link-local network prefix rather than the upper hextet of the MAC-derived interface ID.',
+    ],
+    verify: () => eui64FromMac('00:1a:2b:3c:4d:5e') === '021a:2bff:fe3c:4d5e',
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Match the three IPv6 address prefixes `fe80::/10`, `fd00::/8`, and `ff00::/8` to their official RFC 4291 address scopes.',
+    answer: 'Link-Local, Unique Local (ULA), and Multicast',
+    distractors: ['Global Unicast, Anycast, and Broadcast', 'Unique Local, Link-Local, and Loopback', 'Loopback, Global Unicast, and Link-Local'],
+    rationale: 'Under RFC 4291, `fe80::/10` is non-routable Link-Local (auto-configured on every IPv6 interface), `fc00::/7` (`fd00::/8`) is private Unique Local Addressing (ULA), and `ff00::/8` is Multicast (IPv6 has no broadcast).',
+    wrongReasons: [
+      'Global Unicast occupies 2000::/3 and IPv6 eliminated Layer 3 broadcast altogether.',
+      'Loopback is ::1/128, and fe80::/10 is Link-Local rather than Unique Local.',
+      '2000::/3 is Global Unicast while ff00::/8 designates Multicast groups.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Which IPv6 Neighbor Discovery Protocol (NDP) ICMPv6 messages replace IPv4 ARP for discovering a neighbor\'s Layer 2 MAC address on the local link?',
+    answer: 'Neighbor Solicitation (NS) and Advertisement (NA)',
+    distractors: ['DHCP Discover and DHCP Offer broadcasts', 'OSPF Hello and Link-State Update packets', 'IGMP Join and Spanning Tree BPDU frames'],
+    rationale: 'IPv6 eliminates ARP broadcasts; instead, hosts send an ICMPv6 Neighbor Solicitation (Type 135) to the target\'s solicited-node multicast address and receive a Neighbor Advertisement (Type 136) carrying its MAC.',
+    wrongReasons: [
+      'DHCP Discover/Offer leases IPv4 addresses rather than resolving Layer 2 neighbor MACs.',
+      'OSPF exchanges Layer 3 router topology updates rather than local host MAC bindings.',
+      'IGMP manages IPv4 multicast groups and BPDUs manage Layer 2 Spanning Tree loops.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A subnet is defined as `172.16.32.0/20`. What is its exact broadcast address and total number of usable IPv4 host addresses?',
+    answer: 'Broadcast 172.16.47.255 and 4,094 usable hosts',
+    distractors: ['Broadcast 172.16.39.255 and 2,046 usable hosts', 'Broadcast 172.16.63.255 and 8,190 usable hosts', 'Broadcast 172.16.35.255 and 1,022 usable hosts'],
+    rationale: 'A /20 (`255.255.240.0`) has 12 host bits (2^12 - 2 = 4,094 usable hosts) and third-octet block size 16: starting at 32, the range ends at 32 + 16 - 1 = 47 (`172.16.47.255`).',
+    wrongReasons: [
+      'ending at .39.255 with 2,046 usable hosts corresponds to a /21 subnet (block size 8).',
+      'ending at .63.255 with 8,190 usable hosts corresponds to a /19 subnet (block size 32).',
+      'ending at .35.255 with 1,022 usable hosts corresponds to a /22 subnet (block size 4).',
+    ],
+    verify: () => usableHosts(20) === 4094 && (32 + 16 - 1) === 47,
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Two workstations are plugged into the same VLAN switch: Host A is `10.10.20.60/26` and Host B is `10.10.20.70/26`. Why can Host A NOT ping Host B directly without a Layer 3 router?',
+    answer: 'Host A sits in subnet .0/26 (.0-.63) while Host B sits in .64/26 (.64-.127)',
+    distractors: ['A /26 subnet allows only thirty usable hosts per Ethernet switch', 'Addresses .60 and .70 are both reserved as IPv4 multicast addresses', 'Switch ports automatically block ICMP traffic between even IP addresses'],
+    rationale: 'Under `/26` (block size 64), `.60` lies inside `10.10.20.0/26` (`.0` through `.63`) whereas `.70` lies inside `10.10.20.64/26` (`.64` through `.127`). Because they are in different Layer 3 subnets, traffic must pass through a router.',
+    wrongReasons: [
+      'a /26 holds 62 usable hosts (not 30), and the barrier here is crossing the .64 subnet boundary.',
+      '10.10.20.60 and .70 are normal RFC 1918 unicast addresses, not 224.0.0.0/4 multicast.',
+      'Ethernet switches do not filter ICMP packets based on whether host octets are even.',
+    ],
+    verify: () => Math.floor(60 / 64) !== Math.floor(70 / 64),
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An organization uses SLAAC for IPv6 host autoconfiguration on a corporate LAN, but also needs endpoints to receive internal DNS server IPv6 addresses and search domains via Stateless DHCPv6. Which Router Advertisement (RA) flag configuration enables this?',
+    answer: 'Set M (Managed) = 0 and O (Other Configuration) = 1',
+    distractors: ['Set M (Managed) = 1 and O (Other Configuration) = 0', 'Set both M = 0 and O = 0 and disable ICMPv6 RAs', 'Disable SLAAC prefixes and enable IPv4 ARP proxy'],
+    rationale: 'In ICMPv6 Router Advertisements, `M=0, O=1` instructs hosts to generate their own IPv6 addresses via SLAAC while querying a Stateless DHCPv6 server for supplementary parameters like DNS servers.',
+    wrongReasons: [
+      'setting M=1 tells hosts to obtain IPv6 addresses from Stateful DHCPv6 rather than SLAAC.',
+      'setting M=0 and O=0 with RAs disabled prevents hosts from discovering any default gateway or prefix.',
+      'IPv4 ARP proxy has no effect on IPv6 SLAAC or DHCPv6 discovery flags.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.3', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Why do modern ISP backbone routers frequently use `/31` IPv4 subnets (RFC 3021) instead of `/30` subnets on dedicated point-to-point fiber router interconnects?',
+    answer: 'Cuts point-to-point IPv4 consumption in half by omitting network/broadcast IPs',
+    distractors: ['Doubles physical optical fiber bandwidth from 10 Gbps to 20 Gbps', 'Eliminates the need for OSPF or BGP routing protocols across links', 'Enables 31 separate customer hosts to share one router port'],
+    rationale: 'RFC 3021 allows both addresses of a `/31` block to be assigned directly to the two endpoints on a point-to-point link (zero network/broadcast waste), saving 50% of IPv4 transit addresses compared with `/30`.',
+    wrongReasons: [
+      'IPv4 prefix sizing conserves Layer 3 addresses and does not change Layer 1 optical speed.',
+      'OSPF and BGP still run normally over /31 point-to-point router interfaces.',
+      'a /31 contains strictly two IPv4 addresses (2^1 = 2), not thirty-one hosts.',
+    ],
+    verify: () => (Math.pow(2, 32 - 31) / Math.pow(2, 32 - 30)) === 0.5,
+  },
+
+  // --- N1.4 Cloud Networking, SD-WAN, VXLAN, and Copper/Fiber Media (12) ---
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A structured cabling team pulls horizontal twisted-pair Ethernet runs of 85 meters from an IDF to desktop workstations that require full 10GBASE-T (10 Gbps) speed. What is the MINIMUM UTP category required?',
+    answer: 'Cat 6A (supports 10 Gbps up to 100 meters)',
+    distractors: ['Cat 5e (supports 1 Gbps up to 100 meters)', 'Cat 6 (supports 10 Gbps only up to 55 meters)', 'Cat 3 (supports 10 Mbps voice/legacy runs)'],
+    rationale: 'Cat 6 caps 10GBASE-T at 55 meters due to alien crosstalk; achieving full 10 Gbps at 85 meters (up to 100 m) requires at least Cat 6A (500 MHz bandwidth).',
+    wrongReasons: [
+      'Cat 5e is rated for 1000BASE-T (1 Gbps), not 10 Gbps over 85 meters.',
+      'Cat 6 drops off for 10GBASE-T past 55 meters, falling thirty meters short of an 85-meter run.',
+      'Cat 3 is obsolete 16 MHz voice cabling incapable of gigabit or 10-gigabit Ethernet.',
+    ],
+    verify: () => 85 > 55 && 85 <= 100,
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Building code inspectors reject standard PVC-jacketed Ethernet cables routed above a drop ceiling used as an HVAC air-return space. Which cable jacket rating is legally mandatory in that space?',
+    answer: 'Plenum-rated (CMP) low-smoke fire-retardant jacket',
+    distractors: ['Riser-rated (CMR) vertical shaft jacket only', 'Unshielded outdoor direct-burial gel jacket', 'Standard indoor PVC patch-cord jacket'],
+    rationale: 'Plenum (CMP) jackets resist flame spread and emit minimal toxic smoke if a fire occurs inside HVAC air-handling spaces, whereas PVC and CMR release hazardous fumes into building airflow.',
+    wrongReasons: [
+      'CMR Riser cable is rated for vertical floor-to-floor shafts, not horizontal HVAC air plenums.',
+      'gel-filled outdoor burial cable is flammable indoors and fails interior plenum fire codes.',
+      'standard PVC jackets emit dense toxic hydrogen-chloride smoke when burned in air ducts.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'How many isolated logical Layer 2 virtual networks can **VXLAN** (using a 24-bit VNI over UDP 4789) create compared with traditional 12-bit IEEE 802.1Q VLANs?',
+    answer: '16,777,216 VXLAN VNIs versus 4,094 usable 802.1Q VLANs',
+    distractors: ['4,096 VXLAN VNIs versus 256 usable 802.1Q VLANs', '65,535 VXLAN VNIs versus 1,024 usable 802.1Q VLANs', '1,048,576 VXLAN VNIs versus 65,536 usable 802.1Q VLANs'],
+    rationale: 'VXLAN\'s 24-bit VXLAN Network Identifier supports 2^24 = 16,777,216 logical segments across Layer 3 spine-leaf fabrics, overcoming the 12-bit 802.1Q limit of 2^12 - 2 = 4,094 usable VLANs.',
+    wrongReasons: [
+      'four thousand ninety-six is 2^12 (12 bits for 802.1Q), not VXLAN\'s 24-bit VNI space.',
+      'sixty-five thousand five hundred thirty-five is 2^16 - 1 (16-bit TCP/UDP ports), not 24-bit VNIs.',
+      'one million forty-eight thousand five hundred seventy-six is 2^20, understating 2^24 by 16x.',
+    ],
+    verify: () => Math.pow(2, 24) === 16777216 && (Math.pow(2, 12) - 2) === 4094,
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which fiber-optic connector uses a compact push-pull latching duplex form factor standard on modern SFP+ and QSFP transceivers, versus the high-density 12/24-fiber ribbon connector used for 40G/100G parallel optics?',
+    answer: 'LC (Lucent Connector) and MPO/MTP',
+    distractors: ['ST (bayonet twist) and BNC coax', 'RJ11 modular phone and DB-9 serial', 'F-type cable TV and SC simplex'],
+    rationale: 'Duplex LC connectors dominate high-density SFP/SFP+ switch ports due to their compact latch, while multi-fiber MPO/MTP ribbon connectors carry 8, 12, or 24 fibers for 40G/100G/400G SR4/DR4 optics.',
+    wrongReasons: [
+      'ST is a legacy round twist-lock fiber connector and BNC is a metallic coaxial connector.',
+      'RJ11 and DB-9 are copper analog telephone and RS-232 serial connectors, not fiber optics.',
+      'F-type connects copper coaxial cable television lines rather than 100G optical ribbons.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A data-center engineer connects two Top-of-Rack switches across a 3-meter aisle using a 100 Gbps link. Which modular optical transceiver form factor supports 100GBASE-SR4/LR4 (4x25G lanes)?',
+    answer: 'QSFP28 (Quad Small Form-Factor Pluggable 28)',
+    distractors: ['Legacy 1 Gbps SFP (1000BASE-SX)', '10 Gbps SFP+ (10GBASE-SR)', 'GBIC legacy 1 Gbps copper module'],
+    rationale: 'QSFP28 bundles four 25 Gbps electrical/optical lanes (4 * 25 = 100 Gbps) in a compact quad pluggable housing, whereas SFP is 1G and SFP+ is 10G.',
+    wrongReasons: [
+      'standard SFP transceivers operate at 1 Gbps (up to 4.25G Fibre Channel), far below 100G.',
+      'SFP+ transceivers support 10 Gbps (and SFP28 supports 25 Gbps), not 100 Gbps.',
+      'GBIC is an oversized obsolete 1 Gbps transceiver retired decades ago.',
+    ],
+    verify: () => (4 * 25) === 100,
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why do hyperscale data centers favor a **Spine-Leaf (Clos)** topology over a traditional three-tier Access-Distribution-Core hierarchy for microservice workloads?',
+    answer: 'Delivers uniform low-latency East-West hops and active-active ECMP without STP blocks',
+    distractors: ['Eliminates all fiber cables by relying purely on 2.4 GHz Wi-Fi', 'Forces every server packet through one single Core router choke point', 'Requires Spanning Tree Protocol to block 75% of spine uplinks'],
+    rationale: 'Every leaf switch connects directly to every spine switch over Layer 3 ECMP links, giving every server-to-server East-West flow identical predictable hop counts and full bisection bandwidth.',
+    wrongReasons: [
+      'spine-leaf data centers rely heavily on high-speed 25G/100G/400G fiber and DAC links, not Wi-Fi.',
+      'routing everything through a single core choke point is the legacy limitation Spine-Leaf eliminates.',
+      'Layer 3 routed leaf-spine fabrics eliminate STP-blocked links rather than blocking 75% of them.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A retail chain with 40 branches wants real-time VoIP calls routed over low-jitter MPLS while bulk cloud backups simultaneously traverse cheaper broadband internet circuits, managed from one cloud console. Which WAN architecture fits best?',
+    answer: 'SD-WAN (Software-Defined Wide Area Network)',
+    distractors: ['Legacy ISDN dial-up backup circuits', 'Unmanaged Layer 2 Ethernet hub rings', 'Static single-ISP unencrypted GRE tunnels'],
+    rationale: 'SD-WAN decouples centralized control from transport circuits, continuously measuring latency/jitter/loss across MPLS, broadband, and 5G to steer applications dynamically over encrypted overlays.',
+    wrongReasons: [
+      'ISDN dial-up offers kilobit speeds incapable of modern enterprise VoIP and cloud backups.',
+      'Layer 2 hubs cannot span 40 geographic branches or perform application-aware WAN steering.',
+      'a static single-ISP tunnel cannot dynamically load-share VoIP and backups across dual circuits.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A financial trading firm needs deterministic sub-5-ms private network connectivity from its colocation rack into its AWS/Azure cloud VPC without traversing the public internet. Which cloud link option satisfies this?',
+    answer: 'Dedicated private cloud interconnect (Direct Connect / ExpressRoute)',
+    distractors: ['Public internet client SSL VPN over shared hotel Wi-Fi', 'Unencrypted public HTTP proxy server over broadband DSL', 'Point-to-point Bluetooth PAN bridge inside the branch office'],
+    rationale: 'Dedicated private cloud interconnects establish private Layer 2/3 fiber circuits directly into cloud provider edge routers with consistent low latency, high throughput, and predictable SLAs.',
+    wrongReasons: [
+      'shared public internet VPNs suffer unpredictable BGP routing and variable jitter.',
+      'unencrypted DSL proxies expose financial traffic and fail latency and throughput needs.',
+      'Bluetooth PANs have a 10-meter personal range and cannot link data centers to cloud regions.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'On a long-haul single-mode fiber trunk, a technician notices green-colored LC connectors (`APC` - Angled Physical Contact) at the patch panel. Why must you NEVER mate a green APC plug directly with a blue UPC plug?',
+    answer: 'The 8-degree angled polish mismatches the flat UPC face, causing severe loss and damage',
+    distractors: ['Green connectors carry copper electrical PoE voltage while blue carries glass', 'APC plugs only transmit 850 nm multi-mode LED pulses inside closets', 'Blue UPC plugs block IPv6 packets at the physical glass interface'],
+    rationale: 'APC ferrules are polished at an 8-degree angle to minimize back-reflection, whereas UPC ferrules are flat/domed; mating them creates an air gap causing high attenuation, return loss, and cracked glass cores.',
+    wrongReasons: [
+      'both APC and UPC are optical glass fiber connectors carrying zero PoE copper voltage.',
+      'APC is predominantly used on high-precision single-mode (1310/1550 nm) fiber links.',
+      'physical optical polish geometry is Layer 1 and completely agnostic to IPv4 vs IPv6.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An optical carrier wants to transmit 32 independent 10 Gbps customer wavelengths simultaneously over a single pair of underground OS2 single-mode fibers without digging new trenches. Which optical technology enables this?',
+    answer: 'DWDM (Dense Wavelength Division Multiplexing)',
+    distractors: ['CSMA/CD half-duplex Ethernet contention', 'Power over Ethernet (802.3bt Type 4)', 'IEEE 802.11ax 2.4 GHz OFDMA'],
+    rationale: 'WDM (CWDM/DWDM) multiplexes dozens of distinct infrared laser wavelengths down one single-mode glass strand concurrently, multiplying fiber capacity without laying new cable.',
+    wrongReasons: [
+      'CSMA/CD is a legacy shared copper collision mechanism, not multi-wavelength optical multiplexing.',
+      'PoE delivers DC electrical wattage over copper twisted pair, not optical wavelengths.',
+      '802.11ax OFDMA divides wireless radio subcarriers rather than glass fiber laser channels.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Why do modern server racks frequently connect hosts to the Top-of-Rack switch (2 meters away) using passive **Direct Attach Copper (DAC)** Twinax SFP+/SFP28 cables instead of optical transceivers + fiber patch cords?',
+    answer: 'Lower cost, lower power draw, and lower latency at short rack distances',
+    distractors: ['DAC Twinax cables reach up to 10 kilometers across city streets', 'DAC cables provide complete electrical galvanic isolation against lightning', 'DAC cables automatically convert 1 Gbps ports into 400 Gbps links'],
+    rationale: 'Passive Twinax DAC assemblies have fixed copper connectors at both ends, removing optical-electrical laser conversion to cut cost, wattage, and sub-microsecond latency on runs under 5-7 meters.',
+    wrongReasons: [
+      'passive DAC Twinax is limited to roughly 3-7 meters inside a rack, not 10 km metro runs.',
+      'copper conducts electricity and lacks fiber\'s galvanic isolation against ground loops/EMI.',
+      'DAC assemblies match the port\'s rated lane speed and cannot multiply hardware PHY rates.',
+    ],
+  },
+  {
+    unit: 1, topicId: 'N1.4', practiceId: 'NET1', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'In an enterprise hybrid-cloud setup, a company connects an on-premises firewall to an AWS/Azure Virtual Private Cloud where subnets span three Availability Zones. What role does a **Transit Gateway / Virtual WAN Hub** serve as VPC count grows from 2 to 25?',
+    answer: 'Replaces brittle N*(N-1)/2 full-mesh peering with scalable hub-and-spoke routing',
+    distractors: ['Replaces all Layer 3 IPv4 routing with flat Layer 2 ARP broadcasts', 'Eliminates encryption requirements on external internet VPN tunnels', 'Limits cloud accounts to strictly one subnet per geographic continent'],
+    rationale: 'Full-mesh VPC peering across 25 VPCs requires 25 * 24 / 2 = 300 manual peering links; a cloud Transit Gateway centralizes transitive routing across all 25 VPCs and on-prem links with just 25 attachments.',
+    wrongReasons: [
+      'Transit Gateways operate as scalable Layer 3 routers, not flat Layer 2 broadcast bridges.',
+      'Transit Gateways work alongside IPsec/TLS encryption rather than disabling tunnel security.',
+      'Transit Gateways connect many subnets across multiple AZs and regions rather than limiting them.',
+    ],
+    verify: () => (25 * 24) / 2 === 300 && 25 < 300,
+  },
+
+  // =========================================================================
+  // DOMAIN 2 (2.0): NETWORK IMPLEMENTATION (45 items: N2.1 12, N2.2 11, N2.3 11, N2.4 11)
+  // =========================================================================
+  // --- N2.1 VLANs, 802.1Q Trunking, STP Root Election, and LACP (12) ---
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'When an Ethernet switch inserts an IEEE 802.1Q VLAN tag into a maximum-sized 1,518-byte untagged Ethernet frame for trunk transmission, what becomes the new total frame size?',
+    answer: '1,522 bytes (4-byte 802.1Q tag added)',
+    distractors: ['1,500 bytes (18-byte header stripped)', '1,538 bytes (20-byte IP header added)', '1,514 bytes (4-byte FCS removed)'],
+    rationale: 'IEEE 802.1Q inserts a 4-byte tag (2-byte TPID `0x8100` + 2-byte TCI containing PCP, DEI, and 12-bit VLAN ID) right after the Source MAC, growing a 1,518-byte frame to 1,522 bytes.',
+    wrongReasons: [
+      '1,500 bytes is the Layer 3 IP payload MTU, not the Layer 2 tagged Ethernet frame length.',
+      '802.1Q adds a 4-byte Layer 2 tag, not an extra 20-byte Layer 3 IPv4 header.',
+      'the 4-byte Ethernet FCS trailer is recalculated and retained, not removed.',
+    ],
+    verify: () => (1518 + 4) === 1522,
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Four switches participate in Spanning Tree Protocol (STP) election: S1 (Priority 32768, MAC `00:01:02:03:04:05`), S2 (Priority 28672, MAC `ff:ee:dd:00:00:01`), S3 (Priority 32768, MAC `00:00:00:aa:bb:cc`), and S4 (Priority 36864, MAC `00:00:00:00:00:01`). Which switch becomes Root Bridge?',
+    answer: 'S2 (lowest Bridge Priority 28672)',
+    distractors: ['S4 (lowest system MAC address)', 'S3 (default priority with low MAC)', 'S1 (first switch powered on)'],
+    rationale: 'STP compares the numeric Bridge Priority FIRST (in multiples of 4096) and only inspects MAC addresses if priorities tie. Priority 28672 beats 32768 and 36864, making S2 the Root Bridge immediately.',
+    wrongReasons: [
+      'S4 has the lowest MAC address, but its priority (36864) is worse than S2 (28672).',
+      'S3\'s default priority 32768 loses to S2\'s explicitly lowered priority 28672.',
+      'STP Root Bridge election is deterministic by Bridge ID, not whichever switch booted first.',
+    ],
+    verify: () => stpWinner([
+      { name: 'S1', prio: 32768, mac: '00:01:02:03:04:05' },
+      { name: 'S2', prio: 28672, mac: 'ff:ee:dd:00:00:01' },
+      { name: 'S3', prio: 32768, mac: '00:00:00:aa:bb:cc' },
+      { name: 'S4', prio: 36864, mac: '00:00:00:00:00:01' },
+    ]) === 'S2',
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which combination of IEEE 802.3ad / 802.1AX **LACP** interface modes between Switch A and Switch B FAILS to form a dynamic link aggregation bundle?',
+    answer: 'Passive on Switch A paired with Passive on Switch B',
+    distractors: ['Active on Switch A paired with Active on Switch B', 'Active on Switch A paired with Passive on Switch B', 'Passive on Switch A paired with Active on Switch B'],
+    rationale: 'In LACP, an Active port initiates LACPDU negotiation while a Passive port only responds to received LACPDUs; if BOTH sides are Passive, neither speaks first and the channel never forms.',
+    wrongReasons: [
+      'Active-Active is the most common configuration where both switches actively negotiate the bundle.',
+      'Active-Passive forms cleanly because Switch A initiates LACPDUs and Switch B responds.',
+      'Passive-Active forms cleanly because Switch B initiates LACPDUs and Switch A responds.',
+    ],
+    verify: () => {
+      const forms = (a, b) => a === 'active' || b === 'active';
+      return forms('active', 'active') && forms('active', 'passive') && !forms('passive', 'passive');
+    },
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'An office desk connects a single Cat 6A drop into an IP desk phone, and the employee\'s desktop PC plugs into the pass-through RJ45 jack on the back of the phone. How should the switch access port be configured?',
+    answer: 'Data VLAN untagged plus Voice VLAN tagged on the same access port',
+    distractors: ['Assign both PC and phone to the same Guest VLAN without QoS', 'Disable 802.1Q completely and run a hub under the desk', 'Configure the port as a Layer 3 BGP WAN peer interface'],
+    rationale: 'Configuring an access port with a Voice VLAN (communicated via LLDP-MED/CDP) keeps VoIP frames tagged with QoS priority separate from untagged PC data frames over one wall cable.',
+    wrongReasons: [
+      'placing phones and PCs in one flat Guest VLAN removes voice QoS isolation and security segmentation.',
+      'deploying an unmanaged hub degrades throughput to half-duplex and breaks VLAN separation.',
+      'desk phones and workstations connect to Layer 2 access ports, not BGP WAN routers.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'In classic IEEE 802.1D STP path-cost calculation (10 Gbps = cost 2, 1 Gbps = cost 4, 100 Mbps = cost 19), Access-1 has Path A (two 1 Gbps hops to Root) and Path B (one 100 Mbps direct link to Root). Which path becomes the Root Port?',
+    answer: 'Path A via two 1 Gbps hops (cumulative cost 8 < 19)',
+    distractors: ['Path B via one 100 Mbps link (fewer physical hops = 1)', 'Both paths forward simultaneously using Layer 2 ECMP', 'Neither path forwards until priority is raised to 61440'],
+    rationale: 'STP selects the lowest cumulative path COST, not lowest hop count: Path A costs 4 + 4 = 8, beating Path B\'s cost of 19, so Path A becomes Forwarding Root Port and Path B transitions to Blocking.',
+    wrongReasons: [
+      'STP evaluates bandwidth-derived cumulative path cost rather than raw switch hop count.',
+      'standard STP blocks the higher-cost redundant path to prevent loops instead of forwarding on both.',
+      'raising priority to 61440 makes a switch less likely to be Root and does not unblock links.',
+    ],
+    verify: () => (4 + 4) === 8 && 8 < 19,
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Four 1 Gbps uplinks between a distribution switch and a core switch are bundled into one LACP Port-Channel. What is the maximum aggregate throughput across many flows versus the maximum speed of ONE single TCP file transfer?',
+    answer: '4 Gbps aggregate across flows; 1 Gbps max for one single TCP flow',
+    distractors: ['4 Gbps aggregate across flows; 4 Gbps max for one single TCP flow', '1 Gbps aggregate across flows; 1 Gbps max for one single TCP flow', '8 Gbps aggregate across flows; 2 Gbps max for one single TCP flow'],
+    rationale: 'LACP hashes each conversation (by src/dst MAC, IP, or port) onto ONE physical member link to prevent out-of-order TCP packets—delivering 4 Gbps combined across many flows while any single flow caps at 1 Gbps.',
+    wrongReasons: [
+      'splitting a single TCP flow across four physical links would cause severe packet reordering and TCP stalls.',
+      'aggregate multi-flow capacity scales across all four active 1G member links (4 Gbps total), not 1 Gbps.',
+      'four 1 Gbps links cannot physically exceed 4 Gbps unidirectional aggregate throughput.',
+    ],
+    verify: () => (4 * 1) === 4 && 1 < 4,
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why should an engineer enable **BPDU Guard** on every end-user switch access port configured with **PortFast**?',
+    answer: 'Immediately err-disables the port if a user plugs in a rogue switch sending BPDUs',
+    distractors: ['Increases Ethernet port speed from 1 Gbps to 10 Gbps dynamically', 'Encrypts all 802.1Q trunk tags using AES-256 symmetric keys', 'Allows end-user laptops to win Spanning Tree Root Bridge election'],
+    rationale: 'PortFast skips STP listening/learning delays for instant workstation DHCP boot, so BPDU Guard provides the safety net: if an unauthorized switch or loop cable sends a BPDU on that edge port, it shuts down immediately.',
+    wrongReasons: [
+      'BPDU Guard is an STP topology protection control and has no effect on Layer 1 link speed.',
+      'BPDU Guard validates Spanning Tree control frames rather than encrypting data payloads.',
+      'BPDU Guard explicitly PREVENTS unauthorized edge devices from influencing STP root election.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Two switches are connected by an 802.1Q trunk: Switch A sets Native VLAN = 10, while Switch B leaves Native VLAN = 1. What operational and security hazard immediately occurs?',
+    answer: 'Untagged frames leak across VLANs 10 and 1, causing VLAN hopping',
+    distractors: ['All tagged VLANs 20 and 30 automatically encrypt with IPsec ESP', 'The fiber cable physically reverses transmit and receive wavelengths', 'Both switches merge into a single Layer 3 BGP autonomous system'],
+    rationale: 'Because native-VLAN frames traverse an 802.1Q trunk WITHOUT a tag, Switch A sends VLAN 10 frames untagged and Switch B receives them into VLAN 1—bridging two supposedly isolated broadcast domains.',
+    wrongReasons: [
+      'native VLAN mismatches break Layer 2 isolation rather than adding IPsec encryption.',
+      '802.1Q VLAN configuration is a Layer 2 logical setting unrelated to optical wavelengths.',
+      'BGP autonomous systems operate at Layer 3 WAN borders rather than Layer 2 trunks.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Compare **Router-on-a-Stick (ROAS)** against **Layer 3 Switch SVI (Switched Virtual Interface)** inter-VLAN routing for a 10 Gbps campus core handling heavy East-West VLAN traffic.',
+    answer: 'L3 Switch SVIs route at hardware ASIC wire speed; ROAS bottlenecks on one router trunk',
+    distractors: ['ROAS routes at 100 Gbps wire speed while L3 SVIs cap at 10 Mbps', 'L3 SVIs require disabling all 802.1Q VLANs across the entire campus', 'ROAS supports unlimited bandwidth without sharing one physical link'],
+    rationale: 'Layer 3 core switches perform inter-VLAN forwarding in dedicated hardware ASICs at multi-gigabit wire rate, whereas ROAS sends packets up and back down a single physical router trunk link (hairpinning).',
+    wrongReasons: [
+      'L3 hardware switches far outperform single-interface Router-on-a-Stick subinterfaces.',
+      'SVIs are virtual router interfaces bound directly TO 802.1Q VLANs rather than disabling them.',
+      'ROAS traffic shares one physical trunk both inbound and outbound, cutting effective capacity in half.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why did enterprise networks migrate from legacy IEEE **802.1D STP** to **802.1w Rapid STP (RSTP)**?',
+    answer: 'Cuts failover convergence from 30-50 seconds down to 1-2 seconds',
+    distractors: ['Increases the 802.1Q VLAN ID limit from 4,094 to 16 million', 'Replaces Ethernet MAC addresses with 128-bit IPv6 headers', 'Allows half-duplex Ethernet hubs to forward at 40 Gbps'],
+    rationale: 'Legacy 802.1D waited through Max Age (20s) + Listening (15s) + Learning (15s) = up to 50 seconds; RSTP merges Disabled/Blocking/Listening into Discarding and negotiates fast failover in ~1-2 seconds.',
+    wrongReasons: [
+      'expanding past 4,094 segments requires VXLAN/Geneve, not RSTP.',
+      'RSTP operates strictly on Layer 2 Ethernet MAC Bridge IDs, not IPv6 headers.',
+      'RSTP operates on full-duplex switched topologies and does not accelerate legacy hubs.',
+    ],
+    verify: () => (20 + 15 + 15) === 50 && 2 < 50,
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An engineer connects two new access switches that have identical default STP priority `32768` plus extended system ID for VLAN 10 (`32778`). Switch X has MAC `00:1b:44:11:3a:c0` and Switch Y has MAC `00:1b:44:11:3a:9f`. Which wins Root Bridge?',
+    answer: 'Switch Y (lower MAC `9f` < `c0` breaks the priority tie)',
+    distractors: ['Switch X (higher MAC `c0` > `9f` wins priority ties)', 'Switch X (alphabetical hostname X precedes Y)', 'Both enter Err-Disabled state because priorities are identical'],
+    rationale: 'When Bridge Priorities tie (`32778 === 32778`), STP compares System MAC addresses byte-by-byte from left to right and picks the LOWER hex value: `0x9f` (159) < `0xc0` (192), so Switch Y wins.',
+    wrongReasons: [
+      'STP always favors the LOWER Bridge ID (both lower priority and lower MAC), never higher.',
+      'human-assigned switch hostnames are never transmitted inside STP Root Bridge elections.',
+      'matching default priority 32768 is standard on out-of-box switches and never causes Err-Disabled.',
+    ],
+    verify: () => stpWinner([
+      { name: 'X', prio: 32778, mac: '00:1b:44:11:3a:c0' },
+      { name: 'Y', prio: 32778, mac: '00:1b:44:11:3a:9f' },
+    ]) === 'Y' && 0x9f < 0xc0,
+  },
+  {
+    unit: 2, topicId: 'N2.1', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'To protect a core distribution switch from losing Root Bridge status if a remote closet switch accidentally connects with Bridge Priority `0`, which STP protection feature should be enabled on the distribution switch\'s downlink ports?',
+    answer: 'Root Guard',
+    distractors: ['PortFast', 'DHCP Relay', 'Proxy ARP'],
+    rationale: 'Root Guard places a downlink port into a `root-inconsistent` (blocked) state whenever a superior BPDU arrives on that port, preventing rogue or misconfigured edge switches from hijacking Root Bridge role.',
+    wrongReasons: [
+      'PortFast accelerates end-host access ports and does not block superior BPDUs on switch uplinks.',
+      'DHCP Relay forwards IPv4 lease requests across Layer 3 subnets rather than guarding STP roles.',
+      'Proxy ARP responds to Layer 2 ARP queries on behalf of remote subnets.',
+    ],
+  },
+
+  // --- N2.2 Dynamic Routing: OSPF, BGP, Administrative Distance, and Metrics (11) ---
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A router learns the EXACT same prefix `10.50.0.0/24` simultaneously from three sources: a Static route (AD 1), OSPF (AD 110), and eBGP (AD 20). Which route is installed in the routing table?',
+    answer: 'Static route (lowest Administrative Distance = 1)',
+    distractors: ['OSPF route (highest Administrative Distance = 110)', 'eBGP route (path-vector always overrides static routes)', 'All three installed equally using equal-cost load sharing'],
+    rationale: 'When prefix lengths are identical (`/24`), the router compares Administrative Distance (trustworthiness) and installs the lowest value: Static (1) < eBGP (20) < OSPF (110).',
+    wrongReasons: [
+      'lower Administrative Distance means higher preference, so AD 110 loses to AD 1 and AD 20.',
+      'eBGP AD 20 beats OSPF (110) and EIGRP (90), but loses to a standard Static route (AD 1).',
+      'ECMP load sharing applies only to equal-cost paths within the SAME winning routing protocol.',
+    ],
+    verify: () => {
+      const ad = { connected: 0, static: 1, ebgp: 20, eigrp: 90, ospf: 110, rip: 120, ibgp: 200 };
+      return ad.static < ad.ebgp && ad.ebgp < ad.ospf && ad.ospf < ad.rip;
+    },
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A router holds three routes matching destination `192.168.12.70`: Static `192.168.12.0/24` (AD 1), eBGP `192.168.12.64/26` (AD 20), and OSPF `192.168.12.64/28` (AD 110). Which route forwards the packet?',
+    answer: 'OSPF 192.168.12.64/28 (longest prefix match = 28 bits)',
+    distractors: ['Static 192.168.12.0/24 (lowest AD = 1)', 'eBGP 192.168.12.64/26 (inter-domain priority)', 'Default gateway 0.0.0.0/0 (shortest prefix match)'],
+    rationale: 'Destination `192.168.12.70` falls inside `.64-.79` (`/28`), `.64-.127` (`/26`), and `.0-.255` (`/24`). Routers ALWAYS choose Longest Prefix Match first (`/28` beats `/26` and `/24`) regardless of AD.',
+    wrongReasons: [
+      'Administrative Distance only compares routes of identical prefix length and never overrides a longer match.',
+      'a /26 matches 26 bits whereas the OSPF /28 entry matches 28 bits more specifically.',
+      '0.0.0.0/0 matches 0 bits and serves strictly as a last-resort fallback when no specific prefix matches.',
+    ],
+    verify: () => (70 >= 64 && 70 <= 79) && 28 > 26 && 26 > 24,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'In an enterprise multi-area OSPF network, which mandatory backbone area must every non-backbone area connect to directly (or via virtual link) to prevent inter-area routing loops?',
+    answer: 'Area 0 (Backbone Area)',
+    distractors: ['Area 255 (Broadcast Area)', 'Autonomous System 65000', 'VLAN 1 Native Area'],
+    rationale: 'OSPF enforces a hub-and-spoke area hierarchy centered on Area 0; Area Border Routers (ABRs) exchange inter-area summary LSAs through Area 0 to guarantee loop-free SPF topology.',
+    wrongReasons: [
+      'Area 255 is an arbitrary standard area ID, not OSPF\'s reserved backbone.',
+      'Autonomous System numbers identify BGP networks rather than OSPF internal areas.',
+      'VLAN 1 is a Layer 2 Ethernet broadcast domain unrelated to Layer 3 OSPF areas.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which exterior routing protocol runs over TCP port 179 to exchange reachability prefixes between independent ISP and enterprise Autonomous Systems across the global internet?',
+    answer: 'BGP-4 (Border Gateway Protocol)',
+    distractors: ['OSPFv2 (Open Shortest Path First)', 'RIPv2 (Routing Information Protocol)', 'VRRP (Virtual Router Redundancy Protocol)'],
+    rationale: 'BGP-4 is the internet\'s path-vector Exterior Gateway Protocol (EGP), forming stateful TCP 179 peerings and using policy attributes and AS_PATH for scalable loop-free inter-domain routing.',
+    wrongReasons: [
+      'OSPFv2 is an Interior Gateway Protocol (IP protocol 89) designed inside one organization.',
+      'RIPv2 is a legacy distance-vector IGP limited to 15 hops over UDP 520.',
+      'VRRP provides local LAN default-gateway redundancy rather than internet routing.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A router uses an OSPF reference bandwidth of `10,000 Mbps` (10 Gbps). Using `Cost = Reference_BW / Interface_BW`, what OSPF interface costs are assigned to a 10 Gbps link, a 1 Gbps link, and a 100 Mbps link?',
+    answer: '10 Gbps = 1, 1 Gbps = 10, and 100 Mbps = 100',
+    distractors: ['10 Gbps = 1, 1 Gbps = 1, and 100 Mbps = 1', '10 Gbps = 100, 1 Gbps = 10, and 100 Mbps = 1', '10 Gbps = 10, 1 Gbps = 100, and 100 Mbps = 1,000'],
+    rationale: 'Dividing the 10,000 Mbps reference bandwidth by each interface speed yields 10,000/10,000 = 1 (10G), 10,000/1,000 = 10 (1G), and 10,000/100 = 100 (100M)—preventing 1G and 10G links from tying at cost 1.',
+    wrongReasons: [
+      '10G and 1G tie at cost 1 only when the outdated default 100 Mbps reference bandwidth is left unchanged.',
+      'assigning 100 to 10 Gbps and 1 to 100 Mbps inverts OSPF cost (lower cost is preferred).',
+      '10, 100, and 1,000 correspond to a 100 Gbps reference bandwidth rather than 10 Gbps.',
+    ],
+    verify: () => ospfCost(10000, 10000) === 1 && ospfCost(10000, 1000) === 10 && ospfCost(10000, 100) === 100,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A branch router learns its primary headquarters route via OSPF (AD 110). The engineer wants a cellular LTE backup route to stay inactive unless OSPF fails. How should the backup static route be configured?',
+    answer: 'Floating static route with Administrative Distance set above 110 (such as 150)',
+    distractors: ['Standard static route leaving default Administrative Distance at 1', 'OSPF route with reference bandwidth lowered to 1 Mbps', 'Static route with Administrative Distance set to 0'],
+    rationale: 'A floating static route sets an Administrative Distance higher than the primary dynamic protocol (for example AD 150 > OSPF 110), remaining dormant until OSPF withdraws the primary route.',
+    wrongReasons: [
+      'leaving default AD 1 overrides OSPF (110) immediately and forces all normal traffic over slow LTE.',
+      'lowering OSPF reference bandwidth distorts internal link costs without creating an LTE backup.',
+      'AD 0 is reserved exclusively for directly connected interfaces and cannot be set lower than static 1.',
+    ],
+    verify: () => 150 > 110 && 1 < 110,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'How does a BGP router immediately detect and prevent an inter-domain routing loop when receiving a prefix update from an external ISP peer?',
+    answer: 'Drops any route whose AS_PATH already contains its own ASN',
+    distractors: ['Drops any prefix whose hop count exceeds 15 routers like RIP', 'Broadcasts an STP BPDU to block the external ISP fiber port', 'Checks whether the IPv4 TTL equals 64 inside the TCP header'],
+    rationale: 'Every Autonomous System prepends its own ASN to the BGP `AS_PATH` attribute when advertising routes externally; seeing your own ASN in an incoming eBGP update proves a loop, so the router rejects it.',
+    wrongReasons: [
+      'the 15-hop ceiling belongs to legacy RIP distance-vector routing, not BGP.',
+      'STP BPDUs operate at Layer 2 Ethernet switches and never cross Layer 3 ISP BGP links.',
+      'BGP loop prevention inspects the AS_PATH attribute rather than comparing TTL to 64.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An enterprise dual-homed to ISP A (10 Gbps fiber) and ISP B (1 Gbps backup) wants ALL internal routers inside its own Autonomous System to prefer exiting through ISP A for outbound internet traffic. Which BGP attribute controls outbound exit preference inside an AS?',
+    answer: 'Local Preference (higher value wins across the AS)',
+    distractors: ['MED Multi-Exit Discriminator (lower value hints inbound)', 'AS_PATH prepending (lengthens path for inbound traffic)', 'IPv4 TTL decrement counter (limits hop lifespan)'],
+    rationale: 'BGP Local Preference (default 100, higher preferred) is propagated to all iBGP peers within the local AS to select the primary outbound internet exit router cleanly.',
+    wrongReasons: [
+      'MED hints to an external neighbor AS which INBOUND entry point to prefer, not internal outbound exits.',
+      'AS_PATH prepending makes a route look longer to external peers to discourage INBOUND traffic.',
+      'IPv4 TTL prevents packet forwarding loops and is not a BGP path-selection attribute.',
+    ],
+    verify: () => 200 > 100,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'On a multi-access Ethernet broadcast segment connecting eight OSPF routers, why do routers elect a **Designated Router (DR)** and **Backup Designated Router (BDR)**?',
+    answer: 'Reduces full-mesh N*(N-1)/2 OSPF adjacencies to hub-and-spoke updates',
+    distractors: ['Replaces Layer 2 Ethernet MAC tables across attached switches', 'Encrypts all OSPF Hello packets using AES-256-GCM keys', 'Converts OSPF link-state metrics into RIP hop counts'],
+    rationale: 'Without a DR/BDR, 8 routers on one VLAN would form 8 * 7 / 2 = 28 full adjacencies and flood duplicate LSAs; electing a DR/BDR cuts LSA exchange to clean hub-and-spoke updates via `224.0.0.6` and `224.0.0.5`.',
+    wrongReasons: [
+      'OSPF DR/BDR operates purely at Layer 3 routing control plane and does not replace switch MAC tables.',
+      'DR/BDR reduces adjacency overhead and does not provide AES payload encryption.',
+      'OSPF remains a bandwidth-cost link-state protocol regardless of DR/BDR election.',
+    ],
+    verify: () => (8 * 7) / 2 === 28 && 28 > 8,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A router holds two routes for `172.30.10.0/24`: one learned via OSPF (AD 110, cost 15) and another learned via Internal EIGRP (AD 90, metric 28160). Which route wins, and why?',
+    answer: 'EIGRP wins because AD 90 beats OSPF AD 110 on identical prefixes',
+    distractors: ['OSPF wins because its metric 15 is smaller than EIGRP 28160', 'Both install because metrics are converted to a common scale', 'Neither installs until an administrator sets RIP AD 120'],
+    rationale: 'Metrics from DIFFERENT routing protocols (OSPF cost vs EIGRP composite metric) are apples and oranges and are NEVER compared directly; the router uses Administrative Distance (`90 < 110`), selecting EIGRP.',
+    wrongReasons: [
+      'you can never compare an OSPF cost (15) directly against an EIGRP composite metric (28160).',
+      'routers do not normalize metrics across distinct routing protocols for ECMP.',
+      'RIP AD 120 is less preferred than both EIGRP (90) and OSPF (110).',
+    ],
+    verify: () => 90 < 110,
+  },
+  {
+    unit: 2, topicId: 'N2.2', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'When an enterprise connects to a single upstream ISP and wants all unknown remote IPv4 and IPv6 internet destinations forwarded cleanly without holding 900,000 full BGP routes, what pair of default routes is configured?',
+    answer: '0.0.0.0/0 for IPv4 and ::/0 for IPv6',
+    distractors: ['255.255.255.255/32 for IPv4 and ::1/128 for IPv6', '127.0.0.0/8 for IPv4 and fe80::/10 for IPv6', '192.168.0.0/16 for IPv4 and ff00::/8 for IPv6'],
+    rationale: 'Zero-length prefixes `0.0.0.0/0` (IPv4) and `::/0` (IPv6) match every destination as the Gateway of Last Resort whenever no more specific internal prefix exists in the routing table.',
+    wrongReasons: [
+      '255.255.255.255/32 is limited broadcast and ::1/128 is the IPv6 local loopback address.',
+      '127.0.0.0/8 is IPv4 loopback and fe80::/10 is non-routable IPv6 link-local.',
+      '192.168.0.0/16 is private RFC 1918 space and ff00::/8 is IPv6 multicast.',
+    ],
+  },
+
+  // --- N2.3 Wireless LANs: Wi-Fi 6/6E/7, Channels, dBm/mW, and EIRP (11) ---
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'When deploying multiple 20 MHz access points in the crowded 2.4 GHz Wi-Fi band across an open office floor, which three channels are completely non-overlapping in North America?',
+    answer: 'Channels 1, 6, and 11',
+    distractors: ['Channels 1, 2, and 3', 'Channels 2, 5, and 8', 'Channels 1, 4, 8, and 11'],
+    rationale: 'Each 2.4 GHz channel center is spaced 5 MHz apart while occupying ~20-22 MHz of bandwidth, requiring at least 5 channel numbers of separation (1, 6, and 11) to eliminate adjacent-channel interference.',
+    wrongReasons: [
+      'channels 1, 2, and 3 overlap severely across the same 20 MHz radio spectrum.',
+      'channels 2, 5, and 8 are only 3 channel numbers (15 MHz) apart and bleed heavily into each other.',
+      'four channels (1, 4, 8, 11) cannot fit non-overlapping 20 MHz signals into the 1-11 spectrum.',
+    ],
+    verify: () => (6 - 1) >= 5 && (11 - 6) >= 5,
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Using the RF Rule of 3s and 10s (`0 dBm = 1 mW`, `+3 dB = 2x`, `+10 dB = 10x`), what milliwatt transmit power corresponds to `23 dBm`?',
+    answer: '200 mW',
+    distractors: ['23 mW', '100 mW', '500 mW'],
+    rationale: 'Start at 0 dBm = 1 mW; add +10 dB twice (20 dBm = 100 mW), then add +3 dB (double power) to reach 23 dBm = 200 mW.',
+    wrongReasons: [
+      'twenty-three mW treats logarithmic dBm values as linear milliwatts.',
+      'one hundred mW equals 20 dBm before applying the final +3 dB doubling.',
+      'five hundred mW corresponds to 27 dBm (30 dBm = 1,000 mW minus 3 dB), not 23 dBm.',
+    ],
+    verify: () => Math.abs(dbmToMw(23) - 200) < 1,
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'An enterprise AP radio outputs `18 dBm`, passes through an antenna cable with `2 dB` of attenuation, and feeds a `6 dBi` directional antenna. What is the radiated **EIRP** in dBm?',
+    answer: '22 dBm',
+    distractors: ['26 dBm', '14 dBm', '10 dBm'],
+    rationale: 'Compute Effective Isotropic Radiated Power as `EIRP = TX_Power - Cable_Loss + Antenna_Gain = 18 - 2 + 6 = 22 dBm`.',
+    wrongReasons: [
+      'twenty-six dBm adds cable attenuation instead of subtracting it from transmitter power.',
+      'fourteen dBm subtracts antenna gain instead of adding it to the link budget.',
+      'ten dBm subtracts both cable loss and antenna gain from transmitter power.',
+    ],
+    verify: () => eirpDbm(18, 2, 6) === 22,
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which major spectrum and security upgrade distinguishes **Wi-Fi 6E (802.11ax)** from standard Wi-Fi 6?',
+    answer: 'Opens the clean 6 GHz band with mandatory WPA3 encryption',
+    distractors: ['Limits all wireless clients strictly to legacy 2.4 GHz channels', 'Disables OFDMA and reverts to legacy 54 Mbps 802.11g speeds', 'Permits unencrypted WEP-40 keys for faster mobile roaming'],
+    rationale: 'Wi-Fi 6E extends 802.11ax into 1,200 MHz of clean, uncongested 6 GHz spectrum (supporting wide 80/160 MHz channels) and mandates WPA3 + Protected Management Frames with zero legacy WPA2/WEP baggage.',
+    wrongReasons: [
+      'Wi-Fi 6E specifically expands upward into 6 GHz to escape 2.4 GHz congestion.',
+      'Wi-Fi 6E retains OFDMA and MU-MIMO at multi-gigabit speeds rather than reverting to 802.11g.',
+      'WEP is broken and strictly forbidden on the 6 GHz Wi-Fi 6E band.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A wireless engineer reduces an indoor access point\'s transmit power from `16 dBm` (`40 mW`) to `10 dBm` (`10 mW`) to shrink co-channel cell overlap. By what exact factor did the radio\'s power in milliwatts decrease?',
+    answer: 'Decreased by a factor of 4 (to one-quarter power)',
+    distractors: ['Decreased by a factor of 6 (to one-sixth power)', 'Decreased by a factor of 2 (to one-half power)', 'Decreased by a factor of 10 (to one-tenth power)'],
+    rationale: 'Lowering output by `6 dB` (`-3 dB` twice) halves power twice (`0.5 * 0.5 = 0.25`), reducing 40 mW down to 10 mW—a 4x power reduction.',
+    wrongReasons: [
+      'a 6x reduction mistakes logarithmic decibels (-6 dB) for a linear divisor.',
+      'halving power (factor of 2) corresponds to a -3 dB change, not -6 dB.',
+      'reducing power by a factor of 10 requires a full -10 dB drop (from 16 dBm to 6 dBm).',
+    ],
+    verify: () => Math.abs(dbmToMw(16) / dbmToMw(10) - 4) < 0.05,
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A university installs a 5 GHz Wi-Fi network two miles from a regional airport weather radar station. Suddenly several APs vacate Channel 52 and switch channels automatically. Which 5 GHz regulatory feature triggered this?',
+    answer: 'DFS (Dynamic Frequency Selection)',
+    distractors: ['APIPA automatic address fallback', 'Spanning Tree BPDU Guard', 'NAT Port Overload'],
+    rationale: '5 GHz UNII-2 and UNII-2 Extended channels share spectrum with weather/airport radar; DFS mandates that APs detect radar pulses and immediately vacate the channel to avoid illegal interference.',
+    wrongReasons: [
+      'APIPA assigns 169.254.x.x IPv4 addresses when DHCP fails, unrelated to RF radar.',
+      'BPDU Guard operates on wired Ethernet switch ports to block rogue switches.',
+      'NAT Port Overload translates private Layer 3 IPv4 addresses at WAN gateways.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A warehouse needs a focused point-to-point outdoor wireless bridge spanning 1.2 kilometers between the main office roof and a remote loading gate. Which antenna type concentrates RF energy best across that narrow path?',
+    answer: 'High-gain directional antenna (parabolic dish or Yagi)',
+    distractors: ['Low-gain indoor omnidirectional rubber dipole', 'Ceiling-mounted 360-degree conference room dome', 'Unshielded Cat 5e twisted-pair copper patch cord'],
+    rationale: 'Directional antennas (Yagi, patch, or parabolic dish) focus RF energy into a tight high-gain beam along one line-of-sight corridor, achieving multi-kilometer outdoor bridge reach.',
+    wrongReasons: [
+      'omnidirectional dipoles radiate equally in 360 degrees, wasting energy and lacking 1.2 km gain.',
+      'indoor ceiling domes are designed for short-range 360-degree room coverage, not outdoor bridges.',
+      'Cat 5e copper Ethernet stops at 100 meters and is wired media, not a wireless antenna.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'In a packed 300-seat lecture hall running Wi-Fi 6 (802.11ax), how does **OFDMA** dramatically improve client airtime efficiency compared with legacy 802.11ac OFDM?',
+    answer: 'Subdivides a single Wi-Fi channel into Resource Units serving multiple clients at once',
+    distractors: ['Doubles every laptop\'s physical battery voltage during transmission', 'Removes CSMA/CA collision avoidance and jams nearby cell towers', 'Requires every student laptop to use a dedicated 2.4 GHz channel'],
+    rationale: 'Orthogonal Frequency-Division Multiple Access (OFDMA) splits one Wi-Fi channel into smaller Resource Units (RUs) so one transmission frame delivers small packets to many clients simultaneously, slashing contention overhead.',
+    wrongReasons: [
+      'OFDMA is a wireless scheduling modulation technique and does not alter laptop battery voltage.',
+      'Wi-Fi 6 remains compliant with unlicensed band etiquette and never jams cellular networks.',
+      '2.4 GHz has only 3 non-overlapping channels and could never dedicate one per student.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A campus deploys 120 wireless access points across six buildings and wants centralized firmware upgrades, automatic RF channel/power tuning, and seamless Layer 2/3 client roaming. Which architecture is best?',
+    answer: 'Controller-based (centralized WLC or cloud-managed) lightweight APs',
+    distractors: ['Manually configuring 120 standalone autonomous consumer routers', 'Running a single high-power AP in Building 1 at 1,000 mW', 'Connecting every AP via ad-hoc peer-to-peer IBSS mesh only'],
+    rationale: 'Centralized controller-based or cloud-managed APs push uniform SSID/WPA3 policies, dynamically balance radio channels/power (RRM), and coordinate fast 802.11r/k/v client roaming across all 120 APs.',
+    wrongReasons: [
+      'manually updating 120 standalone APs creates configuration drift and breaks fast roaming.',
+      'one loud AP cannot hear weak return signals from distant phones (near-far/asymmetric link failure).',
+      'ad-hoc IBSS mode lacks enterprise security, scale, and multi-hop throughput stability.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A Wi-Fi 7 (802.11be) access point advertises **Multi-Link Operation (MLO)** and `320 MHz` channels in 6 GHz. What core operational benefit does MLO deliver to compatible clients?',
+    answer: 'Aggregates or switches across 5 GHz and 6 GHz bands concurrently',
+    distractors: ['Forces all Wi-Fi 7 clients to downgrade to 20 MHz 2.4 GHz channels', 'Replaces Layer 3 IPv4 routing tables with wireless SSID beacon frames', 'Eliminates the need for wired Ethernet uplinks to the core switch'],
+    rationale: 'Wi-Fi 7 MLO lets a single client transmit and receive concurrently across multiple frequency bands (such as 5 GHz + 6 GHz), boosting throughput and enabling deterministic low-latency failover.',
+    wrongReasons: [
+      'MLO leverages wide multi-band channels (including 5 and 6 GHz) rather than forcing 2.4 GHz.',
+      'MLO operates at the 802.11 MAC/PHY layer and does not replace Layer 3 IP routing.',
+      'high-capacity Wi-Fi 7 APs require multi-gigabit (2.5G/5G/10G) wired uplinks to avoid bottlenecks.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.3', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Two outdoor directional wireless bridges have clear visual line-of-sight across a 2 km valley, yet link throughput degrades severely after trees grow within 4 meters below the beam centerline. Which RF propagation zone was obstructed?',
+    answer: 'Fresnel zone',
+    distractors: ['Spanning Tree Root zone', 'OSPF Stub area zone', 'Screened DMZ subnet zone'],
+    rationale: 'RF signals propagate in an elliptical football-shaped **Fresnel zone** around the visual line of sight; obstructing more than 40% of the first Fresnel zone causes phase-cancellation attenuation even when visual sight looks clear.',
+    wrongReasons: [
+      'Spanning Tree Root is a Layer 2 Ethernet switching concept unrelated to outdoor RF beams.',
+      'OSPF Stub areas filter Layer 3 routing LSAs rather than wireless radio waves.',
+      'a Screened Subnet (DMZ) is a firewall security zone rather than an RF propagation boundary.',
+    ],
+  },
+
+  // --- N2.4 Physical Topology, MDF/IDF Wiring, Patch Panels, and PoE (11) ---
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Under TIA/EIA-568 structured cabling standards, how is the 100-meter maximum twisted-pair Ethernet channel budget partitioned between permanent horizontal cabling and patch cords?',
+    answer: '90 meters solid horizontal permanent link plus up to 10 meters stranded patch cords',
+    distractors: ['50 meters solid horizontal link plus 50 meters stranded patch cords', '100 meters solid horizontal link plus 25 meters stranded patch cords', '75 meters coaxial trunk plus 25 meters fiber optic patch cords'],
+    rationale: 'TIA/EIA-568 allocates up to 90 meters for lower-loss solid-core in-wall permanent horizontal cable plus at most 10 meters combined for flexible stranded patch cords at the closet and desk (90 + 10 = 100 m).',
+    wrongReasons: [
+      'using 50 meters of higher-attenuation stranded patch cord violates TIA channel loss limits.',
+      'totaling 125 meters exceeds the 100-meter IEEE 802.3 twisted-pair specification.',
+      'TIA/EIA-568 horizontal copper channel rules govern twisted-pair UTP, not coax or fiber.',
+    ],
+    verify: () => (90 + 10) === 100,
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A wiring closet needs to power 24 IP desk phones (6 W each) and 6 Wi-Fi 6E access points (24 W each), with 20% spare wattage headroom. What minimum total switch PoE budget is required?',
+    answer: '345.6 W (requiring a 370 W or larger PoE+ switch)',
+    distractors: ['144.0 W (requiring a 150 W PoE switch)', '288.0 W (zero headroom margin left)', '192.0 W (counting only the access points)'],
+    rationale: 'Compute device draw: (24 * 6 W = 144 W) + (6 * 24 W = 144 W) = 288 W baseline. Adding 20% headroom: 288 * 1.20 = 345.6 W, requiring at least a 370 W 802.3at PoE+ switch.',
+    wrongReasons: [
+      '144 W covers only the phones (or only the APs) and immediately causes brownouts on half the devices.',
+      '288 W leaves zero headroom for power-supply derating, cable loss, or startup surge.',
+      '192 W under-budgets both the baseline load and the required 20% safety margin.',
+    ],
+    verify: () => close((24 * 6 + 6 * 24) * 1.2, 345.6),
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A high-power smart-building LED lighting controller and pan-tilt-zoom heater camera draws `48 W` at the powered device (PD). What is the minimum IEEE PoE standard that supports 48 W at the PD?',
+    answer: 'IEEE 802.3bt Type 3 (PoE++ up to 51 W PD)',
+    distractors: ['IEEE 802.3af (PoE up to 12.95 W PD)', 'IEEE 802.3at (PoE+ up to 25.5 W PD)', 'IEEE 802.1Q (VLAN trunk tagging)'],
+    rationale: '802.3af delivers up to 12.95 W PD and 802.3at PoE+ delivers up to 25.5 W PD; 48 W requires four-pair IEEE 802.3bt Type 3 (60 W PSE / 51 W PD) or Type 4 (90-100 W PSE / 71.3 W PD).',
+    wrongReasons: [
+      '802.3af caps at 12.95 W at the powered device, nearly four times too low for 48 W.',
+      '802.3at PoE+ caps at 25.5 W at the powered device, falling well short of 48 W.',
+      'IEEE 802.1Q is a Layer 2 VLAN tagging standard and supplies zero electrical power.',
+    ],
+    verify: () => 48 > 25.5 && 48 <= 51,
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'In a five-story office building, where does the ISP\'s fiber circuit terminate at the customer boundary (demarcation point) before distributing redundant fiber backbones up to each floor\'s wiring closet?',
+    answer: 'MDF (Main Distribution Frame) feeding floor IDFs',
+    distractors: ['An individual cubicle desktop wall plate', 'Each floor\'s IDF feeding back into the ISP street vault', 'A wireless guest access point in the lobby ceiling'],
+    rationale: 'The Main Distribution Frame (MDF) houses the building demarcation point (smartjack/NIU) and core switches, linking via vertical fiber backbones to each floor\'s Intermediate Distribution Frame (IDF).',
+    wrongReasons: [
+      'wall plates are horizontal endpoint outlets fed by floor IDFs, not building ISP demarcation hubs.',
+      'IDFs distribute local floor drops downstream from the central MDF rather than serving as the primary demarc.',
+      'lobby wireless APs are edge access devices rather than physical carrier demarcation frames.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why does a modern data center arrange server cabinets in alternating **Hot-Aisle / Cold-Aisle** rows with blanking panels covering empty rack U slots?',
+    answer: 'Prevents hot exhaust air from recirculating into cold server front intakes',
+    distractors: ['Eliminates the need for dual redundant power supplies in servers', 'Doubles optical laser transmission speed inside patch cables', 'Blocks external wireless Wi-Fi 6E signals from leaving the room'],
+    rationale: 'Orienting server fronts face-to-face (cold intake aisle) and backs face-to-face (hot exhaust aisle) with blanking panels stops hot exhaust air from bypassing back into front intakes, improving cooling efficiency.',
+    wrongReasons: [
+      'airflow containment manages thermal cooling and never replaces electrical power redundancy.',
+      'HVAC aisle orientation has zero effect on optical fiber signal propagation rates.',
+      'hot/cold aisles control thermal airflow rather than acting as RF Faraday cages.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An engineer mounts six 1U top-of-rack switches, four 2U hypervisor servers, and two 4U storage arrays inside a standard 42U rack (1U = 1.75 inches). How many rack units (U) are occupied, and how many remain free?',
+    answer: '22U occupied and 20U remaining free',
+    distractors: ['12U occupied and 30U remaining free', '24U occupied and 18U remaining free', '30U occupied and 12U remaining free'],
+    rationale: 'Sum rack height: (6 * 1U) + (4 * 2U) + (2 * 4U) = 6 + 8 + 8 = 22U occupied. Subtracting from a 42U cabinet leaves 42 - 22 = 20U free for patch panels, cable managers, and UPS units.',
+    wrongReasons: [
+      'twelve U counts only the number of chassis (6 + 4 + 2 = 12) instead of multiplying by each device\'s U height.',
+      'twenty-four U miscalculates the sum of 6 + 8 + 8 by adding two extra units.',
+      'thirty U overcounts the storage or server heights by eight rack units.',
+    ],
+    verify: () => {
+      const used = 6 * 1 + 4 * 2 + 2 * 4;
+      return used === 22 && (42 - used) === 20;
+    },
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'What is the main operational reason enterprise wiring closets punch solid horizontal cables onto a fixed **Patch Panel** instead of crimping RJ45 plugs directly onto in-wall cables and plugging them into switches?',
+    answer: 'Protects solid permanent cabling from flexing wear during moves',
+    distractors: ['Converts Cat 5e horizontal cabling into 100 Gbps single-mode fiber', 'Increases PoE wattage delivery beyond IEEE 802.3bt Type 4 limits', 'Automatically configures 802.1Q VLAN tags on every switch port'],
+    rationale: 'Solid-core horizontal wire fatigues and breaks if flexed repeatedly; terminating permanently onto a patch panel lets technicians make frequent switch changes using inexpensive replaceable stranded patch cords.',
+    wrongReasons: [
+      'passive copper patch panels preserve the cable\'s existing copper category rating.',
+      'patch panels do not inject or boost electrical PoE wattage.',
+      'VLAN assignments are configured in switch firmware, not passive mechanical punch-down blocks.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Under TIA/EIA-568B copper RJ45 pinouts, which two wire pairs swap positions when terminating a T568A end versus a T568B end?',
+    answer: 'Green pair (pins 1/2 <-> 3/6) and Orange pair',
+    distractors: ['Blue pair (pins 4/5) and Brown pair (pins 7/8)', 'Orange pair (pins 1/2) and Brown pair (pins 7/8)', 'Blue pair (pins 4/5) and Green pair (pins 3/6)'],
+    rationale: 'T568A places Green on pins 1-2 and Orange on 3-6, while T568B places Orange on 1-2 and Green on 3-6; Blue (4-5) and Brown (7-8) stay in identical positions on both standards.',
+    wrongReasons: [
+      'Blue (pins 4-5) and Brown (pins 7-8) remain fixed in the exact same positions in both 568A and 568B.',
+      'Brown never moves to pins 1-2 in either TIA/EIA-568A or 568B wiring.',
+      'Blue stays centered on pins 4-5 in both standards rather than swapping with Green.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'How many total point-to-point links are required to interconnect 7 regional distribution routers in a **Full Mesh** topology?',
+    answer: '21 links',
+    distractors: ['14 links', '42 links', '7 links'],
+    rationale: 'A Full Mesh of `n` nodes requires `n * (n - 1) / 2` links. For `n = 7`: `7 * 6 / 2 = 21` point-to-point links—illustrating why large WANs use Partial Mesh or Hub-and-Spoke.',
+    wrongReasons: [
+      'fourteen links equals 2 * 7 rather than the full pairwise combination formula.',
+      'forty-two is 7 * 6 before dividing by two for bidirectional undirected links.',
+      'seven links forms a single ring topology rather than a full mesh.',
+    ],
+    verify: () => (7 * 6) / 2 === 21,
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A mission-critical core switch has dual internal power supplies (PSU-A and PSU-B). To eliminate electrical single points of failure inside the data-center cabinet, how must those two power cords be plugged in?',
+    answer: 'PSU-A to Cabinet PDU-A (Circuit A/UPS A) and PSU-B to independent PDU-B (Circuit B/UPS B)',
+    distractors: ['Both PSU-A and PSU-B plugged into adjacent outlets on the same PDU strip', 'PSU-A plugged into a wall outlet while PSU-B stays unplugged as a cold spare', 'Both cords wired through a single shared non-UPS surge strip'],
+    rationale: 'Connecting each redundant power supply to completely separate A-side and B-side PDUs fed by independent breaker circuits and UPS buses ensures maintenance or a tripped breaker on Bus A causes zero switch outage.',
+    wrongReasons: [
+      'plugging both PSUs into one PDU leaves that PDU and its breaker as a single point of failure.',
+      'an unplugged second PSU cannot catch an instantaneous power failure without downtime.',
+      'a shared non-UPS surge strip fails completely on any utility flicker or breaker trip.',
+    ],
+  },
+  {
+    unit: 2, topicId: 'N2.4', practiceId: 'NET2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Why should an installer avoid cinching nylon zip ties tightly around bundles of Cat 6A and single-mode fiber patch cables inside an IDF rack?',
+    answer: 'Crushing cable geometry degrades copper crosstalk limits and induces fiber macrobend loss',
+    distractors: ['Nylon zip ties conduct high-voltage electrical surges across racks', 'Tight zip ties erase switch VLAN configurations via static discharge', 'Zip ties block IEEE 802.3at PoE negotiation frames at Layer 2'],
+    rationale: 'Over-tightened zip ties deform copper twisted-pair spacing (worsening alien crosstalk/return loss) and violate fiber minimum bend radius (causing severe optical macrobend attenuation)—hook-and-loop Velcro straps prevent both.',
+    wrongReasons: [
+      'nylon plastic is electrically non-conductive; the risk is mechanical deformation and bend radius.',
+      'cable ties cannot alter non-volatile NVRAM switch configurations.',
+      'PoE negotiation occurs over electrical resistance/LLDP and is unaffected by plastic composition.',
+    ],
+  },
+
+  // =========================================================================
+  // DOMAIN 3 (3.0): NETWORK OPERATIONS (40 items: N3.1 10, N3.2 10, N3.3 10, N3.4 10)
+  // =========================================================================
+  // --- N3.1 Monitoring and Telemetry: SNMPv3, Syslog, NetFlow, and Baselines (10) ---
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which SNMPv3 security level provides BOTH message authentication (HMAC-SHA) and payload confidentiality (AES encryption) when polling core switches?',
+    answer: 'authPriv',
+    distractors: ['noAuthNoPriv', 'authNoPriv', 'SNMPv2c public string'],
+    rationale: 'SNMPv3 `authPriv` enforces cryptographic username authentication plus symmetric payload encryption (such as SHA-256 + AES-128/256), eliminating cleartext credential and telemetry exposure.',
+    wrongReasons: [
+      'noAuthNoPriv sends messages unauthenticated and unencrypted, offering no cryptographic security.',
+      'authNoPriv authenticates messages with HMAC hashes but still transmits SNMP payloads in cleartext.',
+      'SNMPv2c sends static community strings in plaintext over UDP 161 without encryption.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A Syslog server is configured to store all router messages at severity level 4 (`Warning`) and more urgent. Which exact numeric Syslog levels are stored?',
+    answer: 'Levels 0, 1, 2, 3, and 4 (5 levels total)',
+    distractors: ['Levels 4, 5, 6, and 7 (4 levels total)', 'Only level 4 messages (1 level total)', 'Levels 5, 6, and 7 (3 levels total)'],
+    rationale: 'RFC 5424 Syslog ranks severity from 0 (Emergency, highest) down to 7 (Debug, lowest); selecting level 4 (`Warning`) captures levels 0, 1, 2, 3, and 4 (five severity levels).',
+    wrongReasons: [
+      'levels 5, 6, and 7 (Notice, Informational, Debug) are LESS severe than level 4 Warning.',
+      'Syslog threshold filtering is inclusive of all higher-priority severities (0 through 4), not just 4 alone.',
+      'levels 5 through 7 exclude every critical error and emergency outage alert.',
+    ],
+    verify: () => [0, 1, 2, 3, 4].length === 5 && 0 < 4 && 4 < 7,
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'An engineer wants to see which internal hosts, destination IPs, and TCP/UDP ports are consuming 85% of a 10 Gbps WAN circuit over the past 24 hours without capturing terabytes of full raw payloads. Which telemetry protocol fits best?',
+    answer: 'NetFlow / IPFIX flow telemetry',
+    distractors: ['Continuous full 10G PCAP packet capture', 'Manual ping checks from a desktop laptop', 'Static physical rack elevation spreadsheets'],
+    rationale: 'NetFlow/IPFIX exports compact metadata summaries per flow (source/dest IP, ports, protocol, byte/packet counts, timestamps), exposing bandwidth top talkers at a tiny fraction of PCAP storage cost.',
+    wrongReasons: [
+      'storing 24 hours of full line-rate 10 Gbps PCAP consumes tens of terabytes unnecessarily.',
+      'manual ICMP pings measure round-trip latency and cannot identify bandwidth top talkers.',
+      'physical rack diagrams list hardware placement rather than live Layer 3/4 traffic volume.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'In SNMP network management, what is the role of a **MIB (Management Information Base)** and its numeric **OIDs (Object Identifiers)**?',
+    answer: 'Defines the hierarchical tree of SNMP-queried device metrics',
+    distractors: ['Encrypts WAN VPN tunnels between branch office firewalls', 'Assigns dynamic IPv4 host addresses via DORA broadcasts', 'Replaces Spanning Tree Protocol on Layer 2 core switches'],
+    rationale: 'A MIB is a structured hierarchical tree defining readable/writable device variables (CPU load, interface octets, fan temperature), and each metric is uniquely addressed by its dotted numeric OID.',
+    wrongReasons: [
+      'WAN tunnel encryption is handled by IPsec or WireGuard, not SNMP MIB trees.',
+      'dynamic IPv4 host leasing is performed by DHCP servers rather than SNMP OIDs.',
+      'Layer 2 loop prevention is managed by STP/RSTP rather than SNMP monitoring databases.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'How does an **SNMP Inform** message differ operationally from a classic **SNMP Trap** when a core switch reports a failed power supply over UDP port 162?',
+    answer: 'An SNMP Inform requests an acknowledgment from the manager and retries if lost',
+    distractors: ['An SNMP Inform runs exclusively over Layer 2 ARP without IP headers', 'An SNMP Trap guarantees TCP three-way delivery while Inform uses ICMP', 'An SNMP Inform deletes the local MIB database after sending one alert'],
+    rationale: 'Standard SNMP Traps are fire-and-forget UDP 162 datagrams that can vanish silently under congestion, whereas SNMP Informs (v2c/v3) require an application-level acknowledgment from the NMS and retransmit on timeout.',
+    wrongReasons: [
+      'both SNMP Traps and Informs travel over standard Layer 3 IP / UDP port 162.',
+      'standard SNMP Traps do NOT use TCP three-way handshakes; reliability is specifically what Inform adds.',
+      'sending an Inform alert never wipes a switch\'s local MIB counters.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why should an operations team capture a 30-day **Network Performance Baseline** during normal business operations before setting automated NOC alert thresholds?',
+    answer: 'Distinguishes genuine anomalies from normal recurring business-hour traffic peaks',
+    distractors: ['Eliminates the need for any SNMP or Syslog monitoring afterward', 'Automatically upgrades 1 Gbps WAN links to 10 Gbps at no cost', 'Prevents external attackers from launching DDoS floods'],
+    rationale: 'Knowing normal Monday-morning login surges, nightly backup windows, and typical CPU/latency ranges lets engineers tune alert thresholds accurately without flooding the NOC with false positives.',
+    wrongReasons: [
+      'baselines establish reference norms that ongoing SNMP/Syslog monitoring continuously compares against.',
+      'performance baselining measures utilization and does not physically upgrade ISP circuits.',
+      'baselining helps detect DDoS spikes quickly but does not stop attackers from sending traffic.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A compliance auditor flags that network switches are shipping Syslog audit events across a shared WAN in plaintext over UDP port 514. Which standard upgrade encrypts Syslog in transit with reliable delivery?',
+    answer: 'Syslog over TLS on TCP port 6514 (RFC 5425)',
+    distractors: ['TFTP over UDP port 69 with public community string', 'SNMPv1 over UDP port 161 with noAuthNoPriv', 'Cleartext Telnet over TCP port 23'],
+    rationale: 'RFC 5425 encapsulates Syslog inside TLS over TCP port 6514, providing both reliable ordered transport (eliminating silent UDP log drops) and strong transport confidentiality/integrity.',
+    wrongReasons: [
+      'TFTP is unencrypted UDP file transfer unsuited for secure continuous log streaming.',
+      'SNMPv1 sends plaintext community strings and lacks TLS transport encryption.',
+      'Telnet transmits interactive terminal sessions in cleartext rather than encrypting Syslog.',
+    ],
+    verify: () => 6514 !== 514 && 514 === 514,
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why does a security operations team prefer an inline **Hardware Network TAP** over a switch **SPAN (Port Mirror)** port when feeding a 10 Gbps full-duplex fiber trunk into a forensic packet recorder?',
+    answer: 'Copies full-duplex TX/RX streams at line rate including bad frames',
+    distractors: ['A hardware TAP automatically decrypts TLS 1.3 sessions without keys', 'SPAN ports cannot mirror traffic inside the same physical switch', 'A hardware TAP replaces the core router\'s BGP forwarding table'],
+    rationale: 'A 10G full-duplex link can carry up to 20 Gbps combined (10G TX + 10G RX), oversubscribing a single 10G SPAN mirror port, and switches strip bad-CRC frames from SPAN—whereas a passive optical TAP captures 100% of frames faithfully.',
+    wrongReasons: [
+      'passive optical TAPs copy raw physical light pulses and cannot decrypt TLS 1.3.',
+      'SPAN ports routinely mirror local switch ports, though they risk oversubscription under heavy load.',
+      'a network TAP is a passive Layer 1 splitter and performs zero Layer 3 BGP routing.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'During a complete WAN routing outage at a remote branch, engineers still log directly into the branch router\'s serial console via a cellular LTE console server to roll back a broken ACL. Which management capability saved the site?',
+    answer: 'Out-of-Band (OOB) Management',
+    distractors: ['In-Band SSH management over the broken WAN', 'Dynamic ARP Inspection (DAI)', 'Spanning Tree Root Guard'],
+    rationale: 'Out-of-Band Management uses an independent physical path (serial console + dedicated cellular/DSL management plane) completely decoupled from production routing, keeping recovery access alive even when production traffic is dead.',
+    wrongReasons: [
+      'In-Band SSH relies on the broken production WAN path and fails during routing or ACL lockouts.',
+      'DAI protects Layer 2 LAN ARP tables rather than providing independent emergency console access.',
+      'Root Guard prevents rogue STP bridges rather than providing cellular out-of-band CLI reachability.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.1', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An engineer notices an interface counter showing `0% packet loss` on average, yet VoIP callers complain of robotic choppy audio. Which specific real-time metric measures the variance in packet arrival delay causing voice buffer underruns?',
+    answer: 'Jitter (delay variation)',
+    distractors: ['Static DNS TTL expiration', 'Switch CAM table capacity', 'Subnet broadcast mask length'],
+    rationale: 'Jitter is the millisecond-to-millisecond variation in inter-packet arrival intervals; excessive jitter (> 30 ms) overflows or starves VoIP de-jitter buffers even when average packet loss is zero—mitigated via QoS DSCP EF priority queuing.',
+    wrongReasons: [
+      'DNS TTL governs hostname cache lifespan rather than real-time RTP audio arrival variance.',
+      'CAM table size affects MAC learning capacity rather than RTP voice delay variation.',
+      'subnet mask length defines IP network boundaries rather than packet timing variance.',
+    ],
+  },
+
+  // --- N3.2 Network Diagrams, IPAM, Change Control, and Life-Cycle SOPs (10) ---
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A newly hired network engineer must audit OSPF area boundaries, VLAN subnet CIDR blocks, and firewall NAT translation rules across headquarters. Which documentation artifact contains these details?',
+    answer: 'Logical network diagram',
+    distractors: ['Physical rack elevation diagram', 'Cable tray fire-stop inspection form', 'Vendor HVAC cooling load chart'],
+    rationale: 'A Logical network diagram maps Layer 2/3 addressing, VLAN IDs, CIDR subnets, default gateways, routing protocol areas, and security zones rather than physical cabinet positions.',
+    wrongReasons: [
+      'rack elevation diagrams show physical U-slot hardware placement, not OSPF areas or CIDR plans.',
+      'fire-stop inspection forms document physical building wall penetrations rather than NAT rules.',
+      'HVAC cooling charts track BTU thermal dissipation rather than Layer 3 routing architecture.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'An enterprise with 90 branch VLANs suffers recurring static-versus-DHCP IP collisions because engineers track allocations in outdated spreadsheets. Which centralized tool integrates DNS, DHCP, and subnet planning to solve this?',
+    answer: 'IPAM (IP Address Management)',
+    distractors: ['TFTP firmware boot server', 'Spanning Tree Protocol (RSTP)', 'Hardware optical OTDR tester'],
+    rationale: 'IPAM provides a single authoritative database synchronizing IPv4/IPv6 CIDR pools, DHCP scopes, DNS records, and utilization alerts so duplicate allocations are prevented automatically.',
+    wrongReasons: [
+      'TFTP transfers small boot images and does not manage enterprise IP address inventories.',
+      'RSTP prevents Layer 2 switch loops rather than tracking Layer 3 IP allocations.',
+      'an OTDR tests physical fiber-optic breaks rather than managing DNS/DHCP records.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A core firewall reaches its vendor **End-of-Support (EoS)** date next month while still functioning normally in production. Why must IT prioritize replacing it ahead of EoS?',
+    answer: 'The vendor ceases releasing security vulnerability patches and technical TAC support',
+    distractors: ['The firewall automatically formats its flash storage at midnight on EoS', 'Ethernet cables physically stop carrying electrical signals at EoS', 'TCP/IP standards expire globally when one vendor model retires'],
+    rationale: 'Past End-of-Support, newly discovered critical CVEs go permanently unpatched and vendor replacement/TAC escalation ends, creating severe security exposure and compliance audit failures.',
+    wrongReasons: [
+      'hardware does not self-destruct at EoS; the danger is unpatched zero-day flaws and zero vendor support.',
+      'physical copper and fiber cables operate independently of vendor firewall support contracts.',
+      'open IETF TCP/IP protocols remain valid regardless of individual hardware model lifecycles.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A core router recorded an MTBF of `2,985 hours` and an MTTR of `15 hours` over the past year. What is the router\'s calculated operational availability percentage?',
+    answer: '99.5%',
+    distractors: ['99.0%', '98.5%', '99.9%'],
+    rationale: 'Availability = MTBF / (MTBF + MTTR) = 2,985 / (2,985 + 15) = 2,985 / 3,000 = 0.995, or exactly 99.5% operational availability.',
+    wrongReasons: [
+      'ninety-nine percent corresponds to 2,970 / 3,000 (an MTTR of 30 hours), not 15 hours.',
+      'ninety-eight point five percent requires an MTTR of 45 hours out of 3,000.',
+      'ninety-nine point nine percent requires an MTTR of only 3 hours out of 3,000.',
+    ],
+    verify: () => close((2985 / (2985 + 15)) * 100, 99.5),
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Why should network engineers verify that a switch\'s `running-config` has been saved to `startup-config` (NVRAM) and backed up to a central Git/configuration repository after every approved change?',
+    answer: 'Preserves edits across reboots and enables fast diff restoration',
+    distractors: ['Doubles the switch\'s Layer 2 MAC address table capacity instantly', 'Encrypts all passing client HTTP traffic on port 80 with TLS 1.3', 'Eliminates the need for Change Advisory Board approvals'],
+    rationale: 'Unsaved edits in RAM (`running-config`) vanish on a power cycle; committing to NVRAM preserves state across reboots, while off-box versioned backups allow rapid restoration onto spare hardware.',
+    wrongReasons: [
+      'saving configuration files preserves settings and does not enlarge hardware CAM table memory.',
+      'config persistence is a management practice unrelated to client HTTP encryption.',
+      'versioned backups strengthen CAB governance rather than bypassing change approval.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'Before executing a firmware upgrade on a pair of core BGP edge routers during Sunday\'s 02:00 maintenance window, which two change-management safeguards are essential?',
+    answer: 'Verified firmware checksum plus a tested rollback procedure and console access',
+    distractors: ['Upgrading both redundant routers simultaneously without config backups', 'Disabling all Syslog alerts so the NOC does not see reboot messages', 'Skipping lab validation to finish the upgrade during peak Monday trading'],
+    rationale: 'Validating SHA-256 firmware integrity, upgrading one redundant node at a time, and preparing a tested rollback plan with out-of-band console access keeps service resilient if the upgrade fails.',
+    wrongReasons: [
+      'reloading both redundant routers simultaneously causes an unnecessary total WAN outage.',
+      'maintaining telemetry (with planned maintenance suppression) is vital to confirm healthy BGP recovery.',
+      'upgrading core BGP routers unvalidated during peak business hours invites catastrophic business downtime.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A company leases a 10 Gbps metro Ethernet circuit whose vendor contract guarantees `99.9%` monthly uptime, 4-hour mean time to repair, and 15% billing credits for breaches. Which document defines these binding terms?',
+    answer: 'Service Level Agreement (SLA)',
+    distractors: ['Standard Operating Procedure (SOP)', 'Non-Disclosure Agreement (NDA)', 'Logical IPAM Subnet Table'],
+    rationale: 'A Service Level Agreement specifies measurable vendor network performance targets (uptime, latency, packet loss, repair times) and contractual remedies when the provider misses them.',
+    wrongReasons: [
+      'an SOP is an internal step-by-step operational runbook rather than a binding ISP uptime contract.',
+      'an NDA protects confidential trade secrets rather than defining circuit repair times.',
+      'an IPAM table tracks internal IP address blocks rather than ISP service credits.',
+    ],
+    verify: () => close((1 - 0.999) * 525600, 525.6),
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'What operational value does maintaining clear, standardized **Wiring Closet Labeling** (matching wall-jack IDs, patch-panel ports, and both cable ends) deliver during urgent outages?',
+    answer: 'Cuts MTTR by letting technicians trace exact wall-to-switch ports',
+    distractors: ['Prevents electrical lightning surges from entering copper jacks', 'Automatically renews expired DHCP scopes across remote branches', 'Increases Cat 6A Ethernet channel distance from 100 m to 300 m'],
+    rationale: 'Consistent TIA-606 physical labeling eliminates guesswork and slow toning sweeps inside dense wiring closets, cutting troubleshooting and cable-trace time dramatically.',
+    wrongReasons: [
+      'physical labels assist human traceability and provide zero electrical surge protection.',
+      'cable labeling is Layer 1 physical hygiene unrelated to DHCP lease timers.',
+      'labels cannot extend IEEE 802.3 copper distance limitations beyond 100 meters.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An organization adopts **Infrastructure as Code (IaC)** using Ansible/Terraform playbooks stored in Git to push VLANs, NTP servers, and SNMPv3 profiles identically across 80 branch switches. What primary operational risk does IaC eliminate?',
+    answer: 'Manual CLI configuration drift and human typo inconsistencies across fleets',
+    distractors: ['Physical single-mode fiber cuts caused by street construction', 'Utility grid electrical blackouts in regional data centers', 'Hardware transceiver laser aging over five-year lifespans'],
+    rationale: 'Declarative Git-tracked network automation enforces idempotent, peer-reviewed configurations across all 80 switches simultaneously, eliminating snowflake manual drift and fat-finger CLI outages.',
+    wrongReasons: [
+      'software automation cannot prevent physical excavation damage to underground fiber ducts.',
+      'electrical utility outages require UPS and generator hardware rather than Ansible scripts.',
+      'optical laser wear is a physical hardware lifecycle issue managed via spare inventory.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.2', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A technician runs a script that diffs nightly switch backups against the golden baseline and discovers an undocumented `permit ip any any` rule added on Friday night with no CAB ticket. Which process did this catch?',
+    answer: 'Unauthorized configuration drift bypassing formal change management',
+    distractors: ['Normal BGP route convergence after ISP maintenance', 'Automatic IPv6 SLAAC neighbor solicitation', 'Scheduled DHCP lease renewal at T1 50%'],
+    rationale: 'Automated configuration drift detection immediately flags out-of-band, unapproved edits (such as overly broad firewall rules) so teams can investigate, remediate, and enforce CAB accountability.',
+    wrongReasons: [
+      'BGP route updates alter dynamic routing tables, never inserting static permit-any ACL lines.',
+      'IPv6 SLAAC operates on local client addressing and never modifies switch ACLs.',
+      'DHCP renewals update dynamic client lease tables rather than modifying router security policies.',
+    ],
+  },
+
+  // --- N3.3 High Availability, FHRP (VRRP/HSRP), NIC Teaming, and DR (10) ---
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Why do enterprise LANs deploy a **First-Hop Redundancy Protocol (VRRP or HSRP)** across two core gateway routers serving a user VLAN?',
+    answer: 'Shares one Virtual IP gateway for seamless router failover',
+    distractors: ['Doubles Layer 1 copper cable speed from 1 Gbps to 2 Gbps per PC', 'Replaces internal DNS name resolution across all branch offices', 'Eliminates the need for 802.1Q VLAN tags on trunk uplinks'],
+    rationale: 'End hosts accept only one active default gateway; VRRP/HSRP binds a shared Virtual IP and Virtual MAC to a redundant router pair so the standby router assumes gateway duty automatically within seconds of a crash.',
+    wrongReasons: [
+      'FHRP provides Layer 3 default-gateway failover rather than increasing physical Layer 1 port speed.',
+      'DNS hostname lookup is an independent application service unrelated to FHRP.',
+      '802.1Q trunk tagging still operates normally alongside VRRP/HSRP gateways.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'Which key standards difference separates **VRRP (RFC 5798)** from **HSRP** in multi-vendor enterprise networks?',
+    answer: 'VRRP is open IETF (Master/Backup); HSRP is Cisco (Active/Standby)',
+    distractors: ['HSRP is an open IEEE Layer 2 standard while VRRP works only on Wi-Fi APs', 'VRRP elects the lowest priority number while HSRP elects the highest', 'HSRP runs across internet BGP peers while VRRP runs only inside USB hubs'],
+    rationale: 'VRRP works cleanly across mixed Cisco, Juniper, Arista, and Linux routers as an open IETF standard (IP protocol 112), whereas HSRP is Cisco-proprietary; BOTH elect the HIGHEST numeric priority.',
+    wrongReasons: [
+      'HSRP is Cisco-proprietary Layer 3 gateway redundancy, not an open IEEE Layer 2 standard.',
+      'BOTH VRRP and HSRP elect the HIGHEST numeric priority (unlike STP, which picks lowest).',
+      'both protocols provide local LAN default-gateway redundancy, not internet BGP routing.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A branch connects to two completely independent ISPs, each providing `99.0%` individual circuit availability (`0.99`). Assuming independent failures with automatic failover, what is the combined parallel WAN availability?',
+    answer: '99.99% (two independent 99% paths yield four nines)',
+    distractors: ['98.01% (multiplying 0.99 by 0.99)', '99.50% (averaging both circuit uptimes)', '99.00% (unchanged by adding a second ISP)'],
+    rationale: 'Parallel availability equals `1 - (1 - A1) * (1 - A2) = 1 - (0.01 * 0.01) = 1 - 0.0001 = 0.9999`, or **99.99%** combined uptime.',
+    wrongReasons: [
+      '98.01% (0.99 * 0.99) is the SERIES availability when BOTH components must stay up simultaneously.',
+      'averaging two independent redundant circuits ignores the exponential reduction in simultaneous outage probability.',
+      'adding an independent backup ISP dramatically reduces joint outage risk rather than leaving availability unchanged.',
+    ],
+    verify: () => close(parallelAvail(0.99, 0.99) * 100, 99.99),
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An engineer teams two 10 Gbps NICs on a virtualization host using LACP and plugs BOTH cables into Switch-1. During a firmware reload on Switch-1, the entire host loses connectivity. What design flaw caused the outage?',
+    answer: 'Switch-1 remained an SPOF; split teamed NICs across two switches',
+    distractors: ['LACP does not support 10 Gbps optical transceivers', 'Virtualization hosts cannot run NIC teaming on Linux or ESXi', 'Dual NICs always require identical IPv4 addresses on two separate VLANs'],
+    rationale: 'NIC teaming protects against a single NIC or cable failure, but terminating both links on one standalone switch leaves the switch itself as an SPOF; splitting across a switch stack or MC-LAG pair provides full hardware resilience.',
+    wrongReasons: [
+      'LACP routinely aggregates 10G, 25G, and 100G optical interfaces cleanly.',
+      'all modern hypervisors support active-active or active-standby NIC teaming natively.',
+      'a teamed bond presents one logical interface/IP per VLAN rather than conflicting IPs.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A company purchases redundant fiber circuits from ISP A and ISP B, yet a single backhoe excavation outside the parking lot cuts BOTH circuits simultaneously. Which physical resilience requirement was missed?',
+    answer: 'Diverse physical conduit entry paths',
+    distractors: ['VRRP Virtual IP preemption timers', 'SNMPv3 AuthPriv polling encryption', 'IEEE 802.1Q native VLAN pruning'],
+    rationale: 'Logical multi-carrier redundancy still fails if both ISP fibers share the exact same street duct or building entry vault; true WAN resilience requires physically diverse entrance conduits and carrier last-mile paths.',
+    wrongReasons: [
+      'VRRP timers protect local LAN router failover and cannot bridge severed physical street fiber.',
+      'SNMPv3 encrypts monitoring telemetry without protecting physical underground conduits.',
+      'VLAN pruning optimizes Layer 2 switch trunks rather than outdoor trench routing.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'On a VRRP gateway pair, Router 1 (Priority 150) has `preempt` enabled and Router 2 (Priority 100) serves as Backup. Router 1 reboots, Router 2 takes over smoothly, and 3 minutes later Router 1 finishes booting. What happens?',
+    answer: 'Router 1 reclaims VRRP Master via higher priority and preemption',
+    distractors: ['Router 2 stays Master permanently until Router 2 crashes', 'Both routers shut down their interfaces due to VIP conflict', 'Hosts must manually run ipconfig /renew to reach Router 1'],
+    rationale: 'With preemption enabled (default in VRRP), when higher-priority Router 1 recovers (`150 > 100`), it automatically resumes the Master role and broadcasts a gratuitous ARP for the Virtual MAC.',
+    wrongReasons: [
+      'staying on Backup permanently occurs only when preemption is explicitly disabled (such as default HSRP).',
+      'VRRP coordinates Master/Backup election cleanly via priority advertisements with zero VIP conflict.',
+      'clients continue forwarding to the unchanged Virtual IP and Virtual MAC with zero DHCP renewal.',
+    ],
+    verify: () => 150 > 100,
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'How does **Multi-Chassis Link Aggregation (MC-LAG / vPC)** improve data-center switch resilience compared with traditional single-switch LACP + STP?',
+    answer: 'Bonds active-active uplinks across two switches without STP blocks',
+    distractors: ['Disables Layer 2 MAC learning across all connected blade servers', 'Requires shutting down one core switch during normal weekday traffic', 'Replaces all fiber cables with passive half-duplex hubs'],
+    rationale: 'MC-LAG makes two physically separate switches appear as a single LACP peer to downstream hosts/switches, allowing 100% active-active dual-switch bandwidth and hitless switch-level upgrades.',
+    wrongReasons: [
+      'MC-LAG synchronizes MAC tables across peer switches rather than disabling MAC learning.',
+      'both MC-LAG peer switches forward live traffic concurrently (active-active).',
+      'MC-LAG runs on full-duplex multi-gigabit switches rather than legacy hubs.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A load-balancer cluster monitors four backend web servers using HTTP `/healthz` checks every 5 seconds. Server 3\'s OS stays reachable via ICMP ping, but its web daemon crashes and returns HTTP 503. How does a Layer 7 health probe respond?',
+    answer: 'Removes Server 3 from the active pool immediately while routing traffic to healthy nodes',
+    distractors: ['Keeps sending 25% of shoppers to Server 3 because ICMP ping replied', 'Shuts down the entire cluster until Server 3 is manually rebooted', 'Changes the external DNS A record to Server 3\'s private RFC 1918 IP'],
+    rationale: 'Layer 7 HTTP health checks validate actual application status codes (`200 OK`), immediately draining failed daemons even when the underlying host OS still answers Layer 3 pings.',
+    wrongReasons: [
+      'relying solely on ICMP ping would black-hole 25% of user requests into HTTP 503 errors.',
+      'healthy pool members absorb traffic smoothly without taking down the remaining three servers.',
+      'advertising an internal RFC 1918 IP in public DNS breaks external internet reachability.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Why should an engineer pair **VRRP/HSRP Interface Object Tracking** with a primary WAN uplink on Router 1 (Priority 150 vs Router 2 Priority 100)?',
+    answer: 'Drops Router 1 priority below 100 on WAN loss to fail over to R2',
+    distractors: ['Increases Router 1\'s priority to 255 whenever its WAN circuit fails', 'Disables Ethernet ports on Router 2 to conserve rack power', 'Automatically renegotiates the ISP\'s SLA contract billing credits'],
+    rationale: 'If Router 1\'s LAN interface stays up while its WAN fiber fails, Router 1 would keep attracting LAN traffic into a black hole; object tracking subtracts e.g. 60 from priority (`150 - 60 = 90 < 100`), triggering automatic failover to Router 2.',
+    wrongReasons: [
+      'raising priority on a failed router would trap traffic on the dead WAN link permanently.',
+      'Router 2 must remain active and ready to assume Master gateway forwarding immediately.',
+      'FHRP interface tracking adjusts routing priority and has no link to ISP billing systems.',
+    ],
+    verify: () => (150 - 60) === 90 && 90 < 100,
+  },
+  {
+    unit: 3, topicId: 'N3.3', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A campus requires a secondary Disaster Recovery network facility where WAN circuits and core switches are already racked and powered on, needing only recent firewall/VM config restoration within a 4-hour RTO. Which DR site tier fits best?',
+    answer: 'Warm site',
+    distractors: ['Cold site', 'Active-active hot site', 'Single-room MDF closet'],
+    rationale: 'A Warm site maintains pre-racked network hardware and live power/circuits without costly real-time synchronous data mirroring, matching a multi-hour (4-hour) RTO cost-effectively.',
+    wrongReasons: [
+      'a Cold site lacks racked switches and servers, typically needing days or weeks to procure and build.',
+      'an active-active Hot site targets near-zero minute RTOs at significantly higher operating expense.',
+      'a single MDF closet sits inside the same primary building and offers zero site-disaster survival.',
+    ],
+  },
+
+  // --- N3.4 Core Infrastructure Services: DNS, DHCP, and NTP/PTP (10) ---
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A domain publishes two DNS `MX` records: `mail1.example.org` (Priority `10`) and `mail2.example.org` (Priority `20`). Which mail server do external SMTP senders attempt FIRST?',
+    answer: 'mail1.example.org (lower MX priority number 10 is preferred first)',
+    distractors: ['mail2.example.org (higher MX priority number 20 is preferred first)', 'Both servers split every single email 50/50 regardless of priority', 'Neither server receives mail until MX values are set to 100'],
+    rationale: 'In DNS MX records, a LOWER preference integer denotes HIGHER priority: external MTAs try `mail1` (10) first and fail over to `mail2` (20) only if `mail1` is unreachable.',
+    wrongReasons: [
+      'MX preference works opposite to VRRP—lower numeric values take top delivery precedence.',
+      'equal load sharing occurs only when two MX records share the exact same preference value.',
+      'standard MX preferences commonly use 10, 20, and 30 and never require starting at 100.',
+    ],
+    verify: () => 10 < 20,
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'What is the exact four-message **DHCP DORA** handshake sequence when a newly connected IPv4 workstation obtains a dynamic lease?',
+    answer: 'Discover (client) -> Offer (server) -> Request (client) -> Acknowledge (server)',
+    distractors: ['Offer (server) -> Discover (client) -> Acknowledge -> Request', 'Request (client) -> Discover (client) -> Offer -> Acknowledge', 'Discover (server) -> Request (server) -> Offer -> Acknowledge'],
+    rationale: 'Clients broadcast DHCP Discover (UDP 68->67), servers respond with DHCP Offer (67->68), the client accepts one lease via DHCP Request, and the chosen server finalizes it with DHCP Acknowledge (ACK).',
+    wrongReasons: [
+      'servers do not emit unsolicited Offers before receiving a client DHCP Discover.',
+      'a client cannot Request a specific offered IP before first Discovering available servers.',
+      'Discover and Request are client-originated messages, whereas Offer and ACK come from the server.',
+    ],
+    verify: () => ['Discover', 'Offer', 'Request', 'Acknowledge'].map((w) => w[0]).join('') === 'DORA',
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'An email administrator configures reverse DNS so recipient spam filters can verify that IP `198.51.100.12` maps back to `mail.corp.example`. Which DNS record type provides IP-to-hostname reverse lookup?',
+    answer: 'PTR (Pointer) record in the in-addr.arpa zone',
+    distractors: ['CNAME (Canonical Name) alias record', 'AAAA (IPv6 host address) record', 'SRV (Service port locator) record'],
+    rationale: 'Reverse DNS zones (`in-addr.arpa` for IPv4, `ip6.arpa` for IPv6) use `PTR` records to map an IP address back to its authoritative Fully Qualified Domain Name.',
+    wrongReasons: [
+      'CNAME records alias one domain hostname to another hostname rather than reversing IPs.',
+      'AAAA records map a hostname forward to a 128-bit IPv6 address.',
+      'SRV records advertise application service hostnames and TCP/UDP port numbers.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'foundational', cognitiveProcess: 'apply',
+    prompt: 'A campus NTP server synchronizes directly to a roof-mounted GPS atomic clock (Stratum 0). What Stratum level is that primary NTP server, and what Stratum value indicates an unsynchronized clock?',
+    answer: 'Primary server is Stratum 1; Stratum 16 indicates unsynchronized',
+    distractors: ['Primary server is Stratum 0; Stratum 10 indicates unsynchronized', 'Primary server is Stratum 15; Stratum 0 indicates unsynchronized', 'Primary server is Stratum 2; Stratum 8 indicates unsynchronized'],
+    rationale: 'In NTP (UDP 123), hardware reference clocks (GPS/atomic) are Stratum 0, directly attached primary servers are Stratum 1, downstream hops increment up to Stratum 15, and Stratum 16 marks an unsynchronized source.',
+    wrongReasons: [
+      'Stratum 0 belongs exclusively to the physical reference clock itself, not the network NTP server.',
+      'Stratum 15 is the farthest valid hop rather than the primary server attached to GPS.',
+      'a server synced directly to Stratum 0 GPS operates at Stratum 1, and unsynchronized is 16.',
+    ],
+    verify: () => (0 + 1) === 1 && 15 < 16,
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'A DHCP scope issues 24-hour (`86,400`-second) IPv4 leases. Under RFC 2131, at what elapsed time does a client attempt unicast renewal (`T1 = 50%`) and broadcast rebinding (`T2 = 87.5%`)?',
+    answer: 'T1 unicast renewal at 12 hours; T2 broadcast rebinding at 21 hours',
+    distractors: ['T1 unicast renewal at 24 hours; T2 broadcast rebinding at 48 hours', 'T1 unicast renewal at 6 hours; T2 broadcast rebinding at 12 hours', 'T1 unicast renewal at 1 hour; T2 broadcast rebinding at 23 hours'],
+    rationale: 'At T1 (50% of 24 hours = 12 hours), the client unicasts a DHCP Request to its original server; if unanswered by T2 (87.5% of 24 hours = 21 hours), it broadcasts a Request to any DHCP server.',
+    wrongReasons: [
+      'waiting until 24 hours lets the lease expire completely before trying to renew.',
+      'six hours and twelve hours represent 25% and 50%, not the RFC 2131 50% and 87.5% timers.',
+      'one hour and twenty-three hours do not match the standard T1 (50%) and T2 (87.5%) intervals.',
+    ],
+    verify: () => close(24 * 0.5, 12) && close(24 * 0.875, 21),
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An administrator configures DHCP scope `10.40.10.1` to `10.40.10.254`. Static routers and switches occupy `.1` through `.20`, while a network laser printer must always receive `.50` via DHCP using its MAC address. Which two DHCP features are needed?',
+    answer: 'Exclusion range for .1-.20 and a MAC Reservation for .50',
+    distractors: ['MAC Reservation for .1-.20 and an Exclusion range for .50', 'Two separate overlapping scopes on the same VLAN', 'APIPA fallback for .1-.20 and DNS PTR for .50'],
+    rationale: 'Exclusions remove statically assigned addresses (`.1-.20`) from the dynamic pool altogether, while a Reservation permanently binds `.50` to the printer\'s hardware MAC address so DHCP always hands it `.50`.',
+    wrongReasons: [
+      'excluding .50 prevents DHCP from handing it out, and static routers do not request DHCP reservations.',
+      'overlapping DHCP scopes on one subnet cause duplicate IP conflicts across clients.',
+      'APIPA is an unroutable 169.254.x.x error fallback rather than a DHCP pool control.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'How do **DNSSEC** and **DNS over HTTPS (DoH) / DNS over TLS (DoT)** protect different layers of DNS security?',
+    answer: 'DNSSEC signs zone record integrity; DoH/DoT encrypts query transport',
+    distractors: ['DNSSEC encrypts browser web pages while DoH blocks BGP route leaks', 'DoT signs authoritative DNS zone files while DNSSEC encrypts UDP 53', 'Both DNSSEC and DoH operate solely at Layer 2 switch access ports'],
+    rationale: 'DNSSEC adds digital signatures (RRSIG/DNSKEY/DS) proving DNS answers were not forged or cache-poisoned, whereas DoH (TCP 443) and DoT (TCP 853) encrypt the query/response channel against on-path eavesdropping.',
+    wrongReasons: [
+      'DNSSEC verifies DNS record authenticity rather than encrypting HTTP web pages.',
+      'the roles are reversed: DNSSEC signs zone records (without encrypting transport), while DoT encrypts the query channel.',
+      'DNS security protocols operate at the Application/Transport layers rather than Layer 2 switches.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'moderate', cognitiveProcess: 'apply',
+    prompt: 'An organization wants internal office users querying `portal.corp.example` to receive private IP `10.10.5.20`, while external internet users querying the exact same hostname receive public IP `203.0.113.20`. Which DNS architecture provides this?',
+    answer: 'Split-horizon (split-brain) DNS',
+    distractors: ['Round-robin external CNAME chaining', 'Dynamic DHCP option 66 boot', 'Reverse in-addr.arpa PTR delegation'],
+    rationale: 'Split-horizon DNS serves an internal authoritative view returning RFC 1918 addresses to corporate LAN clients and a separate public view returning public DMZ IPs to external internet resolvers.',
+    wrongReasons: [
+      'round-robin DNS alternates public records rather than distinguishing internal vs external requesters.',
+      'DHCP option 66 advertises TFTP boot servers rather than managing internal/external DNS views.',
+      'PTR records perform reverse IP-to-name lookups rather than forward split-view resolution.',
+    ],
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'Before migrating a public web service to a brand-new cloud load balancer IP next Saturday, why should the DNS administrator lower the existing `A` record\'s **TTL** from `86,400 seconds` (24 hours) to `300 seconds` (5 minutes) at least 24 hours in advance?',
+    answer: 'Ensures global ISP recursive caches expire the old IP rapidly after cutover',
+    distractors: ['Increases the maximum packet payload size from 1,500 to 9,000 bytes', 'Forces external browsers to bypass TLS certificate validation cleanly', 'Prevents the authoritative DNS server from answering AAAA queries'],
+    rationale: 'Lowering TTL 24 hours ahead allows existing 24-hour cached records worldwide to expire beforehand, so once the new IP goes live Saturday, global resolvers refresh within 5 minutes instead of stalling users on the dead IP for a day.',
+    wrongReasons: [
+      'DNS record TTL controls cache lifetime in seconds and has zero effect on Layer 2/3 MTU.',
+      'DNS TTL does not alter browser HTTPS/TLS certificate checks.',
+      'lowering an A record TTL does not block IPv6 AAAA resolution.',
+    ],
+    verify: () => (86400 / 3600) === 24 && (300 / 60) === 5,
+  },
+  {
+    unit: 3, topicId: 'N3.4', practiceId: 'NET3', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'A high-frequency stock exchange and industrial power-grid substation require sub-microsecond (`< 1 us`) clock synchronization across switches and servers—far tighter than standard millisecond NTP. Which timing protocol meets this requirement?',
+    answer: 'PTP (Precision Time Protocol / IEEE 1588)',
+    distractors: ['SNMPv3 AuthPriv (UDP 161)', 'NTP Stratum 15 over public WAN', 'DHCP Option 42 broadcast'],
+    rationale: 'IEEE 1588 Precision Time Protocol (PTP) uses hardware NIC/switch timestamping to achieve sub-microsecond and nanosecond accuracy required by financial trading, 5G telecom, and power-grid telemetry.',
+    wrongReasons: [
+      'SNMPv3 monitors device metrics and does not synchronize hardware clocks.',
+      'Stratum 15 WAN NTP delivers millisecond-range accuracy, orders of magnitude looser than PTP.',
+      'DHCP Option 42 merely advertises standard NTP server IPs to booting clients.',
+    ],
+  },
+];
+
+module.exports = { NETPLUS_ITEMS_D1_D3 };

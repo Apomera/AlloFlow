@@ -48,6 +48,8 @@ const RUNTIME = [
   { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js'] },
   { from: 'packets_handoff.js', how: 'adds a script (one-toggle sealed QR)', files: ['packets_qr_crypto.js'] },
   { from: 'packets-cat.js', how: 'fetch (pre-session mixed-tier CAT audio pool index)', files: ['packets_cat_pools/index.json'] },
+  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js'] },
+  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'word_sounds_core.js', 'packet_aac_builder.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [

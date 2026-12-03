@@ -100,10 +100,10 @@ describe('reading tools', () => {
     if (saved) expect(props.setSelectionMenu).toHaveBeenCalledWith(null);
     else expect(props.setSelectionMenu).not.toHaveBeenCalled();
   });
-  it('names the recording practice "Record my reading", not "Read along"', () => {
+  it('names the recording practice "Fluency check", not "Read along"', () => {
     mount();
     const record = host.querySelector('[data-help-key="simplified_read_along"]');
-    expect(record.textContent).toBe('Record my reading');
+    expect(record.textContent).toBe('Fluency check');
   });
 });
 
@@ -128,9 +128,9 @@ describe('what a student sees', () => {
     expect(host.querySelector('[data-reading-comparison]')).not.toBeNull();
     expect(host.textContent).not.toMatch(/Word counts|before sharing/);
     expect(host.textContent).toContain('Read the original and the easier version side by side.');
-    const listen = [...host.querySelectorAll('button')].filter(b => b.textContent === 'Read along with audio');
+    const listen = [...host.querySelectorAll('button')].filter(b => b.textContent === 'Audio Read-Along');
     expect(listen.length).toBe(2);
-    expect(listen.map(b => b.getAttribute('aria-label'))).toEqual(['Read along with audio: original', 'Read along with audio: adapted text']);
+    expect(listen.map(b => b.getAttribute('aria-label'))).toEqual(['Audio Read-Along: original', 'Audio Read-Along: adapted text']);
   });
   it('the teacher\'s side-by-side view keeps the review note', () => {
     const { adapted, original } = pair();
@@ -159,7 +159,7 @@ describe('a simpler reading toolbar', () => {
     expect(readingTools().querySelector('[data-reading-mode="revise"], [data-reading-mode="add-glossary"]')).toBeNull();
     const group = teacherTools();
     expect(group.getAttribute('role')).toBe('group');
-    expect(host.querySelector('#' + group.getAttribute('aria-labelledby')).textContent).toBe('Teacher editing');
+    expect(host.querySelector('#' + group.getAttribute('aria-labelledby')).textContent).toBe('Edit & adjust text');
     expect([...group.querySelectorAll('[data-reading-mode]')].map(b => b.getAttribute('data-reading-mode'))).toEqual(['add-glossary', 'revise']);
     expect(group.querySelector('[data-help-key="simplified_teacher_tools"]')).not.toBeNull();
     expect(group.querySelector('[data-help-key="simplified_edit"]')).not.toBeNull();

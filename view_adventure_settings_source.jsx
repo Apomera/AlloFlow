@@ -193,10 +193,22 @@ function adventureSetupSummaryParts(props) {
     }
     languageLabel = content + ' · ' + target + ' ' + label('translation', 'translation');
   }
+  const hasExplicitRigor = !!(props.adventureRigorConfig || state.rigorConfig);
+  const rigorRaw = props.adventureRigorConfig || state.rigorConfig || {};
+  const rigorModeLabel = (props.adventureFreeResponseEnabled && hasExplicitRigor)
+    ? ({ standards: label('rigor_standards', 'Standards-Aligned Workshop'), mastery: label('rigor_mastery', 'Mastery Check'), exploratory: label('rigor_exploratory', 'Casual Creative Play') }[rigorRaw.rigorMode || 'standards'] || '')
+    : '';
+  const choiceRigorLabel = (!props.adventureFreeResponseEnabled && hasExplicitRigor)
+    ? ({ standards: label('choice_rigor_standards', 'Rigorous choices'), high_challenge: label('choice_rigor_high', 'High-challenge choices'), exploratory: label('choice_rigor_exploratory', 'Exploratory choices') }[rigorRaw.choiceRigorMode || 'standards'] || '')
+    : '';
+  const grammarShort = (props.adventureFreeResponseEnabled && hasExplicitRigor && rigorRaw.rigorMode !== 'exploratory')
+    ? ({ coaching_0: '', balanced_15: 'Grammar 15%', strict_35: 'Strict grammar 35%', language_50: 'Language focus 50%' }[rigorRaw.conventionsPolicy || 'coaching_0'] || '')
+    : '';
   return [experience, props.isSocialStoryMode && props.socialStoryFocus?.trim(),
     limit == null ? label('open', 'Open-ended') : limit + ' ' + label('decisions', 'decisions'),
     props.adventureFreeResponseEnabled ? label('response_written', 'Write or dictate')
       : (state.choiceCount || 6) + ' ' + label('suggested_choices', 'suggested choices'),
+    rigorModeLabel, choiceRigorLabel, grammarShort,
     languageLabel, label('final_challenge', 'Final challenge') + ': ' + label(state.enableAutoClimax ? 'common.on' : 'common.off', state.enableAutoClimax ? 'On' : 'Off')
   ].filter(Boolean);
 }
@@ -399,6 +411,184 @@ function AdventureSetupEditor(props) {
         </>}
       </div>}
     </section>
+    {props.adventureFreeResponseEnabled && (() => {
+      const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+      const rawRigor = props.adventureRigorConfig || state.rigorConfig || {};
+      const rigor = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function'
+        ? rubricApi.normalizeRigorConfig(rawRigor)
+        : { rigorMode: rawRigor.rigorMode || 'standards', rubricPreset: rawRigor.rubricPreset || 'auto', conventionsPolicy: rawRigor.conventionsPolicy || 'coaching_0', executionMode: rawRigor.executionMode || 'two_pass', allowRevision: rawRigor.allowRevision !== false, showSourceDrawer: rawRigor.showSourceDrawer !== false, strictEvidenceCheck: rawRigor.strictEvidenceCheck !== false, customRubric: Array.isArray(rawRigor.customRubric) ? rawRigor.customRubric : [] };
+      const canEditRigor = !locked('allowModeSwitch') && (typeof props.setAdventureRigorConfig === 'function' || typeof props.setAdventureState === 'function');
+      const updateRigor = patch => {
+        if (!canEditRigor) return;
+        const nextRaw = { ...rigor, ...patch };
+        if ('rigorMode' in patch && !('allowRevision' in patch)) nextRaw.allowRevision = patch.rigorMode !== 'exploratory';
+        if ('rigorMode' in patch && !('strictEvidenceCheck' in patch)) nextRaw.strictEvidenceCheck = patch.rigorMode !== 'exploratory';
+        const next = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(nextRaw) : nextRaw;
+        if (typeof props.setAdventureRigorConfig === 'function') props.setAdventureRigorConfig(next);
+        else if (typeof props.setAdventureState === 'function') props.setAdventureState(prev => ({ ...prev, rigorConfig: next }));
+      };
+      const rigorSummary = [
+        { standards: 'Standards-Aligned', mastery: 'Mastery Check', exploratory: 'Casual Creative' }[rigor.rigorMode] || 'Standards-Aligned',
+        rigor.rigorMode !== 'exploratory' && ({ coaching_0: 'Grammar: coaching (0%)', balanced_15: 'Grammar: 15%', strict_35: 'Strict grammar: 35%', language_50: 'Language focus: 50%' }[rigor.conventionsPolicy] || '')
+      ].filter(Boolean).join(' · ');
+      const convHelp = {
+        coaching_0: 'Evaluates ideas, reading evidence, and reasoning. Grammar feedback is coaching-only (0%) and never penalizes dictation or spelling.',
+        balanced_15: 'Weights sentence completeness, punctuation, and clarity at 15% alongside task, evidence, and reasoning.',
+        strict_35: 'Weights grade-level grammar, syntax, verb tense, and mechanics at 35% (CCSS L.1–L.3 / target language) with a grammar ceiling cap.',
+        language_50: 'Weights grammar, usage, and sentence craft at 50% (strict proficiency gate) — ideal for grammar units, ESL, or World Languages.'
+      }[rigor.conventionsPolicy];
+      const stdPreview = (rubricApi && typeof rubricApi.resolveWritingStandards === 'function')
+        ? rubricApi.resolveWritingStandards({ gradeLevel: props.gradeLevel, inputMode: props.adventureInputMode || 'choice', isSocialStoryMode: !!props.isSocialStoryMode, conventionsPolicy: rigor.conventionsPolicy, standardsContext: props.standardsContext, standardsInput: props.standardsInput })
+        : null;
+      const customRows = Array.isArray(rigor.customRubric) ? rigor.customRubric : [];
+      return <AdventureSettingSection title={label('writing_rigor_heading', 'Writing rigor & rubric')} summary={rigorSummary}>
+        <div className="as-grid">
+          <label className="as-field" htmlFor={id + '-rigor-mode'} data-help-key="adventure_setting_rigor_mode">{label('rigor_mode_label', 'Writing rigor profile')}
+            <select id={id + '-rigor-mode'} className="as-control" value={rigor.rigorMode} disabled={!canEditRigor} onChange={e => updateRigor({ rigorMode: e.target.value })}>
+              <option value="standards">{label('rigor_standards_opt', 'Standards-Aligned Workshop (Default)')}</option>
+              <option value="mastery">{label('rigor_mastery_opt', 'Mastery Check (Revision required)')}</option>
+              <option value="exploratory">{label('rigor_exploratory_opt', 'Casual / Exploratory Creative Play')}</option>
+            </select>
+            <span className="as-help">{rigor.rigorMode === 'exploratory' ? 'Open creative writing with light guidance and no revision gate.' : rigor.rigorMode === 'mastery' ? 'Close-ended evidence tasks with one required revision attempt before advancing on Developing/Not Yet answers.' : 'Close-ended writing tasks grounded in grade-level CCSS standards, source-evidence verification, and optional revision.'}</span>
+            {fixedHint('allowModeSwitch', 'rigor-mode')}
+          </label>
+          {rigor.rigorMode !== 'exploratory' && <>
+            <label className="as-field" htmlFor={id + '-rubric-preset'} data-help-key="adventure_setting_rubric_preset">{label('rubric_preset_label', 'Rubric framework')}
+              <select id={id + '-rubric-preset'} className="as-control" value={rigor.rubricPreset} disabled={!canEditRigor} onChange={e => updateRigor({ rubricPreset: e.target.value })}>
+                <option value="auto">Auto (Grade Level + CCSS)</option>
+                <option value="cer">CER (Claim–Evidence–Reasoning)</option>
+                <option value="race">RACE (Restate, Answer, Cite, Explain)</option>
+                <option value="debate">Argument &amp; Counterclaim</option>
+                <option value="systems">Systems &amp; Tradeoff Memo</option>
+                <option value="custom">Custom Teacher Rubric</option>
+              </select>
+              <span className="as-help">Adapts expectations automatically to {props.gradeLevel || 'the target grade'} and any assigned lesson standards.</span>
+            </label>
+            <label className="as-field" htmlFor={id + '-conventions-policy'} data-help-key="adventure_setting_conventions_policy">{label('conventions_policy_label', 'Grammar & conventions grading')}
+              <select id={id + '-conventions-policy'} className="as-control" value={rigor.conventionsPolicy} disabled={!canEditRigor} onChange={e => updateRigor({ conventionsPolicy: e.target.value })}>
+                <option value="coaching_0">Coaching only (0% — UDL default)</option>
+                <option value="balanced_15">Balanced conventions (15%)</option>
+                <option value="strict_35">Strict grammar &amp; mechanics (35%)</option>
+                <option value="language_50">Language &amp; grammar focus (50%)</option>
+              </select>
+              <span className="as-help">{convHelp}</span>
+            </label>
+            <label className="as-field" htmlFor={id + '-exec-mode'} data-help-key="adventure_setting_execution_mode">{label('execution_mode_label', 'AI grading pipeline')}
+              <select id={id + '-exec-mode'} className="as-control" value={rigor.executionMode} disabled={!canEditRigor} onChange={e => updateRigor({ executionMode: e.target.value })}>
+                <option value="two_pass">2-Pass Rigorous Grading (Recommended)</option>
+                <option value="single_pass">Single-Pass Fast (Local / low-latency models)</option>
+              </select>
+              <span className="as-help">2-Pass runs a dedicated objective evaluator before storytelling so creative roleplay never inflates writing scores.</span>
+            </label>
+          </>}
+        </div>
+        {rigor.rigorMode !== 'exploratory' && <>
+          <label className="as-check"><input type="checkbox" checked={rigor.showSourceDrawer !== false} disabled={!canEditRigor} onChange={e => updateRigor({ showSourceDrawer: e.target.checked })} /><span>Show numbered Source Reading drawer while writing<span className="as-help">Lets students inspect paragraphs (¶1, ¶2…) and cite text evidence directly inside Adventure Mode.</span></span></label>
+          <label className="as-check"><input type="checkbox" checked={rigor.allowRevision !== false} disabled={!canEditRigor || rigor.rigorMode === 'mastery'} onChange={e => updateRigor({ allowRevision: e.target.checked })} /><span>Offer formative revision when below Proficient<span className="as-help">Shows criterion feedback and lets students strengthen Draft 1 into Draft 2 before continuing.</span></span></label>
+          {stdPreview && stdPreview.allStandards && stdPreview.allStandards.length > 0 && <p className="as-notice" style={{ marginTop: 10 }}><strong>Active writing standards ({stdPreview.gradeLabel}): </strong>{stdPreview.allStandards.slice(0, 6).map(s => s.code).join(' · ')}</p>}
+          {rigor.rubricPreset === 'custom' && props.isTeacherMode && <div style={{ marginTop: 12 }}>
+            <p className="as-help">Define up to 8 custom criteria (1–4 scale), or load a starter template below to customize. Leave weights blank for equal weighting.</p>
+            {rubricApi && rubricApi.CUSTOM_RUBRIC_TEMPLATES && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 8 }}>
+                {Object.values(rubricApi.CUSTOM_RUBRIC_TEMPLATES).map(tpl => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    className="as-button"
+                    disabled={!canEditRigor}
+                    onClick={() => updateRigor({
+                      customRubric: tpl.criteria.map(c => ({ ...c, levels: { ...c.levels } })),
+                      ...(tpl.conventionsPolicy ? { conventionsPolicy: tpl.conventionsPolicy } : {})
+                    })}
+                  >Load {tpl.label}</button>
+                ))}
+              </div>
+            )}
+            {(() => {
+              const explicitWeights = customRows.map(r => Number(r.weight)).filter(n => Number.isFinite(n) && n > 0);
+              const totalW = explicitWeights.reduce((a, b) => a + b, 0);
+              if (!explicitWeights.length) return null;
+              return <p className="as-help" style={{ marginBottom: 6 }}>
+                <strong>Custom weights sum: {totalW}%</strong>{totalW !== 100 ? ' (automatically normalized proportionally to 100% during grading).' : ' (exact 100%).'}
+              </p>;
+            })()}
+            {customRows.map((row, idx) => <div key={row.id || idx} className="as-resource">
+              <div className="as-grid">
+                <label className="as-field">Criterion {idx + 1}<input className="as-control" type="text" maxLength={100} value={row.criteria || row.name || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, criteria: e.target.value, name: e.target.value } : r) })} placeholder="e.g., Textual Evidence" /></label>
+                <label className="as-field">Weight (%)<input className="as-control" type="number" min="5" max="100" value={row.weight || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, weight: Number(e.target.value) || null } : r) })} placeholder="Auto" /></label>
+              </div>
+              <div className="as-grid" style={{ marginTop: 8 }}>
+                {[4, 3, 2, 1].map(lvl => <label key={lvl} className="as-field">Level {lvl}<input className="as-control" type="text" maxLength={240} value={(row.levels && row.levels[lvl]) || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, levels: { ...(r.levels || {}), [lvl]: e.target.value } } : r) })} /></label>)}
+              </div>
+              <button type="button" className="as-button" style={{ marginTop: 8 }} disabled={!canEditRigor} onClick={() => updateRigor({ customRubric: customRows.filter((_, i) => i !== idx) })}>Remove criterion {idx + 1}</button>
+            </div>)}
+            {customRows.length < 8 && <button type="button" className="as-button" style={{ marginTop: 8 }} disabled={!canEditRigor} onClick={() => updateRigor({ customRubric: [...customRows, { id: 'custom_' + (customRows.length + 1), criteria: '', name: '', weight: null, levels: { 4: 'Exemplary demonstration.', 3: 'Proficient demonstration.', 2: 'Developing; partial support.', 1: 'Not yet demonstrated.' } }] })}>Add rubric criterion</button>}
+          </div>}
+        </>}
+      </AdventureSettingSection>;
+    })()}
+    {!props.adventureFreeResponseEnabled && (() => {
+      const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+      const rawRigor = props.adventureRigorConfig || state.rigorConfig || {};
+      const rigor = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function'
+        ? rubricApi.normalizeRigorConfig(rawRigor)
+        : {
+            rigorMode: rawRigor.rigorMode || 'standards',
+            rubricPreset: rawRigor.rubricPreset || 'auto',
+            conventionsPolicy: rawRigor.conventionsPolicy || 'coaching_0',
+            executionMode: rawRigor.executionMode || 'two_pass',
+            allowRevision: rawRigor.allowRevision !== false,
+            showSourceDrawer: rawRigor.showSourceDrawer !== false,
+            strictEvidenceCheck: rawRigor.strictEvidenceCheck !== false,
+            choiceRigorMode: rawRigor.choiceRigorMode || 'standards',
+            choiceOptionalRationale: typeof rawRigor.choiceOptionalRationale === 'boolean' ? rawRigor.choiceOptionalRationale : rawRigor.choiceRigorMode === 'high_challenge',
+            customRubric: Array.isArray(rawRigor.customRubric) ? rawRigor.customRubric : []
+          };
+      const canEditChoiceRigor = !locked('allowModeSwitch') && (typeof props.setAdventureRigorConfig === 'function' || typeof props.setAdventureState === 'function');
+      const updateChoiceRigor = patch => {
+        if (!canEditChoiceRigor) return;
+        const nextRaw = { ...rigor, ...patch };
+        if ('choiceRigorMode' in patch && !('choiceOptionalRationale' in patch)) {
+          nextRaw.choiceOptionalRationale = patch.choiceRigorMode === 'high_challenge';
+        }
+        const next = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(nextRaw) : nextRaw;
+        if (typeof props.setAdventureRigorConfig === 'function') props.setAdventureRigorConfig(next);
+        else if (typeof props.setAdventureState === 'function') props.setAdventureState(prev => ({ ...prev, rigorConfig: next }));
+      };
+      const choiceSummary = [
+        { standards: 'Plausible distractors', high_challenge: 'High-challenge tradeoffs', exploratory: 'Exploratory' }[rigor.choiceRigorMode] || 'Plausible distractors',
+        rigor.choiceRigorMode !== 'exploratory' && rigor.choiceOptionalRationale && 'Optional Why?'
+      ].filter(Boolean).join(' · ');
+      const modeDesc = {
+        standards: 'Grade-calibrated, parallel-length options with neutral tone, reading-grounded misconception distractors, and unbiased option shuffling.',
+        high_challenge: 'Demanding multi-constraint tradeoffs and close distractors calibrated to ' + (props.gradeLevel || 'grade level') + ', plus an optional 1-sentence "Why this choice?" prompt.',
+        exploratory: 'Simpler, accessible story choices without hidden misconception scoring traps.'
+      }[rigor.choiceRigorMode || 'standards'];
+      return <AdventureSettingSection title={label('choice_rigor_heading', 'Choice challenge & rigor')} summary={choiceSummary}>
+        <div className="as-grid">
+          <label className="as-field" htmlFor={id + '-choice-rigor-mode'} data-help-key="adventure_setting_choice_rigor_mode">{label('choice_rigor_mode_label', 'Multiple-choice difficulty & design')}
+            <select id={id + '-choice-rigor-mode'} className="as-control" value={rigor.choiceRigorMode || 'standards'} disabled={!canEditChoiceRigor} onChange={e => updateChoiceRigor({ choiceRigorMode: e.target.value })}>
+              <option value="standards">{label('choice_rigor_standards_opt', 'Rigorous Plausible Distractors (Default)')}</option>
+              <option value="high_challenge">{label('choice_rigor_high_opt', 'High-Challenge Tradeoffs + Quick Why?')}</option>
+              <option value="exploratory">{label('choice_rigor_exploratory_opt', 'Accessible / Exploratory Choices')}</option>
+            </select>
+            <span className="as-help">{modeDesc}</span>
+            {fixedHint('allowModeSwitch', 'choice-rigor-mode')}
+          </label>
+        </div>
+        {props.isSocialStoryMode && <p className="as-notice" style={{ marginTop: 8 }}>Social scenario mode always respects multiple healthy approaches and never uses misconception traps.</p>}
+        {rigor.choiceRigorMode !== 'exploratory' && !props.isSocialStoryMode && <>
+          <label className="as-check" data-help-key="adventure_setting_choice_source_drawer">
+            <input type="checkbox" checked={rigor.showSourceDrawer !== false} disabled={!canEditChoiceRigor} onChange={e => updateChoiceRigor({ showSourceDrawer: e.target.checked })} />
+            <span>Show numbered Source Reading drawer while choosing<span className="as-help">Lets students verify facts (¶1, ¶2…) in the passage before picking between close options.</span></span>
+          </label>
+          <label className="as-check" data-help-key="adventure_setting_choice_rationale">
+            <input type="checkbox" checked={!!rigor.choiceOptionalRationale} disabled={!canEditChoiceRigor} onChange={e => updateChoiceRigor({ choiceOptionalRationale: e.target.checked })} />
+            <span>Offer optional 1-sentence "Why this choice?" box (Two-Tier)<span className="as-help">Students can optionally explain their reasoning before clicking a choice; never blocks 1-click participation.</span></span>
+          </label>
+        </>}
+      </AdventureSettingSection>;
+    })()}
     {supports && <AdventureSettingSection title={label('learning_supports', 'Learning supports')} summary={[typeof props.setAdventureAutoRead === 'function' && label('auto_read_short', 'Auto-read') + ': ' + onOff(props.adventureAutoRead), label('microphone_practice', 'Microphone practice') + ': ' + onOff(props.adventureFluencyEnabled), props.adventureFreeResponseEnabled && label('adventure.typing_pace_label', 'Typing pace') + ': ' + onOff(props.adventureTypingPaceEnabled)].filter(Boolean).join(' · ')}>
       {typeof props.setAdventureAutoRead === 'function' && <label className="as-check" data-help-key="adventure_setting_auto_read"><input type="checkbox" checked={!!props.adventureAutoRead} disabled={locked()} onChange={e => { change('setAdventureAutoRead', e.target.checked); if (!e.target.checked && typeof props.stopPlayback === 'function') props.stopPlayback(); }} />{label('auto_read_setup', 'Read each scene automatically')}</label>}
       {toggle('adventureFluencyEnabled', 'setAdventureFluencyEnabled', label('adventure.fluency_setting_label', 'Scene reading practice'), label('adventure.fluency_setting_desc', 'Offer an optional microphone button for practising the current passage.'))}

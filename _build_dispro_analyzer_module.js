@@ -52,12 +52,13 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.DisproAnalyzer) {
-    console.log('[CDN] DisproAnalyzer already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] DisproAnalyzer already loaded, skipping');
     return;
   }
   (function() {
-    if (document.getElementById('allo-live-dispro')) return;
+    if (typeof document !== 'object' || !document || !document.body || document.getElementById('allo-live-dispro')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-dispro';
     liveRegion.setAttribute('aria-live', 'polite');
@@ -68,7 +69,7 @@ const outputCode = `/**
     document.body.appendChild(liveRegion);
   })();
   var React = window.React;
-  if (!React) { console.error('[DisproAnalyzer] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[DisproAnalyzer] React not found on window'); return; }
 
 ${compiled}
 
@@ -91,7 +92,7 @@ ${compiled}
       DISPRO_OUTCOME_PRESETS: DISPRO_OUTCOME_PRESETS
     }
   };
-  console.log('[CDN] DisproAnalyzer loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] DisproAnalyzer loaded');
 })();
 `;
 

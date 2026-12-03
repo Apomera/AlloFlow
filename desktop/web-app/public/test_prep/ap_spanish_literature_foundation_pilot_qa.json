@@ -4,20 +4,20 @@
     "packId": "ap-spanish-literature-foundation-pilot",
     "packVersion": "1.0.0-internal-preview",
     "blueprintLabel": "AP Spanish Literature and Culture Course and Exam Description, Public Course Framework V.1",
-    "itemCount": 220,
+    "itemCount": 300,
     "units": {
       "declaredCount": 8,
       "representedCount": 8,
       "missing": [],
       "itemsPerUnit": {
-        "la-epoca-medieval": 19,
-        "el-siglo-xvi": 25,
-        "el-siglo-xvii": 31,
-        "romanticismo-realismo-naturalismo": 25,
-        "generacion-del-98-y-modernismo": 30,
-        "teatro-y-poesia-del-siglo-xx": 30,
-        "el-boom-latinoamericano": 30,
-        "escritores-contemporaneos-eeuu-espana": 30
+        "la-epoca-medieval": 27,
+        "el-siglo-xvi": 35,
+        "el-siglo-xvii": 42,
+        "romanticismo-realismo-naturalismo": 34,
+        "generacion-del-98-y-modernismo": 40,
+        "teatro-y-poesia-del-siglo-xx": 41,
+        "el-boom-latinoamericano": 41,
+        "escritores-contemporaneos-eeuu-espana": 40
       }
     },
     "topics": {
@@ -28,65 +28,65 @@
       "missing": [],
       "offBlueprint": [],
       "observedCount": 36,
-      "minItemsPerDeclaredTopic": 6,
-      "medianItemsPerDeclaredTopic": 6,
+      "minItemsPerDeclaredTopic": 8,
+      "medianItemsPerDeclaredTopic": 8,
       "itemsPerTopic": {
-        "1.1": 7,
-        "1.2": 6,
-        "1.3": 6,
-        "2.1": 7,
-        "2.2": 6,
-        "2.3": 6,
-        "2.4": 6,
-        "3.1": 7,
-        "3.2": 6,
-        "3.3": 6,
-        "3.4": 6,
-        "3.5": 6,
-        "4.1": 7,
-        "4.2": 6,
-        "4.3": 6,
-        "4.4": 6,
-        "5.1": 6,
-        "5.2": 6,
-        "5.3": 6,
-        "5.4": 6,
-        "5.5": 6,
-        "6.1": 6,
-        "6.2": 6,
-        "6.3": 6,
-        "6.4": 6,
-        "6.5": 6,
-        "7.1": 6,
-        "7.2": 6,
-        "7.3": 6,
-        "7.4": 6,
-        "7.5": 6,
-        "8.1": 6,
-        "8.2": 6,
-        "8.3": 6,
-        "8.4": 6,
-        "8.5": 6
+        "1.1": 9,
+        "1.2": 9,
+        "1.3": 9,
+        "2.1": 9,
+        "2.2": 9,
+        "2.3": 9,
+        "2.4": 8,
+        "3.1": 8,
+        "3.2": 9,
+        "3.3": 9,
+        "3.4": 8,
+        "3.5": 8,
+        "4.1": 9,
+        "4.2": 9,
+        "4.3": 8,
+        "4.4": 8,
+        "5.1": 8,
+        "5.2": 8,
+        "5.3": 8,
+        "5.4": 8,
+        "5.5": 8,
+        "6.1": 8,
+        "6.2": 8,
+        "6.3": 8,
+        "6.4": 8,
+        "6.5": 9,
+        "7.1": 8,
+        "7.2": 8,
+        "7.3": 8,
+        "7.4": 8,
+        "7.5": 9,
+        "8.1": 8,
+        "8.2": 8,
+        "8.3": 8,
+        "8.4": 8,
+        "8.5": 8
       }
     },
     "answerBalance": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 300,
       "counts": {
-        "0": 55,
-        "1": 55,
-        "2": 55,
-        "3": 55
+        "0": 75,
+        "1": 75,
+        "2": 75,
+        "3": 75
       },
       "dominantSharePercent": 25
     },
     "testWiseness": {
-      "keyedItemCount": 220,
+      "keyedItemCount": 300,
       "keyCycleSharePercent": 20.1,
-      "keyLongestSharePercent": 65.9,
+      "keyLongestSharePercent": 63.3,
       "keyLongerByQuarterSharePercent": 0,
-      "distractorRationaleCount": 660,
-      "distinctDistractorRationaleCount": 660,
-      "repeatedDistractorRationaleSharePercent": 0.2,
+      "distractorRationaleCount": 900,
+      "distinctDistractorRationaleCount": 900,
+      "repeatedDistractorRationaleSharePercent": 0.1,
       "largestSharedChoiceSet": 1,
       "advisories": [],
       "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
@@ -114,7 +114,7 @@
       "sectionsPerChapter": 3
     },
     "crossReferences": {
-      "checked": 935,
+      "checked": 1095,
       "unresolvedCount": 0,
       "unresolved": {},
       "examples": []
@@ -151,7 +151,7 @@
       "id": "blueprint-and-unit-coverage",
       "status": "pass",
       "findingCount": 0,
-      "description": "All 8 chronological AP Spanish Literature units, all 36 official topics (100% coverage, >= 6 items/topic), 6 themes, and all 4 literary skills (SLIT1-SLIT4) are represented."
+      "description": "All 8 chronological AP Spanish Literature units, all 36 official topics (100% coverage, >= 8 items/topic), 6 themes, and all 4 literary skills (SLIT1-SLIT4) are represented."
     },
     {
       "id": "one-best-answer",
@@ -239,33 +239,33 @@
     }
   ],
   "metrics": {
-    "itemCount": 220,
+    "itemCount": 300,
     "unitCount": 8,
     "officialTopicCount": 36,
     "topicCoveragePercent": 100,
-    "minItemsPerDeclaredTopic": 6,
+    "minItemsPerDeclaredTopic": 8,
     "unitCounts": {
-      "la-epoca-medieval": 19,
-      "el-siglo-xvi": 25,
-      "el-siglo-xvii": 31,
-      "romanticismo-realismo-naturalismo": 25,
-      "generacion-del-98-y-modernismo": 30,
-      "teatro-y-poesia-del-siglo-xx": 30,
-      "el-boom-latinoamericano": 30,
-      "escritores-contemporaneos-eeuu-espana": 30
+      "la-epoca-medieval": 27,
+      "el-siglo-xvi": 35,
+      "el-siglo-xvii": 42,
+      "romanticismo-realismo-naturalismo": 34,
+      "generacion-del-98-y-modernismo": 40,
+      "teatro-y-poesia-del-siglo-xx": 41,
+      "el-boom-latinoamericano": 41,
+      "escritores-contemporaneos-eeuu-espana": 40
     },
     "skillCounts": {
-      "SLIT2": 46,
-      "SLIT1": 64,
-      "SLIT3": 73,
-      "SLIT4": 37
+      "SLIT2": 62,
+      "SLIT1": 87,
+      "SLIT3": 104,
+      "SLIT4": 47
     },
     "skillCountCovered": 4,
     "answerCounts": {
-      "A": 55,
-      "B": 55,
-      "C": 55,
-      "D": 55
+      "A": 75,
+      "B": 75,
+      "C": 75,
+      "D": 75
     },
     "chapterCount": 8,
     "sectionCount": 24,
@@ -294,13 +294,14 @@
     "richLessonPrototypeCount": 8,
     "nearDuplicatePairCount": 0,
     "spanishLangOverlapCount": 0,
+    "crossPackOverlapCount": 0,
     "mojibakeCount": 0,
     "gluedWordCount": 0,
     "brokenPunctCount": 0
   },
   "inputs": {
-    "packSha256": "b877346689f7f723c3ecc27bdbb2073795d45df8b721a5515a8e774c3427f5db",
-    "learningLibrarySha256": "96e06679d43d0ba0481139f287f99cb2372a0ed26252a844754a3fe406877fcf",
+    "packSha256": "7eeae053a7d94f0d983218744258ea32eb7a960dbd8578b69c73e13e5e2de07a",
+    "learningLibrarySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-spanish-literature-and-culture",
     "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-spanish-literature-and-culture/exam"
@@ -310,15 +311,15 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "b877346689f7f723c3ecc27bdbb2073795d45df8b721a5515a8e774c3427f5db",
-      "deploySha256": "b877346689f7f723c3ecc27bdbb2073795d45df8b721a5515a8e774c3427f5db"
+      "sourceSha256": "7eeae053a7d94f0d983218744258ea32eb7a960dbd8578b69c73e13e5e2de07a",
+      "deploySha256": "7eeae053a7d94f0d983218744258ea32eb7a960dbd8578b69c73e13e5e2de07a"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "96e06679d43d0ba0481139f287f99cb2372a0ed26252a844754a3fe406877fcf",
-      "deploySha256": "96e06679d43d0ba0481139f287f99cb2372a0ed26252a844754a3fe406877fcf"
+      "sourceSha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
+      "deploySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6"
     }
   ],
   "releaseBlockers": [

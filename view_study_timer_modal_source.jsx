@@ -16,6 +16,9 @@ function _ensureStudyTimerModalA11yCss() {
     '[data-study-timer-modal="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-study-timer-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-study-timer-modal="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-study-timer-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '.theme-contrast [data-study-timer-modal="true"] :focus-visible, [data-study-timer-modal="true"] [data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '.theme-contrast [data-study-timer-modal="true"] [data-timer-progress-fill="true"], [data-study-timer-modal="true"] [data-reading-theme="highContrast"] [data-timer-progress-fill="true"] { background: #ffff00 !important; background-color: #ffff00 !important; }',
+    '[data-study-timer-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-ink, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (prefers-reduced-motion: reduce) { [data-study-timer-modal="true"], [data-study-timer-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
   document.head.appendChild(style);
@@ -93,6 +96,7 @@ function StudyTimerModal(props) {
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') { if (event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); safeClose(); return; }
@@ -140,6 +144,106 @@ function StudyTimerModal(props) {
   const clockLabel = `${t('timer.title')}: ${formatTime(safeTimeLeft)}`;
   const completionLabel = `${completionPercent}% · ${t('common.progress')}`;
   const timerTx = (key, fallback) => { const v = typeof t === 'function' ? t(key) : ''; return v && v !== key ? v : fallback; };
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [isSpeakingTimer, setIsSpeakingTimer] = React.useState(false);
+  const speakingTimerRef = React.useRef(false);
+  const spokeTimerSynthRef = React.useRef(false);
+  const isTimerGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {}
+    return false;
+  };
+  const canSpeakTimer = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  const stopTimerSpeech = () => {
+    speakingTimerRef.current = false;
+    setIsSpeakingTimer(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    if (spokeTimerSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      spokeTimerSynthRef.current = false;
+    }
+  };
+  const toggleTimerSpeech = () => {
+    if (speakingTimerRef.current) { stopTimerSpeech(); return; }
+    if (isTimerGlobalMuted()) { stopTimerSpeech(); return; }
+    const spoken = [
+      clockLabel + '.',
+      studyTaskLabel ? String(studyTaskLabel).trim() + '.' : '',
+      safeDuration > 0 ? completionLabel + '.' : '',
+    ].filter(Boolean).join(' ');
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        speakingTimerRef.current = true;
+        setIsSpeakingTimer(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+          if (speakingTimerRef.current) { speakingTimerRef.current = false; setIsSpeakingTimer(false); }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(spoken);
+        speakingTimerRef.current = true;
+        spokeTimerSynthRef.current = true;
+        setIsSpeakingTimer(true);
+        utter.onend = () => { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); };
+        utter.onerror = () => { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); }
+  };
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => { if (isTimerGlobalMuted() && speakingTimerRef.current) stopTimerSpeech(); };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
+        speakingTimerRef.current = false;
+        setIsSpeakingTimer(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      if (speakingTimerRef.current || spokeTimerSynthRef.current) stopTimerSpeech();
+    };
+  }, []);
   const [timerStatus, setTimerStatus] = React.useState('');
   const prevTimerRef = React.useRef({ running: !!isStudyTimerRunning, timeLeft: safeTimeLeft });
   const extendTimerByMinutes = (mins) => {
@@ -190,21 +294,57 @@ function StudyTimerModal(props) {
             <div
                 ref={dialogRef}
                 tabIndex={-1}
-                className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full relative border-4 border-indigo-100 transition-all animate-in zoom-in-95 duration-200 motion-reduce:animate-none motion-reduce:transition-none"
+                data-help-key="study_timer_modal"
+                data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
+                className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all animate-in zoom-in-95 duration-200 motion-reduce:animate-none motion-reduce:transition-none"
                 role="dialog" aria-modal="true" aria-labelledby="study-timer-title" onClick={e => e.stopPropagation()}
             >
-                <button
-                    type="button"
-                    aria-label={t('common.close_study_timer')}
-                    data-help-key="timer_close_btn"
-                    onClick={safeClose}
-                    className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none"
-                >
-                    <X size={20} aria-hidden="true" />
-                </button>
-                <div className="flex items-center gap-2 mb-6 text-indigo-900">
-                    <div className="bg-indigo-100 p-2 rounded-full"><Clock size={20} className="text-indigo-600" aria-hidden="true"/></div>
-                    <h3 id="study-timer-title" className="font-black text-lg">{t('timer.title')}</h3>
+                <div className="flex items-center justify-between gap-2 mb-6">
+                    <div className="flex items-center gap-2 text-indigo-900 min-w-0">
+                        <div className="bg-indigo-100 p-2 rounded-full shrink-0"><Clock size={20} className="text-indigo-600" aria-hidden="true"/></div>
+                        <h3 id="study-timer-title" className="font-black text-lg truncate">{t('timer.title')}</h3>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                        {rsReady && (
+                            <button
+                                type="button"
+                                data-study-timer-reading-settings="true"
+                                aria-haspopup="dialog"
+                                aria-label={timerTx('reading_settings.title', 'Reading & Display Settings')}
+                                title={timerTx('reading_settings.title', 'Reading & Display Settings')}
+                                onClick={(e) => {
+                                    const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+                                    if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                                    else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                                }}
+                                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
+                            >
+                                <span aria-hidden="true">Aa</span>
+                            </button>
+                        )}
+                        {canSpeakTimer && (
+                            <button
+                                type="button"
+                                data-study-timer-listen="true"
+                                aria-pressed={isSpeakingTimer}
+                                aria-label={isSpeakingTimer ? timerTx('common.stop', 'Stop') : timerTx('common.listen', 'Listen')}
+                                title={isSpeakingTimer ? timerTx('common.stop', 'Stop') : timerTx('common.listen', 'Listen')}
+                                onClick={toggleTimerSpeech}
+                                className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-full border text-xs font-bold transition-colors motion-reduce:transition-none ${isSpeakingTimer ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+                            >
+                                <span aria-hidden="true">{isSpeakingTimer ? '⏹' : '🔊'}</span>
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            aria-label={t('common.close_study_timer')}
+                            data-help-key="timer_close_btn"
+                            onClick={safeClose}
+                            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none"
+                        >
+                            <X size={20} aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
                 <div className="mb-6">
                     <label htmlFor="study-timer-task" className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{t('timer.label_task')}</label>
@@ -216,10 +356,10 @@ function StudyTimerModal(props) {
                         onChange={(e) => safeSetTaskLabel(e.target.value)}
                         disabled={isStudyTimerRunning}
                         placeholder={t('timer.placeholder')}
-                        className="w-full text-sm p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none font-medium text-slate-700 bg-slate-50 focus:bg-white"
+                        className="w-full min-h-11 text-sm p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none font-medium text-slate-700 bg-slate-50 focus:bg-white"
                     />
                     {!isStudyTimerRunning && !String(studyTaskLabel || '').trim() && (
-                        <div data-timer-task-presets role="group" aria-label={timerTx('timer.quick_tasks_aria', 'Quick focus goals')} className="mt-2 flex flex-wrap gap-1.5">
+                        <div data-timer-task-presets data-help-key="study_timer_goals" role="group" aria-label={timerTx('timer.quick_tasks_aria', 'Quick focus goals')} className="mt-2 flex flex-wrap gap-1.5">
                             {[
                                 timerTx('timer.preset_reading', 'Reading'),
                                 timerTx('timer.preset_notes', 'Notes'),
@@ -247,6 +387,7 @@ function StudyTimerModal(props) {
                             data-help-key="timer_duration_btn"
                             key={min}
                             disabled={isStudyTimerRunning}
+                            aria-label={timerTx('timer.preset_minutes_aria', '{min} minutes').replace('{min}', String(min))}
                             aria-pressed={studyDuration === min * 60 && !customTimerMinutes}
                             onClick={() => {
                                 safeSetDuration(min * 60);
@@ -262,7 +403,7 @@ function StudyTimerModal(props) {
                     ))}
                 </div>
                 <div className="flex items-center gap-2 mb-4 justify-center">
-                    <input aria-label={t('common.enter_custom_timer_minutes')}
+                    <input data-help-key="study_timer_custom_minutes" aria-label={t('common.enter_custom_timer_minutes')}
                         type="number"
                         min="1"
                         max="180"
@@ -288,7 +429,7 @@ function StudyTimerModal(props) {
                     </button>
                 </div>
                 </div>
-                <div className="text-center mb-6 relative">
+                <div data-help-key="study_timer_progress" className="text-center mb-6 relative">
                     <div className="text-5xl font-black text-slate-700 font-mono tracking-wider" role="timer" aria-live="off" aria-label={clockLabel}>
                         {formatTime(safeTimeLeft)}
                     </div>
@@ -296,17 +437,18 @@ function StudyTimerModal(props) {
                         <div className="mt-3 mx-auto max-w-[200px]">
                             <div className="h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-label={t('common.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionPercent} aria-valuetext={completionLabel}>
                                 <div
-                                    className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-1000 ease-linear motion-reduce:transition-none"
+                                    data-timer-progress-fill="true"
+                                    className="h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear motion-reduce:transition-none"
                                     style={{ width: `${completionPercent}%` }}
                                 />
                             </div>
-                            <div className="text-[11px] text-slate-600 mt-1 font-medium">
-                                {completionLabel}
+                            <div className="text-xs text-slate-600 mt-1 font-medium">
+                                {bt(completionLabel)}
                             </div>
                         </div>
                     )}
                     {safeDuration > 0 && safeTimeLeft > 0 && (
-                        <div data-timer-extend-controls className="mt-3 flex items-center justify-center gap-2">
+                        <div data-timer-extend-controls data-help-key="study_timer_extend" className="mt-3 flex items-center justify-center gap-2">
                             {[1, 5].map(mins => (
                                 <button
                                     key={mins}
@@ -325,6 +467,7 @@ function StudyTimerModal(props) {
                 <div className="flex gap-3">
                     <button
                         type="button"
+                        data-help-key="study_timer_start_pause"
                         aria-label={isStudyTimerRunning ? t('timer.pause') : t('timer.start')}
                         onClick={() => {
                             if (isStudyTimerRunning) {
@@ -337,7 +480,7 @@ function StudyTimerModal(props) {
                                 safeSetRunning(true);
                             }
                         }}
-                        className={`flex-1 py-3 rounded-xl font-black text-white shadow-lg transition-all motion-reduce:transition-none transform active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${isStudyTimerRunning ? 'bg-amber-700 hover:bg-amber-800' : 'bg-green-700 hover:bg-green-800'}`}
+                        className={`min-h-11 flex-1 py-3 rounded-xl font-black text-white shadow-lg transition-all motion-reduce:transition-none transform active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${isStudyTimerRunning ? 'bg-amber-700 hover:bg-amber-800' : 'bg-green-700 hover:bg-green-800'}`}
                     >
                         {isStudyTimerRunning ? <Pause size={20} className="fill-current" aria-hidden="true"/> : <Play size={20} className="fill-current" aria-hidden="true"/>}
                         {isStudyTimerRunning ? t('timer.pause') : t('timer.start')}
@@ -353,7 +496,7 @@ function StudyTimerModal(props) {
                             safeSetCustomMins('');
                             setTimerStatus(`${t('timer.title')}: ${t('timer.reset')}`);
                         }}
-                        className="px-4 py-3 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-red-700 rounded-xl font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+                        className="min-h-11 min-w-11 px-4 py-3 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-red-700 rounded-xl font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
                         title={t('timer.reset')}
                     >
                         <RefreshCw size={20} aria-hidden="true"/>

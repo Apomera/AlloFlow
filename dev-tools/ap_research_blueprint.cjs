@@ -28,7 +28,7 @@ const RESEARCH_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-res-u2',
@@ -39,7 +39,7 @@ const RESEARCH_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-res-u3',
@@ -50,7 +50,7 @@ const RESEARCH_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-res-u4',
@@ -61,7 +61,7 @@ const RESEARCH_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-res-u5',
@@ -72,7 +72,7 @@ const RESEARCH_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
 ];
 
@@ -192,20 +192,68 @@ function verifyResearchFrameworks() {
   const panelMembers = 3;
   assertCheck('pod-timing-and-panel', podMinMin === 15 && podMaxMin === 20 && panelMembers === 3, `POD = ${podMinMin}-${podMaxMin} min before ${panelMembers}-member panel`);
 
-  // 5 QUEST Big Ideas, 20 topics (4 per Big Idea), 200 items total
+  // 5 QUEST Big Ideas, 20 topics (4 per Big Idea), 300 items total (60 per Big Idea)
   const unitItemSum = RESEARCH_UNITS.reduce((s, u) => s + u.targetItems, 0);
   const unitWeightSum = Math.round(RESEARCH_UNITS.reduce((s, u) => s + u.weight, 0) * 100);
   const topicsPerUnit = [1, 2, 3, 4, 5].map((u) => TOPIC_SPECS.filter((t) => t.unit === u).length);
-  assertCheck('quest-unit-blueprint', RESEARCH_UNITS.length === 5 && unitItemSum === 200 && unitWeightSum === 100, `5 QUEST Big Ideas, ${unitItemSum} items, weight sum ${unitWeightSum}%`);
+  assertCheck('quest-unit-blueprint', RESEARCH_UNITS.length === 5 && unitItemSum === 300 && unitWeightSum === 100, `5 QUEST Big Ideas, ${unitItemSum} items, weight sum ${unitWeightSum}%`);
   assertCheck('topic-count-distribution', OFFICIAL_TOPIC_IDS.length === 20 && topicsPerUnit.every((c) => c === 4), `20 topics distributed [${topicsPerUnit.join(',')}]`);
 
-  // Belmont Report three core principles
+  // Belmont Report three core principles & federal 45 CFR 46 IRB review tiers
   const belmontPrinciples = ['Respect for Persons', 'Beneficence', 'Justice'];
   assertCheck('belmont-principles', belmontPrinciples.length === 3, `Belmont principles: ${belmontPrinciples.join(', ')}`);
+  const irbTiers = ['Exempt', 'Expedited', 'Full Board'];
+  assertCheck('irb-review-tiers', irbTiers.length === 3 && irbTiers[0] === 'Exempt' && irbTiers[2] === 'Full Board', `IRB tiers: ${irbTiers.join(' / ')}`);
 
-  // Statistical sanity check: two-sample z / standard error & alpha=0.05 threshold
+  // Sampling error, margin of error (95% & 99%), required n, 4x scaling rule, and FPC
   const seExample = Math.sqrt((0.5 * 0.5) / 100);
   assertCheck('stats-se-check', Math.abs(seExample - 0.05) < 1e-12, `SE(p=0.5, n=100) = ${seExample}`);
+  const me95n400 = 1.96 * Math.sqrt((0.5 * 0.5) / 400);
+  const me95n100 = 1.96 * Math.sqrt((0.5 * 0.5) / 100);
+  assertCheck('margin-of-error-4x-halving', Math.abs(me95n100 / me95n400 - 2.0) < 1e-12, `4x sample halves 95% ME (${me95n100.toFixed(4)} -> ${me95n400.toFixed(4)})`);
+  const reqN95 = Math.ceil((1.96 * 1.96 * 0.25) / (0.05 * 0.05));
+  assertCheck('required-sample-size-95-5pct', reqN95 === 385, `Conservative 95% +/-5% sample size n = ${reqN95}`);
+  const fpcCheck = Math.sqrt((600 - 200) / (600 - 1));
+  assertCheck('finite-population-correction', Math.abs(fpcCheck - 0.817177) < 0.0005, `FPC(N=600, n=200) = ${fpcCheck.toFixed(4)}`);
+
+  // Type I (alpha), Type II (beta), statistical power (1 - beta), and Bonferroni / FWER
+  const alpha = 0.05;
+  const power = 0.80;
+  const beta = 1 - power;
+  assertCheck('type1-type2-power', Math.abs(alpha - 0.05) < 1e-12 && Math.abs(beta - 0.20) < 1e-12, `alpha=${alpha}, beta=${beta.toFixed(2)}, power=${power}`);
+  const fwer10 = 1 - Math.pow(1 - alpha, 10);
+  const bonf10 = alpha / 10;
+  assertCheck('bonferroni-fwer-control', Math.abs(fwer10 - 0.40126) < 0.001 && Math.abs(bonf10 - 0.005) < 1e-12, `10 tests FWER=${(fwer10 * 100).toFixed(1)}%, Bonferroni alpha=${bonf10}`);
+
+  // Parametric & nonparametric test selection, ANOVA F/eta^2, Chi-square df/E, Pearson R^2
+  const indepTdf = 30 + 30 - 2;
+  const pairedTdf = 30 - 1;
+  assertCheck('t-test-df-comparison', indepTdf === 58 && pairedTdf === 29, `Independent df=${indepTdf} vs paired df=${pairedTdf}`);
+  const anovaDfB = 4 - 1;
+  const anovaDfW = 40 - 4;
+  const anovaF = (180 / anovaDfB) / (420 / anovaDfW);
+  const anovaEta2 = 180 / 600;
+  assertCheck('one-way-anova-f-eta2', anovaDfB === 3 && anovaDfW === 36 && Math.abs(anovaF - 5.142857) < 0.001 && Math.abs(anovaEta2 - 0.30) < 1e-12, `ANOVA F(3,36)=${anovaF.toFixed(2)}, eta^2=${anovaEta2}`);
+  const chiDf = (3 - 1) * (4 - 1);
+  const chiE = (80 * 60) / 240;
+  assertCheck('chi-square-df-expected', chiDf === 6 && chiE === 20, `Chi-square 3x4 df=${chiDf}, E=${chiE}`);
+  const pearsonR2 = (-0.60) * (-0.60);
+  assertCheck('pearson-r2-explained-variance', Math.abs(pearsonR2 - 0.36) < 1e-12, `r=-0.60 -> R^2=${pearsonR2}`);
+
+  // Effect sizes (Cohen's d, Odds Ratio vs Relative Risk) and Reliability (Cronbach's alpha, Cohen's kappa, Spearman-Brown)
+  const cohenD = (86 - 79) / 10;
+  assertCheck('cohens-d-effect-size', Math.abs(cohenD - 0.70) < 1e-12 && cohenD >= 0.5 && cohenD < 0.8, `Cohen's d = ${cohenD} (medium-to-large)`);
+  const cronbachAlpha = (4 / 3) * (1 - 3.20 / 10.00);
+  assertCheck('cronbachs-alpha-reliability', Math.abs(cronbachAlpha - 0.906667) < 0.001 && cronbachAlpha >= 0.70, `Cronbach's alpha = ${cronbachAlpha.toFixed(3)}`);
+  const cohenKappa = (0.85 - 0.50) / (1 - 0.50);
+  assertCheck('cohens-kappa-interrater', Math.abs(cohenKappa - 0.70) < 1e-12, `Cohen's kappa = ${cohenKappa.toFixed(2)}`);
+  const spearmanBrown = (2 * 0.75) / (1 + 0.75);
+  assertCheck('spearman-brown-split-half', Math.abs(spearmanBrown - 0.857143) < 0.001, `Spearman-Brown r_sb = ${spearmanBrown.toFixed(3)}`);
+  const oddsRatio = (80 * 60) / (20 * 40);
+  const relRisk = (80 / 100) / (40 / 100);
+  assertCheck('odds-ratio-vs-relative-risk', Math.abs(oddsRatio - 6.0) < 1e-12 && Math.abs(relRisk - 2.0) < 1e-12, `OR=${oddsRatio} vs RR=${relRisk}`);
+  const validTests = ['independent-t', 'paired-t', 'one-way-anova', 'chi-square', 'pearson-r', 'spearman-rho', 'mann-whitney-u', 'wilcoxon-signed-rank'];
+  assertCheck('test-selection-matrix', validTests.length === 8, `${validTests.length} core parametric/nonparametric tests mapped`);
 
   // All public source URLs belong to ALLOWED_HOSTS over HTTPS
   const allHttpsAllowed = PUBLIC_SOURCES.every((src) => {

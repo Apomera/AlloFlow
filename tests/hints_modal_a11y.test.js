@@ -40,7 +40,7 @@ describe('Hints modal accessibility', () => {
     // L9/D4 (2026-08-16): +3 explicit buttons for the replayable toast log (two
     // section switches and Clear this list). The contract is that every button in
     // this modal declares type, not that there are exactly four of them.
-    expect(source.match(/type="button"/g)).toHaveLength(7);
+    expect(source.match(/type="button"/g)).toHaveLength(9);
     expect(source.match(/<button(?![^>]*type=)/gs)).toBeNull();
     expect(source.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(4);
     expect(source).toContain('min-w-11 min-h-11');

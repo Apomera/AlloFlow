@@ -33,18 +33,19 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.OnboardingCoach) {
-    console.log('[CDN] OnboardingCoach already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] OnboardingCoach already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[OnboardingCoach] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[OnboardingCoach] React not found on window'); return; }
 
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.OnboardingCoach = { OnboardingCoach: OnboardingCoach };
-  console.log('[CDN] OnboardingCoach loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] OnboardingCoach loaded');
 })();
 `;
 fs.writeFileSync(OUTPUT, outputCode, 'utf-8');

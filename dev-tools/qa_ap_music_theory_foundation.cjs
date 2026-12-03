@@ -22,8 +22,13 @@ const {
 } = require('./ap_music_theory_blueprint.cjs');
 
 const root = path.resolve(__dirname, '..');
+const preMirror = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot_learning_library.json');
+const artHistoryPackPath = path.join(root, 'test_prep', 'ap_art_history_foundation_pilot.json');
+const art2dPackPath = path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot.json');
+const art3dPackPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot.json');
+const drawingPackPath = path.join(root, 'test_prep', 'ap_drawing_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_music_theory_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_music_theory_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot_qa.json');
@@ -33,8 +38,8 @@ const expectedPractices = MUSIC_THEORY_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 8 official AP Music Theory CED units (1-8), 48 official topics (1.1-8.3), public weight ranges, and 4 Course Skills are covered.'],
-  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 8 official AP Music Theory CED units (1-8), 48 official topics (1.1-8.3, >= 6 items/topic), public weight ranges, and 4 Course Skills are covered.'],
+  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and Course Skill.'],
   ['library-inventory', 'All native study layers (8 chapters, 24 sections, 24 checks, 24 cards, 8 aids, 8 diagrams, 8 quick ref, 32 glossary, 6 playbooks, 5 FRQ workshops, 10 sessions, routes) match declared counts.'],
@@ -45,8 +50,8 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent AP Music Theory subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and non-official.'],
   ['text-hygiene', 'Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word prose defects across pack and library.'],
-  ['quantitative-verification', 'Programmatic verification of >= 65 AP Music Theory pitch-class/semitone/SATB routines passes 100%.'],
-  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (>= 0.80 Jaccard) across all 220 items.'],
+  ['quantitative-verification', 'Programmatic verification of >= 105 AP Music Theory pitch-class/semitone/SATB routines passes 100%.'],
+  ['prompt-originality', 'Zero exact or high-similarity duplicate prompts (>= 0.80 Jaccard) across all 300 items and zero overlaps with AP Art History/2-D/3-D/Drawing.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.'],
   ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
 ];
@@ -140,6 +145,9 @@ function checkDeployParity(label, source, deployPath) {
   }
   const deploy = readAsset(deployPath);
   const match = deploy.sha256 === source.sha256;
+  if (!match && preMirror) {
+    return { asset: label, status: 'pre-mirror-pending', blocking: false, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
+  }
   return { asset: label, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
 }
 
@@ -166,15 +174,27 @@ function main() {
     addFinding('blueprint-and-unit-coverage', 'hard', `Expected units ${expectedUnits.join(',')}, got ${domainIds.join(',')}`);
   }
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, got ${items.length}`);
-  if (!Array.isArray(pack.sections) || pack.sections.length !== 44) {
-    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, got ${(pack.sections || []).length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, got ${items.length}`);
+  if (!Array.isArray(pack.sections) || pack.sections.length !== 60) {
+    addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, got ${(pack.sections || []).length}`);
   }
+  const unitCounts = countBy(items, (it) => it.domainId);
+  for (const u of MUSIC_THEORY_UNITS) {
+    if ((unitCounts[u.id] || 0) !== u.targetItems) {
+      addFinding('blueprint-and-unit-coverage', 'hard', `Unit ${u.id} has ${unitCounts[u.id] || 0} items, expected ${u.targetItems}`);
+    }
+  }
+  const topicCounts = {};
   const seenTopics = new Set();
-  for (const it of items) for (const tid of (it.topicIds || [])) seenTopics.add(tid);
+  for (const it of items) for (const tid of (it.topicIds || [])) { seenTopics.add(tid); topicCounts[tid] = (topicCounts[tid] || 0) + 1; }
   const missingTopics = OFFICIAL_TOPIC_IDS.filter((tid) => !seenTopics.has(tid));
   if (missingTopics.length) {
     addFinding('blueprint-and-unit-coverage', 'hard', `Missing ${missingTopics.length} official CED topics: ${missingTopics.join(', ')}`);
+  }
+  for (const tid of OFFICIAL_TOPIC_IDS) {
+    if ((topicCounts[tid] || 0) < 6) {
+      addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${topicCounts[tid] || 0} items (< 6 floor)`);
+    }
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const p of expectedPractices) {
@@ -228,8 +248,8 @@ function main() {
       if ((crCounts.get(canonical(crs[i])) || 0) > 3) addFinding('substantive-feedback', 'hard', `${it.id} choiceRationale[${i}] repeated > 3 times`);
     }
   }
-  if (JSON.stringify(ansDist) !== JSON.stringify([55, 55, 55, 55])) {
-    addFinding('one-best-answer', 'hard', `Expected exact [55,55,55,55] A-D distribution, got ${JSON.stringify(ansDist)}`);
+  if (JSON.stringify(ansDist) !== JSON.stringify([75, 75, 75, 75])) {
+    addFinding('one-best-answer', 'hard', `Expected exact [75,75,75,75] A-D distribution, got ${JSON.stringify(ansDist)}`);
   }
 
   // Inline KCs & Flashcards
@@ -374,11 +394,11 @@ function main() {
 
   // 14. Quantitative verification
   const mathChecks = verifyMusicTheoryMath();
-  if (mathChecks.length < 65) {
-    addFinding('quantitative-verification', 'hard', `Expected >= 65 verified music-theory routines, got ${mathChecks.length}`);
+  if (mathChecks.length < 105) {
+    addFinding('quantitative-verification', 'hard', `Expected >= 105 verified music-theory routines, got ${mathChecks.length}`);
   }
 
-  // 15. Prompt originality within Music Theory
+  // 15. Prompt originality within Music Theory + cross-pack zero-overlap vs Arts peers
   const promptExact = new Map();
   for (let i = 0; i < items.length; i += 1) {
     const norm = normalizeText(items[i].prompt);
@@ -390,6 +410,27 @@ function main() {
     for (let j = i + 1; j < items.length; j += 1) {
       if (jaccardSimilarity(items[i].prompt, items[j].prompt) >= 0.80) {
         addFinding('prompt-originality', 'hard', `High-similarity prompts (>=0.80): ${items[i].id} and ${items[j].id}`);
+      }
+    }
+  }
+  let crossPackOverlapCount = 0;
+  for (const [label, cmpPath] of [
+    ['AP Art History', artHistoryPackPath],
+    ['AP 2-D Art and Design', art2dPackPath],
+    ['AP 3-D Art and Design', art3dPackPath],
+    ['AP Drawing', drawingPackPath],
+  ]) {
+    if (!fs.existsSync(cmpPath)) continue;
+    const cmp = readAsset(cmpPath).json;
+    const cmpItems = Array.isArray(cmp.items) ? cmp.items : [];
+    for (const left of items) {
+      const lNorm = normalizeText(left.prompt);
+      for (const right of cmpItems) {
+        const sim = jaccardSimilarity(left.prompt, right.prompt);
+        if (lNorm === normalizeText(right.prompt) || sim >= 0.78) {
+          crossPackOverlapCount += 1;
+          addFinding('prompt-originality', 'hard', `Overlap vs ${label} (${sim.toFixed(2)}): ${left.id} vs ${right.id}`);
+        }
       }
     }
   }
@@ -444,6 +485,8 @@ function main() {
       flashcardCount: (library.flashcards || []).length,
       workshopCount: (library.constructedResponseWorkshops || []).length,
       verifiedMathRoutineCount: mathChecks.length,
+      crossPackOverlapCount,
+      minItemsPerTopic: Math.min(...OFFICIAL_TOPIC_IDS.map((tid) => topicCounts[tid] || 0)),
       answerDistribution: ansDist,
       hardFindingCount: hardFindings.length,
       totalFindingCount: findings.length,

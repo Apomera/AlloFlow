@@ -5,7 +5,7 @@
   "packId": "ap-2d-art-and-design-foundation-pilot",
   "version": "1.0.0-internal-preview",
   "title": "AP 2-D Art and Design Foundation Pilot Learning Library",
-  "description": "An independently authored text-accessible AP 2-D Art and Design studio inquiry and portfolio foundation pilot with 200 original scenario-based items across all 5 studio/portfolio units and 25 topics (1.1-5.5, min 8/topic), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Studio Portfolio workshops, 10 study sessions, and 5 accessible structured diagrams. Unofficial, unreleased, and non-predictive.",
+  "description": "An independently authored text-accessible AP 2-D Art and Design studio inquiry and portfolio foundation pilot with 300 original scenario-based items across all 5 studio/portfolio units (60/unit) and 25 topics (1.1-5.5, exact 12/topic), paired with 5 chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored Studio Portfolio workshops, 10 study sessions, and 5 accessible structured diagrams. Unofficial, unreleased, and non-predictive.",
   "status": "preview",
   "visibility": "internal",
   "released": false,
@@ -19,7 +19,7 @@
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-2-d-art-and-design",
     "pilotVersion": "ap-2d-art-and-design-foundation-v1",
-    "pilotNote": "Foundation pilot only: 200 original text-accessible studio decision items covering all 5 AP 2-D Art and Design units, all 25 topics (1.1-5.5, min 8/topic), and all 4 studio skills (ART2D1-ART2D4), paired with 5 four-section chapters (20 lessons), full study layers, and 4 unscored Studio Portfolio workshops.",
+    "pilotNote": "Foundation pilot only: 300 original text-accessible studio decision items covering all 5 AP 2-D Art and Design units (60/unit), all 25 topics (1.1-5.5, exact 12/topic), and all 4 studio skills (ART2D1-ART2D4), paired with 5 four-section chapters (20 lessons), full study layers, and 4 unscored Studio Portfolio workshops.",
     "bigIdeas": [
       {
         "id": "INQ",
@@ -13549,8 +13549,8 @@
       "domainId": "sustained-investigation-inquiry-process",
       "domain": "Unit 1: Sustained Investigation & Inquiry",
       "title": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation",
-      "summary": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation (60% Portfolio Section) — 40 original studio items across 5 aligned portfolio topics.",
-      "itemCount": 40,
+      "summary": "Unit 1: Sustained Investigation — Inquiry, Guiding Questions & Process Documentation (60% Portfolio Section) — 60 original studio items across 5 aligned portfolio topics.",
+      "itemCount": 60,
       "recommendedOrder": [
         "Framing Open-Ended Guiding Questions for Sustained Investigation (Topic 1.1)",
         "Structuring 15 Digital Images and Written Evidence <= 1,200 Characters (Topics 1.2-1.3)",
@@ -13591,8 +13591,8 @@
       "domainId": "two-d-elements-principles-composition",
       "domain": "Unit 2: 2-D Elements & Composition",
       "title": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow",
-      "summary": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow (Core 2-D Design Skills) — 40 original studio items across 5 aligned portfolio topics.",
-      "itemCount": 40,
+      "summary": "Unit 2: 2-D Design Elements & Principles — Composition, Hierarchy & Visual Flow (Core 2-D Design Skills) — 60 original studio items across 5 aligned portfolio topics.",
+      "itemCount": 60,
       "recommendedOrder": [
         "Figure-Ground Relationships and Positive-Negative Space (Topic 2.1)",
         "Symmetrical, Asymmetrical, and Radial Balance Systems (Topic 2.2)",
@@ -13633,8 +13633,8 @@
       "domainId": "color-theory-light-value-systems",
       "domain": "Unit 3: Color Theory, Light & Value",
       "title": "Unit 3: Color Theory, Light, Value & Atmospheric Systems",
-      "summary": "Unit 3: Color Theory, Light, Value & Atmospheric Systems (Core 2-D Design Skills) — 40 original studio items across 5 aligned portfolio topics.",
-      "itemCount": 40,
+      "summary": "Unit 3: Color Theory, Light, Value & Atmospheric Systems (Core 2-D Design Skills) — 60 original studio items across 5 aligned portfolio topics.",
+      "itemCount": 60,
       "recommendedOrder": [
         "Hue, Saturation (Chroma), and Value Relationships (Topic 3.1)",
         "Color Harmonies, Simultaneous Contrast, and Temperature (Topics 3.2-3.3)",
@@ -13675,8 +13675,8 @@
       "domainId": "two-d-media-processes-digital-photo",
       "domain": "Unit 4: 2-D Media, Photo & Digital Craft",
       "title": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft",
-      "summary": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft (Materials & Processes) — 40 original studio items across 5 aligned portfolio topics.",
-      "itemCount": 40,
+      "summary": "Unit 4: 2-D Media, Processes & Digital/Photographic Craft (Materials & Processes) — 60 original studio items across 5 aligned portfolio topics.",
+      "itemCount": 60,
       "recommendedOrder": [
         "Graphic Design Grids, Alignment, and Typographic Hierarchy (Topic 4.1)",
         "Photographic Composition, Exposure Triangle, and Lighting Craft (Topic 4.2)",
@@ -13717,8 +13717,8 @@
       "domainId": "practice-revision-selected-works",
       "domain": "Unit 5: Revision & Selected Works",
       "title": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation",
-      "summary": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation (40% Portfolio Section) — 40 original studio items across 5 aligned portfolio topics.",
-      "itemCount": 40,
+      "summary": "Unit 5: Practice, Experimentation, Revision & Selected Works Curation (40% Portfolio Section) — 60 original studio items across 5 aligned portfolio topics.",
+      "itemCount": 60,
       "recommendedOrder": [
         "Curating 5 Selected Works and Accurate Media Citations (Topic 5.1)",
         "Synthesizing Materials, Processes, and Ideas (MPI) Intentionally (Topic 5.2)",

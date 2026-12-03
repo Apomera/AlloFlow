@@ -113,7 +113,7 @@ describe('Wave 19 polish — ImmersiveReader, PersonaChat, FamilyBridge, Submiss
     expect(focusDialog.querySelector('[data-focus-punct-state]')?.textContent).toBe('Off');
     expect(focusDialog.querySelector('[data-focus-reader-status]')?.textContent).toContain('Punctuation pauses off');
 
-    const focusColorsGroup = focusDialog.querySelector('[role="group"][aria-label="Focus letter color"]');
+    const focusColorsGroup = focusDialog.querySelector('[role="group"][aria-label="Anchor letter color"]');
     expect(focusColorsGroup).toBeTruthy();
 
     // Bottom Play + Next + Restart controls
@@ -148,8 +148,8 @@ describe('Wave 19 polish — ImmersiveReader, PersonaChat, FamilyBridge, Submiss
       setChunkReaderSpeed: () => {},
       totalSentences: 3,
     }));
-    expect(tbHost.textContent).toContain('Wide Text');
-    expect(tbHost.textContent).toContain('Line Focus');
+    expect(tbHost.textContent).toContain('Wide spacing');
+    expect(tbHost.textContent).toContain('Sentence stepper');
     expect(tbHost.textContent).not.toContain('immersive.wide_text');
     expect(tbHost.querySelector('input[aria-label="Chunk speed"]')?.getAttribute('aria-valuetext')).toBe('3.0 seconds per sentence');
     await runAxe(tbHost);
@@ -162,7 +162,7 @@ describe('Wave 19 polish — ImmersiveReader, PersonaChat, FamilyBridge, Submiss
     }));
     const crawlDialog = crawlHost.querySelector('[role="dialog"]');
     expect(crawlDialog.querySelector('[data-crawl-ambient-state]')?.textContent).toBe('Off');
-    expect(crawlDialog.querySelector('input[aria-label="Crawl speed"]')?.getAttribute('aria-valuetext')).toContain('pixels per second');
+    expect(crawlDialog.querySelector('input[aria-label="Teleprompter speed"]')?.getAttribute('aria-valuetext')).toContain('pixels per second');
     expect(crawlDialog.querySelector('select[aria-label="Color palette"]')).toBeTruthy();
     expect(crawlDialog.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toContain('% complete');
     await runAxe(crawlDialog);

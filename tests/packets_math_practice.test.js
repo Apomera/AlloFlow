@@ -369,7 +369,8 @@ describe('the file', () => {
       // Re-pinned 2026-11-25 (Wave 47) from 178000: Slower Audio (0.75x) toggle & Practice-mode retry-missed mastery loop (~184.7-185.4 KB).
       // Re-pinned 2026-11-26 (Wave 48) from 188000: Aa keyboard shortcuts reference & Practice-mode halfway milestone banner (~188.3 KB).
       // Re-pinned 2026-11-26 (Wave 59 / Wave H) from 192000: Switch scan mode + H keyboard shortcut (~192.5 KB).
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(198000);
+      // Re-pinned 2026-12-01 from 198000 (~216 KB): Reading Tools 3-tab panel (Look | Read | Access), sticky header, and always-available Reading Ruler.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(225000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -651,7 +652,16 @@ function wordsOf(doc) {
   // 2026-11-14 (T1): #after-save also names "Open a practice file or check" (packets-open.html), not calling this file a check.
   // 2026-11-21 (Wave 1): .top-menu links to "Math Check" (packets-check.html), not calling this file a check.
   // 2026-11-24 (Wave 37): .top-menu groups links under "Core Practice & Checks", not calling this file a check.
-  return squash(shown.join(' \n ')).split('Check the connection').join('').split('Open a practice file or check').join('').split('Core Practice & Checks').join('').split('Math Check').join('');
+  // 2026-12-01: .top-menu links to "Sound Skills Check", "Literacy CBM Checks", and "STEM Quick Checks" (other tools in nav, not calling this file a check).
+  return squash(shown.join(' \n '))
+    .split('Check the connection').join('')
+    .split('Open a practice file or check').join('')
+    .split('Core Practice & Checks').join('')
+    .split('Sound Skills Check').join('')
+    .split('Literacy CBM Checks').join('')
+    .split('STEM Quick Checks').join('')
+    .split('STEM quick checks').join('')
+    .split('Math Check').join('');
 }
 function openPage(options = {}) {
   const dom = new JSDOM(read(PAGE), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/site/' + PAGE });
@@ -1045,13 +1055,11 @@ describe('the page, run in jsdom with the scripts it names', () => {
 describe('the front door', () => {
   it('gives math fact practice its own card under Practice, the math check its own under Check progress, and names its builder', () => {
     const doc = parse('packets.html');
-    // 2026-11-18 (owner): the front door is grouped by what a teacher wants to do; the math card is two cards now.
-    // 2026-11-23 (owner, front-door review): one Math box with two plain links as buttons, Practice and Check. Each keeps
-    // the name its card had as its own name (aria-label), so a list of links does not read "Practice, Check" four times.
-    const math = [...doc.querySelectorAll('.door-subject')].find((box) => box.querySelector('h3').textContent === 'Math');
-    expect([...math.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href')])).toEqual([['Practice', 'Make math fact practice', PAGE], ['Check', 'Make a math check', 'packets-check.html']]);
-    // 2026-11-22: 11 cards. 2026-11-23: four subject boxes in their place; the rest is in folds (tests/packets_site_pages.test.js).
-    expect(doc.querySelectorAll('.door-subjects > .door-subject')).toHaveLength(4);
+    // 2026-12-01 (Decision 1 + Phase 2 hub simplification): Math Fact Practice and Math Check sit together in one goal item inside .goal-picker.
+    const mathItem = [...doc.querySelectorAll('.goal-picker .goal-item')].find((li) => li.querySelector('a[href="' + PAGE + '"]'));
+    expect(mathItem).toBeTruthy();
+    expect([...mathItem.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([PAGE, 'packets-check.html']);
+    expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
     expect(existsSync(PAGE)).toBe(true);
     // Listed with the other builders on the front door and in the guide for school IT.
     for (const file of ['packets.html', 'packets-it.html']) expect(read(file), file).toContain('<code>packet_math_practice_builder.js</code>');

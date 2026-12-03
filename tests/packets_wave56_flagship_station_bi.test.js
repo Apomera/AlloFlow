@@ -579,9 +579,9 @@ describe('Wave 56: Flagship Makers — Vocab Check Read-Aloud, Read-Along .docx,
     }
     expect(doc.getElementById('loading').hidden).toBe(true);
 
-    // Verify #more-3 static inputs untouched
+    // Verify #more-3 static inputs (includes f-phase MTSS phase tag added in later waves)
     const more3Inputs = Array.from(doc.querySelectorAll('#more-3 input')).map((i) => i.id || `${i.name}=${i.value}`);
-    expect(more3Inputs).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-repeat-missed']);
+    expect(more3Inputs).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-repeat-missed', 'f-phase']);
 
     // Go to Step 3 and enable Station Mode + Spanish & Arabic
     doc.getElementById('quick-make').click();

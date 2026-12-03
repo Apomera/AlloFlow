@@ -239,7 +239,10 @@ function _ensureSpedTimelinesA11yCss() {
   style.textContent =
     '[data-sped-timelines="true"] button,[data-sped-timelines="true"] a,[data-sped-timelines="true"] summary,[data-sped-timelines="true"] [role="tab"],[data-sped-timelines="true"] [role="button"],[data-sped-timelines="true"] input,[data-sped-timelines="true"] select,[data-sped-timelines="true"] textarea,[data-sped-timelines="true"] label{touch-action:manipulation}' +
     '[data-sped-timelines="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
-    '@media (forced-colors: active){[data-sped-timelines="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '.theme-contrast [data-sped-timelines="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' +
+    '[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #f8fafc) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
+    '[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white{background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
+    '@media (forced-colors: active){[data-sped-timelines="true"][role="dialog"]{border:2px solid CanvasText !important}[data-sped-timelines="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){[data-sped-timelines="true"],[data-sped-timelines="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -298,7 +301,7 @@ function SpedTimelinesPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -340,11 +343,13 @@ function SpedTimelinesPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopSpedSpeechRef.current === 'function') stopSpedSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -535,24 +540,153 @@ function SpedTimelinesPanel(props) {
     const found = SPED_TYPES.find((x) => x.id === id);
     return found ? tt('spedtl.type_' + found.id, found.label) : id;
   };
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = (str) => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isSpedGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopSpedSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopSpedSpeechRef = React.useRef(stopSpedSpeech);
+  stopSpedSpeechRef.current = stopSpedSpeech;
+  const handleSpedClose = () => {
+    stopSpedSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isSpedGlobalMuted()) stopSpedSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopSpedSpeech();
+    };
+  }, [stopSpedSpeech]);
+  const openSpedReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {}
+  };
+  const toggleSpedSpeech = () => {
+    if (speakingRef.current) { stopSpedSpeech(); return; }
+    if (isSpedGlobalMuted()) return;
+    // Strictly static FERPA-safe guidance: never speaks student codes, dates, counts, or provider names.
+    const tabHint = tab === 'dashboard'
+      ? tt('spedtl.listen_dashboard', 'You are on the Dashboard tab. Filter open timelines by urgency band or provider to review upcoming deadlines.')
+      : tt('spedtl.listen_cases', 'You are on the Timelines tab. Add, update, import, or export special-education timelines using student codes only.');
+    const text = [
+      tt('spedtl.title', 'SpEd Timelines') + '.',
+      tt('spedtl.subtitle', 'Evaluation clocks, annuals, and triennials — student codes only, on this device.'),
+      tabHint,
+      tt('spedtl.listen_privacy', 'Default due dates are editable prefills; your state and district rules govern. No student codes, dates, or provider names are read aloud.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenSpedReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
 
   return (
     <div
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
-      onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget && typeof onClose === 'function') onClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) handleSpedClose(); }}
     >
-      <div ref={dialogRef} data-sped-timelines="true" tabIndex={-1} data-help-key="spedtl_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="spedtl-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} data-sped-timelines="true" tabIndex={-1} data-help-key="spedtl_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="spedtl-title" aria-describedby="spedtl-subtitle" onClick={(e) => e.stopPropagation()}>
         {/* Solid, not /95: the host dark theme restyles bg-slate-50 only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 id="spedtl-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">⏰</span> {tt('spedtl.title', 'SpEd Timelines')}</h2>
-              <p className="text-xs text-slate-600">{tt('spedtl.subtitle', 'Evaluation clocks, annuals, and triennials — student codes only, on this device.')}</p>
+              <p id="spedtl-subtitle" className="text-xs text-slate-600">{bt(tt('spedtl.subtitle', 'Evaluation clocks, annuals, and triennials — student codes only, on this device.'))}</p>
             </div>
-            <button type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('spedtl.close_aria', 'Close SpEd Timelines')}>✕</button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {canOpenSpedReadingSettings && (
+                <button type="button" data-spedtl-reading-settings="true" data-help-key="spedtl_reading_settings" aria-haspopup="dialog" onClick={openSpedReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+              )}
+              <button type="button" data-spedtl-listen="true" data-help-key="spedtl_listen" aria-pressed={isSpeaking} onClick={toggleSpedSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
+              <button type="button" onClick={handleSpedClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('spedtl.close_aria', 'Close SpEd Timelines')}>✕</button>
+            </div>
           </div>
           <div role="tablist" aria-label={tt('spedtl.tabs_aria', 'Timeline sections')} className="flex gap-1 mt-2">
             {tabs.map((tb, tbIdx) => (
@@ -605,7 +739,7 @@ function SpedTimelinesPanel(props) {
                       data-spedtl-band-filter={band}
                       aria-pressed={activeBand}
                       onClick={() => setDashBandFilter((cur) => (cur === band ? 'all' : band))}
-                      className={'min-h-11 p-3 rounded-xl border text-center cursor-pointer transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + SPED_BAND_META[band].cls + (activeBand ? ' ring-2 ring-indigo-600 shadow-sm' : ' hover:opacity-90')}
+                      className={'min-h-11 p-3 rounded-xl border text-center cursor-pointer transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + SPED_BAND_META[band].cls + (activeBand ? ' ring-2 ring-indigo-600 shadow-sm' : ' hover:shadow-sm')}
                     >
                       <span className="block text-2xl font-bold tabular-nums">{rollup.counts[band]}</span>
                       <span className="block text-xs font-bold">{tt('spedtl.band_' + band, SPED_BAND_META[band].label)}</span>
@@ -684,7 +818,7 @@ function SpedTimelinesPanel(props) {
               {rollup.byProvider.length > 0 && (
                 <div className="bg-white border border-slate-300 rounded-xl p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-slate-700">{tt('spedtl.caseload_title', 'Caseload by provider')}</h4>
+                    <h3 className="text-sm font-bold text-slate-700">{tt('spedtl.caseload_title', 'Caseload by provider')}</h3>
                     <span className="text-xs text-slate-600">{tt('spedtl.caseload_filter_hint', 'Select a provider to filter above')}</span>
                   </div>
                   <ul className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">

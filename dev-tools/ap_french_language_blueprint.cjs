@@ -27,7 +27,7 @@ const FRENCH_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 57,
   },
   {
     id: 'ap-fr-u2',
@@ -37,7 +37,7 @@ const FRENCH_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 57,
   },
   {
     id: 'ap-fr-u3',
@@ -47,7 +47,7 @@ const FRENCH_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 57,
   },
   {
     id: 'ap-fr-u4',
@@ -57,7 +57,7 @@ const FRENCH_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 57,
   },
   {
     id: 'ap-fr-u5',
@@ -67,7 +67,7 @@ const FRENCH_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 56,
   },
   {
     id: 'ap-fr-u6',
@@ -77,7 +77,7 @@ const FRENCH_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 56,
   },
 ];
 

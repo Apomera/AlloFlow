@@ -146,7 +146,7 @@ configure: operate a device using 2-4 controls, each with 2-6 distinct options a
 sequence: arrange 3-6 distinct artifacts using items and order (a permutation of the item indices). Explain the ordering criterion in the evidence. Do not put items in their correct order by default.
 route: optional coordinate navigation ONLY when appropriate to the source's mathematics; grid has size 3-6, originX, originY, dx, dy. The destination must lie inside the grid. Require two evidence discoveries; explicitly state the origin in one and displacement in the other. Never invent unrelated coordinate questions for a non-math lesson.
 unlock: one final door requiring the products of BOTH reasoning branches, opened by using the recovered parts/evidence.
-Each configure/sequence/route must have a learningObjective, an exact sourceQuote copied from SOURCE (max 600 characters), and an explanation of its unique solution. Invent narrative props freely but do not invent lesson facts. Make clues explicit enough to solve without guessing. Do not reveal another device's answer in an unrelated clue. Avoid decorative ciphers and arbitrary quiz-to-number codes.
+Each configure/sequence/route must have a learningObjective, an exact sourceQuote copied from SOURCE (max 600 characters), and an explanation of its unique solution. Never copy quiz metadata labels like "Answer key:" or "Choices (including distractors):" into clues, rewards, explanations, or sourceQuote. Vary correctIndex positions across controls so winning settings are not always option 0. Invent narrative props freely but do not invent lesson facts. Make clues explicit enough to solve without guessing. Do not reveal another device's answer in an unrelated clue. Avoid decorative ciphers and arbitrary quiz-to-number codes.
 Every interaction must be fully completable by one person, while allowing teammates to investigate in parallel. Never require simultaneous actions, a minimum player count, or private role knowledge. Keep the mission and clues suitable for solo play as well as teams. Construct the solution first, then ensure every clue supports it. Provide three graduated hints (orientation, specific reasoning, explicit solution). Use concise prose and useful feedback in reward.text describing what visibly changed.
 SCHEMA:
 {"version":1,"title":"...","mission":"...","debrief":"A short explanation connecting the discoveries to the learning","exitNodeId":"door","areas":[{"id":"archive","name":"...","description":"..."}],"nodes":[{"id":"notes","areaId":"archive","type":"inspect","name":"Field notes","description":"What players observe","instruction":"Record the evidence","requires":[],"hints":["...","...","..."],"reward":{"id":"evidence-a","kind":"evidence","name":"...","text":"Actual evidence used by a later device"}},{"id":"device","areaId":"archive","type":"configure","name":"...","description":"...","instruction":"...","requires":["evidence-a","evidence-b"],"controls":[{"label":"...","options":["...","..."],"correctIndex":1},{"label":"...","options":["...","..."],"correctIndex":0}],"learningObjective":"...","sourceQuote":"exact words from source","explanation":"why these settings work","hints":["...","...","..."],"reward":{"id":"part-a","kind":"tool","name":"...","text":"The device releases a component"}}]}
@@ -189,6 +189,7 @@ const slugKey = value => { let id = _cerStr(value).normalize('NFKD').replace(/[\
 export function autoRepairRoom(raw, source) {
   if (!plain(raw)) return { room: raw, fixes: [] };
   const fixes = [], room = { ...raw };
+  if (room.version == null || room.version === '1') { room.version = VERSION; fixes.push('version'); }
   const renames = { area: new Map(), node: new Map(), reward: new Map() }, taken = new Set(['__proto__', 'constructor', 'prototype']);
   if (Array.isArray(raw.areas)) raw.areas.forEach(a => { if (plain(a) && safeKey(a.id)) taken.add(a.id); });
   if (Array.isArray(raw.nodes)) raw.nodes.forEach(n => {
@@ -207,15 +208,38 @@ export function autoRepairRoom(raw, source) {
     taken.add(next); renames[kind].set(id, next); fixes.push('id:' + id);
     return next;
   };
+  const toInt = v => (typeof v === 'string' && /^-?\d+$/.test(v.trim()) ? Number(v.trim()) : v);
   if (Array.isArray(raw.areas)) room.areas = raw.areas.map(a => plain(a) ? { ...a, id: rename('area', a.id) } : a);
   if (Array.isArray(raw.nodes)) {
     const nodes = raw.nodes.map(n => plain(n) ? { ...n, id: rename('node', n.id), reward: plain(n.reward) ? { ...n.reward, id: rename('reward', n.reward.id) } : n.reward } : n);
     const remap = (kind, id) => renames[kind].get(id) ?? id;
+    const rewardKinds = new Map();
+    nodes.forEach(n => { if (plain(n) && plain(n.reward) && typeof n.reward.id === 'string') rewardKinds.set(n.reward.id, n.reward.kind); });
     room.nodes = nodes.map(n => {
       if (!plain(n)) return n;
       const next = { ...n, areaId: remap('area', n.areaId) };
-      if (Array.isArray(n.requires)) next.requires = n.requires.map(id => remap('reward', id));
+      if (Array.isArray(n.requires)) next.requires = [...new Set(n.requires.map(id => remap('reward', id)))];
       if (n.toolId != null) next.toolId = remap('reward', n.toolId);
+      if (next.type === 'use-tool' && typeof next.toolId === 'string' && rewardKinds.get(next.toolId) === 'tool' && Array.isArray(next.requires) && !next.requires.includes(next.toolId) && next.requires.length < 6) {
+        next.requires = [...next.requires, next.toolId];
+        fixes.push('tool-req:' + next.id);
+      }
+      if (next.type === 'configure' && Array.isArray(n.controls)) {
+        next.controls = n.controls.map(c => {
+          if (!plain(c)) return c;
+          const ci = toInt(c.correctIndex);
+          if (ci !== c.correctIndex) { fixes.push('ctrl-idx:' + next.id); return { ...c, correctIndex: ci }; }
+          return c;
+        });
+      }
+      if (next.type === 'sequence' && Array.isArray(n.order)) {
+        const coerced = n.order.map(toInt);
+        if (coerced.some((v, idx) => v !== n.order[idx])) { next.order = coerced; fixes.push('order-idx:' + next.id); }
+      }
+      if (next.type === 'route' && plain(n.grid)) {
+        const g = { size: toInt(n.grid.size), originX: toInt(n.grid.originX), originY: toInt(n.grid.originY), dx: toInt(n.grid.dx), dy: toInt(n.grid.dy) };
+        if (['size', 'originX', 'originY', 'dx', 'dy'].some(k => g[k] !== n.grid[k])) { next.grid = g; fixes.push('grid:' + next.id); }
+      }
       if (Array.isArray(n.hints) && n.hints.length > 3 && n.hints.slice(0, 3).every(h => text(h, 450))) { next.hints = n.hints.slice(0, 3); fixes.push('hints:' + n.id); }
       if (['configure', 'sequence', 'route'].includes(n.type) && typeof n.sourceQuote === 'string' && source && !normalized(source).includes(normalized(n.sourceQuote))) {
         const snapped = snapSourceQuote(n.sourceQuote, source);
@@ -224,6 +248,26 @@ export function autoRepairRoom(raw, source) {
       return next;
     });
     if (typeof raw.exitNodeId === 'string') room.exitNodeId = remap('node', raw.exitNodeId);
+    const exits = room.nodes.filter(n => plain(n) && n.type === 'unlock');
+    if (exits.length === 1 && room.exitNodeId !== exits[0].id) { room.exitNodeId = exits[0].id; fixes.push('exit:' + exits[0].id); }
+    // Prune redundant exit requirements that are already ancestors of another exit requirement (when >=2 remain).
+    if (exits.length === 1 && Array.isArray(exits[0].requires) && exits[0].requires.length > 2) {
+      const byReward = new Map(room.nodes.filter(n => plain(n) && plain(n.reward)).map(n => [n.reward.id, n]));
+      const ancestorsOf = (rewardId, seen = new Set()) => {
+        const origin = byReward.get(rewardId);
+        if (!origin || !Array.isArray(origin.requires)) return seen;
+        for (const req of origin.requires) {
+          if (!seen.has(req)) { seen.add(req); ancestorsOf(req, seen); }
+        }
+        return seen;
+      };
+      const reqs = exits[0].requires;
+      const pruned = reqs.filter(r => !reqs.some(other => other !== r && ancestorsOf(other).has(r)));
+      if (pruned.length >= 2 && pruned.length < reqs.length) {
+        exits[0].requires = pruned;
+        fixes.push('exit-requires');
+      }
+    }
   }
   return { room, fixes };
 }
@@ -320,11 +364,30 @@ export function planRequest(room, progress, r, uid, context = {}) {
   else if (_cerSolved(progress, node.id)) { code = 'already'; accepted = true; }
   else if (!available(room, progress, node)) code = 'locked';
   else if (r.kind === 'hint') {
-    const level = Math.min(3, hintLevel(progress, node.id) + 1);
-    patch['hints.' + node.id + '.h' + level] = true; code = 'hint'; accepted = true;
+    const policy = ctx.hintPolicy === 'teacher-only' || ctx.hintPolicy === 'after-try' ? ctx.hintPolicy : 'open';
+    const currentLevel = hintLevel(progress, node.id);
+    const nodeAttempts = Number(_cerOwn(progress?.attempts, node.id) ? progress.attempts[node.id] : 0) || 0;
+    const requested = /^[1-3]$/.test(r.value) ? Number(r.value) : 0;
+    if (policy === 'teacher-only') {
+      code = 'hints-teacher-only';
+    } else if (policy === 'after-try' && currentLevel === 0 && nodeAttempts < 1 && !['inspect', 'unlock'].includes(node.type)) {
+      code = 'try-first';
+    } else if (requested && requested <= currentLevel) {
+      // Concurrent hint clicks for the same level never cascade past that level.
+      code = 'hint-already'; accepted = true;
+    } else if (currentLevel >= 3) {
+      code = 'hint-already'; accepted = true;
+    } else {
+      const level = requested && requested === currentLevel + 1 ? requested : Math.min(3, currentLevel + 1);
+      patch['hints.' + node.id + '.h' + level] = true; code = 'hint'; accepted = true;
+    }
   } else if (r.value === solutionValue(room, node)) {
     patch['solved.' + node.id] = true; code = node.id === room.exitNodeId ? 'escaped' : 'discovered'; accepted = true;
-  } else code = 'try-again';
+  } else {
+    const prevAttempts = Number(_cerOwn(progress?.attempts, node.id) ? progress.attempts[node.id] : 0) || 0;
+    patch['attempts.' + node.id] = prevAttempts + 1;
+    code = 'try-again';
+  }
   patch['receipts.' + r.requestId] = { uid, nodeId: r.nodeId, code, accepted };
   return patch;
 }
@@ -345,14 +408,16 @@ export function receiptKeysToPrune(progress, requests, attemptId) {
   const retained = new Set(Object.values(plain(requests) ? requests : {}).filter(r => validRequest(r, attemptId)).map(r => r.requestId));
   return Object.keys(plain(progress?.receipts) ? progress.receipts : {}).filter(id => !retained.has(id));
 }
-export function createSession(room, hostId, roster = {}) {
+export function createSession(room, hostId, roster = {}, options = {}) {
   const attemptId = identity('escape');
   const safeRoster = plain(roster) ? roster : {};
+  const opts = plain(options) ? options : {};
+  const hintPolicy = ['open', 'after-try', 'teacher-only'].includes(opts.hintPolicy) ? opts.hintPolicy : 'open';
   const teams = {};
   Object.keys(safeRoster).forEach(uid => {
     if (uid && !['__proto__', 'constructor', 'prototype'].includes(uid)) teams[uid] = 'All';
   });
-  return { mode: 'connected-room', isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, room: { theme: room?.title || '', description: room?.mission || '' }, puzzles: [], objects: [], connectedRoom: room, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: emptyProgress() } } } };
+  return { mode: 'connected-room', isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, hintPolicy, room: { theme: room?.title || '', description: room?.mission || '' }, puzzles: [], objects: [], connectedRoom: room, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: emptyProgress() } } } };
 }
 export function initialDraft(node) {
   if (!plain(node)) return '';

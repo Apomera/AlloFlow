@@ -5,7 +5,7 @@
 // (ap-latin-foundation-pilot, 1.0.0-internal-preview — 6 Official Revised CED Units, 30 Topics 1.1-6.5)
 // and its companion Native Learning Library (ap-latin-foundation-pilot-learning-library).
 // 100% original text-accessible Latin prose/poetry, Pliny's Letters, Vergil's Aeneid, and scansion items,
-// 36 programmatically verified grammar/scansion routines, 6 chapters (18 sections), and 4 unscored FRQ workshops.
+// 56 programmatically verified grammar/scansion routines, 6 chapters (18 sections), and 4 unscored FRQ workshops.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -26,6 +26,8 @@ const { buildLatinStudyLayers } = require('./ap_latin_study_layers.cjs');
 const { LATIN_ITEMS_U1_U2 } = require('./ap_latin_items_u1_u2.cjs');
 const { LATIN_ITEMS_U3_U4 } = require('./ap_latin_items_u3_u4.cjs');
 const { LATIN_ITEMS_U5_U6 } = require('./ap_latin_items_u5_u6.cjs');
+const { LATIN_ITEMS_WAVE11_A } = require('./ap_latin_items_wave11_a.cjs');
+const { LATIN_ITEMS_WAVE11_B } = require('./ap_latin_items_wave11_b.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-latin-foundation-pilot';
@@ -221,14 +223,16 @@ function main() {
     return obj;
   });
 
-  // 3. Build 200 Original Items with exact 50/50/50/50 A-D balance
+  // 3. Build 300 Original Items with exact 75/75/75/75 A-D balance
   const rawItems = [
     ...LATIN_ITEMS_U1_U2,
     ...LATIN_ITEMS_U3_U4,
     ...LATIN_ITEMS_U5_U6,
+    ...LATIN_ITEMS_WAVE11_A,
+    ...LATIN_ITEMS_WAVE11_B,
   ];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 AP Latin items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP Latin items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];
@@ -292,7 +296,7 @@ function main() {
     };
   });
 
-  // 4. Build 40 Five-Item Practice Banks
+  // 4. Build 60 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;

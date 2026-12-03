@@ -64,7 +64,12 @@ function _ensureCommsStudioA11yCss() {
   st.textContent =
     '[data-communications-studio="true"] button,[data-communications-studio="true"] a,[data-communications-studio="true"] input,[data-communications-studio="true"] select,[data-communications-studio="true"] textarea,[data-communications-studio="true"] summary{touch-action:manipulation;}' +
     '[data-communications-studio="true"] button:focus-visible,[data-communications-studio="true"] a:focus-visible,[data-communications-studio="true"] input:focus-visible,[data-communications-studio="true"] select:focus-visible,[data-communications-studio="true"] textarea:focus-visible,[data-communications-studio="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-communications-studio="true"] button:focus-visible,[data-communications-studio="true"] a:focus-visible,[data-communications-studio="true"] input:focus-visible,[data-communications-studio="true"] select:focus-visible,[data-communications-studio="true"] textarea:focus-visible,[data-communications-studio="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.theme-contrast [data-communications-studio="true"] :focus-visible,[data-communications-studio="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
+    '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .sticky,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .bg-white,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .bg-slate-50,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) details{background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,p,span,label,summary,strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-red-700):not(.bg-red-700 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
+    '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
+    '@media (forced-colors: active){[data-communications-studio="true"]{border:2px solid CanvasText!important;}[data-communications-studio="true"] button:focus-visible,[data-communications-studio="true"] a:focus-visible,[data-communications-studio="true"] input:focus-visible,[data-communications-studio="true"] select:focus-visible,[data-communications-studio="true"] textarea:focus-visible,[data-communications-studio="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){[data-communications-studio="true"],[data-communications-studio="true"] *,[data-communications-studio="true"] *::before,[data-communications-studio="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
@@ -631,7 +636,7 @@ function CommsRowView({ r, st, over, hard, charLimit, language, busy, tr, action
           <button type="button" onClick={() => actions.redo(r)} disabled={!!busy} aria-label={`${tr('comms.redo_one', 'Redo the comment for')} ${r.codename}`} className="min-h-11 inline-flex items-center rounded border border-indigo-300 bg-white px-2 py-0.5 font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" data-comms-redo={r.codename}>{busy === 'row:' + r.index ? tr('comms.redoing', 'Drafting…') : tr('comms.redo', 'Redo')}</button>
         </span>
       </div>
-      <textarea value={r.comment} readOnly={!!busy} onChange={(e) => actions.edit(r.index, e.target.value)} aria-labelledby={'comms-row-' + r.index} rows={3} className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+      <textarea value={r.comment} readOnly={!!busy} onChange={(e) => actions.edit(r.index, e.target.value)} aria-labelledby={'comms-row-' + r.index} rows={3} className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm text-slate-800 focus:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />
       {(st.gaps.numbers.length > 0 || st.gaps.pronouns.length > 0) && (
         <p className="text-xs text-amber-900" data-comms-row-gaps={r.codename}>
           <strong>{tr('comms.check', 'Check:')}</strong>
@@ -641,7 +646,7 @@ function CommsRowView({ r, st, over, hard, charLimit, language, busy, tr, action
       )}
       {r.source && (
         <details className="mt-1 text-xs text-slate-700" data-comms-row-notes={r.codename}>
-          <summary className="cursor-pointer font-bold text-slate-600">{tr('comms.your_notes', 'Your notes')}</summary>
+          <summary className="min-h-11 inline-flex items-center cursor-pointer font-bold text-slate-600">{tr('comms.your_notes', 'Your notes')}</summary>
           <p><strong>{tr('comms.strengths', 'Strengths')}:</strong> {r.source.strengths || '—'}</p>
           <p><strong>{tr('comms.growth', 'Growth')}:</strong> {r.source.growth || '—'}</p>
           <p><strong>{tr('comms.habits', 'Habits')}:</strong> {r.source.habits || '—'}</p>
@@ -715,6 +720,76 @@ function CommunicationsStudioPanel(props) {
   const onCloseRef = React.useRef(props.onClose);
   onCloseRef.current = props.onClose;
   const escapeRef = React.useRef(null);
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  let bionicOn = false;
+  try { bionicOn = !!bionicHookRef.current(); } catch (_) { bionicOn = false; }
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isCsGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopCsSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  React.useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isCsGlobalMuted()) stopCsSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      stopCsSpeech();
+    };
+  }, [stopCsSpeech]);
   const evidence = React.useMemo(() => {
     let comments = {};
     try { comments = csReadTeacherComments(localStorage.getItem('allo_teacher_comments')); } catch (_) {}
@@ -790,8 +865,11 @@ function CommunicationsStudioPanel(props) {
     };
   }, []);
   React.useEffect(() => {
-    if (props.isOpen === false && abortRef.current) abortRef.current.abort();
-  }, [props.isOpen]);
+    if (props.isOpen === false) {
+      if (abortRef.current) abortRef.current.abort();
+      stopCsSpeech();
+    }
+  }, [props.isOpen, stopCsSpeech]);
 
   const workKey = (id, w) => JSON.stringify([id, w.draft || '', w.translation ? w.translation.text : '', (w.rows || []).map(r => (r.tr ? r.tr.text : ''))]);
   const markExported = () => { exportedRef.current.add(workKey(templateId, { draft, translation, rows })); };
@@ -800,7 +878,7 @@ function CommunicationsStudioPanel(props) {
     if (works.length) return works.some(([id, w]) => !exportedRef.current.has(workKey(id, w)));
     return !!anyEvidenceText.trim();
   };
-  const requestClose = () => confirmThen(hasUnsentWork(), tr('comms.confirm_close', 'Close without copying or sending? Nothing in the studio is saved.'), tr('comms.discard_close', 'Discard and close'), () => { if (typeof onCloseRef.current === 'function') onCloseRef.current(); });
+  const requestClose = () => confirmThen(hasUnsentWork(), tr('comms.confirm_close', 'Close without copying or sending? Nothing in the studio is saved.'), tr('comms.discard_close', 'Discard and close'), () => { stopCsSpeech(); if (typeof onCloseRef.current === 'function') onCloseRef.current(); });
   escapeRef.current = () => (pending ? settlePending(false) : requestClose());
 
   const applyRows = (next) => {
@@ -1172,7 +1250,7 @@ function CommunicationsStudioPanel(props) {
   };
   const codenameRow = evidence.rows.find(r => r.codename === fields.codename) || null;
   const codenamePicker = (
-    <div className="flex flex-wrap items-center gap-2 text-xs" data-comms-codename-picker="true">
+    <div className="flex flex-wrap items-center gap-2 text-xs" data-comms-codename-picker="true" data-help-key="comms_codename_picker">
       <label className="font-bold">{tr('comms.codename', 'Codename')}
         <select value={fields.codename || ''} onChange={(e) => setField('codename', e.target.value)} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">
           <option value="">{tr('comms.no_codename', '[Student]')}</option>
@@ -1185,7 +1263,7 @@ function CommunicationsStudioPanel(props) {
   const area = (key, label, placeholder, rowCount) => (
     <label className="block text-xs font-bold text-slate-700">
       {label}
-      <textarea value={fields[key] || ''} onChange={(e) => setField(key, e.target.value)} placeholder={placeholder} rows={rowCount || 3} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-normal text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+      <textarea value={fields[key] || ''} onChange={(e) => setField(key, e.target.value)} placeholder={placeholder} rows={rowCount || 3} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-normal text-slate-800 focus:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />
     </label>
   );
   const listOf = (items) => (items.length > 8 ? `${items.slice(0, 8).join(', ')} and ${items.length - 8} more` : items.join(', '));
@@ -1238,7 +1316,7 @@ function CommunicationsStudioPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -1279,6 +1357,7 @@ function CommunicationsStudioPanel(props) {
     });
     if (!dialog.contains(document.activeElement)) (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || typeof escapeRef.current !== 'function') return;
@@ -1319,16 +1398,68 @@ function CommunicationsStudioPanel(props) {
     };
   }, [props.isOpen]);
 
+  const openCsReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: dialogRef.current, t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  };
+  const toggleCsSpeech = () => {
+    if (speakingRef.current || isSpeaking) { stopCsSpeech(); return; }
+    if (isCsGlobalMuted()) return;
+    // STRICT FERPA BOUNDARY: Speak ONLY static guidance — never read teacher notes, pasted family messages, drafts, student rows, translations, names, or sensitive flags.
+    const text = [
+      tr('comms.title', 'Communications Studio') + '.',
+      tr('comms.subtitle', 'Drafts from your notes. Codenames only. Nothing is sent from here.'),
+      template.label + '.',
+      template.hint,
+      tr('comms.footer', 'Drafts use only the notes you enter and are not saved. Nothing is emailed from AlloFlow: copy it into your district mail, print it, or send it to your own Drive. Merge real names outside AlloFlow.'),
+    ].filter(Boolean).join(' ').trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenCsReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
+
   if (props.isOpen === false) return null;
   return (
     <div className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4" style={{ zIndex: 260 }} role="presentation">
-      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-slate-50 text-slate-800 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="comms-studio-title" data-communications-studio="true">
+      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-slate-50 text-slate-800 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto focus-visible:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="comms-studio-title" data-communications-studio="true" data-help-key="comms_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}>
         {/* Solid bg-slate-50, not /95: the host dark theme restyles the exact
             class only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-slate-50 border-b border-slate-200 px-4 py-3 rounded-t-2xl">
           <h2 id="comms-studio-title" className="text-lg font-black text-indigo-900">{tr('comms.title', 'Communications Studio')}</h2>
-          <span className="text-xs text-slate-600">{tr('comms.subtitle', 'Drafts from your notes. Codenames only. Nothing is sent from here.')}</span>
-          {typeof props.onClose === 'function' && <button type="button" onClick={requestClose} className="ml-auto min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold hover:bg-slate-100">{tr('common.close', 'Close')}</button>}
+          <span className="text-xs text-slate-600">{bt(tr('comms.subtitle', 'Drafts from your notes. Codenames only. Nothing is sent from here.'))}</span>
+          <div className="ml-auto flex items-center gap-1.5">
+            {canOpenCsReadingSettings && (
+              <button type="button" data-comms-reading-settings="true" data-help-key="comms_reading_settings" aria-haspopup="dialog" onClick={openCsReadingSettings} aria-label={tr('reading_settings.title', 'Reading settings')} title={tr('reading_settings.title', 'Reading settings')} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Aa</button>
+            )}
+            <button type="button" data-comms-listen="true" data-help-key="comms_listen" aria-pressed={isSpeaking} onClick={toggleCsSpeech} className={`min-h-11 inline-flex items-center justify-center rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeaking ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}>{isSpeaking ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}</button>
+            {typeof props.onClose === 'function' && <button type="button" onClick={requestClose} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold hover:bg-slate-100">{tr('common.close', 'Close')}</button>}
+          </div>
           {pending && (
             <div role="alertdialog" aria-modal="false" aria-labelledby="comms-confirm-msg" className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-comms-confirm="true">
               <p id="comms-confirm-msg" className="font-bold">{pending.message}</p>
@@ -1338,13 +1469,13 @@ function CommunicationsStudioPanel(props) {
           )}
         </div>
         <div className="flex flex-col gap-3 p-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr('comms.templates', 'Templates')}>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr('comms.templates', 'Templates')} data-help-key="comms_templates">
             {CS_TEMPLATES.map((x, i) => (
               <button key={x.id} id={'comms-tab-' + x.id} type="button" role="tab" aria-selected={x.id === templateId} aria-controls="comms-tabpanel" tabIndex={x.id === templateId ? 0 : -1} disabled={!!busy} onClick={() => switchTemplate(x.id)} onKeyDown={(e) => onTabKey(e, i)} className={`min-h-11 inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold disabled:opacity-50 ${x.id === templateId ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}`}>{x.label}</button>
             ))}
           </div>
           <div role="tabpanel" id="comms-tabpanel" aria-labelledby={'comms-tab-' + templateId} className="flex flex-col gap-3">
-            <p className="text-xs text-slate-600">{template.hint}</p>
+            <p className="text-xs text-slate-600">{bt(template.hint)}</p>
             {sensitive && (sensitive.safety.length > 0 || sensitive.legal.length > 0) && (
               <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900" data-comms-sensitive="true">
                 {sensitive.safety.length > 0 && <p data-comms-sensitive-safety="true"><strong>{tr('comms.safety_title', 'Possible safety concern')}</strong> ({sensitive.safety.join(', ')}). {tr('comms.safety_body', 'Follow your school\'s safety procedure first: tell your counselor or administrator, and make a report if you are a mandated reporter. A drafted reply does not replace that.')}</p>}
@@ -1367,7 +1498,7 @@ function CommunicationsStudioPanel(props) {
                 {(templateId === 'family-update' || templateId === 'family-reply') && !evidence.empty && codenamePicker}
                 {templateId === 'family-update' && rollupLine && <button type="button" onClick={() => appendField('learned', rollupLine)} className="self-start min-h-11 inline-flex items-center rounded border border-indigo-300 bg-white px-2 py-0.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50" data-comms-insert-rollup="true">{tr('comms.insert_rollup', 'Insert this week\'s success criteria (class level)')}</button>}
                 {templateId === 'report-card' && !evidence.empty && (
-                  <div className="flex flex-wrap items-center gap-2 text-xs" data-comms-roster-fill="true">
+                  <div className="flex flex-wrap items-center gap-2 text-xs" data-comms-roster-fill="true" data-help-key="comms_roster_fill">
                     <button type="button" onClick={fillGridFromRoster} className="min-h-11 inline-flex items-center rounded border border-indigo-300 bg-white px-2 py-0.5 font-bold text-indigo-700 hover:bg-indigo-50">{tr('comms.fill_from_roster', 'Fill from roster')}</button>
                     {evidence.groups.length > 0 && <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label={tr('comms.group_filter', 'Group')} className="min-h-11 rounded border border-slate-300 px-2 py-1"><option value="">{tr('comms.all_groups', 'All groups')}</option>{evidence.groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>}
                     <span className="text-slate-600">{evidence.rows.length} {tr('comms.codenames', 'codenames')}{evidence.className ? ` · ${evidence.className}` : ''}{evidence.rows.some(r => r.hasDashboard) ? ` · ${evidence.rows.filter(r => r.hasDashboard).length} ${tr('comms.with_dashboard', 'with dashboard data')}` : ''}</span>
@@ -1391,27 +1522,27 @@ function CommunicationsStudioPanel(props) {
                   {area('notes', tr('comms.f_notes', 'What I want to say'), 'The answer, what happens next, by when.', 4)}
                 </>}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <label className="font-bold">{tr('comms.tone', 'Tone')}
+                  <label className="font-bold" data-help-key="comms_tone">{tr('comms.tone', 'Tone')}
                     <select value={tone} onChange={(e) => { setTone(e.target.value); savePrefs({ tone: e.target.value }); }} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">{CS_TONES.map(x => <option key={x} value={x}>{x}</option>)}</select>
                   </label>
-                  <label className="font-bold">{tr('comms.language', 'Also in')}
+                  <label className="font-bold" data-help-key="comms_language">{tr('comms.language', 'Also in')}
                     <select value={language} disabled={!!busy} onChange={(e) => changeLanguage(e.target.value)} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal"><option value="">{tr('comms.no_translation', 'English only')}</option>{CS_LANGUAGES.map(x => <option key={x} value={x}>{x}</option>)}</select>
                   </label>
                   {templateId === 'report-card' && (
-                    <label className="font-bold">{tr('comms.char_limit', 'Max characters per comment')}
+                    <label className="font-bold" data-help-key="comms_char_limit">{tr('comms.char_limit', 'Max characters per comment')}
                       <input type="number" min="0" step="10" inputMode="numeric" value={charLimit || ''} placeholder={tr('comms.no_limit', 'none')} onChange={(e) => { const v = Math.max(0, Math.floor(Number(e.target.value) || 0)); setCharLimit(v); savePrefs({ charLimit: v }); }} className="ml-1 min-h-11 w-20 rounded border border-slate-300 px-2 py-1 font-normal" data-comms-char-limit="true" />
                     </label>
                   )}
-                  <label className="min-h-11 inline-flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" checked={disclosure} onChange={(e) => { setDisclosure(e.target.checked); savePrefs({ disclosure: e.target.checked }); }} className="w-4 h-4" /> {tr('comms.disclosure', 'Add AI-assistance disclosure')}</label>
+                  <label className="min-h-11 inline-flex items-center gap-1.5 font-bold cursor-pointer" data-help-key="comms_disclosure"><input type="checkbox" checked={disclosure} onChange={(e) => { setDisclosure(e.target.checked); savePrefs({ disclosure: e.target.checked }); }} className="w-4 h-4" /> {tr('comms.disclosure', 'Add AI-assistance disclosure')}</label>
                 </div>
                 <div className="flex gap-2">
-                  <button ref={draftButtonRef} type="button" onClick={runDraft} disabled={!!busy} className="flex-1 min-h-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50" data-comms-draft="true">{busy === 'draft' ? `${tr('comms.drafting', 'Drafting…')}${progress ? ' ' + progress : ''}` : tr('comms.draft', 'Draft from my notes')}</button>
+                  <button ref={draftButtonRef} type="button" onClick={runDraft} disabled={!!busy} className="flex-1 min-h-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50" data-comms-draft="true" data-help-key="comms_draft">{busy === 'draft' ? `${tr('comms.drafting', 'Drafting…')}${progress ? ' ' + progress : ''}` : tr('comms.draft', 'Draft from my notes')}</button>
                   {busy && busy !== 'drive' && <button ref={stopRef} type="button" onClick={stop} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100" data-comms-stop="true">{tr('comms.stop', 'Stop')}</button>}
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 {batchMode ? (
-                  <div className="flex flex-col gap-2" data-comms-batch-list="true">
+                  <div className="flex flex-col gap-2" data-comms-batch-list="true" data-help-key="comms_batch_list">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-bold text-slate-700">{tr('comms.comments_label', 'Comments (edit freely)')}</h3>
                       {rows.length >= 6 && (
@@ -1454,7 +1585,7 @@ function CommunicationsStudioPanel(props) {
                 ) : (
                   <div>
                     <label className="block text-xs font-bold text-slate-700">{tr('comms.draft_label', 'Draft (edit freely)')}
-                      <textarea value={draft} readOnly={busy === 'draft' || busy === 'simplify'} onChange={(e) => setDraft(e.target.value)} rows={templateId === 'report-card' ? 14 : 10} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-normal text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" data-comms-output="true" />
+                      <textarea value={draft} readOnly={busy === 'draft' || busy === 'simplify'} onChange={(e) => setDraft(e.target.value)} rows={templateId === 'report-card' ? 14 : 10} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-normal text-slate-800 focus:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" data-comms-output="true" data-help-key="comms_output" />
                     </label>
                     {draftWordCount > 0 && (
                       <p data-comms-draft-meta="true" className="mt-1 text-xs font-medium text-slate-600 tabular-nums">
@@ -1478,7 +1609,7 @@ function CommunicationsStudioPanel(props) {
                 )}
                 {!batchMode && versions.length > 0 && (
                   <details className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800" data-comms-versions="true">
-                    <summary className="cursor-pointer font-bold text-slate-700">{tr('comms.earlier_drafts', 'Earlier drafts')} ({versions.length})</summary>
+                    <summary className="min-h-11 inline-flex items-center cursor-pointer font-bold text-slate-700">{tr('comms.earlier_drafts', 'Earlier drafts')} ({versions.length})</summary>
                     <ol className="mt-1 flex flex-col gap-1">
                       {versions.map((v, i) => (
                         <li key={i} className="flex items-start gap-2 border-t border-slate-100 pt-1">
@@ -1536,17 +1667,17 @@ function CommunicationsStudioPanel(props) {
                 )}
                 {draft && (
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" data-comms-copy-all="true" onClick={copyAll} className={'min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none ' + (copiedAction === 'all' ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white hover:bg-slate-50')}>{tr('comms.copy', 'Copy all')}{copiedAction === 'all' ? <span data-comms-copied-badge="all"> · ✓ {tr('comms.copied_short', 'Copied')}</span> : null}</button>
-                    <button type="button" onClick={printCopies} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-print="true">{batchMode ? tr('comms.print_pages', 'Print, one page per student') : tr('comms.print', 'Print')}</button>
+                    <button type="button" data-comms-copy-all="true" data-help-key="comms_copy_all" onClick={copyAll} className={'min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none ' + (copiedAction === 'all' ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white hover:bg-slate-50')}>{tr('comms.copy', 'Copy all')}{copiedAction === 'all' ? <span data-comms-copied-badge="all"> · ✓ {tr('comms.copied_short', 'Copied')}</span> : null}</button>
+                    <button type="button" onClick={printCopies} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-print="true" data-help-key="comms_print">{batchMode ? tr('comms.print_pages', 'Print, one page per student') : tr('comms.print', 'Print')}</button>
                     {batchMode && <button type="button" onClick={copyTable} className={'min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none ' + (copiedAction === 'table' ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white hover:bg-slate-50')} data-comms-copy-table="true">{tr('comms.copy_table', 'Copy as a table (for a spreadsheet)')}{copiedAction === 'table' ? <span data-comms-copied-badge="table"> · ✓ {tr('comms.copied_short', 'Copied')}</span> : null}</button>}
-                    <button type="button" onClick={sendToDrive} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-drive="true">{busy === 'drive' ? tr('comms.sending', 'Sending…') : tr('comms.send_drive', 'Send to my Drive as a Google Doc')}</button>
-                    {driveLink && <a href={driveLink} target="_blank" rel="noopener noreferrer" className="self-center text-xs font-semibold text-emerald-800 underline">{tr('comms.open_doc', 'Open the Google Doc ↗')}</a>}
+                    <button type="button" onClick={sendToDrive} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-drive="true" data-help-key="comms_send_drive">{busy === 'drive' ? tr('comms.sending', 'Sending…') : tr('comms.send_drive', 'Send to my Drive as a Google Doc')}</button>
+                    {driveLink && <a href={driveLink} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center self-center text-xs font-semibold text-emerald-800 underline">{tr('comms.open_doc', 'Open the Google Doc ↗')}</a>}
                   </div>
                 )}
               </div>
             </div>
           </div>
-          <p className="text-xs text-slate-600">{tr('comms.footer', 'Drafts use only the notes you enter and are not saved. Nothing is emailed from AlloFlow: copy it into your district mail, print it, or send it to your own Drive. Merge real names outside AlloFlow.')}</p>
+          <p className="text-xs text-slate-600">{bt(tr('comms.footer', 'Drafts use only the notes you enter and are not saved. Nothing is emailed from AlloFlow: copy it into your district mail, print it, or send it to your own Drive. Merge real names outside AlloFlow.'))}</p>
         </div>
       </div>
     </div>

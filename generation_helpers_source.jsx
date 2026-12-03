@@ -278,7 +278,8 @@ const _FULL_PACK_TOOL_OPTION_FIELDS = Object.freeze([
   'timelineMode', 'timelineCount', 'timelineItemCount', 'includeTimelineVisuals',
   'conceptItemCount', 'conceptImageMode', 'selectedConcepts', 'dbqMode',
   'isParentMode', 'isIndependentMode', 'isTeacherMode',
-  'bridgeSimType', 'bridgeStepCount', 'personaMode', 'alignmentMode',
+  'bridgeSimType', 'bridgeStepCount', 'personaMode', 'personaRigorLevel',
+  'personaConventionsPolicy', 'personaChoiceCoachingMode', 'alignmentMode',
 ]);
 const _boundedFullPackConfigValue = (value) => {
   if (value == null || ['boolean', 'number'].includes(typeof value)) return value;

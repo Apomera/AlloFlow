@@ -26,6 +26,8 @@ const { buildFrenchStudyLayers } = require('./ap_french_language_study_layers.cj
 const { FRENCH_ITEMS_U1_U2 } = require('./ap_french_language_items_u1_u2.cjs');
 const { FRENCH_ITEMS_U3_U4 } = require('./ap_french_language_items_u3_u4.cjs');
 const { FRENCH_ITEMS_U5_U6 } = require('./ap_french_language_items_u5_u6.cjs');
+const { FRENCH_ITEMS_WAVE9_A } = require('./ap_french_language_items_wave9_a.cjs');
+const { FRENCH_ITEMS_WAVE9_B } = require('./ap_french_language_items_wave9_b.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-french-language-foundation-pilot';
@@ -221,14 +223,16 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items with exact 55/55/55/55 A-D balance
+  // 3. Build 340 Original Items with exact 85/85/85/85 A-D balance (preserving 100% of original 220 IDs)
   const rawItems = [
     ...FRENCH_ITEMS_U1_U2,
     ...FRENCH_ITEMS_U3_U4,
     ...FRENCH_ITEMS_U5_U6,
+    ...FRENCH_ITEMS_WAVE9_A,
+    ...FRENCH_ITEMS_WAVE9_B,
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 AP French Language items, got ${rawItems.length}.`);
+  if (rawItems.length !== 340) {
+    throw new Error(`Expected 340 AP French Language items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];

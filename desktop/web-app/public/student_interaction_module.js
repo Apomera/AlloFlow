@@ -117,8 +117,11 @@ function _ensureStudentInteractionA11yCss() {
   style.textContent = [
     '[data-student-interaction="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-student-interaction="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-student-interaction="true"] :focus-visible, [data-student-interaction="true"][data-reading-theme="highContrast"] :focus-visible, [data-student-interaction="true"] [role="dialog"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-student-interaction="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]), [data-student-interaction="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     "@media (forced-colors: active) {",
     '  [data-student-interaction="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-student-interaction="true"] [role="progressbar"] { border: 1px solid CanvasText !important; }',
     '  [data-student-interaction="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
     "}",
     "@media (prefers-reduced-motion: reduce) {",
@@ -148,7 +151,11 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
       focusOffset: "focus:ring-offset-black",
       positive: "bg-black border-yellow-400 text-yellow-400",
       needsWork: "bg-black border-white text-white",
-      stat: "bg-black border-2 border-yellow-400 text-yellow-400"
+      stat: "bg-black border-2 border-yellow-400 text-yellow-400",
+      crisis: "bg-black border-2 border-yellow-400 text-yellow-400",
+      progressTrack: "bg-black border border-yellow-400",
+      progressFillMet: "bg-yellow-400",
+      progressFillRevise: "bg-white"
     };
   }
   if (theme === "dark") {
@@ -169,7 +176,11 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
       focusOffset: "focus:ring-offset-slate-900",
       positive: "bg-emerald-950 border-emerald-700 text-emerald-100",
       needsWork: "bg-amber-950 border-amber-700 text-amber-100",
-      stat: "bg-slate-800 border border-slate-700 text-slate-100"
+      stat: "bg-slate-800 border border-slate-700 text-slate-100",
+      crisis: "bg-rose-950 border-2 border-rose-400 text-rose-100",
+      progressTrack: "bg-slate-700",
+      progressFillMet: "bg-emerald-400",
+      progressFillRevise: "bg-amber-400"
     };
   }
   const dialogTint = colorOverlay === "blue" ? "bg-blue-50 border-blue-200" : colorOverlay === "peach" ? "bg-orange-50 border-orange-200" : colorOverlay === "yellow" ? "bg-yellow-50 border-yellow-300" : "bg-white border-indigo-100";
@@ -190,7 +201,11 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
     focusOffset: "focus:ring-offset-white",
     positive: "bg-green-50 border-green-400 text-green-800",
     needsWork: "bg-orange-50 border-orange-400 text-orange-800",
-    stat: "bg-white border border-slate-400 text-slate-700"
+    stat: "bg-white border border-slate-400 text-slate-700",
+    crisis: "bg-rose-50 border-2 border-rose-500 text-rose-950",
+    progressTrack: "bg-slate-200",
+    progressFillMet: "bg-emerald-600",
+    progressFillRevise: "bg-amber-600"
   };
 }
 function normalizeStudentSubmitVoiceText(value) {
@@ -366,6 +381,175 @@ function createStudentSubmitVoiceScopeSpec(scopeRef) {
     execute: (commandId, params) => executeStudentSubmitVoiceCommand(scopeRef, commandId, params)
   };
 }
+function useStudentInteractionReadingSupport(active, resetKey) {
+  const bionicHookRef = useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => bionicOn && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try {
+      return typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" && window.__alloReadingSettings.get()?.readingTheme || "";
+    } catch (_) {
+      return "";
+    }
+  });
+  const canOpenReadingSettings = () => typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+  const [rsReady, setRsReady] = useState(canOpenReadingSettings);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const speakingRef = useRef(false);
+  const spokeSynthRef = useRef(false);
+  const isMuted = () => {
+    if (typeof window === "undefined") return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {
+    }
+    return false;
+  };
+  const canSpeak = Boolean(
+    typeof window !== "undefined" && (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function" || window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function")
+  );
+  const stopSpeech = () => {
+    speakingRef.current = false;
+    setIsSpeaking(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    if (spokeSynthRef.current && typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {
+      }
+      spokeSynthRef.current = false;
+    }
+  };
+  const toggleSpeech = (text) => {
+    if (speakingRef.current) {
+      stopSpeech();
+      return;
+    }
+    if (isMuted() || !text) {
+      stopSpeech();
+      return;
+    }
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        speakingRef.current = true;
+        setIsSpeaking(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(String(text))).catch(() => {
+          if (speakingRef.current) {
+            speakingRef.current = false;
+            setIsSpeaking(false);
+          }
+        });
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(String(text));
+        speakingRef.current = true;
+        spokeSynthRef.current = true;
+        setIsSpeaking(true);
+        utter.onend = () => {
+          spokeSynthRef.current = false;
+          speakingRef.current = false;
+          setIsSpeaking(false);
+        };
+        utter.onerror = () => {
+          spokeSynthRef.current = false;
+          speakingRef.current = false;
+          setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) {
+      spokeSynthRef.current = false;
+      speakingRef.current = false;
+      setIsSpeaking(false);
+    }
+  };
+  useEffect(() => {
+    if (!active && (speakingRef.current || spokeSynthRef.current)) stopSpeech();
+  }, [active, resetKey]);
+  useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = e && e.detail && typeof e.detail.readingTheme === "string" ? e.detail.readingTheme : window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" && window.__alloReadingSettings.get()?.readingTheme || "";
+        setReadingTheme(nextTheme || "");
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isMuted() && speakingRef.current) stopSpeech();
+    };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === "idle" || d.status === "stopped")) {
+        speakingRef.current = false;
+        setIsSpeaking(false);
+      }
+    };
+    syncReading();
+    window.addEventListener("alloflow:reading-settings-changed", syncReading);
+    window.addEventListener("alloflow:module-registry-changed", syncReading);
+    window.addEventListener("alloflow-mute-changed", onMute);
+    window.addEventListener("allo-speech-state", onSpeechState);
+    return () => {
+      window.removeEventListener("alloflow:reading-settings-changed", syncReading);
+      window.removeEventListener("alloflow:module-registry-changed", syncReading);
+      window.removeEventListener("alloflow-mute-changed", onMute);
+      window.removeEventListener("allo-speech-state", onSpeechState);
+      if (speakingRef.current || spokeSynthRef.current) stopSpeech();
+    };
+  }, []);
+  return { bt, readingTheme, rsReady, canSpeak, isSpeaking, stopSpeech, toggleSpeech };
+}
+function StudentReadingActions({
+  rsReady,
+  canSpeak,
+  isSpeaking,
+  onOpenReadingSettings,
+  onToggleSpeak,
+  rsAttr,
+  listenAttr,
+  rsLabel,
+  listenLabel,
+  stopLabel,
+  btnClass,
+  activeBtnClass
+}) {
+  if (!rsReady && !canSpeak) return null;
+  const rsProps = rsAttr ? { [rsAttr]: "true" } : {};
+  const listenProps = listenAttr ? { [listenAttr]: "true" } : {};
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, rsReady && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      ...rsProps,
+      "aria-haspopup": "dialog",
+      "aria-label": rsLabel,
+      title: rsLabel,
+      onClick: onOpenReadingSettings,
+      className: cx("min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full text-xs font-black transition-colors motion-reduce:transition-none", btnClass)
+    },
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
+  ), canSpeak && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      ...listenProps,
+      "aria-pressed": isSpeaking,
+      "aria-label": isSpeaking ? stopLabel : listenLabel,
+      title: isSpeaking ? stopLabel : listenLabel,
+      onClick: onToggleSpeak,
+      className: cx("min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full text-xs font-bold transition-colors motion-reduce:transition-none", isSpeaking ? activeBtnClass : btnClass)
+    },
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeaking ? "\u23F9" : "\u{1F50A}")
+  ));
+}
 const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = [], currentNickname = "", submissionMethod = "download", submissionContext = "file" }) => {
   const langCtx = useContext(typeof window !== "undefined" && window.AlloLanguageContext || LanguageContext || StudentInteractionLangFallbackContext) || {};
   const t = typeof langCtx.t === "function" ? langCtx.t : (k) => k;
@@ -387,6 +571,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
   }, []);
   const [changingName, setChangingName] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const { bt, readingTheme, rsReady, canSpeak, isSpeaking, stopSpeech, toggleSpeech } = useStudentInteractionReadingSupport(isOpen, receipt ? receipt.delivery : "form");
   const receiptDoneRef = useRef(null);
   useEffect(() => {
     if (isOpen) {
@@ -470,7 +655,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       document.body.style.overflow = "hidden";
     }
     const hiddenNodes = [];
-    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region]';
+    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region], [data-allo-reading-settings]';
     if (typeof document !== "undefined" && dialog) {
       const rootEl = document.getElementById("root");
       const siblings = rootEl ? Array.from(rootEl.children) : Array.from(document.body?.children || []);
@@ -502,6 +687,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       else currentDialog.focus();
     }, 0);
     const onDocKeyDown = (e) => {
+      if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
       if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       if (!currentDialog) return;
@@ -616,14 +802,14 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
   };
   const mailboxDelivery = submissionMethod === "mailbox";
   const submitLabel = mailboxDelivery ? "Submit to teacher's Drive" : say("modals.download_submission", "Download submission file");
-  const submitHint = mailboxDelivery ? "Your complete work will be saved automatically as a JSON file in your teacher's private AlloFlow Class Mailbox Drive folder. If delivery fails, a backup file downloads instead." : submissionContext === "standard-live" ? "Live quiz and activity responses sync during class. Your complete portfolio downloads as a file for your teacher or LMS." : "Your complete work downloads as a file. Send it to your teacher or upload it to your LMS.";
+  const submitHint = mailboxDelivery ? "Your complete work will be saved automatically as a JSON file in your teacher's private AlloFlow Class Mailbox Drive folder. If delivery fails, a backup file downloads instead." : submissionContext === "standard-live" ? "Live quiz and activity responses sync during class. Your complete portfolio downloads as a file for your teacher or class website (LMS)." : "Your complete work downloads as a file. Send it to your teacher or upload it to your class website (LMS).";
   const knownName = parseNickname(currentNickname);
   const hasKnownName = !!(knownName.adj && knownName.animal);
   const pickingName = !hasKnownName || changingName;
   const oldNameLabel = say("modals.student_name_label", "");
   const nameLabel = pickingName ? say("modals.submit_pick_codename", oldNameLabel && oldNameLabel !== "Student Name / Nickname" ? oldNameLabel : "Pick a codename") : say("modals.submit_sending_as", "Sending as");
   const receiptTitle = !receipt ? "" : receipt.delivery === "mailbox" ? say("modals.submit_receipt_sent_title", "Sent to your teacher") : receipt.delivery === "backup" ? say("modals.submit_receipt_backup_title", "Not sent yet") : say("modals.submit_receipt_file_title", "File downloaded");
-  const receiptBody = !receipt ? "" : receipt.delivery === "mailbox" ? say("modals.submit_receipt_sent_body", "Your teacher has your work. You do not need to send anything else.") : receipt.delivery === "backup" ? say("modals.submit_receipt_backup_body", "The class mailbox could not take your work, so a backup file was downloaded to this device. Give that file to your teacher.") : say("modals.submit_receipt_file_body", "Your work is in a file on this device. Your teacher does not have it yet: send them the file or upload it to your LMS.");
+  const receiptBody = !receipt ? "" : receipt.delivery === "mailbox" ? say("modals.submit_receipt_sent_body", "Your teacher has your work. You do not need to send anything else.") : receipt.delivery === "backup" ? say("modals.submit_receipt_backup_body", "The class mailbox could not take your work, so a backup file was downloaded to this device. Give that file to your teacher.") : say("modals.submit_receipt_file_body", "Your work is in a file on this device. Your teacher does not have it yet: send them the file or upload it to your class website (LMS).");
   const handleSubmit = async () => {
     const fullName = getFullName();
     if (!selectedAdj || !selectedAnimal || submitInFlightRef.current || submitting || receipt) return false;
@@ -707,6 +893,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     };
   }, [isOpen]);
   const handleDialogKeyDown = (e) => {
+    if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
     if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
     const dialog = dialogRef.current;
     const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack : null;
@@ -756,6 +943,8 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     "div",
     {
       ref: dialogRef,
+      "data-help-key": "student_submit_modal",
+      "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
       className: cx("rounded-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative transform transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-300", styles.dialog),
       role: "dialog",
       "aria-modal": "true",
@@ -764,20 +953,46 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       tabIndex: -1,
       onKeyDown: handleDialogKeyDown
     },
-    /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(
+      StudentReadingActions,
+      {
+        rsReady,
+        canSpeak,
+        isSpeaking,
+        rsAttr: "data-student-submit-reading-settings",
+        listenAttr: "data-student-submit-listen",
+        rsLabel: say("reading_settings.title", "Reading & Display Settings"),
+        listenLabel: say("common.listen", "Listen"),
+        stopLabel: say("common.stop", "Stop"),
+        btnClass: cx("focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.secondary, styles.focusOffset),
+        activeBtnClass: cx("focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.primary, styles.focusOffset),
+        onOpenReadingSettings: (e) => {
+          const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        onToggleSpeak: () => {
+          const spoken = receipt ? [receiptTitle + ".", receiptBody].filter(Boolean).join(" ") : [say("modals.submit_title", "Submit Work") + ".", say("modals.submit_ready", "Check your codename and work summary before turning it in."), getSummaryString() + ".", submitHint].filter(Boolean).join(" ");
+          toggleSpeech(spoken);
+        }
+      }
+    ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         disabled: submitting,
         onClick: () => {
-          if (!submittingRef.current && typeof onClose === "function") onClose();
+          if (!submittingRef.current && typeof onClose === "function") {
+            stopSpeech();
+            onClose();
+          }
         },
-        className: cx("absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none", styles.secondary, styles.focusOffset),
+        className: cx("min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none", styles.secondary, styles.focusOffset),
         "aria-label": say("common.close", "Close")
       },
       /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })
-    ),
-    /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6 relative" }, /* @__PURE__ */ React.createElement("div", { className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Send, { size: 32, className: "ml-1" })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-2xl font-black mb-1", styles.title) }, receipt ? receiptTitle : say("modals.submit_title", "Submit Work")), /* @__PURE__ */ React.createElement("p", { id: descId, className: cx("text-sm font-medium", styles.text) }, receipt ? receiptBody : say("modals.submit_ready", "Review your codename and work summary before submitting."))),
+    )),
+    /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6 relative" }, /* @__PURE__ */ React.createElement("div", { className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Send, { size: 32, className: "ml-1" })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-2xl font-black mb-1", styles.title) }, receipt ? receiptTitle : say("modals.submit_title", "Submit Work")), /* @__PURE__ */ React.createElement("p", { id: descId, className: cx("text-sm font-medium", styles.text) }, bt(receipt ? receiptBody : say("modals.submit_ready", "Check your codename and work summary before turning it in.")))),
     receipt ? /* @__PURE__ */ React.createElement("div", { "data-submit-receipt": receipt.delivery }, /* @__PURE__ */ React.createElement("div", { role: "status", className: cx("rounded-xl p-4 mb-6 text-center", styles.panelSoft) }, /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -833,7 +1048,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       mailboxDelivery ? /* @__PURE__ */ React.createElement(Send, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Download, { size: 18, "aria-hidden": "true" }),
       " ",
       submitting ? _alloW2T("student_interaction.ui.submitting", "Submitting\u2026") : submitLabel
-    ), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs text-center font-medium px-4", styles.text) }, submitHint), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs text-center font-medium px-4", styles.text) }, bt(submitHint)), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -865,6 +1080,8 @@ const DraftFeedbackInterface = React.memo(({
   const themeContext = useContext(typeof window !== "undefined" && window.AlloThemeContext || StudentInteractionThemeFallbackContext);
   const styles = getStudentInteractionThemeStyles(themeContext);
   const [crisisBanner, setCrisisBanner] = useState("");
+  const draftRootRef = useRef(null);
+  const { bt, readingTheme, rsReady, canSpeak, isSpeaking, stopSpeech, toggleSpeech } = useStudentInteractionReadingSupport(status !== "grading", status);
   useEffect(() => {
     _ensureStudentInteractionA11yCss();
   }, []);
@@ -924,15 +1141,41 @@ const DraftFeedbackInterface = React.memo(({
           "aria-valuemax": maxVal,
           "aria-valuenow": scoreVal,
           "aria-valuetext": _alloW2T("student_interaction.ui.of", "{v1}: {v2} of {v3} ({v4}%), {v5}", { v1: criterionName, v2: scoreVal, v3: maxVal, v4: pct, v5: isMet ? "Met" : "Needs revision" }),
-          className: "w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-2"
+          className: cx("w-full h-2 rounded-full overflow-hidden mb-2", styles.progressTrack)
         },
-        /* @__PURE__ */ React.createElement("div", { className: cx("h-full rounded-full", isMet ? "bg-emerald-600" : "bg-amber-600"), style: { width: `${pct}%` } })
-      ), grade.reason && /* @__PURE__ */ React.createElement("div", { className: cx("mt-2 text-sm p-3 rounded-lg border-l-4", isMet ? styles.positive : styles.needsWork) }, /* @__PURE__ */ React.createElement("span", { className: "font-bold mr-1" }, say("mastery.feedback", "Feedback"), ":"), " ", grade.reason));
+        /* @__PURE__ */ React.createElement("div", { className: cx("h-full rounded-full", isMet ? styles.progressFillMet : styles.progressFillRevise), style: { width: `${pct}%` } })
+      ), grade.reason && /* @__PURE__ */ React.createElement("div", { className: cx("mt-2 text-sm p-3 rounded-lg border-l-4", isMet ? styles.positive : styles.needsWork) }, /* @__PURE__ */ React.createElement("span", { className: "font-bold mr-1" }, say("mastery.feedback", "Feedback"), ":"), " ", bt(grade.reason)));
     })));
   };
   if (status === "writing") {
     const draftTitle = say("mastery.draft_label", `Draft ${safeDraftCount}`, { count: safeDraftCount });
-    return /* @__PURE__ */ React.createElement("div", { "data-student-interaction": "true", className: "max-w-4xl mx-auto p-2" }, /* @__PURE__ */ React.createElement("div", { className: cx("rounded-2xl shadow-xl overflow-hidden", styles.panel) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-4 flex items-center justify-between gap-3", styles.header) }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-bold text-lg" }, draftTitle), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.headerText) }, say("mastery.instruction", "Write your response below, then submit for feedback.")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: safeCancel, className: cx("min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none", styles.secondary, focusRing), "aria-label": say("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: "p-6" }, crisisBanner && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "mb-4 rounded-xl border-2 border-rose-500 bg-rose-50 p-4 text-sm font-semibold text-rose-950" }, crisisBanner), normalizedCriteria.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-draft-rubric-disclosure": "true", className: cx("mb-4 rounded-xl border p-3", styles.panelSoft) }, /* @__PURE__ */ React.createElement("summary", { className: cx("min-h-11 flex items-center cursor-pointer text-xs font-bold uppercase tracking-wider rounded-lg px-2", styles.title, focusRing) }, say("mastery.rubric_checklist", `Rubric checklist (${normalizedCriteria.length})`, { count: normalizedCriteria.length })), /* @__PURE__ */ React.createElement("ul", { className: cx("mt-2 pl-5 list-disc space-y-1 text-sm", styles.text) }, normalizedCriteria.map((criterion, idx) => /* @__PURE__ */ React.createElement("li", { key: idx }, criterion)))), /* @__PURE__ */ React.createElement("label", { htmlFor: "mastery-writing-draft-textarea", className: "sr-only" }, say("mastery.draft_aria", "Draft response")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { ref: draftRootRef, "data-student-interaction": "true", "data-help-key": "student_draft_workspace", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "max-w-4xl mx-auto p-2" }, /* @__PURE__ */ React.createElement("div", { className: cx("rounded-2xl shadow-xl overflow-hidden", styles.panel) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-4 flex flex-wrap items-center justify-between gap-3", styles.header) }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-bold text-lg" }, draftTitle), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.headerText) }, bt(say("mastery.instruction", "Write your response below, then submit for feedback."))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      StudentReadingActions,
+      {
+        rsReady,
+        canSpeak,
+        isSpeaking,
+        rsAttr: "data-draft-reading-settings",
+        listenAttr: "data-draft-listen",
+        rsLabel: say("reading_settings.title", "Reading & Display Settings"),
+        listenLabel: say("common.listen", "Listen"),
+        stopLabel: say("common.stop", "Stop"),
+        btnClass: cx(styles.secondary, focusRing),
+        activeBtnClass: cx(styles.primary, focusRing),
+        onOpenReadingSettings: (e) => {
+          const opts = { opener: e.currentTarget, container: draftRootRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        onToggleSpeak: () => {
+          const spoken = [draftTitle + ".", say("mastery.instruction", "Write your response below, then submit for feedback."), normalizedCriteria.join(". "), trimmedDraft].filter(Boolean).join(" ");
+          toggleSpeech(spoken);
+        }
+      }
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      stopSpeech();
+      safeCancel();
+    }, className: cx("min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none", styles.secondary, focusRing), "aria-label": say("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "p-6" }, crisisBanner && /* @__PURE__ */ React.createElement("div", { role: "alert", className: cx("mb-4 rounded-xl p-4 text-sm font-semibold", styles.crisis) }, crisisBanner), normalizedCriteria.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-draft-rubric-disclosure": "true", className: cx("mb-4 rounded-xl border p-3", styles.panelSoft) }, /* @__PURE__ */ React.createElement("summary", { className: cx("min-h-11 flex items-center cursor-pointer text-xs font-bold uppercase tracking-wider rounded-lg px-2", styles.title, focusRing) }, say("mastery.rubric_checklist", `Rubric checklist (${normalizedCriteria.length})`, { count: normalizedCriteria.length })), /* @__PURE__ */ React.createElement("ul", { className: cx("mt-2 pl-5 list-disc space-y-1 text-sm", styles.text) }, normalizedCriteria.map((criterion, idx) => /* @__PURE__ */ React.createElement("li", { key: idx }, bt(criterion))))), /* @__PURE__ */ React.createElement("label", { htmlFor: "mastery-writing-draft-textarea", className: "sr-only" }, say("mastery.draft_aria", "Draft response")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         id: "mastery-writing-draft-textarea",
@@ -968,11 +1211,38 @@ const DraftFeedbackInterface = React.memo(({
     )))));
   }
   if (status === "grading") {
-    return /* @__PURE__ */ React.createElement("div", { "data-student-interaction": "true", className: cx("flex flex-col items-center justify-center h-96 p-8", styles.panel), role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-busy": "true" }, /* @__PURE__ */ React.createElement("div", { className: "relative", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-indigo-100 rounded-full" }), /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-t-indigo-600 border-r-indigo-600 border-b-transparent border-l-transparent rounded-full animate-spin motion-reduce:animate-none absolute top-0 left-0" }), /* @__PURE__ */ React.createElement("div", { className: cx("absolute inset-0 flex items-center justify-center", styles.title) }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 24, className: "animate-spin motion-reduce:animate-none" }))), /* @__PURE__ */ React.createElement("h2", { className: cx("mt-6 text-xl font-bold animate-pulse motion-reduce:animate-none", styles.title) }, t("mastery.analyzing")), /* @__PURE__ */ React.createElement("p", { className: cx("mt-2", styles.text) }, t("mastery.criteria_check")));
+    return /* @__PURE__ */ React.createElement("div", { "data-student-interaction": "true", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: cx("flex flex-col items-center justify-center h-96 p-8", styles.panel), role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-busy": "true" }, /* @__PURE__ */ React.createElement("div", { className: "relative", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-indigo-100 rounded-full" }), /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-t-indigo-600 border-r-indigo-600 border-b-transparent border-l-transparent rounded-full animate-spin motion-reduce:animate-none absolute top-0 left-0" }), /* @__PURE__ */ React.createElement("div", { className: cx("absolute inset-0 flex items-center justify-center", styles.title) }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 24, className: "animate-spin motion-reduce:animate-none" }))), /* @__PURE__ */ React.createElement("h2", { className: cx("mt-6 text-xl font-bold animate-pulse motion-reduce:animate-none", styles.title) }, t("mastery.analyzing")), /* @__PURE__ */ React.createElement("p", { className: cx("mt-2", styles.text) }, t("mastery.criteria_check")));
   }
   if (status === "revision") {
     const newDraftLabel = say("mastery.new_draft", `Draft ${safeDraftCount + 1}`, { count: safeDraftCount + 1 });
-    return /* @__PURE__ */ React.createElement("div", { "data-student-interaction": "true", className: "max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4 duration-500" }, crisisBanner && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "rounded-xl border-2 border-rose-500 bg-rose-50 p-4 text-sm font-semibold text-rose-950" }, crisisBanner), /* @__PURE__ */ React.createElement("div", { className: cx("flex justify-between items-center p-4 rounded-xl", styles.needsWork) }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: cx("text-xl font-black", styles.title) }, say("mastery.revision_required", "Revision Needed")), /* @__PURE__ */ React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite" }, t("mastery.revision_required")), /* @__PURE__ */ React.createElement("p", { className: cx("text-sm", styles.text) }, say("mastery.revision_desc", "Use the rubric feedback below to strengthen your next draft.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, typeof gradingDetails?.rawScore === "number" && Number.isFinite(gradingDetails.rawScore) && /* @__PURE__ */ React.createElement("div", { className: cx("hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm mr-2", styles.panel) }, /* @__PURE__ */ React.createElement(Star, { size: 16, className: "text-yellow-500 fill-current", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: cx("text-xs font-bold", styles.text) }, say("mastery.current_progress", "Current score"), ": ", gradingDetails.rawScore, "/100")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: safeCancel, className: cx("min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none", styles.secondary, focusRing), "aria-label": say("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })))), renderRubric(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { id: "mastery-locked-draft-heading", className: cx("text-xs font-bold uppercase tracking-wider flex items-center gap-2", styles.muted) }, /* @__PURE__ */ React.createElement(History, { size: 14, "aria-hidden": "true" }), " ", say("mastery.locked_draft", `Previous Draft ${safeDraftCount}`, { count: safeDraftCount })), /* @__PURE__ */ React.createElement("div", { role: "region", tabIndex: 0, "aria-labelledby": "mastery-locked-draft-heading", className: cx("p-6 rounded-xl h-96 overflow-y-auto font-serif relative whitespace-pre-wrap", styles.panelSoft, focusRing) }, /* @__PURE__ */ React.createElement("div", { className: cx("absolute top-4 right-4", styles.muted), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20, "aria-hidden": "true" })), previousDraft)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "mastery-new-draft-textarea", className: cx("text-xs font-bold uppercase tracking-wider flex items-center gap-2", styles.title) }, /* @__PURE__ */ React.createElement(BookOpen, { size: 14, "aria-hidden": "true" }), " ", newDraftLabel), trimmedDraft.length > 0 && typeof setDraftText === "function" && /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { ref: draftRootRef, "data-student-interaction": "true", "data-help-key": "student_draft_workspace", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4 duration-500" }, crisisBanner && /* @__PURE__ */ React.createElement("div", { role: "alert", className: cx("rounded-xl p-4 text-sm font-semibold", styles.crisis) }, crisisBanner), /* @__PURE__ */ React.createElement("div", { className: cx("flex flex-wrap justify-between items-center gap-3 p-4 rounded-xl", styles.needsWork) }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: cx("text-xl font-black", styles.title) }, say("mastery.revision_required", "Revision Needed")), /* @__PURE__ */ React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite" }, t("mastery.revision_required")), /* @__PURE__ */ React.createElement("p", { className: cx("text-sm", styles.text) }, bt(say("mastery.revision_desc", "Use the feedback below to improve your next draft."))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, typeof gradingDetails?.rawScore === "number" && Number.isFinite(gradingDetails.rawScore) && /* @__PURE__ */ React.createElement("div", { className: cx("hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm mr-2", styles.panel) }, /* @__PURE__ */ React.createElement(Star, { size: 16, className: "text-yellow-500 fill-current", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: cx("text-xs font-bold", styles.text) }, say("mastery.current_progress", "Current score"), ": ", gradingDetails.rawScore, "/100")), /* @__PURE__ */ React.createElement(
+      StudentReadingActions,
+      {
+        rsReady,
+        canSpeak,
+        isSpeaking,
+        rsAttr: "data-draft-reading-settings",
+        listenAttr: "data-draft-listen",
+        rsLabel: say("reading_settings.title", "Reading & Display Settings"),
+        listenLabel: say("common.listen", "Listen"),
+        stopLabel: say("common.stop", "Stop"),
+        btnClass: cx(styles.secondary, focusRing),
+        activeBtnClass: cx(styles.primary, focusRing),
+        onOpenReadingSettings: (e) => {
+          const opts = { opener: e.currentTarget, container: draftRootRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        onToggleSpeak: () => {
+          const reasons = Array.isArray(gradingDetails?.breakdown) ? gradingDetails.breakdown.map((g) => g && g.reason ? (g.criterion || "") + ": " + g.reason : "").filter(Boolean).join(". ") : "";
+          const spoken = [say("mastery.revision_required", "Revision Needed") + ".", say("mastery.revision_desc", "Use the feedback below to improve your next draft."), reasons].filter(Boolean).join(" ");
+          toggleSpeech(spoken);
+        }
+      }
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      stopSpeech();
+      safeCancel();
+    }, className: cx("min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none", styles.secondary, focusRing), "aria-label": say("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })))), renderRubric(), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { id: "mastery-locked-draft-heading", className: cx("text-xs font-bold uppercase tracking-wider flex items-center gap-2", styles.muted) }, /* @__PURE__ */ React.createElement(History, { size: 14, "aria-hidden": "true" }), " ", say("mastery.locked_draft", `Previous Draft ${safeDraftCount}`, { count: safeDraftCount })), /* @__PURE__ */ React.createElement("div", { role: "region", tabIndex: 0, "aria-labelledby": "mastery-locked-draft-heading", className: cx("p-6 rounded-xl h-96 overflow-y-auto font-serif relative whitespace-pre-wrap", styles.panelSoft, focusRing) }, /* @__PURE__ */ React.createElement("div", { className: cx("absolute top-4 right-4", styles.muted), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20, "aria-hidden": "true" })), bt(previousDraft))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "mastery-new-draft-textarea", className: cx("text-xs font-bold uppercase tracking-wider flex items-center gap-2", styles.title) }, /* @__PURE__ */ React.createElement(BookOpen, { size: 14, "aria-hidden": "true" }), " ", newDraftLabel), trimmedDraft.length > 0 && typeof setDraftText === "function" && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -985,6 +1255,7 @@ const DraftFeedbackInterface = React.memo(({
       "textarea",
       {
         id: "mastery-new-draft-textarea",
+        "data-help-key": "mastery_draft_input",
         "aria-label": newDraftLabel,
         "aria-describedby": "mastery-revision-meta",
         value: normalizedDraft,
@@ -1009,7 +1280,30 @@ const DraftFeedbackInterface = React.memo(({
     const hasFiniteFinalScore = typeof finalScore === "number" && Number.isFinite(finalScore);
     const hasFiniteRawScore = typeof gradingDetails?.rawScore === "number" && Number.isFinite(gradingDetails.rawScore);
     const hasFiniteXp = typeof xpEarned === "number" && Number.isFinite(xpEarned);
-    return /* @__PURE__ */ React.createElement("div", { "data-student-interaction": "true", className: "max-w-4xl mx-auto p-8 text-center animate-in motion-reduce:animate-none zoom-in duration-500" }, /* @__PURE__ */ React.createElement("div", { className: "mb-8 relative inline-block" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Trophy, { size: 120, className: "text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: cx("absolute -top-4 -right-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md", styles.stat) }, say("mastery.mastery_achieved", "Mastery Achieved"))), /* @__PURE__ */ React.createElement("h2", { className: cx("text-5xl font-black mb-4 tracking-tight", styles.title) }, say("mastery.excellent_work", "Excellent Work!")), /* @__PURE__ */ React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite" }, t("mastery.excellent_work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xl mb-8 max-w-2xl mx-auto", styles.text) }, say("mastery.mastery_desc", "You met the mastery standard for this assignment.")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 max-w-3xl mx-auto" }, (hasFiniteFinalScore || hasFiniteRawScore) && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.final_score", "Final Score")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, hasFiniteFinalScore ? finalScore : gradingDetails.rawScore)), /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.drafts", "Drafts")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, safeDraftCount)), hasFiniteXp && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.xp_earned", "XP Earned")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, "+", xpEarned))), gradingDetails?.feedback?.strength && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl shadow-sm text-left mb-8 max-w-3xl mx-auto", styles.panel) }, /* @__PURE__ */ React.createElement("h3", { className: cx("font-bold flex items-center gap-2 mb-2", styles.title) }, /* @__PURE__ */ React.createElement(Star, { size: 16, className: "text-yellow-500 fill-current", "aria-hidden": "true" }), " ", say("mastery.teacher_feedback", "Strengths")), /* @__PURE__ */ React.createElement("p", { className: cx("italic", styles.text) }, '"', gradingDetails.feedback.strength, '"')), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { ref: draftRootRef, "data-student-interaction": "true", "data-help-key": "student_draft_workspace", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "max-w-4xl mx-auto p-8 text-center overflow-x-clip animate-in motion-reduce:animate-none zoom-in duration-500" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(
+      StudentReadingActions,
+      {
+        rsReady,
+        canSpeak,
+        isSpeaking,
+        rsAttr: "data-draft-reading-settings",
+        listenAttr: "data-draft-listen",
+        rsLabel: say("reading_settings.title", "Reading & Display Settings"),
+        listenLabel: say("common.listen", "Listen"),
+        stopLabel: say("common.stop", "Stop"),
+        btnClass: cx(styles.secondary, focusRing),
+        activeBtnClass: cx(styles.primary, focusRing),
+        onOpenReadingSettings: (e) => {
+          const opts = { opener: e.currentTarget, container: draftRootRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        onToggleSpeak: () => {
+          const spoken = [say("mastery.excellent_work", "Excellent Work!"), say("mastery.mastery_desc", "You met the mastery standard for this assignment."), gradingDetails?.feedback?.strength || ""].filter(Boolean).join(" ");
+          toggleSpeech(spoken);
+        }
+      }
+    )), /* @__PURE__ */ React.createElement("div", { className: "mb-8 relative inline-block" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Trophy, { size: 120, className: "text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: cx("absolute -top-4 right-0 sm:-right-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md", styles.stat) }, say("mastery.mastery_achieved", "Mastery Achieved"))), /* @__PURE__ */ React.createElement("h2", { className: cx("text-5xl font-black mb-4 tracking-tight", styles.title) }, say("mastery.excellent_work", "Excellent Work!")), /* @__PURE__ */ React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite" }, t("mastery.excellent_work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xl mb-8 max-w-2xl mx-auto", styles.text) }, bt(say("mastery.mastery_desc", "You met the mastery standard for this assignment."))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 max-w-3xl mx-auto" }, (hasFiniteFinalScore || hasFiniteRawScore) && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.final_score", "Final Score")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, hasFiniteFinalScore ? finalScore : gradingDetails.rawScore)), /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.drafts", "Drafts")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, safeDraftCount)), hasFiniteXp && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl", styles.stat) }, /* @__PURE__ */ React.createElement("div", { className: cx("font-bold uppercase text-xs mb-2", styles.muted) }, say("mastery.xp_earned", "XP Earned")), /* @__PURE__ */ React.createElement("div", { className: cx("text-5xl font-black", styles.title) }, "+", xpEarned))), gradingDetails?.feedback?.strength && /* @__PURE__ */ React.createElement("div", { className: cx("p-6 rounded-2xl shadow-sm text-left mb-8 max-w-3xl mx-auto", styles.panel) }, /* @__PURE__ */ React.createElement("h3", { className: cx("font-bold flex items-center gap-2 mb-2", styles.title) }, /* @__PURE__ */ React.createElement(Star, { size: 16, className: "text-yellow-500 fill-current", "aria-hidden": "true" }), " ", say("mastery.teacher_feedback", "Strengths")), /* @__PURE__ */ React.createElement("p", { className: cx("italic", styles.text) }, '"', bt(gradingDetails.feedback.strength), '"')), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

@@ -468,17 +468,34 @@ var ensureGameHoverStyles = function() {
 const GameThemeToggle = () => {
   let isDark = false, isContrast = false;
   try { isDark = !!document.querySelector('.theme-dark'); isContrast = !!document.querySelector('.theme-contrast'); } catch(e) {}
+  const canOpenReading = typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function';
+  const rawRsLabel = (typeof window !== 'undefined' && typeof window.__alloT === 'function') ? window.__alloT('settings.reading_settings') : '';
+  const rsLabel = rawRsLabel && rawRsLabel !== 'settings.reading_settings' ? rawRsLabel : 'Reading settings';
   return (
-    <button
-      onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
-      className="min-w-11 min-h-11 p-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
-      aria-label={(typeof window !== 'undefined' && window.__alloT) ? window.__alloT("a11y.toggle_theme_full") : _alloW2DT("games.ui.toggle_theme", "Toggle theme")}
-      title={isContrast ? _alloW2DT("games.ui.high_contrast", "High Contrast") : isDark ? _alloW2DT("games.ui.dark_mode", "Dark Mode") : _alloW2DT("games.ui.light_mode", "Light Mode")}
-      type="button"
-    >
-      <span aria-hidden="true">{isContrast ? '\uD83D\uDC41' : isDark ? '\uD83C\uDF19' : '\u2600\uFE0F'}</span>
-      <span className="text-[0.6875rem] font-bold">{isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light")}</span>
-    </button>
+    <>
+      {canOpenReading && (
+        <button
+          type="button"
+          data-game-reading-settings="true"
+          onClick={(e) => { if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(e.currentTarget); }}
+          className="min-w-11 min-h-11 px-2.5 py-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
+          aria-label={rsLabel}
+          title={rsLabel}
+        >
+          <span aria-hidden="true" className="text-xs font-black tracking-tight">Aa</span>
+        </button>
+      )}
+      <button
+        onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
+        className="min-w-11 min-h-11 p-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
+        aria-label={(typeof window !== 'undefined' && window.__alloT) ? window.__alloT("a11y.toggle_theme_full") : _alloW2DT("games.ui.toggle_theme", "Toggle theme")}
+        title={isContrast ? _alloW2DT("games.ui.high_contrast", "High Contrast") : isDark ? _alloW2DT("games.ui.dark_mode", "Dark Mode") : _alloW2DT("games.ui.light_mode", "Light Mode")}
+        type="button"
+      >
+        <span aria-hidden="true">{isContrast ? '\uD83D\uDC41' : isDark ? '\uD83C\uDF19' : '\u2600\uFE0F'}</span>
+        <span className="text-xs font-bold">{isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light")}</span>
+      </button>
+    </>
   );
 };
 

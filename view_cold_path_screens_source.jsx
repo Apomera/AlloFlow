@@ -24,7 +24,18 @@ function _ensureColdPathScreensA11yCss() {
     '[data-cold-path-screen="true"] button,[data-cold-path-screen="true"] a,[data-cold-path-screen="true"] summary,[data-cold-path-screen="true"] [role="button"],[data-cold-path-screen="true"] input,[data-cold-path-screen="true"] select,[data-cold-path-screen="true"] textarea,[data-cold-path-screen="true"] label{touch-action:manipulation}' +
     '[data-cold-path-screen="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
     '@media (forced-colors: active){[data-cold-path-screen="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '.theme-dark [data-session-start-dialog="true"]{background:#0f172a !important;color:#f1f5f9 !important;border:1px solid #334155 !important}' +
+    '.theme-dark [data-session-start-dialog="true"] h2,.theme-dark [data-session-start-dialog="true"] strong{color:#f8fafc !important}' +
+    '.theme-dark [data-session-start-dialog="true"] p{color:#cbd5e1 !important}' +
+    '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"]{background:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important}' +
+    '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"]:hover{background:#334155 !important;border-color:#818cf8 !important}' +
+    '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"] span{color:#e2e8f0 !important}' +
+    '.theme-contrast [data-session-start-dialog="true"]{background:#000 !important;color:#fff !important;border:2px solid #facc15 !important}' +
+    '.theme-contrast [data-session-start-dialog="true"] h2,.theme-contrast [data-session-start-dialog="true"] strong{color:#fef08a !important}' +
+    '.theme-contrast [data-session-start-dialog="true"] p{color:#fff !important}' +
+    '.theme-contrast [data-session-start-dialog="true"] button[data-session-start-card="true"]{background:#000 !important;border:2px solid #facc15 !important;color:#fff !important}' +
+    '.theme-contrast [data-session-start-dialog="true"] button[data-session-start-card="true"] span{color:#fff !important}';
   document.head.appendChild(style);
 }
 
@@ -554,21 +565,21 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     if (e.target === e.currentTarget && allowClose) setShowSessionStartOptions(false);
   }}
 >
-          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('session.start_dialog_aria') || 'Teach live'} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
+          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('session.start_dialog_aria') || 'Teach live'} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowSessionStartOptions(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-900 mb-1">
               How do you want to share?
             </div>
             <h2 className="text-xl font-black text-slate-900 mb-1 pr-10">{t('share_collect.start_live_session') || 'Teach live'}</h2>
             <p id="session-start-options-desc" className="text-xs text-slate-700 mb-3">{t('share_collect.prepare_the_lesson_flow_if_you') || 'Prepare the lesson flow if you want, then choose how student devices will connect.'}</p>
-            <button type="button" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 mb-4 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
+            <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 mb-4 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
               <span className="block text-sm font-black text-cyan-950">{t('share_collect.prepare_live_run') || 'Prepare live lesson'} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{t('share_collect.optional_badge') || 'optional'}</span></span>
               <span className="block text-xs text-cyan-900 mt-1">{t('share_collect.attach_private_presenter_cues_and_existing') || 'Attach private presenter cues and existing quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. This does not start a session.'}</span>
             </button>
             <div className="space-y-3">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">Live, right now</div>
               {typeof onOpenLiveShare === 'function' && (
-                <button type="button" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-teal-300 bg-teal-50 p-4 hover:border-teal-500 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1">
+                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-teal-300 bg-teal-50 p-4 hover:border-teal-500 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1">
                   <span className="flex items-center justify-between gap-2 text-sm font-black text-teal-950">
                     <span>{t('live_share.title') || 'Live Class Share (Direct P2P)'}</span>
                     <span className="rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Zero Setup</span>
@@ -576,19 +587,19 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                   <span className="block text-xs text-teal-900 mt-1">{t('live_share.option_desc') || 'Show a QR code to send pages straight from your browser to student devices and get answers back. Stores no student data.'}</span>
                 </button>
               )}
-              <button type="button" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">
+              <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">
                 <span className="block text-sm font-black text-emerald-900">{t('mailbox.class_mailbox_qr_session') || 'Class Mailbox QR session'}</span>
                 <span className="block text-xs text-emerald-800 mt-1">{t('mailbox.students_scan_a_qr_and_join') || 'Students scan a QR and join without accounts through your Google Apps Script mailbox.'}</span>
               </button>
               <div className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-500">My school has its own server</div>
-              <button type="button" onClick={() => { setShowSessionStartOptions(false); startClassSession(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 hover:border-indigo-400 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
+              <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); startClassSession(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 hover:border-indigo-400 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
                 <span className="block text-sm font-black text-indigo-900">{t('mailbox.standard_live_session') || 'Standard live session'}</span>
                 <span className="block text-xs text-indigo-800 mt-1">{t('mailbox.use_the_configured_firebase_district_or') || 'Use the configured Firebase, district, or local-network session backend.'}</span>
               </button>
               {typeof onOpenShareLater === 'function' && (
                 <>
                   <div className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-500">Later, on their own</div>
-                  <button type="button" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-left rounded-xl border border-slate-300 bg-slate-50 p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
+                  <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-left rounded-xl border border-slate-300 bg-slate-50 p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
                     <span className="block text-sm font-black text-slate-900">{t('live_share.later_title') || 'Lesson file, printable, or QR'}</span>
                     <span className="block text-xs text-slate-600 mt-0.5">{t('live_share.later_desc') || 'Send a standalone file or print packet when students work later or at home.'}</span>
                   </button>

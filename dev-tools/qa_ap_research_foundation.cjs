@@ -26,17 +26,19 @@ const packPath = path.join(root, 'test_prep', 'ap_research_foundation_pilot.json
 const libraryPath = path.join(root, 'test_prep', 'ap_research_foundation_pilot_learning_library.json');
 const seminarPackPath = path.join(root, 'test_prep', 'ap_seminar_foundation_pilot.json');
 const engLangPackPath = path.join(root, 'test_prep', 'ap_english_language_foundation_pilot.json');
+const statsPackPath = path.join(root, 'test_prep', 'ap_statistics_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_research_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_research_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_research_foundation_pilot_qa.json');
+const preMirror = process.argv.includes('--pre-mirror');
 
 const expectedUnits = RESEARCH_UNITS.map((u) => u.id);
 const expectedPractices = RESEARCH_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT), 20 AP Research topics (1.1-5.4, >= 10 items/topic), and 5 QUEST practices are covered.'],
-  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT at 60 items each = 300 items, 60 banks), 20 AP Research topics (1.1-5.4, >= 15 items/topic), and 5 QUEST practices are covered.'],
+  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and QUEST practice.'],
   ['library-inventory', 'All native study layers (5 chapters, 15 sections, 15 checks, 15 cards, 5 aids, 5 diagrams, 5 quick ref, 25 glossary, 6 playbooks, 5 Academic Paper & POD workshops, 8 sessions, routes) match declared counts.'],
@@ -137,7 +139,7 @@ function scanTextHygiene(obj, assetName) {
 }
 
 function checkDeployParity(label, source, deployPath) {
-  if (!fs.existsSync(deployPath)) {
+  if (preMirror || !fs.existsSync(deployPath)) {
     return { asset: label, status: 'not-present-prebuild', blocking: false, sourceSha256: source.sha256, deploySha256: null };
   }
   const deploy = readAsset(deployPath);
@@ -162,10 +164,10 @@ function main() {
   if (pack.version !== '1.0.0-internal-preview' || library.version !== '1.0.0-internal-preview') addFinding('asset-identity', 'hard', 'Version mismatch');
 
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, found ${items.length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, found ${items.length}`);
 
   const banks = Array.isArray(pack.sections) ? pack.sections : [];
-  if (banks.length !== 40) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, found ${banks.length}`);
+  if (banks.length !== 60) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, found ${banks.length}`);
 
   // 2. Unit, topic, and practice coverage
   const unitCounts = countBy(items, (it) => it.domainId);
@@ -182,7 +184,7 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minTopicCount) minTopicCount = cnt;
-    if (cnt < 10) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 10 floor)`);
+    if (cnt < 15) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 15 floor)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const pid of expectedPractices) {
@@ -259,8 +261,8 @@ function main() {
     promptSet.push({ id: item.id, prompt: item.prompt, norm: normalizeText(item.prompt) });
   }
 
-  if (answerCounts.join(',') !== '50,50,50,50') {
-    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [50,50,50,50]`);
+  if (answerCounts.join(',') !== '75,75,75,75') {
+    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [75,75,75,75]`);
   }
 
   // 4. Intra-pack prompt originality + cross-pack zero overlap against BOTH AP Seminar AND AP English Language
@@ -319,6 +321,29 @@ function main() {
     }
   } else {
     addFinding('prompt-originality', 'hard', 'AP English Language pack missing for cross-pack overlap check');
+  }
+
+  let statsOverlapCount = 0;
+  if (fs.existsSync(statsPackPath)) {
+    const stPack = readAsset(statsPackPath).json;
+    const stPrompts = (stPack.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
+    const stNormSet = new Set(stPrompts.map((p) => p.norm));
+    for (const a of promptSet) {
+      if (stNormSet.has(a.norm)) {
+        statsOverlapCount += 1;
+        addFinding('prompt-originality', 'hard', `Exact duplicate vs AP Statistics: ${a.id}`);
+      } else {
+        for (const s of stPrompts) {
+          const sim = jaccardSimilarity(a.prompt, s.prompt);
+          if (sim >= 0.80) {
+            statsOverlapCount += 1;
+            addFinding('prompt-originality', 'hard', `High similarity vs AP Statistics (${sim.toFixed(2)}): ${a.id} vs ${s.id}`);
+          }
+        }
+      }
+    }
+  } else {
+    addFinding('prompt-originality', 'hard', 'AP Statistics pack missing for cross-pack overlap check');
   }
 
   // 5. Library inventory, chapters, KCs, workshops, flashcards, diagrams
@@ -415,10 +440,23 @@ function main() {
   if (brokenPunctCount > 0) addFinding('text-hygiene', 'hard', `Found ${brokenPunctCount} broken punctuation defects`);
   if (doubledWordCount > 0) addFinding('text-hygiene', 'hard', `Found ${doubledWordCount} doubled-word defects`);
 
-  // 8. Framework verification
+  // 8. Framework & quantitative methodology verification (>= 25 routines)
   let frameworkChecks = [];
+  let verifiedMethodologyRoutineCount = Number(pack.blueprint?.verifiedMethodologyRoutineCount || 0);
   try {
     frameworkChecks = verifyResearchFrameworks();
+    const { RESEARCH_ITEMS_DEEPENING } = require('./ap_research_items_deepening.cjs');
+    let itemChecks = 0;
+    for (const raw of RESEARCH_ITEMS_DEEPENING) {
+      if (typeof raw.mathCheck === 'function') {
+        raw.mathCheck();
+        itemChecks += 1;
+      }
+    }
+    verifiedMethodologyRoutineCount = frameworkChecks.length + itemChecks;
+    if (verifiedMethodologyRoutineCount < 25) {
+      addFinding('framework-verification', 'hard', `Expected >= 25 verified methodology/quantitative routines, found ${verifiedMethodologyRoutineCount}`);
+    }
   } catch (err) {
     addFinding('framework-verification', 'hard', err.message);
   }
@@ -473,8 +511,10 @@ function main() {
       flashcardCount: (library.flashcards || []).length,
       workshopCount: workshops.length,
       frameworkCheckCount: frameworkChecks.length,
+      verifiedMethodologyRoutineCount,
       seminarOverlapCount,
       engLangOverlapCount,
+      statsOverlapCount,
       mojibakeCount,
       brokenPunctCount,
       doubledWordCount,
@@ -502,8 +542,9 @@ function main() {
 
   console.log(
     `AP Research QA PASSED: ${items.length} items, ${Object.keys(topicCounts).length}/${OFFICIAL_TOPIC_IDS.length} QUEST topics (min ${minTopicCount}/topic), `
-      + `${chapters.length} chapters (${allSections.length} sections), ${workshops.length} Academic Paper & POD workshops, `
-      + `KC tied ${kcTiedRate.toFixed(1)}%, 0 AP Seminar overlaps, 0 AP Eng Lang overlaps, 0 structural findings.`
+      + `${banks.length} banks, ${chapters.length} chapters (${allSections.length} sections), ${workshops.length} Academic Paper & POD workshops, `
+      + `${verifiedMethodologyRoutineCount} verified methodology/quant routines, KC tied ${kcTiedRate.toFixed(1)}%, `
+      + `${seminarOverlapCount} AP Seminar, ${statsOverlapCount} AP Stats & ${engLangOverlapCount} AP Eng Lang overlaps, 0 structural findings.`
   );
   console.log(`Deployment parity: ${deployParity.map((d) => `${d.asset}:${d.status}`).join(', ')}`);
 }

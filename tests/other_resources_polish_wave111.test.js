@@ -340,7 +340,7 @@ describe('Wave 111 polish — SidebarTabsNav, GlobalLevelUpModal, UDLGuideButton
   it('polishes view_xp_modal_module.js with scoped a11y CSS, modifier-safe Escape/Tab trap, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_xp_modal_module.js');
     const ast = auditModuleAst('view_xp_modal_module.js');
-    expect(ast.reactBtnTotal).toBe(1);
+    expect(ast.reactBtnTotal).toBe(3);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

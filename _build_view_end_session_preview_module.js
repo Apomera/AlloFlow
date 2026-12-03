@@ -26,18 +26,19 @@ function buildEndSessionPreviewModule(source) {
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.EndSessionPreview) {
-    console.log('[CDN] EndSessionPreview already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] EndSessionPreview already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[EndSessionPreview] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[EndSessionPreview] React not found on window'); return; }
 
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.EndSessionPreview = { EndSessionPreview: EndSessionPreview };
-  console.log('[CDN] EndSessionPreview loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] EndSessionPreview loaded');
 })();
 `;
 }

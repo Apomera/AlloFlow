@@ -34,7 +34,7 @@ function _ensureColdPathScreensA11yCss() {
   if (document.getElementById('allo-cold-path-screens-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-cold-path-screens-a11y-css';
-  style.textContent = '[data-cold-path-screen="true"] button,[data-cold-path-screen="true"] a,[data-cold-path-screen="true"] summary,[data-cold-path-screen="true"] [role="button"],[data-cold-path-screen="true"] input,[data-cold-path-screen="true"] select,[data-cold-path-screen="true"] textarea,[data-cold-path-screen="true"] label{touch-action:manipulation}' + '[data-cold-path-screen="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-cold-path-screen="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-cold-path-screen="true"] button,[data-cold-path-screen="true"] a,[data-cold-path-screen="true"] summary,[data-cold-path-screen="true"] [role="button"],[data-cold-path-screen="true"] input,[data-cold-path-screen="true"] select,[data-cold-path-screen="true"] textarea,[data-cold-path-screen="true"] label{touch-action:manipulation}' + '[data-cold-path-screen="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-cold-path-screen="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' + '.theme-dark [data-session-start-dialog="true"]{background:#0f172a !important;color:#f1f5f9 !important;border:1px solid #334155 !important}' + '.theme-dark [data-session-start-dialog="true"] h2,.theme-dark [data-session-start-dialog="true"] strong{color:#f8fafc !important}' + '.theme-dark [data-session-start-dialog="true"] p{color:#cbd5e1 !important}' + '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"]{background:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important}' + '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"]:hover{background:#334155 !important;border-color:#818cf8 !important}' + '.theme-dark [data-session-start-dialog="true"] button[data-session-start-card="true"] span{color:#e2e8f0 !important}' + '.theme-contrast [data-session-start-dialog="true"]{background:#000 !important;color:#fff !important;border:2px solid #facc15 !important}' + '.theme-contrast [data-session-start-dialog="true"] h2,.theme-contrast [data-session-start-dialog="true"] strong{color:#fef08a !important}' + '.theme-contrast [data-session-start-dialog="true"] p{color:#fff !important}' + '.theme-contrast [data-session-start-dialog="true"] button[data-session-start-card="true"]{background:#000 !important;border:2px solid #facc15 !important;color:#fff !important}' + '.theme-contrast [data-session-start-dialog="true"] button[data-session-start-card="true"] span{color:#fff !important}';
   document.head.appendChild(style);
 }
 function _useColdPathDialogLock(dialogRef, onEscape) {
@@ -779,6 +779,7 @@ function SessionStartOptionsView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: sessionStartOptionsRef,
     "data-cold-path-screen": "true",
+    "data-session-start-dialog": "true",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -803,6 +804,7 @@ function SessionStartOptionsView(props) {
     className: "text-xs text-slate-700 mb-3"
   }, t('share_collect.prepare_the_lesson_flow_if_you') || 'Prepare the lesson flow if you want, then choose how student devices will connect.'), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-session-start-card": "true",
     onClick: () => {
       setShowSessionStartOptions(false);
       setShowLiveLessonPrep(true);
@@ -820,6 +822,7 @@ function SessionStartOptionsView(props) {
     className: "text-[11px] font-black uppercase tracking-wider text-slate-500"
   }, "Live, right now"), typeof onOpenLiveShare === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-session-start-card": "true",
     "data-session-start-live-share": true,
     onClick: () => {
       setShowSessionStartOptions(false);
@@ -834,6 +837,7 @@ function SessionStartOptionsView(props) {
     className: "block text-xs text-teal-900 mt-1"
   }, t('live_share.option_desc') || 'Show a QR code to send pages straight from your browser to student devices and get answers back. Stores no student data.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-session-start-card": "true",
     onClick: () => {
       setShowSessionStartOptions(false);
       setMbPanelOpen(true);
@@ -847,6 +851,7 @@ function SessionStartOptionsView(props) {
     className: "pt-1 text-[11px] font-black uppercase tracking-wider text-slate-500"
   }, "My school has its own server"), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-session-start-card": "true",
     onClick: () => {
       setShowSessionStartOptions(false);
       startClassSession();
@@ -860,6 +865,7 @@ function SessionStartOptionsView(props) {
     className: "pt-1 text-[11px] font-black uppercase tracking-wider text-slate-500"
   }, "Later, on their own"), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-session-start-card": "true",
     "data-session-start-share-later": true,
     onClick: () => {
       setShowSessionStartOptions(false);

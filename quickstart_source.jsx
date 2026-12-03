@@ -29,7 +29,12 @@ function _ensureQuickStartA11yCss() {
   st.textContent =
     '[data-quickstart-wizard="true"] button,[data-quickstart-wizard="true"] a,[data-quickstart-wizard="true"] input,[data-quickstart-wizard="true"] select,[data-quickstart-wizard="true"] textarea,[data-quickstart-wizard="true"] summary{touch-action:manipulation;}' +
     '[data-quickstart-wizard="true"] button:focus-visible,[data-quickstart-wizard="true"] a:focus-visible,[data-quickstart-wizard="true"] input:focus-visible,[data-quickstart-wizard="true"] select:focus-visible,[data-quickstart-wizard="true"] textarea:focus-visible,[data-quickstart-wizard="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-quickstart-wizard="true"] button:focus-visible,[data-quickstart-wizard="true"] a:focus-visible,[data-quickstart-wizard="true"] input:focus-visible,[data-quickstart-wizard="true"] select:focus-visible,[data-quickstart-wizard="true"] textarea:focus-visible,[data-quickstart-wizard="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.theme-contrast [data-quickstart-wizard="true"] :focus-visible,[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
+    '[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.bg-white,.bg-slate-50,.bg-indigo-50,.bg-green-50,.bg-amber-50,details){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
+    '[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,p,span,label,summary,div):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-blue-600):not(.bg-blue-600 *):not(.bg-teal-700):not(.bg-teal-700 *):not(.bg-green-700):not(.bg-green-700 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
+    '[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
+    '@media (forced-colors: active){[data-quickstart-wizard="true"] .allo-docsuite{border:2px solid CanvasText!important;}[data-quickstart-wizard="true"] button:focus-visible,[data-quickstart-wizard="true"] a:focus-visible,[data-quickstart-wizard="true"] input:focus-visible,[data-quickstart-wizard="true"] select:focus-visible,[data-quickstart-wizard="true"] textarea:focus-visible,[data-quickstart-wizard="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
     '@media (prefers-reduced-motion: reduce){[data-quickstart-wizard="true"],[data-quickstart-wizard="true"] *,[data-quickstart-wizard="true"] *::before,[data-quickstart-wizard="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
@@ -326,7 +331,7 @@ const useQuickStartDialogFocus = (ref, isOpen, onEscape) => {
       Array.from(rootHost.children || []).forEach((child) => {
         if (!child || child === dialog || child.contains(dialog)) return;
         const role = child.getAttribute && child.getAttribute('role');
-        if (role === 'status' || role === 'alert' || role === 'log' || (child.hasAttribute && child.hasAttribute('aria-live'))) return;
+        if (role === 'status' || role === 'alert' || role === 'log' || (child.hasAttribute && (child.hasAttribute('aria-live') || child.hasAttribute('data-allo-reading-settings') || child.hasAttribute('data-toast-region')))) return;
         hiddenSiblings.push({
           node: child,
           hadInert: child.hasAttribute('inert'),
@@ -354,12 +359,14 @@ const useQuickStartDialogFocus = (ref, isOpen, onEscape) => {
     _ensureQuickStartA11yCss();
     const timer = setTimeout(() => (getFocusable()[0] || dialog).focus(), 0);
     const handleKeyDown = (event) => {
+      if (event.target?.closest && event.target.closest('[data-allo-reading-settings]')) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialog) return;
       if (event.defaultPrevented) return;
       if (event.target?.closest && event.target.closest('[role="dialog"]') && event.target.closest('[role="dialog"]') !== dialog) return;
       if (event.key === 'Escape') {
-        if (_qsIsImeComposing(event) || _qsHasModifier(event)) return;
+        if (_qsIsImeComposing(event)) return;
+        if (_qsHasModifier(event)) return;
         event.preventDefault();
         event.stopPropagation();
         escapeRef.current();
@@ -406,10 +413,12 @@ function QuickStartDuplicateChoice({ info, onChoose, text }) {
     const buttons = () => Array.from(dialog.querySelectorAll('button:not([disabled])'));
     (buttons()[0] || dialog).focus();
     const keydown = (event) => {
+      if (event.target?.closest && event.target.closest('[data-allo-reading-settings]')) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialog) return;
       if (event.key === 'Escape') {
-        if (_qsIsImeComposing(event) || _qsHasModifier(event)) return;
+        if (_qsIsImeComposing(event)) return;
+        if (_qsHasModifier(event)) return;
         event.preventDefault(); event.stopPropagation(); onChoose('skip');
       }
       if (event.key === 'Tab' && !_qsHasModifier(event)) {
@@ -464,7 +473,15 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
   const { t } = useContext(LanguageContext);
   // Guarded fallback for keys newer than the lang packs (raw-key echo counts
   // as missing — same convention as the Reading Library module).
-  const wt = (k, fb) => { try { const r = t(k); return (r && r !== k) ? r : fb; } catch (_) { return fb; } };
+  const wt = (k, fb, params) => {
+    const interp = (s) => (params && typeof s === 'string') ? Object.keys(params).reduce((acc, pk) => acc.split('{' + pk + '}').join(String(params[pk])), s) : s;
+    try {
+      const r = params ? t(k, params) : t(k);
+      return (r && r !== k) ? interp(r) : interp(fb);
+    } catch (_) {
+      return interp(fb);
+    }
+  };
   // Host doorway: AI-only choices render disabled with the reason and a setup link (null on old hosts).
   const [, setAiConfigTick] = useState(0);
   useEffect(() => {
@@ -737,8 +754,127 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
       try { if (typeof window.__alloLazySpeechSetup === 'function') window.__alloLazySpeechSetup(); } catch (_) {}
     }
   }, [isOpen, localData.sourceMode]);
+  const qsBionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  let qsBionicOn = false;
+  try { qsBionicOn = !!qsBionicHookRef.current(); } catch (_) { qsBionicOn = false; }
+  const bt = (s) => (qsBionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const [qsReadingTheme, setQsReadingTheme] = useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  const [qsRsReady, setQsRsReady] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [qsSpeaking, setQsSpeaking] = useState(false);
+  const qsSpeakingRef = useRef(false);
+  const isQsGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopQsSpeech = useCallback(() => {
+    qsSpeakingRef.current = false;
+    if (mountedRef.current) setQsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setQsReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setQsRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isQsGlobalMuted()) stopQsSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && qsSpeakingRef.current) {
+        qsSpeakingRef.current = false;
+        if (mountedRef.current) setQsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      stopQsSpeech();
+    };
+  }, [stopQsSpeech]);
+  useEffect(() => {
+    if (!isOpen) stopQsSpeech();
+  }, [isOpen, step, stopQsSpeech]);
+  const openQsReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: wizardRef.current, t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  };
+  const toggleQsSpeech = () => {
+    if (qsSpeakingRef.current || qsSpeaking) { stopQsSpeech(); return; }
+    if (isQsGlobalMuted()) return;
+    // Privacy-safe static wizard guidance only — never read pastedText, fetchedContent, topic, URLs, or file titles.
+    const helpEntry = wizardStepHelp[step];
+    const parts = [
+      wt('wizard.title', 'Quick Start') + '.',
+      wt('wizard.step_status', 'Step') + ' ' + step + ' ' + wt('wizard.step_of', 'of') + ' 4.',
+      helpEntry ? (helpEntry.title + '. ' + helpEntry.text) : '',
+    ];
+    const text = parts.filter(Boolean).join(' ').trim();
+    if (!text) return;
+    qsSpeakingRef.current = true;
+    setQsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); },
+          onError: () => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); }).catch(() => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); };
+        u.onerror = () => { qsSpeakingRef.current = false; if (mountedRef.current) setQsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    qsSpeakingRef.current = false;
+    if (mountedRef.current) setQsSpeaking(false);
+  };
+  const canOpenQsReadingSettings = qsRsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   if (!isOpen) return null;
   const handleSkip = (event) => {
+    stopQsSpeech();
     safeSetItem('allo_wizard_completed', 'true');
     const button = event && event.currentTarget;
     if (button) {
@@ -1054,7 +1190,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
         aria-labelledby="quickstart-wizard-title"
         aria-describedby="quickstart-step-status"
     >
-      <div className={`allo-docsuite bg-white w-full ${localData.sourceMode === 'storybook' && step === 3 ? 'max-w-4xl' : 'max-w-xl'} rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in motion-reduce:animate-none zoom-in-95 duration-300 border border-slate-400 max-h-[90vh]`}>
+      <div data-help-key="quickstart_panel" data-reading-theme={qsReadingTheme && qsReadingTheme !== 'default' ? qsReadingTheme : undefined} className={`allo-docsuite bg-white w-full ${localData.sourceMode === 'storybook' && step === 3 ? 'max-w-4xl' : 'max-w-xl'} rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in motion-reduce:animate-none zoom-in-95 duration-300 border border-slate-400 max-h-[90vh]`}>
           <div className="bg-slate-50 px-8 py-6 border-b border-slate-100 flex justify-between items-center shrink-0">
               <div>
                   <h2 id="quickstart-wizard-title" className="text-xl font-black text-slate-800 flex items-center gap-2">
@@ -1067,7 +1203,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                       ))}
                   </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
                   <button type="button"
                       aria-label={t('common.skip')}
                     data-help-ignore="true"
@@ -1076,7 +1212,11 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                   >
                     {t('common.skip')}
                   </button>
-                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard')}><X size={24}/></button>
+                  {canOpenQsReadingSettings && (
+                    <button type="button" data-quickstart-reading-settings="true" data-help-key="quickstart_reading_settings" aria-haspopup="dialog" onClick={openQsReadingSettings} aria-label={wt('reading_settings.title', 'Reading settings')} title={wt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none">Aa</button>
+                  )}
+                  <button type="button" data-quickstart-listen="true" data-help-key="quickstart_listen" aria-pressed={qsSpeaking} onClick={toggleQsSpeech} className={`min-h-11 inline-flex items-center justify-center rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${qsSpeaking ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>{qsSpeaking ? wt('common.stop', 'Stop') : wt('common.listen', 'Listen')}</button>
+                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard')}><X size={24} aria-hidden="true"/></button>
               </div>
           </div>
           {isHelpMode && wizardStepHelp[step] && (
@@ -1085,7 +1225,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                 <HelpCircle size={18} className="text-indigo-700 mt-0.5 shrink-0" />
                 <div>
                   <p className="font-bold text-sm text-indigo-800">{wizardStepHelp[step].title}</p>
-                  <p className="text-xs text-indigo-700 mt-1 leading-relaxed">{wizardStepHelp[step].text}</p>
+                  <p className="text-xs text-indigo-700 mt-1 leading-relaxed">{bt(wizardStepHelp[step].text)}</p>
                   <p className="text-xs text-indigo-700 mt-2 italic">💡 {wt('wizard.help_click_element', 'Click any element below for a detailed explanation')}</p>
                 </div>
                 <button type="button" aria-label={t('common.close')} onClick={() => setIsHelpMode(false)} className="text-indigo-700 hover:text-indigo-900 shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center"><X size={14}/></button>
@@ -1097,7 +1237,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                   <div className="space-y-6 animate-in motion-reduce:animate-none slide-in-from-right-4 duration-300">
                       <div>
                           <div id="quickstart-grade-label" className="block text-lg font-bold text-slate-700 mb-3">{t('wizard.global_context')}</div>
-                          <p className="text-slate-600 mb-4 text-sm">{t('wizard.grade_helper')}</p>
+                          <p className="text-slate-600 mb-4 text-sm">{bt(t('wizard.grade_helper'))}</p>
                           <div role="group" aria-labelledby="quickstart-grade-label" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                               {grades.map((g) => (
                                   <button type="button"
@@ -1117,7 +1257,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                           <label className="block text-lg font-bold text-slate-700 mb-2">
                           {isIndependentMode ? t('wizard.learning_goals') : t('wizard.learning_goal_header')}
                           </label>
-                          <p className="text-slate-600 mb-4 text-sm">{t('wizard.learning_goal_desc')}</p>
+                          <p className="text-slate-600 mb-4 text-sm">{bt(t('wizard.learning_goal_desc'))}</p>
                           <div className="flex flex-col sm:flex-row gap-2">
                               {!isIndependentMode && (
                               <input dir="auto" aria-label={t('common.enter_region')}
@@ -1144,7 +1284,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                     onClick={handleGoalSearch}
                                     disabled={isSearching || !learningGoal.trim() || aiOff} title={aiTitle}
                                     aria-busy={isSearching}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 rounded-xl shadow-md transition-all motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50 shrink-0"
+                                    className="min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 rounded-xl shadow-md transition-all motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50 shrink-0"
                                   >
                                     {isSearching ? <RefreshCw size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Search size={20} aria-hidden="true"/>}
                                     {t('wizard.find_button')}
@@ -1311,7 +1451,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                       onClick={() => handleWizardUrlFetch(urlInput)}
                                       disabled={isFetching || !urlInput}
                                       aria-busy={isFetching}
-                                      className="bg-blue-600 text-white font-bold px-6 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md"
+                                      className="min-h-11 bg-blue-600 text-white font-bold px-6 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md"
                                   >
                                       {isFetching ? <RefreshCw size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Download size={20} aria-hidden="true"/>}
                                       {t('wizard.fetch_action')}
@@ -1322,7 +1462,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                       <div className="flex items-center gap-2 text-green-800 font-bold mb-2">
                                           <CheckCircle size={20} className="fill-green-100 text-green-600" /> {t('wizard.content_loaded')}
                                       </div>
-                                      <p className="text-xs text-green-700 mb-4 line-clamp-3 opacity-80 bg-white/50 p-2 rounded border border-green-100">
+                                      <p className="text-xs text-green-800 mb-4 line-clamp-3 bg-white/80 p-2 rounded border border-green-100">
                                           {localData.fetchedContent.substring(0, 300)}...
                                       </p>
                                       <button type="button"
@@ -1357,7 +1497,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                       onClick={handleWizardWebFind}
                                       disabled={isFetching || !localData.searchQuery}
                                       aria-busy={isFetching}
-                                      className="bg-teal-700 text-white font-bold px-6 rounded-xl hover:bg-teal-800 disabled:opacity-50 transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md"
+                                      className="min-h-11 bg-teal-700 text-white font-bold px-6 rounded-xl hover:bg-teal-800 disabled:opacity-50 transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md"
                                   >
                                       {isFetching ? <RefreshCw size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Search size={20} aria-hidden="true"/>}
                                       {isFetching ? t('wizard.finding_button') : t('wizard.find_button')}
@@ -1418,7 +1558,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               <p className="text-xs text-green-700 italic">{localData.resourceMeta.description}</p>
                                           </div>
                                       )}
-                                      <p className="text-xs text-green-700 mb-4 line-clamp-3 opacity-80 bg-white/50 p-2 rounded border border-green-100">
+                                      <p className="text-xs text-green-800 mb-4 line-clamp-3 bg-white/80 p-2 rounded border border-green-100">
                                           {localData.fetchedContent.substring(0, 300)}...
                                       </p>
                                       <div className="flex gap-2">
@@ -1460,7 +1600,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               <p className="text-xs text-green-700 italic">{localData.resourceMeta.description}</p>
                                           </div>
                                       )}
-                                      <p className="text-xs text-green-700 mb-4 line-clamp-3 opacity-80 bg-white/50 p-2 rounded border border-green-100" dir="auto">
+                                      <p className="text-xs text-green-800 mb-4 line-clamp-3 bg-white/80 p-2 rounded border border-green-100" dir="auto">
                                           {localData.fetchedContent.substring(0, 300)}...
                                       </p>
                                       <div className="flex gap-2">
@@ -1625,25 +1765,25 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                   </div>
                                   {!isParentMode && (
                                     <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/qsstd" open={localData.standards.length > 0 || undefined}>
-                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
+                                        <summary className="min-h-11 flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
                                             <span id="quickstart-standard-mode-label" className="flex items-center gap-1.5">
                                                 <CheckCircle size={12} className="text-green-600 shrink-0" aria-hidden="true"/> {isIndependentMode ? t('wizard.learning_goals') : t('wizard.target_standard')}
                                             </span>
-                                            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                                                 <span>{localData.standards.length > 0 ? `${localData.standards.length} ${wt('universal.summary_selected', 'selected')}` : (t('common.none') || 'None')}</span>
-                                                <span className="inline-block text-slate-400 transition-transform motion-reduce:transition-none group-open/qsstd:rotate-180" aria-hidden="true">▾</span>
+                                                <span className="inline-block text-slate-600 transition-transform motion-reduce:transition-none group-open/qsstd:rotate-180" aria-hidden="true">▾</span>
                                             </span>
                                         </summary>
                                         <div className="pt-2">
                                             {!isIndependentMode && (
                                             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                            <span className="text-xs text-slate-500">{t('standards.mode_label') || 'Selection mode'}</span>
+                                            <span className="text-xs text-slate-600">{t('standards.mode_label') || 'Selection mode'}</span>
                                             <div role="group" aria-labelledby="quickstart-standard-mode-label" className="flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto">
                                                 <button type="button"
                                                     data-help-key="wizard_std_mode_ai"
                                                     aria-pressed={standardMode === 'ai'}
                                                     onClick={() => setStandardMode('ai')}
-                                                    className={`px-2 py-0.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-600'}`}
+                                                    className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-800'}`}
                                                 >
                                                     {t('standards.ai_match')}
                                                 </button>
@@ -1651,7 +1791,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                     data-help-key="wizard_std_mode_manual"
                                                     aria-pressed={standardMode === 'manual'}
                                                     onClick={() => setStandardMode('manual')}
-                                                    className={`px-2 py-0.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-600'}`}
+                                                    className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-800'}`}
                                                 >
                                                     {t('standards.manual')}
                                                 </button>
@@ -1757,7 +1897,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                         </span>
                                                         <button type="button"
                                                             onClick={() => handleRemoveStandard(idx)}
-                                                            className="hover:text-green-900 ms-1 shrink-0"
+                                                            className="inline-flex h-7 w-7 items-center justify-center hover:text-green-900 ms-1 shrink-0"
                                                             data-help-key="wizard_std_remove_btn"
                                                             title={t('standards.remove_standard')}
                                                             aria-label={t('standards.remove_standard')}

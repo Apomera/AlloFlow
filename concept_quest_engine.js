@@ -425,6 +425,14 @@
     return preview;
   }
 
+  function stripKeyMarker(value) {
+    if (typeof value !== 'string') return '';
+    return value
+      .replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '')
+      .replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '')
+      .trim();
+  }
+
   function normalizeQuestion(question, index, strings, preserveSource) {
     question = question || {};
     var questionText = preserveSource ? sourceQuestionText : draftQuestionText;
@@ -445,8 +453,10 @@
       prompt: questionText(question.question || question.prompt || question.text, textFromStrings(strings, 'question_default'), 500),
       options: options,
       correctIndex: correctIndex,
-      explanation: questionText(question.explanation || question.feedback || question.rationale, textFromStrings(strings, 'explanation_default'), 500)
+      explanation: stripKeyMarker(questionText(question.explanation || question.feedback || question.rationale, textFromStrings(strings, 'explanation_default'), 500)) || textFromStrings(strings, 'explanation_default')
     };
+    var hintRaw = question.hint || (Array.isArray(question.hintSteps) ? question.hintSteps[0] : '');
+    if (typeof hintRaw === 'string' && hintRaw.trim()) normalized.hint = stripKeyMarker(questionText(hintRaw, '', 300));
     if (preserveSource) {
       normalized.question_en = sourceQuestionText(question.question_en);
       normalized.imageUrl = sourceQuestionText(question.imageUrl);
@@ -476,6 +486,8 @@
     if (!sourceQuestions.length) throw new Error(textFromStrings(strings, 'source_questions_required'));
     var assessmentItems = sourceEntries.map(function(entry) { return Object.assign({}, normalizeQuestion(entry.question, entry.sourceIndex, strings, true), { sourceIndex: entry.sourceIndex }); });
     var title = cleanText(options.title, textFromStrings(strings, 'session_default_title'), 100);
+    var usedNames = Object.create(null);
+    var roomFlavor = ['', 'Trail', 'Lock', 'Vault', 'Chamber', 'Bridge', 'Sanctum', ''];
     var rooms = ROOM_LAYOUT.map(function(position, index) {
       var source = sourceQuestions[index % sourceQuestions.length];
       var kind = ROOM_KINDS[index];
@@ -490,9 +502,15 @@
       for (var challengeOffset = 0; challengeOffset < challengeCount; challengeOffset++) {
         challenges.push(sourceChallengePreview(assessmentItems[(index + challengeOffset) % assessmentItems.length]));
       }
+      var baseName = index === 0 ? textFromStrings(strings, 'room_scholar_base') : (kind === 'boss' ? textFromStrings(strings, 'room_mastery_gate') : conceptLabel(source, index, strings));
+      var roomName = baseName;
+      if (index > 0 && kind !== 'boss' && usedNames[baseName.toLowerCase()]) {
+        roomName = cleanText(baseName + ' (' + (roomFlavor[index] || ('Area ' + (index + 1))) + ')', baseName, 72);
+      }
+      usedNames[roomName.toLowerCase()] = true;
       return {
         id: 'room-' + (index + 1),
-        name: index === 0 ? textFromStrings(strings, 'room_scholar_base') : (kind === 'boss' ? textFromStrings(strings, 'room_mastery_gate') : conceptLabel(source, index, strings)),
+        name: roomName,
         emoji: ROOM_EMOJIS[index],
         x: position.x,
         y: position.y,
@@ -618,9 +636,14 @@
     var supportHeal = 0;
     var supportShield = 0;
     var correctAbilityIds = [];
+    var optionCounts = Array.isArray(challenge.options) ? challenge.options.map(function() { return 0; }) : [];
+    var assistCounts = { clarify: 0, guard: 0, encourage: 0 };
     Object.keys(actions || {}).sort().forEach(function(uid) {
       var action = actions[uid] || {};
       var ability = ABILITIES.find(function(entry) { return entry.id === action.abilityId; }) || ABILITIES[0];
+      if (Number.isInteger(action.answerIndex) && action.answerIndex >= 0 && action.answerIndex < optionCounts.length) {
+        optionCounts[action.answerIndex] += 1;
+      }
       var isCorrect = action.answerIndex === challenge.correctIndex;
       total += 1;
       if (isCorrect) {
@@ -647,12 +670,15 @@
       if (supportId === 'clarify' && actions[targetUid].answerIndex !== challenge.correctIndex) {
         damage += 1;
         assistedCount += 1;
+        assistCounts.clarify += 1;
       } else if (supportId === 'guard') {
         supportShield += 1;
         assistedCount += 1;
+        assistCounts.guard += 1;
       } else if (supportId === 'encourage') {
         supportHeal += 1;
         assistedCount += 1;
+        assistCounts.encourage += 1;
       }
     });
     var combo = Array.from(new Set(correctAbilityIds)).length >= 3;
@@ -748,7 +774,7 @@
         return { uid: uid, correct: actions[uid].answerIndex === challenge.correctIndex, peerSupportReceived: peerSupportReceived };
       });
     }
-    return { quest: Object.assign({}, quest, bank ? { assessmentBank: bank } : {}, quest.solo ? {} : { learningTotals: addLearningRound(learningTotals(quest), roundRecord, quest) }, {
+    return { quest: Object.assign({}, quest, bank ? { assessmentBank: bank, coverageSummary: { total: bank.items.length, attempted: bank.items.length - remaining, remaining: remaining } } : {}, quest.solo ? {} : { learningTotals: addLearningRound(learningTotals(quest), roundRecord, quest) }, {
       rooms: rooms,
       phase: phase,
       gmUndo: null,
@@ -758,21 +784,27 @@
       sigils: sigils,
       lastRound: {
         turn: quest.turn,
+        concept: challenge.concept || room.concept,
         prompt: challenge.prompt,
+        options: Array.isArray(challenge.options) ? challenge.options.slice() : [],
+        correctIndex: Number.isInteger(challenge.correctIndex) ? challenge.correctIndex : null,
+        optionCounts: optionCounts,
         correctAnswer: Array.isArray(challenge.options) ? challenge.options[challenge.correctIndex] : undefined,
         correct: correct,
         total: total,
         damage: damage,
         incoming: Math.max(0, incoming - absorbed),
+        enemyDefeated: enemyDefeated,
         combo: combo,
         synergyCount: synergyCount,
         assistedCount: assistedCount,
+        assists: assistCounts,
         encounterRule: encounterRule,
-        explanation: (Number.isInteger(challenge.sourceIndex) ? sourceQuestionText : draftQuestionText)(challenge.explanation, questText(quest, 'explanation_discuss'), 500)
+        explanation: stripKeyMarker((Number.isInteger(challenge.sourceIndex) ? sourceQuestionText : draftQuestionText)(challenge.explanation, questText(quest, 'explanation_discuss'), 500)) || questText(quest, 'explanation_discuss')
       },
       roundHistory: (quest.roundHistory || []).concat([roundRecord]).slice(-24),
       log: (quest.log || []).concat([{ id: 'log-' + Date.now() + '-' + (++logSequence), turn: quest.turn + 1, text: text + (enemyDefeated && room.kind !== 'boss' ? ' ' + questText(quest, 'round_sigil_log') : '') }]).slice(-30)
-    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, encounterRule: encounterRule } };
+    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, assists: assistCounts, optionCounts: optionCounts, encounterRule: encounterRule } };
   }
 
   function gmSnapshot(quest) {
@@ -809,7 +841,17 @@
     if (effect.type === 'shield') party.shield = clamp((party.shield || 0) + clamp(effect.amount, 1, 3), 0, 8);
     if (effect.type === 'clue') {
       var room = getRoom(quest, quest.currentRoomId);
-      activeEvent.description = (room && room.challenge && room.challenge.explanation) || questText(quest, 'clue_evidence');
+      var ch = room && room.challenge;
+      var clueText = '';
+      if (ch && typeof ch.hint === 'string' && ch.hint.trim()) {
+        clueText = stripKeyMarker(ch.hint);
+      } else if (ch && Array.isArray(ch.options) && ch.options.length >= 3 && Number.isInteger(ch.correctIndex) && ch.correctIndex >= 0 && ch.correctIndex < ch.options.length) {
+        var wrongIdx = (ch.correctIndex + 1) % ch.options.length;
+        clueText = 'Concept focus (' + (ch.concept || room.concept || 'Lesson') + '): You can rule out "' + ch.options[wrongIdx] + '" — compare the remaining choices against your lesson evidence.';
+      } else {
+        clueText = (ch && (ch.concept || room.concept) ? 'Concept focus (' + (ch.concept || room.concept) + '): ' : '') + questText(quest, 'clue_evidence');
+      }
+      activeEvent.description = clueText;
     }
     var phase = recoveredPhase(quest, party);
     return { quest: Object.assign({}, quest, {
@@ -961,6 +1003,30 @@
       var entry = conceptTotals[key];
       return Object.assign({}, entry, { accuracy: entry.total ? Math.round((entry.correct / entry.total) * 100) : 0 });
     }).sort(function(a, b) { return a.accuracy - b.accuracy || a.concept.localeCompare(b.concept); });
+    var bank = classAssessmentBank(quest);
+    var missedQuestions = [];
+    if (bank && bank.attempts && typeof bank.attempts === 'object') {
+      bank.items.forEach(function(item) {
+        var key = String(item.sourceIndex);
+        if (!_hasOwn(bank.attempts, key) || !bank.attempts[key] || !bank.attempts[key].total) return;
+        var stat = bank.attempts[key];
+        var acc = Math.round((stat.correct / stat.total) * 100);
+        if (acc < 70) {
+          missedQuestions.push({
+            sourceIndex: item.sourceIndex,
+            concept: item.concept,
+            prompt: item.prompt,
+            correctAnswer: Array.isArray(item.options) ? item.options[item.correctIndex] : '',
+            explanation: stripKeyMarker(item.explanation || ''),
+            correct: stat.correct,
+            total: stat.total,
+            accuracy: acc
+          });
+        }
+      });
+      missedQuestions.sort(function(a, b) { return a.accuracy - b.accuracy || a.sourceIndex - b.sourceIndex; });
+    }
+    var needsReviewList = conceptBreakdown.filter(function(entry) { return entry.accuracy < 70; });
     return {
       outcome: quest && quest.phase === 'complete' ? 'victory' : (quest && quest.phase === 'defeat' ? 'regroup' : 'in-progress'),
       coverage: coverage(quest),
@@ -978,7 +1044,9 @@
       sigils: (quest && Array.isArray(quest.sigils) ? quest.sigils : []).slice(),
       conceptsCleared: totals.conceptsCleared,
       conceptBreakdown: conceptBreakdown,
-      needsReview: conceptBreakdown.length && conceptBreakdown[0].accuracy < 70 ? conceptBreakdown[0] : null,
+      needsReview: needsReviewList.length ? needsReviewList[0] : null,
+      needsReviewList: needsReviewList,
+      missedQuestions: missedQuestions,
       strongestConcept: conceptBreakdown.length ? conceptBreakdown[conceptBreakdown.length - 1] : null,
       learnerEvidence: Object.keys(totals.learners || {}).map(function(uid) { var row = Object.assign({}, totals.learners[uid]); delete row.seen; return row; }),
       learnerHistoryComplete: totals.learnerHistoryComplete === true

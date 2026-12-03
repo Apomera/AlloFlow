@@ -905,6 +905,37 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
               {isTeacherMode && studentProjectSettings.allowSocraticTutor !== false && (
                 <section aria-labelledby="project-settings-tutor-heading">
                   <h4 id="project-settings-tutor-heading" className="text-xs font-black uppercase tracking-wider text-slate-600">{tx('project_settings.tutor_guidance', 'Tutor guidance')}</h4>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label htmlFor="proj-socratic-rigor" className="block text-sm font-bold text-slate-800">
+                      <span>{tx('project_settings.socratic_rigor_label', 'Tutor scaffolding rigor')}</span>
+                      <select
+                        id="proj-socratic-rigor"
+                        data-socratic-rigor-select
+                        disabled={!canEditTeacherSettings}
+                        value={studentProjectSettings.socraticRigorMode || 'standard'}
+                        onChange={(event) => updateSetting('socraticRigorMode', event.target.value)}
+                        className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"
+                      >
+                        <option value="supportive">Supportive (K–2 / ELL)</option>
+                        <option value="standard">Standard Socratic (Default)</option>
+                        <option value="honors">Honors Inquiry (DOK 3–4)</option>
+                      </select>
+                    </label>
+                    <label htmlFor="proj-socratic-guard" className="block text-sm font-bold text-slate-800">
+                      <span>{tx('project_settings.socratic_guard_label', 'Quiz & math answer guard')}</span>
+                      <select
+                        id="proj-socratic-guard"
+                        data-socratic-guard-select
+                        disabled={!canEditTeacherSettings}
+                        value={studentProjectSettings.socraticAssessmentGuard || 'strict'}
+                        onChange={(event) => updateSetting('socraticAssessmentGuard', event.target.value)}
+                        className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"
+                      >
+                        <option value="strict">Strict No-Answer Guard (Default)</option>
+                        <option value="guided">Guided Worked Hints</option>
+                      </select>
+                    </label>
+                  </div>
                   <label htmlFor="proj-socratic-instructions" className="mt-3 block text-sm font-bold text-slate-800">{t('project_settings.socratic_instructions_label')}</label>
                   <p className="mt-1 text-xs text-slate-600">{t('project_settings.socratic_instructions_desc')}</p>
                   <textarea

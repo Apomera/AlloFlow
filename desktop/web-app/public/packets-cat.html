@@ -17,6 +17,7 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_reopen.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packets_check_directions.js" defer></script>
 <script src="packet_cat_builder.js" defer></script>
 <script src="packets-cat.js" defer></script>
@@ -74,7 +75,7 @@
       <li>Before the student starts, this page fetches one mixed-level audio pool file (about 570 KB, 96 words as MP3, spoken by a computer voice, across all eight decoding steps) from this site. Every student loads the same full-range pool regardless of reading level.</li>
       <li>Once the pool is loaded, the adaptive branching engine runs strictly in browser memory with zero network requests during the check.</li>
       <li>No student names, accounts, cookies, or trackers are used. Results stay on this device until you press Save my results or Save as spreadsheet (CSV), or you can save the loaded pool as a standalone offline .html file.</li>
-      <li>This page loads thirteen core files from this site (the page, three stylesheets, eight scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
+      <li>This page loads fourteen core files from this site (the page, three stylesheets, nine scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
     </ul>
     <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
   </div>
@@ -151,10 +152,20 @@
           <option value="ar">العربية (Arabic)</option>
           <option value="vi">Tiếng Việt (Vietnamese)</option>
           <option value="zh">中文 (Chinese)</option>
+          <option value="so">Soomaali (Somali)</option>
+          <option value="ht">Kreyòl Ayisyen (Haitian Creole)</option>
+          <option value="sw">Kiswahili (Swahili)</option>
+          <option value="fa">فارسی / دری (Farsi / Dari)</option>
         </select>
         <p class="hint">Adds direction notes for families and students; English decoding words and audio stay in English.</p>
       </div>
-      <div class="sc-qr-anchor"><span id="cat-qr-anchor"></span></div>
+      <div class="sc-qr-anchor">
+        <span id="cat-qr-anchor"></span>
+        <label class="qr-check-opt">
+          <input type="checkbox" id="cat-station-mode">
+          <span>Shared-Device Station Mode (keeps up to 15 sealed QR results in tab memory for a shared iPad or Chromebook)</span>
+        </label>
+      </div>
       <p id="cat-pool-status" class="hint" role="status">Loading audio pool before Start…</p>
       <p class="actions">
         <button type="button" class="btn btn-primary" id="cat-begin" disabled>Start check</button>
@@ -243,6 +254,14 @@
       </div>
       <p id="cat-done-said" class="hint" role="status"></p>
     </section>
+
+    <details class="about" id="about-page">
+      <summary>About this page</summary>
+      <div class="about-body">
+        <p>One mixed-level audio pool loads before Start; zero network requests happen while the student works. Offline check files include Reading Tools (<code>Aa</code>), local progress resume, and optional sealed QR results.</p>
+        <p><button type="button" class="btn btn-text" id="forget">Reset this page</button> <span id="forget-said" class="hint" role="status"></span></p>
+      </div>
+    </details>
   </div>
 </main>
 

@@ -233,7 +233,11 @@ function healLocation(raw, index, context) {
   const quote = !context.source || quoted(n.sourceQuote, context.source, 650) ? n.sourceQuote : groundQuote(n.sourceQuote ?? n.quote ?? n.evidence, context.source);
   node.sourceQuote = typeof quote === 'string' && quote ? quote : clip(n.sourceQuote, 650); if (quote && quote !== n.sourceQuote) fixes.add('quotes');
   const hints = (typeof n.hints === 'string' ? [n.hints] : list(n.hints)).map(h => clip(h, 400)).filter(Boolean).slice(0, 2);
-  while (hints.length < 2 && node.sourceQuote) hints.push(clip(node.sourceQuote, 400));
+  const fallbackHints = [
+    'Check the key terms in the question and compare each choice carefully.',
+    'Review the lesson evidence after this hint and match the exact relationship.'
+  ];
+  while (hints.length < 2) hints.push(fallbackHints[hints.length]);
   node.hints = hints; if (JSON.stringify(hints) !== JSON.stringify(n.hints)) fixes.add('hints');
   node.reward = pairOf(n.reward, 3); if (JSON.stringify(node.reward) !== JSON.stringify(n.reward)) fixes.add('rewards');
   if (kind === 'choice') {

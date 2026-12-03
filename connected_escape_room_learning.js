@@ -10,8 +10,10 @@ export function roomDebrief(room, progress) {
     hints: solved.reduce((count, node) => count + hintLevel(progress, node.id), 0),
     supported: solved.filter(node => progress?.assisted?.[node.id] === true).length,
     objects: solved.map(node => ({
-      id: node.id, name: node.name, objective: node.learningObjective || '',
+      id: node.id, name: node.name, type: node.type, objective: node.learningObjective || '',
       explanation: node.explanation || '', sourceQuote: node.sourceQuote || '',
+      hints: hintLevel(progress, node.id),
+      attempts: Number(progress?.attempts?.[node.id]) || 0,
       evidence: node.requires.filter(id => collected.has(id)).map(id => {
         const origin = collected.get(id);
         return { id: origin.id, name: origin.reward.name, text: origin.reward.text };

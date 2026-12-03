@@ -40,6 +40,8 @@ function _ensureHintsModalA11yCss() {
     '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a16207; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-hints-modal="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-hints-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '.theme-contrast [data-hints-modal="true"] :focus-visible, [data-hints-modal="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-hints-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-ink, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (prefers-reduced-motion: reduce) { [data-hints-modal="true"], [data-hints-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
   document.head.appendChild(style);
@@ -92,6 +94,117 @@ function HintsModal({
   const history = Array.isArray(rawHistory) ? rawHistory : [];
   const messages = Array.isArray(toastHistory) ? toastHistory : [];
   const [tab, setTab] = React.useState(initialTab === 'messages' && messages.length ? 'messages' : 'hints');
+  const htx = (key, fallback) => {
+    try {
+      const value = typeof t === 'function' ? t(key) : '';
+      return typeof value === 'string' && value && value !== key ? value : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [isSpeakingHints, setIsSpeakingHints] = React.useState(false);
+  const speakingHintsRef = React.useRef(false);
+  const spokeHintsSynthRef = React.useRef(false);
+  const isHintsGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {}
+    return false;
+  };
+  const canSpeakHints = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  const stopHintsSpeech = () => {
+    speakingHintsRef.current = false;
+    setIsSpeakingHints(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    if (spokeHintsSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      spokeHintsSynthRef.current = false;
+    }
+  };
+  const toggleHintsSpeech = () => {
+    if (speakingHintsRef.current) { stopHintsSpeech(); return; }
+    if (isHintsGlobalMuted()) { stopHintsSpeech(); return; }
+    const spoken = tab === 'messages'
+      ? (messages.length > 0
+        ? messages.slice().reverse().map((m) => (m && m.message ? String(m.message) : '')).filter(Boolean).join('. ')
+        : htx('hints.messages_empty', 'No notices yet.'))
+      : (hintHistory.length > 0
+        ? hintHistory.map((h) => [h && h.tool ? String(h.tool) + ':' : '', h && h.text ? String(h.text) : ''].filter(Boolean).join(' ')).filter(Boolean).join('. ')
+        : htx('hints.empty_state', 'No hints yet.'));
+    if (!spoken) return;
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        speakingHintsRef.current = true;
+        setIsSpeakingHints(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+          if (speakingHintsRef.current) { speakingHintsRef.current = false; setIsSpeakingHints(false); }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(spoken);
+        speakingHintsRef.current = true;
+        spokeHintsSynthRef.current = true;
+        setIsSpeakingHints(true);
+        utter.onend = () => { spokeHintsSynthRef.current = false; speakingHintsRef.current = false; setIsSpeakingHints(false); };
+        utter.onerror = () => { spokeHintsSynthRef.current = false; speakingHintsRef.current = false; setIsSpeakingHints(false); };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { spokeHintsSynthRef.current = false; speakingHintsRef.current = false; setIsSpeakingHints(false); }
+  };
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => { if (isHintsGlobalMuted() && speakingHintsRef.current) stopHintsSpeech(); };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
+        speakingHintsRef.current = false;
+        setIsSpeakingHints(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      if (speakingHintsRef.current || spokeHintsSynthRef.current) stopHintsSpeech();
+    };
+  }, []);
   const hintStatus = isGeneratingExtension
     ? t('hints.synthesizing')
     : `${t('hints.title')}: ${hintHistory.length}`;
@@ -152,6 +265,7 @@ function HintsModal({
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handleSetShowHintsModalToFalse(); return; }
       if (event.key !== 'Tab') return;
@@ -191,23 +305,58 @@ function HintsModal({
 
   return (
     <div data-hints-modal="true" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onClick={handleSetShowHintsModalToFalse} role="presentation">
-      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="hints-modal-title">
-        <div className="bg-yellow-50 p-4 border-b border-yellow-100 flex justify-between items-center shrink-0">
+      <div ref={dialogRef} tabIndex={-1} data-help-key="hints_modal" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="hints-modal-title">
+        <div className="bg-yellow-50 p-4 border-b border-yellow-100 flex flex-wrap justify-between items-center gap-2 shrink-0">
           <h3 id="hints-modal-title" className="font-bold text-lg text-yellow-800 flex items-center gap-2">
             <Lightbulb size={20} className="fill-yellow-500 text-yellow-600" aria-hidden="true"/> {t('hints.title')}
           </h3>
-          <button type="button" onClick={handleSetShowHintsModalToFalse} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full hover:bg-yellow-100 text-yellow-700 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600" aria-label={t?.('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+          <div className="flex items-center gap-1.5">
+            {rsReady && (
+              <button
+                type="button"
+                data-hints-reading-settings="true"
+                aria-haspopup="dialog"
+                aria-label={htx('reading_settings.title', 'Reading & Display Settings')}
+                title={htx('reading_settings.title', 'Reading & Display Settings')}
+                onClick={(e) => {
+                  const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+                  if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                  else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                }}
+                className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-full border border-yellow-300 bg-white text-xs font-black text-yellow-900 hover:bg-yellow-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600"
+              >
+                <span aria-hidden="true">Aa</span>
+              </button>
+            )}
+            <button type="button" onClick={handleSetShowHintsModalToFalse} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full hover:bg-yellow-100 text-yellow-700 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600" aria-label={t?.('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+          </div>
         </div>
         {/* D4: hints and replayed toasts share one door. Two plain buttons, not a
             tab widget, so the arrow-key semantics of a real tablist are not implied. */}
-        <div role="group" aria-label={t('hints.sections_aria') || 'What AlloFlow has told you'} className="flex shrink-0 gap-2 border-b border-yellow-100 bg-yellow-50/60 px-4 py-2">
-          <button type="button" aria-pressed={tab === 'hints'} onClick={() => setTab('hints')} className={tabButtonStyle('hints')}>{ideasLabel}</button>
-          <button type="button" aria-pressed={tab === 'messages'} onClick={() => setTab('messages')} className={tabButtonStyle('messages')}>{messagesLabel}</button>
+        <div className="flex flex-wrap items-center justify-between shrink-0 gap-2 border-b border-yellow-100 bg-yellow-50/60 px-4 py-2">
+          <div role="group" data-help-key="hints_tab_switcher" aria-label={t('hints.sections_aria') || 'What AlloFlow has told you'} className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={tab === 'hints'} onClick={() => setTab('hints')} className={tabButtonStyle('hints')}>{ideasLabel}</button>
+            <button type="button" aria-pressed={tab === 'messages'} onClick={() => setTab('messages')} className={tabButtonStyle('messages')}>{messagesLabel}</button>
+          </div>
+          {canSpeakHints && (
+            <button
+              type="button"
+              data-hints-listen="true"
+              aria-pressed={isSpeakingHints}
+              aria-label={isSpeakingHints ? htx('common.stop', 'Stop') : htx('common.listen', 'Listen')}
+              title={isSpeakingHints ? htx('common.stop', 'Stop') : htx('common.listen', 'Listen')}
+              onClick={toggleHintsSpeech}
+              className={`min-w-11 min-h-11 px-3 inline-flex items-center justify-center gap-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 ${isSpeakingHints ? 'border-yellow-800 bg-yellow-800 text-white hover:bg-yellow-900' : 'border-yellow-300 bg-white text-yellow-900 hover:bg-yellow-100'}`}
+            >
+              <span aria-hidden="true">{isSpeakingHints ? '⏹' : '🔊'}</span>
+              <span>{isSpeakingHints ? htx('common.stop', 'Stop') : htx('common.listen', 'Listen')}</span>
+            </button>
+          )}
         </div>
         {tab === 'messages' ? (
           <>
-            <div className="flex-1 overflow-y-auto p-6 custom-scrollbar" role="region" aria-label={t('hints.tab_messages') || 'Messages'} tabIndex={messages.length > 0 ? 0 : undefined}>
-              <p className="mb-3 text-xs leading-relaxed text-slate-600">{t('hints.messages_intro') || 'Every notice AlloFlow showed you this session, newest first. Notices disappear on their own so they do not sit on top of your work; they are kept here so you can read them again.'}</p>
+            <div data-help-key="hints_messages_list" className="flex-1 overflow-y-auto p-6 custom-scrollbar" role="region" aria-label={t('hints.tab_messages') || 'Messages'} tabIndex={messages.length > 0 ? 0 : undefined}>
+              <p className="mb-3 text-xs leading-relaxed text-slate-600">{bt(t('hints.messages_intro') || 'Every notice AlloFlow showed you this session, newest first. Notices disappear on their own so they do not sit on top of your work; they are kept here so you can read them again.')}</p>
               {messageKindCounts.length > 0 && (
                 <div data-testid="hints-messages-summary" className="mb-4 flex flex-wrap gap-1.5">
                   {messageKindCounts.map(({ kind, count }) => (
@@ -222,7 +371,7 @@ function HintsModal({
                 </div>
               )}
               {messages.length === 0 ? (
-                <div className="py-10 text-center italic text-slate-600">{t('hints.messages_empty') || 'No notices yet.'}</div>
+                <div className="py-10 text-center text-slate-600">{bt(t('hints.messages_empty') || 'No notices yet.')}</div>
               ) : (
                 <ul className="space-y-3">
                   {messages.slice().reverse().map((entry) => (
@@ -240,7 +389,7 @@ function HintsModal({
                           return entryTime ? <span className="shrink-0 text-xs text-slate-600">{entryTime}</span> : null;
                         })()}
                       </div>
-                      <p className="text-sm font-medium leading-relaxed text-slate-800">{entry.message}</p>
+                      <p className="text-sm font-medium leading-relaxed text-slate-800">{bt(entry.message)}</p>
                     </li>
                   ))}
                 </ul>
@@ -258,7 +407,7 @@ function HintsModal({
             </div>
           </>
         ) : (<>
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar" role="region" aria-label={t?.('hints.title') || 'Hints'} tabIndex={hintHistory.length > 0 ? 0 : undefined}>
+        <div data-help-key="hints_ideas_list" className="flex-1 overflow-y-auto p-6 custom-scrollbar" role="region" aria-label={t?.('hints.title') || 'Hints'} tabIndex={hintHistory.length > 0 ? 0 : undefined}>
           {hintHistory.length > 0 && (
             <div data-testid="hints-ideas-summary" className="mb-4 flex flex-wrap gap-1.5">
               {brainstormCount > 0 && (
@@ -278,8 +427,8 @@ function HintsModal({
             </div>
           )}
           {hintHistory.length === 0 ? (
-            <div className="text-center py-10 text-slate-600 italic">
-              {t('hints.empty_state')}
+            <div className="text-center py-10 text-slate-600">
+              {bt(t('hints.empty_state'))}
             </div>
           ) : (
             <ul className="space-y-4">
@@ -295,7 +444,7 @@ function HintsModal({
                   })()}
                 </div>
                 <div className="text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line mb-3">
-                  {renderFormattedText(hint.text, false)}
+                  {(() => { const formatted = renderFormattedText(hint.text, false); return typeof formatted === 'string' ? bt(formatted) : formatted; })()}
                 </div>
                 <div className="flex justify-end gap-2">
                   {hint.isExtension ? (
@@ -338,9 +487,9 @@ function HintsModal({
           </button>
           {(hintsAiOff || history.length === 0) && (
             <p id="hints-generate-disabled-reason" className="mt-2 text-center text-xs font-medium text-slate-600">
-              {hintsAiOff
+              {bt(hintsAiOff
                 ? (hintsAiTitle || t?.('hints.ai_unavailable') || 'AI lesson ideas are unavailable right now. Connect an AI provider to generate new ideas.')
-                : (t?.('hints.need_history_reason') || 'Create or open a lesson resource first to generate extension ideas.')}
+                : (t?.('hints.need_history_reason') || 'Create or open a lesson resource first to generate extension ideas.'))}
             </p>
           )}
         </div>

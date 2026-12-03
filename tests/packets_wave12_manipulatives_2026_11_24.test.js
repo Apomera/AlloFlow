@@ -492,7 +492,8 @@ describe('Wave 3A — Maker page (packets-manipulatives.html), Reopen, Batch .zi
     expect(html.match(/AlloFlow Packets/g)).toHaveLength(1);
     expect(html).toContain('<details class="proof">');
     expect(html).toContain('This page runs without AI. No account. Nothing you choose leaves your device.');
-    expect(html).toContain('<span id="file-count">fourteen</span>');
+    // 2026-12-01 (Wave 68): packets-manipulatives.html loads 15 files (including packets_read_aloud_manipulatives.js) and accurately says fifteen.
+    expect(html).toContain('<span id="file-count">fifteen</span>');
     expect(html).toContain('href="packets-verify.html">Look inside a file</a>');
     expect(html).toContain('<a href="packets-feedback.html#from-packets-manipulatives">Send feedback</a> <a href="./">More from AlloFlow</a>');
     expect(html + '\n' + js + '\n' + builderJs).not.toMatch(/Check a file/i);

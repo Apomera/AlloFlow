@@ -240,7 +240,7 @@ function OutlineView(props) {
     addConcept();
   }
   return (
-                  <div className="space-y-6 h-full" data-outline-view="true">
+                  <div className="space-y-6 h-full" data-outline-view="true" data-help-key="outline_workspace">
                       {outlineSrMsg ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{outlineSrMsg}</div> : null}
                       <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 mb-6 flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                         {/* The UDL rationale is the teacher's; a student's first read is the organizer. */}
@@ -259,12 +259,11 @@ function OutlineView(props) {
                                     aria-pressed={!!(isInteractiveMap || isInteractiveVenn || isVennPlaying)}
                                     onClick={() => {
                                         if (generatedContent?.data?.structureType === 'Venn Diagram') {
+                                            // Venn diagrams launch interactive mode from their own in-diagram control; this toolbar toggle returns to static view.
                                             if (isInteractiveVenn || isVennPlaying) {
                                                 if (typeof setIsInteractiveVenn === 'function') setIsInteractiveVenn(false);
                                                 if (typeof setIsVennPlaying === 'function') setIsVennPlaying(false);
                                                 if (typeof broadcastInteractiveOrganizer === 'function') broadcastInteractiveOrganizer(null);
-                                            } else if (typeof handleInitializeVenn === 'function') {
-                                                handleInitializeVenn();
                                             }
                                         } else if (typeof setIsInteractiveMap === 'function') {
                                             setIsInteractiveMap(!isInteractiveMap);
@@ -367,6 +366,11 @@ function OutlineView(props) {
                             )}
                         </div>
                     </div>
+                    {isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && (
+                        <p role="status" data-outline-edit-banner="true" className="rounded-xl border border-orange-300 bg-orange-50 px-4 py-2.5 text-xs font-semibold text-orange-950">
+                            {tl('outline.editing_text_banner', 'Editing organizer wording — change titles or bullet items below, then choose Done editing text.')}
+                        </p>
+                    )}
                     {isInteractiveMap ? (
                         (!isConceptMapReady && !isChallengeActive) ? (
                             <div className="max-w-3xl mx-auto bg-white p-4 sm:p-10 rounded-2xl border-2 border-indigo-100 shadow-lg text-center flex flex-col items-center justify-center min-h-[400px]">

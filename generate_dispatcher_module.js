@@ -6919,7 +6919,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         // tell the LLM to use distractors rooted in COMMON STUDENT MISCONCEPTIONS rather
         // than random plausibly-wrong options. This catches predictable errors and gives
         // teachers diagnostic data they couldn't get from random-distractor MCQs.
-        const _useMisconceptionDistractors = (_quizMode === 'pre-check' || _quizMode === 'formative') && _mcqCount > 0;
+        const _useMisconceptionDistractors = ['pre-check', 'formative', 'exit-ticket', 'summative', 'review'].includes(_quizMode) && _mcqCount > 0;
         // The other direction of the success-criteria loop: when a lesson plan
         // already exists (plan first, quiz second), its criteria become the
         // concept labels the new items must carry, so the two stay joined

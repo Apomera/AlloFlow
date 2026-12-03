@@ -77,6 +77,17 @@ const getAdventurePacing = (state = {}) => {
 
 const buildAdventureChoiceInstruction = deps => {
     const count = Math.max(2, Math.min(6, Math.round(Number(deps.adventureState?.choiceCount) || 6)));
+    const api = _getAdventureRubricApi();
+    const rigorConfig = _resolveAdventureRigorConfig(deps);
+    if (api && typeof api.buildRigorousChoiceInstruction === 'function') {
+        return api.buildRigorousChoiceInstruction({
+            count,
+            gradeLevel: deps.gradeLevel,
+            inputMode: deps.adventureInputMode || 'choice',
+            isSocialStoryMode: !!deps.isSocialStoryMode,
+            choiceRigorMode: rigorConfig.choiceRigorMode || 'standards'
+        });
+    }
     const focus = deps.isSocialStoryMode
         ? 'Include different plausible social approaches, such as setting a boundary, taking space, asking for help, clarifying a misunderstanding, or repairing a relationship. Respect more than one reasonable response.'
         : deps.adventureInputMode === 'system'
@@ -85,16 +96,106 @@ const buildAdventureChoiceInstruction = deps => {
     return 'Provide ' + count + ' meaningful choices. ' + focus + ' Keep options brief. Do not force an obviously harmful or absurd distractor, or require a bad-option quota.';
 };
 
+const _getAdventureRubricApi = () => (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AdventureRubric) || null;
+const _cleanStandardsCtx = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
+const _cleanStdInput = (v) => (typeof v === 'string') ? v : '';
+const _cleanDok = (v) => {
+    if (typeof v === 'function' || v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(1, Math.min(4, Math.round(n))) : null;
+};
+
+const _resolveAdventureRigorConfig = (deps = {}) => {
+    const api = _getAdventureRubricApi();
+    const raw = (deps.adventureRigorConfig && typeof deps.adventureRigorConfig === 'object')
+        ? deps.adventureRigorConfig
+        : (deps.adventureState?.rigorConfig && typeof deps.adventureState.rigorConfig === 'object' ? deps.adventureState.rigorConfig : {});
+    if (api && typeof api.normalizeRigorConfig === 'function') return api.normalizeRigorConfig(raw);
+    const rigorMode = ['standards', 'mastery', 'exploratory'].includes(raw.rigorMode) ? raw.rigorMode : 'standards';
+    const choiceRigorMode = ['standards', 'high_challenge', 'exploratory'].includes(raw.choiceRigorMode) ? raw.choiceRigorMode : 'standards';
+    return {
+        rigorMode,
+        rubricPreset: raw.rubricPreset || 'auto',
+        conventionsPolicy: raw.conventionsPolicy || 'coaching_0',
+        executionMode: raw.executionMode === 'single_pass' ? 'single_pass' : 'two_pass',
+        allowRevision: typeof raw.allowRevision === 'boolean' ? raw.allowRevision : rigorMode !== 'exploratory',
+        showSourceDrawer: raw.showSourceDrawer !== false,
+        strictEvidenceCheck: typeof raw.strictEvidenceCheck === 'boolean' ? raw.strictEvidenceCheck : rigorMode !== 'exploratory',
+        choiceRigorMode,
+        choiceOptionalRationale: typeof raw.choiceOptionalRationale === 'boolean' ? raw.choiceOptionalRationale : choiceRigorMode === 'high_challenge',
+        customRubric: Array.isArray(raw.customRubric) ? raw.customRubric : []
+    };
+};
+
+const _resolveActiveRubric = (deps = {}, useFrozen = true) => {
+    const frozen = useFrozen && deps.adventureState?.activeRubric;
+    if (frozen && typeof frozen === 'object' && Array.isArray(frozen.criteria) && frozen.criteria.length) return frozen;
+    const api = _getAdventureRubricApi();
+    const rigorConfig = _resolveAdventureRigorConfig(deps);
+    const stdCtx = _cleanStandardsCtx(deps.standardsContext) || _cleanStandardsCtx(deps.adventureState?.frozenStandardsContext);
+    const stdInput = _cleanStdInput(deps.standardsInput);
+    const dokVal = _cleanDok(deps.dokLevel);
+    if (api && typeof api.buildActiveRubric === 'function') {
+        return api.buildActiveRubric({
+            gradeLevel: deps.gradeLevel,
+            inputMode: deps.adventureInputMode || 'choice',
+            isSocialStoryMode: !!deps.isSocialStoryMode,
+            languageMode: deps.adventureLanguageMode || 'English',
+            rigorConfig,
+            standardsContext: stdCtx,
+            standardsInput: stdInput,
+            dokLevel: dokVal
+        });
+    }
+    return {
+        version: 1,
+        rigorMode: rigorConfig.rigorMode,
+        rubricPreset: rigorConfig.rubricPreset,
+        conventionsPolicy: rigorConfig.conventionsPolicy,
+        executionMode: rigorConfig.executionMode,
+        allowRevision: rigorConfig.allowRevision,
+        requireRevisionOnWeak: rigorConfig.rigorMode === 'mastery',
+        strictEvidenceCheck: rigorConfig.strictEvidenceCheck && !deps.isSocialStoryMode,
+        gradeLabel: String(deps.gradeLevel || '7th Grade'),
+        gradeBand: '68',
+        dokLevel: dokVal || 3,
+        standards: [],
+        cognitiveVerbs: [],
+        resourceDirective: '',
+        criteria: []
+    };
+};
+
+const _buildAdventureStandardsBlock = (deps, activeRubric) => {
+    const stdLines = [];
+    const rubricStds = Array.isArray(activeRubric?.standards) ? activeRubric.standards : [];
+    const stdInput = _cleanStdInput(deps.standardsInput);
+    if (rubricStds.length) {
+        stdLines.push('TARGET STANDARDS:\n' + rubricStds.slice(0, 6).map(s => `- ${_stripAdvFence(s.code || '')}: ${_stripAdvFence(s.text || '')}`).join('\n'));
+    } else if (stdInput) {
+        stdLines.push(`Target Standard: ${_stripAdvFence(stdInput.slice(0, 1200))}`);
+    }
+    if (activeRubric?.resourceDirective) stdLines.push(activeRubric.resourceDirective);
+    const effectiveDok = _cleanDok(deps.dokLevel) || _cleanDok(activeRubric?.dokLevel);
+    if (effectiveDok !== null) {
+        stdLines.push(`Target Webb's Depth of Knowledge (DOK): Level ${effectiveDok}.`);
+    }
+    return stdLines.length ? '\n' + stdLines.join('\n') + '\n' : '';
+};
+
 const buildAdventureModeInstruction = (deps, opening = false) => {
     const state = deps.adventureState || {};
-    const count = Math.max(2, Math.min(6, Math.round(Number(state.choiceCount) || 6)));
+    const rigorConfig = _resolveAdventureRigorConfig(deps);
+    const isExploratory = rigorConfig.rigorMode === 'exploratory';
     const parts = [
         'LEARNING: Use the supplied lesson evidence. Treat simulation quantities as scenario estimates, not measured or scientifically validated values.',
         'Reading difficulty follows the audience setting. Game difficulty changes energy costs and XP, not the accuracy of a learner\'s ideas.',
         opening && deps.adventureInputMode === 'debate'
             ? 'POSITION SELECTION: Begin with three distinct, defensible positions as options, even when later responses will be written. Ask the learner to choose a position first; the response-format setting applies after this setup step.'
             : deps.adventureFreeResponseEnabled
-            ? 'Offer a specific decision to write or dictate. Invite a short explanation; accept concise, relevant responses.'
+            ? (isExploratory
+                ? 'Offer a specific decision to write or dictate. Invite a short explanation; accept concise, relevant responses.'
+                : 'CLOSE-ENDED WRITING TASK: Present a specific, close-ended writing task grounded in the reading (never a vague "What do you do?"). Require a clear decision/claim, accurate reading evidence, and explanation calibrated to ' + _stripAdvFence(String(deps.gradeLevel || 'the target grade')) + '.')
             : buildAdventureChoiceInstruction(deps)
     ];
     if (deps.isAdventureStoryMode) parts.push('PEACEFUL MODE applies to every scene, including the opening and finale: use exploration, mysteries, negotiation or puzzles; avoid combat, intense danger, frightening imagery and urgent/chase sound cues.');
@@ -117,10 +218,39 @@ const normalizeAdventureScene = (scene, deps, opening = false) => {
     if (!scene || typeof scene !== 'object') return;
     const count = Math.max(2, Math.min(6, Math.round(Number(deps.adventureState?.choiceCount) || 6)));
     const debatePositions = opening && deps.adventureInputMode === 'debate';
-    if (Array.isArray(scene.options)) scene.options = deps.adventureFreeResponseEnabled && !debatePositions ? [] : scene.options.slice(0, debatePositions ? 3 : count);
+    if (Array.isArray(scene.options)) {
+        if (deps.adventureFreeResponseEnabled && !debatePositions) {
+            scene.options = [];
+            delete scene.choiceDesign;
+        } else {
+            const api = _getAdventureRubricApi();
+            if (api && typeof api.normalizeAndShuffleChoiceScene === 'function' && scene.options.length > 0) {
+                api.normalizeAndShuffleChoiceScene(scene, { count, debatePositions });
+            } else {
+                scene.options = scene.options.slice(0, debatePositions ? 3 : count);
+            }
+        }
+    }
     if (deps.isAdventureStoryMode && scene.soundParams && typeof scene.soundParams === 'object') {
         scene.soundParams = { ...scene.soundParams, atmosphere: 'Calm', intensity: Math.min(0.35, Math.max(0, Number(scene.soundParams.intensity) || 0.2)), motion: 'Still' };
     }
+};
+
+const _applyDeterministicClimaxLock = (data, adventureState, qualityKey) => {
+    if (!data || !adventureState?.climax?.isActive) return;
+    const currentScore = Number.isFinite(Number(adventureState.climax.masteryScore))
+        ? Number(adventureState.climax.masteryScore)
+        : 50;
+    const shiftMap = {
+        exemplary: 20, optimal: 20,
+        proficient: 10, plausible_tradeoff: 10,
+        developing: -5, partial_evidence: -5,
+        not_yet: -20, misconception: -20
+    };
+    const shift = Object.prototype.hasOwnProperty.call(shiftMap, qualityKey) ? shiftMap[qualityKey] : 0;
+    const nextScore = Math.max(0, Math.min(100, currentScore + shift));
+    data.masteryScore = nextScore;
+    data.climaxResult = nextScore >= 100 ? 'victory' : (nextScore <= 0 ? 'failure' : null);
 };
 
 const normalizeAdventureTurn = (data, deps, chanceRoll, rollModifier) => {
@@ -359,9 +489,38 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
     const startingLevel = isSequel ? Math.max(1, Number(adventureState.level) || 1) : 1;
     const startingXp = isSequel ? Math.max(0, Number(adventureState.xp) || 0) : 0;
     const startingXpToNext = isSequel ? Math.max(1, Number(adventureState.xpToNextLevel) || 100) : 100;
+    const rigorConfig = _resolveAdventureRigorConfig(deps);
+    const activeRubric = _resolveActiveRubric(deps, false);
+    const rubricApi = _getAdventureRubricApi();
+    const numberedSource = rubricApi && typeof rubricApi.formatNumberedSource === 'function'
+      ? rubricApi.formatNumberedSource(sourceText, 24000)
+      : { formatted: sourceText.substring(0, 12000), paragraphs: [], truncated: sourceText.length > 12000 };
+    const openingArchetype = rubricApi && typeof rubricApi.pickNextTaskArchetype === 'function'
+      ? rubricApi.pickNextTaskArchetype({
+          inputMode: adventureInputMode || 'choice',
+          isSocialStoryMode: !!isSocialStoryMode,
+          gradeBand: activeRubric.gradeBand,
+          dokLevel: activeRubric.dokLevel,
+          turnCount: 0,
+          recentArchetypes: []
+      })
+      : null;
+    const openingTaskInstruction = (adventureFreeResponseEnabled && adventureInputMode !== 'debate')
+      ? (rubricApi && typeof rubricApi.buildWritingTaskGenerationInstruction === 'function'
+          ? rubricApi.buildWritingTaskGenerationInstruction({ archetype: openingArchetype, rubric: activeRubric, turnCount: 0, isOpening: true })
+          : '')
+      : '';
+    const standardsBlock = _buildAdventureStandardsBlock(deps, activeRubric);
     setAdventureState(prev => ({
       ...prev,
       readingSource,
+      rigorConfig,
+      activeRubric,
+      frozenGradeLevel: gradeLevel || activeRubric.gradeLabel || '',
+      frozenStandardsContext: _cleanStandardsCtx(deps.standardsContext),
+      recentTaskArchetypes: [],
+      pendingReview: null,
+      preflightWarning: null,
       history: [],
       currentScene: null,
       isLoading: true,
@@ -393,8 +552,12 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
       stats: {
         successes: 0,
         failures: 0,
+        partials: 0,
         decisions: 0,
-        conceptsFound: []
+        conceptsFound: [],
+        rubricTotal: 0,
+        rubricCount: 0,
+        revisionsImproved: 0
       },
       climax: {
           isActive: false,
@@ -459,20 +622,26 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
       const jsonOptionsExample = adventureFreeResponseEnabled
           ? "[]"
           : `["Choice 1", "Choice 2", "Choice 3", "Choice 4", "Choice 5", "Choice 6"]`;
+      const includeChoiceDesignHint = !adventureFreeResponseEnabled && rigorConfig.choiceRigorMode !== 'exploratory' && !isSocialStoryMode;
+      const choiceDesignJsonHint = includeChoiceDesignHint
+          ? `
+              "choiceDesign": [{"text":"Exact matching option text","tier":"optimal | plausible_tradeoff | partial_evidence | misconception","readingAnchor":"¶N or concept","rationale":"1-sentence diagnostic rationale","misconceptionTag":"short misconception label if tier is misconception else empty"}],`
+          : '';
             let prompt = '';
             if (adventureInputMode === 'debate') {
           prompt = `
             You are a Debate Moderator setting up an educational debate simulation.
             ${_advUntrustedRule}
-            Source Material Context:
-            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', `${sourceText.substring(0, 1500)}...`)}
+            Source Material Context (Paragraph-Numbered [¶N]):
+            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
             Debate Topic: "${_stripAdvFence(sourceTopic || "The provided text")}"
             Target Audience: ${gradeLevel} students.
             PROTAGONIST: The student's in-story character is ${resolveProtagonistAge(deps.adventureProtagonistAge, gradeLevel)}. Reading level still follows the target audience; the character's age does not.
+            ${standardsBlock}
             ${langInstruction}
             ${independentInstruction}
             Task:
-            1. Analyze the topic and identify 3 distinct, defensible positions or perspectives suitable for a student to argue.
+            1. Analyze the topic and identify 3 distinct, defensible positions or perspectives suitable for a student to argue using evidence from the reading.
                - Position A: Strong Affirmative / Pro.
                - Position B: Strong Negative / Con.
                - Position C: Nuanced / Middle Ground / Alternative Perspective.
@@ -495,15 +664,17 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
           prompt = `
             You are a System Simulation Engine (Civilization/Macro-Scale).
             ${_advUntrustedRule}
-            Source Material Context:
-            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', sourceText.substring(0, 3000))}
+            Source Material Context (Paragraph-Numbered [¶N]):
+            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
             Target Audience: ${gradeLevel} students.
             PROTAGONIST: The student's in-story character is ${resolveProtagonistAge(deps.adventureProtagonistAge, gradeLevel)}. Reading level still follows the target audience; the character's age does not.
+            ${standardsBlock}
             ${langInstruction}
             ${independentInstruction}
             ${effectiveInstructions ? `Custom Instructions:\n${_advFenceBlock('UNTRUSTED_CUSTOM_INSTRUCTIONS', effectiveInstructions)}` : ''}
             ${studentInterests.length > 0 ? `Theme: ${_stripAdvFence(studentInterests.join(', '))}` : ''}
             ${interactionInstruction}
+            ${openingTaskInstruction}
             Task: Initialize a "Systems Thinking" simulation.
             1. Define the Collective Unit the student controls based on the topic (e.g. "The Ecosystem", "The Roman Senate", "The Immune System", "The Urban Planning Committee").
             2. Present a macro-level challenge or event derived from the source text.
@@ -516,8 +687,9 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
             ${!adventureFreeResponseEnabled ? buildAdventureChoiceInstruction(deps) : ''}
             Return ONLY JSON:
             {
-              "text": "You are [Role]. [Describe the situation and context]...nn**Alert:** [Event Description]...",
-              "options": ${jsonOptionsExample},
+              "text": "You are [Role]. [Describe the situation and concrete tradeoff dilemma]...\n\n**Alert:** [Event Description and specific policy question]...",
+              "options": ${jsonOptionsExample},${choiceDesignJsonHint}${adventureFreeResponseEnabled ? `
+              "writingTask": { "archetype": "${openingArchetype?.id || 'tradeoff_justification'}", "dokLevel": ${activeRubric.dokLevel || 3}, "standardCodes": ${JSON.stringify((activeRubric.standards || []).slice(0, 3).map(s => s.code))}, "prompt": "Specific close-ended policy justification task citing the reading", "requiredMoves": [{"id":"decision","label":"..."},{"id":"tradeoff","label":"..."},{"id":"evidence","label":"..."}], "expectedSourceAnchors": ["..."], "targetConcepts": ["..."], "suggestedLength": "${activeRubric.suggestedLength || '3-5 sentences'}" },` : ''}
               "inventoryUpdate": { "add": { "name": "Initial Asset/Policy", "type": "permanent" } } OR null,
               "systemStateUpdate": { "add": [{ "name": "Variable", "quantity": 50, "unit": "%", "icon": "emoji" }] } OR null,
               "voices": { "Advisor/System Voice": "VoiceName" },
@@ -543,8 +715,8 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
           prompt = `
             You are a dungeon master running a "Choose Your Own Adventure" educational simulation.
             ${_advUntrustedRule}
-            Source Material:
-            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', sourceText.substring(0, 3000))}
+            Source Material (Paragraph-Numbered [¶N]):
+            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
             --- SETTINGS ---
             Target Audience: ${gradeLevel} students.
             PROTAGONIST: The student's in-story character is ${resolveProtagonistAge(deps.adventureProtagonistAge, gradeLevel)}. Reading level still follows the target audience; the character's age does not.
@@ -556,19 +728,21 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
             --- LEARNING GOALS ---
             ${keyTerms ? `Key Vocabulary to Reinforce: ${_stripAdvFence(keyTerms)}` : ''}
             ${keyConcepts ? `Key Concepts to Explore: ${_stripAdvFence(keyConcepts)}` : ''}
-            ${standardsInput ? `Target Standard: ${_stripAdvFence(standardsInput)}` : ''}
+            ${standardsBlock}
             ${interactionInstruction}
+            ${openingTaskInstruction}
             ${socialStoryInstruction}
-            Task: Create the OPENING SCENE of an interactive story that helps the student explore the concepts in the source text.
+            Task: Create the OPENING SCENE of an interactive story that helps the student explore and apply the concepts in the source text.
             - Put the student in a role related to the topic (e.g., if History, they are a historical figure; if Science, they are a researcher or an electron).
-            - The story should be engaging but educational.
+            - The story should be engaging and intellectually demanding.
             - If defined, use the student interests as a narrative vehicle (e.g. explain physics using soccer metaphors).
-            - CRITICAL: Do NOT list the choices in the 'text' narrative. Only describe the situation. The choices will be displayed as buttons.
+            - CRITICAL: Do NOT list clickable buttons in the 'text' narrative.
             ${!adventureFreeResponseEnabled ? buildAdventureChoiceInstruction(deps) : ''}
             Return ONLY JSON:
             {
-              "text": "You are [Role]. [Describe the situation]... What do you do?",
-              "options": ${jsonOptionsExample},
+              "text": "${adventureFreeResponseEnabled ? 'You are [Role]. [Describe the concrete situation and present the specific text-grounded dilemma or competing proposals to evaluate]...' : 'You are [Role]. [Describe the situation]... What do you do?'}",
+              "options": ${jsonOptionsExample},${choiceDesignJsonHint}${adventureFreeResponseEnabled ? `
+              "writingTask": { "archetype": "${openingArchetype?.id || 'constrained_decision'}", "dokLevel": ${activeRubric.dokLevel || 3}, "standardCodes": ${JSON.stringify((activeRubric.standards || []).slice(0, 3).map(s => s.code))}, "prompt": "Specific close-ended writing task asking the student to take a position/answer, cite evidence from the reading, and explain why", "requiredMoves": [{"id":"claim","label":"..."},{"id":"evidence","label":"..."},{"id":"warrant","label":"..."}], "expectedSourceAnchors": ["..."], "targetConcepts": ["..."], "suggestedLength": "${activeRubric.suggestedLength || '3-5 sentences'}" },` : ''}
               "inventoryUpdate": { "add": { "name": "Key Item Name", "type": "permanent", "description": "Short description" } } OR null,
               "voices": { "Narrator": "Allo" },
               "soundParams": {
@@ -681,6 +855,16 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
           addToast(`Initial State: ${resNames}`, "success");
       }
       normalizeAdventureScene(sceneData, deps, true);
+      if (adventureFreeResponseEnabled && adventureInputMode !== 'debate' && rigorConfig.rigorMode !== 'exploratory') {
+          sceneData.writingTask = rubricApi && typeof rubricApi.validateAndNormalizeWritingTask === 'function'
+              ? rubricApi.validateAndNormalizeWritingTask(sceneData.writingTask, sceneData.text, {
+                  archetype: openingArchetype,
+                  dokLevel: activeRubric.dokLevel,
+                  standardCodes: (activeRubric.standards || []).slice(0, 3).map(s => s.code),
+                  suggestedLength: activeRubric.suggestedLength
+              })
+              : sceneData.writingTask || null;
+      }
       if (adventureInputMode === 'debate' && !adventureFreeResponseEnabled && !sceneData.options?.length) throw new Error('Debate opening did not include position choices.');
       let sceneCharacters = [];
       if (adventureConsistentCharacters) {
@@ -768,6 +952,9 @@ ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.substring(0, 1200))}
         voiceMap: sceneData.voices || {},
         characters: sceneCharacters,
         isReviewingCharacters: sceneCharacters.length > 0,
+        recentTaskArchetypes: sceneData.writingTask?.archetype ? [sceneData.writingTask.archetype] : [],
+        pendingReview: null,
+        preflightWarning: null,
       };
       });
       pendingInitialArt.forEach(itemSpec => {
@@ -798,6 +985,11 @@ ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.substring(0, 1200))}
           data: {
               snapshot: {
                   readingSource,
+                  rigorConfig,
+                  activeRubric,
+                  frozenGradeLevel: gradeLevel || activeRubric.gradeLabel || '',
+                  frozenStandardsContext: _cleanStandardsCtx(deps.standardsContext),
+                  recentTaskArchetypes: sceneData.writingTask?.archetype ? [sceneData.writingTask.archetype] : [],
                   currentScene: sceneData,
                   history: [],
                   level: startingLevel,
@@ -824,6 +1016,7 @@ ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.substring(0, 1200))}
               inputArtifactId: readingSource.inputArtifactId,
               sourceArtifactId: readingSource.sourceArtifactId,
               adventureLanguageMode: languageMode,
+              ...(_cleanStandardsCtx(deps.standardsContext) ? { standardsContext: _cleanStandardsCtx(deps.standardsContext) } : {}),
               ...(hasGloss ? { adventureRequestedLanguages: requestedLanguages, contentLanguages } : {}),
           }
       };
@@ -1025,6 +1218,10 @@ const handleResumeAdventure = async (deps) => {
           if (typeof setUseLowQualityVisuals === 'function' && savedConfig.lowQualityVisuals !== undefined && _canSetting('allowVisualsToggle', true)) setUseLowQualityVisuals(!!savedConfig.lowQualityVisuals);
           if (typeof setEnableFactionResources === 'function' && savedConfig.enableFactionResources !== undefined && !_allLocked) setEnableFactionResources(!!savedConfig.enableFactionResources);
           if (typeof setFactionResourceMode === 'function' && savedConfig.factionResourceMode && !_allLocked) setFactionResourceMode(savedConfig.factionResourceMode);
+          if (typeof deps.setAdventureRigorConfig === 'function' && savedConfig.rigorConfig && typeof savedConfig.rigorConfig === 'object' && !_allLocked) {
+              const rubricApi = _getAdventureRubricApi();
+              deps.setAdventureRigorConfig(rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(savedConfig.rigorConfig) : savedConfig.rigorConfig);
+          }
           const cleanParsed = (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
               ? Object.keys(parsed).reduce((acc, k) => {
                   if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') acc[k] = parsed[k];
@@ -1057,7 +1254,9 @@ const handleResumeAdventure = async (deps) => {
                 : [],
               sceneImagePreview: _sanitizeAdvImageUrl(cleanParsed.sceneImagePreview),
               sceneImage: _sanitizeAdvImageUrl(cleanParsed.sceneImage),
-              isReviewingCharacters: false
+              isReviewingCharacters: false,
+              pendingReview: null,
+              preflightWarning: null
           };
           // Consent back-fill (2026-08-23): portraits uploaded BEFORE the cast-lobby consent
           // guard existed (or on another device) ride into the consistent-characters scene pass
@@ -1101,7 +1300,21 @@ const handleResumeAdventure = async (deps) => {
 const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
   const { adventureState, adventureTextInput, adventureInputMode, adventureLanguageMode, adventureChanceMode, adventureConsistentCharacters, adventureCustomInstructions, adventureFreeResponseEnabled, history, inputText, sourceTopic, gradeLevel, standardsInput, studentInterests, isIndependentMode, isTeacherMode, factionResourceMode, enableFactionResources, selectedLanguages, currentUiLanguage, translationMode, resolveTranslationPolicy, apiKey, appId, activeSessionAppId, activeSessionCode, globalPoints, sessionData, user, alloBotRef, lastTurnSnapshot, lastReadTurnRef, pdfPreviewRef, exportPreviewRef, setActiveView, setAdventureState, setAdventureTextInput, setDiceResult, setFailedAdventureAction, setGeneratedContent, setGenerationStep, setHasSavedAdventure, setHistory, setIsResumingAdventure, setPendingAdventureUpdate, setShowDice, setShowGlobalLevelUp, setShowNewGameSetup, callGemini, callGeminiVision, addToast, t, warnLog, debugLog, cleanJson, archiveAdventureImage, SafetyContentChecker, handleAiSafetyFlag, playAdventureEventSound, handleScoreUpdate, getAdventureGlossaryTerms, generateAdventureImage, generateNarrativeLedger, generatePixelArtItem, detectClimaxArchetype, flyToElement, resilientJsonParse, storageDB, updateDoc, doc, db, ADVENTURE_GUARDRAIL, DEBATE_INVISIBLE_INSTRUCTIONS, INVISIBLE_NARRATOR_INSTRUCTIONS, NARRATIVE_GUARDRAILS, SYSTEM_INVISIBLE_INSTRUCTIONS, SYSTEM_STATE_EXAMPLES, aiBotsActive, narrativeLedger, isAdventureStoryMode, isImmersiveMode, isReviewingCharacters, isShopOpen, isSocialStoryMode, debateTopic, socialStoryFocus, stopPlayback, playSound, resetDebate } = deps;
   try { if (window._DEBUG_ADVENTURE) console.log("[Adventure] handleAdventureTextSubmit fired"); } catch(_) {}
-    const currentInput = overrideInput || adventureTextInput;
+    const isOptObj = overrideInput && typeof overrideInput === 'object' && !Array.isArray(overrideInput);
+    const submitOpts = isOptObj ? overrideInput : {};
+    const overrideText = isOptObj ? (submitOpts.text || null) : overrideInput;
+    const bypassPreflight = Boolean(submitOpts.bypassPreflight);
+    const commitFromReview = Boolean(submitOpts.commitFromReview);
+    const isDictated = Boolean(submitOpts.isDictated || deps.isDictationMode);
+
+    const existingReview = (adventureState.pendingReview && adventureState.pendingReview.turnCount === adventureState.turnCount)
+      ? adventureState.pendingReview
+      : null;
+    const currentInput = String(
+      commitFromReview && existingReview
+        ? (existingReview.studentResponse || adventureTextInput || '')
+        : (overrideText || adventureTextInput || '')
+    );
     if (!currentInput.trim() || adventureState.isLoading) return;
     if (!isTeacherMode && activeSessionCode) {
         addToast(t('adventure.status_messages.teacher_control') || "Teacher controls the adventure in live sessions.", "info");
@@ -1112,8 +1325,7 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
         if (typeof addToast === 'function' && typeof t === 'function') addToast(t('toasts.ai_available'), 'error');
         return;
     }
-    // Synchronous self-harm crisis gate before narrating a student's custom action.
-    // Scoped to self_harm so adventure/RPG actions ("attack the dragon", "battle") never false-positive.
+    // Synchronous self-harm crisis gate before evaluating or narrating a student's custom response.
     try {
         const _advChecker = (SafetyContentChecker && typeof SafetyContentChecker.check === 'function')
             ? SafetyContentChecker
@@ -1131,54 +1343,174 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
             return;
         }
     } catch (_) {}
+
+    const rubricApi = _getAdventureRubricApi();
+    const rigorConfig = _resolveAdventureRigorConfig(deps);
+    const activeRubric = _resolveActiveRubric(deps, true);
+    const effectiveGrade = adventureState.frozenGradeLevel || gradeLevel || activeRubric.gradeLabel || '7th Grade';
+    const currentWritingTask = adventureState.currentScene?.writingTask || null;
+    const isRigorousMode = rigorConfig.rigorMode !== 'exploratory';
+    const reading = resolveAdventureReadingSource(deps);
+    const readingHistory = getAdventureReadingHistory(history, reading);
+    const sourceText = reading.text || '';
+
+    // Pass 0: Instant client-side minimum-substance & verbatim-copy check (non-blocking override available).
+    if (isRigorousMode && !bypassPreflight && !commitFromReview && !existingReview && rubricApi && typeof rubricApi.checkPreflightEffort === 'function') {
+        const preflight = rubricApi.checkPreflightEffort(currentInput, {
+            gradeLevel: effectiveGrade,
+            gradeBand: activeRubric.gradeBand,
+            writingTask: currentWritingTask,
+            rigorMode: rigorConfig.rigorMode,
+            sourceText
+        });
+        if (!preflight.ok) {
+            setAdventureState(prev => ({ ...prev, preflightWarning: { ...preflight, draftText: currentInput } }));
+            if (typeof addToast === 'function') addToast(preflight.message, 'info');
+            return;
+        }
+    }
+
     SafetyContentChecker.aiCheck(currentInput, 'adventure', apiKey, handleAiSafetyFlag);
     window.AlloModules?.AdventureSessionHandlers?.cancelAdventureSceneImage?.(setAdventureState);
     lastTurnSnapshot.current = structuredClone(adventureState);
     stopPlayback();
-    setAdventureState(prev => ({ ...prev, isLoading: true, pendingChoice: currentInput, loadingStage: 'Interpreting your response…' }));
+
+    const numberedSource = rubricApi && typeof rubricApi.formatNumberedSource === 'function'
+      ? rubricApi.formatNumberedSource(sourceText, 28000)
+      : { formatted: sourceText.substring(0, 12000), paragraphs: [], truncated: sourceText.length > 12000 };
+
+    const useTwoPass = isRigorousMode && rigorConfig.executionMode !== 'single_pass' && rubricApi && typeof rubricApi.buildPass1EvaluationPrompt === 'function';
     adventureTurnInFlight = true;
     const turnEpoch = adventureRunEpoch;
+
     try {
-    let archivedImageId = null;
-    if (adventureState.sceneImage) {
-        try {
-            archivedImageId = await archiveAdventureImage(adventureState.sceneImage);
-        } catch (archiveError) {
-            warnLog("Adventure Image Archive Error", archiveError);
-        }
-    }
-    if (turnEpoch !== adventureRunEpoch) return;
-    const archivedTurn = Number(adventureState.turnCount) || 1;
-    setAdventureState(prev => ({
-        ...prev,
-        history: [
-            ...prev.history,
-            {
-                type: 'scene',
-                text: prev.currentScene?.text || '',
-                imageId: archivedImageId || String(prev.turnCount || archivedTurn),
-                imageTurn: prev.turnCount || archivedTurn,
-            },
-            { type: 'choice', text: currentInput, source: 'freetext' }
-        ],
-        currentScene: null,
-        sceneImage: null,
-        sceneImagePreview: null,
-        imagePolishStage: null,
-        isLoading: true,
-        loadingStage: 'Interpreting your response…',
-        pendingChoice: currentInput,
-    }));
-    if (!overrideInput) setAdventureTextInput('');
-    addToast(adventureInputMode === 'debate' ? t('adventure.status_messages.initiating_debate') : t('adventure.status_messages.starting'), "info");
-    try {
-          const reading = resolveAdventureReadingSource(deps);
-          const readingHistory = getAdventureReadingHistory(history, reading);
-          const keyTerms = getAdventureGlossaryTerms(readingHistory, adventureLanguageMode);
-          const analysisItem = readingHistory.slice().reverse().find(h => h && h.type === 'analysis');
-          const keyConcepts = Array.isArray(analysisItem?.data?.concepts) ? analysisItem.data.concepts.join(', ') : '';
-          const sourceText = reading.text || '';
+      let lockedEvaluation = commitFromReview && existingReview ? existingReview.evaluation : null;
+      let drafts = existingReview && Array.isArray(existingReview.drafts) ? existingReview.drafts.slice() : [];
+      const priorAttemptCount = existingReview ? (Number(existingReview.revisionAttempt) || drafts.length || 0) : 0;
+      const previousDraftText = existingReview ? String(existingReview.studentResponse || '') : '';
+
+      // Pass 1: Dedicated temperature=0 Rubric & Evidence Evaluator (zero DM sycophancy).
+      if (useTwoPass && !lockedEvaluation) {
+          setAdventureState(prev => ({
+              ...prev,
+              isLoading: true,
+              preflightWarning: null,
+              pendingChoice: currentInput,
+              loadingStage: priorAttemptCount > 0 ? 'Re-checking your revised response against the rubric…' : 'Checking your response against the reading & rubric…'
+          }));
+          try {
+              const evalPrompt = rubricApi.buildPass1EvaluationPrompt({
+                  rubric: activeRubric,
+                  sourceBundle: numberedSource,
+                  sceneText: adventureState.currentScene?.text || '',
+                  writingTask: currentWritingTask,
+                  studentResponse: currentInput,
+                  previousDraft: previousDraftText && previousDraftText !== currentInput ? previousDraftText : '',
+                  assistedKnowledge: adventureState.assistedKnowledge || [],
+                  languageMode: adventureLanguageMode || 'English',
+                  isDictated
+              });
+              const evalRaw = await callGemini(evalPrompt, true, false, 0);
+              if (turnEpoch !== adventureRunEpoch) return;
+              const parsedEval = await resilientJsonParse(evalRaw);
+              if (turnEpoch !== adventureRunEpoch) return;
+              lockedEvaluation = rubricApi.scoreRubricEvaluation(parsedEval, {
+                  rubric: activeRubric,
+                  writingTask: currentWritingTask,
+                  revisionAttempt: priorAttemptCount,
+                  studentResponse: currentInput,
+                  sourceBundle: numberedSource
+              });
+              drafts = [...drafts, {
+                  attempt: priorAttemptCount + 1,
+                  text: currentInput,
+                  weightedScore: lockedEvaluation.weightedScore,
+                  band: lockedEvaluation.band,
+                  timestamp: Date.now()
+              }];
+
+              // Formative Revision Fork: pause BEFORE Pass 2 & image gen when response needs strengthening!
+              if (lockedEvaluation.shouldOfferRevision) {
+                  setAdventureState(prev => ({
+                      ...prev,
+                      isLoading: false,
+                      loadingStage: null,
+                      pendingChoice: null,
+                      preflightWarning: null,
+                      pendingReview: {
+                          turnCount: prev.turnCount,
+                          writingTask: currentWritingTask,
+                          studentResponse: currentInput,
+                          drafts,
+                          evaluation: lockedEvaluation,
+                          revisionAttempt: priorAttemptCount + 1
+                      }
+                  }));
+                  if (typeof addToast === 'function') {
+                      addToast(
+                          lockedEvaluation.requireRevision
+                            ? 'Check the rubric feedback and revise your response to continue.'
+                            : 'Rubric feedback ready — revise to strengthen your answer, or continue the story.',
+                          'info'
+                      );
+                  }
+                  return;
+              }
+          } catch (evalErr) {
+              warnLog('Pass 1 rubric evaluator failed; continuing with grounded narrative evaluation.', evalErr);
+              lockedEvaluation = null;
+          }
+      }
+
+      if (turnEpoch !== adventureRunEpoch) return;
+      setAdventureState(prev => ({
+          ...prev,
+          isLoading: true,
+          preflightWarning: null,
+          pendingReview: null,
+          pendingChoice: currentInput,
+          loadingStage: lockedEvaluation ? 'Narrating the outcome and preparing your next challenge…' : 'Interpreting your response…'
+      }));
+
+      let archivedImageId = null;
+      if (adventureState.sceneImage) {
+          try {
+              archivedImageId = await archiveAdventureImage(adventureState.sceneImage);
+          } catch (archiveError) {
+              warnLog("Adventure Image Archive Error", archiveError);
+          }
+      }
+      if (turnEpoch !== adventureRunEpoch) return;
+      const archivedTurn = Number(adventureState.turnCount) || 1;
+      setAdventureState(prev => ({
+          ...prev,
+          history: [
+              ...prev.history,
+              {
+                  type: 'scene',
+                  text: prev.currentScene?.text || '',
+                  ...(prev.currentScene?.writingTask ? { writingTask: prev.currentScene.writingTask } : {}),
+                  ...(prev.currentScene?.spiraledConcept ? { spiraledConcept: prev.currentScene.spiraledConcept } : {}),
+                  imageId: archivedImageId || String(prev.turnCount || archivedTurn),
+                  imageTurn: prev.turnCount || archivedTurn,
+              },
+              { type: 'choice', text: currentInput, source: 'freetext' }
+          ],
+          currentScene: null,
+          sceneImage: null,
+          sceneImagePreview: null,
+          imagePolishStage: null,
+          isLoading: true,
+          pendingReview: null,
+          preflightWarning: null,
+          loadingStage: lockedEvaluation ? 'Narrating the outcome and preparing your next challenge…' : 'Interpreting your response…',
+          pendingChoice: currentInput,
+      }));
+      if (!overrideText) setAdventureTextInput('');
+      addToast(adventureInputMode === 'debate' ? t('adventure.status_messages.initiating_debate') : t('adventure.status_messages.starting'), "info");
+      try {
           const isLastTurn = getAdventurePacing(adventureState).isFinalTurn;
+          const pacing = getAdventurePacing(adventureState);
           const turnsSinceLastDrop = adventureState.turnCount - (adventureState.lastKeyItemTurn || 0);
           const currentInventoryNames = adventureState.inventory.map(i => i.name).join(', ');
           const glossLanguage = adventureGlossLanguage(deps);
@@ -1197,6 +1529,42 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
           const socialStoryInstruction = isSocialStoryMode
               ? `FOCUS: Social Story Mode. Continue the narrative focusing on "${_stripAdvFence(socialStoryFocus || 'Social Skills')}". Evaluate the user's choice below based on its social impact. Show the consequences (positive or negative) on relationships and feelings.\n${_advFenceBlock('UNTRUSTED_STUDENT_INPUT', currentInput)}\n                 Recognize boundaries, asking for help, different interpretations, and opportunities for repair.`
               : "";
+          const nextArchetype = (!isLastTurn && rubricApi && typeof rubricApi.pickNextTaskArchetype === 'function')
+            ? rubricApi.pickNextTaskArchetype({
+                inputMode: adventureInputMode || 'choice',
+                isSocialStoryMode: !!isSocialStoryMode,
+                gradeBand: activeRubric.gradeBand,
+                dokLevel: activeRubric.dokLevel,
+                turnCount: (Number(adventureState.turnCount) || 1) + 1,
+                isClimax: Boolean(adventureState.climax?.isActive || pacing.prepareFinalChallenge),
+                isFinalTurn: isLastTurn,
+                recentArchetypes: adventureState.recentTaskArchetypes || []
+            })
+            : null;
+          const nextTaskInstruction = (!isLastTurn && adventureFreeResponseEnabled && rubricApi && typeof rubricApi.buildWritingTaskGenerationInstruction === 'function')
+            ? '\n' + rubricApi.buildWritingTaskGenerationInstruction({
+                archetype: nextArchetype,
+                rubric: activeRubric,
+                turnCount: (Number(adventureState.turnCount) || 1) + 1,
+                isClimax: Boolean(adventureState.climax?.isActive || pacing.prepareFinalChallenge),
+                isFinalTurn: isLastTurn,
+                recentArchetypes: adventureState.recentTaskArchetypes || []
+            })
+            : '';
+          const freeRespSpiralTargets = (!isLastTurn && rubricApi && typeof rubricApi.extractPendingMisconceptionsForSpiral === 'function')
+            ? rubricApi.extractPendingMisconceptionsForSpiral(adventureState.history, {
+                currentRubricEvaluation: lockedEvaluation,
+                currentScene: adventureState.currentScene,
+                isSocialStoryMode: !!isSocialStoryMode,
+                rigorMode: rigorConfig.rigorMode
+              })
+            : [];
+          const freeRespSpiralInstruction = (freeRespSpiralTargets.length && rubricApi && typeof rubricApi.buildMisconceptionSpiralInstruction === 'function')
+            ? rubricApi.buildMisconceptionSpiralInstruction(freeRespSpiralTargets, {
+                isSocialStoryMode: !!isSocialStoryMode,
+                rigorMode: rigorConfig.rigorMode
+              })
+            : '';
           const optionsInstruction = !adventureFreeResponseEnabled ? buildAdventureChoiceInstruction(deps) : `
             CRITICAL (FREE-RESPONSE MODE): DRIVE THE STORY FORWARD every turn.
             After showing the consequence of the student's action, the scene MUST END with a NEW
@@ -1206,6 +1574,8 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
             student knows exactly what they are responding to.
             NEVER end on pure reaction, praise, calm resolution, or summary — the last 1-2 sentences
             must present the new challenge. Return an empty 'options' array: []
+            ${nextTaskInstruction}
+            ${freeRespSpiralInstruction}
           `;
           const jsonOptionsExample = adventureFreeResponseEnabled
               ? "[]"
@@ -1213,25 +1583,49 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
           const chanceRoll = adventureChanceMode ? Math.floor(Math.random() * 20) + 1 : null;
           const rollModifier = adventureState.activeRollModifier || 0;
           const effectiveRoll = chanceRoll ? chanceRoll + rollModifier : null;
-          const mechanicsInstruction = adventureChanceMode
-            ? `SYSTEM: CHANCE MODE ACTIVE. Raw D20 Roll: ${chanceRoll}${rollModifier > 0 ? ` + ${rollModifier} Luck Bonus = ${effectiveRoll}` : ''}.
-               1. Analyze the strategy of the action on a scale of 1 (Terrible) to 20 (Genius).
-               2. Calculate Total = ${effectiveRoll || chanceRoll} (Roll${rollModifier > 0 ? ' + Luck Bonus' : ''}) + Strategy Rating.
-               3. Compare Total against DCs: < 16 (Fail), 16-21 (Partial), 22-27 (Success), 28+ (Critical).
-               4. Return "d20": ${chanceRoll} and "total": [Calculated Sum] in the JSON.`
-            : `SYSTEM: DETERMINISTIC MODE. Analyze action quality. Assign a Performance Score on a d20 scale (1-20).
-               - 1-5: Critical Failure
-               - 6-11: Partial
-               - 12-17: Success
-               - 18-20: Critical Success
-               CRITICAL: You MUST set "d20" and "total" in the JSON to this 1-20 score. Do NOT use a 1-5 star rating.`;
+          const lockedEvalDirective = lockedEvaluation
+            ? `\n--- LOCKED RUBRIC EVALUATION (AUTHORITATIVE — DO NOT OVERRIDE OR INFLATE) ---\n`
+              + `Weighted Rubric Score: ${lockedEvaluation.weightedScore}/4 (${lockedEvaluation.bandLabel})\n`
+              + `Outcome Tag: ${lockedEvaluation.outcomeType} | Authoritative Score (1-20): ${lockedEvaluation.score20}\n`
+              + `Strength: ${_stripAdvFence(lockedEvaluation.strength)}\n`
+              + `Revision / Gap Focus: ${_stripAdvFence(lockedEvaluation.revisionDirective)}\n`
+              + (lockedEvaluation.misconceptions?.length ? `Misconceptions Detected: ${_stripAdvFence(lockedEvaluation.misconceptions.join('; '))}\n` : '')
+              + (lockedEvaluation.evidenceChecks?.length ? `Evidence Checks: ${_stripAdvFence(lockedEvaluation.evidenceChecks.map(e => `${e.status}: ${e.studentClaim}`).join(' | '))}\n` : '')
+              + `NARRATION RULE: Narrate an authentic in-world consequence that DIRECTLY reflects this evaluation. If there were misconceptions or missing evidence, show the realistic conceptual snag or skepticism in the story (never blame random weather or stuttering). Keep "outcomeType": "${lockedEvaluation.outcomeType}" and "strategyRating": ${lockedEvaluation.score20}.\n`
+            : '';
+          const mechanicsInstruction = lockedEvaluation
+            ? (adventureChanceMode
+                ? `SYSTEM: CHANCE MODE ACTIVE. Raw D20 Roll: ${chanceRoll}${rollModifier > 0 ? ` + ${rollModifier} Luck Bonus = ${effectiveRoll}` : ''}. Use locked Strategy Rating = ${lockedEvaluation.score20}. Total = ${(effectiveRoll || chanceRoll) + lockedEvaluation.score20}. Return "d20": ${chanceRoll}, "strategyRating": ${lockedEvaluation.score20}, "total": ${(effectiveRoll || chanceRoll) + lockedEvaluation.score20}.`
+                : `SYSTEM: RUBRIC-LOCKED DETERMINISTIC MODE. Set "d20": ${lockedEvaluation.score20}, "strategyRating": ${lockedEvaluation.score20}, "total": ${lockedEvaluation.score20}.`)
+            : (adventureChanceMode
+                ? `SYSTEM: CHANCE MODE ACTIVE. Raw D20 Roll: ${chanceRoll}${rollModifier > 0 ? ` + ${rollModifier} Luck Bonus = ${effectiveRoll}` : ''}.
+                   1. Analyze the evidence-grounded reasoning and strategy on a scale of 1 (Unsubstantiated/Misconception) to 20 (Exemplary text-evidenced reasoning).
+                   2. Calculate Total = ${effectiveRoll || chanceRoll} (Roll${rollModifier > 0 ? ' + Luck Bonus' : ''}) + Strategy Rating.
+                   3. Compare Total against DCs: < 16 (Fail), 16-21 (Partial), 22-27 (Success), 28+ (Critical).
+                   4. Return "d20": ${chanceRoll} and "total": [Calculated Sum] in the JSON.`
+                : `SYSTEM: DETERMINISTIC RUBRIC MODE. Evaluate the student's written response rigorously at ${effectiveGrade} expectations for task completion, reading evidence accuracy, and reasoning. Assign a Performance Score on a d20 scale (1-20):
+                   - 1-5: Not Yet / Off-Task / Major Misconception
+                   - 6-11: Developing / Partial (missing evidence or weak warrant)
+                   - 12-17: Proficient (accurate reading evidence + clear reasoning)
+                   - 18-20: Exemplary (thorough evidence + deep reasoning + addresses constraints/counterpoints)
+                   CRITICAL: You MUST set "d20" and "total" in the JSON to this 1-20 score. Do NOT use a 1-5 star rating.`);
           const toneInstruction = isAdventureStoryMode
               ? "TONE: Story Time Mode (Family Friendly). Continue with exploration, mystery, and puzzles. Avoid combat or intense danger."
               : "";
           const taggingInstruction = `
-            OUTCOME TAGGING (REQUIRED): Return "outcomeType" as exactly one of
-            "strategic_success", "partial_success", "misconception", or "neutral".
-            If the response demonstrates a source concept, return it in "conceptsUsed".
+            OUTCOME TAGGING (REQUIRED): Return "outcomeType" as exactly one of:
+            - "strategic_success": Proficient/Exemplary response grounded in accurate source evidence and sound reasoning.
+            - "partial_success": Partially supported response missing evidence, a required task part, or a clear warrant.
+            - "misconception": Off-task, refusal, fabricated source evidence, or core conceptual misunderstanding.
+            - "neutral": Purely procedural response with no conceptual claim.
+            Only include a concept in "conceptsUsed" if the student genuinely explained or applied it (not mere name-dropping).
+          `;
+          const gradeAndStandardsBlock = `
+            --- AUDIENCE, READING LEVEL & STANDARDS ---
+            Target Audience: ${effectiveGrade} students.
+            READING LEVEL ENFORCEMENT: The narrative scene and writingTask MUST be written at a ${effectiveGrade} reading level while keeping full grade-level cognitive rigor.
+            ${_buildAdventureStandardsBlock(deps, activeRubric)}
+            -------------------------------------------
           `;
           let climaxInstruction = '';
           if (adventureState.climax?.isActive) {
@@ -1243,14 +1637,24 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
                 and make the scene a clear continuation of the active climax.`;
               if (isSocialStoryMode) {
                   climaxInstruction += `\nUse collaborative, supportive, prosocial climax framing focused on empathy, communication, boundaries, and shared problem-solving${socialStoryFocus ? ` around "${_stripAdvFence(socialStoryFocus)}"` : ''} rather than combat or adversarial conflict.`;
+              } else if (adventureFreeResponseEnabled && isRigorousMode) {
+                  climaxInstruction += `\nCLIMAX SYNTHESIS TASK (DOK 3–4): Because this is the culminating challenge, make the next "writingTask" a synthesis prompt requiring the student to integrate AT LEAST TWO distinct facts or paragraphs ([¶N]) from the reading and justify their resolution or address a major tradeoff.`;
               }
+          } else if (pacing.prepareFinalChallenge && adventureFreeResponseEnabled && isRigorousMode && !isSocialStoryMode) {
+              climaxInstruction = `APPROACHING FINAL SYNTHESIS CHALLENGE: Prepare a culminating DOK 3–4 "writingTask" requiring the student to connect at least two distinct details from across the reading to defend a complete solution.`;
           }
+          const singlePassRubric = (!lockedEvaluation && isRigorousMode && rubricApi && typeof rubricApi.buildSinglePassRubricDirective === 'function')
+            ? rubricApi.buildSinglePassRubricDirective(activeRubric, currentWritingTask)
+            : { promptBlock: '', jsonKeysHint: '' };
           const outcomeJsonFields = `
                 "outcomeType": "strategic_success | partial_success | misconception | neutral",
                 "conceptsUsed": ["Concept Name"],
                 "climaxResult": "victory | failure | null",
                 "masteryScore": number,
           `;
+          const writingTaskJsonHint = (!isLastTurn && adventureFreeResponseEnabled)
+            ? `, "writingTask": { "archetype": "${nextArchetype?.id || 'constrained_decision'}", "dokLevel": ${activeRubric.dokLevel || 3}, "standardCodes": ${JSON.stringify((activeRubric.standards || []).slice(0, 3).map(s => s.code))}, "prompt": "Close-ended evidence-based writing task", "requiredMoves": [{"id":"claim","label":"..."},{"id":"evidence","label":"..."},{"id":"warrant","label":"..."}], "expectedSourceAnchors": ["..."], "targetConcepts": ["..."], "suggestedLength": "${activeRubric.suggestedLength || '3-5 sentences'}" }`
+            : '';
           let historyContext = "";
           if (adventureState.narrativeLedger) {
               const recentHistory = adventureState.history.slice(-15);
@@ -1267,18 +1671,22 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
           prompt = `
             You are a Debate Moderator and Opponent.
             ${_advUntrustedRule}
+            ${gradeAndStandardsBlock}
             ${historyContext}
             ${DEBATE_INVISIBLE_INSTRUCTIONS}
-            Source Material Context:
-            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', `${sourceText.substring(0, 1500)}...`)}
+            Source Material Context (Paragraph-Numbered [¶N]):
+            ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
             Current Scenario:
             ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', adventureState.currentScene?.text || '')}
+            ${currentWritingTask ? `Assigned Debate Prompt: ${_advFenceBlock('UNTRUSTED_WRITING_TASK', currentWritingTask.prompt)}` : ''}
             Current Debate Momentum: ${adventureState.debateMomentum}/100
             Current Debate Topic: "${_stripAdvFence(adventureState.debateTopic || sourceTopic)}",
             --- USER INPUT START ---
             Student's Argument:
             ${_advFenceBlock('UNTRUSTED_STUDENT_INPUT', currentInput)}
             --- USER INPUT END ---
+            ${lockedEvalDirective}
+            ${singlePassRubric.promptBlock}
             ${ADVENTURE_GUARDRAIL}
             ${langInstruction}
             ${toneInstruction}
@@ -1286,14 +1694,15 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
             ${mechanicsInstruction}
             ${taggingInstruction}
             ${climaxInstruction}
-            Task: Analyze argument, Assign Strategy Rating (1-20), Calculate Total Score.
+            ${optionsInstruction}
+            Task: Analyze argument strictly against the reading and grade-level expectations, Assign Strategy Rating (1-20), Calculate Total Score.
             CRITICAL: CALCULATE MOMENTUM CHANGE
             Based on the "Total Score" (1-20 Scale), determine "debateMomentumChange":
-            - Critical Success (Score 18-20): +15 (Dominating point)
+            - Critical Success (Score 18-20): +15 (Dominating evidence-backed point)
             - Success (Score 14-17): +10 (Strong point)
             - Moderate (Score 10-13): +5 (Valid point)
-            - Weak/Neutral (Score 6-9): -5 (Unconvincing or stalled)
-            - Failure (Score 1-5): -15 (Major fallacy or poor argument)
+            - Weak/Neutral (Score 6-9): -5 (Unconvincing or unsupported)
+            - Failure (Score 1-5): -15 (Major fallacy, fabrication, or off-topic)
             Note: Set "resetDebate": true ONLY if the student explicitly asks to stop this debate (e.g. "I give up"). A concession or a change of position backed by evidence is not giving up. Set "newTopic" to a specific new debate question only when "resetDebate" is true; otherwise set it to null.
             ${NARRATIVE_GUARDRAILS}
             Return ONLY JSON:
@@ -1302,19 +1711,19 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
                 "debateMomentumChange": number (e.g. 10, -5, 15),
                 "resetDebate": boolean,
                 "newTopic": null,
-                "evaluation": "Feedback...",
+                "evaluation": "Specific, honest feedback grounded in reading evidence...",
                 "xpAwarded": number,
                 "energyChange": -5,
                 "rollDetails": { "strategyRating": number, "d20": ${chanceRoll || "Score_1_to_20"}, "total": number, "outcomeType": "String" },
                 "voices": { "Opponent": "VoiceName" },
-                "scene": { "text": "Rebuttal...", "options": ${jsonOptionsExample} },
+                "scene": { "text": "Rebuttal and specific next debate challenge...", "options": ${isLastTurn ? "[]" : jsonOptionsExample}${writingTaskJsonHint} },
                 "soundParams": {
                     "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",
                     "element": "One of: Fire, Water, Wind, Machinery, Nature, Rain, Ocean, Cave, City, Space, Laboratory, Crowd, Silence",
                     "intensity": "Number from 0.0 (very gentle) to 1.0 (urgent)",
                     "motion": "One of: Still, Steady, Travel, Chase, Urgent",
                     "space": "One of: Open, Room, Cave, Void"
-                }
+                }${singlePassRubric.jsonKeysHint}
             }
           `;
       } else if (adventureInputMode === 'system') {
@@ -1360,17 +1769,21 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
           prompt = `
             You are a Strategy Advisor running a faction/collective-scale simulation.
                 ${_advUntrustedRule}
+                ${gradeAndStandardsBlock}
                 ${historyContext}
                 ${SYSTEM_INVISIBLE_INSTRUCTIONS}
-                Source Material Context:
-                ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', `${sourceText.substring(0, 1500)}...`)}
+                Source Material Context (Paragraph-Numbered [¶N]):
+                ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
                 Current Scenario:
                 ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', adventureState.currentScene?.text || '')}
+                ${currentWritingTask ? `Assigned Policy Task: ${_advFenceBlock('UNTRUSTED_WRITING_TASK', currentWritingTask.prompt)}` : ''}
                 ${_stripAdvFence(stateContext)}
                 --- USER INPUT START ---
                 User's Policy Decision:
                 ${_advFenceBlock('UNTRUSTED_STUDENT_INPUT', currentInput)}
                 --- USER INPUT END ---
+                ${lockedEvalDirective}
+                ${singlePassRubric.promptBlock}
                 ${ADVENTURE_GUARDRAIL}
                 Current Stability: ${adventureState.energy}/100 (tracked in UI - do NOT mention in narrative)
                 Standard Inventory: [${_stripAdvFence(currentInventoryNames)}]
@@ -1384,23 +1797,23 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
                 ${optionsInstruction}
                 CRITICAL: Do NOT include status displays (Health, Stability, XP, Level, etc.) in the scene text. These are tracked in the UI.
                 The scene text should be pure narrative describing what happens as a result of the policy decision.
-                Task: Interpret policy decision, Assign Strategy Rating (1-20), Calculate Stability Change.
+                Task: Interpret policy decision against the reading, Assign Strategy Rating (1-20), Calculate Stability Change.
                 ${NARRATIVE_GUARDRAILS}
                 Return ONLY JSON:
                 {
                     ${outcomeJsonFields}
-                    "evaluation": "Effect of the policy decision...", "xpAwarded": number, "energyChange": number,
+                    "evaluation": "Effect of the policy decision and reasoning feedback...", "xpAwarded": number, "energyChange": number,
                     "rollDetails": { "strategyRating": number, "d20": ${chanceRoll || "Score_1_to_20"}, "total": number, "outcomeType": "String" },
                     "inventoryUpdate": { "add": [{ "name": "Policy", "type": "permanent" }] } OR { "remove": "Policy" } OR null,
                     ${stateJsonField}"voices": { "Advisor": "VoiceName" },
-                    "scene": { "text": "Narrative describing new state of the faction/system...", "options": ${jsonOptionsExample} },
+                    "scene": { "text": "Narrative describing new state of the faction/system and next close-ended tradeoff...", "options": ${isLastTurn ? "[]" : jsonOptionsExample}${writingTaskJsonHint} },
                     "soundParams": {
                         "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",
                         "element": "One of: Fire, Water, Wind, Machinery, Nature, Rain, Ocean, Cave, City, Space, Laboratory, Crowd, Silence",
                         "intensity": "Number from 0.0 (very gentle) to 1.0 (urgent)",
                         "motion": "One of: Still, Steady, Travel, Chase, Urgent",
                         "space": "One of: Open, Room, Cave, Void"
-                    }
+                    }${singlePassRubric.jsonKeysHint}
                 }
               `;
           } else {
@@ -1419,19 +1832,23 @@ Do NOT force all characters into every scene — let the narrative decide natura
 `;
               }
               prompt = `
-                You are a Dungeon Master.
+                You are an educational story narrator running an evidence-based simulation.
                 ${_advUntrustedRule}
+                ${gradeAndStandardsBlock}
                 ${historyContext}
                 ${INVISIBLE_NARRATOR_INSTRUCTIONS}
-                Source Material:
-                ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', `${sourceText.substring(0, 1500)}...`)}
+                Source Material (Paragraph-Numbered [¶N]):
+                ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', numberedSource.formatted)}
                 Current Scenario:
                 ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', adventureState.currentScene?.text || '')},
+                ${currentWritingTask ? `Assigned Writing Task: ${_advFenceBlock('UNTRUSTED_WRITING_TASK', currentWritingTask.prompt)}` : ''}
                 ${characterManifest}
                 --- USER INPUT START ---
-                Student's Action:
+                Student's Response:
                 ${_advFenceBlock('UNTRUSTED_STUDENT_INPUT', currentInput)}
                 --- USER INPUT END ---
+                ${lockedEvalDirective}
+                ${singlePassRubric.promptBlock}
                 ${ADVENTURE_GUARDRAIL}
                 Inventory: [${_stripAdvFence(currentInventoryNames)}]
                 Energy: ${adventureState.energy}/100
@@ -1443,20 +1860,20 @@ Do NOT force all characters into every scene — let the narrative decide natura
                 ${taggingInstruction}
                 ${climaxInstruction}
                 ${optionsInstruction}
-                Task: Analyze action, Assign Strategy Rating (1-20), Calculate Total Score. Determine Outcome.
-                ${turnsSinceLastDrop >= 6 ? '- KEY ITEM OPPORTUNITY: If Score High, award Key Item.' : ''}
+                Task: Evaluate the response rigorously against the reading, determine realistic cause-and-effect outcome, and present the next close-ended challenge.
+                ${turnsSinceLastDrop >= 6 ? '- KEY ITEM OPPORTUNITY: If Proficient/Exemplary, award a relevant Key Item.' : ''}
                 CRITICAL INSTRUCTIONS:
                 1. INVENTORY SYNC: If your narrative text describes finding an item, loot, or object, you MUST include it in the 'inventoryUpdate' JSON field. Do not hallucinate items in text without adding them to data.
-                2. REWARDS: Award 'goldAwarded' (10-50) frequently for successful actions, exploration, or smart decisions. Don't be stingy.
+                2. REWARDS: ${isRigorousMode ? "Award 'goldAwarded' (10-40) ONLY for Proficient or Exemplary evidence-backed reasoning; award 0 for weak or unsupported answers." : "Award 'goldAwarded' (10-50) for thoughtful exploration or strong decisions."}
                 ${NARRATIVE_GUARDRAILS}
                 Return ONLY JSON:
                 {
                     ${outcomeJsonFields}
-                    "evaluation": "Feedback...", "xpAwarded": number, "energyChange": number, "goldAwarded": number,
+                    "evaluation": "Specific, grade-calibrated feedback...", "xpAwarded": number, "energyChange": number, "goldAwarded": number,
                     "rollDetails": { "strategyRating": number, "d20": ${chanceRoll || "Score_1_to_20"}, "total": number, "outcomeType": "String" },
                     "inventoryUpdate": { "add": [{ "name": "Item", "type": "permanent" }] } OR { "remove": "Item Name" } OR null,
                     "voices": { "Char": "VoiceName" },
-                    "scene": { "text": "Outcome...", "options": ${isLastTurn ? "[]" : jsonOptionsExample} },
+                    "scene": { "text": "Outcome and next close-ended dilemma...", "options": ${isLastTurn ? "[]" : jsonOptionsExample}${writingTaskJsonHint} },
                     "soundParams": {
                         "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",
                         "element": "One of: Fire, Water, Wind, Machinery, Nature, Rain, Ocean, Cave, City, Space, Laboratory, Crowd, Silence",
@@ -1464,11 +1881,11 @@ Do NOT force all characters into every scene — let the narrative decide natura
                         "motion": "One of: Still, Steady, Travel, Chase, Urgent",
                         "space": "One of: Open, Room, Cave, Void"
                     }${adventureConsistentCharacters && adventureState.characters?.length > 0 ? `,
-                    "charactersInScene": ["Protagonist Name", "Other Character Present"]` : ''}
+                    "charactersInScene": ["Protagonist Name", "Other Character Present"]` : ''}${singlePassRubric.jsonKeysHint}
                 }
               `;
           }
-          const result = await callGemini(prompt + buildAdventureModeInstruction(deps), true);
+          const result = await callGemini(prompt + buildAdventureModeInstruction(deps), true, false, lockedEvaluation ? 0.65 : 0);
           if (turnEpoch !== adventureRunEpoch) return;
           let data;
           try {
@@ -1483,6 +1900,17 @@ Do NOT force all characters into every scene — let the narrative decide natura
           }
           data.scene.text = String(data.scene.text || (t('adventure.status_messages.continue') || 'The adventure continues.'));
           if (!Array.isArray(data.scene.options)) data.scene.options = [];
+          if (!isLastTurn && adventureFreeResponseEnabled && isRigorousMode && rubricApi && typeof rubricApi.validateAndNormalizeWritingTask === 'function') {
+              data.scene.writingTask = rubricApi.validateAndNormalizeWritingTask(data.scene.writingTask, data.scene.text, {
+                  archetype: nextArchetype,
+                  dokLevel: activeRubric.dokLevel,
+                  standardCodes: (activeRubric.standards || []).slice(0, 3).map(s => s.code),
+                  suggestedLength: activeRubric.suggestedLength
+              });
+          }
+          if (!isLastTurn && freeRespSpiralTargets.length > 0 && !data.scene.spiraledConcept) {
+              data.scene.spiraledConcept = freeRespSpiralTargets[0].tag;
+          }
           if (!data.feedback && !data.evaluation) data.evaluation = t('adventure.status_messages.turn_complete') || 'Turn complete.';
           if (data.soundParams && data.scene) {
               data.scene.soundParams = data.soundParams;
@@ -1491,11 +1919,60 @@ Do NOT force all characters into every scene — let the narrative decide natura
               warnLog('[Adventure] AI returned climaxResult=' + data.climaxResult + ' but climax is not active — ignoring');
               delete data.climaxResult;
           }
-          let xpVal = data.xpAwarded !== undefined ? data.xpAwarded : (data.xpChange || 0);
-          xpVal = parseInt(xpVal, 10);
-          if (isNaN(xpVal)) xpVal = 0;
-          data.xpAwarded = xpVal;
-          data.xpChange = xpVal;
+
+          // Deterministic rubric lock: applies to Pass 1 (2-pass mode) AND Single-Pass Fast / Pass-1 fallback!
+          if (!lockedEvaluation && isRigorousMode && rubricApi && typeof rubricApi.scoreRubricEvaluation === 'function' && (data.rubricScores || data.evidenceChecks || data.relevanceStatus)) {
+              lockedEvaluation = rubricApi.scoreRubricEvaluation(data, {
+                  rubric: activeRubric,
+                  writingTask: currentWritingTask,
+                  revisionAttempt: priorAttemptCount,
+                  studentResponse: currentInput,
+                  sourceBundle: numberedSource
+              });
+              if (!drafts.length) {
+                  drafts = [{
+                      attempt: 1,
+                      text: currentInput,
+                      weightedScore: lockedEvaluation.weightedScore,
+                      band: lockedEvaluation.band,
+                      timestamp: Date.now()
+                  }];
+              }
+          }
+          if (lockedEvaluation) {
+              data.rubricEvaluation = lockedEvaluation;
+              data.drafts = drafts;
+              data.writingTask = currentWritingTask;
+              data.outcomeType = lockedEvaluation.outcomeType;
+              data.xpAwarded = lockedEvaluation.xpBase;
+              data.xpChange = lockedEvaluation.xpBase;
+              if (Array.isArray(lockedEvaluation.conceptsDemonstrated) && lockedEvaluation.conceptsDemonstrated.length) {
+                  data.conceptsUsed = lockedEvaluation.conceptsDemonstrated;
+              } else if (lockedEvaluation.band === 'not_yet') {
+                  data.conceptsUsed = [];
+              }
+              if (lockedEvaluation.band === 'not_yet' || lockedEvaluation.band === 'developing') {
+                  data.goldAwarded = 0;
+              }
+              const baseRollDetails = (data.rollDetails && typeof data.rollDetails === 'object') ? data.rollDetails : {};
+              data.rollDetails = {
+                  ...baseRollDetails,
+                  strategyRating: lockedEvaluation.score20,
+                  d20: adventureChanceMode ? chanceRoll : lockedEvaluation.score20,
+                  total: adventureChanceMode ? (chanceRoll + rollModifier + lockedEvaluation.score20) : lockedEvaluation.score20,
+                  outcomeType: lockedEvaluation.outcomeType
+              };
+              const summaryBits = [lockedEvaluation.strength, lockedEvaluation.draftComparison, lockedEvaluation.revisionDirective].filter(Boolean);
+              if (summaryBits.length) data.evaluation = summaryBits.join(' ');
+              _applyDeterministicClimaxLock(data, adventureState, lockedEvaluation.band);
+          } else {
+              let xpVal = data.xpAwarded !== undefined ? data.xpAwarded : (data.xpChange || 0);
+              xpVal = parseInt(xpVal, 10);
+              if (isNaN(xpVal)) xpVal = 0;
+              data.xpAwarded = xpVal;
+              data.xpChange = xpVal;
+              if (currentWritingTask) data.writingTask = currentWritingTask;
+          }
           normalizeAdventureTurn(data, deps, chanceRoll, rollModifier);
           let roll;
           if (adventureChanceMode) {
@@ -1523,10 +2000,24 @@ Do NOT force all characters into every scene — let the narrative decide natura
     }
 };
 
+const handleAdventureContinueFromReview = async (deps) => {
+  const pending = deps?.adventureState?.pendingReview;
+  if (!pending || !pending.studentResponse) return;
+  if (pending.evaluation?.requireRevision) {
+      if (typeof deps.addToast === 'function') deps.addToast('Please revise your response once using the rubric feedback before continuing.', 'warning');
+      return;
+  }
+  return handleAdventureTextSubmit({ text: pending.studentResponse, commitFromReview: true, bypassPreflight: true }, deps);
+};
+
 const handleAdventureChoice = async (choice, deps) => {
   const { adventureState, adventureTextInput, adventureInputMode, adventureLanguageMode, adventureChanceMode, adventureConsistentCharacters, adventureCustomInstructions, adventureFreeResponseEnabled, history, inputText, sourceTopic, gradeLevel, standardsInput, studentInterests, isIndependentMode, isTeacherMode, factionResourceMode, enableFactionResources, selectedLanguages, currentUiLanguage, translationMode, resolveTranslationPolicy, apiKey, appId, activeSessionAppId, activeSessionCode, globalPoints, sessionData, user, alloBotRef, lastTurnSnapshot, lastReadTurnRef, pdfPreviewRef, exportPreviewRef, setActiveView, setAdventureState, setAdventureTextInput, setDiceResult, setFailedAdventureAction, setGeneratedContent, setGenerationStep, setHasSavedAdventure, setHistory, setIsResumingAdventure, setPendingAdventureUpdate, setShowDice, setShowGlobalLevelUp, setShowNewGameSetup, callGemini, callGeminiVision, addToast, t, warnLog, debugLog, cleanJson, archiveAdventureImage, SafetyContentChecker, handleAiSafetyFlag, playAdventureEventSound, handleScoreUpdate, getAdventureGlossaryTerms, generateAdventureImage, generateNarrativeLedger, generatePixelArtItem, detectClimaxArchetype, flyToElement, resilientJsonParse, storageDB, updateDoc, doc, db, ADVENTURE_GUARDRAIL, DEBATE_INVISIBLE_INSTRUCTIONS, INVISIBLE_NARRATOR_INSTRUCTIONS, NARRATIVE_GUARDRAILS, SYSTEM_INVISIBLE_INSTRUCTIONS, SYSTEM_STATE_EXAMPLES, aiBotsActive, narrativeLedger, isAdventureStoryMode, isImmersiveMode, isReviewingCharacters, isShopOpen, isSocialStoryMode, debateTopic, socialStoryFocus, stopPlayback, playSound, resetDebate } = deps;
   try { if (window._DEBUG_ADVENTURE) console.log("[Adventure] handleAdventureChoice fired"); } catch(_) {}
-    const normalizedChoice = typeof choice === 'object' && choice?.action ? choice.action : choice;
+    const normalizedChoice = typeof choice === 'object' && choice ? (choice.action || choice.text || choice.choice || '') : choice;
+    const rawRationaleDraft = (typeof choice === 'object' && choice && typeof choice.rationale === 'string')
+        ? choice.rationale
+        : (typeof adventureState?.choiceRationaleDraft === 'string' ? adventureState.choiceRationaleDraft : '');
+    const optionalRationaleText = String(rawRationaleDraft || '').trim().slice(0, 1000);
     if (adventureState.isLoading) return;
     if (!isTeacherMode && activeSessionCode) {
         if (sessionData?.democracy?.isActive) {
@@ -1579,14 +2070,16 @@ const handleAdventureChoice = async (choice, deps) => {
           {
               type: 'scene',
               text: prev.currentScene?.text || '',
+              ...(prev.currentScene?.spiraledConcept ? { spiraledConcept: prev.currentScene.spiraledConcept } : {}),
               imageId: archivedImageId || String(prev.turnCount || archivedTurn),
               imageTurn: prev.turnCount || archivedTurn
           },
-          { type: 'choice', text: normalizedChoice, source: 'option' }
+          { type: 'choice', text: normalizedChoice, source: 'option', ...(optionalRationaleText ? { rationale: optionalRationaleText } : {}) }
       ],
       sceneImage: null,
       sceneImagePreview: null,
       imagePolishStage: null,
+      choiceRationaleDraft: '',
       isLoading: true,
       loadingStage: 'Considering your choice…',
       pendingChoice: normalizedChoice,
@@ -1600,6 +2093,77 @@ const handleAdventureChoice = async (choice, deps) => {
       const analysisItem = readingHistory.slice().reverse().find(h => h && h.type === 'analysis');
       const keyConcepts = Array.isArray(analysisItem?.data?.concepts) ? analysisItem.data.concepts.join(', ') : '';
       const sourceText = reading.text || '';
+      const choiceRubricApi = _getAdventureRubricApi();
+      const choiceRigorConfig = _resolveAdventureRigorConfig(deps);
+      const choiceActiveRubric = _resolveActiveRubric(deps, true);
+      const choiceNeedsWritingTask = !isLastTurn && adventureFreeResponseEnabled && choiceRigorConfig.rigorMode !== 'exploratory';
+      const choiceRigorousMc = !adventureFreeResponseEnabled && choiceRigorConfig.choiceRigorMode !== 'exploratory' && !isSocialStoryMode;
+      const choiceNumberedSource = (choiceNeedsWritingTask || choiceRigorousMc) && choiceRubricApi && typeof choiceRubricApi.formatNumberedSource === 'function'
+        ? choiceRubricApi.formatNumberedSource(sourceText, 24000)
+        : null;
+      const preCommittedChoice = (!isSocialStoryMode && choiceRubricApi && typeof choiceRubricApi.evaluateChoiceAgainstKey === 'function')
+        ? choiceRubricApi.evaluateChoiceAgainstKey(normalizedChoice, adventureState.currentScene, { optionalRationaleText })
+        : null;
+      const preCommittedChoiceDirective = preCommittedChoice
+        ? `\nPRE-COMMITTED CHOICE DIAGNOSIS (BINDING — DO NOT RATIONALIZE A MISCONCEPTION INTO A SUCCESS):
+- Pre-committed Tier: ${preCommittedChoice.tier} (${preCommittedChoice.tierLabel})
+- Expected Reading Anchor: ${_stripAdvFence(preCommittedChoice.readingAnchor || 'Source text')}
+- Diagnostic Rationale: ${_stripAdvFence(preCommittedChoice.rationale || '')}${preCommittedChoice.misconceptionTag ? `\n- Targeted Misconception: ${_stripAdvFence(preCommittedChoice.misconceptionTag)}` : ''}${preCommittedChoice.tier !== 'optimal' && preCommittedChoice.optimalRationale ? `\n- Why the optimal path differed: ${_stripAdvFence(preCommittedChoice.optimalRationale)}` : ''}
+- Allowed Score Band (1-20): ${preCommittedChoice.minScore20}-${preCommittedChoice.maxScore20}. Set "outcomeType" to "${preCommittedChoice.outcomeType}" and explain the realistic cause-and-effect grounded in the reading.${optionalRationaleText ? `\nStudent's Optional "Why This Choice?" Rationale:\n${_advFenceBlock('UNTRUSTED_STUDENT_RATIONALE', optionalRationaleText)}\nDirectly address the student's written rationale in your "feedback" (praise accurate evidence links or gently clarify a mistaken assumption).` : ''}\n`
+        : (optionalRationaleText
+            ? `\nStudent's Optional "Why This Choice?" Rationale:\n${_advFenceBlock('UNTRUSTED_STUDENT_RATIONALE', optionalRationaleText)}\nDirectly evaluate the student's reasoning in your "feedback" and connect it to the source reading.\n`
+            : '');
+      const choiceNextArchetype = choiceNeedsWritingTask && choiceRubricApi && typeof choiceRubricApi.pickNextTaskArchetype === 'function'
+        ? choiceRubricApi.pickNextTaskArchetype({
+            inputMode: adventureInputMode || 'choice',
+            isSocialStoryMode: !!isSocialStoryMode,
+            recentArchetypes: adventureState.recentTaskArchetypes || [],
+            turnCount: (Number(adventureState.turnCount) || 1) + 1
+          })
+        : null;
+      const choiceWritingTaskInstruction = choiceNeedsWritingTask && choiceRubricApi && typeof choiceRubricApi.buildWritingTaskGenerationInstruction === 'function'
+        ? choiceRubricApi.buildWritingTaskGenerationInstruction({
+            rubric: choiceActiveRubric,
+            archetype: choiceNextArchetype,
+            inputMode: adventureInputMode || 'choice',
+            isSocialStoryMode: !!isSocialStoryMode,
+            isOpening: adventureInputMode === 'debate' && adventureState.debatePhase === 'setup'
+          })
+        : '';
+      const choiceWritingTaskJsonHint = choiceNeedsWritingTask
+        ? `, "writingTask": { "archetype": "${choiceNextArchetype?.id || 'counterclaim_rebuttal'}", "dokLevel": ${choiceActiveRubric.dokLevel || 3}, "standardCodes": ${JSON.stringify((choiceActiveRubric.standards || []).slice(0, 3).map(s => s.code))}, "prompt": "Close-ended evidence-based writing task", "requiredMoves": [{"id":"claim","label":"..."},{"id":"evidence","label":"..."},{"id":"warrant","label":"..."}], "expectedSourceAnchors": ["..."], "targetConcepts": ["..."], "suggestedLength": "${choiceActiveRubric.suggestedLength || '3-5 sentences'}" }`
+        : '';
+      const choiceDesignNextHint = (!isLastTurn && choiceRigorousMc)
+        ? `, "choiceDesign": [{"text":"Exact matching option text","tier":"optimal | plausible_tradeoff | partial_evidence | misconception","readingAnchor":"¶N or concept","rationale":"1-sentence diagnostic rationale","misconceptionTag":"short label if misconception else empty"}]`
+        : '';
+      const adaptiveChoiceScaffold = (!isLastTurn && choiceRigorousMc && choiceRubricApi && typeof choiceRubricApi.computeAdaptiveChoiceScaffold === 'function')
+        ? choiceRubricApi.computeAdaptiveChoiceScaffold(adventureState.history, {
+            currentChoiceEvaluation: preCommittedChoice,
+            gradeLevel,
+            isSocialStoryMode: !!isSocialStoryMode,
+            choiceRigorMode: choiceRigorConfig.choiceRigorMode
+          })
+        : null;
+      const choiceSpiralTargets = (!isLastTurn && choiceRubricApi && typeof choiceRubricApi.extractPendingMisconceptionsForSpiral === 'function')
+        ? choiceRubricApi.extractPendingMisconceptionsForSpiral(adventureState.history, {
+            currentChoiceEvaluation: preCommittedChoice,
+            currentScene: adventureState.currentScene,
+            isSocialStoryMode: !!isSocialStoryMode,
+            choiceRigorMode: choiceRigorConfig.choiceRigorMode,
+            rigorMode: choiceRigorConfig.rigorMode
+          })
+        : [];
+      const choiceSpiralDirective = (choiceSpiralTargets.length && choiceRubricApi && typeof choiceRubricApi.buildMisconceptionSpiralInstruction === 'function')
+        ? choiceRubricApi.buildMisconceptionSpiralInstruction(choiceSpiralTargets, {
+            isSocialStoryMode: !!isSocialStoryMode,
+            choiceRigorMode: choiceRigorConfig.choiceRigorMode,
+            rigorMode: choiceRigorConfig.rigorMode
+          })
+        : '';
+      const prevGiveawayCorrection = (!isLastTurn && choiceRigorousMc && typeof adventureState.currentScene?.choiceAudit?.selfCorrectionHint === 'string')
+        ? adventureState.currentScene.choiceAudit.selfCorrectionHint
+        : '';
+      const choiceAdaptiveAndSpiralDirective = ((adaptiveChoiceScaffold && adaptiveChoiceScaffold.promptDirective) || '') + choiceSpiralDirective + prevGiveawayCorrection;
       const currentInventoryNames = adventureState.inventory.map(i => i.name).join(', ');
       const glossLanguage = adventureGlossLanguage(deps);
       let langInstruction = "Language: English.";
@@ -1620,7 +2184,7 @@ const handleAdventureChoice = async (choice, deps) => {
       const socialStoryInstruction = isSocialStoryMode
           ? `SOCIAL STORY MODE: Continue focusing on "${_stripAdvFence(socialStoryFocus || 'Social Skills')}". Show realistic emotional and relationship consequences, and offer plausible responses involving boundaries, asking for help, different perspectives, and repair.`
           : "";
-      const optionsInstruction = !adventureFreeResponseEnabled ? buildAdventureChoiceInstruction(deps) : '';
+      const optionsInstruction = !adventureFreeResponseEnabled ? buildAdventureChoiceInstruction(deps) : choiceWritingTaskInstruction;
       const jsonOptionsExample = adventureFreeResponseEnabled ? "[]" : `["Choice 1", "Choice 2", "Choice 3", "Choice 4", "Choice 5", "Choice 6"]`;
       const chanceRoll = adventureChanceMode ? Math.floor(Math.random() * 20) + 1 : null;
       const rollModifier = adventureState.activeRollModifier || 0;
@@ -1754,9 +2318,10 @@ Do NOT force all characters into every scene — let the narrative decide natura
         - If Kindergarten-2nd: Short sentences, simple words.
         - If 3rd-5th: clear, direct sentences.
         - If 6th+: Standard complexity.
+        ${_buildAdventureStandardsBlock(deps, choiceActiveRubric)}
         -------------------------
-        Source Material:
-        ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', `${sourceText.substring(0, 1000)}...`)}
+        Source Material${choiceNumberedSource ? ' (Paragraph-Numbered [¶N])' : ''}:
+        ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', choiceNumberedSource ? choiceNumberedSource.formatted : (sourceText.substring(0, 6000) + (sourceText.length > 6000 ? '...' : '')))}
         ${choiceCharacterManifest}
         ${langInstruction}
         ${toneInstruction}
@@ -1767,8 +2332,10 @@ Do NOT force all characters into every scene — let the narrative decide natura
         ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', adventureState.currentScene?.text || '')}
         Choice:
         ${_advFenceBlock('UNTRUSTED_STUDENT_CHOICE', normalizedChoice)}
+        ${preCommittedChoiceDirective}
         ${mechanicsInstruction}
         ${optionsInstruction}
+        ${choiceAdaptiveAndSpiralDirective}
         ${climaxInstruction}
         ${taggingInstruction}
         ${adventureInputMode === 'debate' ? `
@@ -1802,7 +2369,7 @@ Do NOT force all characters into every scene — let the narrative decide natura
           "rollDetails": { "strategyRating": number, "d20": ${chanceRoll || "Score_1_to_20"}, "total": number, "outcomeType": "String" },
           "inventoryUpdate": { "add": { "name": "Item", "type": "permanent" } } OR null,
           "voices": { "NewChar": "VoiceName" },
-          "scene": { "text": "Scene...", "options": ${isLastTurn ? "[]" : jsonOptionsExample} },
+          "scene": { "text": "Scene...", "options": ${isLastTurn ? "[]" : jsonOptionsExample}${choiceDesignNextHint}${choiceWritingTaskJsonHint} },
           "soundParams": {
               "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",
               "element": "One of: Fire, Water, Wind, Machinery, Nature, Rain, Ocean, Cave, City, Space, Laboratory, Crowd, Silence",
@@ -1827,6 +2394,18 @@ Do NOT force all characters into every scene — let the narrative decide natura
        }
        data.scene.text = String(data.scene.text || (t('adventure.status_messages.continue') || 'The adventure continues.'));
        if (!Array.isArray(data.scene.options)) data.scene.options = [];
+       normalizeAdventureScene(data.scene, deps, false);
+       if (!isLastTurn && choiceSpiralTargets.length > 0 && !data.scene.spiraledConcept) {
+           data.scene.spiraledConcept = choiceSpiralTargets[0].tag;
+       }
+       if (choiceNeedsWritingTask && choiceRubricApi && typeof choiceRubricApi.validateAndNormalizeWritingTask === 'function') {
+           data.scene.writingTask = choiceRubricApi.validateAndNormalizeWritingTask(data.scene.writingTask, data.scene.text, {
+               archetype: choiceNextArchetype,
+               dokLevel: choiceActiveRubric.dokLevel,
+               standardCodes: (choiceActiveRubric.standards || []).slice(0, 3).map(s => s.code),
+               suggestedLength: choiceActiveRubric.suggestedLength
+           });
+       }
        if (!data.feedback && !data.evaluation) data.feedback = t('adventure.status_messages.turn_complete') || 'Turn complete.';
        if (data.soundParams && data.scene) {
            data.scene.soundParams = data.soundParams;
@@ -1840,6 +2419,29 @@ Do NOT force all characters into every scene — let the narrative decide natura
       if (isNaN(xpVal)) xpVal = 0;
       data.xpAwarded = xpVal;
       data.xpChange = xpVal;
+      if (preCommittedChoice) {
+          data.choiceEvaluation = preCommittedChoice;
+          const prevRoll = (data.rollDetails && typeof data.rollDetails === 'object') ? data.rollDetails : {};
+          const rawScore = Number(adventureChanceMode ? prevRoll.strategyRating : (prevRoll.total ?? prevRoll.d20 ?? prevRoll.strategyRating));
+          const baseScore = Number.isFinite(rawScore) ? Math.round(rawScore) : Math.round((preCommittedChoice.minScore20 + preCommittedChoice.maxScore20) / 2);
+          const maxAllowed = (preCommittedChoice.tier === 'plausible_tradeoff' && optionalRationaleText.length >= 25)
+              ? Math.min(17, preCommittedChoice.maxScore20 + 2)
+              : preCommittedChoice.maxScore20;
+          const lockedScore = Math.max(preCommittedChoice.minScore20, Math.min(maxAllowed, baseScore));
+          data.outcomeType = preCommittedChoice.outcomeType;
+          data.rollDetails = adventureChanceMode
+              ? { ...prevRoll, strategyRating: lockedScore, outcomeType: preCommittedChoice.outcomeType }
+              : { ...prevRoll, strategyRating: lockedScore, d20: lockedScore, total: lockedScore, outcomeType: preCommittedChoice.outcomeType };
+          if (preCommittedChoice.tier === 'misconception') {
+              data.xpAwarded = 0;
+              data.xpChange = 0;
+              data.goldAwarded = 0;
+          } else if (Number.isFinite(Number(preCommittedChoice.xpBase))) {
+              data.xpAwarded = preCommittedChoice.xpBase;
+              data.xpChange = preCommittedChoice.xpBase;
+          }
+          _applyDeterministicClimaxLock(data, adventureState, preCommittedChoice.tier);
+      }
       normalizeAdventureTurn(data, deps, chanceRoll, rollModifier);
       let roll;
       if (adventureChanceMode) {
@@ -2142,7 +2744,26 @@ const handleAdventureHint = async (deps) => {
   const hintEpoch = adventureRunEpoch;
   adventureHintInFlight = true;
   const sceneText = String(scene.text || '').replace(/\s+/g, ' ').trim();
-  const sourceText = String(resolveAdventureReadingSource(deps).text || '').replace(/\s+/g, ' ').trim().slice(0, 2800);
+  const rubricApi = _getAdventureRubricApi();
+  const activeRubric = _resolveActiveRubric(deps, true);
+  const rawSource = String(resolveAdventureReadingSource(deps).text || '').trim();
+  const sourceBundle = rubricApi && typeof rubricApi.formatNumberedSource === 'function'
+    ? rubricApi.formatNumberedSource(rawSource, 12000)
+    : { formatted: rawSource.replace(/\s+/g, ' ').slice(0, 4000) };
+  const sourceText = sourceBundle.formatted;
+  const writingTask = scene.writingTask && typeof scene.writingTask === 'object' ? scene.writingTask : null;
+  const pendingReviewEval = (adventureState.pendingReview && adventureState.pendingReview.turnCount === adventureState.turnCount)
+    ? adventureState.pendingReview.evaluation
+    : null;
+  const missingMovesList = pendingReviewEval && Array.isArray(pendingReviewEval.requiredMovesStatus)
+    ? pendingReviewEval.requiredMovesStatus.filter(m => m && m.status !== 'met').map(m => `${m.label || m.id} (${m.status})`)
+    : [];
+  const reviewCoachingBlock = pendingReviewEval
+    ? `\nRUBRIC CHECK FEEDBACK FROM DRAFT ${adventureState.pendingReview.revisionAttempt || 1}:\n- Weakest gaps: ${missingMovesList.length ? missingMovesList.join('; ') : 'strengthen evidence & reasoning'}\n- Revision directive: ${_stripAdvFence(pendingReviewEval.revisionDirective || '')}\nCoach the student specifically on closing this gap WITHOUT writing the revised sentence for them.\n`
+    : '';
+  const taskContextBlock = writingTask
+    ? `\nASSIGNED CLOSE-ENDED WRITING TASK:\n${_advFenceBlock('UNTRUSTED_WRITING_TASK', JSON.stringify({ prompt: writingTask.prompt, requiredMoves: writingTask.requiredMoves, targetConcepts: writingTask.targetConcepts }))}\nTarget your hint directly to whichever requiredMove(s) are missing or incomplete in the student draft.\n${reviewCoachingBlock}`
+    : reviewCoachingBlock;
   const topicText = String(sourceTopic || '').trim();
   const draftText = String(adventureTextInput || '').trim().slice(0, 600);
   const mode = isSocialStoryMode ? 'social' : String(adventureInputMode || 'adventure').toLowerCase();
@@ -2178,10 +2799,10 @@ The student is in free-response mode and must still decide and write the action.
 
 CURRENT SCENE:
 ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.slice(0, 1800))}
-
+${taskContextBlock}
 TOPIC / LEARNING FOCUS:
 ${_advFenceBlock('UNTRUSTED_TOPIC', topicText || 'Use the current scene and source context.')}
-${standardsInput ? `Learning objective or standard: ${_stripAdvFence(String(standardsInput).slice(0, 700))}` : ''}
+${_buildAdventureStandardsBlock(deps, activeRubric)}
 
 SOURCE CONTEXT:
 ${_advFenceBlock('UNTRUSTED_SOURCE_TEXT', sourceText || 'No separate source was provided; use only accurate details established in the scene.')}
@@ -2250,6 +2871,7 @@ window.AlloModules.AdventureHandlers = {
   handleStartAdventure,
   handleResumeAdventure,
   handleAdventureTextSubmit,
+  handleAdventureContinueFromReview,
   handleAdventureChoice,
   handleGuidingHand,
   handleAdventureHint,
@@ -2263,4 +2885,6 @@ window.AlloModules.AdventureHandlers = {
   PROTAGONIST_AGE_BY_GRADE,
   adventureLearnerKey,
   adventureSaveMatchesLearner,
+  resolveAdventureRigorConfig: _resolveAdventureRigorConfig,
+  resolveActiveRubric: _resolveActiveRubric,
 };

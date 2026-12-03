@@ -53,7 +53,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -107,19 +107,20 @@
 
   function remember() {
     try {
+      var slimStages = (state.stages || []).filter(function (st) { return !st.importedPacket; }).map(function (st) {
+        return {
+          stageId: st.stageId || '',
+          source: st.source || '',
+          activity: st.activity || '',
+          starterId: st.starterId || '',
+          domain: st.domain || '',
+          label: st.label || '',
+          summary: st.summary || '',
+          maxItems: st.maxItems != null ? st.maxItems : 0,
+        };
+      });
       var slim = Object.assign({}, state, {
-        stages: (state.stages || []).map(function (st) {
-          return {
-            stageId: st.stageId || '',
-            source: st.source || '',
-            activity: st.activity || '',
-            starterId: st.starterId || '',
-            domain: st.domain || '',
-            label: st.label || '',
-            summary: st.summary || '',
-            maxItems: st.maxItems != null ? st.maxItems : 0,
-          };
-        }),
+        stages: slimStages.length >= builder.MIN_STAGES ? slimStages : stagesForArc(builder.STARTER_ARCS[0]),
       });
       localStorage.setItem(STORE_KEY, JSON.stringify(slim));
     } catch (_) {}
@@ -144,7 +145,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -177,7 +178,7 @@
       }
       if (typeof parsed.adaptiveScaffold === 'boolean') base.adaptiveScaffold = parsed.adaptiveScaffold;
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
@@ -220,14 +221,67 @@
     setText('step-1-problem', '');
   }
 
+  var stageFilterQuery = '';
+
+  function mountStageFilterInput() {
+    var sel = $('f-add-stage');
+    if (!sel || !sel.parentNode || $('pl-stage-filter')) return;
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = 'pl-stage-filter';
+    inp.maxLength = 50;
+    inp.autocomplete = 'off';
+    inp.placeholder = 'Filter ' + builder.STAGE_CATALOG.length + ' stages (e.g. circuits, civics, K-2, SEL)';
+    inp.setAttribute('aria-label', 'Filter stage catalog by skill, subject, or grade band');
+    var clearBtn = el('button', 'btn btn-text btn-small', 'Clear filter');
+    clearBtn.type = 'button';
+    clearBtn.id = 'pl-stage-filter-clear';
+    clearBtn.setAttribute('data-pl-filter-clear', '1');
+    clearBtn.hidden = true;
+    var note = el('span', 'hint', '');
+    note.id = 'pl-stage-filter-count';
+    note.setAttribute('role', 'status');
+    note.hidden = true;
+    inp.addEventListener('input', function () {
+      stageFilterQuery = String(inp.value || '').trim().toLowerCase();
+      drawAddStageSelect();
+    });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev && ev.key === 'Escape' && inp.value) {
+        ev.preventDefault();
+        inp.value = '';
+        stageFilterQuery = '';
+        drawAddStageSelect();
+      }
+    });
+    clearBtn.addEventListener('click', function () {
+      inp.value = '';
+      stageFilterQuery = '';
+      drawAddStageSelect();
+      try { inp.focus(); } catch (_) {}
+    });
+    sel.parentNode.insertBefore(inp, sel);
+    sel.parentNode.insertBefore(clearBtn, sel);
+    sel.parentNode.insertBefore(note, sel);
+  }
+
   function drawAddStageSelect() {
     var sel = $('f-add-stage');
     if (!sel) return;
+    mountStageFilterInput();
     var prev = sel.value;
     sel.textContent = '';
+    var q = stageFilterQuery;
+    var clearBtn = $('pl-stage-filter-clear');
+    if (clearBtn) clearBtn.hidden = !q;
+    var matched = builder.STAGE_CATALOG.filter(function (st) {
+      if (!q) return true;
+      var hay = [st.label, st.domain, st.gradeBand, st.summary, st.activity].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
     var groups = Object.create(null);
     var order = [];
-    builder.STAGE_CATALOG.forEach(function (st) {
+    matched.forEach(function (st) {
       var d = st.domain || 'Other';
       if (!groups[d]) { groups[d] = []; order.push(d); }
       groups[d].push(st);
@@ -243,14 +297,28 @@
       });
       sel.appendChild(og);
     });
-    if (prev && builder.stageById(prev)) sel.value = prev;
+    var countNote = $('pl-stage-filter-count');
+    if (countNote) {
+      if (!q) {
+        countNote.textContent = '';
+        countNote.hidden = true;
+      } else {
+        countNote.textContent = matched.length
+          ? ('Showing ' + matched.length + ' of ' + builder.STAGE_CATALOG.length + ' stages')
+          : 'No matching stages. Clear the filter to see all ' + builder.STAGE_CATALOG.length + '.';
+        countNote.hidden = false;
+      }
+    }
+    var addBtn = $('btn-add-stage');
+    if (addBtn) addBtn.disabled = !matched.length || (state && Array.isArray(state.stages) && state.stages.length >= builder.MAX_STAGES);
+    if (prev && matched.some(function (st) { return st.id === prev; })) sel.value = prev;
   }
 
   function drawBilingualPills() {
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
       var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
@@ -265,11 +333,13 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
   }
 
   function updateSupportsSummary() {
@@ -289,6 +359,8 @@
     setText('stage-count-note', count + ' of ' + builder.MAX_STAGES + ' stages in this unit (choose between ' + builder.MIN_STAGES + ' and ' + builder.MAX_STAGES + ').');
     var addBtn = $('btn-add-stage');
     if (addBtn) addBtn.disabled = count >= builder.MAX_STAGES;
+    var impBtn = $('btn-import-packet');
+    if (impBtn) impBtn.disabled = count >= builder.MAX_STAGES;
 
     var focusRefs = [];
     state.stages.forEach(function (st, idx) {
@@ -431,6 +503,7 @@
     $('f-adaptive').checked = !!state.adaptiveScaffold;
     drawBilingualPills();
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -868,7 +941,125 @@
     });
   }
 
+  var READ_ALOUD_SCRIPT_MAP = {
+    manipulatives: { file: 'packets_read_aloud_manipulatives.js', key: 'manipulatives', attr: 'data-ra-manip' },
+    stemLab: { file: 'packets_read_aloud_stem_lab.js', key: 'stem_lab', attr: 'data-ra-stem' },
+    lifeSkills: { file: 'packets_read_aloud_life_skills.js', key: 'life_skills', attr: 'data-ra-life' },
+  };
+  function isJsdomEnv() {
+    return typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''));
+  }
+  function ensureOptionalStageScripts(stages) {
+    if (isJsdomEnv()) return null;
+    var tasks = [];
+    var seen = Object.create(null);
+    (stages || []).forEach(function (st) {
+      var src = st && st.source;
+      var raSpec = READ_ALOUD_SCRIPT_MAP[src];
+      if (raSpec && !seen[raSpec.file]) {
+        seen[raSpec.file] = true;
+        var hasClips = function () { return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips[raSpec.key]); };
+        if (!hasClips()) tasks.push(loadLocalScript(raSpec.file, raSpec.attr, hasClips));
+      }
+      var blks = (st && Array.isArray(st.blocks) && st.blocks.length) ? st.blocks : (st && st.activity ? [{ activity: st.activity }] : []);
+      blks.forEach(function (b) {
+        var act = b && b.activity;
+        var actSrc = builder && typeof builder.describeActivity === 'function' && builder.describeActivity(act) ? builder.describeActivity(act).source : '';
+        if ((src === 'wordSounds' || actSrc === 'wordSounds') && !seen['word_sounds_core.js'] && !window.WS_CORE) {
+          seen['word_sounds_core.js'] = true;
+          tasks.push(loadLocalScript('word_sounds_core.js', 'data-allo-wscore', function () { return !!window.WS_CORE; }));
+        }
+        if ((src === 'aac' || act === 'aac_board') && !seen['packet_aac_builder.js'] && !window.AlloPacketAac) {
+          seen['packet_aac_builder.js'] = true;
+          tasks.push(loadLocalScript('packet_aac_builder.js', 'data-allo-aac', function () { return !!window.AlloPacketAac; }));
+        }
+      });
+    });
+    return tasks.length ? Promise.all(tasks) : null;
+  }
+
+  function formatPlaylistOutline(result) {
+    if (!result || !Array.isArray(result.stages)) return '';
+    var lines = [];
+    lines.push('AlloFlow Unit Playlist \u2014 ' + ((state && state.title) || result.title || 'Unit Playlist'));
+    lines.push('Summary: ' + result.stages.length + ' stages \u00b7 ' + result.itemCount + ' items \u00b7 ' + fileSize(result.bytes) + ' offline single file');
+    var domains = [];
+    result.stages.forEach(function (s) {
+      var d = s.domain || (builder && typeof builder.describeActivity === 'function' && builder.describeActivity(s.activity) && builder.describeActivity(s.activity).domain) || '';
+      if (d && domains.indexOf(d) < 0) domains.push(d);
+    });
+    if (domains.length) lines.push('Subjects: ' + domains.join(', '));
+    lines.push('');
+    lines.push('Stages:');
+    result.stages.forEach(function (s, idx) {
+      var d = s.domain || (builder && typeof builder.describeActivity === 'function' && builder.describeActivity(s.activity) && builder.describeActivity(s.activity).domain) || '';
+      lines.push((idx + 1) + '. ' + s.label + (d ? (' (' + d + ')') : ''));
+    });
+    lines.push('');
+    var langs = state && Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.join(', ').toUpperCase() : 'English only';
+    lines.push('Home languages: ' + langs + ' \u00b7 Mastery branching: ' + (state && state.adaptiveScaffold ? 'On' : 'Off') + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
+    lines.push('Runs offline with zero AI and zero network connections.');
+    return lines.join('\n');
+  }
+
+  function mountPlaylistOutlineCopy() {
+    var rows = $('summary-rows');
+    if (!rows || !rows.parentNode || $('pl-copy-outline')) return;
+    var wrap = el('p', 'row');
+    wrap.id = 'pl-copy-outline-row';
+    var btn = el('button', 'btn btn-text btn-small', 'Copy unit outline');
+    btn.type = 'button';
+    btn.id = 'pl-copy-outline';
+    btn.setAttribute('data-copy-playlist-outline', '1');
+    var said = el('span', 'hint', '');
+    said.id = 'pl-copy-outline-said';
+    said.setAttribute('role', 'status');
+    btn.addEventListener('click', function () {
+      var text = formatPlaylistOutline(built);
+      if (!text) return;
+      var onCopied = function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy unit outline'; }, 2000);
+        said.textContent = 'Copied unit outline to clipboard.';
+        announce('Copied unit outline to clipboard.');
+      };
+      var execFallback = function () {
+        try {
+          if (document.body && typeof document.execCommand === 'function') {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        said.textContent = 'Could not copy unit outline on this browser.';
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(said);
+    rows.parentNode.insertBefore(wrap, rows.nextSibling);
+  }
+
   function buildNow() {
+    var pending = ensureOptionalStageScripts(state && state.stages);
+    if (pending) {
+      $('making').hidden = false;
+      setText('making-line', 'Loading stage supports in this browser tab...');
+      pending.then(function () { buildNowSync(); }, function () { buildNowSync(); });
+      return;
+    }
+    buildNowSync();
+  }
+
+  function buildNowSync() {
     resetPreview();
     built = null;
     $('build-problem').hidden = true;
@@ -886,6 +1077,7 @@
       var qrKey = String(state.qrPublicKey || '').trim() || undefined;
       var result = builder.buildPlaylistPacket({
         loader: loader,
+        core: window.WS_CORE || undefined,
         arcId: state.arcId || undefined,
         title: String(state.title || '').trim() || 'Unit Learning Playlist',
         stages: state.stages,
@@ -903,8 +1095,30 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
+      var plActionsRow = $('save') && $('save').parentNode;
+      if (plActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        window.AlloPacketHandoff.renderReadinessBar(plActionsRow, {
+          bytes: result.bytes,
+          homeLanguages: state.homeLanguages,
+          stationMode: !!state.stationMode,
+          qrSealed: !!qrKey,
+          extra: result.stages.length + (result.stages.length === 1 ? ' stage' : ' stages'),
+        });
+      }
 
       setText('summary-facts', result.name + ' (' + fileSize(result.bytes) + ') \u2014 ' + result.stages.length + ' stages, ' + result.itemCount + ' items, offline single file.');
+      var meterParts = ['Size: ' + fileSize(result.bytes)];
+      if (result.bytes >= 10 * 1024 * 1024) {
+        meterParts.push('Over 10 MB — consider splitting into two files for slower classroom connections.');
+      }
+      if (result.itemCount > 16 && qrKey) {
+        meterParts.push('More than 16 items: Sealed QR fits compactly by omitting some right-answer wording; save JSON/CSV if you want full item text.');
+      } else if (result.itemCount > 16) {
+        meterParts.push('Best turned in by CSV or JSON results file (over 16 items).');
+      } else if (qrKey) {
+        meterParts.push('Fits cleanly in one Sealed QR code or CSV/JSON file.');
+      }
+      setText('playlist-meter', meterParts.join(' \u00b7 '));
       sizeWarning(result.bytes);
       setText('making-said', 'The file is ready: ' + result.name);
 
@@ -928,6 +1142,7 @@
       addRow('Station Mode', state.stationMode ? 'On (shared-device reset)' : 'Off');
       addRow('Sealed QR', qrKey ? 'Enabled' : 'Off');
       addRow('Network access', 'None (connect-src none)');
+      mountPlaylistOutlineCopy();
 
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         previewUrl = URL.createObjectURL(new Blob([result.html], { type: 'text/html;charset=utf-8' }));
@@ -1104,7 +1319,7 @@
     }
     if (typeof draft.adaptiveScaffold === 'boolean') state.adaptiveScaffold = draft.adaptiveScaffold;
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
     } else {
       state.homeLanguages = [];
     }
@@ -1156,11 +1371,53 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function importStageBytes(bytes, fileName, fromHandoff) {
+    if (!builder || typeof builder.importPacketAsStage !== 'function') return;
+    if (state.stages.length >= builder.MAX_STAGES) {
+      setText('import-stage-said', 'This playlist already has ' + builder.MAX_STAGES + ' stages. Remove one before adding another packet.');
+      return;
+    }
+    var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var res = builder.importPacketAsStage(u8, { verifyCore: verifyCore });
+    if (!res.ok) {
+      setText('import-stage-said', res.why || 'Could not add that file as a playlist stage.');
+      if (fromHandoff) showReopenNote(res.why || 'Could not add that file as a playlist stage.', [], null);
+      return;
+    }
+    state.stages.push(res.stage);
+    state.arcId = '';
+    remember();
+    gotoStep(2, false);
+    var addedIdx = state.stages.length - 1;
+    drawStageList({ idx: addedIdx, role: 'label' });
+    var note = 'Added "' + res.stage.label + '" (' + (fileName || 'packet.html') + ') as Stage ' + state.stages.length + '.';
+    setText('import-stage-said', note);
+    if (fromHandoff) showReopenNote(note, [], null);
+    announce(note);
+  }
+
+  function handleImportStageFile(file) {
+    if (!file) return;
+    if (file.size > MAX_REOPEN_BYTES) {
+      setText('import-stage-said', 'That file is larger than 60 MB.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { importStageBytes(new Uint8Array(reader.result), file.name, false); };
+    reader.onerror = function () { setText('import-stage-said', 'This browser could not read that file.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
     if (!handoff) return;
     var h = window.location.hash;
-    if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+    if (h === (handoff.PLAYLIST_HASH || '#add-playlist-stage') && typeof handoff.takePlaylistStage === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takePlaylistStage().then(function (file) {
+        if (file && file.bytes) importStageBytes(file.bytes, file.name, true);
+      }, function () {});
+    } else if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
       handoff.takeDraft().then(function (draft) {
         if (draft) applyDraft(draft);
@@ -1186,6 +1443,23 @@
       drawStageList({ idx: addedIdx, role: 'label' });
       announce('Added stage ' + entry.label + '.');
     });
+    if ($('btn-import-packet') && $('f-import-packet')) {
+      $('btn-import-packet').addEventListener('click', function () { $('f-import-packet').click(); });
+      $('f-import-packet').addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) handleImportStageFile(e.target.files[0]);
+        e.target.value = '';
+      });
+    }
+    var stageListEl = $('stage-list');
+    if (stageListEl) {
+      stageListEl.addEventListener('dragover', function (e) { e.preventDefault(); });
+      stageListEl.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          e.preventDefault();
+          handleImportStageFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
 
     $('f-adaptive').addEventListener('change', function (e) { state.adaptiveScaffold = !!e.target.checked; remember(); updateSupportsSummary(); });
     $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); });

@@ -93,6 +93,16 @@ const _STUDENT_JOIN_PANEL_A11Y_CSS = `
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
 }
+.theme-contrast [data-student-join-panel="true"] :focus-visible,
+[data-student-join-panel="true"][data-reading-theme="highContrast"] :focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+[data-student-join-panel="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) {
+  background-color: var(--allo-rt-bg, #ffffff) !important;
+  color: var(--allo-rt-ink, #0f172a) !important;
+  border-color: var(--allo-rt-border, #cbd5e1) !important;
+}
 @media (forced-colors: active) {
   [data-student-join-panel="true"] :focus-visible {
     outline: 2px solid Highlight !important;
@@ -188,11 +198,114 @@ function StudentJoinPanel({
   const tx = (key, fallback) => {
     try {
       const value = typeof t === 'function' ? t(key) : '';
-      return value && value !== key ? value : fallback;
+      return typeof value === 'string' && value && value !== key ? value : fallback;
     } catch (_) {
       return fallback;
     }
   };
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const panelRef = React.useRef(null);
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [isSpeakingJoin, setIsSpeakingJoin] = React.useState(false);
+  const speakingJoinRef = React.useRef(false);
+  const spokeJoinSynthRef = React.useRef(false);
+  const isJoinGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {}
+    return false;
+  };
+  const canSpeakJoin = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  const stopJoinSpeech = () => {
+    speakingJoinRef.current = false;
+    setIsSpeakingJoin(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    if (spokeJoinSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      spokeJoinSynthRef.current = false;
+    }
+  };
+  const toggleJoinSpeech = () => {
+    if (speakingJoinRef.current) { stopJoinSpeech(); return; }
+    if (isJoinGlobalMuted()) { stopJoinSpeech(); return; }
+    const spoken = [
+      tx('session.join_panel_title', 'Join Class Session') + '.',
+      tx('session.join_instructions', 'Enter your 5-character class code.'),
+    ].filter(Boolean).join(' ');
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        speakingJoinRef.current = true;
+        setIsSpeakingJoin(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+          if (speakingJoinRef.current) { speakingJoinRef.current = false; setIsSpeakingJoin(false); }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(spoken);
+        speakingJoinRef.current = true;
+        spokeJoinSynthRef.current = true;
+        setIsSpeakingJoin(true);
+        utter.onend = () => { spokeJoinSynthRef.current = false; speakingJoinRef.current = false; setIsSpeakingJoin(false); };
+        utter.onerror = () => { spokeJoinSynthRef.current = false; speakingJoinRef.current = false; setIsSpeakingJoin(false); };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { spokeJoinSynthRef.current = false; speakingJoinRef.current = false; setIsSpeakingJoin(false); }
+  };
+  React.useEffect(() => {
+    if (!isJoinPanelExpanded && (speakingJoinRef.current || spokeJoinSynthRef.current)) stopJoinSpeech();
+  }, [isJoinPanelExpanded]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => { if (isJoinGlobalMuted() && speakingJoinRef.current) stopJoinSpeech(); };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
+        speakingJoinRef.current = false;
+        setIsSpeakingJoin(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      if (speakingJoinRef.current || spokeJoinSynthRef.current) stopJoinSpeech();
+    };
+  }, []);
   const clearJoinCode = () => {
     setJoinCodeInput('');
     if (codeInputRef.current && typeof codeInputRef.current.focus === 'function') {
@@ -202,44 +315,69 @@ function StudentJoinPanel({
 
   return (
     <div
+      ref={panelRef}
       data-student-join-panel="true"
+      data-help-key="student_join_panel"
+      data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
       className={cx(styles.panel, 'rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none', isJoinPanelExpanded ? 'p-6' : 'p-2')}
       role="region"
       aria-labelledby={isJoinPanelExpanded ? titleId : collapsedTitleId}
     >
       {isJoinPanelExpanded ? (
         <div className="text-center relative">
-          <button
-            type="button"
-            aria-label={t('common.minimize')}
-            onClick={handleSetIsJoinPanelExpandedToFalse}
-            className={cx('absolute -top-2 -right-2 min-w-11 min-h-11 inline-flex items-center justify-center p-2 transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
-            title={t('common.minimize')}
-          >
-            <Minimize size={16} aria-hidden="true" />
-          </button>
+          <div className="flex items-center justify-end gap-1 mb-1">
+            {rsReady && (
+              <button
+                type="button"
+                data-student-join-reading-settings="true"
+                aria-haspopup="dialog"
+                aria-label={tx('reading_settings.title', 'Reading & Display Settings')}
+                title={tx('reading_settings.title', 'Reading & Display Settings')}
+                onClick={(e) => {
+                  const opts = { opener: e.currentTarget, container: panelRef.current, t };
+                  if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                  else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                }}
+                className={cx('min-w-11 min-h-11 inline-flex items-center justify-center px-2 text-xs font-black transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
+              >
+                <span aria-hidden="true">Aa</span>
+              </button>
+            )}
+            {canSpeakJoin && (
+              <button
+                type="button"
+                data-student-join-listen="true"
+                aria-pressed={isSpeakingJoin}
+                aria-label={isSpeakingJoin ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen')}
+                title={isSpeakingJoin ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen')}
+                onClick={toggleJoinSpeech}
+                className={cx('min-w-11 min-h-11 inline-flex items-center justify-center px-2 text-xs font-bold transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
+              >
+                <span aria-hidden="true">{isSpeakingJoin ? '⏹' : '🔊'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={t('common.minimize')}
+              onClick={handleSetIsJoinPanelExpandedToFalse}
+              className={cx('min-w-11 min-h-11 inline-flex items-center justify-center p-2 transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
+              title={t('common.minimize')}
+            >
+              <Minimize size={16} aria-hidden="true" />
+            </button>
+          </div>
           <div className={cx('w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4', styles.icon)} aria-hidden="true">
             <Wifi size={32} />
           </div>
           <h2 id={titleId} className={cx('text-xl font-black mb-2 tracking-tight', styles.title)}>{t('session.join_panel_title')}</h2>
-          <p id={instructionsId} className={cx('text-sm mb-6 font-medium', styles.text)}>{t('session.join_instructions')}</p>
+          <p id={instructionsId} className={cx('text-sm mb-6 font-medium', styles.text)}>{bt(t('session.join_instructions'))}</p>
           <form className="flex flex-col gap-3 max-w-xs mx-auto" onSubmit={handleJoinSubmit} aria-describedby={instructionsId}>
-            <div className="text-left">
-              <label htmlFor={hostInputId} className={cx('block text-xs font-bold mb-1 uppercase tracking-wider', styles.muted)}>{t('session.host_id_optional')}</label>
-              <input
-                id={hostInputId}
-                type="text"
-                value={joinAppIdInput}
-                onChange={(e) => setJoinAppIdInput(e.target.value)}
-                placeholder={`${t('session.default_prefix') || 'Default:'} ${appId}`}
-                className={cx('w-full text-xs border rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 font-mono mb-2', styles.input)}
-              />
-            </div>
             <label htmlFor={codeInputId} className="sr-only">{t('common.enter_join_code_input')}</label>
             <div className="relative">
               <input
                 ref={codeInputRef}
                 id={codeInputId}
+                data-help-key="student_join_code_input"
                 aria-label={t('common.enter_join_code_input')}
                 aria-describedby={instructionsId}
                 type="text"
@@ -260,7 +398,7 @@ function StudentJoinPanel({
                 maxLength={12}
                 autoComplete="one-time-code"
                 inputMode="text"
-                className={cx('w-full text-center font-mono font-black text-3xl tracking-[0.5em] border-2 rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-4 uppercase transition-all motion-reduce:transition-none', styles.input)}
+                className={cx('w-full min-h-11 text-center font-mono font-black text-3xl tracking-[0.35em] sm:tracking-[0.5em] border-2 rounded-2xl py-4 px-12 focus-visible:outline-none focus-visible:ring-4 uppercase transition-all motion-reduce:transition-none', styles.input)}
               />
               {cleanJoinCode.length > 0 && !isSubmitting && (
                 <button
@@ -298,6 +436,22 @@ function StudentJoinPanel({
             >
               {isSubmitting ? tx('session.joining', 'Joining…') : t('session.join_action')} <ArrowRight size={20} aria-hidden="true"/>
             </button>
+            <details data-help-key="student_join_host_id" className="text-left mt-1 rounded-xl">
+              <summary className={cx('min-h-11 inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold px-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}>
+                {tx('session.advanced_host_options', 'Advanced: Custom class server')}
+              </summary>
+              <div className="pt-2">
+                <label htmlFor={hostInputId} className={cx('block text-xs font-bold mb-1 uppercase tracking-wider', styles.muted)}>{t('session.host_id_optional')}</label>
+                <input
+                  id={hostInputId}
+                  type="text"
+                  value={joinAppIdInput}
+                  onChange={(e) => setJoinAppIdInput(e.target.value)}
+                  placeholder={`${t('session.default_prefix') || 'Default:'} ${appId}`}
+                  className={cx('w-full min-h-11 text-xs border rounded-xl px-3 py-2 focus-visible:outline-none focus-visible:ring-2 font-mono', styles.input)}
+                />
+              </div>
+            </details>
           </form>
         </div>
       ) : (
@@ -313,7 +467,7 @@ function StudentJoinPanel({
             </div>
             <div className="text-left">
               <span id={collapsedTitleId} className={cx('block font-bold text-sm', styles.title)}>{t('session.join')}</span>
-              <span className={cx('block text-xs', styles.text)}>{t('session.sync_desc')}</span>
+              <span className={cx('block text-xs', styles.text)}>{bt(t('session.sync_desc'))}</span>
             </div>
           </div>
           <div className={cx('p-2 rounded-full opacity-75 group-hover:opacity-100 group-focus:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none shadow-sm', styles.arrow)} aria-hidden="true">

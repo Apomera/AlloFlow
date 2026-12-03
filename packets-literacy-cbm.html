@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Literacy CBM Checks (ORF, NWF, LNF, RAN)</title>
+<meta name="description" content="Print 1-minute literacy fluency sheets (ORF, NWF, LNF, RAN), score live on screen with a 60-second timer, and open signed results in Add up results. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<script src="packets-page.js" defer></script>
+<script src="psychometric_literacy_probes.js" defer></script>
+<script src="psychometric_probes.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packet_check_builder.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets-literacy-cbm.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>Switch maker</summary>
+      <nav aria-label="Other Packets tools">
+        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
+        <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
+        <a href="packets-literacy-cbm.html" aria-current="page">Literacy CBM Checks</a>
+        <a href="packets-vocab.html">Vocabulary</a>
+        <a href="packets-math-practice.html">Math Fact Practice</a>
+        <a href="packets-check.html">Math Check</a>
+        <a href="packets-read-along.html">Read-Along</a>
+        <a href="packets-symbol-runner.html">Symbol Runner</a>
+        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
+        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+        <a href="packets-maze.html">Maze Reading</a>
+        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+        <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
+        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+        <a href="packets-aac.html">AAC Boards</a>
+        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
+        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
+        <a href="packets-playlist.html">Unit Playlists</a>
+        <a href="packets-packs.html">Starter Pack Library</a>
+        <a href="packets-compile.html">Compile Activity</a>
+        <a href="packets-present-export.html">Present &amp; print</a>
+        <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you choose or score leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every examiner sheet, Word document (.docx), live timer score, and JSON result file is built right inside your browser tab.</li>
+      <li>This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
+      <li>There are no cookies and nothing to sign in to. Student names, scores, and miscues stay in this tab only until you download a file or send them locally to Add up results.</li>
+      <li>This page loads thirteen files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-make.css</code>), nine scripts, and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+      <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1>Literacy CBM checks (ORF, NWF, LNF, RAN)</h1>
+    <p class="scope">Print a monochrome student page and teacher scoring sheet, or score live on screen with a 60-second timer and miscue tallies. Informal progress checks, not a standardized test.</p>
+
+    <noscript><p class="note note-problem">This page needs JavaScript to build examiner sheets and run the live timer. Nothing is sent anywhere.</p></noscript>
+
+    <div id="load-problem" class="sheet" hidden>
+      <p class="count-line">The page could not load all of its parts.</p>
+      <p class="sheet-intro" id="load-problem-text">Check the connection, then load the page again.</p>
+      <p class="actions"><a class="btn btn-primary" href="packets-literacy-cbm.html">Load the page again</a></p>
+    </div>
+
+    <div id="cbm-workspace">
+      <section class="sheet" aria-labelledby="cbm-step-1-title">
+        <p class="kicker">Step 1 of 3</p>
+        <h2 id="cbm-step-1-title">Pick a measure, version, and print sheet</h2>
+        <p class="hint">Compare a student with their own earlier scores gathered the same way. These checks share names with published measures, but their scores are not on the same scale.</p>
+
+        <div class="starter-row block">
+          <label for="f-lit-kind">Measure</label>
+          <select id="f-lit-kind">
+            <option value="ORF" selected>Oral Reading Fluency (ORF — WCPM)</option>
+            <option value="NWF">Nonsense Word Fluency (NWF — CLS / WWR)</option>
+            <option value="LNF">Letter Naming Fluency (LNF — LPM)</option>
+            <option value="RAN">Rapid Automatized Naming (RAN — items/min)</option>
+          </select>
+          <label for="f-lit-grade">Grade</label>
+          <select id="f-lit-grade"></select>
+          <label for="f-lit-form">Version</label>
+          <select id="f-lit-form"></select>
+          <label for="f-lit-page-size">Page size</label>
+          <select id="f-lit-page-size">
+            <option value="letter" selected>US Letter</option>
+            <option value="a4">A4</option>
+          </select>
+          <label for="f-lit-font">Print font</label>
+          <select id="f-lit-font">
+            <option value="arial" selected>Arial (Default)</option>
+            <option value="lexend">Lexend</option>
+            <option value="atkinson">Atkinson Hyperlegible</option>
+            <option value="opendyslexic">OpenDyslexic</option>
+            <option value="andika">Andika</option>
+          </select>
+        </div>
+
+        <p id="lit-cbm-info" class="result-sub" role="status"></p>
+        <p class="row batch-row">
+          <button type="button" class="btn btn-primary" id="lit-cbm-download">Download printable examiner sheet (.html)</button>
+          <button type="button" class="btn" id="lit-cbm-download-docx" hidden>Download Examiner Sheet (.docx)</button>
+        </p>
+      </section>
+
+      <section class="sheet" aria-labelledby="cbm-step-2-title">
+        <p class="kicker">Step 2 of 3</p>
+        <h2 id="cbm-step-2-title">Live examiner tap-to-score companion</h2>
+        <div class="quick" id="lit-cbm-timer-bar">
+          <p id="lit-cbm-timer-display" class="result-line" role="timer" aria-live="off">01:00</p>
+          <p id="lit-cbm-timer-hint" class="hint">Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.</p>
+          <div class="ws-ie-toolbar">
+            <button type="button" class="btn btn-small btn-primary" id="lit-cbm-timer-start">Start</button>
+            <button type="button" class="btn btn-small" id="lit-cbm-timer-pause" disabled>Pause</button>
+            <button type="button" class="btn btn-small" id="lit-cbm-timer-reset">Reset</button>
+            <button type="button" class="btn btn-small" id="lit-cbm-timer-stop-mark">Stop &amp; Record Last Item</button>
+            <button type="button" class="btn btn-small" id="lit-cbm-undo" disabled>Undo last tap</button>
+            <label class="radio"><input type="checkbox" id="f-lit-mute"> <span>Mute timer chime</span></label>
+          </div>
+          <p id="lit-cbm-timer-alert" class="note note-problem" role="alert" aria-live="assertive" hidden></p>
+          <p id="lit-cbm-hesitation" class="hint" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="ws-ie-toolbar" id="lit-cbm-mode-bar" role="group" aria-label="Tap scoring mode"></div>
+        <div id="lit-cbm-live-grid" class="block" role="group" aria-label="Interactive examiner stimulus items"></div>
+        <p id="lit-cbm-live-summary" class="note" role="status"></p>
+      </section>
+
+      <section class="sheet" aria-labelledby="cbm-step-3-title">
+        <p class="kicker">Step 3 of 3</p>
+        <h2 id="cbm-step-3-title">Save or send score to Add up results</h2>
+        <p class="hint">Live taps fill these fields automatically, or type counts from a paper sheet directly.</p>
+        <div class="group-fields block">
+          <div class="field">
+            <label for="f-lit-learner">Student code name</label>
+            <input type="text" id="f-lit-learner" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. BlueHeron7">
+          </div>
+          <div class="field">
+            <label for="f-lit-examiner">Examiner (optional)</label>
+            <input type="text" id="f-lit-examiner" maxlength="60" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-lit-date">Session date (optional)</label>
+            <input type="date" id="f-lit-date">
+          </div>
+          <div class="field">
+            <label for="f-lit-attempted">Total attempted</label>
+            <input type="number" id="f-lit-attempted" min="0" max="500" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-errors">Total errors</label>
+            <input type="number" id="f-lit-errors" min="0" max="500" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-seconds">Elapsed seconds</label>
+            <input type="number" id="f-lit-seconds" min="1" max="600" step="1" value="60">
+          </div>
+          <div class="field">
+            <label for="f-lit-sub">Substitutions</label>
+            <input type="number" id="f-lit-sub" min="0" max="200" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-om">Omissions</label>
+            <input type="number" id="f-lit-om" min="0" max="200" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-ins">Insertions</label>
+            <input type="number" id="f-lit-ins" min="0" max="200" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-sc">Self-corrections</label>
+            <input type="number" id="f-lit-sc" min="0" max="200" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="f-lit-told">Told (3s hesitation)</label>
+            <input type="number" id="f-lit-told" min="0" max="200" step="1" value="0">
+          </div>
+        </div>
+        <p id="lit-cbm-score-preview" class="result-sub" role="status"></p>
+        <p class="row batch-row">
+          <button type="button" class="btn btn-primary" id="lit-cbm-export-json">Export Scored Result (.json)</button>
+          <button type="button" class="btn" id="lit-cbm-open-results">Open in Add up results</button>
+          <button type="button" class="btn" id="lit-cbm-followup">Make Read-Along practice</button>
+        </p>
+        <p id="lit-cbm-problem" class="actions-note" role="alert"></p>
+      </section>
+    </div>
+
+    <details class="about" id="about-page">
+      <summary>About this page</summary>
+      <div class="about-body">
+        <h2 id="keeps-title">What this page keeps</h2>
+        <p>Nothing on this page is stored after you close the tab. Student names, scores, and miscues stay in tab memory only until you download a JSON result file or press Open in Add up results.</p>
+        <h2 id="sources-title">Where the forms come from</h2>
+        <ul>
+          <li>ORF passages (Kindergarten to Grade 8, Forms A, B, and C) and NWF, LNF, and RAN stimulus sheets come from the offline open-source probe banks bundled with this site.</li>
+          <li>NWF forms use unique, classroom-screened decodable pseudowords (CVC in Kindergarten, CCVC in Grade 1) scored by Correct Letter Sounds (CLS) and Whole Words Read (WWR).</li>
+          <li>Each exported JSON result carries a SHA-256 check value and opens directly in <a href="packets-results.html">Add up results</a>.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-literacy-cbm">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

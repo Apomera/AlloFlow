@@ -1487,6 +1487,35 @@ const useHostTheme = () => {
   return hostTheme;
 };
 
+const readSfReadingTheme = () => {
+  try {
+    if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+      const rt = window.__alloReadingSettings.get()?.readingTheme;
+      if (typeof rt === 'string' && rt && rt !== 'default') return rt;
+    }
+    if (typeof document !== 'undefined') {
+      const el = document.querySelector('[data-reading-theme]');
+      const attr = el && el.getAttribute('data-reading-theme');
+      if (attr && attr !== 'default') return attr;
+    }
+  } catch (_) {}
+  return '';
+};
+const useSfReadingTheme = () => {
+  const [rt, setRt] = useState(readSfReadingTheme);
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const sync = (e) => {
+      const d = e && e.detail && typeof e.detail.readingTheme === 'string' ? e.detail.readingTheme : readSfReadingTheme();
+      setRt(d && d !== 'default' ? d : '');
+    };
+    sync();
+    window.addEventListener('alloflow:reading-settings-changed', sync);
+    return () => window.removeEventListener('alloflow:reading-settings-changed', sync);
+  }, []);
+  return rt;
+};
+
 const LAYOUT_MODES = {
   'prose': { get label() { return _alloE2T("story_forge.ui.prose", "Prose"); }, emoji: '📄', get desc() { return _alloE2T("story_forge.ui.traditional_paragraph_layout", "Traditional paragraph layout"); }, writeBg: 'bg-white', writeBorder: 'border-slate-200', accent: 'rose' },
   'comic': { get label() { return _alloE2T("story_forge.ui.comic", "Comic"); }, emoji: '💬', get desc() { return _alloE2T("story_forge.ui.panel_grid_with_speech_bubbles", "Panel grid with speech bubbles"); }, writeBg: 'bg-slate-50', writeBorder: 'border-slate-800', accent: 'blue' },
@@ -2428,8 +2457,104 @@ const StoryForge = React.memo(({
   codename,             // Student codename (e.g., "Bright Tiger") — used instead of real name
   onAnalyzeFluency,     // Optional: (audioBase64, mimeType, referenceText) => Promise<result> — ORF analysis
 }) => { if (typeof tFunc === 'function') _alloE2PropT = tFunc; 
-  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
-  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const _sfBionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = _sfBionicHookRef.current();
+  const bt = (text) => {
+    if (!bionicOn || typeof text !== 'string' || typeof window === 'undefined' || typeof window.__alloBionicReact !== 'function') return text;
+    const activeLang = typeof langLabel === 'string' && langLabel ? langLabel : 'English';
+    return window.__alloBionicReact(text, { lang: activeLang });
+  };
+  const sfReadingTheme = useSfReadingTheme();
+  const _sfCanOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [sfRsReady, setSfRsReady] = useState(_sfCanOpenReadingSettings);
+  const [sfSpeakingKey, setSfSpeakingKey] = useState('');
+  const sfSpeakingKeyRef = useRef('');
+  const sfSpokeSynthRef = useRef(false);
+  const sfStopQuickReadAloud = () => {
+    sfSpeakingKeyRef.current = '';
+    setSfSpeakingKey('');
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
+        window.AlloSpeechPlayer.stop();
+      }
+    } catch (_) {}
+    if (sfSpokeSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      sfSpokeSynthRef.current = false;
+    }
+  };
+  const sfCanQuickSpeak = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  const sfToggleQuickReadAloud = (key, text) => {
+    if (sfSpeakingKeyRef.current === key) {
+      sfStopQuickReadAloud();
+      return;
+    }
+    sfStopQuickReadAloud();
+    const muted = typeof window !== 'undefined' && (window.__alloMuted === true || window._alloGlobalMute === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()));
+    if (muted) return;
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const targetLang = typeof langLabel === 'string' && langLabel ? langLabel : 'English';
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        sfSpeakingKeyRef.current = key;
+        setSfSpeakingKey(key);
+        Promise.resolve(window.AlloSpeechPlayer.speak(clean, { language: targetLang })).catch(() => {
+          if (sfSpeakingKeyRef.current === key) { sfSpeakingKeyRef.current = ''; setSfSpeakingKey(''); }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(clean);
+        if (typeof langBcp47 === 'string' && langBcp47) utter.lang = langBcp47;
+        sfSpeakingKeyRef.current = key;
+        sfSpokeSynthRef.current = true;
+        setSfSpeakingKey(key);
+        utter.onend = () => { sfSpokeSynthRef.current = false; if (sfSpeakingKeyRef.current === key) { sfSpeakingKeyRef.current = ''; setSfSpeakingKey(''); } };
+        utter.onerror = () => { sfSpokeSynthRef.current = false; if (sfSpeakingKeyRef.current === key) { sfSpeakingKeyRef.current = ''; setSfSpeakingKey(''); } };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { sfSpokeSynthRef.current = false; sfSpeakingKeyRef.current = ''; setSfSpeakingKey(''); }
+  };
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncRs = () => setSfRsReady(_sfCanOpenReadingSettings());
+    const onMute = () => {
+      const muted = window.__alloMuted === true || window._alloGlobalMute === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted());
+      if (muted) {
+        sfStopQuickReadAloud();
+        try { audioRef.current?.pause(); } catch (_) {}
+      }
+    };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (!d) return;
+      if (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped') {
+        sfSpeakingKeyRef.current = '';
+        setSfSpeakingKey('');
+      }
+    };
+    syncRs();
+    window.addEventListener('alloflow:module-registry-changed', syncRs);
+    window.addEventListener('alloflow:reading-settings-changed', syncRs);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      window.removeEventListener('alloflow:module-registry-changed', syncRs);
+      window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+    };
+  }, []);
   // ── Safe translate ──
   // Left FAITHFUL on purpose: the host t() returns undefined on a miss, and
   // several call sites here rely on that with `t('k') || 'English fallback'`.
@@ -4036,10 +4161,27 @@ const StoryForge = React.memo(({
         revoke(seg.aiAudioUrl);
         if (Array.isArray(seg.sentenceAudios)) seg.sentenceAudios.forEach(revoke);
       });
+      try { audioRef.current?.pause(); } catch (_) {}
+      try { sfStopQuickReadAloud(); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       try { storyNarrationAbortRef.current?.abort(); } catch (_) {}
       try { storyAudioStoreRef.current?.clear?.(); } catch (_) {}
     };
   }, []);
+
+  // Stop active audio, narration, dictation, recording, and device TTS immediately when StoryForge closes
+  useEffect(() => {
+    if (isOpen) return;
+    try { audioRef.current?.pause(); } catch (_) {}
+    setPlaybackIdx(-1);
+    setSentenceIdx(0);
+    sfStopQuickReadAloud();
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    try { storyNarrationAbortRef.current?.abort(); } catch (_) {}
+    try { if (dictationRef.current?.isDictating) dictationRef.current.stopDictation(); } catch (_) {}
+    try { if (recorderRef.current?.isRecording) recorderRef.current.stopRecording(); } catch (_) {}
+    try { fluencyRecorderRef.current?.stream?.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+  }, [isOpen]);
 
   // ── Dictation ──
   const langLabel = language === 'other' ? customLanguage : (LANG_OPTIONS.find(l => l.code === language)?.label || 'English');
@@ -4427,6 +4569,7 @@ const StoryForge = React.memo(({
     }, 0);
     const onKeyDown = (e) => {
       if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229) return;
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== root) return;
       if (e.key !== 'Tab') return;
@@ -8738,7 +8881,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
   // phase headings (text-slate-800, directly on the canvas) were dark-on-dark. Light ('default')
   // now gets a soft slate-100 canvas; dark/contrast keep the dark canvas (host remap handles text).
   return (
-    <div ref={modalRootRef} tabIndex={-1} className={`sf-modal-root theme-${hostTheme} fixed inset-0 z-[200] ${hostTheme === 'default' ? 'bg-slate-100/95' : 'bg-slate-900/95'} backdrop-blur-sm flex flex-col ${animClass}`} role="dialog" aria-modal="true" aria-label={t("a11y.story_forge_studio")}>
+    <div ref={modalRootRef} tabIndex={-1} data-reading-theme={sfReadingTheme || undefined} data-help-key="story_forge_studio" className={`sf-modal-root theme-${hostTheme} fixed inset-0 z-[200] ${hostTheme === 'default' ? 'bg-slate-100/95' : 'bg-slate-900/95'} backdrop-blur-sm flex flex-col ${animClass}`} role="dialog" aria-modal="true" aria-label={t("a11y.story_forge_studio")}>
       <div className="allo-docsuite" style={{ display: 'contents' }}>
       {/* Hidden audio element for playback */}
       <audio ref={audioRef} onEnded={handleAudioEnded} onError={handleAudioPlaybackError} className="hidden" />
@@ -8754,7 +8897,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
       <style>{`
         .sf-mobile-workflow{display:none}
         .sf-project-header{position:relative;z-index:60}.sf-project-menu-panel{z-index:260;max-height:calc(100dvh - 6rem);overflow-y:auto;overscroll-behavior:contain}
-        .sf-modal-root .sf-focus-jump{width:44px;height:44px;flex-shrink:0}
+        .sf-modal-root .sf-focus-jump{min-width:44px;min-height:44px;flex-shrink:0}
         [data-sf-focus-navigation]>button{min-height:44px;max-width:45%}
         @media(max-width:639px){.sf-project-header [data-sf-project-menu]{position:static}.sf-project-menu-panel{right:12px;top:100%;width:calc(100vw - 24px)}.sf-focus-summary{order:3;width:100%}.sf-focus-jumps{max-width:100%}}
         .sf-modal-root.theme-dark .sf-undo-notice{background:#172554;color:#e0e7ff;border-color:#6366f1}
@@ -8770,7 +8913,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
           .sf-project-health[data-expanded="true"]{padding-top:8px;max-height:25vh;overflow:auto}
           .sf-step-guide{padding:6px 12px}
           .sf-step-guide h2,.sf-step-guide p,.sf-step-guide .sf-step-kicker{display:none}
-          .sf-step-guide #sf-phase-requirements{padding:6px 8px;font-size:12px}
+          .sf-step-guide #sf-phase-requirements{padding:6px 8px;font-size:0.75rem}
           [data-sf-step-summary]{display:none}
           [data-sf-footer-action="back"]{flex:0 0 auto!important}
           [data-sf-footer-action="next"]{flex:1!important}
@@ -8788,6 +8931,21 @@ const comicAltCoverageLabel = layoutMode === 'comic'
         .sf-modal-root.theme-dark .sf-project-health .bg-slate-200{background:#334155!important}
         .sf-modal-root.theme-dark .sf-health-action{background:#1e293b!important;color:#f8fafc!important;border-color:#64748b!important}
         .sf-modal-root.theme-dark .sf-export-preflight{background:#1e293b!important;border-color:#64748b!important}
+        .sf-modal-root .sf-export-preflight [role="group"]{font-size:0.75rem}
+        .sf-modal-root .sf-vocab-bar{backdrop-filter:blur(8px);background:rgba(255,241,242,0.94)}
+        .sf-modal-root.theme-dark .sf-vocab-bar{background:rgba(30,41,59,0.96)!important;border-color:#475569!important}
+        .sf-modal-root.theme-contrast .sf-vocab-bar{background:#000!important;border:2px solid #ff0!important}
+        .sf-modal-root.theme-contrast .sf-band-badge{background:#000!important;color:#ff0!important;border:1px solid #ff0!important}
+        .sf-modal-root[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background-color:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-ink,#0f172a)!important}
+        .sf-modal-root[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .sf-vocab-bar{background:var(--allo-rt-surface,var(--allo-rt-bg,#ffffff))!important;border-color:var(--allo-rt-border,#cbd5e1)!important}
+        .sf-modal-root.theme-dark .sf-arc-axis{stroke:#475569}
+        .sf-modal-root.theme-dark .sf-arc-label{fill:#cbd5e1}
+        .sf-modal-root.theme-dark .sf-arc-line{stroke:#c4b5fd}
+        .sf-modal-root.theme-dark .sf-arc-dot{fill:#c4b5fd}
+        .sf-modal-root.theme-contrast .sf-arc-axis{stroke:#ffff00}
+        .sf-modal-root.theme-contrast .sf-arc-label{fill:#ffff00}
+        .sf-modal-root.theme-contrast .sf-arc-line{stroke:#00ffff}
+        .sf-modal-root.theme-contrast .sf-arc-dot{fill:#00ffff}
         .sf-modal-root.theme-dark .sf-export-preflight>div:first-child{background:#0f172a!important}
         .sf-modal-root.theme-dark .sf-export-preflight .text-slate-900,.sf-modal-root.theme-dark .sf-export-preflight .text-slate-800,.sf-modal-root.theme-dark .sf-export-preflight .text-slate-600,.sf-modal-root.theme-dark .sf-export-preflight .text-slate-600{color:#e2e8f0!important}
         .sf-modal-root.theme-dark .sf-export-preflight .divide-slate-200>*+*{border-color:#475569!important}
@@ -8976,7 +9134,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
           <div className="hidden md:flex bg-white/20 px-3 py-1 rounded-full text-xs font-bold items-center gap-2" title={`${xpData.totalXP} XP · ${levelLabel(currentLevel)}${xpData.streak > 1 ? ` · ${xpData.streak}-day streak` : ''}`}>
             <span>{currentLevel.emoji} {levelLabel(currentLevel)}</span>
             <span className="text-rose-200">{xpData.totalXP} XP</span>
-            {xpData.streak > 1 && <span className="text-amber-700">🔥{xpData.streak}</span>}
+            {xpData.streak > 1 && <span className="text-amber-200">🔥{xpData.streak}</span>}
             {nextLevel && (
               <div className="w-12 h-1.5 bg-white/20 rounded-full overflow-hidden">
                 <div className="h-full bg-amber-300 rounded-full transition-all motion-reduce:transition-none" style={{ width: `${Math.min(100, ((xpData.totalXP - currentLevel.min) / (nextLevel.min - currentLevel.min)) * 100)}%` }} />
@@ -8991,7 +9149,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {readingLevel && <><span>·</span><span>{ta('a11y.storyforge_ui_grade').replace('{0}', readingLevel.grade)}</span></>}
             </div>
           )}
-          <details data-sf-project-menu className="relative">
+          <details data-sf-project-menu data-help-key="story_forge_project_menu" className="relative">
             <summary
               data-sf-focusable
               data-sf-project-menu-trigger
@@ -9044,6 +9202,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
             type="button"
             data-sf-focusable
             data-sf-draft-save
+            data-help-key="story_forge_save_btn"
             onClick={() => draftHydrationState === 'awaiting' ? setShowRestorePrompt(true) : persistDraftToStorage({ announce: true })}
             disabled={draftHydrationState === 'checking' || draftSaveState === 'saving'}
             className={`sf-draft-save min-h-9 min-w-9 px-2 sm:px-3 rounded-lg border border-white/30 text-xs font-bold transition-colors motion-reduce:transition-none flex items-center justify-center gap-1.5 disabled:opacity-70 ${draftSaveState === 'error' ? 'bg-red-950/40 hover:bg-red-950/55' : 'bg-white/15 hover:bg-white/25'}`}
@@ -9055,14 +9214,33 @@ const comicAltCoverageLabel = layoutMode === 'comic'
             <span className="hidden sm:inline">{draftSaveLabel}</span>
           </button>
           <span className="sr-only" aria-live="polite" data-sf-draft-save-live>{draftSaveState === 'error' ? draftSaveError : draftSaveState === 'saving' ? _alloE2T("story_forge.ui.saving_project", "Saving project") : draftSaveState === 'saved' ? _alloE2T("story_forge.ui.project_saved", "Project saved") : ''}</span>
+          {sfRsReady && (
+            <button type="button"
+              data-sf-focusable
+              data-story-forge-reading-settings="true"
+              data-help-key="story_forge_reading_settings"
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                const opts = { opener: e.currentTarget, container: modalRootRef.current, t };
+                if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+              }}
+              className="min-h-11 min-w-11 px-2 rounded-full border border-white/30 bg-white/15 hover:bg-white/25 text-xs font-black text-white transition-colors motion-reduce:transition-none flex items-center justify-center"
+              aria-label={_alloE2T("reading_settings.title", "Reading & Display Settings")}
+              title={_alloE2T("reading_settings.title", "Reading & Display Settings")}
+            >
+              <span aria-hidden="true">Aa</span>
+            </button>
+          )}
           <button type="button"
             data-sf-focusable
+            data-help-key="story_forge_theme_toggle"
             onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
-            className="hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none flex items-center gap-1"
+            className="min-h-11 min-w-11 hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center gap-1"
             aria-label={t("a11y.toggle_theme")}
-            title={(() => { try { return document.querySelector('.theme-contrast') ? 'High Contrast' : document.querySelector('.theme-dark') ? 'Dark Mode' : 'Light Mode'; } catch(e) { return 'Toggle theme'; } })()}
+            title={hostTheme === 'contrast' ? _alloE2T("story_forge.ui.high_contrast", "High Contrast") : hostTheme === 'dark' ? _alloE2T("story_forge.ui.dark_mode", "Dark Mode") : _alloE2T("story_forge.ui.light_mode", "Light Mode")}
           >
-            <span className="text-sm">{(() => { try { return document.querySelector('.theme-contrast') ? '\uD83D\uDC41' : document.querySelector('.theme-dark') ? '\uD83C\uDF19' : '\u2600\uFE0F'; } catch(e) { return '\u2600\uFE0F'; } })()}</span>
+            <span className="text-sm" aria-hidden="true">{hostTheme === 'contrast' ? '\uD83D\uDC41' : hostTheme === 'dark' ? '\uD83C\uDF19' : '\u2600\uFE0F'}</span>
           </button>
           <button type="button" data-sf-focusable onClick={safeClose} className="hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none" aria-label={t("a11y.close_story_forge")}>
             <X size={24} />
@@ -9105,7 +9283,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
       </div>
       {/* Workflow readiness */}
       <div className="sf-workflow-dashboard bg-white border-b border-slate-200 shrink-0">
-        <nav className="px-2 sm:px-6 pt-3 pb-2 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto" role="navigation" aria-label={t("a11y.story_creation_phases")}>
+        <nav data-help-key="story_forge_phase_nav" className="px-2 sm:px-6 pt-3 pb-2 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto" role="navigation" aria-label={t("a11y.story_creation_phases")}>
           {PHASES.map((p, i) => {
             const Icon = phaseIcons[i];
             const phaseHealth = readinessByPhase[p] || { status: 'attention', score: 0, detail: '' };
@@ -9145,7 +9323,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
             );
           })}
         </nav>
-        <div id="sf-project-health" data-expanded={showProjectHealth} className="sf-project-health px-3 sm:px-6 pb-3">
+        <div id="sf-project-health" data-help-key="story_forge_checklist" data-expanded={showProjectHealth} className="sf-project-health px-3 sm:px-6 pb-3">
           <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3 text-xs font-black uppercase text-slate-600">
@@ -9182,7 +9360,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {ta('a11y.storyforge_ui_step_of').replace('{0}', phaseIdx + 1).replace('{1}', PHASES.length)} · {optLabel('artifact', artifactType, ARTIFACT_TYPES[artifactType].label)}
             </div>
             <h2 id="sf-current-step-title" className="text-base font-black text-slate-800">{currentPhaseGuide.title}</h2>
-            <p className="text-xs text-slate-600 mt-0.5">{currentPhaseGuide.outcome}</p>
+            <p className="text-xs text-slate-600 mt-0.5">{bt(currentPhaseGuide.outcome)}</p>
           </div>
           <div
             id="sf-phase-requirements"
@@ -9193,7 +9371,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 : 'border-amber-200 bg-amber-50 text-amber-900'
             )}
           >
-            {currentPhaseRequirement}
+            {bt(currentPhaseRequirement)}
           </div>
         </div>
       </section>
@@ -9258,7 +9436,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               )}
 
               {/* Artifact type picker */}
-              <div data-sf-artifact-picker className="bg-white rounded-2xl border-2 border-blue-100 p-5 shadow-sm">
+              <div data-sf-artifact-picker data-help-key="story_forge_artifact_picker" className="bg-white rounded-2xl border-2 border-blue-100 p-5 shadow-sm">
                 <h4 className="text-sm font-bold text-blue-700 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Type size={16} /> {_alloE2T("story_forge.ui.what_are_you_making", "What are you making?")}</h4>
                 <p className="text-xs text-slate-600 mb-3">{ta('a11y.storyforge_ui_choose_this_before_drafting_story_and')}</p>
@@ -9602,9 +9780,10 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       ? (scaffoldsGenerated ? _alloE2T("story_forge.ui.regenerate_panel_plan", "Regenerate Panel Plan") : _alloE2T("story_forge.ui.generate_panel_plan", "Generate Panel Plan"))
                       : (scaffoldsGenerated ? _alloE2T("story_forge.ui.regenerate_scene_plan", "Regenerate Scene Plan") : _alloE2T("story_forge.ui.generate_scene_plan", "Generate Scene Plan"))}
                   </button>
-                  <button type="button" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setFocusParagraphIdx(0); }} className={`min-h-11 rounded-full border px-4 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${focusMode ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}>{focusMode ? ux('all_scenes', 'All scenes') : ux('focus_writing', 'Focus on writing')}</button>
+                  <button type="button" data-help-key="story_forge_focus_mode" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setFocusParagraphIdx(0); }} className={`min-h-11 rounded-full border px-4 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${focusMode ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}>{focusMode ? ux('all_scenes', 'All scenes') : ux('focus_writing', 'Focus on writing')}</button>
                   <button
                     type="button"
+                    data-help-key="story_forge_more_tools"
                     onClick={() => setShowWritingTools(value => !value)}
                     aria-expanded={showWritingTools}
                     aria-controls="sf-writing-tools-panel"
@@ -9781,14 +9960,14 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   <Sparkles size={14} className="text-emerald-500 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest">{t("ui_common.writing_coach_tip")}</div>
-                    <p className="text-xs text-emerald-800 mt-0.5">{grammarResults._overallTip}</p>
+                    <p className="text-xs text-emerald-800 mt-0.5">{bt(grammarResults._overallTip)}</p>
                   </div>
                   <button type="button" onClick={() => setGrammarResults({})} className="text-emerald-700 hover:text-emerald-600 ml-auto shrink-0"><X size={14} /></button>
                 </div>
               )}
 
               {/* Vocab Ingredients Bar — STICKY so it's always visible while writing */}
-              <div className="bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-3 sticky top-0 z-30 shadow-sm" style={{ backdropFilter: 'blur(8px)', background: 'rgba(255,241,242,0.92)' }}>
+              <div data-help-key="story_forge_vocab_bar" className="sf-vocab-bar bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-3 sticky top-0 z-30 shadow-sm">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="text-xs font-bold text-rose-700 uppercase tracking-widest">{ta('a11y.storyforge_ui_vocabulary_goals_click_to_copy')}</div>
                   <div className="text-xs font-bold text-rose-700">
@@ -9826,7 +10005,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {/* Word-bank definition — revealed on hover AND keyboard focus */}
                         <div id={`sf-vocab-tip-${i}`} role="tooltip" className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 bg-slate-800 text-white rounded-xl p-3 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all motion-reduce:transition-none z-50 pointer-events-none">
                           <div className="text-xs font-bold text-amber-300 mb-1">{v.term}</div>
-                          {v.definition && <div className="text-xs text-slate-200 leading-relaxed mb-1">{v.definition}</div>}
+                          {v.definition && <div className="text-xs text-slate-200 leading-relaxed mb-1">{bt(v.definition)}</div>}
                           <div className="text-xs text-slate-300 italic">{_alloE2T("story_forge.ui.click_to_copy_paste_into_your", "Click to copy · Paste into your")} {artifactType === 'comic' ? 'panel' : 'scene'}
                           </div>
                           <div aria-hidden="true" className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-transparent border-t-slate-800" />
@@ -10283,19 +10462,18 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       onChange={(e) => updateParagraph(idx, e.target.value)}
                       dir="auto"
                       className={`w-full p-4 text-sm resize-none transition-colors motion-reduce:transition-none ${
-                        layoutMode === 'dark' ? 'bg-slate-800 text-slate-100 placeholder:text-slate-600 focus:bg-slate-700 caret-cyan-400' :
+                        layoutMode === 'dark' ? 'bg-slate-800 text-slate-100 placeholder:text-slate-400 focus:bg-slate-700 caret-cyan-400' :
                         layoutMode === 'journal' ? 'bg-amber-50 text-amber-900 placeholder:text-amber-800 focus:bg-amber-100/50' :
                         'focus:bg-rose-50/30'
                       }`}
                       style={{
                         minHeight: '120px',
-                        fontFamily: layoutMode === 'journal' ? "'Georgia', 'Times New Roman', serif" : 'inherit',
-                        fontSize: layoutMode === 'journal' ? '14px' : undefined,
+                        fontFamily: 'inherit',
                         lineHeight: layoutMode === 'journal' ? '2.0' : undefined,
-                        backgroundImage: layoutMode === 'journal' ? 'repeating-linear-gradient(transparent, transparent 27px, #d4a574 27px, #d4a574 28px)' : undefined,
-                        backgroundPosition: layoutMode === 'journal' ? '0 8px' : undefined,
+                        backgroundImage: (layoutMode === 'journal' && hostTheme === 'default' && !sfReadingTheme) ? 'repeating-linear-gradient(transparent, transparent 27px, #d4a574 27px, #d4a574 28px)' : undefined,
+                        backgroundPosition: (layoutMode === 'journal' && hostTheme === 'default' && !sfReadingTheme) ? '0 8px' : undefined,
                       }}
-                      placeholder={p.scaffoldFrame ? _alloE2T("story_forge.ui.continue_from_the_scaffold_above", "Continue from the scaffold above...") : layoutMode === 'journal' ? _alloE2T("story_forge.ui.write_this_scene_like_a_notebook", "Write this scene like a notebook entry...") : _alloE2T("story_forge.ui.write_this_scene_here", "Write this scene here...")}
+                      placeholder={p.scaffoldFrame ? _alloE2T("story_forge.ui.continue_from_the_scaffold_above", "Continue from the starter above...") : layoutMode === 'journal' ? _alloE2T("story_forge.ui.write_this_scene_like_a_notebook", "Write this scene like a notebook entry...") : _alloE2T("story_forge.ui.write_this_scene_here", "Write this scene here...")}
                       aria-label={ta('a11y.storyforge_aria_scene_text').replace('{0}', idx + 1)}
                     />
                   )}
@@ -10324,6 +10502,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {hwLoading && hwTargetParagraph === idx ? ' Reading...' : (" " + _alloE2T("story_forge.ui.snap_your_writing", "Snap Your Writing"))}
                       </label>
                       <button type="button"
+                        data-help-key="story_forge_penmanship"
                         onClick={() => setHwPenmanshipOn(!hwPenmanshipOn)}
                         aria-label={ta(hwPenmanshipOn ? 'a11y.storyforge_aria_disable_penmanship' : 'a11y.storyforge_aria_enable_penmanship')}
                         aria-pressed={hwPenmanshipOn}
@@ -10339,14 +10518,14 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   {/* Penmanship Feedback Card */}
                   {hwResult?.penmanship && hwTargetParagraph === idx && (() => {
                     const pm = hwResult.penmanship;
-                    const bandColor = pm.band === 'Strong' ? '#16a34a' : pm.band === 'On track' ? '#7c3aed' : pm.band === 'Developing' ? '#2563eb' : '#64748b';
+                    const bandColor = pm.band === 'Strong' ? '#15803d' : pm.band === 'On track' ? '#7c3aed' : pm.band === 'Developing' ? '#2563eb' : '#475569';
                     return (
                     <div className={`px-4 py-3 border-t ${
                       layoutMode === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gradient-to-r from-violet-50 to-fuchsia-50 border-violet-200'
                     }`} role="region" aria-label={ta('a11y.storyforge_attr_penmanship_feedback')}>
                       <div className="flex items-center justify-between mb-1">
                         <span className={`text-xs font-bold uppercase tracking-widest ${layoutMode === 'dark' ? 'text-cyan-400' : 'text-violet-600'}`}>{ta('a11y.storyforge_ui_penmanship_feedback')}</span>
-                        <span className="text-xs font-black px-2 py-0.5 rounded-full text-white" style={{ background: bandColor }}>{pm.band}</span>
+                        <span className="sf-band-badge text-xs font-black px-2 py-0.5 rounded-full text-white" style={{ background: bandColor }}>{pm.band}</span>
                       </div>
                       <p className="text-xs text-slate-600 mb-2">
                         {pm.auditorCount > 1
@@ -10363,8 +10542,8 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           </div>
                         ))}
                       </div>
-                      {pm.strengths && <p className="text-xs text-green-700 font-medium mb-1">💪 {pm.strengths}</p>}
-                      {pm.tips && <p className={`text-xs font-medium ${layoutMode === 'dark' ? 'text-cyan-400' : 'text-violet-600'}`}>💡 {pm.tips}</p>}
+                      {pm.strengths && <p className="text-xs text-green-700 font-medium mb-1">💪 {bt(pm.strengths)}</p>}
+                      {pm.tips && <p className={`text-xs font-medium ${layoutMode === 'dark' ? 'text-cyan-400' : 'text-violet-600'}`}>💡 {bt(pm.tips)}</p>}
                       <p className="text-xs text-slate-600 italic mt-1">{ta('a11y.storyforge_ui_formative_ai_feedback_to_guide_practice')}</p>
                       <button type="button" onClick={() => setHwResult(null)} className="text-xs text-slate-600 hover:text-slate-600 font-bold mt-1" aria-label={t("a11y.dismiss_penmanship_feedback")}>{t("ui_common.dismiss")}</button>
                     </div>
@@ -11242,23 +11421,25 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 items-center">
-                  <button type="button" onClick={narrateAll} disabled={isProcessing} className="px-4 py-2 bg-indigo-600 text-white rounded-full text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-2">
-                    <Volume2 size={14} /> {isProcessing ? 'Narrating...' : (artifactType === 'comic' ? _alloE2T("story_forge.ui.narrate_all_captions", "Narrate All Captions") : _alloE2T("story_forge.ui.narrate_all_scenes", "Narrate All Scenes"))}
+                  <button type="button" data-help-key="story_forge_narrate_all" onClick={narrateAll} disabled={isProcessing} className="min-h-11 px-4 py-2 bg-indigo-600 text-white rounded-full text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-2">
+                    <Volume2 size={14} aria-hidden="true" /> {isProcessing ? _alloE2T("story_forge.ui.narrating", "Narrating...") : (artifactType === 'comic' ? _alloE2T("story_forge.ui.narrate_all_captions", "Narrate All Captions") : _alloE2T("story_forge.ui.narrate_all_scenes", "Narrate All Scenes"))}
                   </button>
                   {isNarrating && (
-                    <button type="button" onClick={stopStoryNarration} className="px-4 py-2 bg-amber-700 text-white rounded-full text-xs font-bold hover:bg-amber-800 transition-colors motion-reduce:transition-none flex items-center gap-2">
-                      <X size={14} /> {_alloE2T("story_forge.ui.stop_narration", "Stop narration")}</button>
+                    <button type="button" onClick={stopStoryNarration} className="min-h-11 px-4 py-2 bg-amber-700 text-white rounded-full text-xs font-bold hover:bg-amber-800 transition-colors motion-reduce:transition-none flex items-center gap-2">
+                      <X size={14} aria-hidden="true" /> {_alloE2T("story_forge.ui.stop_narration", "Stop narration")}</button>
                   )}
                   <button type="button"
+                    data-help-key="story_forge_play_all"
+                    aria-pressed={playbackIdx >= 0}
                     onClick={() => { if (playbackIdx === -1) { setSentenceIdx(0); setPlaybackIdx(0); } else { try { audioRef.current?.pause(); } catch (_) {} setPlaybackIdx(-1); setSentenceIdx(0); } }}
-                    className="px-4 py-2 bg-green-700 text-white rounded-full text-xs font-bold hover:bg-green-800 transition-colors motion-reduce:transition-none flex items-center gap-2"
+                    className="min-h-11 px-4 py-2 bg-green-700 text-white rounded-full text-xs font-bold hover:bg-green-800 transition-colors motion-reduce:transition-none flex items-center gap-2"
                   >
-                    <Play size={14} /> {playbackIdx >= 0 ? _alloE2T("story_forge.ui.stop", "Stop") : _alloE2T("story_forge.ui.play_all", "Play All")}
+                    {playbackIdx >= 0 ? <span aria-hidden="true">{'\u25A0'}</span> : <Play size={14} aria-hidden="true" />} {playbackIdx >= 0 ? _alloE2T("story_forge.ui.stop", "Stop") : _alloE2T("story_forge.ui.play_all", "Play All")}
                   </button>
                 </div>
               </div>
 
-              <details data-sf-narration-settings className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
+              <details data-sf-narration-settings data-help-key="story_forge_narration_settings" className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
                 <summary className="cursor-pointer rounded-lg text-sm font-black text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">{_alloE2T("story_forge.ui.narration_settings", "Narration settings")} <span className="ml-1 font-medium text-indigo-600">{ta('a11y.storyforge_ui_voice_and_character_voices')}</span>
                 </summary>
                 <div className="mt-4 space-y-3">
@@ -11329,6 +11510,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {/* Play this paragraph */}
                         {hasSentenceAudio && (
                           <button type="button"
+                            aria-pressed={isCurrentPlayback}
                             onClick={() => {
                               if (isCurrentPlayback) {
                                 audioRef.current?.pause();
@@ -11341,7 +11523,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             }}
                             className="text-xs font-bold text-green-700 hover:text-green-800 flex items-center gap-1"
                           >
-                            <Play size={12} /> {isCurrentPlayback ? _alloE2T("story_forge.ui.stop", "Stop") : _alloE2T("story_forge.ui.play", "Play")}
+                            {isCurrentPlayback ? <span aria-hidden="true">{'\u25A0'}</span> : <Play size={12} aria-hidden="true" />} {isCurrentPlayback ? _alloE2T("story_forge.ui.stop", "Stop") : _alloE2T("story_forge.ui.play", "Play")}
                           </button>
                         )}
                         <span className="mt-1 w-full border-t border-indigo-200 pt-2 text-xs font-black uppercase tracking-wider text-rose-700">{ta('a11y.storyforge_ui_practice_or_record_my_voice')}</span>
@@ -11384,7 +11566,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             }`}
                             style={isActiveSentence ? { boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' } : undefined}
                           >
-                            {sentence}{' '}
+                            {bt(sentence)}{' '}
                           </span>
                         );
                       })}
@@ -11404,7 +11586,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           </div>
                           <div className="text-center">
                             <div className="text-2xl font-black text-indigo-600">{fluencyResult.wcpm || 0}</div>
-                            <div className="text-xs text-slate-600 font-bold">WCPM</div>
+                            <div className="text-xs text-slate-600 font-bold" title={_alloE2T("story_forge.ui.wcpm_full", "Words correct per minute")}>WCPM <span className="block font-normal">{_alloE2T("story_forge.ui.words_per_min_short", "words/min")}</span></div>
                           </div>
                           {fluencyResult.confidence && (
                             <div className="text-center">
@@ -11469,6 +11651,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 <div className="flex gap-2 flex-wrap sm:justify-end">
                   <button
                     type="button"
+                    data-help-key="story_forge_review_tools"
                     onClick={() => setShowReviewTools(value => !value)}
                     aria-expanded={showReviewTools}
                     className="min-h-11 px-4 py-2.5 bg-white text-slate-700 rounded-full text-sm font-bold hover:bg-slate-50 border border-slate-300"
@@ -11510,13 +11693,13 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   )}
                   {!gradingResult && helpersAvailableForPlan() && (
                     <button type="button" onClick={synthesizeRevisionPlan} disabled={!sfTextAi || revisionPlanLoading || isProcessing} className="min-h-11 px-4 py-2.5 bg-purple-100 text-purple-700 rounded-full text-sm font-bold hover:bg-purple-200 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-2 border border-purple-200" title={t("tooltips.synthesize_revision_plan")}>
-                      🗺️ {revisionPlanLoading ? 'Synthesizing...' : _alloE2T("story_forge.ui.revision_plan", "Revision Plan")}
+                      🗺️ {revisionPlanLoading ? _alloE2T("story_forge.ui.building_plan", "Building plan...") : _alloE2T("story_forge.ui.revision_plan", "Revision Plan")}
                     </button>
                   )}
                   </>
                   )}
                   {!gradingResult && (
-                    <button type="button" onClick={gradeStory} disabled={!sfTextAi || isProcessing || (!selfAssessmentSubmitted)} className="min-h-11 px-5 py-2.5 bg-indigo-600 text-white rounded-full text-sm font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-2" title={!selfAssessmentSubmitted ? _alloE2T("story_forge.ui.complete_or_skip_self_assessment_first", "Complete or skip self-assessment first") : _alloE2T("story_forge.ui.get_ai_feedback", "Get AI feedback")}>
+                    <button type="button" data-help-key="story_forge_get_feedback" onClick={gradeStory} disabled={!sfTextAi || isProcessing || (!selfAssessmentSubmitted)} className="min-h-11 px-5 py-2.5 bg-indigo-600 text-white rounded-full text-sm font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-2" title={!selfAssessmentSubmitted ? _alloE2T("story_forge.ui.complete_or_skip_self_assessment_first", "Complete or skip self-assessment first") : _alloE2T("story_forge.ui.get_ai_feedback", "Get AI feedback")}>
                       <Sparkles size={16} /> {feedbackLoading ? _alloE2T("story_forge.ui.preparing_feedback", "Preparing feedback...") : _alloE2T("story_forge.ui.get_feedback", "Get Feedback")}
                     </button>
                   )}
@@ -11558,12 +11741,12 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {coachNotice && <p data-sf-coach-notice role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{coachNotice}</p>}
               {/* ═══ Pre-grade Self-Assessment ═══ */}
               {!gradingResult && !selfAssessmentSubmitted && (
-                <div className="bg-gradient-to-br from-violet-50 to-indigo-50 border-2 border-violet-200 rounded-2xl p-5">
+                <div data-help-key="story_forge_self_assessment" className="bg-gradient-to-br from-violet-50 to-indigo-50 border-2 border-violet-200 rounded-2xl p-5">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <h4 className="text-base font-black text-violet-800 flex items-center gap-2">
                         <Star size={18} /> {_alloE2T("story_forge.ui.self_assessment_first", "Self-Assessment First")}</h4>
-                      <p className="text-xs text-violet-700 mt-1">{ux('rating_instructions', 'Reread your draft and choose how you feel about each criterion. Ratings start at 3; adjust them to match your work.')}</p>
+                      <p className="text-xs text-violet-700 mt-1">{bt(ux('rating_instructions', 'Reread your draft and choose how you feel about each criterion. Ratings start at 3; adjust them to match your work.'))}</p>
                     </div>
                     <button type="button"
                       onClick={() => { setSelfAssessmentSubmitted(true); sfAnnounce(ux('selfcheck_return', 'You can return to the self-check at any time.')); }}
@@ -12080,11 +12263,11 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     return (
                       <>
                         <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={ta(artifactType === 'comic' ? 'a11y.storyforge_aria_arc_across_panels' : 'a11y.storyforge_aria_arc_across_scenes')} className="overflow-visible">
-                          <line x1={pad} y1={py(0)} x2={W - pad} y2={py(0)} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
-                          <text x={pad} y={py(5) + 2} fontSize="7" fill="#64748b">{ta('a11y.storyforge_ui_good')}</text>
-                          <text x={pad} y={py(-5)} fontSize="7" fill="#64748b">{ta('a11y.storyforge_ui_bad')}</text>
-                          <polyline fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={pts} />
-                          {vals.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="3" fill="#7c3aed" />)}
+                          <line className="sf-arc-axis" x1={pad} y1={py(0)} x2={W - pad} y2={py(0)} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
+                          <text className="sf-arc-label" x={pad} y={py(5) + 2} fontSize="7" fill="#64748b">{ta('a11y.storyforge_ui_good')}</text>
+                          <text className="sf-arc-label" x={pad} y={py(-5)} fontSize="7" fill="#64748b">{ta('a11y.storyforge_ui_bad')}</text>
+                          <polyline className="sf-arc-line" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={pts} />
+                          {vals.map((v, i) => <circle className="sf-arc-dot" key={i} cx={px(i)} cy={py(v)} r="3" fill="#7c3aed" />)}
                         </svg>
                         <div className="flex items-center justify-between text-xs text-slate-600 mt-0.5"><span>{ta('a11y.storyforge_ui_beginning')}</span><span>{ta('a11y.storyforge_ui_end')}</span></div>
                         <div className="mt-2 space-y-1">
@@ -12161,16 +12344,30 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   </div>
 
                   {/* Glow / Grow */}
+                  {sfCanQuickSpeak && (gradingResult.feedback?.glow || gradingResult.feedback?.grow) && (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        data-sf-feedback-listen="true"
+                        aria-pressed={sfSpeakingKey === 'feedback'}
+                        onClick={() => sfToggleQuickReadAloud('feedback', [gradingResult.feedback?.glow, gradingResult.feedback?.grow].filter(Boolean).join('. '))}
+                        className="min-h-11 px-4 py-2 rounded-full border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        {sfSpeakingKey === 'feedback' ? <span aria-hidden="true">{'\u25A0'}</span> : <Volume2 size={14} aria-hidden="true" />}
+                        <span>{sfSpeakingKey === 'feedback' ? _alloE2T("story_forge.ui.stop", "Stop") : _alloE2T("story_forge.ui.listen_to_feedback", "Listen to feedback")}</span>
+                      </button>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5">
                       <h4 className="text-sm font-bold text-green-700 uppercase tracking-wider mb-2 flex items-center gap-2">
                         <CheckCircle2 size={16} /> {_alloE2T("story_forge.ui.glow", "Glow")}</h4>
-                      <p className="text-sm text-green-800 leading-relaxed">{gradingResult.feedback?.glow}</p>
+                      <p className="text-sm text-green-800 leading-relaxed">{bt(gradingResult.feedback?.glow)}</p>
                     </div>
                     <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
                       <h4 className="text-sm font-bold text-amber-700 uppercase tracking-wider mb-2 flex items-center gap-2">
                         <HelpCircle size={16} /> {_alloE2T("story_forge.ui.grow", "Grow")}</h4>
-                      <p className="text-sm text-amber-800 leading-relaxed">{gradingResult.feedback?.grow}</p>
+                      <p className="text-sm text-amber-800 leading-relaxed">{bt(gradingResult.feedback?.grow)}</p>
                     </div>
                   </div>
 
@@ -12287,7 +12484,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     <ArrowLeft size={14} aria-hidden="true" /> {_alloE2T("story_forge.ui.edit_production_in_design", "Edit production in Design")}</button>
                 </div>
               )}
-              <section className={`sf-export-preflight overflow-hidden rounded-lg border-2 bg-white shadow-sm ${projectReadiness.blockers.length ? 'border-rose-200' : projectReadiness.warnings.length ? 'border-amber-200' : 'border-emerald-200'}`} aria-labelledby="sf-export-preflight-title">
+              <section data-help-key="story_forge_export_preflight" className={`sf-export-preflight overflow-hidden rounded-lg border-2 bg-white shadow-sm ${projectReadiness.blockers.length ? 'border-rose-200' : projectReadiness.warnings.length ? 'border-amber-200' : 'border-emerald-200'}`} aria-labelledby="sf-export-preflight-title">
                 <div className={`px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${projectReadiness.blockers.length ? 'bg-rose-50' : projectReadiness.warnings.length ? 'bg-amber-50' : 'bg-emerald-50'}`}>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -12297,7 +12494,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {projectReadiness.blockers.length ? `${projectReadiness.blockers.length} blocker${projectReadiness.blockers.length === 1 ? '' : 's'}` : projectReadiness.warnings.length ? `${projectReadiness.warnings.length} refinement${projectReadiness.warnings.length === 1 ? '' : 's'}` : _alloE2T("story_forge.ui.ready", "Ready")}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-medium text-slate-600">{projectReadiness.summary}</p>
+                    <p className="mt-1 text-xs font-medium text-slate-600">{bt(projectReadiness.summary)}</p>
                   </div>
                   <div role="group" className="grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600" aria-label={ta('a11y.storyforge_attr_production_coverage')}>
                     <span>{_alloE2T("story_forge.ui.words_2", "Words")} <strong className="text-slate-900">{projectReadiness.metrics.totalWords}</strong></span>
@@ -12318,7 +12515,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           <span className={`w-2 h-2 rounded-full shrink-0 ${isBlocker ? 'bg-rose-500' : 'bg-amber-500'}`} aria-hidden="true" />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-black text-slate-800">{issue.label}</div>
-                            <div className="mt-0.5 text-xs leading-relaxed text-slate-600">{issue.detail}</div>
+                            <div className="mt-0.5 text-xs leading-relaxed text-slate-600">{bt(issue.detail)}</div>
                           </div>
                           <button
                             type="button"
@@ -12337,7 +12534,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   </div>
                 ) : (
                   <div className="px-4 py-4 text-sm font-bold text-emerald-800 flex items-center gap-2">
-                    <CheckCircle2 size={18} aria-hidden="true" /> {_alloE2T("story_forge.ui.narrative_structure_media_review_and_product", "Narrative structure, media, review, and production checks are clear.")}</div>
+                    <CheckCircle2 size={18} aria-hidden="true" /> {bt(_alloE2T("story_forge.ui.narrative_structure_media_review_and_product", "Your writing, pictures, audio, and review are all ready to share."))}</div>
                 )}
               </section>
 
@@ -12551,6 +12748,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {/* Primary export */}
               <div className="flex justify-center">
                 <button type="button"
+                  data-help-key="story_forge_publish_primary"
                   data-sf-publish-action="artifact"
                   data-sf-publish-blocked={publishBlocked}
                   onClick={exportStorybook}
@@ -12614,7 +12812,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 </summary>
                 <p className="mt-1 text-xs text-slate-600">{ta('a11y.storyforge_ui_export_or_import_a_portable_project')}</p>
                 <div className="mt-3 space-y-4">
-                  <div data-sf-project-vault className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm">
+                  <div data-sf-project-vault data-help-key="story_forge_project_vault" className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm">
                 <h4 className="text-sm font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-2">
                   <Save size={16} /> {_alloE2T("story_forge.ui.project_vault", "Project Vault")}</h4>
                 <p className="text-xs text-slate-600 mb-3">

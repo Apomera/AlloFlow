@@ -339,11 +339,13 @@ describe('Wave 20 Copy Summary Parity, Printable Backups (Life Skills, STEM, Man
     d.getElementById('btn-clear-filters').click();
     const nsPill = d.querySelector('[data-feature="Non-Scored Support"]');
     expect(nsPill).toBeTruthy();
-    expect(nsPill.querySelector('.pill-count').textContent).toBe('(2)');
+    // 2026-12-02 Wave 84: Non-Scored Support expanded from 2 to 10 packs (AAC + SEL toolkits).
+    expect(nsPill.querySelector('.pill-count').textContent).toBe('(10)');
     nsPill.click();
     expect(nsPill.getAttribute('aria-pressed')).toBe('true');
     const nsIds = [...d.querySelectorAll('#packs-grid .pack-card')].map((c) => c.getAttribute('data-pack-id')).sort();
-    expect(nsIds).toEqual(['oer_aac_core_16', 'oer_sel_ef_toolkit']);
+    expect(nsIds).toEqual(expect.arrayContaining(['oer_aac_core_16', 'oer_sel_ef_toolkit']));
+    expect(nsIds).toHaveLength(10);
 
     // Print-Ready pill now covers all makers with printable paper backups
     d.getElementById('btn-clear-filters').click();

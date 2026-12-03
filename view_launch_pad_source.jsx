@@ -64,7 +64,11 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
     timersRef.current.add(id);
     return id;
   };
+  var stopLaunchPadSpeechRef = React.useRef(null);
   var runLaunchTransition = function (work, event) {
+    if (typeof stopLaunchPadSpeechRef.current === 'function') {
+      try { stopLaunchPadSpeechRef.current(); } catch (_) {}
+    }
     // Keep the pre-rendered workspace concealed for this input frame. The host
     // effect reveals it when the transition commits. Always restore the button
     // if work() returns early (e.g., educator gate opened or validation failed)
@@ -252,6 +256,88 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   var currentUiLanguage = _langCtx.currentUiLanguage || 'English';
   var setUiLanguage = _langCtx.setUiLanguage || function(){};
   var isTranslating = !!_langCtx.isTranslating;
+  var _lpBionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function() { return false; });
+  var _lpBionicOn = _lpBionicHookRef.current();
+  var bt = function(s) {
+    return (_lpBionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+      ? window.__alloBionicReact(s, { lang: currentUiLanguage })
+      : s;
+  };
+  var _canOpenReadingSettings = function() {
+    return typeof window !== 'undefined' && (
+      typeof window.__alloOpenReadingSettings === 'function' ||
+      !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function')
+    );
+  };
+  var _rsReadyState = useState(_canOpenReadingSettings);
+  var readingSettingsReady = _rsReadyState[0];
+  var setReadingSettingsReady = _rsReadyState[1];
+  var _isSpeakingLpState = useState(false);
+  var isSpeakingLp = _isSpeakingLpState[0];
+  var setIsSpeakingLp = _isSpeakingLpState[1];
+  var speakingLpRef = React.useRef(false);
+  var spokeLpViaSynthRef = React.useRef(false);
+  var isLpGlobalMuted = function() {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {}
+    return false;
+  };
+  var canSpeakLp = Boolean(
+    typeof window !== 'undefined' && (
+      (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+      (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+    )
+  );
+  var stopLaunchPadSpeech = function() {
+    speakingLpRef.current = false;
+    setIsSpeakingLp(false);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
+        window.AlloSpeechPlayer.stop();
+      }
+    } catch (_) {}
+    if (spokeLpViaSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      spokeLpViaSynthRef.current = false;
+    }
+  };
+  stopLaunchPadSpeechRef.current = stopLaunchPadSpeech;
+  var openLaunchPadReadingSettings = function(event) {
+    if (event) event.stopPropagation();
+    var opener = event && event.currentTarget ? event.currentTarget : null;
+    var opts = { opener: opener, container: launchPadRef.current, t: t };
+    if (typeof window.__alloOpenReadingSettings === 'function') {
+      window.__alloOpenReadingSettings(opts);
+    } else if (window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+      window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+    }
+  };
+  React.useEffect(function() {
+    if (typeof window === 'undefined') return undefined;
+    var syncRs = function() { setReadingSettingsReady(_canOpenReadingSettings()); };
+    var onMuteChange = function() { if (isLpGlobalMuted() && speakingLpRef.current) stopLaunchPadSpeech(); };
+    var onSpeechState = function(e) {
+      var d = e && e.detail;
+      if (!d) return;
+      if (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped') {
+        speakingLpRef.current = false;
+        setIsSpeakingLp(false);
+      }
+    };
+    syncRs();
+    window.addEventListener('alloflow:module-registry-changed', syncRs);
+    window.addEventListener('alloflow-mute-changed', onMuteChange);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return function() {
+      window.removeEventListener('alloflow:module-registry-changed', syncRs);
+      window.removeEventListener('alloflow-mute-changed', onMuteChange);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+      if (speakingLpRef.current || spokeLpViaSynthRef.current) stopLaunchPadSpeech();
+    };
+  }, []);
   function selectedVoiceLanguageTag() {
     try {
       var langApi = window.AlloFlowLang;
@@ -457,7 +543,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
       aria-expanded={door.expanded} aria-controls={door.controls} onClick={door.onClick}>
       <LaunchPadIcon className="lp-card-icon" name={door.icon} size={24} />
       <span className="lp-card-title" id={'launch-pad-' + door.key + '-title'}>{door.title}</span>
-      <span className="lp-card-desc" id={'launch-pad-' + door.key + '-desc'}>{door.description}</span>
+      <span className="lp-card-desc" id={'launch-pad-' + door.key + '-desc'}>{bt(door.description)}</span>
       {lastDoor === door.key && <span className="lp-role-last" id={'launch-pad-' + door.key + '-last'}>{copy('roles.last_time', 'Last time')}</span>}
     </button>;
   }
@@ -477,6 +563,45 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   var canResumeWorkspace = !!resumeRoleLabel && typeof onResumeWorkspace === 'function';
   var resumeLabel = resumeRoleLabel + (resumeWorkspace && resumeWorkspace.role === 'teacher' ? ' - ' + (resumeWorkspace.workspace === 'guided' ? guidedTitle : fullTitle) : '');
   var switchHint = copy('launch_pad.switch_hint', 'You can switch modes later.');
+  var toggleLaunchPadSpeech = function() {
+    if (speakingLpRef.current) {
+      stopLaunchPadSpeech();
+      return;
+    }
+    if (isLpGlobalMuted()) {
+      stopLaunchPadSpeech();
+      return;
+    }
+    var spoken = legacyHost
+      ? ['AlloFlow.', copy('launch_pad.choice_title', 'How would you like to begin?'), guidedTitle + ': ' + guidedDesc, fullTitle + ': ' + fullDesc, learningToolsTitle + ': ' + learningToolsDesc, educatorToolsTitle + ': ' + educatorToolsDesc].join(' ')
+      : ['AlloFlow.', copy('launch_pad.role_title', 'How will you use AlloFlow today?'), copy('roles.teacher', 'Teacher') + '.', copy('roles.student', 'Student') + '.', copy('launch_pad.door_family', 'Family') + '.', copy('launch_pad.professional_tools', 'Professional tools') + '.', copy('launch_pad.learn_independently', 'Learn independently') + '.'].join(' ');
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        speakingLpRef.current = true;
+        setIsSpeakingLp(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken, { language: currentUiLanguage })).catch(function() {
+          if (speakingLpRef.current) {
+            speakingLpRef.current = false;
+            setIsSpeakingLp(false);
+          }
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        var utter = new window.SpeechSynthesisUtterance(spoken);
+        if (typeof window.languageToTTSCode === 'function') {
+          try { var code = window.languageToTTSCode(currentUiLanguage); if (code) utter.lang = code; } catch (_) {}
+        }
+        speakingLpRef.current = true;
+        spokeLpViaSynthRef.current = true;
+        setIsSpeakingLp(true);
+        utter.onend = function() { spokeLpViaSynthRef.current = false; speakingLpRef.current = false; setIsSpeakingLp(false); };
+        utter.onerror = function() { spokeLpViaSynthRef.current = false; speakingLpRef.current = false; setIsSpeakingLp(false); };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) { spokeLpViaSynthRef.current = false; speakingLpRef.current = false; setIsSpeakingLp(false); }
+  };
   var voiceAccessStarting = !voiceAccessActive && micPermissionStatus === 'requesting';
   var voiceAccessDenied = !voiceAccessActive && micPermissionStatus === 'denied';
   var voiceAccessButtonText = voiceAccessActive
@@ -798,7 +923,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
     return <span className={iconProps.className || ''} aria-hidden="true">{iconProps.fallback || '\u25c7'}</span>;
   }
   return (
-        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" role="region" aria-label={_alloS2T("launch_pad.ui.choose_how_to_use_alloflow", "Choose how to use AlloFlow")} style={{
+        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" data-help-key="launch_pad_workspace" role="region" aria-label={_alloS2T("launch_pad.ui.choose_how_to_use_alloflow", "Choose how to use AlloFlow")} style={{
           position: 'fixed', inset: 0, zIndex: 2147483000,
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           backgroundColor: '#080d1d',
@@ -810,10 +935,15 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             body.alloflow-launchpad-active #allo-err-badge { display: none !important; }
             .lp-root { justify-content: flex-start; padding: 88px 0 42px; isolation: isolate; color-scheme: dark; }
             .lp-root { background: radial-gradient(circle at 14% 0%, rgba(99,102,241,.18), transparent 34%), radial-gradient(circle at 88% 8%, rgba(14,165,233,.11), transparent 30%), linear-gradient(155deg, #080b16 0%, #0d1324 48%, #10182b 100%); }
-            .lp-root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+            .lp-root { font-family: var(--allo-reader-font-family, Inter, ui-sans-serif, system-ui, sans-serif); }
+            .lp-root .allo-reading-settings { z-index: 2147483005; }
             .lp-root *, .lp-root *::before, .lp-root *::after { box-sizing: border-box; }
             .lp-shell { width: min(760px, 100%); padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-            .lp-utility-bar { position: absolute; top: 18px; right: 20px; z-index: 2147483001; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+            .lp-utility-bar { position: absolute; top: 18px; right: 20px; z-index: 2147483001; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+            .lp-utility-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 8px 11px; border: 1px solid rgba(148,163,184,.22); border-radius: 11px; background: rgba(15,23,42,.76); color: #dbe4f3; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; backdrop-filter: blur(16px); transition: background .18s ease, border-color .18s ease, color .18s ease; }
+            .lp-utility-btn:hover:not([disabled]) { background: rgba(30,41,67,.96); border-color: rgba(165,180,252,.42); color: #ffffff; }
+            .lp-utility-btn[aria-pressed="true"] { background: #3730a3; border-color: #c7d2fe; color: #ffffff; }
+            .lp-utility-btn:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-lang-switcher { position: relative; }
             .lp-logo-block { text-align: center; }
             .lp-brand-mark { width: 64px; height: 64px; margin: 0 auto 15px; display: block; padding: 3px; border: 0; border-radius: 19px; object-fit: cover; background: linear-gradient(145deg, rgba(253,230,138,.9), rgba(129,140,248,.78) 58%, rgba(56,189,248,.7)); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 18px 38px rgba(2,6,23,.42); }
@@ -927,31 +1057,66 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               .lp-utility-bar { justify-content: space-between; }
               .lp-utility-bar > :only-child { margin-inline-start: auto; }
               .lp-lang-trigger > span:nth-child(2) { max-width: 108px !important; }
-              .lp-section-title { font-size: 20px; }
+              .lp-section-title { font-size: 1.25rem; }
             }
             @media (max-width: 360px) {
               .lp-ai-settings { width: 44px; padding: 8px; justify-content: center; }
               .lp-ai-settings span { display: none; }
+              .lp-utility-btn .lp-utility-label { display: none; }
             }
             @media (prefers-reduced-motion: reduce) {
               .lp-root, .lp-card, .lp-card:hover, .lp-card:active, .lp-card-icon, .lp-badge, .lp-lang-item, .lp-lang-trigger, .lp-mic-actions button, .lp-download-button, .lp-download-button:hover, .lp-ai-settings { animation: none !important; transition: none !important; transform: none !important; }
+              .lp-utility-btn { animation: none !important; transition: none !important; transform: none !important; }
             }
             .lp-root button, .lp-root input, .lp-root summary { touch-action: manipulation; }
             .theme-contrast .lp-root { background: #000000 !important; color: #ffffff !important; }
+            .theme-contrast .lp-root h1 { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
             .theme-contrast .lp-card, .theme-contrast .lp-lang-trigger, .theme-contrast .lp-ai-settings, .theme-contrast .lp-download-button, .theme-contrast .lp-voice-disclosure > summary, .theme-contrast .lp-code-input { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+            .theme-contrast .lp-utility-btn, .theme-contrast .lp-resume, .theme-contrast .lp-extra-link, .theme-contrast .lp-setup-panel, .theme-contrast .lp-mic-panel, .theme-contrast .lp-voice-option, .theme-contrast #launch-pad-language-list { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+            .theme-contrast .lp-role-link, .theme-contrast .lp-report-problem { color: #ffff00 !important; }
+            .theme-contrast .lp-utility-btn[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }
             .theme-contrast .lp-root :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 3px !important; }
             @media (forced-colors: active) {
               .lp-root h1 { background: none !important; color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }
               .lp-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px !important; }
               .lp-card, .lp-download-button, .lp-ai-settings, .lp-lang-trigger, .lp-voice-disclosure > summary, .lp-code-input { border: 1px solid ButtonText !important; }
+              .lp-utility-btn, .lp-resume, .lp-extra-link, .lp-setup-panel, .lp-mic-panel, .lp-voice-option, #launch-pad-language-list { border: 1px solid ButtonText !important; }
             }
           `}</style>
           {/* ── Compact Language Switcher (top-right) ── */}
           <div className="lp-utility-bar" role="group" aria-label={copy('launch_pad.utilities_label', 'Launch Pad settings')}>
+          {readingSettingsReady && (
+            <button
+              type="button"
+              data-launch-pad-reading-settings="true"
+              className="lp-utility-btn"
+              aria-haspopup="dialog"
+              aria-label={copy('reading_settings.title', 'Reading & Display Settings')}
+              title={copy('reading_settings.title', 'Reading & Display Settings')}
+              onClick={openLaunchPadReadingSettings}
+            >
+              <span aria-hidden="true" style={{ fontWeight: 800 }}>Aa</span>
+            </button>
+          )}
+          {canSpeakLp && (
+            <button
+              type="button"
+              data-launch-pad-listen="true"
+              className="lp-utility-btn"
+              aria-pressed={isSpeakingLp}
+              aria-label={isSpeakingLp ? copy('common.stop', 'Stop reading Launch Pad') : copy('launch_pad.listen', 'Listen to Launch Pad options')}
+              title={isSpeakingLp ? copy('common.stop', 'Stop') : copy('common.listen', 'Listen')}
+              onClick={toggleLaunchPadSpeech}
+            >
+              {isSpeakingLp ? <span aria-hidden="true">{'\u25A0'}</span> : <LaunchPadIcon name="Volume2" size={15} strokeWidth={2} />}
+              <span className="lp-utility-label">{isSpeakingLp ? copy('common.stop', 'Stop') : copy('common.listen', 'Listen')}</span>
+            </button>
+          )}
           {!_isCanvasEnv && (
             <>
               <button
                 type="button"
+                data-help-key="launch_pad_ai_setup"
                 onClick={openAIBackendSettings}
                 className="lp-ai-settings"
                 aria-label={aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup", "Loading AI setup") : _alloS2T("launch_pad.ui.ai_setup_ai_backend_settings", "AI setup — AI Backend Settings")}
@@ -969,7 +1134,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               </span>
             </>
           )}
-          <div className="lp-lang-switcher">
+          <div className="lp-lang-switcher" data-help-key="launch_pad_language">
             <button
               type="button"
               ref={langTriggerRef}
@@ -1011,7 +1176,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                             display: 'block', width: '100%', textAlign: 'start',
                             padding: '9px 12px', borderRadius: '8px', border: 'none',
                             background: selected ? 'rgba(99,102,241,0.3)' : 'transparent',
-                            color: 'white', fontSize: '13px', fontWeight: selected ? 700 : 500,
+                            color: 'white', fontSize: '0.8125rem', fontWeight: selected ? 700 : 500,
                             cursor: isTranslating ? 'wait' : 'pointer',
                             transition: 'background 0.15s',
                           }}
@@ -1029,15 +1194,15 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
           <div className="lp-shell">
           <div className="lp-logo-block">
             <img className="lp-brand-mark" src="rainbow-book.jpg" alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <h1 style={{ fontSize: 'clamp(32px, 5vw, 41px)', lineHeight: 1, fontWeight: 900, background: 'linear-gradient(100deg,#fff7d6,#fcd34d 42%,#fb923c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', margin: '0 0 10px', letterSpacing: '-1.45px' }}>AlloFlow</h1>
-            <p style={{ fontSize: '10px', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>
+            <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.5625rem)', lineHeight: 1, fontWeight: 900, background: 'linear-gradient(100deg,#fff7d6,#fcd34d 42%,#fb923c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', margin: '0 0 10px', letterSpacing: '-1.45px' }}>AlloFlow</h1>
+            <p style={{ fontSize: '0.75rem', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>
           </div>
           {legacyHost ? (<>
-          <section className="lp-choice-section" aria-labelledby="launch-pad-choice-title">
+          <section className="lp-choice-section" data-help-key="launch_pad_role_doors" aria-labelledby="launch-pad-choice-title">
             <div className="lp-section-intro">
               <p className="lp-eyebrow">{copy('launch_pad.workspace_eyebrow', 'Choose your workspace')}</p>
               <h2 id="launch-pad-choice-title" className="lp-section-title">{copy('launch_pad.choice_title', 'How would you like to begin?')}</h2>
-              <p className="lp-section-copy">{copy('launch_pad.choice_desc', 'Start with step-by-step guidance or open the complete AlloFlow workspace.')}</p>
+              <p className="lp-section-copy">{bt(copy('launch_pad.choice_desc', 'Start with step-by-step guidance or open the complete AlloFlow workspace.'))}</p>
             </div>
           <div className="lp-grid lp-mode-grid">
             {/* setGuidedMode(false) is not redundant: a restored workspace can arrive
@@ -1046,12 +1211,12 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               <span id="launch-pad-guided-badge" className="lp-mode-badge"><span className="lp-badge">{copy('launch_pad.badge_recommended', 'Recommended')}</span></span>
               <LaunchPadIcon className="lp-card-icon" name="ListChecks" size={24} />
               <span id="launch-pad-guided-title" className="lp-card-title">{guidedTitle}</span>
-              <span id="launch-pad-guided-desc" className="lp-card-desc">{guidedDesc}</span>
+              <span id="launch-pad-guided-desc" className="lp-card-desc">{bt(guidedDesc)}</span>
             </button>
             <button type="button" className="lp-card" data-emphasis="standard" data-pathway="full" aria-labelledby="launch-pad-full-title" aria-describedby="launch-pad-full-desc" onClick={(event) => runLaunchTransition(() => { setHasSelectedMode(true); setGuidedMode(false); }, event)}>
               <LaunchPadIcon className="lp-card-icon" name="Layout" size={24} />
               <span id="launch-pad-full-title" className="lp-card-title">{fullTitle}</span>
-              <span id="launch-pad-full-desc" className="lp-card-desc">{fullDesc}</span>
+              <span id="launch-pad-full-desc" className="lp-card-desc">{bt(fullDesc)}</span>
             </button>
           </div>
           </section>
@@ -1059,27 +1224,27 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             <div className="lp-section-intro">
               <p className="lp-eyebrow">{copy('launch_pad.direct_eyebrow', 'Destinations')}</p>
               <h2 id="launch-pad-direct-title" className="lp-section-title">{copy('launch_pad.direct_title', 'Open a tool directly')}</h2>
-              <p className="lp-section-copy">{copy('launch_pad.direct_desc', 'Jump straight to a focused collection without opening the full workspace first.')}</p>
+              <p className="lp-section-copy">{bt(copy('launch_pad.direct_desc', 'Jump straight to a focused collection without opening the full workspace first.'))}</p>
             </div>
             <div className="lp-direct-grid">
             <button type="button" className="lp-card" data-pathway="learning" aria-labelledby="launch-pad-learning-title" aria-describedby="launch-pad-learning-desc" onClick={(event) => runLaunchTransition(() => { setShowLearningHub(true); setIsTeacherMode(false); setShowWizard(false); setHasSelectedRole(true); setHasSelectedMode(true); }, event)}>
               <LaunchPadIcon className="lp-card-icon" name="Backpack" size={22} />
               <span className="lp-direct-copy">
                 <span id="launch-pad-learning-title" className="lp-card-title">{learningToolsTitle}</span>
-                <span id="launch-pad-learning-desc" className="lp-card-desc">{learningToolsDesc}</span>
+                <span id="launch-pad-learning-desc" className="lp-card-desc">{bt(learningToolsDesc)}</span>
               </span>
             </button>
             <button type="button" className="lp-card" data-pathway="educator" aria-labelledby="launch-pad-educator-title" aria-describedby="launch-pad-educator-desc" onClick={(event) => runLaunchTransition(() => { setHasSelectedMode(true); setHasSelectedRole(true); setShowWizard(false); if ((typeof window._alloEducatorAccessCodeRequired === 'function' ? window._alloEducatorAccessCodeRequired() : !!(APP_CONFIG && APP_CONFIG._cfg_validation_key))) { setPendingRole('educator_hub'); setIsGateOpen(true); } else { setIsTeacherMode(true); setShowEducatorHub(true); } }, event)}>
               <LaunchPadIcon className="lp-card-icon" name="GraduationCap" size={22} />
               <span className="lp-direct-copy">
                 <span id="launch-pad-educator-title" className="lp-card-title">{educatorToolsTitle}</span>
-                <span id="launch-pad-educator-desc" className="lp-card-desc">{educatorToolsDesc}</span>
+                <span id="launch-pad-educator-desc" className="lp-card-desc">{bt(educatorToolsDesc)}</span>
               </span>
             </button>
           </div>
           </section>
           </>) : (
-          <section aria-labelledby="launch-pad-role-title">
+          <section data-help-key="launch_pad_role_doors" aria-labelledby="launch-pad-role-title">
             {canResumeWorkspace && <button type="button" className="lp-resume" data-lp-initial-focus="true"
               aria-labelledby="launch-pad-resume-title" aria-describedby="launch-pad-resume-workspace"
               onClick={function(event) { runLaunchTransition(onResumeWorkspace, event); }}>
@@ -1112,7 +1277,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                   onClick: function() { setStudentOpen(!studentOpen); } })}
               </div>
               {studentOpen && (
-                <div id="launch-pad-student-panel" className="lp-student-panel" onKeyDown={function(event) {
+                <div id="launch-pad-student-panel" data-help-key="launch_pad_student_join" className="lp-student-panel" onKeyDown={function(event) {
                   if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229)) return;
                   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeStudentPanel(); }
                 }}>
@@ -1122,7 +1287,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                       if (classCodeReady) chooseRole('student_code', { currentTarget: event.currentTarget.querySelector('button[type="submit"]') }, { code: cleanClassCode });
                     }}>
                       <label htmlFor="launch-pad-class-code">{copy('launch_pad.student_code_label', 'I have a class code')}</label>
-                      <p id="launch-pad-class-code-hint">{copy('launch_pad.student_code_hint', 'Enter the 5 letters or numbers your teacher shared.')}</p>
+                      <p id="launch-pad-class-code-hint">{bt(copy('launch_pad.student_code_hint', 'Enter the 5 letters or numbers your teacher shared.'))}</p>
                       <div className="lp-code-row">
                         <input ref={classCodeRef} id="launch-pad-class-code" className="lp-code-input" type="text" inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false}
                           maxLength={12} value={classCode} aria-describedby="launch-pad-class-code-hint" placeholder="ABC12"
@@ -1132,7 +1297,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                     </form>
                     <div className="lp-student-option">
                       <h3>{copy('launch_pad.student_explore_title', 'Explore on your own')}</h3>
-                      <p>{copy('launch_pad.student_explore_desc', 'Choose a private codename, then a learning activity.')}</p>
+                      <p>{bt(copy('launch_pad.student_explore_desc', 'Choose a private codename, then a learning activity.'))}</p>
                       <button type="button" className="lp-download-button" onClick={function(event) { chooseRole('student_explore', event); }}>{copy('launch_pad.student_explore', 'Explore activities')}</button>
                     </div>
                   </div>
@@ -1164,7 +1329,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link', 'Quick practice files (no account)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
             <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
           </nav>
-          <section className="lp-voice-setup" aria-labelledby="launch-pad-offline-voice-title">
+          <section className="lp-voice-setup" data-help-key="launch_pad_voice_setup" aria-labelledby="launch-pad-offline-voice-title">
             <details className="lp-voice-disclosure">
             <summary id="launch-pad-offline-voice-title">
               <span className="lp-voice-summary-copy"><LaunchPadIcon name="Settings2" size={16} />{copy('launch_pad.voice_device_title', 'Voice & device setup')}</span>
@@ -1177,17 +1342,17 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                   <div className="lp-mic-title-row">
                     <span className="lp-mic-icon"><LaunchPadIcon name="Mic" size={18} /></span>
                     <div>
-                      <p style={{ fontSize: '14px', fontWeight: 700, color: 'white', margin: '0 0 2px' }}>
+                      <p style={{ fontSize: '0.875rem', fontWeight: 700, color: 'white', margin: '0 0 2px' }}>
                         {copy('launch_pad.voice_access_title', 'Voice Access')}
                       </p>
-                      <p id="launch-pad-voice-access-description" style={{ fontSize: '12px', color: '#c7d2fe', margin: 0, lineHeight: '1.5' }}>
-                        {copy('launch_pad.voice_access_desc', 'Your browser or operating system may require microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.')}
+                      <p id="launch-pad-voice-access-description" style={{ fontSize: '0.75rem', color: '#c7d2fe', margin: 0, lineHeight: '1.5' }}>
+                        {bt(copy('launch_pad.voice_access_desc', 'Your browser or operating system may require microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.'))}
                       </p>
                     </div>
                   </div>
                   {_isCanvasEnv && (
-                    <p style={{ fontSize: '10px', color: '#fbbf24', margin: 0, textAlign: 'center', lineHeight: '1.5', fontWeight: 600 }}>
-                      ⚠️ {copy('launch_pad.mic_canvas_warning', 'In this environment, enabling the microphone will briefly reload the app. It\'s best to do it now before you start working.')}
+                    <p style={{ fontSize: '0.75rem', color: '#fbbf24', margin: 0, textAlign: 'center', lineHeight: '1.5', fontWeight: 600 }}>
+                      ⚠️ {bt(copy('launch_pad.mic_canvas_warning', 'In this environment, enabling the microphone will briefly reload the app. It\'s best to do it now before you start working.'))}
                     </p>
                   )}
                   <div className="lp-mic-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -1202,7 +1367,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: 'none', cursor: voiceAccessStarting ? 'wait' : voiceAccessActive ? 'default' : 'pointer',
                         background: 'linear-gradient(135deg, #4f46e5, #3730a3)',
-                        color: 'white', fontSize: '13px', fontWeight: 700,
+                        color: 'white', fontSize: '0.8125rem', fontWeight: 700,
                         opacity: voiceAccessStarting ? 0.6 : 1,
                         transition: 'all 0.2s',
                         boxShadow: '0 4px 20px rgba(99,102,241,0.4)',
@@ -1217,14 +1382,14 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)',
                         cursor: 'pointer', background: 'rgba(255,255,255,0.06)',
-                        color: '#c7d2fe', fontSize: '13px', fontWeight: 600,
+                        color: '#c7d2fe', fontSize: '0.8125rem', fontWeight: 600,
                         transition: 'all 0.2s',
                       }}
                     >
                       {copy('launch_pad.voice_access_skip', 'Skip for Now')}
                     </button>
                   </div>
-                  <p id="launch-pad-voice-access-status" role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', fontSize: '11px', color: voiceAccessDenied ? '#fca5a5' : '#34d399', margin: 0, fontWeight: voiceAccessDenied ? 600 : 700 }}>
+                  <p id="launch-pad-voice-access-status" role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', fontSize: '0.75rem', color: voiceAccessDenied ? '#fca5a5' : '#34d399', margin: 0, fontWeight: voiceAccessDenied ? 600 : 700 }}>
                     {voiceAccessStatusText}
                   </p>
                 </div>
@@ -1232,20 +1397,20 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                 </>
               )}
               <div className="lp-offline-header">
-                <h2 style={{ color: 'white', fontSize: '13px', fontWeight: 820, margin: 0 }}>{copy('launch_pad.on_device_title', 'Private, on-device options')}</h2>
-                <span style={{ color: '#cbd5e1', fontSize: '10px', fontWeight: 650 }}>{copy('launch_pad.on_device_note', 'One-time download · stored locally when supported')}</span>
+                <h2 style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 820, margin: 0 }}>{copy('launch_pad.on_device_title', 'Private, on-device options')}</h2>
+                <span style={{ color: '#cbd5e1', fontSize: '0.75rem', fontWeight: 650 }}>{copy('launch_pad.on_device_note', 'One-time download · stored locally when supported')}</span>
               </div>
               <div className="lp-voice-grid">
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />{_alloS2T("launch_pad.ui.whisper_speech_recognition", "Whisper speech recognition")}</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>{_alloS2T("launch_pad.ui.improves_private_offline_capable_voice_input", "Improves private, offline-capable voice input after the model is ready.")}</span></div>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />{_alloS2T("launch_pad.ui.whisper_speech_recognition", "Offline voice typing (Whisper)")}</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(_alloS2T("launch_pad.ui.improves_private_offline_capable_voice_input", "Improves private, offline-capable voice input after the model is ready."))}</span></div>
                   <button type="button" className="lp-download-button" aria-describedby="launch-pad-whisper-desc" aria-busy={voiceSetup.whisper.phase === 'loading'} disabled={voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported'} onClick={downloadWhisperFromLaunchPad}>{voiceSetup.whisper.phase === 'ready' ? _alloS2T("launch_pad.ui.whisper_ready", "✓ Whisper ready") : voiceSetup.whisper.phase === 'unsupported' ? (iosCanvas ? _alloS2T("launch_pad.ui.use_gemini_on_iphone_canvas", "Use Gemini on iPhone Canvas") : _alloS2T("launch_pad.ui.whisper_unavailable_for_this_language", "Whisper unavailable for this language")) : voiceSetup.whisper.phase === 'loading' ? (voiceSetup.whisper.progress == null ? _alloS2T("launch_pad.ui.preparing_whisper", "Preparing Whisper…") : (_alloS2T("launch_pad.ui.downloading_whisper", "Downloading Whisper ·") + " ") + voiceSetup.whisper.progress + '%') : voiceSetup.whisper.phase === 'error' ? _alloS2T("launch_pad.ui.retry_whisper_download", "Retry Whisper download") : _alloS2T("launch_pad.ui.download_whisper", "Download Whisper")}</button>
                 </div>
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />{_alloS2T("launch_pad.ui.kokoro_read_aloud", "Kokoro read-aloud")}</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>{_alloS2T("launch_pad.ui.downloads_the_local_voice_model_about", "Downloads the local voice model (about 88 MB) for natural English narration.")}</span></div>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />{_alloS2T("launch_pad.ui.kokoro_read_aloud", "Natural read-aloud voice (Kokoro)")}</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(_alloS2T("launch_pad.ui.downloads_the_local_voice_model_about", "Downloads the local voice model (about 88 MB) for natural English narration."))}</span></div>
                   <button type="button" className="lp-download-button" aria-describedby="launch-pad-kokoro-desc" aria-busy={voiceSetup.kokoro.phase === 'loading'} disabled={voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported'} onClick={downloadKokoroFromLaunchPad}>{voiceSetup.kokoro.phase === 'ready' ? _alloS2T("launch_pad.ui.kokoro_ready", "✓ Kokoro ready") : voiceSetup.kokoro.phase === 'unsupported' ? _alloS2T("launch_pad.ui.uses_browser_voice_on_iphone_canvas", "Uses browser voice on iPhone Canvas") : voiceSetup.kokoro.phase === 'loading' ? (voiceSetup.kokoro.progress == null ? _alloS2T("launch_pad.ui.preparing_kokoro", "Preparing Kokoro…") : (_alloS2T("launch_pad.ui.downloading_kokoro", "Downloading Kokoro ·") + " ") + voiceSetup.kokoro.progress + '%') : voiceSetup.kokoro.phase === 'error' ? _alloS2T("launch_pad.ui.retry_kokoro_download", "Retry Kokoro download") : _alloS2T("launch_pad.ui.download_kokoro", "Download Kokoro")}</button>
                 </div>
               </div>
-              <p role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', color: voiceSetup.whisper.phase === 'error' || voiceSetup.kokoro.phase === 'error' ? '#fecaca' : '#bbf7d0', fontSize: '10px', fontWeight: 700, lineHeight: 1.5, margin: '10px 0 0' }}>{voiceSetup.message}</p>
+              <p role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', color: voiceSetup.whisper.phase === 'error' || voiceSetup.kokoro.phase === 'error' ? '#fecaca' : '#bbf7d0', fontSize: '0.75rem', fontWeight: 700, lineHeight: 1.5, margin: '10px 0 0' }}>{voiceSetup.message}</p>
               {window.__alloSpeechSetupHost === true && (
                 <button type="button" className="lp-download-button" style={{ marginTop: '8px' }} onClick={function() { window.dispatchEvent(new window.CustomEvent('alloflow:open-speech-setup')); }}>{copy('speech_setup.open_launch', 'More speech options and microphone test')}</button>
               )}
@@ -1253,11 +1418,11 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             </details>
           </section>
           <div className="lp-launch-footer">
-            <p style={{ margin: 0, textAlign: 'center', fontSize: '11px', color: '#cbd5e1', fontWeight: 550 }}>{switchHint}</p>
+            <p style={{ margin: 0, textAlign: 'center', fontSize: '0.75rem', color: '#cbd5e1', fontWeight: 550 }}>{bt(switchHint)}</p>
             <button type="button" className="lp-report-problem" onClick={openProblemReporter} aria-busy={reportLoadStatus === 'loading'} aria-disabled={reportLoadStatus === 'loading'} aria-describedby="launch-pad-report-status">
               {reportLoadStatus === 'loading' ? copy('launch_pad.report_loading', 'Opening report…') : reportLoadStatus === 'error' ? copy('launch_pad.report_retry', 'Try opening report again') : copy('launch_pad.report_problem', 'Report a problem')}
             </button>
-            <p id="launch-pad-report-status" role="status" aria-live="polite" aria-atomic="true" style={{ margin: 0, textAlign: 'center', fontSize: '12px', color: '#cbd5e1' }}>
+            <p id="launch-pad-report-status" role="status" aria-live="polite" aria-atomic="true" style={{ margin: 0, textAlign: 'center', fontSize: '0.75rem', color: '#cbd5e1' }}>
               {reportLoadStatus === 'error' ? copy('launch_pad.report_error', 'The report form could not open. Try again when your connection is ready.') : reportLoadStatus === 'loading' ? copy('launch_pad.report_loading', 'Opening report…') : ''}
             </p>
           </div>

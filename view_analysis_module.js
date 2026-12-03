@@ -1206,6 +1206,7 @@ function AnalysisView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-analysis-view": "true",
+    "data-help-key": "analysis_panel",
     className: "space-y-6"
   }, isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
     "data-analysis-needs-recheck": true,
@@ -1283,6 +1284,7 @@ function AnalysisView(props) {
     className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
   }, item.label))), /*#__PURE__*/React.createElement("div", {
     id: "analysis-sec-complexity",
+    "data-help-key": "analysis_complexity",
     tabIndex: -1,
     className: "grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1298,11 +1300,14 @@ function AnalysisView(props) {
   }, asText(analysisData.readingLevel)), fitStats && /*#__PURE__*/React.createElement("div", {
     className: "mt-auto pt-4 border-t border-slate-100"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between mb-2"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-bold text-slate-600"
+    className: "flex items-center justify-between gap-2 mb-2"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-bold text-slate-700 block"
   }, t('analysis.readability.fk_score')), /*#__PURE__*/React.createElement("span", {
-    className: "text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded cursor-help border border-indigo-100",
+    "data-analysis-fk-caption": "true",
+    className: "block text-xs text-slate-600"
+  }, analysisLabel('analysis.readability.fk_caption', 'Grade-level readability estimate'))), /*#__PURE__*/React.createElement("span", {
+    className: "text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded cursor-help border border-indigo-100 shrink-0",
     title: `${t('analysis.readability.formula')}: (0.39 × ASL) + (11.8 × ASW) - 15.59\n\n${t('analysis.readability.words')}: ${fitStats.words}\n${t('analysis.readability.sentences')}: ${fitStats.sentences}\n${t('analysis.readability.syllables')}: ${fitStats.syllables}\n\nASL (${t('analysis.readability.asl')}): ${fitStats.sentences > 0 ? (fitStats.words / fitStats.sentences).toFixed(2) : '0.00'}\nASW (${t('analysis.readability.asw')}): ${fitStats.words > 0 ? (fitStats.syllables / fitStats.words).toFixed(2) : '0.00'}`
   }, fitStats.score)), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-3 gap-2 text-xs text-slate-600 text-center"
@@ -1360,6 +1365,7 @@ function AnalysisView(props) {
     className: "bg-teal-50 text-teal-800 px-3 py-1 rounded-md text-sm font-medium border border-teal-200"
   }, formatInlineText(term, false))))))), targetFitCard, learnerBarriersCard, /*#__PURE__*/React.createElement("div", {
     id: "analysis-sec-verification",
+    "data-help-key": "analysis_verification",
     tabIndex: -1,
     className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6"
   }, /*#__PURE__*/React.createElement("div", {

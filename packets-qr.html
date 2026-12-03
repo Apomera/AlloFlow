@@ -93,7 +93,7 @@
 <main id="main" tabindex="-1" class="qr-page">
   <div class="wrap wrap-narrow">
     <h1>Collect by sealed QR</h1>
-    <p class="qr-lead">Collect results without students handing in files. When you make a file, turn on <strong>Show QR code at end</strong> in the last step and pick a QR password. Then, on any computer or iPad, go to <a href="#step-collect">step 3</a>, type the same password and scan each student. Steps 1 and 2 are only for files made with a teacher key file.</p>
+    <p class="qr-lead">Collect results without students handing in files. When you make a file, turn on <strong>Show QR code at end</strong> in the last step and pick a QR password. Then type the same password below and scan each student's QR code on any school computer or tablet.</p>
     <p class="note qr-device-note"><strong>School-managed devices only:</strong> Scan and hold student results on a school-managed laptop or tablet, not a personal phone. Each QR code is locked data (not a web link) and stays inside this tab.</p>
 
     <div class="qr-demo-bar">
@@ -130,97 +130,9 @@
     <noscript><p class="note note-problem">This page needs JavaScript to make keys, attach them to files and unlock QR codes. Nothing is sent anywhere.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
 
-    <section id="step-key" class="qr-step" aria-labelledby="step-key-title">
-      <div class="qr-step-head">
-        <span class="qr-badge" aria-hidden="true">1</span>
-        <div>
-          <h2 id="step-key-title">Make or load a teacher key</h2>
-          <p class="qr-step-sub">One key works for a lesson, a week or a class. Student files get only the public part. The private part, which you keep, unlocks their QR codes.</p>
-        </div>
-      </div>
-
-      <div id="key-setup" class="qr-panel-body">
-        <div class="qr-field">
-          <label for="key-label">Optional label for this key</label>
-          <input type="text" id="key-label" maxlength="80" autocomplete="off" placeholder="For example: Room 12 — Fall Math">
-        </div>
-        <div class="qr-actions">
-          <button type="button" class="btn btn-primary" id="make-key">Make a new teacher key</button>
-          <button type="button" class="btn" id="load-key-btn">Load saved key (.json)</button>
-          <input type="file" id="load-key-file" accept=".json,application/json" aria-label="Saved teacher key file" hidden>
-        </div>
-        <details class="qr-fold" id="pub-only-fold">
-          <summary>Making files for another teacher? Paste their public key (it starts with AFPK1)</summary>
-          <div class="qr-fold-body">
-            <p class="hint">A teammate can attach the lead teacher's public key to files in step 2. The private key is not shared.</p>
-            <div class="qr-pub-row">
-              <input type="text" id="pub-only-input" autocomplete="off" spellcheck="false" aria-label="Teacher public key starting with AFPK1." placeholder="AFPK1....">
-              <button type="button" class="btn btn-small" id="use-pub-only">Use public key only</button>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <div id="key-active" class="qr-key-card" hidden>
-        <div class="qr-key-meta">
-          <p class="qr-key-id">
-            <strong>Key ID:</strong> <code id="key-fp"></code>
-            <span id="key-label-show" class="qr-key-label"></span>
-            <span id="key-unsaved-tag" class="qr-tag qr-tag-warn" hidden>Private key not saved yet</span>
-            <span id="key-pubonly-tag" class="qr-tag" hidden>Public key only (for making files)</span>
-          </p>
-          <p class="hint">Check that this 8-character Key ID matches the Key ID shown under a student's QR code.</p>
-        </div>
-        <div class="qr-field">
-          <label for="key-pub">Public key (safe to put inside student files or share with a teammate)</label>
-          <div class="qr-pub-row">
-            <input type="text" id="key-pub" readonly>
-            <button type="button" class="btn btn-small" id="copy-pub">Copy public key</button>
-          </div>
-        </div>
-        <div class="qr-actions">
-          <button type="button" class="btn btn-primary" id="save-key">Save private key (.json)</button>
-          <button type="button" class="btn" id="load-key-again">Load another key</button>
-          <button type="button" class="btn" id="clear-key">Clear key from tab</button>
-          <button type="button" class="btn" id="forget-browser-key" hidden>Forget key in this browser</button>
-        </div>
-        <p id="key-save-hint" class="hint">This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.</p>
-      </div>
-      <p id="key-status" class="qr-status" role="status" hidden></p>
-    </section>
-
-    <section id="step-seal" class="qr-step" aria-labelledby="step-seal-title">
-      <div class="qr-step-head">
-        <span class="qr-badge" aria-hidden="true">2</span>
-        <div>
-          <h2 id="step-seal-title">Attach your key to practice files and checks</h2>
-          <p class="qr-step-sub">Drop a practice file or check (.html), or a .zip of them (made by Windows, a Mac, Drive or AlloFlow). Each file still refuses every connection (its rule says <code>connect-src 'none'</code>) and shows a QR code for you on its last screen. A file made with an older version of AlloFlow has to be made again first; the list below says so.</p>
-        </div>
-      </div>
-
-      <label class="qr-check-opt"><input type="checkbox" id="seal-station-mode"> Shared device / station mode (let multiple students take turns and queue sealed QRs)</label>
-
-      <div id="seal-drop" class="drop qr-drop">
-        <h3 id="seal-drop-title">Drop files here</h3>
-        <p class="drop-sub" id="seal-drop-sub">One or more practice files or checks (.html), or a .zip of them.</p>
-        <p class="drop-go"><button type="button" class="btn btn-primary" id="seal-choose" aria-describedby="seal-drop-sub">Choose files</button></p>
-        <input type="file" id="seal-files" multiple accept=".html,.htm,.zip,text/html,application/zip" aria-label="Practice files or checks to attach your key to" hidden>
-      </div>
-
-      <p id="seal-status" class="qr-status" role="status" hidden></p>
-      <p id="seal-save-nudge" class="qr-status qr-status-warn" hidden>Reminder: press <strong>Save private key (.json)</strong> in Step 1 before closing this tab, or you will not be able to unlock results from these files later.</p>
-      <div id="seal-results" class="qr-seal-results" hidden>
-        <ul id="seal-list" class="qr-seal-list"></ul>
-        <div class="qr-actions">
-          <button type="button" class="btn btn-primary" id="seal-download">Download sealed file</button>
-          <button type="button" class="btn" id="seal-clear">Clear list</button>
-        </div>
-      </div>
-    </section>
-
     <section id="step-collect" class="qr-step" aria-labelledby="step-collect-title">
       <div class="qr-step-head">
-        <span class="qr-badge" aria-hidden="true">3</span>
+        <span class="qr-badge" aria-hidden="true">1</span>
         <div>
           <h2 id="step-collect-title">Scan or paste each student's QR code</h2>
           <p class="qr-step-sub">Each student sees a QR code on the last screen of their file. Type your QR password, press <strong>Start camera</strong> and hold up one screen after another. The camera stays on, and each student is added to the list below.</p>
@@ -233,7 +145,7 @@
           <input type="password" id="unlock-password" autocomplete="off" spellcheck="false" autocapitalize="off" data-unlock-password>
           <button type="button" class="btn btn-small" id="unlock-show" aria-pressed="false">Show</button>
         </div>
-        <p class="hint" id="unlock-hint">Capital letters do not matter. The password stays in this tab only and is gone when you close it. Codes from files made with a teacher key file open with the key in step 1 instead.</p>
+        <p class="hint" id="unlock-hint">Capital letters do not matter. The password stays in this tab only and is gone when you close it. Codes from files made with a teacher key file open with the key file options below instead.</p>
       </div>
 
       <div class="qr-collect-methods">
@@ -297,6 +209,99 @@
         <p class="hint"><strong>Open in Add up results</strong> hands these results over as ordinary results files, each with a check value that shows accidental changes. There you see the group together and each student over time. That page asks before you leave it, because results collected here are in no file until you save them.</p>
       </div>
     </section>
+
+    <details class="qr-fold qr-legacy-fold" id="qr-keyfile-fold">
+      <summary>Using a teacher key file instead of a QR password? (or attaching a key to existing files)</summary>
+      <div class="qr-fold-body">
+        <section id="step-key" class="qr-step" aria-labelledby="step-key-title">
+          <div class="qr-step-head">
+            <span class="qr-badge" aria-hidden="true">A</span>
+            <div>
+              <h2 id="step-key-title">Make or load a teacher key</h2>
+              <p class="qr-step-sub">One key works for a lesson, a week or a class. Student files get only the public part. The private part, which you keep, unlocks their QR codes.</p>
+            </div>
+          </div>
+
+          <div id="key-setup" class="qr-panel-body">
+            <div class="qr-field">
+              <label for="key-label">Optional label for this key</label>
+              <input type="text" id="key-label" maxlength="80" autocomplete="off" placeholder="For example: Room 12 — Fall Math">
+            </div>
+            <div class="qr-actions">
+              <button type="button" class="btn btn-primary" id="make-key">Make a new teacher key</button>
+              <button type="button" class="btn" id="load-key-btn">Load saved key (.json)</button>
+              <input type="file" id="load-key-file" accept=".json,application/json" aria-label="Saved teacher key file" hidden>
+            </div>
+            <details class="qr-fold" id="pub-only-fold">
+              <summary>Making files for another teacher? Paste their public key (it starts with AFPK1)</summary>
+              <div class="qr-fold-body">
+                <p class="hint">A teammate can attach the lead teacher's public key to files below. The private key is not shared.</p>
+                <div class="qr-pub-row">
+                  <input type="text" id="pub-only-input" autocomplete="off" spellcheck="false" aria-label="Teacher public key starting with AFPK1." placeholder="AFPK1....">
+                  <button type="button" class="btn btn-small" id="use-pub-only">Use public key only</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div id="key-active" class="qr-key-card" hidden>
+            <div class="qr-key-meta">
+              <p class="qr-key-id">
+                <strong>Key ID:</strong> <code id="key-fp"></code>
+                <span id="key-label-show" class="qr-key-label"></span>
+                <span id="key-unsaved-tag" class="qr-tag qr-tag-warn" hidden>Private key not saved yet</span>
+                <span id="key-pubonly-tag" class="qr-tag" hidden>Public key only (for making files)</span>
+              </p>
+              <p class="hint">Check that this 8-character Key ID matches the Key ID shown under a student's QR code.</p>
+            </div>
+            <div class="qr-field">
+              <label for="key-pub">Public key (safe to put inside student files or share with a teammate)</label>
+              <div class="qr-pub-row">
+                <input type="text" id="key-pub" readonly>
+                <button type="button" class="btn btn-small" id="copy-pub">Copy public key</button>
+              </div>
+            </div>
+            <div class="qr-actions">
+              <button type="button" class="btn btn-primary" id="save-key">Save private key (.json)</button>
+              <button type="button" class="btn" id="load-key-again">Load another key</button>
+              <button type="button" class="btn" id="clear-key">Clear key from tab</button>
+              <button type="button" class="btn" id="forget-browser-key" hidden>Forget key in this browser</button>
+            </div>
+            <p id="key-save-hint" class="hint">This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.</p>
+          </div>
+          <p id="key-status" class="qr-status" role="status" hidden></p>
+        </section>
+
+        <section id="step-seal" class="qr-step" aria-labelledby="step-seal-title">
+          <div class="qr-step-head">
+            <span class="qr-badge" aria-hidden="true">B</span>
+            <div>
+              <h2 id="step-seal-title">Attach your key to practice files and checks</h2>
+              <p class="qr-step-sub">Drop a practice file or check (.html), or a .zip of them (made by Windows, a Mac, Drive or AlloFlow). Each file still refuses every connection (its rule says <code>connect-src 'none'</code>) and shows a QR code for you on its last screen. A file made with an older version of AlloFlow has to be made again first; the list below says so.</p>
+            </div>
+          </div>
+
+          <label class="qr-check-opt"><input type="checkbox" id="seal-station-mode"> Shared device / station mode (let multiple students take turns and queue sealed QRs)</label>
+
+          <div id="seal-drop" class="drop qr-drop">
+            <h3 id="seal-drop-title">Drop files here</h3>
+            <p class="drop-sub" id="seal-drop-sub">One or more practice files or checks (.html), or a .zip of them.</p>
+            <p class="drop-go"><button type="button" class="btn btn-primary" id="seal-choose" aria-describedby="seal-drop-sub">Choose files</button></p>
+            <input type="file" id="seal-files" multiple accept=".html,.htm,.zip,text/html,application/zip" aria-label="Practice files or checks to attach your key to" hidden>
+          </div>
+
+          <p id="seal-status" class="qr-status" role="status" hidden></p>
+          <p id="seal-save-nudge" class="qr-status qr-status-warn" hidden>Reminder: press <strong>Save private key (.json)</strong> above before closing this tab, or you will not be able to unlock results from these files later.</p>
+          <div id="seal-results" class="qr-seal-results" hidden>
+            <ul id="seal-list" class="qr-seal-list"></ul>
+            <div class="qr-actions">
+              <button type="button" class="btn btn-primary" id="seal-download">Download sealed file</button>
+              <button type="button" class="btn" id="seal-clear">Clear list</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </details>
   </div>
 </main>
 

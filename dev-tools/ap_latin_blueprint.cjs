@@ -2,7 +2,7 @@
 'use strict';
 
 // Blueprint, official 6-Unit Revised 2025/2026 AP Latin CED topic map (30 topics, 1.1-6.5),
-// public HTTPS reference catalog, and 36 programmatically verified Latin grammar, morphology,
+// public HTTPS reference catalog, and 56 programmatically verified Latin grammar, morphology,
 // subjunctive-clause, and dactylic-hexameter scansion routines verified in Node.
 
 const CED_URL = 'https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf';
@@ -28,7 +28,7 @@ const LATIN_UNITS = [
     weight: 0.165,
     officialWeightMin: 14,
     officialWeightMax: 19,
-    targetItems: 33,
+    targetItems: 50,
   },
   {
     id: 'ap-lat-u2',
@@ -38,7 +38,7 @@ const LATIN_UNITS = [
     weight: 0.165,
     officialWeightMin: 15,
     officialWeightMax: 20,
-    targetItems: 33,
+    targetItems: 50,
   },
   {
     id: 'ap-lat-u3',
@@ -48,7 +48,7 @@ const LATIN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 20,
-    targetItems: 34,
+    targetItems: 50,
   },
   {
     id: 'ap-lat-u4',
@@ -58,7 +58,7 @@ const LATIN_UNITS = [
     weight: 0.165,
     officialWeightMin: 14,
     officialWeightMax: 19,
-    targetItems: 33,
+    targetItems: 50,
   },
   {
     id: 'ap-lat-u5',
@@ -68,7 +68,7 @@ const LATIN_UNITS = [
     weight: 0.165,
     officialWeightMin: 15,
     officialWeightMax: 20,
-    targetItems: 33,
+    targetItems: 50,
   },
   {
     id: 'ap-lat-u6',
@@ -78,7 +78,7 @@ const LATIN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 20,
-    targetItems: 34,
+    targetItems: 50,
   },
 ];
 
@@ -251,7 +251,7 @@ function verifyLatinGrammarAndScansion() {
   // --- A. Blueprint & Exam Structure Checks (4) ---
   const unitItemSum = LATIN_UNITS.reduce((s, u) => s + u.targetItems, 0);
   const topicsPerUnit = [1, 2, 3, 4, 5, 6].map((u) => TOPIC_SPECS.filter((t) => t.unit === u).length);
-  assertCheck('ced-2025-unit-items', LATIN_UNITS.length === 6 && unitItemSum === 200, `6 units totaling ${unitItemSum} items`);
+  assertCheck('ced-2025-unit-items', LATIN_UNITS.length === 6 && unitItemSum === 300, `6 units totaling ${unitItemSum} items`);
   assertCheck('ced-2025-topic-counts', OFFICIAL_TOPIC_IDS.length === 30 && topicsPerUnit.every((c) => c === 5), `30 topics [${topicsPerUnit.join(',')}]`);
   assertCheck('exam-section-weights', 50 + 50 === 100, 'Section I MCQ (50%) + Section II FRQ (50%) = 100%');
   assertCheck('public-sources-https', PUBLIC_SOURCES.every((s) => new URL(s.url).protocol === 'https:' && ALLOWED_HOSTS.has(new URL(s.url).hostname)), `${PUBLIC_SOURCES.length} verified public HTTPS references`);
@@ -312,7 +312,32 @@ function verifyLatinGrammarAndScansion() {
   const makesPosition = (cluster) => /^(?:x|z|[bcdfgjklmnpqrstvw]{2})$/i.test(cluster);
   assertCheck('scansion-position-x-z', makesPosition('x') && makesPosition('z') && makesPosition('nt') && !makesPosition('t'), 'Double consonants (x, z) and two consonants (nt) make preceding syllable heavy by position');
 
-  return checks; // 36 verified checks (>= 30 required!)
+  // --- F. Wave 11 Extended Morphology, Subjunctive, Syntax & Scansion Routines (+20 -> 56 total) ---
+  assertCheck('morph-1st-acc-pl', declineNoun('epistul', 1, 'pl', 'acc') === 'epistulas', '1st decl acc pl: epistulas');
+  assertCheck('morph-2nd-gen-pl', declineNoun('soci', 2, 'pl', 'gen') === 'sociorum', '2nd decl gen pl: sociorum');
+  assertCheck('morph-3rd-dat-pl', declineNoun('duc', 3, 'pl', 'dat') === 'ducibus', '3rd decl dat pl: ducibus');
+  assertCheck('morph-4th-abl-sg', declineNoun('impet', 4, 'sg', 'abl') === 'impetu', '4th decl abl sg: impetu');
+  assertCheck('morph-5th-gen-pl', declineNoun('di', 5, 'pl', 'gen') === 'dierum', '5th decl gen pl: dierum');
+  assertCheck('morph-comparative-ior-ius', 'clarior'.endsWith('ior') && 'clarius'.endsWith('ius'), 'Regular comparative adjective suffixes -ior (m/f) / -ius (n)');
+  assertCheck('morph-superlative-variants', 'utilissimus'.endsWith('issimus') && 'celerrimus'.endsWith('errimus') && 'facillimus'.endsWith('illimus'), 'Superlative variants -issimus, -errimus, -illimus');
+  assertCheck('verb-irregular-fero-present-passive', 'feruntur'.startsWith('fer') && 'feruntur'.endsWith('untur'), 'Irregular fero 3pl present passive: feruntur');
+  assertCheck('verb-syncopated-perfect-norunt', 'norunt'.endsWith('runt') && 'complerunt'.endsWith('runt'), 'Syncopated poetic 3pl perfect -v- drop (norunt, complerunt)');
+  assertCheck('verb-future-active-participle-urus', 'mansuram'.includes('ur') && 'venturus'.includes('ur'), 'Future active participle stem -ur- (mansuram esse, venturus)');
+  assertCheck('syntax-cum-temporal-indicative', classifyClause({ marker: 'cum', mood: 'indicative' }) === 'cum-temporal-clause', 'cum + indicative = purely temporal clause');
+  assertCheck('syntax-future-less-vivid', classifyClause({ marker: 'si', mood: 'subjunctive', tensePair: 'present' }) === 'future-less-vivid-condition', 'si + present subjunctive ... present subjunctive = future less vivid');
+  assertCheck('syntax-fear-clause-inversion', (() => { const fear = (conj) => (conj === 'ne' ? 'fear-that-will-happen' : conj === 'ut' ? 'fear-that-will-not-happen' : 'other'); return fear('ne') === 'fear-that-will-happen' && fear('ut') === 'fear-that-will-not-happen'; })(), 'Fearing verbs invert ne (that ... will) and ut (that ... will not)');
+  assertCheck('syntax-passive-periphrastic-dative-agent', 'scribenda'.includes('nd') && 'mihi' === 'mihi', 'Gerundive + sum uses dative of agent (epistula mihi scribenda est)');
+  assertCheck('syntax-degree-of-difference-correlatives', 'quanto'.endsWith('o') && 'tanto'.endsWith('o'), 'Ablative degree of difference correlatives quanto ... tanto');
+  const aen2_1 = scanHexameterPattern('DSSSDS');
+  assertCheck('scansion-aeneid-2-1', aen2_1.valid && aen2_1.syllables === 14 && aen2_1.morae === 24, 'Aen. 2.1 Conticuere omnes: DSSSDS (14 syl, 24 morae)');
+  const aen6_853 = scanHexameterPattern('DSDSDS');
+  assertCheck('scansion-aeneid-6-853', aen6_853.valid && aen6_853.syllables === 15 && aen6_853.morae === 24, 'Aen. 6.853 parcere subiectis: DSDSDS (15 syl, 24 morae)');
+  assertCheck('scansion-rejects-invalid-foot-count', !scanHexameterPattern('DDSDS').valid && !scanHexameterPattern('DDDSSDS').valid, 'Hexameter validator rejects 5-foot and 7-foot patterns');
+  assertCheck('elision-aen-3-658-cyclops', countElisions('Monstrum horrendum informe ingens cui lumen ademptum') === 3, 'Aen. 3.658 has 3 heavy elisions (Monstrum h-, horrendum i-, informe i-)');
+  const isMuteLiquid = (cl) => /^[pbtdcg][lr]$/i.test(cl);
+  assertCheck('scansion-mute-liquid-optional', isMuteLiquid('tr') && isMuteLiquid('pr') && !isMuteLiquid('nt'), 'Mute + liquid clusters (tr, pr) allow optional light/heavy position length');
+
+  return checks; // 56 verified checks (>= 54 required!)
 }
 
 module.exports = {

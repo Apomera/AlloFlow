@@ -381,7 +381,8 @@ describe('Wave 57 Task 3: Symbol Runner Station Mode & 6-Language Bilingual Brid
     expect(stCb.checked).toBe(false);
     expect(langHost).toBeTruthy();
     const langCodes = [...langHost.querySelectorAll('input[type="checkbox"]')].map((c) => c.value);
-    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh']);
+    // 2026-12-01 Wave 69: unified 10-language bilingual bridge on Symbol Runner (added so, ht, sw, fa).
+    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa']);
 
     // Enable Station Mode + Spanish + Arabic
     stCb.checked = true;

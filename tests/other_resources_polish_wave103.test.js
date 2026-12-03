@@ -213,7 +213,7 @@ describe('Wave 103 polish — ImageView, AdminHub, LiveAac, PersonaWorkspace', (
   it('polishes admin_hub_module.js with scoped a11y CSS, modifier-safe Escape guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('admin_hub_module.js');
     const ast = auditModuleAst('admin_hub_module.js');
-    expect(ast.reactBtnTotal).toBe(10);
+    expect(ast.reactBtnTotal).toBe(12);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -274,7 +274,7 @@ describe('Wave 103 polish — ImageView, AdminHub, LiveAac, PersonaWorkspace', (
   it('polishes live_aac_module.js with scoped a11y CSS, modifier-safe dialog Escape guard, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('live_aac_module.js');
     const ast = auditModuleAst('live_aac_module.js');
-    expect(ast.reactBtnTotal).toBe(10);
+    expect(ast.reactBtnTotal).toBe(11);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -347,7 +347,7 @@ describe('Wave 103 polish — ImageView, AdminHub, LiveAac, PersonaWorkspace', (
   it('polishes view_persona_workspace_module.js with scoped a11y CSS, modifier-safe Tab/Escape guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_persona_workspace_module.js');
     const ast = auditModuleAst('view_persona_workspace_module.js');
-    expect(ast.reactBtnTotal).toBe(10);
+    expect(ast.reactBtnTotal).toBe(15);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

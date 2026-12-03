@@ -272,10 +272,23 @@ function boundedLiveQuizStrings(value, limit = 30) {
 }
 function resolveLiveQuizCorrectOptionIndex(question, options) {
   if (!question || !Array.isArray(options) || options.length === 0) return -1;
+  if (Number.isInteger(question.correctIndex) && question.correctIndex >= 0 && question.correctIndex < options.length) {
+    return question.correctIndex;
+  }
   const answer = question.correctAnswer;
   if (Number.isInteger(answer) && answer >= 0 && answer < options.length) return answer;
+  if (typeof answer === 'boolean') {
+    const boolTarget = answer ? 'true' : 'false';
+    const boolIdx = options.findIndex(option => String(option).trim().toLowerCase() === boolTarget);
+    if (boolIdx >= 0) return boolIdx;
+    return -1;
+  }
   if (typeof answer !== 'string') return -1;
   const trimmed = answer.trim();
+  if (!trimmed) return -1;
+  const target = trimmed.toLowerCase();
+  const exactIdx = options.findIndex(option => String(option).trim().toLowerCase() === target);
+  if (exactIdx >= 0) return exactIdx;
   if (/^[A-Za-z]$/.test(trimmed)) {
     const letterIndex = trimmed.toUpperCase().charCodeAt(0) - 65;
     if (letterIndex >= 0 && letterIndex < options.length) return letterIndex;
@@ -284,8 +297,7 @@ function resolveLiveQuizCorrectOptionIndex(question, options) {
     const numericIndex = Number(trimmed);
     if (numericIndex >= 0 && numericIndex < options.length) return numericIndex;
   }
-  const target = trimmed.toLowerCase();
-  return options.findIndex(option => String(option).trim().toLowerCase() === target);
+  return -1;
 }
 function getLiveQuizSubmittedAnswer(response) {
   if (!response || typeof response !== 'object' || Array.isArray(response)) return null;
@@ -498,9 +510,15 @@ const LiveAdvancedQuizResponse = React.memo(({
     }, t('quiz.live_student.submit_response') || 'Submit response')));
   }
   if (questionType === 'numeric-response') {
+    const parseNumericInput = value => {
+      const cleaned = String(value || '').trim().replace(/,/g, '');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    };
+    const parsedDraftNumeric = parseNumericInput(draft.text);
     const submitNumeric = () => {
       const rawText = boundedLiveQuizText(draft.text, 120).trim();
-      const numericValue = Number(rawText);
+      const numericValue = parseNumericInput(rawText);
       if (!rawText || !Number.isFinite(numericValue)) return;
       const unit = boundedLiveQuizText(draft.unit, 80).trim();
       const expected = Number(question?.correctValue);
@@ -535,9 +553,9 @@ const LiveAdvancedQuizResponse = React.memo(({
       className: "block text-sm font-bold text-white"
     }, t('quiz.live_student.numeric_answer') || 'Numeric answer', /*#__PURE__*/React.createElement("input", {
       "data-autofocus": "true",
-      type: "number",
-      step: "any",
+      type: "text",
       inputMode: "decimal",
+      autoComplete: "off",
       value: draft.text,
       disabled: isDisabled,
       onChange: event => patchDraft({
@@ -565,13 +583,20 @@ const LiveAdvancedQuizResponse = React.memo(({
       onChange: event => patchDraft({
         unit: event.target.value
       }),
+      onKeyDown: event => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
+        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+          event.preventDefault();
+          submitNumeric();
+        }
+      },
       className: "mt-2 min-h-12 w-full rounded-xl border-2 border-white/30 bg-white px-4 py-3 text-base text-slate-900"
     }))), /*#__PURE__*/React.createElement("div", {
       className: "mt-3 flex justify-end"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: submitNumeric,
-      disabled: isDisabled || !draft.text || !Number.isFinite(Number(draft.text)),
+      disabled: isDisabled || !draft.text.trim() || !Number.isFinite(parsedDraftNumeric),
       className: submitButtonClass
     }, t('quiz.live_student.submit_numeric') || 'Submit numeric answer')));
   }
@@ -1001,9 +1026,21 @@ const StudentQuizOverlay = React.memo(({
     scoringPolicy
   } = quizState;
   const currentQuestion = generatedContent?.data?.questions?.[currentQuestionIndex];
+  const isDisputedKey = (() => {
+    if (!currentQuestion) return false;
+    const keyQuality = typeof window !== 'undefined' && window.AlloModules?.QuizView?.keyQuality;
+    if (keyQuality && typeof keyQuality.isDisputed === 'function') {
+      try {
+        if (keyQuality.isDisputed(currentQuestion)) return true;
+      } catch (_) {}
+    }
+    const status = String(currentQuestion.keyCheck?.status || '').toLowerCase();
+    if (status === 'disputed' || status === 'stale') return true;
+    return /\[\[\s*KEY\s*:\s*DISPUTED|CORRECTION\s*\/\s*WARNING/i.test(String(currentQuestion.factCheck || ''));
+  })();
   // A teacher-revealed fact check is never shown when it disputes the key.
   const liveExplanation = (() => {
-    if (!currentQuestion?.factCheck) return '';
+    if (!currentQuestion?.factCheck || isDisputedKey) return '';
     const keyQuality = typeof window !== 'undefined' && window.AlloModules?.QuizView?.keyQuality;
     if (keyQuality && typeof keyQuality.studentExplanation === 'function') {
       try {
@@ -1169,7 +1206,7 @@ const StudentQuizOverlay = React.memo(({
     let sentViaP2P = false;
     if (typeof p2pSend === 'function') {
       try {
-        sentViaP2P = Boolean(p2pSend('boss:' + receiptQuestionIndex + (quizState.roundId ? ':' + quizState.roundId : ''), responseValue));
+        sentViaP2P = Boolean(p2pSend('boss:' + currentQuestionIndex + (quizState.roundId ? ':' + quizState.roundId : ''), responseValue));
       } catch (p2pError) {
         warnLog("P2P quiz response failed; recording receipt:", p2pError);
       }
@@ -1307,7 +1344,7 @@ const StudentQuizOverlay = React.memo(({
   };
   const isRevealed = ['revealed', 'boss-defeated', 'class-defeated', 'battle-complete'].includes(phase);
   const battleEnded = mode === 'boss-battle' && ['boss-defeated', 'class-defeated', 'battle-complete'].includes(phase);
-  const correctAnswerIndex = isUnscoredLiveQuestion ? -1 : resolveLiveQuizCorrectOptionIndex(currentQuestion, liveOptions);
+  const correctAnswerIndex = isUnscoredLiveQuestion || isDisputedKey ? -1 : resolveLiveQuizCorrectOptionIndex(currentQuestion, liveOptions);
   const isCorrect = isRevealed && hasAnswered && correctAnswerIndex >= 0 && selectedOptionIndex === correctAnswerIndex;
   // A receipt-only answer never reached the teacher, so it is never scored. For
   // single-answer choice items the student may still compare the choice kept on
@@ -1388,7 +1425,7 @@ const StudentQuizOverlay = React.memo(({
   }, t('quiz.question_label')), /*#__PURE__*/React.createElement("span", {
     className: "text-3xl font-mono font-black text-white leading-none"
   }, receiptQuestionIndex + 1, " ", /*#__PURE__*/React.createElement("span", {
-    className: "text-lg text-white/50"
+    className: "text-lg text-white/80"
   }, "/ ", generatedContent?.data?.questions?.length || 0))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setIsLocallyDismissed(true),
@@ -1469,7 +1506,7 @@ const StudentQuizOverlay = React.memo(({
       "aria-hidden": "true"
     }, "👾")), isRevealed && bossStats.lastDamage > 0 && /*#__PURE__*/React.createElement("div", {
       role: "status",
-      className: "absolute top-0 right-[-20px] text-red-500 font-black text-3xl animate-[bounce_0.5s_infinite] motion-reduce:animate-none z-20 stroke-white drop-shadow-md"
+      className: "absolute top-0 right-[-20px] text-red-300 font-black text-3xl animate-[bounce_0.5s_infinite] motion-reduce:animate-none z-20 stroke-white drop-shadow-md"
     }, "-", bossStats.lastDamage)), /*#__PURE__*/React.createElement("div", {
       className: "w-full"
     }, /*#__PURE__*/React.createElement("div", {
@@ -1566,7 +1603,36 @@ const StudentQuizOverlay = React.memo(({
     }, liveQuizMd().block(bossStats.roundFeedback.explanation)) : /*#__PURE__*/React.createElement("p", {
       className: "mt-1"
     }, t('concept_quest.boss_discuss_evidence')))));
-  })(), /*#__PURE__*/React.createElement("div", {
+  })(), mode === 'team-showdown' && quizState.teamScores && typeof quizState.teamScores === 'object' && Object.keys(quizState.teamScores).length > 0 && /*#__PURE__*/React.createElement("section", {
+    "aria-label": t('quiz.live_student.team_scoreboard_aria') || 'Team scoreboard',
+    "data-live-team-scoreboard": "true",
+    className: "mb-5 w-full max-w-2xl shrink-0 rounded-2xl border border-white/15 bg-black/30 p-3 text-left shadow-lg"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
+  }, ['Red', 'Blue', 'Green', 'Yellow'].map(team => {
+    const score = Math.max(0, Math.round(Number(quizState.teamScores?.[team]) || 0));
+    const roundPts = Math.max(0, Math.round(Number(quizState.lastRoundStats?.[team]?.points) || 0));
+    const isMine = teamColor === team;
+    return /*#__PURE__*/React.createElement("div", {
+      key: team,
+      "data-live-team-card": team,
+      className: `rounded-xl px-3 py-2 text-center ${getTeamBadgeColor(team)} ${isMine ? 'ring-2 ring-white shadow-md' : 'opacity-90'}`
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-[11px] font-black uppercase tracking-wider"
+    }, t(`quiz.teams.${team.toLowerCase()}`)), /*#__PURE__*/React.createElement("div", {
+      className: "text-base font-mono font-black"
+    }, fillLiveCopy(t('quiz.live_student.team_points', {
+      points: score
+    }) || '{points} pts', {
+      points: score
+    })), isRevealed && roundPts > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold"
+    }, fillLiveCopy(t('quiz.live_student.team_round_gain', {
+      points: roundPts
+    }) || '+{points} this round', {
+      points: roundPts
+    })));
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "shrink-0 bg-white/10 backdrop-blur-md p-5 md:p-8 rounded-3xl border border-white/10 shadow-2xl max-w-3xl w-full"
   }, (() => {
     const safeQuestionImage = _uimSafeImageUrl(currentQuestion?.imageUrl);
@@ -1633,7 +1699,7 @@ const StudentQuizOverlay = React.memo(({
       className: `relative min-h-11 p-4 md:p-6 rounded-2xl font-black text-2xl md:text-3xl transition-all transform duration-200 motion-reduce:transition-none motion-reduce:transform-none shadow-xl border-b-4 active:border-b-0 active:translate-y-1 ${btnClass}`
     }, tickLabel);
   })), /*#__PURE__*/React.createElement("p", {
-    className: "mt-4 text-center text-[11px] md:text-xs text-white/60 italic"
+    className: "mt-4 text-center text-[11px] md:text-xs text-white/80 italic"
   }, t('quiz.no_right_answer') || 'There are no right or wrong answers here.')) : /*#__PURE__*/React.createElement("div", {
     className: "w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 px-4"
   }, liveOptions.map((option, idx) => {
@@ -1642,11 +1708,11 @@ const StudentQuizOverlay = React.memo(({
     const optionImageUrl = Array.isArray(currentQuestion?.optionImageUrls) ? _uimSafeImageUrl(currentQuestion.optionImageUrls[idx]) : null;
     const isDisabled = hasAnswered || phase !== 'answering';
     let btnClass = 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50';
-    let letterClass = 'bg-indigo-100 text-indigo-600 border-indigo-200 group-hover:bg-white group-hover:border-indigo-300';
-    if (isRevealed && isUnscoredLiveQuestion) {
+    let letterClass = 'bg-indigo-100 text-indigo-700 border-indigo-200 group-hover:bg-white group-hover:border-indigo-300';
+    if (isRevealed && (isUnscoredLiveQuestion || isDisputedKey)) {
       if (isSelected) {
         btnClass = 'bg-purple-700 text-white border-purple-700 scale-[1.02] ring-4 ring-purple-300/40 z-10';
-        letterClass = 'bg-white text-purple-700 border-white';
+        letterClass = 'bg-white text-purple-800 border-white';
       } else {
         btnClass = 'bg-slate-800 text-slate-300 border-slate-900 opacity-60';
         letterClass = 'bg-slate-700 text-slate-300 border-slate-600';
@@ -1654,10 +1720,10 @@ const StudentQuizOverlay = React.memo(({
     } else if (isRevealed) {
       if (idx === correctAnswerIndex) {
         btnClass = 'bg-green-700 text-white border-green-800 ring-4 ring-green-700/30 z-10 scale-[1.02] shadow-xl';
-        letterClass = 'bg-white text-green-600 border-white';
+        letterClass = 'bg-white text-green-800 border-white';
       } else if (isSelected && idx !== correctAnswerIndex) {
         btnClass = 'bg-red-600 text-white border-red-600 opacity-90';
-        letterClass = 'bg-white text-red-600 border-white';
+        letterClass = 'bg-white text-red-700 border-white';
       } else {
         btnClass = 'bg-slate-800 text-slate-300 border-slate-900 opacity-50';
         letterClass = 'bg-slate-700 text-slate-300 border-slate-600';
@@ -1669,6 +1735,7 @@ const StudentQuizOverlay = React.memo(({
       btnClass = 'bg-slate-800 text-slate-300 border-slate-900 opacity-60 cursor-not-allowed';
       letterClass = 'bg-slate-700 text-slate-300 border-slate-600';
     }
+    const revealSrSuffix = isRevealed && !isUnscoredLiveQuestion && !isDisputedKey ? idx === correctAnswerIndex ? '. ' + (t('quiz.live_student.option_correct_sr') || 'Correct answer') : isSelected ? '. ' + (t('quiz.live_student.option_needs_review_sr') || 'Needs another look') : '' : '';
     return /*#__PURE__*/React.createElement("button", {
       type: "button",
       key: idx,
@@ -1676,7 +1743,7 @@ const StudentQuizOverlay = React.memo(({
       "data-autofocus": idx === 0 && !isDisabled ? 'true' : undefined,
       onClick: () => submitQuizResponse(idx),
       disabled: isDisabled,
-      "aria-label": liveQuizMd().plain(option) + (showTranslated && currentQuestion?.options_en?.[idx] ? '. ' + liveQuizMd().plain(currentQuestion.options_en[idx]) : ''),
+      "aria-label": liveQuizMd().plain(option) + (showTranslated && currentQuestion?.options_en?.[idx] ? '. ' + liveQuizMd().plain(currentQuestion.options_en[idx]) : '') + revealSrSuffix,
       "aria-pressed": isSelected,
       className: `
                                 relative group overflow-hidden p-6 rounded-2xl font-bold text-lg md:text-xl transition-all transform duration-300 motion-reduce:transition-none motion-reduce:transform-none shadow-xl border-b-4 active:border-b-0 active:translate-y-1
@@ -1746,7 +1813,11 @@ const StudentQuizOverlay = React.memo(({
     className: "mr-1.5"
   }, selectedConfidence === value ? '✓' : '○'), label))), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-[11px] text-cyan-100"
-  }, t('quiz.live_student.confidence_help') || 'This helps your teacher spot secure knowledge and misconceptions. It never changes correctness or points.')), deliveryStatus === 'receipt' && phase === 'answering' && /*#__PURE__*/React.createElement("button", {
+  }, t('quiz.live_student.confidence_help') || 'This helps your teacher spot secure knowledge and misconceptions. It never changes correctness or points.'), selectedConfidence && /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    "aria-live": "polite",
+    className: "mt-1.5 text-xs font-bold text-cyan-100"
+  }, t('quiz.live_student.confidence_saved') || 'Confidence saved.')), deliveryStatus === 'receipt' && phase === 'answering' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: retryQuizResponse,
     className: "mt-4 min-h-11 rounded-xl border border-cyan-200 bg-cyan-900 px-4 py-2 font-bold text-white"
@@ -1768,7 +1839,7 @@ const StudentQuizOverlay = React.memo(({
   }), /*#__PURE__*/React.createElement("span", {
     className: "relative inline-flex rounded-full h-3 w-3 bg-green-500"
   })), deliveryStatus === 'sending' ? t('quiz.live_student.sending') || 'Sending your response…' : deliveryStatus === 'receipt' ? t('quiz.live_student.receipt_only') || 'Participation recorded. Your answer has not reached the teacher for scoring.' : t('quiz.status.answer_sent')) : /*#__PURE__*/React.createElement("div", {
-    className: "text-white/50 font-mono text-xs uppercase tracking-widest animate-pulse motion-reduce:animate-none"
+    className: "text-white/80 font-mono text-xs uppercase tracking-widest animate-pulse motion-reduce:animate-none"
   }, isAdvancedLiveQuestion ? t('quiz.live_student.complete_and_submit') || 'Complete and submit your response' : t('quiz.status.choose_option'))), isRevealed && isUnscoredLiveQuestion && /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
@@ -1778,40 +1849,40 @@ const StudentQuizOverlay = React.memo(({
     className: "w-full px-8 py-6 rounded-3xl font-bold text-lg shadow-xl flex items-center justify-center gap-4 border-2 border-purple-300 bg-purple-50 text-purple-900"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "🗣️"), /*#__PURE__*/React.createElement("span", null, hasAnswered ? t('quiz.poll_completed') || 'Thanks for sharing your take.' : t('quiz.live_student.poll_closed') || 'This opinion prompt has closed.'))), isRevealed && (!hasAnswered || deliveryStatus === 'receipt') && /*#__PURE__*/React.createElement("p", {
+  }, "🗣️"), /*#__PURE__*/React.createElement("span", null, hasAnswered ? t('quiz.poll_completed') || 'Thanks for sharing your take.' : t('quiz.live_student.poll_closed') || 'This opinion prompt has closed.'))), isRevealed && !isUnscoredLiveQuestion && (!hasAnswered || deliveryStatus === 'receipt') && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mb-4 rounded-xl border border-slate-400 bg-slate-800 p-4 text-slate-100"
   }, deliveryStatus === 'receipt' ? t('quiz.live_student.receipt_not_scored') || 'Your teacher received participation only. This answer was not scored.' : t('quiz.live_student.no_answer_submitted') || 'No answer was submitted for this question. Review it with your class.', receiptSelfCheck && /*#__PURE__*/React.createElement("span", {
     "data-live-quiz-self-check": receiptSelfCheck.matched ? 'matched' : 'different',
     className: "mt-2 block font-semibold"
-  }, receiptSelfCheck.text)), isRevealed && isAdvancedLiveQuestion && deliveryStatus !== 'receipt' && /*#__PURE__*/React.createElement("div", {
+  }, receiptSelfCheck.text)), isRevealed && isAdvancedLiveQuestion && hasAnswered && deliveryStatus !== 'receipt' && /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
     className: "flex w-full max-w-2xl items-center justify-center px-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: `w-full rounded-3xl border-2 px-8 py-6 text-center text-lg font-bold shadow-xl ${advancedStatus === 'correct' ? 'border-green-300 bg-green-50 text-green-900' : advancedStatus === 'partially-correct' ? 'border-amber-300 bg-amber-50 text-amber-950' : advancedStatus === 'incorrect' ? 'border-red-300 bg-red-50 text-red-900' : 'border-indigo-300 bg-indigo-50 text-indigo-950'}`
-  }, advancedStatus === 'correct' ? t('quiz.live_student.response_correct') || 'Correct response.' : advancedStatus === 'partially-correct' ? t('quiz.live_student.response_partial') || 'Partially correct response.' : advancedStatus === 'incorrect' ? t('quiz.live_student.response_incorrect') || 'This response needs another look.' : advancedStatus === 'no-response' ? t('quiz.live_student.response_none') || 'No response was submitted.' : t('quiz.live_student.response_submitted') || 'Response submitted for review.')), isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && /*#__PURE__*/React.createElement("div", {
+  }, advancedStatus === 'correct' ? t('quiz.live_student.response_correct') || 'Correct response.' : advancedStatus === 'partially-correct' ? t('quiz.live_student.response_partial') || 'Partially correct response.' : advancedStatus === 'incorrect' ? t('quiz.live_student.response_incorrect') || 'This response needs another look.' : advancedStatus === 'no-response' ? t('quiz.live_student.response_none') || 'No response was submitted.' : t('quiz.live_student.response_submitted') || 'Response submitted for review.')), isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && !isDisputedKey && /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
     className: "flex flex-col gap-6 items-center w-full max-w-2xl animate-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none px-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: `
-                            w-full px-8 py-6 rounded-3xl font-black text-2xl shadow-2xl flex items-center justify-center gap-6 border-4 transform transition-transform hover:scale-105
+                            w-full px-8 py-6 rounded-3xl font-black text-2xl shadow-2xl flex items-center justify-center gap-6 border-4 transform transition-transform motion-reduce:transition-none motion-reduce:transform-none hover:scale-105
                             ${isCorrect ? 'bg-green-700 border-green-500 text-white ring-4 ring-green-700/30' : 'bg-red-600 border-red-300 text-white ring-4 ring-red-500/30'}
                         `
   }, isCorrect ? /*#__PURE__*/React.createElement(CheckCircle2, {
     "aria-hidden": "true",
     size: 40,
-    className: "fill-white text-green-500"
+    className: "fill-white text-green-700"
   }) : /*#__PURE__*/React.createElement(XCircle, {
     "aria-hidden": "true",
     size: 40,
-    className: "fill-white text-red-500"
+    className: "fill-white text-red-700"
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "uppercase tracking-widest text-xs opacity-90 mb-1 font-medium"
-  }, t('quiz.result_label')), mode === 'boss-battle' ? isCorrect ? t('quiz.status.result_hit', {
+  }, t('quiz.result_label')), mode === 'boss-battle' ? bossStats?.roundFeedback?.scoringPaused ? t('quiz.live_student.boss_scoring_paused_result') || 'Battle scoring paused — no health changed.' : isCorrect ? t('quiz.status.result_hit', {
     damage: bossStats?.lastDamage || 0
   }) : t('quiz.status.result_miss', {
     hp: bossStats?.lastClassDamage || 0
@@ -1821,11 +1892,13 @@ const StudentQuizOverlay = React.memo(({
     className: "w-full max-w-2xl rounded-xl border border-indigo-300 bg-indigo-950 p-4 text-left text-indigo-100"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "font-bold text-white"
-  }, t('quiz.live_student.review_answer') || 'Review the answer'), /*#__PURE__*/React.createElement("p", {
+  }, t('quiz.live_student.review_answer') || 'Review the answer'), isDisputedKey ? /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-sm"
+  }, t('quiz.live_student.disputed_key_review') || 'Your teacher is reviewing this answer key.') : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm"
   }, liveQuizMd().inline(window.AlloModules?.QuizLiveAggregators?.describePresentationCorrectAnswer?.(currentQuestion || {})) || t('quiz.live_student.discuss_with_teacher') || 'Discuss the response with your teacher.'), (currentQuestion?.explanation || currentQuestion?.rationale) && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 text-sm leading-relaxed"
-  }, liveQuizMd().block(currentQuestion.explanation || currentQuestion.rationale))), isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && liveExplanation && /*#__PURE__*/React.createElement("div", {
+  }, liveQuizMd().block(currentQuestion.explanation || currentQuestion.rationale)))), isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && liveExplanation && /*#__PURE__*/React.createElement("div", {
     className: "bg-white/95 backdrop-blur-xl text-slate-800 p-6 rounded-3xl border border-white/20 shadow-2xl w-full max-w-2xl text-left relative overflow-hidden",
     "data-quiz-explanation": "true"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1844,7 +1917,15 @@ const StudentQuizOverlay = React.memo(({
     className: "mt-3 pt-3 border-t border-slate-200"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600 italic whitespace-pre-wrap"
-  }, liveQuizMd().inline(currentQuestion.factCheck_en)))))));
+  }, liveQuizMd().inline(currentQuestion.factCheck_en)))), isRevealed && quizState.classExplainer && typeof quizState.classExplainer === 'object' && typeof quizState.classExplainer.text === 'string' && quizState.classExplainer.text.trim() && /*#__PURE__*/React.createElement("section", {
+    "data-live-class-explainer": "true",
+    "aria-label": t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class',
+    className: "w-full max-w-2xl rounded-2xl border border-amber-300/60 bg-amber-950/80 p-4 text-left text-amber-50 shadow-lg"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xs font-black uppercase tracking-widest text-amber-200 mb-1.5"
+  }, t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class'), /*#__PURE__*/React.createElement("div", {
+    className: "text-sm leading-relaxed"
+  }, liveQuizMd().block(boundedLiveQuizText(quizState.classExplainer.text, 2000)))))));
 });
 const TeacherGate = React.memo(({
   isOpen,

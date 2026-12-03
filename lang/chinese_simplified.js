@@ -33181,6 +33181,15 @@
       "finish": "明白了！",
       "replay": "提示",
       "replay_aria": "显示教程"
+    },
+    "listen": {
+      "button": "朗读",
+      "hint": "朗读功能：点击或轻点工具中的文字即可收听。按 Alt+R 朗读选中内容或当前焦点项；再次按 Alt+R 或 Esc 停止。",
+      "no_voice": "当前设备没有此语言的语音包",
+      "sr_note": "正在使用屏幕阅读器？请保持“朗读”处于关闭状态。"
+    },
+    "narration": {
+      "tool_voice_title": "此工具默认朗读——点击可关闭语音旁白"
     }
   },
   "behavior_lens": {

@@ -26,18 +26,19 @@ function buildVideoRefPlayerModule(source) {
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.VideoRefPlayer) {
-    console.log('[CDN] VideoRefPlayer already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] VideoRefPlayer already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[VideoRefPlayer] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[VideoRefPlayer] React not found on window'); return; }
 
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.VideoRefPlayer = { VideoRefPlayerOverlay: VideoRefPlayerOverlay };
-  console.log('[CDN] VideoRefPlayer loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] VideoRefPlayer loaded');
 })();
 `;
 }

@@ -24,7 +24,7 @@ afterEach(()=>{if(root)act(()=>root.unmount());host?.remove();vi.unstubAllGlobal
 const flush=async()=>act(async()=>{for(let i=0;i<10;i++)await Promise.resolve();});
 function render(extra={}){props={...props,...extra};act(()=>root.render(React.createElement(M.KaraokeReaderOverlay,props)));}
 const find=text=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes(text));
-const recordButton=()=>find(props.isTeacher?'Record my voice':'Record this sentence')||find('Record my reading');
+const recordButton=()=>find(props.isTeacher?'Record my voice':'Practice this sentence')||find('Record my reading');
 const click=b=>{expect(b).toBeTruthy();act(()=>b.click());};
 async function record(){act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})));await flush();click(recordButton());await flush();click(find('Stop recording'));await flush();}
 const exitEvent=()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e;};
@@ -51,7 +51,7 @@ describe('Read Along retains and retries an unsaved microphone take',()=>{
  });
  it('keeps a failed take on close and sentence navigation until explicit discard',async()=>{
   window.__alloStoreStudentSentenceAudio=vi.fn(async()=>false);render();await flush();await record();
-  click(host.querySelector('button[aria-label="Close"]'));expect(props.onClose).not.toHaveBeenCalled();expect(host.textContent).toContain('before closing Read Along');
+  click(host.querySelector('button[aria-label="Close"]'));expect(props.onClose).not.toHaveBeenCalled();expect(host.textContent).toContain('before closing Audio Read-Along');
   act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})));
   expect(host.textContent).toContain('Sentence 2 / 3');click(find('Discard recording'));expect(exitEvent().defaultPrevented).toBe(false);
   expect(props.onClose).toHaveBeenCalledOnce();

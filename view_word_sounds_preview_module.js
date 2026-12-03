@@ -5653,6 +5653,9 @@ function WordSoundsPreviewView(props) {
   var speakingWordState = React.useState(null);
   var speakingWordIdx = speakingWordState[0],
     setSpeakingWordIdx = speakingWordState[1];
+  var showAllWordsState = React.useState(false);
+  var showAllPreviewWords = showAllWordsState[0],
+    setShowAllPreviewWords = showAllWordsState[1];
   var previewSpeechTokenRef = React.useRef(0);
   var previewSpeechTimerRef = React.useRef(null);
   var previewMountedRef = React.useRef(true);
@@ -5768,6 +5771,7 @@ function WordSoundsPreviewView(props) {
       busy: false,
       notice: ''
     });
+    setShowAllPreviewWords(false);
     worksheetBusyRef.current = false;
     packetBusyRef.current = false;
     stopPreviewWordSpeech();
@@ -5985,6 +5989,7 @@ function WordSoundsPreviewView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-word-sounds-preview": "true",
+    "data-help-key": "word_sounds_preview_panel",
     className: "space-y-6"
   }, launchError && /*#__PURE__*/React.createElement("p", {
     role: "alert",
@@ -6014,7 +6019,65 @@ function WordSoundsPreviewView(props) {
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-violet-700 font-bold"
     }, actIdx + 1, "."), /*#__PURE__*/React.createElement("span", null, formatActivityStep(actId)));
-  })), previewWords.length > 0 && /*#__PURE__*/React.createElement("details", {
+  })), !isTeacherMode && wordSoundsAudioCoverage && wordSoundsAudioCoverage.requiresTeacher && /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    className: "mt-4 rounded-xl border border-violet-200 bg-white p-3 text-sm font-medium text-violet-900"
+  }, label('preview_student_teacher_required_note', 'Your teacher needs to say marked words aloud for this lesson. Ask your teacher to begin.')), /*#__PURE__*/React.createElement("div", {
+    "data-ws-primary-launch": "true",
+    className: `grid grid-cols-1 ${isTeacherMode ? 'sm:grid-cols-2' : ''} gap-3 mt-5`
+  }, isTeacherMode && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => {
+      if (!claimLaunch()) return;
+      setLaunchError('');
+      try {
+        const initialActivity = wsActivitySequence && wsActivitySequence.length > 0 ? wsActivitySequence[0] : 'counting';
+        if (typeof prepareWordSoundsSession === 'function') {
+          prepareWordSoundsSession({
+            ...(generatedContent?.sessionConfig || {}),
+            resourceId: generatedContent?.id || null,
+            initialActivity
+          });
+        }
+        setWordSoundsActivity(initialActivity);
+        setIsWordSoundsMode(true);
+        setWordSoundsAutoReview(true);
+      } catch (_) {
+        launchRef.current.launchingUntil = 0;
+        setLaunchError(label('preview_launch_failed', 'The activity could not open. Please try again.'));
+      }
+    },
+    className: "min-h-14 flex items-center justify-center gap-3 px-5 py-3 bg-white text-violet-800 font-bold rounded-xl border-2 border-violet-300 hover:bg-violet-100 hover:border-violet-500 shadow-sm hover:shadow-md transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(BookOpen, {
+    size: 20,
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "text-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "block"
+  }, label('preview_teacher_review', 'Teacher: Review Words & Audio')), /*#__PURE__*/React.createElement("span", {
+    className: "block text-xs font-medium text-violet-600"
+  }, label('preview_teacher_hint', 'Check or edit the lesson before students begin')))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    disabled: !isTeacherMode && requiresTeacherSpeech,
+    onClick: () => {
+      if (isTeacherMode && wordSoundsAudioCoverage && !wordSoundsAudioCoverage.complete && !wordSoundsAudioCoverage.teacherLedReady && typeof requestIncompleteAudioConfirmation === 'function') {
+        requestIncompleteAudioConfirmation(wordSoundsAudioCoverage, launchPreparedActivity);
+        return;
+      }
+      launchPreparedActivity();
+    },
+    className: "min-h-14 flex items-center justify-center gap-3 px-5 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none motion-safe:hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2"
+  }, /*#__PURE__*/React.createElement(Play, {
+    size: 20,
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "text-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "block"
+  }, requiresTeacherSpeech ? isTeacherMode ? label('preview_teacher_led_start', 'Start teacher-led practice') : label('preview_teacher_required', 'Ask your teacher to begin') : isTeacherMode ? label('preview_student_practice', 'Student: Start Practice') : label('preview_start', 'Start Activity')), /*#__PURE__*/React.createElement("span", {
+    className: "block text-xs font-medium text-indigo-100"
+  }, requiresTeacherSpeech ? label('preview_teacher_led_hint', 'The teacher says each marked word aloud') : isTeacherMode ? label('preview_teacher_preview_hint', 'Preview or run the student activity on this device') : label('preview_start_hint', 'Begin the prepared activities now'))))), previewWords.length > 0 && /*#__PURE__*/React.createElement("details", {
     "data-ws-preview-words": "true",
     className: "mt-4 rounded-xl border border-violet-200 bg-white p-3 text-start"
   }, /*#__PURE__*/React.createElement("summary", {
@@ -6025,7 +6088,7 @@ function WordSoundsPreviewView(props) {
     className: "text-xs font-medium text-slate-600"
   }, !requiresTeacherSpeech && hasPreviewSpeech ? label('preview_words_tap_listen', 'Select a word to hear it') : label('preview_words_list_hint', 'Practice word list'))), /*#__PURE__*/React.createElement("div", {
     className: "mt-2.5 flex flex-wrap gap-1.5"
-  }, previewWords.slice(0, 30).map(function (wordText, wIdx) {
+  }, (showAllPreviewWords ? previewWords : previewWords.slice(0, 30)).map(function (wordText, wIdx) {
     var canListenWord = !requiresTeacherSpeech && hasPreviewSpeech;
     var isSpeakingWord = speakingWordIdx === wIdx;
     return canListenWord ? /*#__PURE__*/React.createElement("button", {
@@ -6047,10 +6110,18 @@ function WordSoundsPreviewView(props) {
       "data-ws-preview-word": wIdx,
       className: "inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-800"
     }, wordText);
-  }), previewWords.length > 30 && /*#__PURE__*/React.createElement("span", {
-    className: "inline-flex min-h-11 items-center px-2 text-xs font-medium text-slate-600"
-  }, label('preview_words_more', '+{count} more', {
-    count: previewWords.length - 30
+  }), previewWords.length > 30 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-ws-preview-show-all": "true",
+    "aria-expanded": showAllPreviewWords,
+    onClick: function () {
+      setShowAllPreviewWords(function (prev) {
+        return !prev;
+      });
+    },
+    className: "min-h-11 inline-flex items-center rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-xs font-bold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-600"
+  }, showAllPreviewWords ? label('preview_words_show_fewer', 'Show fewer words') : label('preview_words_show_all', 'Show all {count} words', {
+    count: previewWords.length
   })))), canPresentPractice && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-violet-200 bg-white p-4 text-start"
   }, /*#__PURE__*/React.createElement("div", {
@@ -6068,7 +6139,6 @@ function WordSoundsPreviewView(props) {
     onClick: downloadActivityWorksheet,
     disabled: worksheetStatus.busy,
     "aria-busy": worksheetStatus.busy,
-    "aria-describedby": "word-sounds-preview-presentation-help",
     className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
   }, worksheetStatus.busy ? label('worksheet_building', 'Preparing worksheet…') : label('practice_activity_worksheet', 'Print / Download Activity Worksheet')), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -6076,7 +6146,6 @@ function WordSoundsPreviewView(props) {
     onClick: sendToWordSoundsPacket,
     disabled: packetStatus.busy || !previewWords.length,
     "aria-busy": packetStatus.busy,
-    "aria-describedby": "word-sounds-preview-presentation-help",
     className: "min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
   }, packetStatus.busy ? label('sending_to_packet', 'Sending to Packet…') : label('send_to_packet', 'Send to Word Sounds Packet'))), /*#__PURE__*/React.createElement("p", {
     id: "word-sounds-preview-presentation-help",
@@ -6127,7 +6196,7 @@ function WordSoundsPreviewView(props) {
     words: Array.isArray(wordSoundsAudioCoverage.teacherLedWords) ? wordSoundsAudioCoverage.teacherLedWords.join(', ') : ''
   })), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm text-slate-700"
-  }, label('readiness_counts', '{ready}/{total} required clips verified; {embedded} embedded, {online} online dependencies, {deviceOnly} available only on this device.', wordSoundsAudioCoverage)), /*#__PURE__*/React.createElement("p", {
+  }, label('readiness_counts', '{ready} of {total} required audio clips ready ({embedded} saved in pack, {online} need internet, {deviceOnly} on this device only).', wordSoundsAudioCoverage)), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-600"
   }, label('readiness_limits', 'This checks prepared audio and syllable counts. Review the lesson content before sharing. Online app banks and device cache are not embedded in the student pack; this check cannot confirm them on another device.')), missingAudioLabels.length > 0 && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm text-amber-900"
@@ -6162,67 +6231,7 @@ function WordSoundsPreviewView(props) {
     className: "min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2"
   }, label('readiness_cancel', 'Cancel check'))), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-600"
-  }, label('readiness_recovery', 'For missing speech clips or older syllable boards, open Teacher: Review Words & Audio and choose Repair prepared lesson. Review any flagged items, then save the updated lesson before sharing.'))), !isTeacherMode && wordSoundsAudioCoverage && wordSoundsAudioCoverage.requiresTeacher && /*#__PURE__*/React.createElement("p", {
-    role: "status",
-    className: "mt-4 rounded-xl border border-violet-200 bg-white p-3 text-sm font-medium text-violet-900"
-  }, label('preview_student_teacher_required_note', 'Your teacher needs to say marked words aloud for this lesson. Ask your teacher to begin.')), /*#__PURE__*/React.createElement("div", {
-    className: `grid grid-cols-1 ${isTeacherMode ? 'sm:grid-cols-2' : ''} gap-3 mt-5`
-  }, isTeacherMode && /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => {
-      if (!claimLaunch()) return;
-      setLaunchError('');
-      try {
-        const initialActivity = wsActivitySequence && wsActivitySequence.length > 0 ? wsActivitySequence[0] : 'counting';
-        if (typeof prepareWordSoundsSession === 'function') {
-          prepareWordSoundsSession({
-            ...(generatedContent?.sessionConfig || {}),
-            resourceId: generatedContent?.id || null,
-            initialActivity
-          });
-        }
-        setWordSoundsActivity(initialActivity);
-        setIsWordSoundsMode(true);
-        setWordSoundsAutoReview(true);
-      } catch (_) {
-        launchRef.current.launchingUntil = 0;
-        setLaunchError(label('preview_launch_failed', 'The activity could not open. Please try again.'));
-      }
-    },
-    className: "min-h-14 flex items-center justify-center gap-3 px-5 py-3 bg-white text-violet-800 font-bold rounded-xl border-2 border-violet-300 hover:bg-violet-100 hover:border-violet-500 shadow-sm hover:shadow-md transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2"
-  }, /*#__PURE__*/React.createElement(BookOpen, {
-    size: 20,
-    "aria-hidden": "true"
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "text-start"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "block"
-  }, label('preview_teacher_review', 'Teacher: Review Words & Audio')), /*#__PURE__*/React.createElement("span", {
-    className: "block text-xs font-medium text-violet-600"
-  }, label('preview_teacher_hint', 'Check or edit the lesson before students begin')))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    disabled: !isTeacherMode && requiresTeacherSpeech,
-    onClick: () => {
-      if (isTeacherMode && wordSoundsAudioCoverage && !wordSoundsAudioCoverage.complete && !wordSoundsAudioCoverage.teacherLedReady && typeof requestIncompleteAudioConfirmation === 'function') {
-        requestIncompleteAudioConfirmation(wordSoundsAudioCoverage, launchPreparedActivity);
-        return;
-      }
-      // Honor the lesson-plan sequence exactly like the
-      // Review button above — 'counting' is only the
-      // no-sequence fallback.
-      launchPreparedActivity();
-    },
-    className: "min-h-14 flex items-center justify-center gap-3 px-5 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none motion-safe:hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2"
-  }, /*#__PURE__*/React.createElement(Play, {
-    size: 20,
-    "aria-hidden": "true"
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "text-start"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "block"
-  }, requiresTeacherSpeech ? isTeacherMode ? label('preview_teacher_led_start', 'Start teacher-led practice') : label('preview_teacher_required', 'Ask your teacher to begin') : isTeacherMode ? label('preview_student_practice', 'Student: Start Practice') : label('preview_start', 'Start Activity')), /*#__PURE__*/React.createElement("span", {
-    className: "block text-xs font-medium text-indigo-100"
-  }, requiresTeacherSpeech ? label('preview_teacher_led_hint', 'The teacher says each marked word aloud') : label('preview_start_hint', 'Begin the prepared activities now')))))));
+  }, label('readiness_recovery', 'For missing speech clips or older syllable boards, open Teacher: Review Words & Audio and choose Repair prepared lesson. Review any flagged items, then save the updated lesson before sharing.')))));
 }
 
   window.AlloModules = window.AlloModules || {};

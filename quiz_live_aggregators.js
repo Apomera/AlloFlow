@@ -907,7 +907,7 @@
       var verifyAnswer = normalizeComparable(answerObject.verifyAnswer);
       var principleAnswer = normalizeComparable(answerObject.principleAnswer);
       var compactSequence = question.sequenceMode === 'arrange-explain';
-      if ((!compactSequence && verifyAnswer !== 'yes' && verifyAnswer !== 'no') || !principleAnswer) return result('submitted', false, null);
+      if (!compactSequence && verifyAnswer !== 'yes' && verifyAnswer !== 'no') return result('submitted', false, null);
       var sequenceItemCount = Array.isArray(question.items) ? question.items.length : 0;
       if (!compactSequence && verifyAnswer === 'no' && (!Number.isInteger(answerObject.clickedIdx) || answerObject.clickedIdx < 0 || answerObject.clickedIdx >= sequenceItemCount)) {
         return result('submitted', false, null);
@@ -918,8 +918,9 @@
         ? step1Correct
         : truth.misplaced.indexOf(answerObject.clickedIdx) >= 0;
       // Clients that ran the arrange step send orderAnswer (canonical indices in
-      // the student's arrangement) and are scored out of 4; older payloads have
-      // none and stay 3-step so their totals do not shift under them.
+      // the student's arrangement) and are scored out of 3 core steps; older payloads
+      // without orderAnswer stay 2 core steps. The ordering principle is an optional
+      // +1 bonus that never penalizes core sequence mastery.
       var orderAnswer = canonicalOrderAnswer(question, answerObject);
       var arrangeCorrect = orderAnswer
         ? orderAnswer.length === sequenceItemCount && orderAnswer.every(function (value, index) { return value === index; })
@@ -928,18 +929,22 @@
         .concat(Array.isArray(question.acceptablePrinciples) ? question.acceptablePrinciples : [])
         .map(normalizeComparable)
         .filter(Boolean);
-      var step3Correct = acceptedPrinciples.indexOf(principleAnswer) >= 0;
+      var step3Skipped = !principleAnswer;
+      var step3Correct = !step3Skipped && acceptedPrinciples.indexOf(principleAnswer) >= 0;
+      var bonusScore = step3Correct ? 1 : 0;
       if (compactSequence && (!orderAnswer || orderAnswer.length !== sequenceItemCount || new Set(orderAnswer).size !== sequenceItemCount
           || orderAnswer.some(function (value) { return !Number.isInteger(value) || value < 0 || value >= sequenceItemCount; }))) return result('submitted', false, null);
       if (reasoningMissing) return result('submitted', false, null, { needsReasoning: true });
-      var sequenceMax = compactSequence ? 2 : orderAnswer ? 4 : 3;
-      var sequenceRawScore = (compactSequence ? 0 : (step1Correct ? 1 : 0) + (step2Correct ? 1 : 0)) + (arrangeCorrect ? 1 : 0) + (step3Correct ? 1 : 0);
+      var sequenceMax = compactSequence ? 1 : orderAnswer ? 3 : 2;
+      var sequenceRawScore = (compactSequence ? 0 : (step1Correct ? 1 : 0) + (step2Correct ? 1 : 0)) + (arrangeCorrect ? 1 : 0);
       var sequenceScore = policy.partialCredit ? sequenceRawScore : (sequenceRawScore === sequenceMax ? sequenceMax : 0);
       return result(sequenceScore === sequenceMax ? 'correct' : sequenceScore > 0 ? 'partially-correct' : 'incorrect', true, sequenceScore, {
         step1Correct: step1Correct,
         step2Correct: step2Correct,
         arrangeCorrect: arrangeCorrect,
         step3Correct: step3Correct,
+        step3Skipped: step3Skipped,
+        bonusScore: bonusScore,
         scoreFraction: sequenceScore / sequenceMax,
       });
     }

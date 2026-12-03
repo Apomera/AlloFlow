@@ -151,6 +151,96 @@ function _mathProblemKey(problem, index, resourceId) {
   var seed = [resourceId || 'legacy-math', problem && (problem.question || problem.problem || ''), problem && (problem.answer || problem.correct_answer || ''), problem && (problem.taskType || '')].join('|');
   return 'problem-' + _mathStableHash(seed) + '-' + index;
 }
+function _mathEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourceId) {
+  var list = Array.isArray(problems) ? problems.filter(Boolean) : [];
+  var ans = studentAnswers && typeof studentAnswers === 'object' ? studentAnswers : {};
+  var checks = checkResults && typeof checkResults === 'object' ? checkResults : {};
+  var hints = hintData && typeof hintData === 'object' ? hintData : {};
+  var attemptedCount = 0;
+  var checkedCount = 0;
+  var correctCount = 0;
+  var partialCount = 0;
+  var scoreSum = 0;
+  var totalHintsUsed = 0;
+  var solutionsViewedCount = 0;
+  var rows = list.map(function (prob, idx) {
+    var key = prob.__viewKey || _mathProblemKey(prob, idx, resourceId);
+    var answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key] : Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '';
+    var studentWork = String(answerVal == null ? '' : answerVal).trim();
+    var cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key] : Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null;
+    var hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key] : Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null;
+    var hintsUsed = Math.max(Number(cr && cr.hintsUsed) || 0, Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0));
+    var solutionViewed = !!(cr && cr.solutionViewed === true);
+    if (studentWork) attemptedCount += 1;
+    var verdict = cr && cr.checked && ['correct', 'partial', 'incorrect'].indexOf(cr.verdict) !== -1 ? cr.verdict : null;
+    var score = verdict && Number.isFinite(Number(cr.score)) ? Math.max(0, Math.min(100, Math.round(Number(cr.score)))) : null;
+    if (verdict) {
+      checkedCount += 1;
+      if (verdict === 'correct') correctCount += 1;
+      if (verdict === 'partial') partialCount += 1;
+      if (score !== null) scoreSum += score;
+    }
+    totalHintsUsed += hintsUsed;
+    if (solutionViewed) solutionsViewedCount += 1;
+    return {
+      index: idx,
+      key: key,
+      title: String(prob.title || 'Problem ' + (idx + 1)),
+      question: String(prob.question || prob.problem || ''),
+      answer: prob.answer != null ? String(prob.answer) : '',
+      steps: Array.isArray(prob.steps) ? prob.steps : [],
+      studentWork: studentWork,
+      verdict: verdict,
+      score: score,
+      feedback: cr && typeof cr.feedback === 'string' ? cr.feedback : '',
+      hintsUsed: hintsUsed,
+      solutionViewed: solutionViewed
+    };
+  });
+  return {
+    totalProblems: rows.length,
+    attemptedCount: attemptedCount,
+    checkedCount: checkedCount,
+    correctCount: correctCount,
+    partialCount: partialCount,
+    avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
+    totalHintsUsed: totalHintsUsed,
+    solutionsViewedCount: solutionsViewedCount,
+    rows: rows
+  };
+}
+function mathBuildPortfolioHtml(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var audit = cfg.audit && typeof cfg.audit === 'object' ? cfg.audit : mathAuditWork(cfg.problems, cfg.studentAnswers, cfg.checkResults, cfg.hintData, cfg.resourceId);
+  var title = String(cfg.title || 'Math Practice Portfolio');
+  var subject = String(cfg.subject || '').trim();
+  var studentName = String(cfg.studentName || '').trim();
+  var includeAnswerKey = cfg.includeAnswerKey === true;
+  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var esc = _mathEscapeHtml;
+  var exportedDate = '';
+  try {
+    exportedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (_) {
+    exportedDate = '';
+  }
+  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>' : '';
+  var problemsHtml = audit.rows.map(function (row) {
+    var statusBadge = row.verdict ? '<span class="badge ' + esc(row.verdict) + '">' + esc(row.verdict.toUpperCase()) + (row.score !== null ? ' · ' + row.score + '%' : '') + '</span>' : '<span class="badge">Unchecked</span>';
+    var metaBadges = (row.hintsUsed > 0 ? '<span class="badge meta">' + row.hintsUsed + ' hint' + (row.hintsUsed === 1 ? '' : 's') + '</span>' : '') + (row.solutionViewed ? '<span class="badge meta">Worked solution viewed</span>' : '');
+    var allowKey = includeAnswerKey || row.solutionViewed || row.verdict === 'correct';
+    var keyHtml = allowKey && row.answer ? '<p class="key"><strong>Verified Answer:</strong> ' + esc(row.answer) + '</p>' : '';
+    return '<section class="card"><div class="row-head"><h2>' + (row.index + 1) + '. ' + esc(row.title) + '</h2><div class="badges">' + statusBadge + metaBadges + '</div></div>' + '<p class="q">' + esc(row.question) + '</p>' + '<div class="work"><strong>Student Work:</strong><div class="work-body">' + (row.studentWork ? esc(row.studentWork) : '<em>(No work entered yet.)</em>') + '</div></div>' + (row.feedback ? '<p class="fb"><strong>Coaching Feedback:</strong> ' + esc(row.feedback) + '</p>' : '') + keyHtml + '</section>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">' + '<title>Math Portfolio: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0;color:#1e293b}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}.badge.correct{background:#dcfce7;color:#166534;border-color:#86efac}.badge.partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}.badge.incorrect{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.badge.meta{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.q{margin:0 0 10px;font-size:14px;color:#0f172a}.work{background:#f8fafc;border-left:3px solid #4f46e5;padding:10px 12px;border-radius:6px;font-size:13px}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:#334155;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:#065f46;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#129518; ' + esc(title) + '</h1><div class="meta-row">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + (subject ? '<span><strong>Subject:</strong> ' + esc(subject) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Attempted:</strong> ' + audit.attemptedCount + '/' + audit.totalProblems + '</span>' + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + audit.checkedCount + ' checked)</span>' : '') + '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/language penalty</span>' + '</div></header>' + overrideHtml + (problemsHtml || '<p>No math problems included.</p>') + '<footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+}
 function _mathScalarText(value, maxLength = 12000) {
   try {
     if (typeof value !== 'string' && typeof value !== 'number') return '';
@@ -206,6 +296,40 @@ function _mathSafeArraySnapshot(value, maxLength) {
   return copy;
 }
 var _MATH_MANIPULATIVE_TOOLS = Object.freeze(['coordinate', 'base10', 'numberline', 'fractions', 'volume', 'protractor', 'funcGrapher', 'physics', 'chemBalance', 'punnett', 'circuit', 'dataPlot', 'inequality', 'molecule', 'calculus', 'wave', 'cell']);
+var _MATH_FRIENDLY_TOOL_NAMES = Object.freeze({
+  coordinate: 'Coordinate Grid',
+  base10: 'Base-10 Blocks',
+  numberline: 'Number Line',
+  fractions: 'Fraction Bars',
+  volume: '3D Volume Builder',
+  protractor: 'Angle Protractor',
+  funcGrapher: 'Function Grapher',
+  physics: 'Physics Lab',
+  chemBalance: 'Chemistry Balancer',
+  punnett: 'Punnett Square',
+  circuit: 'Circuit Builder',
+  dataPlot: 'Data Plot',
+  inequality: 'Inequality Grapher',
+  molecule: 'Molecule Builder',
+  calculus: 'Calculus Explorer',
+  wave: 'Wave Lab',
+  cell: 'Cell Explorer'
+});
+function _mathFriendlyToolName(tool) {
+  var key = String(tool || '').trim();
+  if (!key) return '';
+  if (Object.prototype.hasOwnProperty.call(_MATH_FRIENDLY_TOOL_NAMES, key)) {
+    return _MATH_FRIENDLY_TOOL_NAMES[key];
+  }
+  try {
+    var reg = typeof window !== 'undefined' && Array.isArray(window.STEM_TOOL_REGISTRY) ? window.STEM_TOOL_REGISTRY : [];
+    var hit = reg.find(function (item) {
+      return item && item.id === key;
+    });
+    if (hit && hit.name) return String(hit.name);
+  } catch (_) {}
+  return key;
+}
 function _mathIsSupportedManipulativeTool(tool) {
   return typeof tool === 'string' && tool.length <= 32 && _MATH_MANIPULATIVE_TOOLS.includes(tool);
 }
@@ -863,6 +987,7 @@ function MathView(props) {
   var canHandleMathEdit = typeof props.handleMathEdit === 'function';
   var canToggleMathEdit = typeof props.toggleMathEdit === 'function';
   var canCopyToClipboard = typeof props.copyToClipboard === 'function';
+  var canDownloadMathPortfolio = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
   var canSetShowMathAnswers = typeof props.handleSetShowMathAnswersToTrue === 'function';
   var canOpenStemLab = typeof props.setStemLabTool === 'function' && typeof props.setStemLabTab === 'function' && typeof props.setShowStemLab === 'function';
   var canPrepareMathManipulativeTool = (tool, target = {}) => {
@@ -1457,13 +1582,14 @@ function MathView(props) {
     onClick: () => openMathManipulativeSupport(problem),
     className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all motion-reduce:transition-none text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
     className: "text-lg"
   }, "📂"), " ", tr('math.open_visual_support', 'Open Visual Support ({tool})', {
-    tool: problem.manipulativeSupport.tool
+    tool: _mathFriendlyToolName(problem.manipulativeSupport.tool)
   })));
   var renderMathManipulativeResponse = problem => {
     var response = problem.manipulativeResponse;
-    var displayTool = response?.state?.mode && response.state.mode !== 'blocks' ? workspaceAdapter?.activityOptions?.find(option => option.id === response.tool + ':' + response.state.mode)?.label || response.tool : response?.tool;
+    var displayTool = response?.state?.mode && response.state.mode !== 'blocks' ? workspaceAdapter?.activityOptions?.find(option => option.id === response.tool + ':' + response.state.mode)?.label || _mathFriendlyToolName(response.tool) : _mathFriendlyToolName(response?.tool);
     if (!response || getMathManipulativeResponseAvailability(problem).available !== true) return null;
     return /*#__PURE__*/React.createElement("div", {
       "data-math-manipulative-response": response.tool,
@@ -1540,6 +1666,7 @@ function MathView(props) {
     },
     "aria-pressed": mathSelfGradeMode,
     disabled: !canToggleMathSelfGrade,
+    title: mathSelfGradeMode ? _mathT(t, 'math.exit_self_grade_tip', 'Return to guided practice with Hints, Manipulatives, and Check My Work') : _mathT(t, 'math.self_grade_tip', 'Switch to quiz-style Self-Grade mode (hides Hints, Manipulatives, and Check My Work until you submit)'),
     className: `flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none ${mathSelfGradeMode ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
@@ -1552,6 +1679,52 @@ function MathView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "📊"), " ", tr('math.submit_assessment', 'Submit Assessment')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-math-download-portfolio": "true",
+    "aria-label": _mathT(t, 'math.download_portfolio_aria', 'Download math work portfolio HTML'),
+    disabled: !canDownloadMathPortfolio || mathProblems.length === 0 || !isTeacherMode && !mathProblems.some(p => _mathScalarText(mathSelfGradeMode ? mathStudentAnswers[p.__viewKey] : resourceStudentResponses[p.__viewKey]).trim() || getMathCheckResult(p.__viewKey)?.checked),
+    onClick: () => {
+      const answersSource = mathSelfGradeMode ? mathStudentAnswers : resourceStudentResponses;
+      const checksMap = {};
+      const hintsMap = {};
+      mathProblems.forEach(p => {
+        const cr = getMathCheckResult(p.__viewKey);
+        if (cr) checksMap[p.__viewKey] = cr;
+        const hd = mathHintData && mathHintData[mathResourceId] && mathHintData[mathResourceId][p.__viewKey] || null;
+        if (hd) hintsMap[p.__viewKey] = hd;
+      });
+      const html = mathBuildPortfolioHtml({
+        studentName: props.studentName || '',
+        title: mathTitle || tr('math.default_title', 'Math Practice'),
+        subject: mathSubject || '',
+        problems: mathProblems,
+        studentAnswers: answersSource,
+        checkResults: checksMap,
+        hintData: hintsMap,
+        resourceId: mathResourceId,
+        includeAnswerKey: Boolean(isTeacherMode && showMathAnswers)
+      });
+      const slug = String(mathTitle || 'math').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'math';
+      const blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `math-portfolio-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1000);
+      announceMath(_mathT(t, 'math.portfolio_downloaded_sr', 'Math work portfolio HTML downloaded.'));
+    },
+    className: "flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none",
+    title: _mathT(t, 'math.download_portfolio_tip', 'Download an offline-safe HTML portfolio of your math work')
+  }, "📄 ", _mathT(t, 'math.download_portfolio', 'Portfolio HTML')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.copy') || 'Copy math problems',
     disabled: !canCopyToClipboard,
@@ -1598,7 +1771,10 @@ function MathView(props) {
     total: mathProblems.length
   })), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm text-slate-700"
-  }, _mathT(t, 'math.assessment_draft_notice', 'Your answers are saved after Submit Assessment completes. Leaving or switching assessments before submitting clears your draft answers.'))), mathProblems.length >= 2 && (!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (() => {
+  }, _mathT(t, 'math.assessment_draft_notice', 'Your answers are saved after Submit Assessment completes. Leaving or switching assessments before submitting clears your draft answers.')), /*#__PURE__*/React.createElement("p", {
+    "data-math-self-grade-note": "true",
+    className: "mt-1 text-xs text-slate-600"
+  }, _mathT(t, 'math.self_grade_vs_practice_note', 'Self-Grade hides Hints, Manipulatives, and Check My Work while you test yourself. Choose Exit Self-Grade anytime to return to guided practice.'))), mathProblems.length >= 2 && (!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (() => {
     var statuses = mathProblems.map(prob => {
       var key = prob.__viewKey;
       if (mathSelfGradeMode) {
@@ -1653,7 +1829,11 @@ function MathView(props) {
         className: `min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2 rounded-full border text-xs font-bold no-underline transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${pillTone}`
       }, st === 'correct' ? '✓ ' : '', idx + 1);
     })));
-  })()), graphHtml && /*#__PURE__*/React.createElement("div", {
+  })()), mathCrisisAlert && /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    "data-math-crisis-alert": "true",
+    className: "rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
+  }, mathCrisisAlert), graphHtml && /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-black text-purple-700 uppercase tracking-widest mb-4 flex items-center gap-2"
@@ -2024,10 +2204,7 @@ function MathView(props) {
   }), !canHandleStudentInput || isMathResponseLocked(problem.__viewKey))), (() => {
     const checkResult = getMathCheckResult(problem.__viewKey);
     const studentWork = _mathScalarText(resourceStudentResponses[problem.__viewKey]);
-    return /*#__PURE__*/React.createElement(React.Fragment, null, mathCrisisAlert && /*#__PURE__*/React.createElement("div", {
-      role: "alert",
-      className: "mb-2 rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
-    }, mathCrisisAlert), !checkResult?.checked && /*#__PURE__*/React.createElement("button", {
+    return /*#__PURE__*/React.createElement(React.Fragment, null, !checkResult?.checked && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-busy": checkResult?.checking === true,
       onClick: () => {
@@ -2313,6 +2490,11 @@ function MathView(props) {
     }, suggestion);
   }))));
 }
+MathView.helpers = {
+  mathProblemKey: _mathProblemKey,
+  mathAuditWork: mathAuditWork,
+  mathBuildPortfolioHtml: mathBuildPortfolioHtml
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.MathView = MathView;

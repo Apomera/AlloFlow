@@ -218,7 +218,65 @@ const _iconPromptBiased = (basePrompt, markerName) => {
 };
 
 // ── Section block ───────────────────────────────────────────────────────
+function _useAcBionic(lang) {
+  const hookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const on = hookRef.current();
+  return (s) => (on && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? (lang ? window.__alloBionicReact(s, { lang }) : window.__alloBionicReact(s))
+    : s;
+}
+function _acCanOpenReadingSettings() {
+  return typeof window !== 'undefined' && (
+    typeof window.__alloOpenReadingSettings === 'function'
+    || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+}
+function _acOpenReadingSettings(opener, t) {
+  if (typeof window === 'undefined') return;
+  if (typeof window.__alloOpenReadingSettings === 'function') {
+    window.__alloOpenReadingSettings(opener);
+  } else if (window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+    window.AlloModules.UIFontLibrary.openReadingSettings({ opener, t });
+  }
+}
+
 const AnchorChartSection = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
+  const bt = _useAcBionic(props.language);
+  const [speakingSec, setSpeakingSec] = React.useState(false);
+  const speakingSecRef = React.useRef(false);
+  speakingSecRef.current = speakingSec;
+  const secSpeechListenerRef = React.useRef(null);
+  const clearSecSpeechListener = () => {
+    if (secSpeechListenerRef.current && typeof window !== 'undefined') {
+      window.removeEventListener('allo-speech-state', secSpeechListenerRef.current);
+      secSpeechListenerRef.current = null;
+    }
+  };
+  const stopSecSpeech = () => {
+    clearSecSpeechListener();
+    if (!speakingSecRef.current) return;
+    speakingSecRef.current = false;
+    try {
+      const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+      if (player && typeof player.stop === 'function') player.stop();
+      else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  };
+  React.useEffect(() => {
+    const onMute = () => {
+      const muted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+      if (muted && speakingSecRef.current) { stopSecSpeech(); setSpeakingSec(false); }
+    };
+    if (typeof window !== 'undefined') window.addEventListener('alloflow-mute-changed', onMute);
+    return () => {
+      if (typeof window !== 'undefined') window.removeEventListener('alloflow-mute-changed', onMute);
+      stopSecSpeech();
+    };
+  }, []);
+  React.useEffect(() => {
+    stopSecSpeech();
+    setSpeakingSec(false);
+  }, [props.chartId]);
   const section = props.section || {};
   const sectionIndex = props.sectionIndex || 0;
   const marker = _markerFor(sectionIndex);
@@ -362,7 +420,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
               disabled={isRegeneratingIcon || iconGenDisabled}
               title={iconGenDisabled ? iconGenDisabledTitle : _alloW2T("anchor_chart.ui.regenerate_icon", "Regenerate icon")}
               aria-label={_alloW2T("anchor_chart.ui.regenerate_icon_for", "Regenerate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })}
-              className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50"
+              className="ac-marker-btn absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50"
               style={{ borderColor: marker.hex, color: marker.ink }}
             >↻</button>
           ) : null}
@@ -394,31 +452,56 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                   lineHeight: 1.1,
                   margin: 0,
                 }}
-              >{props.stepLabel ? <span className="sr-only">{props.stepLabel} </span> : null}{label}</h2>
+              >{props.stepLabel ? <span className="sr-only">{props.stepLabel} </span> : null}{bt(label)}</h2>
               <button
                 type="button"
                 data-ac-listen={sectionIndex}
+                data-help-key="anchor_chart_section_listen"
+                aria-pressed={speakingSec}
                 onClick={() => {
+                  if (speakingSecRef.current) {
+                    stopSecSpeech();
+                    setSpeakingSec(false);
+                    return;
+                  }
                   const spoken = (isInteractiveStudent || props.studyMasked ? [label] : [label, ...bullets]).filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
                   if (!spoken) return;
+                  const done = () => { clearSecSpeechListener(); speakingSecRef.current = false; if (sectionMountedRef.current) setSpeakingSec(false); };
+                  clearSecSpeechListener();
                   try {
                     if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-                      window.AlloSpeechPlayer.speak(spoken);
+                      let ourId = null;
+                      const onState = (e) => {
+                        const d = (e && e.detail) || {};
+                        if (ourId === null) { if (d.isPlaying) ourId = d.currentId; return; }
+                        if (!d.isPlaying || d.currentId !== ourId) done();
+                      };
+                      secSpeechListenerRef.current = onState;
+                      window.addEventListener('allo-speech-state', onState);
+                      speakingSecRef.current = true;
+                      setSpeakingSec(true);
+                      Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).then((res) => { if (res === null && ourId === null) done(); }, done);
                     } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
-                      window.callTTS(spoken);
+                      speakingSecRef.current = true;
+                      setSpeakingSec(true);
+                      Promise.resolve(window.callTTS(spoken)).then(done, done);
                     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
                       if (!(typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
                         window.speechSynthesis.cancel();
-                        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+                        const utt = new window.SpeechSynthesisUtterance(spoken);
+                        utt.onend = done;
+                        utt.onerror = done;
+                        speakingSecRef.current = true;
+                        setSpeakingSec(true);
+                        window.speechSynthesis.speak(utt);
                       }
                     }
-                  } catch (_) {}
+                  } catch (_) { done(); }
                 }}
-                aria-label={_alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label })}
-                title={_alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section")}
-                className="no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-600"
-                style={{ fontFamily: 'system-ui, sans-serif' }}
-              ><span aria-hidden="true">🔊</span><span>{_alloW2T("anchor_chart.ui.listen", "Listen")}</span></button>
+                aria-label={speakingSec ? tx('common.stop', 'Stop') + ': ' + label : _alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label })}
+                title={speakingSec ? tx('common.stop', 'Stop') : _alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section")}
+                className={`no-print shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-amber-600 ${speakingSec ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white/80 text-slate-700 hover:bg-amber-50'}`}
+              ><span aria-hidden="true">{speakingSec ? '⏹' : '🔊'}</span><span>{speakingSec ? tx('common.stop', 'Stop') : _alloW2T("anchor_chart.ui.listen", "Listen")}</span></button>
             </div>
           )}
           <ul className="ac-bullets mt-2 space-y-1">
@@ -470,8 +553,8 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                   type="button"
                   data-anchor-reveal-section={sectionIndex}
                   onClick={props.onRevealStudy}
-                  className="ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                  style={{ borderColor: marker.hex, color: marker.ink, background: marker.soft, fontFamily: 'system-ui, sans-serif' }}
+                  className="ac-marker-btn ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  style={{ borderColor: marker.hex, color: marker.ink, background: marker.soft }}
                 >
                   👁 {tx('anchor_chart.reveal_key_points', 'Reveal key points ({count})').replace('{count}', String(bullets.length))}
                 </button>
@@ -498,7 +581,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                       >✕</button>
                     </>
                   ) : (
-                    <span style={{ fontFamily: 'inherit', fontSize: '1.125rem', color: '#2d3748', lineHeight: 1.3 }}>{b}</span>
+                    <span style={{ fontFamily: 'inherit', fontSize: '1.125rem', color: '#2d3748', lineHeight: 1.3 }}>{bt(b)}</span>
                   )}
                 </li>
               ))
@@ -508,7 +591,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
             <button
               type="button"
               onClick={addBullet}
-              className="mt-2 min-h-6 text-xs font-bold px-2 py-0.5 rounded-full border"
+              className="mt-2 min-h-6 ac-marker-btn text-xs font-bold px-2 py-0.5 rounded-full border"
               style={{ color: marker.ink, borderColor: marker.hex, background: 'white' }}
               aria-label={_alloW2T("anchor_chart.ui.add_bullet_to", "Add bullet to {v1}", { v1: label || `section ${sectionIndex + 1}` })}
             >{_alloW2T("anchor_chart.ui.add_bullet", "+ Add bullet")}</button>
@@ -520,7 +603,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
               <button
                 type="button"
                 onClick={() => setShowIconEditor((v) => !v)}
-                className="min-h-6 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded"
+                className="min-h-6 ac-marker-btn text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded"
                 style={{ color: marker.ink, background: marker.soft }}
                 aria-expanded={showIconEditor}
                 aria-controls={`ac-icon-editor-${section.id || sectionIndex}`}
@@ -535,7 +618,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                       onChange={(e) => setIconPromptDraft(e.target.value)}
                       onBlur={commitIconPrompt}
                       placeholder={_alloW2T("anchor_chart.ui.describe_the_icon_e_g_a", "Describe the icon (e.g., 'a friendly dragon doodle')")}
-                      className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]"
+                      className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs"
                       aria-label={_alloW2T("anchor_chart.ui.icon_prompt", "Icon prompt")}
                     />
                     {onRegenIcon ? (
@@ -544,7 +627,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                         onClick={() => { commitIconPrompt(); onRegenIcon(sectionIndex, (iconPromptDraft || '').trim()); }}
                         disabled={isRegeneratingIcon || iconGenDisabled}
                         title={iconGenDisabled ? iconGenDisabledTitle : undefined}
-                        className="min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50"
+                        className="min-h-6 text-xs ac-marker-btn font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50"
                         style={{ color: marker.ink, borderColor: marker.hex, background: 'white' }}
                         aria-label={_alloW2T("anchor_chart.ui.generate_icon_for", "Generate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })}
                       >{isRegeneratingIcon ? _alloW2T("anchor_chart.ui.generating", "⏳ Generating…") : _alloW2T("anchor_chart.ui.generate_icon", "✨ Generate icon")}</button>
@@ -557,7 +640,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                       value={section.iconAlt || ''}
                       onChange={(e) => onChange({ ...section, iconAlt: e.target.value })}
                       placeholder={tx('anchor_chart.icon_alt_placeholder', 'Icon alt text (leave blank if decorative)')}
-                      className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]"
+                      className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs"
                       aria-label={_alloW2T("anchor_chart.ui.icon_alt_text_for", "Icon alt text for {v1}", { v1: label || `section ${sectionIndex + 1}` })}
                     />
                     <label
@@ -620,7 +703,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                         value={refinePrompt}
                         onChange={(e) => setRefinePrompt(e.target.value)}
                         placeholder={tx('anchor_chart.refine_icon_placeholder', "Refine icon with AI (e.g., 'make it blue', 'add a gear')")}
-                        className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]"
+                        className="flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-xs"
                         aria-label={t('a11y.refine_icon_prompt', 'Refine icon prompt') || 'Refine icon prompt'}
                       />
                       <button
@@ -628,7 +711,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                         onClick={handleRefineIcon}
                         disabled={isRefining || !refinePrompt.trim() || !imageEditUsable || !!imageEditDoorway?.disabled}
                         title={imageEditDoorway?.disabled ? imageEditDoorway.title : undefined}
-                        className="min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50"
+                        className="min-h-6 text-xs ac-marker-btn font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50"
                         style={{ color: '#0369a1', borderColor: '#38bdf8', background: 'white' }}
                         aria-label={_alloW2T("anchor_chart.ui.refine_icon_for", "Refine icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })}
                       >
@@ -693,6 +776,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
   const lessonRef = data.lessonRef || {};
   const interactive = data.interactive || { armed: false, rubric: '' };
 
+  const bt = _useAcBionic(generatedContent?.data?.lessonRef?.language || generatedContent?.config?.language);
   const [isGeneratingRubric, setIsGeneratingRubric] = React.useState(false);
   const rubricRequestRef = React.useRef(0);
 
@@ -1350,7 +1434,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           {isTeacherMode ? (
             interactive.armed ? (
               <span className="inline-flex items-center gap-1">
-                <span className="px-2 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-fuchsia-600 text-white">🎯 {tx('anchor_chart.responses_on', 'Student responses on')}</span>
+                <span className="px-2 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-fuchsia-700 text-white">🎯 {tx('anchor_chart.responses_on', 'Student responses on')}</span>
                 <button type="button"
                   onClick={openInteractiveDialog}
                   aria-haspopup="dialog"
@@ -1394,6 +1478,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           {!isEditing && !(!isTeacherMode && interactive.armed) && sections.length > 0 ? (
             <button type="button"
               data-anchor-study-toggle
+              data-help-key="anchor_chart_self_test_toggle"
               aria-pressed={studySelfTest}
               onClick={() => { setStudySelfTest((v) => !v); setRevealedSections(new Set()); }}
               className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none ${studySelfTest ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'}`}
@@ -1406,6 +1491,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           ) : null}
           {isTeacherMode && activeSessionCode && onPlayPictionary && sections.length > 0 ? (
             <button type="button"
+              data-help-key="anchor_chart_play_pictionary"
               onClick={() => onPlayPictionary({ concepts: sections.map(s => (s && s.label) || '').filter(Boolean) })}
               className="min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border bg-white text-rose-800 border-rose-300 hover:bg-rose-50"
               aria-label={tx('a11y.play_pictionary_chart', "Play Pictionary using this chart's section labels")}
@@ -1447,7 +1533,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
               aria-label={tx('a11y.chart_title', 'Chart title')}
             />
           ) : (
-            <h1 className="ac-title break-words" style={{ fontSize: '2.625rem', color: '#7a4a1e', margin: 0 }}>{title || tx('anchor_chart.untitled', '(untitled chart)')}</h1>
+            <h1 className="ac-title break-words" style={{ fontSize: '2.625rem', color: '#7a4a1e', margin: 0 }}>{bt(title || tx('anchor_chart.untitled', '(untitled chart)'))}</h1>
           )}
           {lessonRef.generatedAt && Number.isFinite(Date.parse(lessonRef.generatedAt)) ? (
             <div className="text-xs text-amber-800 italic mt-1">
@@ -1459,10 +1545,10 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           layout === 'concept-map' ? (
           <div className="flex flex-col items-center mb-1">
             <div style={{ width: 2, height: 16, background: '#cbb27e' }} aria-hidden="true" />
-            <div className="text-xs text-amber-800 italic">{chartMeta.caption}</div>
+            <div className="text-xs text-amber-800 italic">{bt(chartMeta.caption)}</div>
           </div>
           ) : (
-            <div className="text-center text-xs text-amber-800 italic mb-1">{chartMeta.caption}</div>
+            <div className="text-center text-xs text-amber-800 italic mb-1">{bt(chartMeta.caption)}</div>
           )
         ) : null}
         {sections.length === 0 ? (
@@ -1561,6 +1647,8 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
                   </div>
                 ) : null}
                 <AnchorChartSection
+                  chartId={generatedContent && generatedContent.id}
+                  language={lessonRef.language || generatedContent?.config?.language}
                   section={s}
                   sectionIndex={idx}
                   stepLabel={chartMeta.badge === 'number' ? tx('anchor_chart.step_label', 'Step {n}').replace('{n}', String(idx + 1)) : ''}
@@ -1608,43 +1696,43 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
         ) : null}
         {/* Student submit panel — visible only when interactive armed + viewer is student */}
         {interactive.armed && !isTeacherMode ? (
-          <div className="mt-6 ac-no-print rounded-xl border-2 border-fuchsia-300 bg-gradient-to-br from-fuchsia-50 to-purple-50 p-4">
+          <div data-help-key="anchor_chart_student_feedback" className="mt-6 ac-no-print rounded-xl border-2 border-fuchsia-300 bg-gradient-to-br from-fuchsia-50 to-purple-50 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
               <div>
                 <div className="text-sm font-bold text-fuchsia-900">🎯 {tx('anchor_chart.interactive_title', 'Interactive Anchor Chart')}</div>
-                <div className="text-[12px] text-fuchsia-800/80 mt-1">{tx('anchor_chart.workspace_hint','Fill in your answers above. Check the workspace save status before leaving. AI feedback does not submit your work to your teacher.')}</div>
+                <div className="text-xs text-fuchsia-900/90 mt-1">{bt(tx('anchor_chart.workspace_hint','Fill in your answers above. Check the workspace save status before leaving. AI feedback does not submit your work to your teacher.'))}</div>
               </div>
               {studentGradingOn && <button type="button"
                 onClick={handleSubmitForGrading}
                 disabled={gradingState === 'submitting'}
-                className="px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-60"
+                className="min-h-11 px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800 disabled:opacity-60"
                 aria-busy={gradingState === 'submitting'}
-              >{gradingState === 'submitting' ? '⏳ ' + tx('anchor_chart.grading', 'Grading…') : '✨ ' + tx('anchor_chart.submit_for_feedback', 'Submit for AI feedback')}</button>}
+              >{gradingState === 'submitting' ? '⏳ ' + tx('anchor_chart.reviewing', 'Reviewing…') : '✨ ' + tx('anchor_chart.submit_for_feedback', 'Submit for AI feedback')}</button>}
               {!studentGradingOn && (awardedXp >= _AC_COMPLETION_XP ? (
                 <span role="status" data-anchor-finish-done="true" className="px-3 py-1 text-sm font-bold rounded-full bg-amber-100 border border-amber-300 text-amber-900">
                   <span aria-hidden="true">✨ </span>{tx('anchor_chart.xp_earned', '+{amount} XP earned').replace('{amount}', () => String(awardedXp))}
                 </span>
               ) : (
                 <button type="button" onClick={handleFinishChart} data-anchor-finish="true"
-                  className="px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700"
+                  className="min-h-11 px-4 py-2 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800"
                 ><span aria-hidden="true">✅ </span>{tx('anchor_chart.finish_chart', 'Finish my chart')}</button>
               ))}
             </div>
             {gradingResult && gradingIsEarlier ? (
-              <p role="status" data-anchor-feedback-earlier-draft="true" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-[12px] font-semibold text-amber-950">{tx('anchor_chart.feedback_earlier_draft', 'Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback.')}</p>
+              <p role="status" data-anchor-feedback-earlier-draft="true" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950">{bt(tx('anchor_chart.feedback_earlier_draft', 'Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback.'))}</p>
             ) : null}
             {gradingResult ? (
               <div className="mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2" role="status" aria-live="polite" aria-atomic="true">
                 {gradingResult.strength ? (
                   <div className="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-2">
                     <div className="text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5">{tx('notes_feedback.strength_label', 'What you did well')}</div>
-                    <div className="text-sm text-slate-800 leading-relaxed">{gradingResult.strength}</div>
+                    <div className="text-sm text-slate-800 leading-relaxed">{bt(gradingResult.strength)}</div>
                   </div>
                 ) : null}
                 {gradingResult.growthNudge ? (
                   <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-md p-2">
                     <div className="text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5">{tx('anchor_chart.growth_label', 'One thing to try next')}</div>
-                    <div className="text-sm text-slate-800 leading-relaxed">{gradingResult.growthNudge}</div>
+                    <div className="text-sm text-slate-800 leading-relaxed">{bt(gradingResult.growthNudge)}</div>
                   </div>
                 ) : null}
                 {gradingResult.xpAwarded > 0 ? (
@@ -1657,7 +1745,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
               </div>
             ) : null}
             {gradingState === 'error' ? (
-              <div className="mt-2 text-[12px] text-red-700" role="alert">{tx('anchor_chart.grading_error', "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")}</div>
+              <div className="mt-2 text-xs text-red-700" role="alert">{tx('anchor_chart.grading_error', "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")}</div>
             ) : null}
           </div>
         ) : null}
@@ -1711,13 +1799,22 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
                       {isGeneratingRubric ? tx('anchor_chart.suggesting_criteria', 'Suggesting…') : tx('anchor_chart.suggest_criteria', 'Suggest criteria with AI')}
                     </button>
                     <div className="flex items-center gap-2">
+                      {_acCanOpenReadingSettings() ? (
+                        <button type="button"
+                          data-anchor-dialog-reading-settings="true"
+                          onClick={(e) => _acOpenReadingSettings(e.currentTarget, t)}
+                          aria-label={tx('settings.reading_settings', 'Reading settings')}
+                          title={tx('settings.reading_settings', 'Reading settings')}
+                          className="min-h-11 min-w-11 px-2.5 text-xs font-black rounded-full border bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
+                        >Aa</button>
+                      ) : null}
                       <button type="button"
                         onClick={() => setShowInteractiveDialog(false)}
                         className="min-h-11 px-3 py-1.5 text-sm font-bold rounded-full border bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
                       >{tx('common.cancel', 'Cancel')}</button>
                       <button type="button"
                         onClick={handleArmInteractive}
-                        className="min-h-11 px-4 py-1.5 text-sm font-bold rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-700"
+                        className="min-h-11 px-4 py-1.5 text-sm font-bold rounded-full bg-fuchsia-700 text-white hover:bg-fuchsia-800"
                       >{tx('anchor_chart.enable_responses', 'Turn on student responses')}</button>
                     </div>
                   </div>

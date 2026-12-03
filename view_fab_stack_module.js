@@ -687,6 +687,7 @@ function FabStack(props) {
   const _win = typeof window !== "undefined" ? window : null;
   const AlignJustify = _win && _win.AlignJustify || noop;
   const Clock = _win && _win.Clock || noop;
+  const Ear = _win && (_win.Ear || _win.AlloIcons && _win.AlloIcons.Ear) || noop;
   const Eye = _win && _win.Eye || noop;
   const Gamepad2 = _win && _win.Gamepad2 || noop;
   const HelpCircle = _win && _win.HelpCircle || noop;
@@ -896,7 +897,7 @@ function FabStack(props) {
       if (typeof setIsLineFocusMode === "function") setIsLineFocusMode(false);
       if (typeof setFocusedParagraphIndex === "function") setFocusedParagraphIndex(null);
     }
-    setAidResetNotice(toolLabel("student_tools.aids_reset_notice", "Focus aids turned off."));
+    setAidResetNotice(toolLabel("student_tools.aids_reset_notice", "Reading aids turned off."));
   };
   React.useEffect(() => {
     if (activeFocusAidCount > 0 && aidResetNotice) setAidResetNotice("");
@@ -1189,12 +1190,32 @@ function FabStack(props) {
           },
           className: `alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${interactionMode === "define" ? "bg-yellow-100 text-yellow-900 ring-2 ring-yellow-500" : "bg-white text-slate-700 hover:bg-slate-50"}`,
           title: t("simplified.tip_define"),
-          "aria-label": t("simplified.define_mode"),
+          "aria-label": toolLabel("simplified.word_meaning", "Word meaning"),
           "aria-pressed": interactionMode === "define",
           "data-help-key": "tool_define_mode"
         },
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Search, { size: 18 })),
-        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, t("simplified.define_mode"))
+        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, toolLabel("simplified.word_meaning", "Word meaning"))
+      ), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-student-tool": "true",
+          onClick: () => {
+            setInteractionMode("phonics");
+            stopPlayback();
+            setSelectionMenu(null);
+            setRevisionData(null);
+            setIsFluencyMode(false);
+          },
+          className: `alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${interactionMode === "phonics" ? "bg-emerald-100 text-emerald-900 ring-2 ring-emerald-500" : "bg-white text-slate-700 hover:bg-slate-50"}`,
+          title: toolLabel("simplified.phonics_hint", "Select a word to hear its sounds."),
+          "aria-label": toolLabel("simplified.word_sounds", "Word sounds"),
+          "aria-pressed": interactionMode === "phonics",
+          "data-help-key": "tool_phonics_mode"
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Ear, { size: 18 })),
+        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, toolLabel("simplified.word_sounds", "Word sounds"))
       ), !explainModeHidden && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1213,7 +1234,7 @@ function FabStack(props) {
         },
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 18 })),
         /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, t("simplified.explain_mode"))
-      ))), /* @__PURE__ */ React.createElement("section", { className: "alloflow-student-tools-section px-4 py-3", "aria-labelledby": "alloflow-student-tools-focus-heading" }, /* @__PURE__ */ React.createElement("div", { className: "mb-2 flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("h3", { id: "alloflow-student-tools-focus-heading", className: "text-xs font-black uppercase tracking-[0.16em] text-slate-600" }, t("student_tools.focus") || "Focus"), activeFocusAidCount > 0 && /* @__PURE__ */ React.createElement(
+      ))), /* @__PURE__ */ React.createElement("section", { className: "alloflow-student-tools-section px-4 py-3", "aria-labelledby": "alloflow-student-tools-focus-heading" }, /* @__PURE__ */ React.createElement("div", { className: "mb-2 flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("h3", { id: "alloflow-student-tools-focus-heading", className: "text-xs font-black uppercase tracking-[0.16em] text-slate-600" }, toolLabel("student_tools.focus", "Reading aids")), activeFocusAidCount > 0 && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1323,14 +1344,14 @@ function FabStack(props) {
             setFocusedParagraphIndex(null);
           },
           className: `alloflow-student-tool transition-colors shadow-sm motion-reduce:transition-none ${isLineFocusMode ? "bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500" : "bg-white text-slate-700 hover:bg-slate-50"}`,
-          title: t("student_tools.paragraph_focus") || "Paragraph focus",
-          "aria-label": t("student_tools.paragraph_focus") || "Paragraph focus",
+          title: toolLabel("student_tools.paragraph_focus", "Paragraph spotlight"),
+          "aria-label": toolLabel("student_tools.paragraph_focus", "Paragraph spotlight"),
           "aria-pressed": isLineFocusMode,
           "data-help-key": "fab_line_focus",
           "aria-describedby": "student-tools-paragraph-focus-hint"
         },
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(AlignJustify, { size: 18 })),
-        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 text-xs font-bold leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, t("student_tools.paragraph_focus") || "Paragraph focus"), /* @__PURE__ */ React.createElement("span", { id: "student-tools-paragraph-focus-hint", className: "mt-1 block text-xs font-normal" }, t("student_tools.paragraph_focus_hint") || "Keeps the active paragraph clear")),
+        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 text-xs font-bold leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, toolLabel("student_tools.paragraph_focus", "Paragraph spotlight")), /* @__PURE__ */ React.createElement("span", { id: "student-tools-paragraph-focus-hint", className: "mt-1 block text-xs font-normal" }, toolLabel("student_tools.paragraph_focus_hint", "Highlight one paragraph at a time and dim the rest"))),
         isLineFocusMode && /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-indigo-700 px-1.5 py-0.5 text-xs font-black text-white", "aria-hidden": "true" }, "ON")
       ))), showInputAndPractice && /* @__PURE__ */ React.createElement("section", { className: "alloflow-student-tools-section px-4 py-3", "aria-labelledby": "alloflow-student-tools-input-heading" }, /* @__PURE__ */ React.createElement("h3", { id: "alloflow-student-tools-input-heading", className: "mb-2 text-xs font-black uppercase tracking-[0.16em] text-slate-600" }, t("student_tools.input_practice") || "Input & practice"), /* @__PURE__ */ React.createElement("div", { className: "alloflow-student-tools-grid" }, !isTeacherMode && !studentAiFeaturesHidden && safeStudentSettings.allowSocraticTutor && /* @__PURE__ */ React.createElement(
         "button",
@@ -1354,11 +1375,11 @@ function FabStack(props) {
           onClick: handleSetIsSyntaxGameToTrue,
           className: "alloflow-student-tool border-orange-200 bg-orange-100 text-orange-900 shadow-sm transition-colors hover:bg-orange-200 motion-reduce:transition-none",
           title: t("simplified.tip_scramble"),
-          "aria-label": t("games.syntax.title"),
+          "aria-label": toolLabel("simplified.practice_sentences", "Sentence scramble"),
           "data-help-key": "tool_syntax_game"
         },
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Gamepad2, { size: 18 })),
-        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, t("games.syntax.title"))
+        /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs font-bold leading-tight" }, toolLabel("simplified.practice_sentences", "Sentence scramble"))
       ), (isTeacherMode || safeStudentSettings.allowDictation) && /* @__PURE__ */ React.createElement(
         "button",
         {

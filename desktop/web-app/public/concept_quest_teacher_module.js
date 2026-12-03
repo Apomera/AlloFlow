@@ -22,6 +22,13 @@
 };
 const _cqSanitizeUntrusted = val => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
 const _cqFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _cqSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+const _cqCleanText = val => String(val == null ? '' : val).replace(/\[\[KEY:[^\]]*\]\]\s*/gi, '').replace(/^\s*(?:\*\*|__)?Verified Correct Answer:\s*(?:\*\*|__)?\s*/i, '').trim();
+const _cqExtractJsonObject = raw => {
+  const stripped = String(raw || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+  const first = stripped.indexOf('{');
+  const last = stripped.lastIndexOf('}');
+  return first !== -1 && last > first ? stripped.slice(first, last + 1) : stripped;
+};
 function _ensureConceptQuestTeacherA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-concept-quest-teacher-a11y-css')) return;
@@ -50,7 +57,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     const fullKey = `concept_quest.${key}`;
     const translated = typeof t === 'function' ? t(fullKey, params) : '';
     if (typeof translated === 'string' && translated && translated !== fullKey) return translated;
-    return Object.keys(params).reduce((text, name) => text.replace(`{${name}}`, params[name]), fallback);
+    return Object.keys(params).reduce((text, name) => String(text).split(`{${name}}`).join(String(params[name] == null ? '' : params[name])), String(fallback == null ? '' : fallback));
   };
   const gameLabel = (entry, type) => {
     if (!entry) return '';
@@ -108,9 +115,35 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     return undefined;
   }, [canUseHostDoc, appId, activeSessionCode, rawQuest?.sessionId]);
   const rawLooksStripped = !!(rawQuest && Array.isArray(rawQuest.rooms) && rawQuest.rooms.some(r => r && (r.kind === 'battle' || r.kind === 'puzzle' || r.kind === 'boss') && (!Array.isArray(r.challenges) || !r.challenge || r.challenge.correctIndex === undefined)));
+  const hostAhead = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) > (rawQuest.gmRevision || 0));
   const hostReady = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) === (rawQuest.gmRevision || 0));
   const waitingForHost = !!(canUseHostDoc && rawLooksStripped && !hostReady);
-  const quest = hostReady ? hostQuest : rawQuest;
+  const optimisticQuestRef = React.useRef({
+    scope: '',
+    quest: null
+  });
+  const baseQuest = hostReady ? hostQuest : rawQuest;
+  const optScope = activeSessionCode + ':' + (baseQuest?.sessionId || '');
+  const quest = baseQuest && optimisticQuestRef.current.scope === optScope && optimisticQuestRef.current.quest && (optimisticQuestRef.current.quest.gmRevision || 0) > (baseQuest.gmRevision || 0) ? optimisticQuestRef.current.quest : baseQuest;
+  const reconciledRevRef = React.useRef('');
+  React.useEffect(() => {
+    if (!hostAhead || !engine || typeof engine.publicQuestState !== 'function' || !db || !activeSessionCode || !appId) return undefined;
+    const revKey = activeSessionCode + ':' + hostQuest.sessionId + ':' + (hostQuest.gmRevision || 0);
+    if (reconciledRevRef.current === revKey) return undefined;
+    reconciledRevRef.current = revKey;
+    let alive = true;
+    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
+    Promise.resolve(updateDoc(ref, {
+      'escapeRoomState.conceptQuest': engine.publicQuestState(hostQuest),
+      'escapeRoomState.teamProgress.All.isEscaped': hostQuest.phase === 'complete'
+    })).catch(err => {
+      warnLog('Concept Quest host revision reconciliation failed:', err);
+      if (alive) reconciledRevRef.current = '';
+    });
+    return () => {
+      alive = false;
+    };
+  }, [hostAhead, hostQuest, engine, db, appId, activeSessionCode]);
   const progress = escapeState?.teamProgress?.All || {};
   const votes = engine?.currentVotes?.(quest, progress.questVotes, progress.questVoteTurns) || {};
   const turnKey = engine?.getTurnKey?.(quest) || quest?.turnKey || String(quest?.turn || 0);
@@ -293,8 +326,15 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     if (waitingForHost || syncRef.current) return false;
     const requestScope = latestScopeRef.current;
     const nextKey = engine.getTurnKey(nextQuest);
+    const livePartyRoster = Object.entries(sessionData?.roster || {}).filter(([uid, entry]) => uid && entry).map(([uid, entry]) => ({
+      uid: String(uid),
+      name: String(entry.displayName || entry.name || entry.nickname || 'Classmate').slice(0, 60)
+    }));
     const stampedQuest = {
       ...nextQuest,
+      ...(livePartyRoster.length ? {
+        partyRoster: livePartyRoster
+      } : {}),
       turnKey: nextKey,
       gmRevision: (quest.gmRevision || 0) + 1
     };
@@ -359,6 +399,10 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       try {
         await updateDoc(sessionRef(), updates);
         savedWriteRef.current = signature;
+        optimisticQuestRef.current = {
+          scope: activeSessionCode + ':' + stampedQuest.sessionId,
+          quest: stampedQuest
+        };
         if (hostWritten && mountedRef.current) {
           setHostQuest(stampedQuest);
           setHostStatus('ready');
@@ -443,7 +487,13 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         }
       };
     }
-    if (gmType === 'challenge') base.challenge = currentRoom?.challenge;
+    const starterChallenge = currentRoom?.challenge && Array.isArray(currentRoom.challenge.options) && currentRoom.challenge.options.length >= 2 && Number.isInteger(currentRoom.challenge.correctIndex) ? currentRoom.challenge : {
+      prompt: description,
+      options: [tr('draft_option_placeholder_a', 'Choice A (edit before publishing)'), tr('draft_option_placeholder_b', 'Choice B (edit before publishing)'), tr('draft_option_placeholder_c', 'Choice C (edit before publishing)')],
+      correctIndex: 0,
+      explanation: ''
+    };
+    if (gmType === 'challenge') base.challenge = starterChallenge;
     if (gmType === 'enemy') {
       base.enemy = {
         name: tr('teacher_created_enemy', 'Teacher-Created Misconception'),
@@ -451,7 +501,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         hp: 8,
         attack: 2
       };
-      base.challenge = currentRoom?.challenge;
+      base.challenge = starterChallenge;
     }
     try {
       setGmDraft(engine.normalizeGmDraft(base, quest.localizedStrings));
@@ -476,7 +526,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         setSyncError(tr('draft_context_changed', 'The room changed while drafting. Create a draft for the current encounter.'));
         return;
       }
-      const jsonText = String(response || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+      const jsonText = _cqExtractJsonObject(response);
       setDraftScope(requestedScope);
       setGmDraft(engine.normalizeGmDraft(JSON.parse(jsonText), quest.localizedStrings));
     } catch (error) {
@@ -556,6 +606,16 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   const enemyHpPct = enemy && enemy.maxHp > 0 ? Math.min(100, Math.max(0, Math.round(enemy.hp / enemy.maxHp * 100))) : 0;
   const phaseSubmissions = quest.phase === 'battle' ? actionTotal : quest.phase === 'explore' ? voteTotal : 0;
   const allSubmitted = participantCount > 0 && (quest.phase === 'battle' || quest.phase === 'explore') && phaseSubmissions >= participantCount;
+  const actionValues = Object.values(actions);
+  const queuedOptionCounts = (currentRoom?.challenge?.options || []).map((_, idx) => actionValues.filter(a => Number(a?.answerIndex) === idx).length);
+  const uniqueAbilityCount = new Set(actionValues.map(a => a?.abilityId).filter(Boolean)).size;
+  const clearedSet = new Set(quest.cleared || []);
+  const visitedSet = new Set(quest.visited || []);
+  const lastRoundExplanation = _cqCleanText(quest.lastRound?.explanation);
+  const activeEventDesc = _cqCleanText(quest.activeEvent?.description);
+  const teacherKeyIndex = Number.isInteger(currentRoom?.challenge?.correctIndex) ? currentRoom.challenge.correctIndex : null;
+  const teacherKeyOption = teacherKeyIndex != null ? currentRoom?.challenge?.options?.[teacherKeyIndex] : null;
+  const teacherKeyExplanation = _cqCleanText(currentRoom?.challenge?.explanation);
   const liveStatusText = escapeState.isPaused ? tr('paused_badge', 'Paused') : (quest.phase === 'battle' || quest.phase === 'explore') && participantCount > 0 ? allSubmitted ? tr('all_submitted', 'All {count} ready ✓', {
     count: participantCount
   }) : tr('waiting_submissions', '{done}/{total} ready', {
@@ -580,6 +640,8 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     className: "text-lg font-black text-indigo-950"
   }, tr('teacher_heading', '🗺️ Concept Quest · Teacher co-GM')), liveStatusText && /*#__PURE__*/React.createElement("span", {
     "data-testid": "cq-live-status",
+    role: "status",
+    "aria-live": "polite",
     className: `inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${escapeState.isPaused ? 'border-amber-400 bg-amber-100 text-amber-950' : allSubmitted ? 'border-emerald-300 bg-emerald-100 text-emerald-900' : 'border-indigo-200 bg-white text-indigo-900'}`
   }, liveStatusText)), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-indigo-700"
@@ -617,7 +679,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   })), waitingForHost && /*#__PURE__*/React.createElement("p", {
     role: hostStatus === 'error' || hostStatus === 'missing' ? 'alert' : 'status',
     className: "mt-3 rounded-lg bg-amber-100 p-2 text-sm text-amber-950"
-  }, hostStatus === 'error' || hostStatus === 'missing' ? tr('host_state_unavailable', 'Teacher answer keys could not be loaded yet. Wait for sync or reload before resolving turns.') : tr('host_state_loading', 'Loading teacher answer keys…')), /*#__PURE__*/React.createElement("fieldset", {
+  }, hostAhead ? tr('host_state_reconciling', 'Syncing latest teacher state to the class…') : hostStatus === 'error' || hostStatus === 'missing' ? tr('host_state_unavailable', 'Teacher answer keys could not be loaded yet. Wait for sync or reload before resolving turns.') : tr('host_state_loading', 'Loading teacher answer keys…')), /*#__PURE__*/React.createElement("fieldset", {
     disabled: syncing || busy || waitingForHost,
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("legend", {
@@ -688,10 +750,11 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     key: role.id,
     className: "rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700"
   }, role.emoji, " ", gameLabel(role, 'role'), ": ", /*#__PURE__*/React.createElement("strong", null, role.count)))), quest.lastRound && /*#__PURE__*/React.createElement("div", {
-    className: "mt-3 rounded-lg border border-cyan-200 bg-cyan-50 p-2 text-xs text-cyan-950"
+    "data-cq-last-round": true,
+    className: "mt-3 rounded-lg border border-cyan-200 bg-cyan-50 p-2.5 text-xs text-cyan-950"
   }, quest.lastRound.prompt && /*#__PURE__*/React.createElement("p", {
     className: "mb-1 font-bold"
-  }, md.inline(quest.lastRound.prompt)), /*#__PURE__*/React.createElement("strong", null, tr('last_round', 'Last round:')), ' ', tr('round_damage_summary', '{correct}/{total} correct · {damage} damage', {
+  }, md.inline(quest.lastRound.prompt)), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, tr('last_round', 'Last round:')), ' ', tr('round_damage_summary', '{correct}/{total} correct · {damage} damage', {
     correct: quest.lastRound.correct,
     total: quest.lastRound.total,
     damage: quest.lastRound.damage
@@ -699,8 +762,23 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     count: quest.lastRound.synergyCount
   })}` : '', quest.lastRound.assistedCount ? ` · ${tr('peer_assists_count', '{count} peer assists', {
     count: quest.lastRound.assistedCount
-  })}` : '', quest.lastRound.encounterRule && /*#__PURE__*/React.createElement("p", {
-    className: "mt-1"
+  })}` : ''), quest.lastRound.correctAnswer && /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 font-semibold text-emerald-900"
+  }, tr('correct_answer_label', 'Correct answer: {answer}', {
+    answer: quest.lastRound.correctAnswer
+  })), lastRoundExplanation && /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 text-cyan-900"
+  }, md.inline(lastRoundExplanation)), Array.isArray(quest.lastRound.optionCounts) && quest.lastRound.optionCounts.some(c => c > 0) && /*#__PURE__*/React.createElement("p", {
+    "data-cq-round-option-counts": true,
+    className: "mt-1 text-cyan-900"
+  }, /*#__PURE__*/React.createElement("strong", null, tr('choice_distribution', 'Class choices:')), ' ', quest.lastRound.optionCounts.map((count, idx) => `${String.fromCharCode(65 + idx)}: ${count}${quest.lastRound.correctIndex === idx ? ' ✓' : ''}`).join(' · ')), quest.lastRound.assists && (quest.lastRound.assists.clarify || quest.lastRound.assists.guard || quest.lastRound.assists.encourage) ? /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 text-sky-900"
+  }, tr('assist_breakdown', 'Peer support: {clarify} Clarify · {guard} Guard · {encourage} Encourage', {
+    clarify: quest.lastRound.assists.clarify || 0,
+    guard: quest.lastRound.assists.guard || 0,
+    encourage: quest.lastRound.assists.encourage || 0
+  })) : null, quest.lastRound.encounterRule && /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 font-semibold"
   }, md.inline(quest.lastRound.encounterRule))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2"
   }, /*#__PURE__*/React.createElement("p", {
@@ -732,13 +810,22 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     count
   }) => {
     const isLeading = maxVoteCount > 0 && count === maxVoteCount && canTravelTo(room);
+    const isCleared = clearedSet.has(room.id);
+    const isVisited = visitedSet.has(room.id);
+    const kindLabel = tr(`room_kind_${room.kind}`, room.kind === 'boss' ? 'Final Boss' : room.kind === 'puzzle' ? 'Puzzle' : room.kind === 'treasure' ? 'Treasure' : room.kind === 'start' ? 'Start' : 'Battle');
     return /*#__PURE__*/React.createElement("button", {
       key: room.id,
       type: "button",
       disabled: busy || escapeState.isPaused || !canTravelTo(room),
       onClick: () => resolveTravel(room.id),
       className: `flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-60 ${isLeading ? 'border-indigo-500 bg-indigo-50 text-indigo-950 hover:bg-indigo-100' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50'}`
-    }, /*#__PURE__*/React.createElement("span", null, canTravelTo(room) ? room.emoji : '🔒', " ", room.name, !canTravelTo(room) && /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", null, canTravelTo(room) ? room.emoji : '🔒', " ", room.name, " ", /*#__PURE__*/React.createElement("span", {
+      className: "ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700"
+    }, kindLabel), isCleared ? /*#__PURE__*/React.createElement("span", {
+      className: "ml-1 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-900"
+    }, tr('cleared_tag', 'Cleared ✓')) : isVisited ? /*#__PURE__*/React.createElement("span", {
+      className: "ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600"
+    }, tr('visited_tag', 'Visited')) : null, !canTravelTo(room) && /*#__PURE__*/React.createElement("span", {
       className: "block text-xs font-normal"
     }, tr('travel_gate_locked', 'The Mastery Gate needs {count} more concept sigil(s).', {
       count: neededSigils - (quest.sigils || []).length
@@ -764,15 +851,52 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       width: `${enemyHpPct}%`
     }
   })), /*#__PURE__*/React.createElement("p", {
-    className: "mt-1.5 text-sm text-slate-700"
-  }, md.inline(currentRoom?.challenge?.prompt)), currentRoom?.kind === 'puzzle' && /*#__PURE__*/React.createElement("p", {
-    className: "mt-1 text-xs font-bold text-cyan-800"
+    className: "mt-1.5 text-sm font-semibold text-slate-800"
+  }, md.inline(currentRoom?.challenge?.prompt)), Array.isArray(currentRoom?.challenge?.options) && currentRoom.challenge.options.length > 0 && /*#__PURE__*/React.createElement("ul", {
+    "data-cq-live-choices": true,
+    className: "mt-2 space-y-1 text-xs"
+  }, currentRoom.challenge.options.map((opt, idx) => {
+    const count = queuedOptionCounts[idx] || 0;
+    const pct = actionTotal > 0 ? Math.round(count / actionTotal * 100) : 0;
+    return /*#__PURE__*/React.createElement("li", {
+      key: idx,
+      className: "rounded-md border border-fuchsia-200/80 bg-white px-2 py-1.5 text-slate-800"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-baseline justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "min-w-0 flex-1 break-words"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "mr-1"
+    }, String.fromCharCode(65 + idx), "."), md.inline(opt)), /*#__PURE__*/React.createElement("span", {
+      className: "shrink-0 font-bold text-fuchsia-900"
+    }, count)), actionTotal > 0 && /*#__PURE__*/React.createElement("div", {
+      "aria-hidden": "true",
+      className: "mt-1 h-1 w-full overflow-hidden rounded-full bg-fuchsia-100"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "block h-full rounded-full bg-fuchsia-600 transition-all motion-reduce:transition-none",
+      style: {
+        width: `${pct}%`
+      }
+    })));
+  })), teacherKeyOption != null && /*#__PURE__*/React.createElement("details", {
+    "data-cq-teacher-key": true,
+    className: "mt-2 rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-800"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "flex min-h-9 cursor-pointer items-center font-bold text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, tr('teacher_answer_key_toggle', 'Show teacher answer key (projector-safe)')), /*#__PURE__*/React.createElement("p", {
+    className: "mt-1.5 font-bold text-emerald-900"
+  }, String.fromCharCode(65 + teacherKeyIndex), ". ", md.inline(teacherKeyOption)), teacherKeyExplanation && /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 text-slate-700"
+  }, md.inline(teacherKeyExplanation))), currentRoom?.kind === 'puzzle' && /*#__PURE__*/React.createElement("p", {
+    className: "mt-1.5 text-xs font-bold text-cyan-800"
   }, tr('reasoning_lock_teacher', 'Reasoning Lock: two-thirds accuracy unlocks bonus damage.')), currentRoom?.kind === 'boss' && /*#__PURE__*/React.createElement("p", {
-    className: "mt-1 text-xs font-bold text-amber-800"
+    className: "mt-1.5 text-xs font-bold text-amber-800"
   }, tr('mastery_barrier_teacher', 'Mastery Barrier: 60% accuracy breaks the shield.')), /*#__PURE__*/React.createElement("p", {
-    className: "mt-1 text-xs text-slate-600"
-  }, tr('planned_assists', '{count} planned peer assist(s)', {
-    count: Object.values(actions).filter(action => action?.supportTargetUid).length
+    className: "mt-1.5 text-xs text-slate-700"
+  }, tr('queued_abilities_combo', '{count}/3 distinct abilities queued', {
+    count: Math.min(3, uniqueAbilityCount)
+  }), uniqueAbilityCount >= 3 ? ` · ⚡ ${tr('concept_combo_ready', 'Concept Combo ready!')}` : '', ' · ', tr('planned_assists', '{count} planned peer assist(s)', {
+    count: actionValues.filter(action => action?.supportTargetUid).length
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: busy || escapeState.isPaused || !actionTotal,
@@ -780,11 +904,14 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     className: "mt-3 min-h-11 w-full rounded-lg bg-fuchsia-700 px-3 font-bold text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50"
   }, tr(actionTotal === 1 ? 'resolve_action_one' : 'resolve_actions_many', actionTotal === 1 ? 'Resolve {count} action' : 'Resolve {count} actions', {
     count: actionTotal
-  }))), (quest.phase === 'complete' || quest.phase === 'defeat') && /*#__PURE__*/React.createElement("p", {
+  }))), quest.phase === 'complete' && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 rounded-lg bg-slate-100 p-3 text-sm text-slate-700"
   }, tr('story_reached', 'The story reached {phase}. You can still publish an epilogue, support item, or new encounter.', {
     phase: phaseLabel
-  }))), /*#__PURE__*/React.createElement("section", {
+  })), quest.phase === 'defeat' && /*#__PURE__*/React.createElement("p", {
+    "data-cq-defeat-guidance": true,
+    className: "mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950"
+  }, tr('defeat_rally_guidance', 'The party reached 0 HP and needs a regroup. Use Rally +3 HP (or a heal item) to revive the party, then publish a support item or new challenge.'))), /*#__PURE__*/React.createElement("section", {
     className: "rounded-xl border border-purple-200 bg-white p-3",
     "aria-labelledby": "cq-gm-heading"
   }, /*#__PURE__*/React.createElement("h4", {
@@ -794,7 +921,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     className: "text-xs text-slate-600"
   }, tr('ai_draft_notice', 'AI only drafts. You preview, edit, and publish every change.')), quest.activeEvent && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs"
-  }, /*#__PURE__*/React.createElement("strong", null, md.inline(quest.activeEvent.title)), /*#__PURE__*/React.createElement("p", null, md.inline(quest.activeEvent.description)), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("strong", null, md.inline(quest.activeEvent.title)), /*#__PURE__*/React.createElement("p", null, md.inline(activeEventDesc)), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: dismissGmEvent,
     className: "mt-2 min-h-11 rounded-lg border border-amber-300 bg-white px-3 font-bold text-amber-900"
@@ -912,7 +1039,9 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     className: "text-xs text-slate-700"
   }, tr('draft_answer_help', 'Edit the choices and select the correct answer before publishing.')), (gmDraft.challenge.options || []).map((option, index) => /*#__PURE__*/React.createElement("div", {
     key: index,
-    className: "flex items-center gap-2 text-sm"
+    className: "flex min-h-11 items-center gap-2 text-sm"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "inline-flex h-11 w-11 shrink-0 items-center justify-center"
   }, /*#__PURE__*/React.createElement("input", {
     type: "radio",
     name: "cq-draft-answer",
@@ -926,8 +1055,9 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         ...gmDraft.challenge,
         correctIndex: index
       }
-    })
-  }), /*#__PURE__*/React.createElement("input", {
+    }),
+    className: "h-5 w-5 cursor-pointer accent-indigo-700"
+  })), /*#__PURE__*/React.createElement("input", {
     "aria-label": tr('draft_choice', 'Choice {number}', {
       number: index + 1
     }),
@@ -1131,6 +1261,8 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   }, debrief.puzzlesSolved), tr('puzzles', 'Puzzles')), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", {
     className: "block text-lg text-emerald-800"
   }, debrief.rounds), tr('rounds', 'Rounds'))), debrief.conceptBreakdown.length > 0 && /*#__PURE__*/React.createElement("details", {
+    key: quest.phase === 'complete' || quest.phase === 'defeat' ? 'cq-mastery-end' : 'cq-mastery-live',
+    open: quest.phase === 'complete' || quest.phase === 'defeat' ? true : undefined,
     className: "mt-3 rounded-xl border border-cyan-200 bg-cyan-50 p-3"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "flex min-h-11 cursor-pointer items-center rounded font-bold text-cyan-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1155,7 +1287,27 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     correct: entry.correct,
     total: entry.total,
     rounds: entry.rounds
-  })))))), /*#__PURE__*/React.createElement("details", {
+  }))))), Array.isArray(debrief.missedQuestions) && debrief.missedQuestions.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-cq-missed-questions": true,
+    className: "mt-3 border-t border-cyan-200 pt-2"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs font-bold text-amber-950"
+  }, tr('questions_to_reteach', 'Items below 70% to reteach ({count})', {
+    count: debrief.missedQuestions.length
+  })), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-1.5 space-y-1.5 text-xs"
+  }, debrief.missedQuestions.map((item, idx) => /*#__PURE__*/React.createElement("li", {
+    key: item.id || idx,
+    className: "rounded-lg bg-white p-2"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "font-bold text-slate-900"
+  }, md.inline(item.prompt), " ", /*#__PURE__*/React.createElement("span", {
+    className: "font-normal text-amber-900"
+  }, "(", item.accuracy, "%)")), item.correctAnswer && /*#__PURE__*/React.createElement("p", {
+    className: "mt-0.5 text-emerald-900"
+  }, /*#__PURE__*/React.createElement("strong", null, tr('answer_prefix', 'Answer:')), " ", md.inline(item.correctAnswer)), item.explanation && /*#__PURE__*/React.createElement("p", {
+    className: "mt-0.5 text-slate-700"
+  }, md.inline(_cqCleanText(item.explanation)))))))), /*#__PURE__*/React.createElement("details", {
     className: "mt-4 rounded-xl border border-slate-200 bg-white p-3"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "flex min-h-11 cursor-pointer items-center rounded font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"

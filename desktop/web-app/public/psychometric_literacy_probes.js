@@ -14,58 +14,58 @@ window.NWF_PROBE_BANKS = {
     'K': {
         'A': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'sig', 'rav', 'bim', 'tob', 'lup', 'zan', 'feg', 'hod', 'wip', 'kut',
-                'vab', 'jom', 'nif', 'ped', 'rug', 'cas', 'dol', 'mit', 'hep', 'fug',
-                'wob', 'kal', 'rit', 'ven', 'pog', 'tum', 'laf', 'jid', 'bes', 'cun',
-                'gop', 'hib', 'mev', 'nud', 'ral', 'siv', 'teg', 'wam', 'yob', 'zin',
-                'baf', 'cig', 'dop', 'fum', 'gev', 'hab', 'jik', 'lom', 'muv', 'nep'
+                'sig', 'het', 'bip', 'wug', 'pev', 'dib', 'biv', 'jit', 'jed', 'div',
+                'nav', 'tig', 'deg', 'jat', 'zim', 'mov', 'siv', 'pag', 'tep', 'jud',
+                'wod', 'jeg', 'mev', 'lin', 'ped', 'wov', 'fim', 'mav', 'rov', 'vud',
+                'jev', 'dob', 'kib', 'vam', 'tav', 'nep', 'zon', 'pib', 'tud', 'fot',
+                'kom', 'hib', 'mun', 'leb', 'nid', 'nem', 'sav', 'dav', 'lem', 'zud'
             ]
         },
         'B': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'daf', 'bim', 'gol', 'rut', 'hep', 'vin', 'kal', 'sog', 'fem', 'nub',
-                'wip', 'taz', 'jod', 'lim', 'ceg', 'puf', 'rab', 'mot', 'hig', 'vel',
-                'zun', 'fob', 'kat', 'sig', 'dev', 'wam', 'lib', 'tog', 'pik', 'ren',
-                'guf', 'hab', 'mol', 'niv', 'sed', 'bup', 'cal', 'fig', 'jot', 'lum',
-                'rev', 'tik', 'wob', 'zan', 'ged', 'huf', 'mip', 'nal', 'sev', 'bor'
+                'vop', 'rop', 'vin', 'nev', 'tib', 'fav', 'reb', 'jid', 'kab', 'kov',
+                'lev', 'pog', 'heb', 'zop', 'sov', 'hun', 'zam', 'bav', 'wid', 'pab',
+                'vap', 'mog', 'teb', 'rav', 'lut', 'tob', 'zin', 'kep', 'kop', 'fep',
+                'jov', 'sem', 'vun', 'tiv', 'jep', 'kog', 'ked', 'ziv', 'jeb', 'dep',
+                'lon', 'ven', 'weg', 'hin', 'zav', 'jiv', 'ket', 'vot', 'sep', 'hev'
             ]
         },
         'C': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'hob', 'fin', 'kal', 'rud', 'sev', 'bam', 'tig', 'lop', 'wun', 'jef',
-                'mig', 'pal', 'vod', 'rib', 'cuf', 'gam', 'nol', 'tep', 'hiv', 'zub',
-                'fag', 'dol', 'kin', 'rup', 'bes', 'wom', 'jaf', 'lit', 'meg', 'pud',
-                'siv', 'beg', 'col', 'fip', 'hum', 'rav', 'tel', 'gob', 'nik', 'vut',
-                'zam', 'dif', 'kel', 'mop', 'rub', 'sil', 'bav', 'feg', 'hod', 'jun'
+                'wib', 'zad', 'lig', 'lep', 'neb', 'fom', 'ved', 'vad', 'vib', 'bep',
+                'ret', 'gan', 'zem', 'kem', 'zab', 'fiv', 'niv', 'hav', 'tid', 'kob',
+                'rog', 'wev', 'wem', 'wim', 'dov', 'rab', 'vab', 'bem', 'pov', 'nad',
+                'rin', 'kod', 'seb', 'fov', 'zun', 'neg', 'riv', 'pem', 'sib', 'zib',
+                'wiv', 'dut', 'kud', 'lod', 'zot', 'wam', 'gav', 'vig', 'ren', 'kig'
             ]
         }
     },
     '1': {
         'A': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'blim', 'crat', 'drev', 'flig', 'grop', 'snib', 'trav', 'pleg', 'bruf', 'clom',
-                'drin', 'frab', 'glep', 'stig', 'trul', 'blen', 'crid', 'flon', 'grib', 'snup',
-                'tref', 'plod', 'brig', 'claf', 'drup', 'fleg', 'grom', 'stib', 'tran', 'plin',
-                'brot', 'cleg', 'drif', 'frap', 'glun', 'snog', 'trib', 'plef', 'bral', 'clid',
-                'drep', 'frig', 'glab', 'stun', 'trod', 'plim', 'bref', 'clog', 'drit', 'frab'
+                'stom', 'grev', 'blav', 'clav', 'frim', 'frub', 'grat', 'dreb', 'plob', 'stig',
+                'blov', 'pred', 'spid', 'flim', 'drim', 'glab', 'plet', 'frad', 'prob', 'slin',
+                'grum', 'stav', 'blep', 'drem', 'brob', 'frug', 'glim', 'frit', 'drev', 'frem',
+                'spug', 'glag', 'flep', 'slon', 'stum', 'flad', 'drod', 'crav', 'gliv', 'crit',
+                'spem', 'slad', 'plut', 'bliv', 'gron', 'blet', 'slen', 'flib', 'drov', 'sned'
             ]
         },
         'B': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'spig', 'tral', 'bref', 'clod', 'drin', 'fleg', 'grop', 'snab', 'trib', 'plef',
-                'brom', 'clif', 'dreg', 'frap', 'glum', 'stig', 'trun', 'plog', 'bral', 'crid',
-                'drup', 'flig', 'gref', 'snob', 'trel', 'plim', 'brog', 'claf', 'drip', 'freb',
-                'glob', 'snid', 'traf', 'plun', 'bref', 'clig', 'drom', 'frab', 'glep', 'stib',
-                'trul', 'pleg', 'brin', 'clop', 'dref', 'frig', 'grab', 'snuf', 'trib', 'plad'
+                'fron', 'triv', 'tren', 'flev', 'flid', 'pleg', 'drup', 'drad', 'drom', 'frun',
+                'stad', 'snod', 'pren', 'prup', 'trun', 'trov', 'brup', 'crig', 'trob', 'clin',
+                'clet', 'flun', 'trep', 'prug', 'frib', 'breb', 'dren', 'grud', 'frin', 'steb',
+                'clig', 'clev', 'greb', 'steg', 'grob', 'pleb', 'brot', 'freg', 'flug', 'glap',
+                'trid', 'treb', 'clep', 'sten', 'brin', 'prog', 'plad', 'treg', 'friv', 'glev'
             ]
         },
         'C': {
             timeLimit: 60, scoringUnit: 'CLS', words: [
-                'crab', 'flig', 'grop', 'snid', 'trel', 'blem', 'crod', 'drif', 'frap', 'glun',
-                'stob', 'trin', 'pleg', 'braf', 'clim', 'drup', 'fleg', 'grib', 'snup', 'tred',
-                'plof', 'brig', 'claf', 'dreg', 'frim', 'glob', 'stif', 'trab', 'plin', 'brot',
-                'clid', 'drap', 'frog', 'gleb', 'snig', 'trul', 'plef', 'brel', 'clog', 'drip',
-                'frab', 'grep', 'stun', 'trod', 'plim', 'bref', 'clid', 'drig', 'flib', 'grap'
+                'crov', 'prip', 'stog', 'clum', 'drib', 'plib', 'trop', 'flam', 'slan', 'blun',
+                'trub', 'gleb', 'glon', 'gret', 'snev', 'plub', 'plev', 'gleg', 'spib', 'clim',
+                'frop', 'crub', 'stid', 'frav', 'crod', 'crid', 'frum', 'blim', 'flup', 'crun',
+                'brug', 'stup', 'sneg', 'slov', 'slib', 'grom', 'glov', 'prav', 'cliv', 'blup',
+                'plun', 'plid', 'flon', 'fleb', 'brov', 'clug', 'clom', 'spav', 'grup', 'slun'
             ]
         }
     }

@@ -8,14 +8,14 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const esbuild = require('esbuild');
+const writeGeneratedAtomic = require('./dev-tools/write_generated_atomic.cjs');
 
 const ROOT = __dirname;
 const SOURCE = path.join(ROOT, 'annotation_suite_source.jsx');
 const INQUIRY_BRIDGE = path.join(ROOT, 'annotation_inquiry_bridge.js');
 const OUTPUT = path.join(ROOT, 'annotation_suite_module.js');
 const DEPLOY_OUT = path.join(ROOT, 'desktop/web-app', 'public', 'annotation_suite_module.js');
-const TMP = path.join(ROOT, '_tmp_annotation_suite_entry.jsx');
-const TMP_COMPILED = TMP + '.compiled.js';
 
 for (const requiredFile of [SOURCE, INQUIRY_BRIDGE]) {
   if (!fs.existsSync(requiredFile)) {
@@ -30,30 +30,30 @@ const entry = `
 /* global React */
 ${source}
 `;
-fs.writeFileSync(TMP, entry, 'utf-8');
 
-console.log('Compiling annotation_suite_source.jsx with esbuild...');
+let compiled = '';
 try {
-  execSync(
-    `npx esbuild "${TMP}" --bundle=false --format=esm --jsx=transform --jsx-factory=React.createElement --jsx-fragment=React.Fragment --outfile="${TMP_COMPILED}" --target=es2020`,
-    { cwd: ROOT, stdio: 'inherit' }
-  );
+  console.log('Compiling annotation_suite_source.jsx with esbuild...');
+  const res = esbuild.transformSync(entry, {
+    loader: 'jsx',
+    format: 'esm',
+    jsx: 'transform',
+    jsxFactory: 'React.createElement',
+    jsxFragment: 'React.Fragment',
+    target: 'es2020',
+  });
+  compiled = res.code
+    .replace(/\/\*.*global.*\*\/\n/g, '')
+    .replace(/\nexport default (require_[A-Za-z0-9_]+)\(\);?\s*$/, '\n$1();')
+    .trim();
 } catch (e) {
-  console.error('esbuild compilation failed');
-  try { fs.unlinkSync(TMP); } catch (_) {}
+  console.error('esbuild compilation failed:', e && e.message ? e.message : e);
   process.exit(1);
 }
 
-const compiled = fs.readFileSync(TMP_COMPILED, 'utf-8')
-  .replace(/\/\*.*global.*\*\/\n/g, '')
-  .replace(/\nexport default (require_[A-Za-z0-9_]+)\(\);?\s*$/, '\n$1();')
-  .trim();
-
-try { fs.unlinkSync(TMP); } catch (_) {}
-try { fs.unlinkSync(TMP_COMPILED); } catch (_) {}
-
 const outputCode = `(function() {
 'use strict';
+if (typeof window === 'undefined') return;
 if (window.AlloModules && window.AlloModules.AnnotationSuiteModule) { console.log('[CDN] AnnotationSuiteModule already loaded, skipping'); return; }
 ${compiled}
 window.AlloModules = window.AlloModules || {};
@@ -62,10 +62,21 @@ console.log('[AnnotationSuite] Toolbar + Overlay + helpers registered');
 })();
 `;
 
-fs.writeFileSync(OUTPUT, outputCode, 'utf-8');
+if (process.argv.includes('--check')) {
+  const normalize = s => String(s).replace(/\r\n/g, '\n');
+  const mismatches = [OUTPUT, DEPLOY_OUT].filter(p => !fs.existsSync(p) || normalize(fs.readFileSync(p, 'utf8')) !== normalize(outputCode));
+  if (mismatches.length) {
+    console.error('[AnnotationSuite] Drift detected in:', mismatches.join(', '));
+    process.exit(1);
+  }
+  console.log('[AnnotationSuite] Up to date (' + outputCode.split('\n').length + ' lines)');
+  process.exit(0);
+}
+
+writeGeneratedAtomic(OUTPUT, outputCode);
 try {
   if (!fs.existsSync(path.dirname(DEPLOY_OUT))) fs.mkdirSync(path.dirname(DEPLOY_OUT), { recursive: true });
-  fs.writeFileSync(DEPLOY_OUT, outputCode, 'utf-8');
+  writeGeneratedAtomic(DEPLOY_OUT, outputCode);
 } catch (e) { console.warn('Sync failed:', e.message); }
 
 try {

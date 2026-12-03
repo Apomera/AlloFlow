@@ -424,7 +424,7 @@ var _lazyIcon = function (name) {
     var exportGraph = typeof (p && p.onExportAlignmentGraph) === 'function' && graph ? function () { p.onExportAlignmentGraph({ graph: graph }); } : null;
     return <section id="audit-alignment-map" aria-labelledby="audit-alignment-map-heading" data-graph-version={graph && graph.version || 'audit-fallback'} className="mt-4 p-4 rounded-lg border border-indigo-200 bg-indigo-50">
       <div className="flex items-center justify-between gap-3"><h3 id="audit-alignment-map-heading" className="text-base font-black text-indigo-950">{atr('alignment_map', 'Alignment Map')}</h3>{exportGraph && <button type="button" className="flex-shrink-0 min-h-11 rounded border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700" aria-label={atr('export_graph_aria', 'Export alignment graph JSON')} onClick={exportGraph}>{atr('export_graph', 'Export graph JSON')}</button>}</div>
-      <p className="mt-1 text-xs text-indigo-900">{atr('alignment_map_intro', 'A readable graph view: each standard connects to text, activity, and assessment evidence, then to open findings and recommendations.')}</p>
+      <p className="mt-1 text-xs text-indigo-900">{atr('alignment_map_intro', 'Evidence graph & source provenance: connects each standard to specific text, activity, and assessment artifacts, open findings, and recommendations.')}</p>
       {meta && <p className="mt-2 text-xs text-indigo-900">{_alloW2T("alignment_report.ui.grounding", "Grounding:")} {meta.provider || _alloW2T("alignment_report.ui.alloflow_curriculum_audit", "AlloFlow curriculum audit")}{meta.datasetVersion ? (" " + _alloW2T("alignment_report.ui.dataset", "· Dataset") + " ") + meta.datasetVersion : ''}</p>}{meta && meta.attributionConfirmations && meta.attributionConfirmations.count > 0 && <p role="status" className="mt-1 text-xs text-emerald-800">{_alloW2T("alignment_report.ui.teacher_confirmed_relationships_are_saved_in", "Teacher-confirmed relationships are saved in a derived graph snapshot; the original audit declaration remains available.")}</p>}
       {meta && meta.standardsGraph && meta.standardsGraph.enabled && <p className="mt-1 text-xs text-indigo-900">{(_alloW2T("alignment_report.ui.standards_graph", "Standards graph:") + " ") + meta.standardsGraph.matchedTargets + '/' + entries.length + (" " + _alloW2T("alignment_report.ui.exact_target", "exact target")) + (entries.length === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.connected", "connected ·") + " ") + meta.standardsGraph.contextNodes + (" " + _alloW2T("alignment_report.ui.context_node", "context node")) + (meta.standardsGraph.contextNodes === 1 ? '' : 's') + ' · ' + meta.standardsGraph.contextRelationships + ' relationship' + (meta.standardsGraph.contextRelationships === 1 ? '' : 's') + (meta.standardsGraph.truncatedTargets ? (" " + _alloW2T("alignment_report.ui.bounded_results_truncated", "· bounded results truncated")) : '')}</p>}
 {prereqGaps && prereqGaps.missing.length > 0 && <div className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs" role="note" aria-label={_alloW2T("alignment_report.ui.prerequisite_gaps_from_the_knowledge_graph", "Prerequisite gaps from the knowledge graph")}>
@@ -551,21 +551,16 @@ var _lazyIcon = function (name) {
             }) : <span className="text-xs text-emerald-700">{_alloW2T("alignment_report.ui.all_four_covered", "all four covered")}</span>}</div></div></div>{
       // DOK bar
       e.dokTotal > 0 && <div className="mb-3" data-dok-source={e.dokSource || 'unlabelled'}><div className="text-xs font-semibold text-slate-700 mb-1">{dokHeading(e)}</div>{e.dokSource === 'llm-estimated' && <p className="text-xs text-slate-600 mb-1">{atr('dok_estimate_note', 'The quiz items carry no DOK tags, so the AI estimated these levels from the question wording. Treat the chart as a rough guide.')}</p>}<div role="img" aria-label={(_alloW2T("alignment_report.ui.quiz_dok_distribution_level_1_recall", "Quiz DOK distribution: Level 1 recall") + " ") + (dok.L1 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_2_skill_and_concept", "percent; Level 2 skill and concept") + " ") + (dok.L2 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_3_strategic_thinking", "percent; Level 3 strategic thinking") + " ") + (dok.L3 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_4_extended_thinking", "percent; Level 4 extended thinking") + " ") + (dok.L4 || 0) + (" " + _alloW2T("alignment_report.ui.percent_unknown", "percent; unknown") + " ") + (dok.unknown || 0) + (" " + _alloW2T("alignment_report.ui.percent", "percent."))} className="flex h-6 w-full rounded overflow-hidden border border-slate-200">{(dok.L1 || 0) > 0 && <div style={{
-            width: dok.L1 + '%',
-            backgroundColor: '#fde68a'
-          }} className="flex items-center justify-center text-xs font-bold text-amber-900" title={(_alloW2T("alignment_report.ui.l1_recall", "L1 Recall:") + " ") + dok.L1 + '%'}>{dok.L1 > 8 ? 'L1 ' + dok.L1 + '%' : ''}</div>}{(dok.L2 || 0) > 0 && <div style={{
-            width: dok.L2 + '%',
-            backgroundColor: '#86efac'
-          }} className="flex items-center justify-center text-xs font-bold text-green-900" title={(_alloW2T("alignment_report.ui.l2_skill_concept", "L2 Skill/Concept:") + " ") + dok.L2 + '%'}>{dok.L2 > 8 ? 'L2 ' + dok.L2 + '%' : ''}</div>}{(dok.L3 || 0) > 0 && <div style={{
-            width: dok.L3 + '%',
-            backgroundColor: '#93c5fd'
-          }} className="flex items-center justify-center text-xs font-bold text-blue-900" title={(_alloW2T("alignment_report.ui.l3_strategic_thinking", "L3 Strategic Thinking:") + " ") + dok.L3 + '%'}>{dok.L3 > 8 ? 'L3 ' + dok.L3 + '%' : ''}</div>}{(dok.L4 || 0) > 0 && <div style={{
-            width: dok.L4 + '%',
-            backgroundColor: '#c4b5fd'
-          }} className="flex items-center justify-center text-xs font-bold text-purple-900" title={(_alloW2T("alignment_report.ui.l4_extended_thinking", "L4 Extended Thinking:") + " ") + dok.L4 + '%'}>{dok.L4 > 8 ? 'L4 ' + dok.L4 + '%' : ''}</div>}{(dok.unknown || 0) > 0 && <div style={{
-            width: dok.unknown + '%',
-            backgroundColor: '#cbd5e1'
-          }} className="flex items-center justify-center text-xs text-slate-700" title={(_alloW2T("alignment_report.ui.unknown", "Unknown:") + " ") + dok.unknown + '%'}>{dok.unknown > 8 ? '?' : ''}</div>}</div></div>}{/* Scaffold counts */}
+            width: dok.L1 + '%'
+          }} className="flex items-center justify-center text-xs font-bold bg-amber-200 text-amber-900" title={(_alloW2T("alignment_report.ui.l1_recall", "L1 Recall:") + " ") + dok.L1 + '%'}>{dok.L1 > 8 ? 'L1 ' + dok.L1 + '%' : ''}</div>}{(dok.L2 || 0) > 0 && <div style={{
+            width: dok.L2 + '%'
+          }} className="flex items-center justify-center text-xs font-bold bg-green-200 text-green-900" title={(_alloW2T("alignment_report.ui.l2_skill_concept", "L2 Skill/Concept:") + " ") + dok.L2 + '%'}>{dok.L2 > 8 ? 'L2 ' + dok.L2 + '%' : ''}</div>}{(dok.L3 || 0) > 0 && <div style={{
+            width: dok.L3 + '%'
+          }} className="flex items-center justify-center text-xs font-bold bg-blue-200 text-blue-900" title={(_alloW2T("alignment_report.ui.l3_strategic_thinking", "L3 Strategic Thinking:") + " ") + dok.L3 + '%'}>{dok.L3 > 8 ? 'L3 ' + dok.L3 + '%' : ''}</div>}{(dok.L4 || 0) > 0 && <div style={{
+            width: dok.L4 + '%'
+          }} className="flex items-center justify-center text-xs font-bold bg-purple-200 text-purple-900" title={(_alloW2T("alignment_report.ui.l4_extended_thinking", "L4 Extended Thinking:") + " ") + dok.L4 + '%'}>{dok.L4 > 8 ? 'L4 ' + dok.L4 + '%' : ''}</div>}{(dok.unknown || 0) > 0 && <div style={{
+            width: dok.unknown + '%'
+          }} className="flex items-center justify-center text-xs bg-slate-200 text-slate-700" title={(_alloW2T("alignment_report.ui.unknown", "Unknown:") + " ") + dok.unknown + '%'}>{dok.unknown > 8 ? '?' : ''}</div>}</div></div>}{/* Scaffold counts */}
       <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs"><div className="p-2 bg-slate-50 rounded"><div className="font-bold text-slate-800">{e.scaffoldCounts && e.scaffoldCounts.sentenceFrames || 0}</div><div className="text-slate-600">{_alloW2T("alignment_report.ui.sentence_frames", "sentence frames")}</div></div><div className="p-2 bg-slate-50 rounded"><div className="font-bold text-slate-800">{e.scaffoldCounts && e.scaffoldCounts.simplifiedTexts || 0}</div><div className="text-slate-600">{_alloW2T("alignment_report.ui.simplified_texts", "simplified texts")}</div></div><div className="p-2 bg-slate-50 rounded"><div className="font-bold text-slate-800">{e.scaffoldCounts && e.scaffoldCounts.leveledGlossary || 0}</div><div className="text-slate-600">{_alloW2T("alignment_report.ui.leveled_glossaries", "leveled glossaries")}</div></div></div>{
       // Heuristic recommendations
       e.recommendations && e.recommendations.length > 0 && <div className="p-3 bg-amber-50 border border-amber-200 rounded mb-3"><div className="text-xs font-semibold text-amber-900 mb-1">{atr('heuristic_recommendations', 'Heuristic recommendations:')}</div><ul className="list-disc ml-5 text-sm text-amber-900 space-y-1">{e.recommendations.map(function (r, i) {
@@ -755,11 +750,12 @@ var _lazyIcon = function (name) {
     accuracy: 'Accuracy',
     differentiation: 'Differentiation',
     cognitiveLoad: 'Pacing',
-    culturalResponsiveness: 'Representation'
+    culturalResponsiveness: 'Cultural fit'
   };
   function ReadinessDimensionNav(p) {
     var o = p.overall || {};
     var dimScores = o.perDimensionPercent || {};
+    var onJumpToDim = typeof p.onJumpToDim === 'function' ? p.onJumpToDim : null;
     return <nav aria-label={atr('dimension_results', 'Audit dimension results')}><ul className="flex flex-wrap gap-2 list-none p-0 m-0">{ALL_DIMENSIONS_FOR_RENDER.map(function (dim) {
       var dimData = (o.dimensionScores || {})[dim] || {};
       var pctValue = boundedReportPercent(dimScores[dim]);
@@ -769,7 +765,7 @@ var _lazyIcon = function (name) {
       var status = dimData.status || (dimData.computeFailed ? 'Compute failed' : dimData.notApplicable ? 'Not applicable' : dimData.notEvaluated ? 'Not evaluated' : pctValue === 100 ? 'Aligned' : pctValue === 0 ? 'Not Aligned' : pctValue !== null ? 'Partially Aligned' : 'Not evaluated');
       var label = atr('nav_' + dim, Object.prototype.hasOwnProperty.call(READINESS_DIMENSION_LABELS, dim) ? READINESS_DIMENSION_LABELS[dim] : dim);
       var chipColor = status === 'Aligned' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : status === 'Not Aligned' ? 'bg-rose-100 text-rose-800 border-rose-300' : status === 'Partially Aligned' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-800 border-slate-300';
-      return <li key={dim}><a href={'#audit-' + dim} aria-label={label + ': ' + status + (pct ? ', ' + pct : '')} className={'min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + chipColor}><span>{label}</span><span aria-hidden="true">·</span><span>{status}</span>{pct && <><span aria-hidden="true">·</span><span className="font-bold">{pct}</span></>}</a></li>;
+      return <li key={dim}><a href={'#audit-' + dim} onClick={onJumpToDim ? function (ev) { onJumpToDim(ev, dim); } : undefined} aria-label={label + ': ' + status + (pct ? ', ' + pct : '')} className={'min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + chipColor}><span>{label}</span><span aria-hidden="true">·</span><span>{status}</span>{pct && <><span aria-hidden="true">·</span><span className="font-bold">{pct}</span></>}</a></li>;
     })}</ul></nav>;
   }
   function ReadinessScoreCard(p) {
@@ -784,52 +780,35 @@ var _lazyIcon = function (name) {
     // Empty-state: no comprehensive dimensions ran, render an informative
     // fallback rather than a misleading 0 / 100 score.
     if (dimEvaluated === 0) {
-      return <div className="p-6 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 mb-8 text-center"><div className="text-4xl mb-2" aria-hidden="true">📊</div><h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{atr('readiness_score', 'Curriculum Readiness Score')}</h3><div className="text-lg font-bold text-slate-700 mb-2">{atr('not_enough_artifacts', 'Not enough artifacts to compute')}</div><p className="text-sm text-slate-600 max-w-md mx-auto">{atr('not_enough_artifacts_body', 'Generate a few artifacts (analysis, glossary, quiz, sentence frames, etc.) before running the audit to get a meaningful readiness score.')}</p><div className="mt-4 text-left"><ReadinessDimensionNav overall={o} /></div></div>;
+      return <div className="p-6 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 mb-8 text-center"><div className="text-4xl mb-2" aria-hidden="true">📊</div><h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{atr('readiness_score', 'Curriculum Readiness Score')}</h3><div className="text-lg font-bold text-slate-700 mb-2">{atr('not_enough_artifacts', 'Not enough artifacts to compute')}</div><p className="text-sm text-slate-600 max-w-md mx-auto">{atr('not_enough_artifacts_body', 'Generate a few artifacts (analysis, glossary, quiz, sentence frames, etc.) before running the audit to get a meaningful readiness score.')}</p><div className="mt-4 text-left"><ReadinessDimensionNav overall={o} onJumpToDim={p.onJumpToDim} /></div></div>;
     }
 
-    // Color band by score
-    var band, ringColor, bgColor, textColor;
+    // Color band by score (Tailwind classes remap cleanly in dark, contrast, and reading themes)
+    var cardToneClass, headingToneClass;
     if (o.blockingIssues && o.blockingIssues.length > 0) {
-      band = 'rose';
-      ringColor = '#dc2626';
-      bgColor = '#fef2f2';
-      textColor = '#991b1b';
+      cardToneClass = 'bg-red-50 border-red-600';
+      headingToneClass = 'text-red-900';
     } else if (isIncomplete) {
-      band = 'slate';
-      ringColor = '#64748b';
-      bgColor = '#f8fafc';
-      textColor = '#334155';
+      cardToneClass = 'bg-slate-50 border-slate-500';
+      headingToneClass = 'text-slate-700';
     } else if (score >= 90) {
-      band = 'emerald';
-      ringColor = '#059669';
-      bgColor = '#ecfdf5';
-      textColor = '#065f46';
+      cardToneClass = 'bg-emerald-50 border-emerald-600';
+      headingToneClass = 'text-emerald-900';
     } else if (score >= 70) {
-      band = 'lime';
-      ringColor = '#65a30d';
-      bgColor = '#f7fee7';
-      textColor = '#365314';
+      cardToneClass = 'bg-lime-50 border-lime-600';
+      headingToneClass = 'text-lime-900';
     } else if (score >= 50) {
-      band = 'amber';
-      ringColor = '#d97706';
-      bgColor = '#fffbeb';
-      textColor = '#92400e';
+      cardToneClass = 'bg-amber-50 border-amber-600';
+      headingToneClass = 'text-amber-900';
     } else {
-      band = 'rose';
-      ringColor = '#dc2626';
-      bgColor = '#fef2f2';
-      textColor = '#991b1b';
+      cardToneClass = 'bg-red-50 border-red-600';
+      headingToneClass = 'text-red-900';
     }
-    return <div className="p-5 rounded-2xl border-2 mb-8 shadow-sm" style={{
-      backgroundColor: bgColor,
-      borderColor: ringColor
-    }}>{/* Polish #2: Score circle removed — already rendered in the executive summary banner
+    return <div className={'p-5 rounded-2xl border-2 mb-8 shadow-sm ' + cardToneClass}>{/* Polish #2: Score circle removed — already rendered in the executive summary banner
       above. This card now functions as the per-dimension chip strip + blocking-issues
       detail panel that didn't fit in the summary banner. */}
-      <div className="min-w-0"><h3 className="text-xs font-bold uppercase tracking-wider mb-3" style={{
-          color: textColor
-        }}>{atr('per_dimension_breakdown', 'Per-Dimension Breakdown')}</h3>{/* Per-dimension status links */}
-        <ReadinessDimensionNav overall={o} />{o.blockingIssues && o.blockingIssues.length > 0 && <div className="mt-3 p-2 bg-white border border-rose-300 rounded text-xs"><div className="font-bold text-rose-900 mb-1"><span aria-hidden="true">🔴</span> {atr('blocking_issues', 'Blocking issues (must fix before Pass):')}</div><ul className="list-disc ml-5 text-rose-900 space-y-1">{o.blockingIssues.map(function (b, i) {
+      <div className="min-w-0"><h3 className={'text-xs font-bold uppercase tracking-wider mb-3 ' + headingToneClass}>{atr('per_dimension_breakdown', 'Per-Dimension Breakdown')}</h3>{/* Per-dimension status links */}
+        <ReadinessDimensionNav overall={o} onJumpToDim={p.onJumpToDim} />{o.blockingIssues && o.blockingIssues.length > 0 && <div className="mt-3 p-2 bg-white border border-rose-300 rounded text-xs"><div className="font-bold text-rose-900 mb-1"><span aria-hidden="true">🔴</span> {atr('blocking_issues', 'Blocking issues (must fix before Pass):')}</div><ul className="list-disc ml-5 text-rose-900 space-y-1">{o.blockingIssues.map(function (b, i) {
               return <li key={i}><span className="font-semibold">{auditText(b && b.dimension) + ': '}</span>{auditText(b && b.issue)}</li>;
             })}</ul></div>}{o.incompleteIssues && o.incompleteIssues.length > 0 && <div className="mt-3 p-2 bg-white border border-slate-300 rounded text-xs"><div className="font-bold text-slate-900 mb-1">{atr('incomplete_evidence', 'Incomplete evidence:')}</div><ul className="list-disc ml-5 text-slate-800 space-y-1">{o.incompleteIssues.map(function (b, i) { return <li key={i}><span className="font-semibold">{auditText(b && b.dimension) + ': '}</span>{auditText(b && b.issue)}</li>; })}</ul></div>}</div>{(auditText(o.scoreBasis) || auditText(o.notes)) && <details className="mt-3 p-2 bg-white border border-slate-300 rounded text-xs text-slate-800"><summary className="cursor-pointer font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">{atr('how_scoring_works', 'How scoring works')}</summary>{auditText(o.scoreBasis) && <p className="mt-2">{auditText(o.scoreBasis)}</p>}{auditText(o.notes) && <p className="mt-1 italic">{auditText(o.notes)}</p>}</details>}</div>;
   }
@@ -851,7 +830,7 @@ var _lazyIcon = function (name) {
       accuracy: 'Accuracy',
       differentiation: 'Differentiation',
       cognitiveLoad: 'Pacing',
-      culturalResponsiveness: 'Representation'
+      culturalResponsiveness: 'Cultural fit'
     };
     // Priority 0: blocking issues from readiness-score roll-up (Not Aligned dimensions)
     var overall = comprehensive.overall;
@@ -1028,33 +1007,33 @@ var _lazyIcon = function (name) {
     var statusClr;
     if (overall.blockingIssues && overall.blockingIssues.length > 0) statusClr = {
       ring: '#dc2626',
-      bg: '#fef2f2',
-      text: '#991b1b',
+      cardClass: 'bg-red-50 border-red-600',
+      textClass: 'text-red-900',
       accent: 'rose'
     };else if (scoreIsProvisional || score === null) statusClr = {
       ring: '#94a3b8',
-      bg: '#f8fafc',
-      text: '#334155',
+      cardClass: 'bg-slate-50 border-slate-400',
+      textClass: 'text-slate-700',
       accent: 'slate'
     };else if (score >= 90) statusClr = {
       ring: '#059669',
-      bg: '#ecfdf5',
-      text: '#065f46',
+      cardClass: 'bg-emerald-50 border-emerald-600',
+      textClass: 'text-emerald-900',
       accent: 'emerald'
     };else if (score >= 70) statusClr = {
       ring: '#65a30d',
-      bg: '#f7fee7',
-      text: '#365314',
+      cardClass: 'bg-lime-50 border-lime-600',
+      textClass: 'text-lime-900',
       accent: 'lime'
     };else if (score >= 50) statusClr = {
       ring: '#d97706',
-      bg: '#fffbeb',
-      text: '#92400e',
+      cardClass: 'bg-amber-50 border-amber-600',
+      textClass: 'text-amber-900',
       accent: 'amber'
     };else statusClr = {
       ring: '#dc2626',
-      bg: '#fef2f2',
-      text: '#991b1b',
+      cardClass: 'bg-red-50 border-red-600',
+      textClass: 'text-red-900',
       accent: 'rose'
     };
     var textDoor = typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway('text', t) : null;
@@ -1116,24 +1095,15 @@ var _lazyIcon = function (name) {
       popup.document.close();
       try { popup.focus(); popup.print(); } catch (_) {}
     };
-    return <div className="p-5 rounded-2xl border-2 mb-6 shadow-md max-w-4xl mx-auto" style={{
-      backgroundColor: statusClr.bg,
-      borderColor: statusClr.ring
-    }} role="region" aria-label={t("a11y.curriculum_audit_summary")}><div className="flex items-center gap-5 mb-3 flex-wrap">{
+    return <div className={'p-5 rounded-2xl border-2 mb-6 shadow-md max-w-4xl mx-auto ' + statusClr.cardClass} role="region" aria-label={t("a11y.curriculum_audit_summary")}><div className="flex items-center gap-5 mb-3 flex-wrap">{
         // Score circle
-        score !== null && dimEvaluated > 0 && <div className="relative flex-shrink-0" style={{
+        score !== null && dimEvaluated > 0 && <div className={'relative flex-shrink-0 ' + statusClr.textClass} style={{
           width: '88px',
           height: '88px'
         }}><span className="sr-only">{(scoreIsProvisional ? (_alloW2T("alignment_report.ui.provisional_curriculum_readiness_score", "Provisional curriculum readiness score:") + " ") : (_alloW2T("alignment_report.ui.curriculum_readiness_score", "Curriculum readiness score:") + " ")) + score + (" " + _alloW2T("alignment_report.ui.out_of_100", "out of 100."))}</span><svg viewBox="0 0 88 88" style={{
             width: '88px',
             height: '88px'
-          }} aria-hidden="true"><circle cx={44} cy={44} r={38} fill="none" stroke="#e2e8f0" strokeWidth={8} /><circle cx={44} cy={44} r={38} fill="none" stroke={statusClr.ring} strokeWidth={8} strokeDasharray={(Math.PI * 2 * 38).toFixed(2)} strokeDashoffset={(Math.PI * 2 * 38 * (1 - score / 100)).toFixed(2)} strokeLinecap="round" transform="rotate(-90 44 44)" /><text x={44} y={50} textAnchor="middle" fontSize={24} fontWeight={900} fill={statusClr.text} fontFamily="system-ui, sans-serif">{score}</text></svg></div>}<div className="flex-1 min-w-0"><div className="text-xs font-bold uppercase tracking-wider mb-0.5" style={{
-            color: statusClr.text
-          }}>{atr('curriculum_audit', 'Curriculum Audit')}</div><h2 className="text-xl font-black mb-1" style={{
-            color: statusClr.text
-          }}>{score !== null && dimEvaluated > 0 ? auditText(overall.label) || score + ' / 100' : dimEvaluated === 0 ? atr('no_dimensions', 'No comprehensive dimensions evaluated') : atr('audit_summary', 'Audit summary')}</h2><div className="text-xs" style={{
-            color: statusClr.text
-          }}>{standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.audited", "audited ·") + " ") : ''}{dimEvaluated + ' of ' + dimApplicable + (" " + _alloW2T("alignment_report.ui.applicable_comprehensive_dimension", "applicable comprehensive dimension")) + (dimApplicable === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.evaluated", "evaluated ·") + " ") + dimTotal + ' total'}{failedDims.length > 0 ? ' · ' + failedDims.length + (" " + _alloW2T("alignment_report.ui.failed_to_compute", "failed to compute")) : ''}{generatedDateLabel ? <><span> {_alloW2T("alignment_report.ui.generated", "· Generated")} </span><time dateTime={generatedAt}>{generatedDateLabel}</time></> : null}</div></div>{
+          }} aria-hidden="true"><circle cx={44} cy={44} r={38} fill="none" stroke="#e2e8f0" strokeWidth={8} /><circle cx={44} cy={44} r={38} fill="none" stroke={statusClr.ring} strokeWidth={8} strokeDasharray={(Math.PI * 2 * 38).toFixed(2)} strokeDashoffset={(Math.PI * 2 * 38 * (1 - score / 100)).toFixed(2)} strokeLinecap="round" transform="rotate(-90 44 44)" /><text x={44} y={50} textAnchor="middle" fontSize={24} fontWeight={900} fill="currentColor" fontFamily="system-ui, sans-serif">{score}</text></svg></div>}<div className="flex-1 min-w-0"><div className={'text-xs font-bold uppercase tracking-wider mb-0.5 ' + statusClr.textClass}>{atr('curriculum_audit', 'Curriculum Audit')}</div><h2 className={'text-xl font-black mb-1 ' + statusClr.textClass}>{score !== null && dimEvaluated > 0 ? auditText(overall.label) || score + ' / 100' : dimEvaluated === 0 ? atr('no_dimensions', 'No comprehensive dimensions evaluated') : atr('audit_summary', 'Audit summary')}</h2><div className={'text-xs ' + statusClr.textClass}>{standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.audited", "audited ·") + " ") : ''}{dimEvaluated + ' of ' + dimApplicable + (" " + _alloW2T("alignment_report.ui.applicable_comprehensive_dimension", "applicable comprehensive dimension")) + (dimApplicable === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.evaluated", "evaluated ·") + " ") + dimTotal + ' total'}{failedDims.length > 0 ? ' · ' + failedDims.length + (" " + _alloW2T("alignment_report.ui.failed_to_compute", "failed to compute")) : ''}{generatedDateLabel ? <><span> {_alloW2T("alignment_report.ui.generated", "· Generated")} </span><time dateTime={generatedAt}>{generatedDateLabel}</time></> : null}</div></div>{
         // Apply fixes button
         typeof onApplyFixes === 'function' && (topRecs.length > 0 || dimEvaluated > 0) && <button type="button" onClick={onApplyFixes} disabled={aiBusyOrBlocked} className="flex-shrink-0 min-h-11 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold shadow-md hover:shadow-lg transition-all motion-reduce:transition-none flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2" title={(textDoor && textDoor.title) || atr('apply_fixes_tip', 'Open Audit Remediator: review and apply fixes')}><span aria-hidden="true">🛠️</span> {atr('apply_fixes', 'Apply suggested fixes')}</button>}{
         // Plan S+ Audit↔Quiz bridge: "Generate Pre-Check on identified gaps".
@@ -1151,9 +1121,7 @@ var _lazyIcon = function (name) {
           return dimLabel(d);
         }).join(', ')}{_alloW2T("alignment_report.ui.the_audit_ran_but_is_incomplete", ". The audit ran but is incomplete; try regenerating.")}</div>}{
       // Top recommendations
-      topRecs.length > 0 && <div className="mt-3"><h3 className="text-xs font-bold uppercase tracking-wider mb-2" style={{
-          color: statusClr.text
-        }}>{topRecs.length === 1 ? atr('top_fix_one', 'Top 1 suggested fix') : atr('top_fixes', 'Top {n} suggested fixes', { n: topRecs.length })}</h3><ol className="space-y-1.5 ml-1">{topRecs.map(function (r, i) {
+      topRecs.length > 0 && <div className="mt-3"><h3 className={'text-xs font-bold uppercase tracking-wider mb-2 ' + statusClr.textClass}>{topRecs.length === 1 ? atr('top_fix_one', 'Top 1 suggested fix') : atr('top_fixes', 'Top {n} suggested fixes', { n: topRecs.length })}</h3><ol className="space-y-1.5 ml-1">{topRecs.map(function (r, i) {
             var prClass = r.priority <= 0.5 ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : r.priority <= 1.5 ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200';
             // Polish #3: when the rec carries a dimensionKey, render the chip as an
             // anchor that smooth-scrolls to the matching dimension card. Falls back
@@ -1186,9 +1154,7 @@ var _lazyIcon = function (name) {
               minWidth: '90px',
               textAlign: 'center'
             }}>{auditText(r.dimension)}</span>;
-            return <li key={i} className="flex items-start gap-2 text-sm">{chip}<span className="text-slate-800" style={{
-                color: statusClr.text
-              }}>{auditText(r.text)}</span></li>;
+            return <li key={i} className="flex items-start gap-2 text-sm">{chip}<span className={statusClr.textClass}>{auditText(r.text)}</span></li>;
           })}</ol></div>}</div>;
   }
   function formatCoverageMetric(numerator, denominator, percent, unitLabel) {
@@ -1319,21 +1285,32 @@ var _lazyIcon = function (name) {
     };
     var visibleDims = ALL_DIMENSIONS_FOR_RENDER.filter(showDim);
     var jumpToDim = function (ev, dimKey) {
+      var scrollTarget = function () {
+        var el = typeof document !== 'undefined' ? document.getElementById('audit-' + dimKey) : null;
+        if (!el) return;
+        var reduceMotion = !!document.querySelector('.reduce-motion') || !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+      };
+      if (dimFilter !== 'all' && !showDim(dimKey)) {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        setDimFilter('all');
+        setTimeout(scrollTarget, 0);
+        return;
+      }
       var el = typeof document !== 'undefined' ? document.getElementById('audit-' + dimKey) : null;
       if (!el) return;
-      ev.preventDefault();
-      var reduceMotion = !!document.querySelector('.reduce-motion') || !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      scrollTarget();
     };
     return <section aria-labelledby="audit-findings-heading" className="mt-8 pt-6 border-t border-slate-200 max-w-4xl mx-auto"><div className="mb-4"><h2 id="audit-findings-heading" className="text-xl font-black text-slate-800 uppercase tracking-tight mb-1">{atr('findings_heading', 'Per-Dimension Findings')}</h2><p className="text-sm text-slate-600">{atr('findings_intro', 'Detailed evidence and recommendations from each comprehensive audit dimension. Apply fixes from the summary panel above.')}</p></div><div data-audit-dimension-nav className="mb-5 rounded-xl border border-slate-300 bg-slate-50 p-3 space-y-2.5 print:hidden"><div className="flex flex-wrap items-center gap-2" role="group" aria-label={atr('filter_dimensions_aria', 'Filter audit dimensions')}>{[['all', atr('filter_all', 'All') + ' (' + ALL_DIMENSIONS_FOR_RENDER.length + ')'], ['attention', atr('filter_attention', 'Needs attention') + ' (' + attentionCount + ')'], ['aligned', atr('filter_aligned', 'Aligned') + ' (' + alignedCount + ')']].map(function (pair) {
       var fKey = pair[0], fLabel = pair[1];
       return <button key={fKey} type="button" data-audit-dim-filter={fKey} aria-pressed={dimFilter === fKey} onClick={function () { setDimFilter(fKey); }} className={'min-h-11 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + (dimFilter === fKey ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50')}>{fLabel}</button>;
-    })}</div>{visibleDims.length > 0 && <div className="flex flex-wrap gap-1.5" role="navigation" aria-label={atr('jump_dimensions_aria', 'Jump to dimension')}>{visibleDims.map(function (dimKey) {
+    })}</div>{visibleDims.length > 0 && (dimFilter !== 'all' || !c.overall) && <div className="flex flex-wrap gap-1.5" role="navigation" aria-label={atr('jump_dimensions_aria', 'Jump to dimension')}>{visibleDims.map(function (dimKey) {
       var bucket = classifyDim(dimKey);
       var tone = bucket === 'aligned' ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : bucket === 'na' ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200' : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100';
       return <a key={dimKey} href={'#audit-' + dimKey} data-audit-dim-jump={dimKey} onClick={function (ev) { jumpToDim(ev, dimKey); }} className={'min-h-9 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold no-underline transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + tone}><span aria-hidden="true">{bucket === 'aligned' ? '✓' : bucket === 'na' ? '—' : '•'}</span><span>{dimLabel(dimKey)}</span></a>;
-    })}</div>}{visibleDims.length === 0 && <p role="status" className="text-xs font-semibold text-slate-700 m-0">{atr('filter_empty', 'No dimensions match this filter.')}</p>}</div>{c.auditScope && <div className="mb-4 p-3 rounded border border-slate-300 bg-slate-50 text-sm text-slate-800"><strong>{atr('audit_scope_label', 'Audit scope:') + ' '}</strong>{(c.auditScope.includedArtifactIds || []).length + ' artifact' + ((c.auditScope.includedArtifactIds || []).length === 1 ? '' : 's')}{(c.auditScope.includedTypes || []).length > 0 ? <span>{' · ' + c.auditScope.includedTypes.join(', ')}</span> : null}{c.auditScope.selectionMode ? <span>{(" " + _alloW2T("alignment_report.ui.selection", "· Selection:") + " ") + c.auditScope.selectionMode}</span> : null}{(c.auditScope.excludedArtifactCount || 0) > 0 ? <span>{' · ' + c.auditScope.excludedArtifactCount + (" " + _alloW2T("alignment_report.ui.eligible_artifact", "eligible artifact")) + (c.auditScope.excludedArtifactCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.outside_scope", "outside scope"))}</span> : null}{c.auditScope.contextTruncated ? <span> {_alloW2T("alignment_report.ui.ai_context_was_truncated", "· AI context was truncated")}</span> : null}{c.auditScope.warnings && c.auditScope.warnings.length > 0 ? <ul className="list-disc ml-5 mt-1">{c.auditScope.warnings.map(function (w, i) { return <li key={i}>{auditText(w)}</li>; })}</ul> : null}</div>}<div className="mb-4 p-3 rounded border border-blue-300 bg-blue-50 text-sm text-blue-950"><strong>{atr('accessibility_scope_label', 'Accessibility scope:') + ' '}</strong>{atr('accessibility_scope_body', 'These are selected content-accessibility indicators, not a WCAG conformance assessment. Manual keyboard, screen-reader, zoom/reflow, contrast, and rendered-content testing are still required.')}</div>{c.differentiation && c.differentiation.audioCoverage && <AudioCoverageSummary audio={c.differentiation.audioCoverage} />}{c.overall && <ReadinessScoreCard overall={c.overall} />}{
+    })}</div>}{visibleDims.length === 0 && <p role="status" className="text-xs font-semibold text-slate-700 m-0">{atr('filter_empty', 'No dimensions match this filter.')}</p>}</div>{c.auditScope && <div className="mb-4 p-3 rounded border border-slate-300 bg-slate-50 text-sm text-slate-800"><strong>{atr('audit_scope_label', 'Audit scope:') + ' '}</strong>{(c.auditScope.includedArtifactIds || []).length + ' artifact' + ((c.auditScope.includedArtifactIds || []).length === 1 ? '' : 's')}{(c.auditScope.includedTypes || []).length > 0 ? <span>{' · ' + c.auditScope.includedTypes.join(', ')}</span> : null}{c.auditScope.selectionMode ? <span>{(" " + _alloW2T("alignment_report.ui.selection", "· Selection:") + " ") + c.auditScope.selectionMode}</span> : null}{(c.auditScope.excludedArtifactCount || 0) > 0 ? <span>{' · ' + c.auditScope.excludedArtifactCount + (" " + _alloW2T("alignment_report.ui.eligible_artifact", "eligible artifact")) + (c.auditScope.excludedArtifactCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.outside_scope", "outside scope"))}</span> : null}{c.auditScope.contextTruncated ? <span> {_alloW2T("alignment_report.ui.ai_context_was_truncated", "· AI context was truncated")}</span> : null}{c.auditScope.warnings && c.auditScope.warnings.length > 0 ? <ul className="list-disc ml-5 mt-1">{c.auditScope.warnings.map(function (w, i) { return <li key={i}>{auditText(w)}</li>; })}</ul> : null}</div>}<div className="mb-4 p-3 rounded border border-blue-300 bg-blue-50 text-sm text-blue-950"><strong>{atr('accessibility_scope_label', 'Accessibility scope:') + ' '}</strong>{atr('accessibility_scope_body', 'These are selected content-accessibility indicators, not a WCAG conformance assessment. Manual keyboard, screen-reader, zoom/reflow, contrast, and rendered-content testing are still required.')}</div>{c.differentiation && c.differentiation.audioCoverage && <AudioCoverageSummary audio={c.differentiation.audioCoverage} />}{c.overall && <ReadinessScoreCard overall={c.overall} onJumpToDim={jumpToDim} />}{
       // Standards rendered first (most teacher-relevant)
       showDim('standards') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-standards")} id="audit-standards" label={dimLabel('standards')}>{c.standards ? (c.standards.computeFailed ? <FailedDimensionCard id="audit-standards" data={c.standards} label={dimLabel('standards')} /> : c.standards.notApplicable ? <NotApplicableCard id="audit-standards" data={c.standards} label={dimLabel('standards')} /> : <StandardsSection standards={c.standards} auditScope={c.auditScope} alignmentMapGraph={p.alignmentMapGraph} onConfirmAttribution={p.onConfirmAttribution} onExportAlignmentGraph={p.onExportAlignmentGraph} onOpenArtifact={p.onOpenArtifact} />) : <MissingDimensionCard id="audit-standards" label={dimLabel('standards')} />}</DimensionBoundary>}{showDim('vocabulary') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-vocabulary")} id="audit-vocabulary" label={dimLabel('vocabulary')}>{c.vocabulary ? (c.vocabulary.computeFailed ? <FailedDimensionCard id="audit-vocabulary" data={c.vocabulary} label={dimLabel('vocabulary')} /> : c.vocabulary.notEvaluated ? <NotEvaluatedCard id="audit-vocabulary" data={c.vocabulary} label={dimLabel('vocabulary')} /> : <VocabularySection vocab={c.vocabulary} />) : <MissingDimensionCard id="audit-vocabulary" label={dimLabel('vocabulary')} />}</DimensionBoundary>}{showDim('engagement') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-engagement")} id="audit-engagement" label={dimLabel('engagement')}>{c.engagement ? (c.engagement.computeFailed ? <FailedDimensionCard id="audit-engagement" data={c.engagement} label={dimLabel('engagement')} /> : c.engagement.notEvaluated ? <NotEvaluatedCard id="audit-engagement" data={c.engagement} label={dimLabel('engagement')} /> : <EngagementSection eng={c.engagement} />) : <MissingDimensionCard id="audit-engagement" label={dimLabel('engagement')} />}</DimensionBoundary>}{showDim('accessibility') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-accessibility")} id="audit-accessibility" label={dimLabel('accessibility')}>{c.accessibility ? (c.accessibility.computeFailed ? <FailedDimensionCard id="audit-accessibility" data={c.accessibility} label={dimLabel('accessibility')} /> : c.accessibility.notEvaluated ? <NotEvaluatedCard id="audit-accessibility" data={c.accessibility} label={dimLabel('accessibility')} /> : <AccessibilitySection access={c.accessibility} />) : <MissingDimensionCard id="audit-accessibility" label={dimLabel('accessibility')} />}</DimensionBoundary>}{showDim('udl') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-udl")} id="audit-udl" label={dimLabel('udl')}>{c.udl ? (c.udl.computeFailed ? <FailedDimensionCard id="audit-udl" data={c.udl} label={dimLabel('udl')} /> : c.udl.notEvaluated ? <NotEvaluatedCard id="audit-udl" data={c.udl} label={dimLabel('udl')} /> : <UdlSection udl={c.udl} />) : <MissingDimensionCard id="audit-udl" label={dimLabel('udl')} />}</DimensionBoundary>}{showDim('accuracy') && <DimensionBoundary key={_dimensionBoundaryKey(c, "audit-accuracy")} id="audit-accuracy" label={dimLabel('accuracy')}>{c.accuracy ? (c.accuracy.computeFailed ? <FailedDimensionCard id="audit-accuracy" data={c.accuracy} label={dimLabel('accuracy')} /> : c.accuracy.notEvaluated ? <NotEvaluatedCard id="audit-accuracy" data={c.accuracy} label={dimLabel('accuracy')} /> : <AccuracySection acc={c.accuracy} />) : <MissingDimensionCard id="audit-accuracy" label={dimLabel('accuracy')} />}</DimensionBoundary>}{
       // Plan R+ new dimensions
@@ -1464,8 +1441,8 @@ var _lazyIcon = function (name) {
     var showAiNotice = (_arHardAiBlocked() || !!(textDoor && textDoor.disabled)) && typeof window !== 'undefined' && window.AlloAiSetupNotice;
     // All-chrome empty state: follows the page language when its strings are translated.
     var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
-    if (!comprehensive) return <section className="curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={emptyTranslated ? undefined : 'en'}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Curriculum audit report')}</h1><div role="status" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"><h2 className="font-bold text-slate-800">{atr('unavailable_title', 'Audit details are unavailable')}</h2><p className="mt-1 text-sm text-slate-700">{atr('unavailable_body', 'This saved resource does not contain the comprehensive audit data needed to render the report. Regenerate the curriculum audit to restore all nine evidence dimensions.')}</p></div></section>;
-    return <section className="curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10 print:h-auto print:overflow-visible print:pr-0" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={resolveAuditLanguageTag(comprehensive)}><h1 id="curriculum-audit-report-heading" className="sr-only">{atr('report_title', 'Curriculum audit report')}</h1>{
+    if (!comprehensive) return <section data-help-key="alignment_report_panel" className="curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={emptyTranslated ? undefined : 'en'}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Curriculum audit report')}</h1><div role="status" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"><h2 className="font-bold text-slate-800">{atr('unavailable_title', 'Audit details are unavailable')}</h2><p className="mt-1 text-sm text-slate-700">{atr('unavailable_body', 'This saved resource does not contain the comprehensive audit data needed to render the report. Regenerate the curriculum audit to restore all nine evidence dimensions.')}</p></div></section>;
+    return <section data-help-key="alignment_report_panel" className="curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10 print:h-auto print:overflow-visible print:pr-0" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={resolveAuditLanguageTag(comprehensive)}><h1 id="curriculum-audit-report-heading" className="sr-only">{atr('report_title', 'Curriculum audit report')}</h1>{
       showAiNotice ? React.createElement(window.AlloAiSetupNotice, { t: t, kind: 'text' }) : null}{
       // Executive summary banner — readiness score + top fixes + Apply button.
       <AuditFreshnessNotice freshness={freshness} onRerunAudit={props.onRerunAudit} isProcessing={props.isProcessing} rerunScope={auditRerunScope(generatedContent, props.history)} />}{

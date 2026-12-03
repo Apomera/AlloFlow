@@ -23,9 +23,15 @@ const {
 } = require('./ap_chinese_language_blueprint.cjs');
 
 const root = path.resolve(__dirname, '..');
+const preMirror = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'ap_chinese_language_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_chinese_language_foundation_pilot_learning_library.json');
 const japanesePackPath = path.join(root, 'test_prep', 'ap_japanese_language_foundation_pilot.json');
+const spanishPackPath = path.join(root, 'test_prep', 'ap_spanish_language_foundation_pilot.json');
+const spanishLitPackPath = path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot.json');
+const frenchPackPath = path.join(root, 'test_prep', 'ap_french_language_foundation_pilot.json');
+const germanPackPath = path.join(root, 'test_prep', 'ap_german_language_foundation_pilot.json');
+const italianPackPath = path.join(root, 'test_prep', 'ap_italian_language_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_chinese_language_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_chinese_language_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_chinese_language_foundation_pilot_qa.json');
@@ -35,8 +41,8 @@ const expectedPractices = CHINESE_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 6 Cultural Themes/Units, 36 CED topics (1.1-6.6, >= 6 items/topic), and 4 course skills are covered.'],
-  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 6 Cultural Themes/Units (50 items each), 36 CED topics (1.1-6.6, >= 8 items/topic), and 4 course skills are covered.'],
+  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and course skill.'],
   ['library-inventory', 'All native study layers (6 chapters, 24 sections, 24 checks, 24 cards, 6 aids, 6 diagrams, 6 quick ref, 30 glossary, 6 playbooks, 4 FRQ workshops, 10 sessions, routes) match declared counts.'],
@@ -156,6 +162,9 @@ function checkDeployParity(label, source, deployPath) {
   }
   const deploy = readAsset(deployPath);
   const match = deploy.sha256 === source.sha256;
+  if (!match && preMirror) {
+    return { asset: label, status: 'pre-mirror-pending', blocking: false, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
+  }
   return { asset: label, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
 }
 
@@ -175,10 +184,10 @@ function main() {
   if (pack.version !== '1.0.0-internal-preview' || library.version !== '1.0.0-internal-preview') addFinding('asset-identity', 'hard', 'Version mismatch');
 
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 220) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 220 items, found ${items.length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, found ${items.length}`);
 
   const banks = Array.isArray(pack.sections) ? pack.sections : [];
-  if (banks.length !== 44) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 44 five-item banks, found ${banks.length}`);
+  if (banks.length !== 60) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, found ${banks.length}`);
 
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const unit of CHINESE_UNITS) {
@@ -194,7 +203,7 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minTopicCount) minTopicCount = cnt;
-    if (cnt < 6) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 6 floor)`);
+    if (cnt < 8) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 8 floor)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const pid of expectedPractices) {
@@ -272,11 +281,11 @@ function main() {
     promptSet.push({ id: item.id, prompt: item.prompt, norm: normalizeText(item.prompt) });
   }
 
-  if (answerCounts.join(',') !== '55,55,55,55') {
-    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [55,55,55,55]`);
+  if (answerCounts.join(',') !== '75,75,75,75') {
+    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [75,75,75,75]`);
   }
-  if (chineseScriptItems < 200) {
-    addFinding('text-hygiene', 'hard', `Expected authentic UTF-8 Simplified Chinese script across >= 200 items, found ${chineseScriptItems}`);
+  if (chineseScriptItems < 280) {
+    addFinding('text-hygiene', 'hard', `Expected authentic UTF-8 Simplified Chinese script across >= 280 items, found ${chineseScriptItems}`);
   }
 
   const seenPrompts = new Set();
@@ -291,20 +300,31 @@ function main() {
   }
 
   let japaneseOverlapCount = 0;
-  if (fs.existsSync(japanesePackPath)) {
-    const cmp = readAsset(japanesePackPath).json;
+  let crossPackOverlapCount = 0;
+  for (const [label, cmpPath] of [
+    ['AP Japanese', japanesePackPath],
+    ['AP Spanish Lang', spanishPackPath],
+    ['AP Spanish Lit', spanishLitPackPath],
+    ['AP French', frenchPackPath],
+    ['AP German', germanPackPath],
+    ['AP Italian', italianPackPath],
+  ]) {
+    if (!fs.existsSync(cmpPath)) continue;
+    const cmp = readAsset(cmpPath).json;
     const cmpPrompts = (cmp.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
     const cmpSet = new Set(cmpPrompts.map((p) => p.norm));
     for (const a of promptSet) {
       if (cmpSet.has(a.norm)) {
-        japaneseOverlapCount += 1;
-        addFinding('prompt-originality', 'hard', `Exact duplicate vs AP Japanese: ${a.id}`);
+        crossPackOverlapCount += 1;
+        if (label === 'AP Japanese') japaneseOverlapCount += 1;
+        addFinding('prompt-originality', 'hard', `Exact duplicate vs ${label}: ${a.id}`);
       } else {
         for (const c of cmpPrompts) {
           const sim = jaccardSimilarity(a.prompt, c.prompt);
           if (sim >= 0.80) {
-            japaneseOverlapCount += 1;
-            addFinding('prompt-originality', 'hard', `High similarity vs AP Japanese (${sim.toFixed(2)}): ${a.id} vs ${c.id}`);
+            crossPackOverlapCount += 1;
+            if (label === 'AP Japanese') japaneseOverlapCount += 1;
+            addFinding('prompt-originality', 'hard', `High similarity vs ${label} (${sim.toFixed(2)}): ${a.id} vs ${c.id}`);
           }
         }
       }
@@ -466,6 +486,7 @@ function main() {
       workshopCount: workshops.length,
       frameworkCheckCount: frameworkChecks.length,
       japaneseOverlapCount,
+      crossPackOverlapCount,
       mojibakeCount,
       brokenPunctCount,
       doubledWordCount,

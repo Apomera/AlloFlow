@@ -99,7 +99,7 @@ describe('exposures closed', () => {
   it('Fluency recording cannot send student audio when student AI is off', () => {
     const reader = readFileSync('view_simplified_source.jsx', 'utf8');
     // Wave 2: the entry stays, relabelled to the no-audio partner check.
-    expect(reader).toContain("{studentAiFeaturesHidden ? readerText('simplified.partner_check', 'Partner check') : readerText('simplified.record_my_reading', 'Record my reading')}");
+    expect(reader).toContain("{studentAiFeaturesHidden ? readerText('simplified.partner_check', 'Partner check') : readerText('simplified.record_my_reading', 'Fluency check')}");
     const phaseK = readFileSync('phase_k_helpers_source.jsx', 'utf8');
     expect(phaseK).toContain("if ((fluencyStatus === 'idle' || fluencyStatus === 'complete') && (window.__alloStudentAiDisabled === true || window.__alloFluencyPartnerActive === true)) return;");
     const fluency = readFileSync('fluency_module.js', 'utf8');

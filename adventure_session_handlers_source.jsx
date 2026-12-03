@@ -113,11 +113,23 @@ const recordAdventureConsequence = (previous, next, data, mode) => {
         concepts: [...new Set((Array.isArray(data.conceptsUsed) ? data.conceptsUsed : []).map(c => text(c, 80)).filter(Boolean))].slice(0, 6),
         chanceMode: !!mode.chanceMode,
         ...(mode.chanceMode && roll && Number.isFinite(roll.d20) ? { chanceRoll: Math.max(1, Math.min(20, roll.d20)) } : {}),
+        ...(data.rubricEvaluation && typeof data.rubricEvaluation === 'object' ? { rubricEvaluation: data.rubricEvaluation } : {}),
+        ...(data.choiceEvaluation && typeof data.choiceEvaluation === 'object' ? { choiceEvaluation: data.choiceEvaluation } : {}),
+        ...(data.writingTask && typeof data.writingTask === 'object' ? { writingTask: data.writingTask } : {}),
+        ...(Array.isArray(data.drafts) && data.drafts.length ? { drafts: data.drafts } : {}),
         changes: changes.slice(0, 12)
     };
     const history = next.history.slice();
     const index = history.length - 1;
-    if (history[index]?.type === 'feedback') history[index] = { ...history[index], consequence };
+    if (history[index]?.type === 'feedback') {
+        history[index] = {
+            ...history[index],
+            consequence,
+            ...(data.rubricEvaluation && typeof data.rubricEvaluation === 'object' ? { rubricEvaluation: data.rubricEvaluation } : {}),
+            ...(data.choiceEvaluation && typeof data.choiceEvaluation === 'object' ? { choiceEvaluation: data.choiceEvaluation } : {}),
+            ...(Array.isArray(data.drafts) && data.drafts.length ? { drafts: data.drafts } : {})
+        };
+    }
     return { ...next, history };
 };
 
@@ -186,13 +198,25 @@ const handleDiceRollComplete = (deps) => {
                   if (!newConcepts.includes(c)) newConcepts.push(c);
               });
           }
+          const rubEval = (data.rubricEvaluation && typeof data.rubricEvaluation === 'object') ? data.rubricEvaluation : null;
+          const choiceEval = (data.choiceEvaluation && typeof data.choiceEvaluation === 'object') ? data.choiceEvaluation : null;
+          const turnDrafts = Array.isArray(data.drafts) ? data.drafts : [];
+          const improvedOnRevision = turnDrafts.length >= 2 && Number(turnDrafts[turnDrafts.length - 1]?.weightedScore || 0) > Number(turnDrafts[0]?.weightedScore || 0);
           const newStats = {
               successes: newSuccesses,
               failures: newFailures,
               partials: newPartials,
               decisions: (currentStats.decisions || 0) + 1,
-              conceptsFound: newConcepts
+              conceptsFound: newConcepts,
+              rubricTotal: Number(((Number(currentStats.rubricTotal) || 0) + (rubEval ? (Number(rubEval.weightedScore) || 0) : 0)).toFixed(2)),
+              rubricCount: (Number(currentStats.rubricCount) || 0) + (rubEval ? 1 : 0),
+              revisionsImproved: (Number(currentStats.revisionsImproved) || 0) + (improvedOnRevision ? 1 : 0),
+              choiceEvaluatedCount: (Number(currentStats.choiceEvaluatedCount) || 0) + (choiceEval ? 1 : 0),
+              choiceOptimalCount: (Number(currentStats.choiceOptimalCount) || 0) + (choiceEval && choiceEval.tier === 'optimal' ? 1 : 0)
           };
+          const nextRecentArchetypes = data.scene?.writingTask?.archetype
+              ? [...(Array.isArray(prev.recentTaskArchetypes) ? prev.recentTaskArchetypes : []), data.scene.writingTask.archetype].slice(-6)
+              : (Array.isArray(prev.recentTaskArchetypes) ? prev.recentTaskArchetypes : []);
           const currentEnergy = (typeof prev.energy === 'number' && !isNaN(prev.energy)) ? prev.energy : 100;
           const diffRules = {
               'Story':    { energyLossMult: 0.5,  rewardMult: 1.5 },
@@ -242,25 +266,33 @@ const handleDiceRollComplete = (deps) => {
           const goldBuffTurns = prev.activeGoldBuffTurns || 0;
           const isGoldBuffActive = goldBuffTurns > 0;
           let goldAwarded = parseInt(data.goldAwarded, 10) || 0;
-          if (data.rollDetails) {
-              const rollTotal = data.rollDetails.total || data.rollDetails.d20 || 0;
-              if (goldAwarded === 0 && rollTotal >= 12) {
-                   if (Math.random() > 0.5) {
-                       goldAwarded = Math.floor(Math.random() * 15) + 5;
-                   }
+          if (choiceEval && choiceEval.tier === 'misconception') {
+              goldAwarded = 0;
+          } else {
+              if (data.rollDetails) {
+                  const rollTotal = data.rollDetails.total || data.rollDetails.d20 || 0;
+                  if (goldAwarded === 0 && rollTotal >= 12) {
+                       if (Math.random() > 0.5) {
+                           goldAwarded = Math.floor(Math.random() * 15) + 5;
+                       }
+                  }
               }
-          }
-          if (isGoldBuffActive) {
-              if (goldAwarded > 0) {
-                  goldAwarded *= 2;
-              } else {
-                  goldAwarded = Math.floor(Math.random() * 25) + 15;
+              if (isGoldBuffActive) {
+                  if (goldAwarded > 0) {
+                      goldAwarded *= 2;
+                  } else {
+                      goldAwarded = Math.floor(Math.random() * 25) + 15;
+                  }
               }
+              goldAwarded = Math.round(goldAwarded * rules.rewardMult);
           }
-          goldAwarded = Math.round(goldAwarded * rules.rewardMult);
           const newGold = (prev.gold || 0) + goldAwarded;
           let xpDelta = 0;
-          if (data.rollDetails) {
+          if (rubEval && Number.isFinite(Number(rubEval.xpBase))) {
+              xpDelta = Math.max(0, Math.round(Number(rubEval.xpBase)));
+          } else if (choiceEval && Number.isFinite(Number(choiceEval.xpBase))) {
+              xpDelta = Math.max(0, Math.round(Number(choiceEval.xpBase)));
+          } else if (data.rollDetails) {
               const score = data.rollDetails.total || data.rollDetails.d20 || 10;
               if (score >= CRIT_THRESHOLD) xpDelta = 100;
               else if (score >= SUCCESS_THRESHOLD) xpDelta = 50;
@@ -518,6 +550,9 @@ const handleDiceRollComplete = (deps) => {
                   climax: { ...updatedClimax, isActive: false, masteryScore: 100 },
                   canStartSequel: true,
                   isLoading: false,
+                  pendingReview: null,
+                  preflightWarning: null,
+                  recentTaskArchetypes: nextRecentArchetypes,
                   stats: newStats
               }, data, { chanceMode: adventureChanceMode, inputMode: adventureInputMode });
           } else if (finalResult === 'failure') {
@@ -576,6 +611,9 @@ const handleDiceRollComplete = (deps) => {
                       attempts: (currentClimaxState.attempts || 0) + 1
                   },
                   isLoading: false,
+                  pendingReview: null,
+                  preflightWarning: null,
+                  recentTaskArchetypes: nextRecentArchetypes,
                   stats: newStats
               }, data, { chanceMode: adventureChanceMode, inputMode: adventureInputMode });
           }
@@ -703,6 +741,9 @@ const handleDiceRollComplete = (deps) => {
               debatePhase: nextDebatePhase,
               climax: data.isTerminalTurn ? { ...updatedClimax, isActive: false } : updatedClimax,
               stats: newStats,
+              recentTaskArchetypes: nextRecentArchetypes,
+              pendingReview: null,
+              preflightWarning: null,
               systemResourcePolicy: systemPolicy
           }, data, { chanceMode: adventureChanceMode, inputMode: adventureInputMode });
       });

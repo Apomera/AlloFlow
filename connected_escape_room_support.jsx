@@ -9,7 +9,7 @@ const tr = (t, key, fallback, params = {}) => {
 };
 // AI text uses the Assess view's light markdown when it is loaded; plain text otherwise.
 const cerMd = () => (window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown) || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
-export function TeacherSupport({ room, progress, busy, onWrite, t }) {
+export function TeacherSupport({ room, progress, busy, onWrite, requestedNode, t }) {
   const hintId = React.useId(), md = cerMd();
   const [selection, setSelection] = useState({ nodeId: '', level: 1 }), [reason, setReason] = useState('guidance');
   const [confirmation, setConfirmation] = useState(null), [notice, setNotice] = useState('');
@@ -19,6 +19,14 @@ export function TeacherSupport({ room, progress, busy, onWrite, t }) {
   const shared = !!target && selection.level <= level;
   const latest = useRef({ room, progress }); latest.current = { room, progress };
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    if (!requestedNode?.nodeId) return;
+    if (ready.some(n => n.id === requestedNode.nodeId)) {
+      setSelection({ nodeId: requestedNode.nodeId, level: Math.min(3, hintLevel(progress, requestedNode.nodeId) + 1) });
+      setConfirmation(null); setNotice('');
+      pickerRef.current?.focus();
+    }
+  }, [requestedNode?.seq]);
   useEffect(() => { if (confirmation) cancelRef.current?.focus(); }, [confirmation]);
   useEffect(() => {
     if (restoreRescue.current && !busy && !confirmation) { restoreRescue.current = false; rescueRef.current?.focus(); }
@@ -42,8 +50,8 @@ export function TeacherSupport({ room, progress, busy, onWrite, t }) {
     sending.current = true;
     try {
       if (await onWrite(patch) && mounted.current) {
-        if (choice.kind === 'rescue') { focusPicker.current = true; setConfirmation(null); }
-        setNotice(choice.kind === 'hint' ? tr(t, 'hint_shared_confirmed', 'Hint {number} shared for {name}.', { number: choice.level, name: md.plain(current.room.nodes.find(n => n.id === choice.nodeId).name) }) : tr(t, 'rescue_shared_confirmed', 'Teacher support recorded. The discovery is now shared with the team.'));
+        if (choice.kind === 'rescue') { focusPicker.current = true; setConfirmation(null); setSelection({ nodeId: '', level: 1 }); }
+        setNotice(choice.kind === 'hint' ? tr(t, 'hint_shared_confirmed', 'Hint {number} shared for {name}.', { number: choice.level, name: md.plain(current.room.nodes.find(n => n.id === choice.nodeId)?.name || '') }) : tr(t, 'rescue_shared_confirmed', 'Teacher support recorded. The discovery is now shared with the team.'));
       }
     } finally { sending.current = false; }
   };

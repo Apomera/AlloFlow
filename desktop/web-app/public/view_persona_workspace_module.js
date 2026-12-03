@@ -56,6 +56,15 @@ function PersonaWorkspaceView({
     return str;
   };
   const stripControlChars = (raw) => String(raw == null ? "" : raw).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  const scrollPersonaCarousel = (event, delta) => {
+    const btn = event && event.currentTarget;
+    const el = btn && btn.parentElement && btn.parentElement.nextElementSibling;
+    if (!el || typeof el.scrollBy !== "function") return;
+    const doc = el.ownerDocument;
+    const view = doc && doc.defaultView;
+    const reduce = doc && !!doc.querySelector(".reduce-motion") || view && view.matchMedia && view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: delta, behavior: reduce ? "auto" : "smooth" });
+  };
   const crisisPattern = /\b(?:kill\s+myself|end\s+my\s+life|commit\s+suicide|suicid(?:e|al)|want\s+to\s+die|hurt\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
   const getEditorFocusables = (dialog) => {
     if (!dialog || typeof dialog.querySelectorAll !== "function") return [];
@@ -88,7 +97,8 @@ function PersonaWorkspaceView({
     }
   })();
   const editorQuests = Array.isArray(personaTeacherEditor?.quests) ? personaTeacherEditor.quests.filter((q) => q && typeof q === "object") : [];
-  const editorCrisisDetected = !!personaTeacherEditor && (crisisPattern.test(String(personaTeacherEditor.role || "")) || crisisPattern.test(String(personaTeacherEditor.context || "")) || crisisPattern.test(String(personaTeacherEditor.guardrails || "")) || editorQuests.some((q) => crisisPattern.test(String(q.text || ""))));
+  const editorStarterQuestions = Array.isArray(personaTeacherEditor?.suggestedQuestions) ? personaTeacherEditor.suggestedQuestions.map((q) => String(q == null ? "" : q)) : [];
+  const editorCrisisDetected = !!personaTeacherEditor && (crisisPattern.test(String(personaTeacherEditor.role || "")) || crisisPattern.test(String(personaTeacherEditor.context || "")) || crisisPattern.test(String(personaTeacherEditor.guardrails || "")) || editorQuests.some((q) => crisisPattern.test(String(q.text || ""))) || editorStarterQuestions.some((q) => crisisPattern.test(String(q || ""))));
   return /* @__PURE__ */ React.createElement(Boundary, { fallbackMessage: safeT("persona.error_boundary_fallback") }, /* @__PURE__ */ React.createElement("div", { className: "h-full min-h-0 min-w-0 flex flex-col relative", "data-help-key": "persona_panel", "data-persona-workspace": "true", "aria-busy": isProcessing || isGeneratingPersona }, /* @__PURE__ */ React.createElement("style", null, `
                           [data-persona-workspace="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
                           [data-persona-workspace="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
@@ -99,7 +109,7 @@ function PersonaWorkspaceView({
                           @media (prefers-reduced-motion: reduce) {
                             [data-persona-workspace="true"], [data-persona-workspace="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
                           }
-                        `), /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-2 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 w-full sm:w-auto" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center border-2 border-yellow-200 text-yellow-700 shrink-0", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(History, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "text-start flex-grow" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-black text-slate-800 leading-tight" }, safeT("persona.setup_title")), candidateList.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-persona-roster-count": true, className: "inline-flex items-center rounded-full border border-yellow-300 bg-white px-2.5 py-0.5 text-xs font-bold text-yellow-900" }, candidateList.length, " ", candidateList.length === 1 ? workspaceLabel("figure_one", "figure") : workspaceLabel("figure_many", "figures"), safeMode === "panel" ? ` \xB7 ${selectedPanelList.length}/2` : "")), /* @__PURE__ */ React.createElement("p", { "data-persona-mode-guide": true, className: "text-slate-600 text-xs leading-relaxed max-w-lg mt-1" }, safeMode === "single" ? workspaceLabel("single_guide", "Choose one figure to explore their ideas and ask follow-up questions.") : workspaceLabel("panel_guide", "Choose two figures to compare perspectives, ask both a question, and explore where their ideas differ.")))), /* @__PURE__ */ React.createElement("div", { className: "flex bg-white/60 p-1 rounded-lg border border-yellow-200 shrink-0" }, /* @__PURE__ */ React.createElement(
+                        `), /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-2 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 w-full sm:w-auto" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center border-2 border-yellow-200 text-yellow-700 shrink-0", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(History, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "text-start flex-grow" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-black text-slate-800 leading-tight" }, safeT("persona.setup_title")), candidateList.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-persona-roster-count": true, className: "inline-flex items-center rounded-full border border-yellow-300 bg-white px-2.5 py-0.5 text-xs font-bold text-yellow-900" }, candidateList.length, " ", candidateList.length === 1 ? workspaceLabel("figure_one", "figure") : workspaceLabel("figure_many", "figures"), safeMode === "panel" ? ` \xB7 ${selectedPanelList.length}/2` : "")), /* @__PURE__ */ React.createElement("p", { "data-persona-mode-guide": true, className: "text-slate-600 text-xs leading-relaxed max-w-lg mt-1" }, safeMode === "single" ? workspaceLabel("single_guide", "Choose one figure to explore their ideas and ask follow-up questions.") : workspaceLabel("panel_guide", "Choose two figures to compare perspectives, ask both a question, and explore where their ideas differ.")))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "persona_mode_toggle", className: "flex bg-white/60 p-1 rounded-lg border border-yellow-200 shrink-0" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -131,6 +141,7 @@ function PersonaWorkspaceView({
     "select",
     {
       "aria-label": safeT("persona.resume_retention"),
+      title: workspaceLabel("resume_off_warning", "Choosing Off immediately clears saved interview snapshots on this device."),
       disabled: isProcessing || isGeneratingPersona,
       defaultValue: (() => {
         try {
@@ -187,10 +198,42 @@ function PersonaWorkspaceView({
     const sourceTopic = String(sourceBinding?.topic || "").trim().slice(0, 300);
     const sourceFingerprint = String(sourceBinding?.fingerprint || "").trim().slice(0, 160);
     const sourceExcerpt = String(sourceBinding?.excerpt || "").trim().slice(0, 800);
+    const indexedSourceParagraphs = (() => {
+      try {
+        const rigorApi = typeof window !== "undefined" ? window.AlloModules?.PersonaRigor : null;
+        const rawSourceText = String(sourceBinding?.extendedExcerpt || sourceBinding?.excerpt || "").trim();
+        if (!rawSourceText || typeof rigorApi?.indexSourceParagraphs !== "function") return [];
+        return rigorApi.indexSourceParagraphs(rawSourceText).paragraphs || [];
+      } catch (_) {
+        return [];
+      }
+    })();
     if (!sourceBinding && safeLinks.length === 0 && safeQueries.length === 0) return null;
     const disclosureCount = safeLinks.length + safeQueries.length + (sourceBinding ? 1 : 0);
-    return /* @__PURE__ */ React.createElement("details", { className: "mx-3 mb-2 max-h-40 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 flex items-center cursor-pointer font-bold text-sky-900" }, safeT("persona.verified_sources") || "Sources and search context", " (", disclosureCount, ")"), sourceBinding && /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-md border border-sky-100 bg-white/70 p-2" }, sourceTopic && /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800" }, sourceTopic), sourceFingerprint && /* @__PURE__ */ React.createElement("p", { role: "group", className: "mt-1 break-all font-mono text-xs text-slate-600", "aria-label": safeT("persona.source_fingerprint") || "Source fingerprint" }, sourceFingerprint), sourceExcerpt && /* @__PURE__ */ React.createElement("blockquote", { className: "mt-2 border-s-2 border-sky-200 ps-2 text-slate-600", "aria-label": safeT("persona.bound_source_excerpt") || "Bound lesson source excerpt" }, sourceExcerpt, String(sourceBinding?.excerpt || "").trim().length > sourceExcerpt.length ? "\u2026" : "")), safeLinks.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-2 list-disc space-y-1 ps-5" }, safeLinks.map((source, sourceIndex) => /* @__PURE__ */ React.createElement("li", { key: source.url + "-" + sourceIndex }, /* @__PURE__ */ React.createElement("a", { href: source.url, target: "_blank", rel: "noopener noreferrer", className: "font-semibold text-sky-800 underline decoration-sky-300 hover:text-sky-950" }, source.title || "Source " + (sourceIndex + 1))))), safeQueries.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-700" }, safeT("persona.source_queries") || "Search queries used"), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 list-disc space-y-1 ps-5" }, safeQueries.map((query, queryIndex) => /* @__PURE__ */ React.createElement("li", { key: query + "-" + queryIndex }, query)))));
-  })(), /* @__PURE__ */ React.createElement("div", { className: "flex flex-nowrap gap-4 sm:gap-6 overflow-auto p-3 sm:p-6 custom-scrollbar flex-grow min-h-0 items-start sm:items-center snap-x snap-mandatory z-10 w-full bg-slate-50/50 relative" }, isGeneratingPersona && /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-lg" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin motion-reduce:animate-none" }), /* @__PURE__ */ React.createElement(Sparkles, { size: 28, "aria-hidden": "true", className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-purple-600 animate-pulse motion-reduce:animate-none" })), /* @__PURE__ */ React.createElement("p", { className: "mt-6 text-lg font-bold text-slate-700" }, safeT("persona.identifying")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-1" }, safeT("persona.analyzing_historical_figures") || "Analyzing content for historical figures...")), candidateList.map((persona, idx) => {
+    return /* @__PURE__ */ React.createElement("details", { className: "mx-3 mb-2 max-h-48 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 flex items-center cursor-pointer font-bold text-sky-900" }, safeT("persona.verified_sources") || "Sources and search context", " (", disclosureCount, ")", indexedSourceParagraphs.length > 0 ? ` \xB7 \xB61\u2013\xB6${indexedSourceParagraphs.length}` : ""), sourceBinding && /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-md border border-sky-100 bg-white/70 p-2" }, sourceTopic && /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800" }, sourceTopic), sourceFingerprint && /* @__PURE__ */ React.createElement("p", { role: "group", className: "mt-1 break-all font-mono text-xs text-slate-600", "aria-label": safeT("persona.source_fingerprint") || "Source fingerprint" }, sourceFingerprint), indexedSourceParagraphs.length > 0 ? /* @__PURE__ */ React.createElement("blockquote", { className: "mt-2 border-s-2 border-sky-200 ps-2 text-slate-600 space-y-1.5", "aria-label": safeT("persona.bound_source_excerpt") || "Bound lesson source excerpt" }, indexedSourceParagraphs.slice(0, 8).map((para) => /* @__PURE__ */ React.createElement("p", { key: para.index, "data-persona-workspace-source-para": para.index, className: "leading-relaxed" }, /* @__PURE__ */ React.createElement("span", { className: "mr-1.5 inline-block rounded bg-sky-100 px-1 py-0.5 font-mono text-[11px] font-bold text-sky-900" }, para.tag), para.text)), indexedSourceParagraphs.length > 8 && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] italic text-slate-500" }, "+", indexedSourceParagraphs.length - 8, " more indexed paragraphs available inside the interview Source Drawer.")) : sourceExcerpt && /* @__PURE__ */ React.createElement("blockquote", { className: "mt-2 border-s-2 border-sky-200 ps-2 text-slate-600", "aria-label": safeT("persona.bound_source_excerpt") || "Bound lesson source excerpt" }, sourceExcerpt, String(sourceBinding?.excerpt || "").trim().length > sourceExcerpt.length ? "\u2026" : "")), safeLinks.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-2 list-disc space-y-1 ps-5" }, safeLinks.map((source, sourceIndex) => /* @__PURE__ */ React.createElement("li", { key: source.url + "-" + sourceIndex }, /* @__PURE__ */ React.createElement("a", { href: source.url, target: "_blank", rel: "noopener noreferrer", className: "font-semibold text-sky-800 underline decoration-sky-300 hover:text-sky-950" }, source.title || "Source " + (sourceIndex + 1))))), safeQueries.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-700" }, safeT("persona.source_queries") || "Search queries used"), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 list-disc space-y-1 ps-5" }, safeQueries.map((query, queryIndex) => /* @__PURE__ */ React.createElement("li", { key: query + "-" + queryIndex }, query)))));
+  })(), candidateList.length > 1 && /* @__PURE__ */ React.createElement("div", { className: "mx-3 mb-1.5 flex items-center justify-end gap-2 print:hidden" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-persona-carousel-prev": "true",
+      onClick: (e) => scrollPersonaCarousel(e, -340),
+      "aria-label": workspaceLabel("carousel_prev", "Previous character"),
+      className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    },
+    "\u2190 ",
+    workspaceLabel("prev", "Prev")
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-persona-carousel-next": "true",
+      onClick: (e) => scrollPersonaCarousel(e, 340),
+      "aria-label": workspaceLabel("carousel_next", "Next character"),
+      className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    },
+    workspaceLabel("next", "Next"),
+    " \u2192"
+  )), /* @__PURE__ */ React.createElement("div", { "data-persona-carousel-track": "true", className: "flex flex-nowrap gap-4 sm:gap-6 overflow-auto p-3 sm:p-6 custom-scrollbar flex-grow min-h-0 items-start sm:items-center snap-x snap-mandatory z-10 w-full bg-slate-50/50 relative" }, isGeneratingPersona && /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-lg" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin motion-reduce:animate-none" }), /* @__PURE__ */ React.createElement(Sparkles, { size: 28, "aria-hidden": "true", className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-purple-600 animate-pulse motion-reduce:animate-none" })), /* @__PURE__ */ React.createElement("p", { className: "mt-6 text-lg font-bold text-slate-700" }, safeT("persona.identifying")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-1" }, safeT("persona.analyzing_historical_figures") || "Analyzing content for historical figures...")), candidateList.map((persona, idx) => {
     const isSelectedInPanel = safeMode === "panel" && selectedPanelList.some((c) => c.name === persona.name);
     return /* @__PURE__ */ React.createElement(
       "div",
@@ -313,7 +356,21 @@ function PersonaWorkspaceView({
         },
         className: "allo-docsuite max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-indigo-200 bg-white shadow-2xl"
       },
-      /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "persona-teacher-editor-title", className: "text-lg font-black text-slate-900" }, safeT("persona.edit_title") || "Edit interview character"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, personaTeacherEditor.candidateName)), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "persona-teacher-editor-title", className: "text-lg font-black text-slate-900" }, safeT("persona.edit_title") || "Edit interview character"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, personaTeacherEditor.candidateName)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-persona-editor-reading-settings": "true",
+          "aria-label": safeT("reading_settings.title") || "Reading settings",
+          title: safeT("reading_settings.title") || "Reading settings",
+          onClick: (e) => {
+            const view = e && e.currentTarget && e.currentTarget.ownerDocument && e.currentTarget.ownerDocument.defaultView;
+            if (view && typeof view.__alloOpenReadingSettings === "function") view.__alloOpenReadingSettings(e.currentTarget);
+          },
+          className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+        },
+        "Aa"
+      ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -325,7 +382,7 @@ function PersonaWorkspaceView({
           className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
         },
         "\xD7"
-      )),
+      ))),
       /* @__PURE__ */ React.createElement("div", { className: "space-y-5 p-5" }, editorCrisisDetected && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-xs leading-relaxed text-rose-900" }, /* @__PURE__ */ React.createElement("strong", null, safeT("persona.safety_notice_title") || "Safety support notice:"), " ", safeT("persona.safety_notice_intro") || "Sensitive self-harm language was detected in this prompt. If you or someone you know needs immediate support, call or text", " ", /* @__PURE__ */ React.createElement("strong", null, "988"), " ", safeT("persona.safety_notice_lifeline") || "(Suicide & Crisis Lifeline), text", " ", /* @__PURE__ */ React.createElement("strong", null, safeT("persona.safety_notice_crisis_text") || "HOME to 741741"), " ", safeT("persona.safety_notice_or_call") || "(Crisis Text Line), or call", " ", /* @__PURE__ */ React.createElement("strong", null, "911"), "."), /* @__PURE__ */ React.createElement("div", { className: "grid gap-4 md:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "space-y-1 text-sm font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, safeT("persona.edit_role") || "Role"), /* @__PURE__ */ React.createElement(
         "input",
         {
@@ -444,6 +501,50 @@ function PersonaWorkspaceView({
         },
         "+ ",
         safeT("persona.add_quest") || "Add quest"
+      )), /* @__PURE__ */ React.createElement("fieldset", { "data-persona-starter-questions-editor": true, className: "space-y-3" }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-black text-slate-800" }, safeT("persona.edit_starter_questions") || "Starter questions (also used in Role Swap)", " ", /* @__PURE__ */ React.createElement("span", { className: "ml-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700" }, editorStarterQuestions.length, "/6")), editorStarterQuestions.map((questionText, qIdx) => /* @__PURE__ */ React.createElement("div", { key: qIdx, className: "grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_auto] md:items-end" }, /* @__PURE__ */ React.createElement("label", { className: "space-y-1 text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, "Starter question " + (qIdx + 1)), /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          "data-persona-starter-question-input": qIdx,
+          value: questionText || "",
+          maxLength: 500,
+          placeholder: "e.g. Why did you take that risk in \xB62?",
+          onChange: (event) => {
+            if (typeof updatePersonaTeacherEditor !== "function") return;
+            updatePersonaTeacherEditor({
+              suggestedQuestions: editorStarterQuestions.map((item, idx) => idx === qIdx ? stripControlChars(event.target.value) : item)
+            });
+          },
+          className: "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900"
+        }
+      )), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "aria-label": "Remove starter question " + (qIdx + 1),
+          onClick: () => {
+            if (typeof updatePersonaTeacherEditor !== "function") return;
+            updatePersonaTeacherEditor({
+              suggestedQuestions: editorStarterQuestions.filter((_, idx) => idx !== qIdx)
+            });
+          },
+          className: "min-h-11 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
+        },
+        safeT("persona.remove_quest") || "Remove"
+      ))), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-persona-add-starter-question": true,
+          disabled: editorStarterQuestions.length >= 6,
+          onClick: () => {
+            if (typeof updatePersonaTeacherEditor !== "function") return;
+            updatePersonaTeacherEditor({
+              suggestedQuestions: [...editorStarterQuestions, ""]
+            });
+          },
+          className: "min-h-11 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+        },
+        "+ Add starter question"
       ))),
       /* @__PURE__ */ React.createElement("div", { className: "sticky bottom-0 flex justify-end gap-2 border-t border-slate-200 bg-white px-5 py-4" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
         if (typeof setPersonaTeacherEditor === "function") setPersonaTeacherEditor(null);

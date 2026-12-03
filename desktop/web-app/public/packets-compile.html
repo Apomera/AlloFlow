@@ -102,7 +102,7 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Turn an AlloFlow activity into an offline packet</h1>
-    <p class="scope">Drop or paste exported AlloFlow JSON (Quiz, Cloze, Concept Sort, Timeline, Sentence Frames, DBQ, Branching Adventure, Escape Room, or Anchor Chart) and compile it into a verifiable offline student file.</p>
+    <p class="scope">Drop or paste exported AlloFlow JSON — including single activities, multi-resource <code>.allopack.json</code> lesson bundles, and Test Prep question banks — and compile it into a verifiable offline student file.</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -128,7 +128,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to compile the file. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 1.6 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 1.9 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -156,22 +156,46 @@
       </div>
 
       <div class="block">
-        <h3>Drop or choose an exported .json file</h3>
+        <h3>Drop or choose an exported .json or .allopack.json file</h3>
         <div id="json-drop" class="drop-zone">
           <p class="row">
             <button type="button" class="btn btn-small" id="json-choose">Choose .json file</button>
-            <span class="hint">Or drop an AlloFlow activity .json export here. Read on this device only.</span>
+            <span class="hint">Or drop an AlloFlow activity, .allopack.json bundle, or Test Prep JSON file here. Read on this device only.</span>
           </p>
-          <input type="file" id="json-file" accept=".json,application/json,text/plain" hidden aria-label="An AlloFlow activity JSON file">
+          <input type="file" id="json-file" accept=".json,application/json,text/plain" hidden aria-label="An AlloFlow activity or AlloPack JSON file">
         </div>
       </div>
 
       <div class="field block">
         <label for="f-json">Activity JSON</label>
-        <span class="hint" id="json-hint">Paste any Quiz, Cloze, Concept Sort, Timeline, Sentence Frames, DBQ, Adventure, Escape Room, or Anchor Chart JSON object.</span>
+        <span class="hint" id="json-hint">Paste any Quiz, Cloze, Concept Sort, Timeline, Sentence Frames, DBQ, Adventure, Escape Room, Anchor Chart, .allopack.json bundle, or Test Prep item bank.</span>
         <textarea id="f-json" rows="10" spellcheck="false" aria-describedby="json-hint"></textarea>
       </div>
       <p id="step-1-detect" class="result-sub" role="status"></p>
+
+      <div id="bundle-picker" class="bundle-picker block" hidden>
+        <p id="bundle-heading" class="bundle-heading"></p>
+        <div id="bundle-allopack-row" class="field" hidden>
+          <label for="f-bundle-resource">Choose a resource from this AlloPack</label>
+          <select id="f-bundle-resource"></select>
+        </div>
+        <div id="bundle-testprep-row" class="field-row" hidden>
+          <div class="field">
+            <label for="f-bundle-domain">Domain or unit</label>
+            <select id="f-bundle-domain"></select>
+          </div>
+          <div class="field">
+            <label for="f-bundle-limit">Questions to include</label>
+            <select id="f-bundle-limit">
+              <option value="10">10 questions</option>
+              <option value="15">15 questions</option>
+              <option value="20" selected>20 questions</option>
+              <option value="25">25 questions</option>
+              <option value="30">30 questions</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
       <div class="actions">
         <button type="button" class="btn btn-primary push" id="next-1">Next: review strip report &amp; options</button>

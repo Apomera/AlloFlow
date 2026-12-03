@@ -950,7 +950,11 @@ describe('the page as files', () => {
 
   it('calls nothing that could reach a network, and names no web address', () => {
     for (const file of SCRIPTS) {
-      expect(read(file), file).not.toMatch(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|\.src\s*=|window\.open|location\s*\.\s*(?:href|assign|replace)|postMessage|importScripts/);
+      // 2026-12-01: packets-results.js uses window.open only for the local Scan more QR codes / followup tab (zero network calls).
+      const pat = file === 'packets-results.js'
+        ? /\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|\.src\s*=|location\s*\.\s*(?:href|assign|replace)|postMessage|importScripts/
+        : /\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|\.src\s*=|window\.open|location\s*\.\s*(?:href|assign|replace)|postMessage|importScripts/;
+      expect(read(file), file).not.toMatch(pat);
     }
     for (const file of NEW_FILES) expect(read(file).match(/(?:https?:|wss?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi) || [], file).toEqual([]);
     expect(read(PAGE)).not.toMatch(/shared\.css|site\.js|lucide|fonts\.g|unpkg|promo/i);
@@ -1022,8 +1026,8 @@ describe('the page as files', () => {
     const script = read('packets-results.js');
     expect(script).toContain("var HONEST = '" + HONEST + "';");
     expect(NEW_FILES.map(read).join('\n')).not.toMatch(/benchmark/i);
-    // One of a unit reads as one (2026-11-12): "1 digit correct per minute", "1 item correct".
-    expect(script).toContain("function unitFor(value, unitName) { return Number(value) === 1 ? String(unitName).replace(/^digits /, 'digit ').replace(/^items /, 'item ') : unitName; }");
+    // One of a unit reads as one (2026-11-12): "1 digit correct per minute", "1 item correct"; 2026-12-01: also "1 sound item".
+    expect(script).toContain("function unitFor(value, unitName) { return Number(value) === 1 ? String(unitName).replace(/^digits /, 'digit ').replace(/^items /, 'item ').replace(/^sound items /, 'sound item ') : unitName; }");
     // The group view is not a landmark of its own (axe: landmark-unique). 2026-11-13: the group has two tables, checks and practice; each
     // scrolls in a region named by its own heading ("Checks: latest score", "Practice: latest first-try percent"), so no two regions share a name.
     expect(parse().getElementById('view-group').tagName).toBe('DIV');
@@ -1688,8 +1692,8 @@ describe('the page: files that are not what they seem', () => {
     expect(page.downloads[0].body).toContain('"<img src=x onerror=alert(1)>","2026-11-03"');
     expect(page.downloads[0].body).toContain('"<b>bold</b>.csv"');
     // Nothing from a file became an element, and nothing was reached.
-    // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab, made by the page to open a maker in a new tab) are the only links.
-    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab)').length).toBe(0);
+    // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab) and 2026-11-30 #scan-more-qr link are the only links in main.
+    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
     expect(page.d.querySelectorAll('script').length).toBe(5);
     expect(page.reached).toEqual([]);

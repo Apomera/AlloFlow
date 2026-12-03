@@ -369,7 +369,7 @@ describe('Other Resources Polish — Wave 81', () => {
   it('polishes anchor_charts_source.jsx -> anchor_charts_module.js with touch-action + focus-visible + forced-colors CSS, IME/modifier dialog guards, and 0 live axe violations', async () => {
     assertFourWayMirrorParity('anchor_charts_module.js');
     const astStats = auditModuleAst('anchor_charts_module.js');
-    expect(astStats.totalBtns).toBe(26);
+    expect(astStats.totalBtns).toBe(27);
     expect(astStats.untypedNonForm).toBe(0);
     expect(astStats.dupTypeBtns).toBe(0);
     expect(astStats.rangeNoValuetext).toBe(0);

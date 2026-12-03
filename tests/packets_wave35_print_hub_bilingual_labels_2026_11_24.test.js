@@ -21,8 +21,9 @@ const SB = require(path.join(ROOT, 'packets_station_bilingual.js'));
 describe('Wave 35: Print Backup Polish, Hub Accuracy, Footer Spacing & Bilingual Name Label', () => {
   it('keeps packets.html starter-pack count aligned with the 34-pack catalog, footer link spacing clean, and AAC checkbox flush', () => {
     const homeHtml = fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8');
-    expect(PACKS.PACKS.length).toBe(34);
-    expect(homeHtml).toContain('browse 34 open-source practice files');
+    // 2026-12-02 Wave 84: expanded starter pack catalog from 56 to 60 packs.
+    expect(PACKS.PACKS.length).toBe(60);
+    expect(homeHtml).toContain('browse 60 open-source practice files');
     expect(homeHtml).not.toContain('browse 19 open-source');
 
     const baseCss = fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8');

@@ -31,8 +31,8 @@
       description: 'Take apart or put together compound words and two-syllable words.',
       prereq: null,
       example: 'Say "cowboy" without "boy" -> "cow".',
-      activities: ['counting', 'blending'],
-      activityNames: ['Sound Counting', 'Blend Sounds'],
+      activities: ['syllable_counting', 'syllable_blending'],
+      activityNames: ['Syllable Claps', 'Syllable Blending'],
     }),
     Object.freeze({
       level: 2,
@@ -934,6 +934,10 @@
     { code: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl' },
     { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr' },
     { code: 'zh', name: 'Chinese', nativeName: '中文', dir: 'ltr' },
+    { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr' },
+    { code: 'ht', name: 'Haitian Creole', nativeName: 'Kreyòl Ayisyen', dir: 'ltr' },
+    { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr' },
+    { code: 'fa', name: 'Farsi / Dari', nativeName: 'فارسی / دری', dir: 'rtl' },
   ]);
 
   var SC_BI_PACKS = {
@@ -943,6 +947,10 @@
     ar: { code: 'ar', nativeName: 'العربية', dir: 'rtl', setupNote: 'استعد. اختر اسمك الرمزي ثم اضغط ابدأ. تبقى الأصوات والكلمات باللغة الإنجليزية.', runNote: 'استمع أو اقرأ سؤال الأصوات بالإنجليزية واختر الإجابة الصحيحة.', doneNote: 'انتهيت! احفظ النتائج أو اعرض رمز QR المشفّر للمعلم.', engOnly: 'الإنجليزية فقط' },
     vi: { code: 'vi', nativeName: 'Tiếng Việt', dir: 'ltr', setupNote: 'Chuẩn bị. Chọn tên mã rồi nhấn Bắt đầu. Các âm và từ giữ nguyên bằng tiếng Anh.', runNote: 'Nghe hoặc đọc câu hỏi về âm tiếng Anh và chọn đáp án đúng.', doneNote: 'Hoàn thành! Lưu kết quả hoặc đưa mã QR niêm phong cho giáo viên.', engOnly: 'Chỉ tiếng Anh' },
     zh: { code: 'zh', nativeName: '中文', dir: 'ltr', setupNote: '准备开始。选择代号后点击开始。语音和单词保持为英文。', runNote: '听或阅读英文语音提示，然后选择最合适的答案。', doneNote: '已完成！保存结果文件，或向老师展示加密二维码。', engOnly: '仅显示英文' },
+    so: { code: 'so', nativeName: 'Soomaali', dir: 'ltr', setupNote: 'Diyaar garow. Dooro magacaaga sirta ah kaddibna taabo Bilow. Codadka iyo erayadu waxay ku sii jirayaan Ingiriisi.', runNote: 'Dhagayso ama akhri su’aasha codadka Ingiriisiga oo dooro jawaabta ugu fiican.', doneNote: 'Waad dhammaysay! Kaydi natiijooyinka ama tus macallinka koodhka QR ee xiran.', engOnly: 'Ingiriisi keliya' },
+    ht: { code: 'ht', nativeName: 'Kreyòl Ayisyen', dir: 'ltr', setupNote: 'Prepare ou. Chwazi non kòd ou epi peze Kòmanse. Son yo ak mo yo rete an Anglè.', runNote: 'Koute oswa li kesyon son an Anglè a epi chwazi pi bon repons lan.', doneNote: 'Ou fini! Anrejistre rezilta yo oswa montre pwofesè a kòd QR sele a.', engOnly: 'Anglè sèlman' },
+    sw: { code: 'sw', nativeName: 'Kiswahili', dir: 'ltr', setupNote: 'Jiandae. Chagua jina lako la msimbo kisha bonyeza Anza. Sauti na maneno yanabaki kwa Kiingereza.', runNote: 'Sikiliza au soma swali la sauti kwa Kiingereza kisha uchague jibu bora.', doneNote: 'Umemaliza! Hifadhi matokeo au mwonyeshe mwalimu msimbo wa QR uliofungwa.', engOnly: 'Kiingereza pekee' },
+    fa: { code: 'fa', nativeName: 'فارسی / دری', dir: 'rtl', setupNote: 'آماده شوید. نام رمز خود را انتخاب کنید و شروع را بزنید. صداها و واژه‌ها به زبان انگلیسی می‌مانند.', runNote: 'سوال صداهای انگلیسی را گوش دهید یا بخوانید و بهترین پاسخ را انتخاب کنید.', doneNote: 'تمام شد! نتایج را ذخیره کنید یا کد QR مهروموم را به معلم نشان دهید.', engOnly: 'فقط انگلیسی' },
   };
 
   function bilingualPack(lang) {
@@ -950,10 +958,36 @@
     return Object.prototype.hasOwnProperty.call(SC_BI_PACKS, code) ? SC_BI_PACKS[code] : null;
   }
 
+  function resolveLoader(opts) {
+    if (opts && opts.loader && typeof opts.loader._tools === 'function') return opts.loader;
+    if (root && root.AlloWordSoundsTakeHome && typeof root.AlloWordSoundsTakeHome._tools === 'function') return root.AlloWordSoundsTakeHome;
+    if (typeof globalThis !== 'undefined' && globalThis.AlloWordSoundsTakeHome && typeof globalThis.AlloWordSoundsTakeHome._tools === 'function') return globalThis.AlloWordSoundsTakeHome;
+    if (typeof require === 'function') {
+      try {
+        require('./word_sounds_take_home_loader.js');
+        var g = (typeof globalThis !== 'undefined' && globalThis.AlloWordSoundsTakeHome) || (root && root.AlloWordSoundsTakeHome) || null;
+        if (g && typeof g._tools === 'function') return g;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function extractToolsLabels(loader) {
+    var out = {};
+    var src = loader && loader.DEFAULT_LABELS;
+    if (src && typeof src === 'object') {
+      Object.keys(src).forEach(function (k) {
+        if (k.indexOf('tools_') === 0) out[k] = src[k];
+      });
+    }
+    return out;
+  }
+
   // Build a self-contained single-file offline HTML Adaptive Sound Skills Check.
   // Strict connect-src 'none', pinned SHA-256 script CSP, zero AI, zero network, saves standard alloflow-packet-result/1 CSV & JSON.
   function buildOfflineHtml(opts) {
     var o = opts || {};
+    var loader = resolveLoader(o);
     var form = ['A', 'B', 'C'].indexOf(String(o.form || 'A').toUpperCase()) >= 0 ? String(o.form).toUpperCase() : 'A';
     var startLevel = Math.max(1, Math.min(7, Number(o.startLevel) || 3));
     var mode = o.mode === 'student' ? 'student' : 'adult';
@@ -970,6 +1004,7 @@
         qrFp = parsedPk.fingerprint;
       }
     }
+    var stationOn = o.stationMode === true;
     var formBank = FORMS[form] || FORMS.A;
     var packetId = 'sound-skills-check-' + form.toLowerCase();
     var flatItems = [];
@@ -991,7 +1026,9 @@
       activityTitles: { sound_check: 'Sound Skills Check' },
       soundCheck: { form: form, startLevel: startLevel, mode: mode, homeLang: biPack ? biPack.code : '' },
     };
+    if (biPack) lessonObj.homeLanguages = [biPack.code];
     if (qrPubKey) lessonObj.qr = { k: qrPubKey, fp: qrFp };
+    if (stationOn) lessonObj.stationMode = true;
     var cfg = {
       version: VERSION,
       measure: MEASURE,
@@ -1007,9 +1044,16 @@
       bi: biPack,
       qrPublicKey: qrPubKey,
       qrFp: qrFp,
+      stationMode: stationOn,
       levels: LEVELS,
       itemsByLevel: formBank,
     };
+    var toolsLabels = extractToolsLabels(loader);
+    var toolsSrc = loader && typeof loader._tools === 'function' ? String(loader._tools) : '';
+    var fontCss = loader && loader.FONT_CSS ? loader.FONT_CSS : '';
+    var toolsCss = loader && loader.TOOLS_CSS ? loader.TOOLS_CSS : '';
+    var fontCredit = loader && loader.FONT_CREDIT ? loader.FONT_CREDIT : '';
+    var openAddr = loader && typeof loader.openAddress === 'function' ? loader.openAddress() : 'apomera.github.io/AlloFlow/packets-open.html';
     // 2026-11-30: the recordings of this form only (formAudio): the prompts, and in student mode the answer choices.
     // o.audio is the bank (window.AlloSoundCheckAudio by default); false or null makes a file with no recordings.
     var audioBank = o.audio !== undefined ? o.audio : (root && root.AlloSoundCheckAudio) || null;
@@ -1018,19 +1062,25 @@
       '(function(){',
       '"use strict";',
       'var lesson=' + safeJsonEmbed(lessonObj) + ';',
-      'var labels={};',
+      'var labels=' + safeJsonEmbed(toolsLabels) + ';',
       'var CFG=' + safeJsonEmbed(cfg) + ';',
       'var AUD=' + (aud ? safeJsonEmbed(aud) : 'null') + ',SPK=' + safeJsonEmbed(SPEAKER_GLYPH) + ';',
-      qrPubKey ? ('var qrLib=' + qrCrypto.studentEmbedSource() + ';') : 'var qrLib=null;',
+      '/*afqr-start*/var qrLib=' + (qrPubKey ? qrCrypto.studentEmbedSource() : 'null') + ';/*afqr-end*/',
       'var win=window;',
+      "var storageKey = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision;",
+      "function sendParent(message){if(win.parent!==win){try{win.parent.postMessage(message,'*');return true;}catch(_){}}return false;}",
+      "function readStore(){var s=document.getElementById('packet-store-snapshot');if(s){try{var sn=JSON.parse(s.textContent||'null');if(sn&&typeof sn==='object'&&sn.value)return JSON.parse(sn.value);}catch(_){}}try{var r=localStorage.getItem(storageKey);return r?JSON.parse(r):null;}catch(_){return null;}}",
+      "function writeStore(v){var raw=JSON.stringify(v);if(document.getElementById('packet-store-snapshot')&&win.parent!==win){sendParent({kind:'alloflow-packet-store',key:storageKey,value:raw});return;}try{localStorage.setItem(storageKey,raw);}catch(_){}}",
+      "function clearStore(){if(document.getElementById('packet-store-snapshot')&&win.parent!==win){sendParent({kind:'alloflow-packet-store',key:storageKey,value:null});return;}try{localStorage.removeItem(storageKey);}catch(_){}}",
       // The same player as the page (createClipPlayer, above), carried as its own source text.
       'var player=(' + String(createClipPlayer) + ')(win);',
       'var ADJ=["Alpine","Arctic","Bold","Brave","Bright","Calm","Clever","Cool","Cosmic","Daring","Eager","Epic","Fair","Fast","Fierce","Gentle","Grand","Happy","Heroic","Hyper","Jolly","Kind","Lively","Lucky","Magic","Mighty","Neon","Noble","Proud","Quick","Rapid","Royal","Silent","Smart","Solar","Sonic","Steady","Super","Swift","Tough","Turbo","Unique","Vivid","Wild","Wise","Zealous"];',
       'var ANI=["Badger","Bear","Beaver","Bison","Cat","Cobra","Cougar","Crane","Crow","Deer","Dingo","Dolphin","Dragon","Eagle","Elk","Falcon","Ferret","Fox","Gecko","Goat","Hawk","Heron","Horse","Husky","Ibex","Jaguar","Koala","Lemur","Leopard","Lion","Lizard","Lynx","Moose","Otter","Owl","Panda","Panther","Parrot","Penguin","Puma","Rabbit","Raven","Ray","Rhino","Seal","Shark","Sloth","Snake","Spider","Swan","Tiger","Turtle","Viper","Wolf"];',
       'var $=function(id){return document.getElementById(id);};',
       'function locIso(d){var p=function(n){return(n<10?"0":"")+n;},o=-d.getTimezoneOffset(),sg=o>=0?"+":"-",a=Math.abs(o);return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+sg+p(Math.floor(a/60))+":"+p(a%60);}',
-      'function mk(tag,attrs,kids){var n=document.createElement(tag);if(attrs)Object.keys(attrs).forEach(function(k){if(k==="text")n.textContent=attrs[k];else if(k==="hidden")n.hidden=!!attrs[k];else n.setAttribute(k,attrs[k]);});if(kids)kids.forEach(function(c){if(c)n.appendChild(typeof c==="string"?document.createTextNode(c):c);});return n;}',
-      'var app=$("app"),biOn=!!CFG.bi;',
+      'function mk(tag,attrs,kids){var n=document.createElement(tag);if(attrs)Object.keys(attrs).forEach(function(k){var v=attrs[k];if(k==="text")n.textContent=v==null?"":String(v);else if(k==="hidden")n.hidden=!!v;else if(k==="on"&&v)Object.keys(v).forEach(function(ev){n.addEventListener(ev,v[ev]);});else if(v!=null&&v!==false)n.setAttribute(k,v===true?"":String(v));});if(kids)kids.forEach(function(c){if(c!=null&&c!==false)n.appendChild(typeof c==="string"?document.createTextNode(c):c);});return n;}',
+      'var app=$("app"),pageEl=document.querySelector("main")||app,biOn=!!CFG.bi,hasQr=!!CFG.qrPublicKey,savedStore=readStore()||{},lastQrCode="",stationDeck=[],stationIdx=0,lastDeckSid="";',
+      'app.textContent="";',
       'var biBar=CFG.bi?mk("div",{"class":"bi-bar"},[mk("button",{id:"b-bi",type:"button","aria-pressed":"true",text:CFG.bi.nativeName})]):null;',
       'if(biBar)app.appendChild(biBar);',
       'var sBi=CFG.bi?mk("p",{id:"s-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.setupNote}):null;',
@@ -1039,26 +1089,30 @@
       'var cAdj=mk("select",{id:"c-adj"}),cAni=mk("select",{id:"c-ani"});',
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
-      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2.5-second mode")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
+      'var resumeBox=mk("div",{id:"s-resume","class":"resume-box",hidden:true},[mk("p",{id:"s-resume-msg","class":"hint"}),mk("div",{"class":"row"},[mk("button",{id:"b-resume",type:"button","class":"primary",text:"Continue where I left off"}),mk("button",{id:"b-reset-run",type:"button",text:"Start over"})])]);',
+      'var stSetupFold=mk("details",{id:"s-station-fold","class":"qr-fallback",hidden:true},[mk("summary",{id:"s-station-sum",text:"Teacher: Review station QR deck (0)"}),mk("div",{id:"s-station-body"})]);',
+      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,resumeBox,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2.5-second mode")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})]),stSetupFold]);',
       'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-speak",type:"button",text:CFG.mode==="student"?"Hear it again (R)":"Read prompt aloud (R)"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last item (Z)",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
-      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Show this QR code to your teacher"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
-      'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
+      'var qrFallback=mk("details",{id:"d-qr-fallback","class":"qr-fallback"},[mk("summary",{text:"If the scan does not work"}),mk("p",{"class":"hint",text:"Press Copy sealed code and paste it on Collect by sealed QR, or save your results file."}),mk("div",{"class":"row"},[mk("button",{id:"b-qr-copy",type:"button",text:"Copy sealed code"})]),mk("pre",{id:"d-qr-code","class":"qr-code",tabindex:"0"}),mk("p",{id:"d-qr-copy-status","class":"hint",role:"status"})]);',
+      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Show this QR code to your teacher"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"}),qrFallback]);',
+      'var stDoneFold=mk("details",{id:"d-station-fold","class":"qr-fallback",hidden:true},[mk("summary",{id:"d-station-sum",text:"Teacher: Review station QR deck (0)"}),mk("div",{id:"d-station-body"})]);',
       'var tDetails=mk("details",CFG.mode==="student"?{id:"d-teacher-wrap",hidden:true}:{id:"d-teacher-wrap",open:"open"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"})]);',
-      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:bQr?"Great work! Show your teacher the QR code below. Press Save my results if it does not scan.":"Great work! Press Save my results."}),qrWrap,mk("div",{"class":"row"},[mk("button",{id:"b-json",type:"button","class":"primary",text:"Save my results"}),mk("button",{id:"b-csv",type:"button",text:"Save as spreadsheet (CSV)"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
+      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:hasQr?"Great work! Show your teacher the QR code below. Press Save my results if it does not scan.":"Great work! Press Save my results."}),qrWrap,mk("div",{"class":"row"},[mk("button",{id:"b-json",type:"button","class":hasQr?"":"primary",text:"Save my results"}),mk("button",{id:"b-csv",type:"button",text:"Save as spreadsheet (CSV)"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button","class":(CFG.stationMode&&hasQr)?"primary":"",text:(CFG.stationMode&&hasQr)?"Next student":"Check another student"})]),stDoneFold,tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
       'app.appendChild(sSetup);app.appendChild(sRun);app.appendChild(sDone);',
+      'var ltTools=null;',
+      toolsSrc ? ('try{ltTools=(' + toolsSrc + ')({doc:document,win:win,L:labels,el:mk,page:pageEl,app:app,prefs:savedStore.tools||null,speed:false,choices:false,directions:false,sounds:false,store:function(){if(!ltTools)return;savedStore.tools=ltTools.save();writeStore(savedStore);}});}catch(_){}') : '',
+      'function saveRun(){if(!state||$("s-run").hidden)return;var s=state.sum();var who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"";savedStore.run={who:who,startedAt:startedAt,replays:replays,audioFailures:audioFailures,vFall:vFall,chL:chL,history:s.history.map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms,choicePositions:h.choicePositions,correctSlot:h.correctSlot,replays:h.replays,msAfterAudio:h.msAfterAudio,shownAt:h.shownAt,choiceListens:h.choiceListens};})};writeStore(savedStore);}',
+      'function clearRun(){if(savedStore&&savedStore.run){delete savedStore.run;if(savedStore.tools)writeStore(savedStore);else clearStore();}}',
+      'function syncResume(){var r=savedStore&&savedStore.run;var has=!!(r&&Array.isArray(r.history)&&r.history.length&&(!CFG.studentCode||!r.who||r.who===CFG.studentCode));resumeBox.hidden=!has;if(has)$("s-resume-msg").textContent="Saved progress for "+(r.who||"Student")+" ("+r.history.length+" answers).";}',
+      'function maskLbl(name,n){var parts=String(name||"").trim().split(/\\s+/).filter(Boolean).slice(0,2);return parts.length?parts.map(function(w){return w.length<=1?w+"*":w.charAt(0)+"***";}).join(" "):("Student "+n);}',
+      'function copyQrText(code,statusEl){if(!code)return;var ok=function(){if(statusEl)statusEl.textContent="Copied sealed code.";};var fb=function(){try{var ta=document.createElement("textarea");ta.value=String(code);ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-9999px;left:-9999px;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();var c=document.execCommand&&document.execCommand("copy");document.body.removeChild(ta);if(c){ok();return;}}catch(_){}if(statusEl)statusEl.textContent="Select and copy the code above.";};try{var p=win.navigator.clipboard.writeText(code);if(p&&p.then)p.then(ok,fb);else fb();}catch(_){fb();}}',
+      'function drawStationDeck(){var showIt=!!(CFG.stationMode&&hasQr&&stationDeck.length);stSetupFold.hidden=!showIt;stDoneFold.hidden=!showIt;if(!showIt)return;if(stationIdx>=stationDeck.length)stationIdx=stationDeck.length-1;if(stationIdx<0)stationIdx=0;var cur=stationDeck[stationIdx];var txt="Teacher: Review station QR deck ("+stationDeck.length+")";$("s-station-sum").textContent=txt;$("d-station-sum").textContent=txt;[$("s-station-body"),$("d-station-body")].forEach(function(host){host.textContent="";var stStatus=mk("p",{"class":"hint",role:"status"});var imgBox=mk("div",{"class":"qr-box"});if(qrLib&&cur.code)imgBox.appendChild(qrLib.qrImgEl(document,cur.code,"Station QR code "+(stationIdx+1)));var prevB=mk("button",{type:"button",text:"Previous",on:{click:function(){stationIdx=(stationIdx-1+stationDeck.length)%stationDeck.length;drawStationDeck();}}});var nextB=mk("button",{type:"button",text:"Next",on:{click:function(){stationIdx=(stationIdx+1)%stationDeck.length;drawStationDeck();}}});var cpB=mk("button",{type:"button",text:"Copy code",on:{click:function(){copyQrText(cur.code,stStatus);}}});var clrB=mk("button",{type:"button",text:"Clear deck",on:{click:function(){stationDeck=[];stationIdx=0;drawStationDeck();}}});host.appendChild(mk("p",{"class":"hint",text:"Student "+(stationIdx+1)+" of "+stationDeck.length+": "+cur.label+" ("+cur.time+")"}));host.appendChild(imgBox);host.appendChild(mk("div",{"class":"row"},[prevB,nextB,cpB,clrB]));host.appendChild(stStatus);});}',
       'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi)rBi.hidden=!biOn;if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.textContent=biOn?(CFG.bi.nativeName+" ("+CFG.bi.engOnly+")"):CFG.bi.nativeName;}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;syncBi();};',
       'function lvlInfo(n){for(var i=0;i<CFG.levels.length;i++)if(CFG.levels[i].level===Number(n))return CFG.levels[i];return CFG.levels[0];}',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
       'fill(cAdj,ADJ,"Pick first word");fill(cAni,ANI,"Pick second word");',
       'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,replays=0,audioFailures=0,spk=0,heardT=0,itRep=0,shownAt=0,firstEnd=0,spOn=false,vFall=0,chL=0,itChL=0;',
-      // 2026-11-29: a student who can read answered these listening items from the printed prompt ('Say "cowboy" without
-      // "boy"'). In student mode the device now says each prompt and the screen shows LISTEN in its place. Only a voice
-      // that runs on this device is used. The words are printed only when the device cannot say them: no on-device voice,
-      // an error, or no sound started within 4 seconds (cannot, showWords), in the form a child can read (prPrompt:
-      // "m · a · p", the sound "s"), with a note that an adult reads the prompt aloud. The clock of an item starts again
-      // when the first saying of its prompt ends, so "quick" still means quick after hearing it. spk numbers each prompt
-      // said, so a prompt that was cut off by the next one changes nothing.
       'var LISTEN=labels.sc_listen||' + JSON.stringify(LISTEN_LINE) + ';',
       'function showWords(){var c=state&&state.cur();if(c)$("r-prompt").textContent=prPrompt(c.item.prompt);}',
       'function cannot(why){spOn=false;audioFailures++;$("r-note").hidden=false;$("r-note").textContent=why+" An adult reads the prompt aloud.";showWords();}',
@@ -1071,11 +1125,6 @@
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
       'function startT(){stopT();itemAt=Date.now();shownAt=itemAt;firstEnd=0;itRep=0;itChL=0;spOn=false;if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2.5?" (2.5+ s)":"");},100);}',
       'function speakText(txt){quiet();var my=spk,stu=CFG.mode==="student";try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){cannot("This browser has no device voice.");return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService===true;});var pick=loc[0]||null;if(!pick){cannot("This device has no built-in voice that works offline.");return;}win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spkPrompt(txt));u.voice=pick;u.lang=pick.lang||"en-US";u.rate=0.9;u.onstart=function(){if(my===spk&&heardT){clearTimeout(heardT);heardT=0;}};u.onend=function(){if(my!==spk)return;if(heardT){clearTimeout(heardT);heardT=0;}spOn=false;if(stu&&!firstEnd){firstEnd=Date.now();itemAt=firstEnd;}};u.onerror=function(ev){if(my!==spk||(ev&&/^(interrupted|canceled)$/.test(String(ev.error||""))))return;if(heardT){clearTimeout(heardT);heardT=0;}cannot("The device voice could not say the prompt.");};heardT=setTimeout(function(){heardT=0;if(my===spk)cannot("The device voice did not start.");},4000);spOn=true;win.speechSynthesis.speak(u);}catch(_){cannot("The device voice could not say the prompt.");}}',
-      // 2026-11-30: the recordings of the prompt, one after another (AUD, the player). The device voice (speakText) says
-      // it only when this file has no recording of it, or a recording cannot play (counted in voiceFallbacks). The clock
-      // of an item starts again when the last clip has ended. A choice's Hear button plays that choice; it is not an
-      // answer (counted in choiceListens). Pressed while the prompt is still playing, it stops the prompt, and the clock
-      // starts from then.
       'function sayIt(c){var st=AUD&&AUD.prompts[c.item.id];if(!st){speakText(c.item.prompt);return;}quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}var my=spk,stu=CFG.mode==="student";spOn=true;player.play(st.map(function(x){return{uri:AUD.clips[x[0]],gap:x[1],ms:AUD.ms[x[0]]};}),{end:function(){if(my!==spk)return;spOn=false;if(stu&&!firstEnd){firstEnd=Date.now();itemAt=firstEnd;}},fail:function(){if(my!==spk)return;spOn=false;vFall++;speakText(c.item.prompt);}});}',
       'function clipOf(c,opt){var m=AUD&&AUD.choices[c.item.id];var ix=m&&Object.prototype.hasOwnProperty.call(m,opt)?m[opt]:-1;return typeof ix==="number"&&ix>=0&&AUD.clips[ix]?ix:-1;}',
       'function hearIt(c,opt){var ix=clipOf(c,opt);if(ix<0)return;if(spOn&&!firstEnd&&CFG.mode==="student"){firstEnd=Date.now();itemAt=firstEnd;}quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}spOn=false;chL++;itChL++;player.play([{uri:AUD.clips[ix],gap:0,ms:AUD.ms[ix]}],{});}',
@@ -1105,10 +1154,10 @@
       'var kvS=function(k,v){return k+"="+(v==null?"":v);},scS=j.score;rows.push(["#summary",sid,kvS("title",ttl)].map(cell).join(","));rows.push(["#score",sid,kvS("measure",scS.measure),kvS("score",scS.score),kvS("score_unit",scS.scoreUnit),kvS("items_correct",scS.itemsCorrect),kvS("items_attempted",scS.itemsAttempted),kvS("elapsed_s",scS.elapsedS),kvS("completion",scS.completion),kvS("teach_next_level",scS.teachNextLevel),kvS("automatic",scS.automatic),kvS("delivery_mode",scS.deliveryMode),kvS("start_level",scS.startLevel),kvS("replays",scS.replays),kvS("audio_failures",scS.audioFailures),kvS("voice_fallbacks",scS.voiceFallbacks),kvS("choice_listens",scS.choiceListens),kvS("home_language_on",scS.homeLanguageOn?1:0),kvS("engine_version",scS.engineVersion)].map(cell).join(","));',
       'var slug=(who||"student").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"student",d=loc.slice(0,10);',
       'return{csvName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
-      'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
-      'function noQrMsg(){var m=$("d-student-msg");if(m)m.textContent="Great work! Press Save my results.";}function renderQr(){if(!CFG.qrPublicKey)return;if(!qrLib||!lastFiles||!lastFiles.jsonObj){noQrMsg();return;}try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Your results are locked inside this code. "+(String(CFG.qrPublicKey).indexOf("AFPK2.")===0?"Your teacher opens it with their QR password.":"Your teacher opens it with their teacher key.")+" Nothing is sent over the internet. (Key "+CFG.qrFp+")";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — press Save my results instead.";qrWrap.hidden=false;noQrMsg();}}',
+      "function dl(name,txt,type){if(document.getElementById('packet-store-snapshot')&&sendParent({kind:'alloflow-packet-save',name:name,text:txt,type:type}))return;var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}",
+      'function noQrMsg(){var m=$("d-student-msg");if(m)m.textContent="Great work! Press Save my results.";}function renderQr(){if(!CFG.qrPublicKey)return;if(!qrLib||!lastFiles||!lastFiles.jsonObj){noQrMsg();return;}try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);lastQrCode=sealed.code;var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-code").textContent=sealed.code;$("d-qr-copy-status").textContent="";$("d-qr-note").textContent="Your results are locked inside this code. "+(String(CFG.qrPublicKey).indexOf("AFPK2.")===0?"Your teacher opens it with their QR password.":"Your teacher opens it with their teacher key.")+" Nothing is sent over the internet. (Key "+CFG.qrFp+")";qrWrap.hidden=false;if(CFG.stationMode&&lastFiles.jsonObj.sessionId!==lastDeckSid){lastDeckSid=lastFiles.jsonObj.sessionId;if(stationDeck.length<15){stationDeck.push({label:maskLbl(lastFiles.jsonObj.learner,stationDeck.length+1),time:String(lastFiles.jsonObj.finishedLocal||"").slice(11,16),code:sealed.code,fp:CFG.qrFp});stationIdx=stationDeck.length-1;}drawStationDeck();}}catch(_){lastQrCode="";$("d-qr-note").textContent="Could not create a QR code on this browser — press Save my results instead.";qrWrap.hidden=false;noQrMsg();}}',
       'function render(){syncBi();disarmStop();player.stop();$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=CFG.mode==="student"?LISTEN:prPrompt(c.item.prompt);',
-      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=shuf(c.item.choices);var cSlot=ch.indexOf(c.item.answer)+1;ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=fmtChoice(opt);b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec(itLog({correct:opt===c.item.answer,response:opt,ms:ms,choicePositions:ch,correctSlot:cSlot}));render();fNoScroll($("r-level"));};if(clipOf(c,opt)<0){$("r-choices").appendChild(b);return;}var h=document.createElement("button");h.type="button";h.className="hear";h.textContent=SPK;h.setAttribute("aria-label","Hear choice: "+fmtChoice(opt));h.title="Hear this choice";h.onclick=function(){hearIt(c,opt);};var w=document.createElement("div");w.className="ch";w.appendChild(h);w.appendChild(b);$("r-choices").appendChild(w);});}startT();if(CFG.mode==="student")sayIt(c);}',
+      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=shuf(c.item.choices);var cSlot=ch.indexOf(c.item.answer)+1;ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=fmtChoice(opt);b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec(itLog({correct:opt===c.item.answer,response:opt,ms:ms,choicePositions:ch,correctSlot:cSlot}));saveRun();render();fNoScroll($("r-level"));};if(clipOf(c,opt)<0){$("r-choices").appendChild(b);return;}var h=document.createElement("button");h.type="button";h.className="hear";h.textContent=SPK;h.setAttribute("aria-label","Hear choice: "+fmtChoice(opt));h.title="Hear this choice";h.onclick=function(){hearIt(c,opt);};var w=document.createElement("div");w.className="ch";w.appendChild(h);w.appendChild(b);$("r-choices").appendChild(w);});}startT();if(CFG.mode==="student")sayIt(c);}',
       'var STOPNOTE="Ending early keeps only the answers so far. An adult presses Stop again to end.",stopArmed=false,noteBefore="",stopAt=0,stopTm=0,stopLabel="";',
       'function disarmStop(){stopArmed=false;if(stopTm){clearTimeout(stopTm);stopTm=0;}var b=$("b-stop");if(b&&stopLabel)b.textContent=stopLabel;var n=$("r-note");if(n&&n.textContent===STOPNOTE){if(noteBefore){n.hidden=false;n.textContent=noteBefore;}else{n.hidden=true;n.textContent="";}}noteBefore="";}',
       'function armStop(){stopArmed=true;stopAt=Date.now();$("b-stop").textContent="Adult: press again to end";var n=$("r-note");if(!n.hidden&&n.textContent&&n.textContent!==STOPNOTE)noteBefore=n.textContent;n.hidden=false;n.textContent=STOPNOTE;if(stopTm)clearTimeout(stopTm);stopTm=setTimeout(disarmStop,6000);}',
@@ -1117,43 +1166,67 @@
       'function markSaved(){saved=true;disarmLeave();}',
       'win.addEventListener("beforeunload",function(ev){if(!state||(lastFiles&&saved))return;ev.preventDefault();ev.returnValue="";return "";});',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
-      'function finish(){stopT();quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);saved=false;disarmLeave();qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
-      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;vFall=0;chL=0;state=mkEngine();startedAt=Date.now();show("s-run");render();fNoScroll($("r-level"));};',
-      '$("b-quick").onclick=function(){state.rec(itLog({correct:true,automatic:true,ms:Date.now()-itemAt}));render();};',
-      '$("b-slow").onclick=function(){state.rec(itLog({correct:true,automatic:false,ms:Date.now()-itemAt}));render();};',
-      '$("b-miss").onclick=function(){state.rec(itLog({correct:false,automatic:false,ms:Date.now()-itemAt}));render();};',
+      'function finish(){stopT();quiet();clearRun();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);saved=false;disarmLeave();qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
+      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;clearRun();replays=0;audioFailures=0;vFall=0;chL=0;state=mkEngine();startedAt=Date.now();show("s-run");render();fNoScroll($("r-level"));};',
+      '$("b-resume").onclick=function(){var r=savedStore&&savedStore.run;if(!r||!Array.isArray(r.history)||!r.history.length)return;if(!CFG.studentCode&&r.who){var p=r.who.split(" ");if(p[0])cAdj.value=p[0];if(p[1])cAni.value=p[1];}replays=Number(r.replays)||0;audioFailures=Number(r.audioFailures)||0;vFall=Number(r.vFall)||0;chL=Number(r.chL)||0;startedAt=Number(r.startedAt)||Date.now();state=mkEngine();r.history.forEach(function(e){state.rec(e);});show("s-run");render();fNoScroll($("r-level"));};',
+      '$("b-reset-run").onclick=function(){clearRun();syncResume();};',
+      '$("b-quick").onclick=function(){state.rec(itLog({correct:true,automatic:true,ms:Date.now()-itemAt}));saveRun();render();};',
+      '$("b-slow").onclick=function(){state.rec(itLog({correct:true,automatic:false,ms:Date.now()-itemAt}));saveRun();render();};',
+      '$("b-miss").onclick=function(){state.rec(itLog({correct:false,automatic:false,ms:Date.now()-itemAt}));saveRun();render();};',
       '$("b-speak").onclick=function(){var c=state&&state.cur();if(c){replays++;itRep++;sayIt(c);}};',
-      '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last item — re-score this prompt.";};',
+      '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();saveRun();render();$("r-note").hidden=false;$("r-note").textContent="Undid last item — re-score this prompt.";};',
       'stopLabel=$("b-stop").textContent;',
       '$("b-stop").onclick=function(){if(CFG.mode==="student"){if(!stopArmed){armStop();return;}if(Date.now()-stopAt<700)return;}disarmStop();state.stop();finish();};',
-      'if($("b-qr"))$("b-qr").onclick=function(){renderQr();};',
+      '$("b-qr-copy").onclick=function(){copyQrText(lastQrCode,$("d-qr-copy-status"));};',
       '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
       '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
       '$("b-print").onclick=function(){if(typeof win.print==="function")win.print();};',
       'againLabel=$("b-again").textContent;',
-      '$("b-again").onclick=function(){if(lastFiles&&!saved&&!leaveArmed){leaveArmed=true;$("b-again").textContent="Next student anyway";var w=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"This student";$("d-said").textContent=w+"\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.";return;}disarmLeave();saved=true;stopT();quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}state=null;lastFiles=null;qrWrap.hidden=true;if(!CFG.studentCode){cAdj.value="";cAni.value="";}show("s-setup");syncBi();fNoScroll(CFG.studentCode?$("b-start"):cAdj);};',
+      '$("b-again").onclick=function(){var inDeck=!!(CFG.stationMode&&hasQr&&lastQrCode);if(!inDeck&&lastFiles&&!saved&&!leaveArmed){leaveArmed=true;$("b-again").textContent="Next student anyway";var w=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"This student";$("d-said").textContent=w+"\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.";return;}disarmLeave();saved=true;stopT();quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}state=null;lastFiles=null;lastQrCode="";qrWrap.hidden=true;if(CFG.stationMode){savedStore={};clearStore();}else{clearRun();}if(!CFG.studentCode){cAdj.value="";cAni.value="";}show("s-setup");syncResume();drawStationDeck();syncBi();fNoScroll(CFG.studentCode?$("b-start"):cAdj);};',
       'document.addEventListener("keydown",function(ev){if(!state||$("s-run").hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;var tg=ev.target&&ev.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;if(ev.key==="r"||ev.key==="R"){ev.preventDefault();$("b-speak").click();return;}if(CFG.mode==="adult"){var k=ev.key;if(k==="1"||k==="q"||k==="Q"){ev.preventDefault();$("b-quick").click();return;}if(k==="2"||k==="s"||k==="S"){ev.preventDefault();$("b-slow").click();return;}if(k==="3"||k==="m"||k==="M"){ev.preventDefault();$("b-miss").click();return;}if((k==="z"||k==="Z"||k==="Backspace")&&!$("b-undo").hidden){ev.preventDefault();$("b-undo").click();return;}}if(CFG.mode==="student"&&/^[1-4]$/.test(ev.key)){var b=document.querySelector("#r-choices button[data-key=\'"+ev.key+"\']");if(b){ev.preventDefault();b.click();}}});',
-      // Asked for once here, so the list of voices is ready by the first question (Chrome fills it a moment after the first ask).
       'try{if(win.speechSynthesis&&win.speechSynthesis.getVoices)win.speechSynthesis.getVoices();}catch(_){}',
-      'syncBi();',
+      'syncResume();syncBi();',
       '})();',
-    ].join('\n');
+    ].filter(Boolean).join('\n');
+    if (/<\/script|<!--/i.test(scriptBody)) throw new Error('The check file script would end its own script element.');
     var hash = sha256OfText(scriptBody);
+    var csp = "default-src 'none'; script-src 'sha256-" + hash.base64 + "'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    var stem = 'Sound-Skills-Check-' + form;
     var manifestObj = {
       kind: 'alloflow-packet-manifest',
       version: 1,
+      engine: 'alloflow-packet/1',
       generator: VERSION,
       title: title,
       packet: { id: packetId, version: 'v1', form: form, mode: 'check' },
+      what: 'A short adaptive sound-skills check in one file. It runs in a browser with no internet connection.',
+      stores: [{
+        where: 'localStorage',
+        key: 'alloflow-take-home:' + packetId + ':v1',
+        holds: 'the student code name, the place reached, each answer, timing, and the reading tool settings',
+        until: 'Check another student or clearing browser storage',
+      }],
+      saves: [
+        { file: stem + '.csv', format: 'alloflow-packet-result/1' },
+        { file: stem + '.json', format: 'alloflow-take-home-result schemaVersion 3' },
+      ],
+      network: 'none',
+      never: ['internet connection', 'microphone', 'camera', 'cookies', 'AI'],
+      integrity: 'This check saves standard alloflow-packet-result/1 CSV and schemaVersion 3 JSON files on this device.',
+      csp: csp,
       scriptSha256: hash.hex,
-      network: { mode: 'none' },
-      stores: [],
-      saves: { kind: 'files', formats: ['csv', 'json'] },
-      speech: { engine: 'speechSynthesis', scope: 'local-only' },
+      licence: 'AGPL-3.0',
+      licenceUrl: 'gnu.org/licenses/agpl-3.0.html',
+      source: 'github.com/Apomera/AlloFlow',
+      attributions: [],
+      speech: { engine: 'speechSynthesis', localOnly: true, scope: 'local-only', when: 'only when a recorded prompt clip is missing or cannot play' },
     };
+    if (fontCredit) manifestObj.fonts = fontCredit;
+    if (biPack) manifestObj.homeLanguages = [biPack.code];
     // 2026-11-30: the recordings it carries; the device voice above is used only when one cannot play.
     if (aud) manifestObj.recordings = { clips: aud.clips.length, prompts: Object.keys(aud.prompts).length, choices: Object.keys(aud.choices).length, words: String(audioBank.voice || 'a machine voice').slice(0, 160), sounds: String(audioBank.sounds || 'recorded speech-sound clips').slice(0, 160), humanReviewed: audioBank.humanReviewed === true };
     if (qrPubKey) manifestObj.qr = { keyFingerprint: qrFp, algorithm: 'X25519+HKDF-SHA256+ChaCha20-Poly1305', network: 'none' };
+    if (stationOn) manifestObj.stationMode = true;
     var codeSlug = studentCode ? ('__' + studentCode.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')) : '';
     var filename = 'Sound-Skills-Check-Form-' + form + '-' + mode + codeSlug + '.html';
     var html = [
@@ -1162,25 +1235,31 @@
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-' + hash.base64 + '\'; style-src \'unsafe-inline\'; img-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
       '<meta name="referrer" content="no-referrer">',
       '<meta name="generator" content="' + escHtml(VERSION) + '">',
       '<title>' + escHtml(title) + ' — AlloFlow Packets</title>',
       '<style>',
-      ':root{color-scheme:light dark;--bg:#fafaf9;--surface:#ffffff;--ink:#1c1917;--muted:#57534e;--line:#d6d3d1;--accent:#0f766e;--accent-ink:#ffffff;--radius:10px;}',
-      '@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--surface:#1e293b;--ink:#f8fafc;--muted:#cbd5e1;--line:#334155;--accent:#14b8a6;--accent-ink:#042f2e;}}',
+      fontCss,
+      ':root{color-scheme:light dark;--bg:#fafaf9;--card:#ffffff;--surface:var(--card);--ink:#1c1917;--muted:#57534e;--line:#d6d3d1;--accent:#0f766e;--accent-ink:#ffffff;--focus:#b54700;--soft:#f3f4f6;--hover:#00000012;--ok:#1d6b3a;--ok-bg:#e3f4e9;--warn:#8a4b00;--warn-bg:#fff1dc;--radius:10px;}',
+      '@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--ink:#f8fafc;--muted:#cbd5e1;--line:#334155;--accent:#14b8a6;--accent-ink:#042f2e;--focus:#ffb070;--soft:#283449;--hover:#ffffff1c;}}',
       '*{box-sizing:border-box;}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);}',
       'main{max-width:44rem;margin:0 auto;padding:1.25rem;}h1{margin:0 0 0.35rem;font-size:1.6rem;}h2{margin:0 0 0.75rem;font-size:1.25rem;}',
-      '.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;margin-top:1rem;}',
-      '.hint{color:var(--muted);font-size:0.92rem;}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0.85rem;margin:0.85rem 0;}',
+      '.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;margin-top:1rem;}',
+      '.hint,.muted{color:var(--muted);font-size:0.92rem;}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
+      '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0.85rem;margin:0.85rem 0;}',
       'label{display:block;font-weight:700;margin-bottom:0.25rem;}select,button{font:inherit;min-height:44px;border-radius:8px;}',
-      'select{width:100%;padding:0.5rem 0.65rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);}',
-      'button{padding:0.65rem 1rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;}',
+      'select{width:100%;padding:0.5rem 0.65rem;border:1px solid var(--line);background:var(--card);color:var(--ink);}',
+      'button{padding:0.65rem 1rem;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;}',
       'button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}',
-      'button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
+      'button:focus-visible,select:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px;}',
+      '.scan-focus{outline:4px solid var(--focus,var(--accent))!important;outline-offset:3px!important;position:relative;z-index:2;}',
+      '[data-lt-motion="1"] *{transition:none!important;animation:none!important;}',
       '.bi-bar{display:flex;justify-content:flex-end;margin:0.5rem 0;}.bi-note{margin:0 0 0.75rem;padding:0.65rem 0.85rem;border-inline-start:4px solid var(--accent);background:var(--bg);border-radius:8px;font-size:0.95rem;}.bi-note[dir="rtl"]{text-align:right;}',
+      '.resume-box{margin:0 0 0.85rem;padding:0.85rem;border:1px solid var(--accent);border-radius:8px;background:var(--soft);}',
       '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{width:min(480px,86vw);max-width:100%;height:auto;background:#fff;padding:24px;border-radius:8px;image-rendering:pixelated;}#d-qr-head{font-size:1.15em;font-weight:700;}',
-      '@media print{.row,#d-said,.bi-bar{display:none!important;}.card{border:0;padding:0;}}',
+      '.qr-fallback{margin-top:0.85rem;text-align:start;}.qr-fallback summary{cursor:pointer;font-weight:700;padding:0.35rem 0;}.qr-code{margin:0.5rem 0;padding:0.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.8rem;word-break:break-all;max-height:78px;overflow:auto;user-select:all;}',
+      '@media print{.row,#d-said,.bi-bar,.lt-bar,.lt-panel,.lt-lens,.lt-ruler,.qr-fallback{display:none!important;}.card{border:0;padding:0;}}',
       '.prompt-box{padding:1.1rem;border:2px solid var(--line);border-radius:var(--radius);margin:0.85rem 0;}',
       '.prompt{font-size:1.3rem;font-weight:700;margin:0 0 0.4rem;}.expected{color:var(--accent);font-weight:700;margin:0 0 0.5rem;}',
       '.row{display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;margin-top:0.85rem;}.row button{flex:1 1 8.5rem;}',
@@ -1189,18 +1268,24 @@
       '.lvl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem 0.85rem;padding:0.65rem 0.85rem;border:1px solid var(--line);border-radius:8px;margin-bottom:0.5rem;}',
       '.badge{padding:0.15rem 0.6rem;border-radius:999px;border:1px solid var(--line);font-size:0.85rem;font-weight:700;}',
       '[hidden]{display:none!important;}',
+      toolsCss,
       '</style>',
       '</head>',
       '<body>',
-      '<main id="app">',
+      '<main>',
       '<h1>' + escHtml(title) + '</h1>',
       '<p class="hint">Runs without AI. No account. Works offline and saves a results file for Add up results.</p>',
+      '<div id="app">',
+      '<p data-no-script>This check did not open here. Save it to your device and open it in Chrome, Safari, Edge or Firefox. It works with no internet connection.</p>',
+      '<p data-no-script data-open-here>Phone or tablet? Open this file at ' + escHtml(openAddr) + '</p>',
+      '</div>',
+      '<p id="live" class="sr" aria-live="polite"></p>',
       '</main>',
       '<script type="application/json" id="packet-manifest">' + safeJsonEmbed(manifestObj) + '</script>',
       '<script>' + scriptBody + '</script>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     return { filename: filename, html: html, bytes: html.length };
   }
 

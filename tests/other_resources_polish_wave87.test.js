@@ -118,10 +118,10 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
     localStorage.clear();
   });
 
-  it('1. view_educator_hub_modal_module.js: 4-way mirror, 64/64 typed buttons, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
+  it('1. view_educator_hub_modal_module.js: 4-way mirror, 67/67 typed buttons, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
     assertFourWayParity('view_educator_hub_modal_module.js');
     const audit = auditModuleAst('view_educator_hub_modal_module.js');
-    expect(audit.reactBtnTotal).toBe(64);
+    expect(audit.reactBtnTotal).toBe(67);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -184,10 +184,10 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
     expect(closeSpy).toHaveBeenCalledWith(false);
   });
 
-  it('2. view_learning_hub_modal_module.js: 4-way mirror, 49/49 typed buttons, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
+  it('2. view_learning_hub_modal_module.js: 4-way mirror, 51/51 typed buttons, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
     assertFourWayParity('view_learning_hub_modal_module.js');
     const audit = auditModuleAst('view_learning_hub_modal_module.js');
-    expect(audit.reactBtnTotal).toBe(49);
+    expect(audit.reactBtnTotal).toBe(51);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -240,10 +240,10 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
     expect(closeSpy).toHaveBeenCalledWith(false);
   });
 
-  it('3. school_rewards_module.js: 4-way mirror, 35/35 typed buttons, scoped WCAG CSS + IT handoff CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('3. school_rewards_module.js: 4-way mirror, 37/37 typed buttons, scoped WCAG CSS + IT handoff CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('school_rewards_module.js');
     const audit = auditModuleAst('school_rewards_module.js');
-    expect(audit.reactBtnTotal).toBe(35);
+    expect(audit.reactBtnTotal).toBe(37);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -297,10 +297,10 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('4. communications_studio_module.js: 4-way mirror, 31/31 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
+  it('4. communications_studio_module.js: 4-way mirror, 33/33 typed buttons, scoped WCAG CSS, IME/modifier tab & Escape guards, and 0 axe violations', async () => {
     assertFourWayParity('communications_studio_module.js');
     const audit = auditModuleAst('communications_studio_module.js');
-    expect(audit.reactBtnTotal).toBe(31);
+    expect(audit.reactBtnTotal).toBe(33);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

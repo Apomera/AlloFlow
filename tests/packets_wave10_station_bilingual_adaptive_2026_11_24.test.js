@@ -170,11 +170,11 @@ describe('Wave 1B — Standard packet parity and zero-bloat guarantees', () => {
     expect(stripped.html).not.toContain('afstation-css');
     await expectClosedVerified(stripped.html);
 
-    // Standard math practice packets stay bounded (Re-pinned 2026-11-26 Wave K from 176000 -> 200000: ~191.8 KB after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
+    // Standard math practice packets stay bounded (Re-pinned 2026-12-01 Wave 66/67 from 200000 -> 230000: ~216 KB after unified Aa tabs, Reading Ruler, extended switch scan, and shared Sound Check/CAT runtime exports).
     const ccc = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7' }), loader: TH });
     const reh = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'rehearsal', factSet: 'mul-7' }), loader: TH });
-    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(200000);
-    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(200000);
+    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(230000);
+    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(230000);
     await expectClosedVerified(ccc.html);
     await expectClosedVerified(reh.html);
   });
@@ -766,11 +766,13 @@ describe('Wave 1B — Rule-Based Mastery Scaffolding (Adaptive Without AI)', () 
 
 describe('Wave 1B — Bilingual / Home-Language Bridge (Zero-AI Curated Lexicons + RTL)', () => {
   it('provides curated static directions and Family Note in all 6 languages with Arabic RTL and allowlisted bundling', () => {
-    expect(SB.SUPPORTED_LANGUAGES).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh']);
+    // 2026-12-01 (Wave 67): Aligned home-language packs with all 10 L1 phonology profiles (added so, ht, sw, fa).
+    expect(SB.SUPPORTED_LANGUAGES).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa']);
     for (const code of SB.SUPPORTED_LANGUAGES) {
       const pack = SB.LANGUAGES[code];
       expect(pack.nativeName.length).toBeGreaterThan(0);
-      expect(pack.dir).toBe(code === 'ar' ? 'rtl' : 'ltr');
+      // 2026-12-01 (Wave 67): Both Arabic (ar) and Farsi/Dari (fa) are right-to-left.
+      expect(pack.dir).toBe((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr');
       expect(pack.strings.intro.length).toBeGreaterThan(10);
       expect(pack.strings.family_note.length).toBeGreaterThan(20);
       expect(pack.strings.save_work.length).toBeGreaterThan(1);

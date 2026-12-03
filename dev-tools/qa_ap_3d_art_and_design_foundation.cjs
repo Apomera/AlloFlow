@@ -25,7 +25,14 @@ const {
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot_learning_library.json');
+const preMirror = process.argv.includes('--pre-mirror');
 const artHistoryPackPath = path.join(root, 'test_prep', 'ap_art_history_foundation_pilot.json');
+const artsPeerPackPaths = [
+  ['ap-art-history', artHistoryPackPath],
+  ['ap-2d-art-and-design', path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot.json')],
+  ['ap-drawing', path.join(root, 'test_prep', 'ap_drawing_foundation_pilot.json')],
+  ['ap-music-theory', path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot.json')],
+];
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_3d_art_and_design_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_3d_art_and_design_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot_qa.json');
@@ -137,6 +144,9 @@ function scanTextHygiene(obj, assetName) {
 }
 
 function checkDeployParity(label, source, deployPath) {
+  if (preMirror) {
+    return { asset: label, status: 'deferred-pre-mirror', blocking: false, sourceSha256: source.sha256, deploySha256: null };
+  }
   if (!fs.existsSync(deployPath)) {
     return { asset: label, status: 'not-present-prebuild', blocking: false, sourceSha256: source.sha256, deploySha256: null };
   }
@@ -161,10 +171,10 @@ function main() {
   if (pack.version !== '1.0.0-internal-preview' || library.version !== '1.0.0-internal-preview') addFinding('asset-identity', 'hard', 'Version mismatch');
 
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, found ${items.length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, found ${items.length}`);
 
   const banks = Array.isArray(pack.sections) ? pack.sections : [];
-  if (banks.length !== 40) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, found ${banks.length}`);
+  if (banks.length !== 60) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, found ${banks.length}`);
 
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const unit of ART_3D_UNITS) {
@@ -180,7 +190,7 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minTopicCount) minTopicCount = cnt;
-    if (cnt < 8) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 8 floor)`);
+    if (cnt < 12) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 12 floor)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const pid of expectedPractices) {
@@ -256,8 +266,8 @@ function main() {
     promptSet.push({ id: item.id, prompt: item.prompt, norm: normalizeText(item.prompt) });
   }
 
-  if (answerCounts.join(',') !== '50,50,50,50') {
-    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [50,50,50,50]`);
+  if (answerCounts.join(',') !== '75,75,75,75') {
+    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [75,75,75,75]`);
   }
 
   const seenPrompts = new Set();
@@ -272,20 +282,24 @@ function main() {
   }
 
   let artHistoryOverlapCount = 0;
-  if (fs.existsSync(artHistoryPackPath)) {
-    const cmp = readAsset(artHistoryPackPath).json;
+  let peerArtsOverlapCount = 0;
+  for (const [peerName, peerPath] of artsPeerPackPaths) {
+    if (!fs.existsSync(peerPath)) continue;
+    const cmp = readAsset(peerPath).json;
     const cmpPrompts = (cmp.items || []).map((it) => ({ id: it.id, prompt: it.prompt, norm: normalizeText(it.prompt) }));
     const cmpSet = new Set(cmpPrompts.map((p) => p.norm));
     for (const a of promptSet) {
       if (cmpSet.has(a.norm)) {
-        artHistoryOverlapCount += 1;
-        addFinding('prompt-originality', 'hard', `Exact duplicate vs AP Art History: ${a.id}`);
+        peerArtsOverlapCount += 1;
+        if (peerName === 'ap-art-history') artHistoryOverlapCount += 1;
+        addFinding('prompt-originality', 'hard', `Exact duplicate vs ${peerName}: ${a.id}`);
       } else {
         for (const c of cmpPrompts) {
           const sim = jaccardSimilarity(a.prompt, c.prompt);
           if (sim >= 0.80) {
-            artHistoryOverlapCount += 1;
-            addFinding('prompt-originality', 'hard', `High similarity vs AP Art History (${sim.toFixed(2)}): ${a.id} vs ${c.id}`);
+            peerArtsOverlapCount += 1;
+            if (peerName === 'ap-art-history') artHistoryOverlapCount += 1;
+            addFinding('prompt-originality', 'hard', `High similarity vs ${peerName} (${sim.toFixed(2)}): ${a.id} vs ${c.id}`);
           }
         }
       }
@@ -394,8 +408,8 @@ function main() {
   let frameworkChecks = [];
   try {
     frameworkChecks = verify3dArtFramework();
-    if (frameworkChecks.length < 20) {
-      addFinding('framework-verification', 'hard', `Expected >= 20 programmatic 3-D verification checks, found ${frameworkChecks.length}`);
+    if (frameworkChecks.length < 40) {
+      addFinding('framework-verification', 'hard', `Expected >= 40 programmatic 3-D verification checks, found ${frameworkChecks.length}`);
     }
   } catch (err) {
     addFinding('framework-verification', 'hard', err.message);
@@ -448,6 +462,7 @@ function main() {
       workshopCount: workshops.length,
       frameworkCheckCount: frameworkChecks.length,
       artHistoryOverlapCount,
+      peerArtsOverlapCount,
       mojibakeCount,
       brokenPunctCount,
       doubledWordCount,

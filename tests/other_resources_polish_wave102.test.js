@@ -137,7 +137,7 @@ describe('Wave 102 polish — FamilyAnnouncements, StudentInteraction, MtssTriag
   it('polishes family_announcements_module.js with scoped a11y CSS, modifier-safe Escape/tablist guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('family_announcements_module.js');
     const ast = auditModuleAst('family_announcements_module.js');
-    expect(ast.reactBtnTotal).toBe(13);
+    expect(ast.reactBtnTotal).toBe(15);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -210,7 +210,7 @@ describe('Wave 102 polish — FamilyAnnouncements, StudentInteraction, MtssTriag
   it('polishes student_interaction_module.js with scoped a11y CSS, modifier-safe dialog guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('student_interaction_module.js');
     const ast = auditModuleAst('student_interaction_module.js');
-    expect(ast.reactBtnTotal).toBe(13);
+    expect(ast.reactBtnTotal).toBe(15);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');
@@ -304,7 +304,7 @@ describe('Wave 102 polish — FamilyAnnouncements, StudentInteraction, MtssTriag
   it('polishes mtss_triage_module.js with scoped a11y CSS, modifier-safe Escape/tablist guards, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('mtss_triage_module.js');
     const ast = auditModuleAst('mtss_triage_module.js');
-    expect(ast.reactBtnTotal).toBe(12);
+    expect(ast.reactBtnTotal).toBe(14);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

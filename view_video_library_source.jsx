@@ -61,6 +61,8 @@ function _ensureVideoLibraryA11yCss() {
   style.textContent = [
     '[data-video-library="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-video-library="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-video-library="true"] :focus-visible, [data-video-library="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-video-library="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) { [data-video-library="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-video-library="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-video-library="true"], [data-video-library="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
@@ -102,6 +104,19 @@ function VideoLibraryOverlay({ onClose, t }) {
   const [playbackRate, setPlaybackRate] = React.useState(1);
   const [isSpeakingTranscript, setIsSpeakingTranscript] = React.useState(false);
   const [transcriptCopied, setTranscriptCopied] = React.useState(false);
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
   const rootRef = React.useRef(null);
   const videoRef = React.useRef(null);
   const mountedRef = React.useRef(true);
@@ -120,7 +135,10 @@ function VideoLibraryOverlay({ onClose, t }) {
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
         window.AlloSpeechPlayer.stop();
-      } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+      }
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
         window.speechSynthesis.cancel();
       }
     } catch (_) {}
@@ -129,10 +147,19 @@ function VideoLibraryOverlay({ onClose, t }) {
 
   React.useEffect(() => {
     mountedRef.current = true;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
     const onSpeechState = (event) => {
       const detail = (event && event.detail) || {};
-      const st = detail.state;
-      if (detail.isPlaying === false || st === 'idle' || st === 'stopped' || st === 'ended' || st === 'error') {
+      const st = detail.state || detail.status;
+      if (detail.isPlaying === false || detail.playing === false || st === 'idle' || st === 'stopped' || st === 'ended' || st === 'error') {
         if (mountedRef.current) setIsSpeakingTranscript(false);
       }
     };
@@ -142,7 +169,10 @@ function VideoLibraryOverlay({ onClose, t }) {
       if (video) { try { video.muted = muted; } catch (_) {} }
       if (muted) stopTranscriptSpeech();
     };
+    syncReading();
     if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncReading);
+      window.addEventListener('alloflow:module-registry-changed', syncReading);
       window.addEventListener('allo-speech-state', onSpeechState);
       window.addEventListener('alloflow-mute-changed', onMuteChanged);
     }
@@ -150,6 +180,8 @@ function VideoLibraryOverlay({ onClose, t }) {
       mountedRef.current = false;
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+        window.removeEventListener('alloflow:module-registry-changed', syncReading);
         window.removeEventListener('allo-speech-state', onSpeechState);
         window.removeEventListener('alloflow-mute-changed', onMuteChanged);
       }
@@ -200,6 +232,10 @@ function VideoLibraryOverlay({ onClose, t }) {
       } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(speechText);
+        const rate = Number(window.__alloPlaybackRate);
+        if (Number.isFinite(rate) && rate > 0) utter.rate = Math.max(0.5, Math.min(2, rate));
+        const vol = Number(window.__alloVoiceVolume);
+        if (Number.isFinite(vol)) utter.volume = Math.max(0, Math.min(1, vol));
         utter.onend = () => { if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false); };
         utter.onerror = () => { if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false); };
         setIsSpeakingTranscript(true);
@@ -247,7 +283,7 @@ function VideoLibraryOverlay({ onClose, t }) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -295,6 +331,7 @@ function VideoLibraryOverlay({ onClose, t }) {
     try { (getFocusable()[0] || dialog).focus(); } catch (_) {}
     const onKey = (e) => {
       if (!dialog.isConnected || e.defaultPrevented) return;
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (trapStack && trapStack[trapStack.length - 1] !== trap) return;
       if (e.key === 'Escape') {
         if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -363,10 +400,10 @@ function VideoLibraryOverlay({ onClose, t }) {
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="flex items-center gap-2 font-bold">
             <AlertTriangle size={16} aria-hidden="true" />
-            {tr('video_library.unavailable_title', 'This video could not be loaded')}
+            {bt(tr('video_library.unavailable_title', 'This video could not be loaded'))}
           </p>
           <p className="mt-1 text-xs leading-relaxed">
-            {tr('video_library.unavailable_body', 'It may not have finished uploading, or this device is offline. The video streams from the AlloFlow CDN and is not bundled with the app.')}
+            {bt(tr('video_library.unavailable_body', 'It may not have finished uploading, or this device is offline. Videos stream directly from AlloFlow and are not stored inside the app.'))}
           </p>
           <a
             href="https://apomera.github.io/AlloFlow/"
@@ -402,7 +439,7 @@ function VideoLibraryOverlay({ onClose, t }) {
             />
           )}
         </video>
-        <div data-video-library-controls="true" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+        <div data-video-library-controls="true" data-help-key="video_library_controls" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('video_library.skip_controls_group', 'Skip playback time')}>
             <button
               type="button"
@@ -445,7 +482,7 @@ function VideoLibraryOverlay({ onClose, t }) {
         </div>
         {video.silent && (
           <p className="mt-2 text-xs text-slate-600">
-            {tr('video_library.silent_note', 'This video has no narration or soundtrack, so there is nothing to caption. The full on-screen text is below.')}
+            {bt(tr('video_library.silent_note', 'This video has no narration or soundtrack, so there is nothing to caption. The full on-screen text is below.'))}
           </p>
         )}
       </div>
@@ -462,31 +499,52 @@ function VideoLibraryOverlay({ onClose, t }) {
       <div
         ref={rootRef}
         tabIndex={-1}
+        data-help-key="video_library_modal"
+        data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby="video-library-title"
         className="allo-docsuite flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 focus-visible:outline-offset-2"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50 px-5 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50 px-5 py-3">
           <div className="flex min-w-0 items-center gap-2">
             <MonitorPlay size={20} className="shrink-0 text-violet-700" aria-hidden="true" />
             <h2 id="video-library-title" className="truncate text-base font-bold text-slate-800">
               {tr('video_library.title', 'Video library')}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg px-2 py-1 text-2xl leading-none text-slate-600 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-            aria-label={tr('video_library.close', 'Close video library')}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {rsReady && (
+              <button
+                type="button"
+                data-video-library-reading-settings="true"
+                aria-haspopup="dialog"
+                aria-label={tr('reading_settings.title', 'Reading & Display Settings')}
+                title={tr('reading_settings.title', 'Reading & Display Settings')}
+                onClick={(e) => {
+                  const opts = { opener: e.currentTarget, container: rootRef.current, t };
+                  if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                  else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                }}
+                className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              >
+                <span aria-hidden="true">Aa</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg px-2 py-1 text-2xl leading-none text-slate-600 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              aria-label={tr('video_library.close', 'Close video library')}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-5">
           <p className="mb-4 text-xs leading-relaxed text-slate-600">
-            {tr('video_library.intro', 'These stream from the AlloFlow CDN, not from a video platform. No account, no cookies, nothing recorded about what you watch.')}
+            {bt(tr('video_library.intro', 'Videos stream directly from AlloFlow with no third-party platform, no account, no cookies, and nothing recorded about what you watch.'))}
           </p>
 
           {VIDEO_CATALOG.length > 1 && (
@@ -508,7 +566,7 @@ function VideoLibraryOverlay({ onClose, t }) {
                     <PlayCircle size={15} className="shrink-0 text-indigo-600" aria-hidden="true" />
                     {tr('video_library.item_' + video.id.replace(/-/g, '_') + '_title', video.title)}
                   </span>
-                  <span className="mt-1 block text-[11px] text-slate-600">
+                  <span className="mt-1 block text-xs text-slate-600">
                     {formatDuration(video.durationSec)}
                   </span>
                 </button>
@@ -523,11 +581,11 @@ function VideoLibraryOverlay({ onClose, t }) {
               )}
               <p className="mb-3 text-xs text-slate-600">
                 {formatDuration(active.durationSec)}
-                {active.blurb ? ' · ' + tr('video_library.item_' + active.id.replace(/-/g, '_') + '_blurb', active.blurb) : ''}
+                {active.blurb ? (<React.Fragment>{' · '}{bt(tr('video_library.item_' + active.id.replace(/-/g, '_') + '_blurb', active.blurb))}</React.Fragment>) : ''}
               </p>
               {renderPlayer(active)}
               {active.transcript && active.transcript.length > 0 && (
-                <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <details data-help-key="video_library_transcript" className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <summary className="min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
                     {tr('video_library.transcript', 'Text version')}
                   </summary>
@@ -554,7 +612,7 @@ function VideoLibraryOverlay({ onClose, t }) {
                   </div>
                   <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
                     {active.transcript.map((line, i) => (
-                      <li key={'tr-' + i}>{line}</li>
+                      <li key={'tr-' + i}>{bt(line)}</li>
                     ))}
                   </ol>
                 </details>

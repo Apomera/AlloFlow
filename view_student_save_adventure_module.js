@@ -48,7 +48,13 @@ const STUDENT_SAVE_ANIMATION_CSS = `
 .student-save-history-pulse { animation: student-save-history-pulse 2s infinite; }
 [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
 [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.theme-contrast [data-student-save-adventure="true"] :focus-visible,
+[data-student-save-adventure="true"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+[data-student-save-adventure="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
 @media (forced-colors: active) {
+  [data-student-save-adventure="true"] { border: 2px solid CanvasText !important; }
+  [data-student-save-adventure="true"] [role="progressbar"] { border: 1px solid CanvasText !important; }
+  [data-student-save-adventure="true"] [role="progressbar"] > div { background-color: Highlight !important; }
   [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -130,7 +136,7 @@ function getStudentSaveThemeStyles(themeContext = {}) {
     adventureTitle: "text-purple-800",
     iconBubble: "bg-slate-100 text-slate-600",
     muted: "text-slate-600",
-    accentText: "text-purple-600",
+    accentText: "text-purple-700",
     progressTrack: "bg-slate-100 border border-slate-400",
     progressFill: "bg-purple-500",
     progressLabel: "text-slate-600",
@@ -141,7 +147,7 @@ function getStudentSaveThemeStyles(themeContext = {}) {
     primaryTeal: "bg-teal-700 hover:bg-teal-800 text-white shadow-sm",
     primaryIndigo: "bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm",
     primaryPurple: "bg-purple-700 hover:bg-purple-800 text-white shadow-lg shadow-purple-200 hover:shadow-purple-300",
-    secondary: "bg-white text-teal-800 border border-teal-200 hover:bg-teal-100",
+    secondary: "bg-white text-teal-800 border border-teal-400 hover:bg-teal-100",
     secondaryPurple: "bg-white text-purple-700 border-2 border-purple-200 hover:bg-purple-50",
     focusOffset: "focus-visible:ring-offset-white",
     focusTeal: "focus-visible:ring-teal-700",
@@ -248,15 +254,182 @@ function StudentSaveAdventurePanel({
   const hasStudentStory = studentStoryAllowed && typeof offlineApi.findStudentStory === "function" && !!offlineApi.findStudentStory(history);
   const studentStoryText = tr("adventure.offline.student_button", "Write your own adventure");
   const Pencil = icon("Pencil");
+  const saveSectionRef = React.useRef(null);
+  const bionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => bionicOn && typeof s === "string" && typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return typeof window !== "undefined" && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" && window.__alloReadingSettings.get()?.readingTheme || "";
+    } catch (_) {
+      return "";
+    }
+  });
+  const canOpenReadingSettings = () => typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function") || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+  const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
+  const [isSpeakingPanel, setIsSpeakingPanel] = React.useState(false);
+  const speakingPanelRef = React.useRef(false);
+  const spokePanelSynthRef = React.useRef(false);
+  const isPanelGlobalMuted = () => {
+    if (typeof window === "undefined") return false;
+    try {
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true) return true;
+      if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted()) return true;
+    } catch (_) {
+    }
+    return false;
+  };
+  const canSpeakPanel = Boolean(
+    typeof window !== "undefined" && (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function" || window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function")
+  );
+  const stopPanelSpeech = () => {
+    speakingPanelRef.current = false;
+    setIsSpeakingPanel(false);
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    if (spokePanelSynthRef.current && typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {
+      }
+      spokePanelSynthRef.current = false;
+    }
+  };
+  const togglePanelSpeech = () => {
+    if (speakingPanelRef.current) {
+      stopPanelSpeech();
+      return;
+    }
+    if (isPanelGlobalMuted()) {
+      stopPanelSpeech();
+      return;
+    }
+    const parts = [
+      tr("student.save_banner_title", "Save your work") + ".",
+      tr("student.save_banner_desc", "Save a copy to your device or submit when ready."),
+      hasSaveableWork === false ? tr("student.save_empty_hint", "Start or finish an activity first so you can save.") : ""
+    ];
+    if (adventureAvailable) {
+      if (safePoints < rawUnlockXp) {
+        parts.push(tr("adventure.locked_status", "Adventure locked") + ". " + tr("adventure.xp_to_go", "{remaining} XP to go ({percent}%)", { remaining: adventureRemainingXp, percent: adventurePercent }) + ".");
+      } else if (soloAdventureAiOff && !offlineAdventurePlay) {
+        parts.push(soloAiNeededText);
+      } else {
+        parts.push(tr("adventure.title", "Adventure") + ": " + tr("adventure.unlocked", "Unlocked") + ".");
+      }
+    }
+    const spoken = parts.filter(Boolean).join(" ");
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+        speakingPanelRef.current = true;
+        setIsSpeakingPanel(true);
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+          if (speakingPanelRef.current) {
+            speakingPanelRef.current = false;
+            setIsSpeakingPanel(false);
+          }
+        });
+        return;
+      }
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const utter = new window.SpeechSynthesisUtterance(spoken);
+        speakingPanelRef.current = true;
+        spokePanelSynthRef.current = true;
+        setIsSpeakingPanel(true);
+        utter.onend = () => {
+          spokePanelSynthRef.current = false;
+          speakingPanelRef.current = false;
+          setIsSpeakingPanel(false);
+        };
+        utter.onerror = () => {
+          spokePanelSynthRef.current = false;
+          speakingPanelRef.current = false;
+          setIsSpeakingPanel(false);
+        };
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (_) {
+      spokePanelSynthRef.current = false;
+      speakingPanelRef.current = false;
+      setIsSpeakingPanel(false);
+    }
+  };
+  React.useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = e && e.detail && typeof e.detail.readingTheme === "string" ? e.detail.readingTheme : window.__alloReadingSettings && typeof window.__alloReadingSettings.get === "function" && window.__alloReadingSettings.get()?.readingTheme || "";
+        setReadingTheme(nextTheme || "");
+      } catch (_) {
+      }
+    };
+    const onMute = () => {
+      if (isPanelGlobalMuted() && speakingPanelRef.current) stopPanelSpeech();
+    };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.status === "idle" || d.status === "stopped")) {
+        speakingPanelRef.current = false;
+        setIsSpeakingPanel(false);
+      }
+    };
+    syncReading();
+    window.addEventListener("alloflow:reading-settings-changed", syncReading);
+    window.addEventListener("alloflow:module-registry-changed", syncReading);
+    window.addEventListener("alloflow-mute-changed", onMute);
+    window.addEventListener("allo-speech-state", onSpeechState);
+    return () => {
+      window.removeEventListener("alloflow:reading-settings-changed", syncReading);
+      window.removeEventListener("alloflow:module-registry-changed", syncReading);
+      window.removeEventListener("alloflow-mute-changed", onMute);
+      window.removeEventListener("allo-speech-state", onSpeechState);
+      if (speakingPanelRef.current || spokePanelSynthRef.current) stopPanelSpeech();
+    };
+  }, []);
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("style", null, STUDENT_SAVE_ANIMATION_CSS), /* @__PURE__ */ React.createElement(
     "section",
     {
+      ref: saveSectionRef,
       "data-student-save-adventure": "true",
+      "data-help-key": "student_save_panel",
+      "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
       className: cx(styles.savePanel, "rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg"),
       "aria-labelledby": saveTitleId
     },
-    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.saveIcon, "p-2 rounded-full"), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Save, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: saveTitleId, className: cx("font-bold text-sm", styles.saveTitle) }, tr("student.save_banner_title", "Save your work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.saveText) }, tr("student.save_banner_desc", "Save a copy to your device or submit when ready.")), hasSaveableWork === false && /* @__PURE__ */ React.createElement("p", { "data-student-save-empty-hint": "true", className: cx("text-[11px] mt-1 font-medium", styles.muted) }, tr("student.save_empty_hint", "Open or complete an activity first to enable saving.")))),
-    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.saveIcon, "p-2 rounded-full"), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Save, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: saveTitleId, className: cx("font-bold text-sm", styles.saveTitle) }, tr("student.save_banner_title", "Save your work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.saveText) }, bt(tr("student.save_banner_desc", "Save a copy to your device or submit when ready."))), hasSaveableWork === false && /* @__PURE__ */ React.createElement("p", { "data-student-save-empty-hint": "true", className: cx("text-xs mt-1 font-medium", styles.muted) }, bt(tr("student.save_empty_hint", "Start or finish an activity first so you can save."))))),
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, rsReady && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-student-save-reading-settings": "true",
+        "aria-haspopup": "dialog",
+        "aria-label": tr("reading_settings.title", "Reading & Display Settings"),
+        title: tr("reading_settings.title", "Reading & Display Settings"),
+        onClick: (e) => {
+          const opts = { opener: e.currentTarget, container: saveSectionRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        className: cx("min-w-11 min-h-11 px-2.5 font-black text-xs rounded-xl transition-colors motion-reduce:transition-none inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", styles.secondary, styles.focusTeal, styles.focusOffset)
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
+    ), canSpeakPanel && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-student-save-listen": "true",
+        "aria-pressed": isSpeakingPanel,
+        "aria-label": isSpeakingPanel ? tr("common.stop", "Stop") : tr("common.listen", "Listen"),
+        title: isSpeakingPanel ? tr("common.stop", "Stop") : tr("common.listen", "Listen"),
+        onClick: togglePanelSpeech,
+        className: cx("min-w-11 min-h-11 px-2.5 font-bold text-xs rounded-xl transition-colors motion-reduce:transition-none inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", isSpeakingPanel ? styles.primaryTeal : styles.secondary, styles.focusTeal, styles.focusOffset)
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeakingPanel ? "\u23F9" : "\u{1F50A}")
+    ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -298,7 +471,7 @@ function StudentSaveAdventurePanel({
       " ",
       tr("common.submit", "Submit")
     ))
-  ), adventureAvailable && /* @__PURE__ */ React.createElement("section", { "data-student-save-adventure": "true", className: cx(styles.adventurePanel, "rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4"), "aria-labelledby": adventureTitleId }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.adventureHeader, "p-3 flex justify-between items-center") }, /* @__PURE__ */ React.createElement("div", { id: adventureTitleId, className: cx("text-sm font-bold flex items-center gap-2", styles.adventureTitle) }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16, "aria-hidden": "true" }), " ", tr("adventure.title", "Adventure")), safePoints >= rawUnlockXp && /* @__PURE__ */ React.createElement("span", { className: cx("text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1", styles.unlockedBadge), role: "status" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 10, "aria-hidden": "true" }), " ", tr("adventure.unlocked", "Unlocked"))), /* @__PURE__ */ React.createElement("div", { className: "p-4" }, safePoints < rawUnlockXp ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-3 mb-2", styles.muted) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("strong", { className: cx("block", styles.adventureTitle) }, tr("adventure.locked_status", "Adventure locked")), tr("adventure.earn", "Earn"), " ", /* @__PURE__ */ React.createElement("span", { className: cx("font-bold", styles.accentText) }, rawUnlockXp, " XP"), " ", tr("adventure.to_unlock", "to unlock"))), /* @__PURE__ */ React.createElement(
+  ), adventureAvailable && /* @__PURE__ */ React.createElement("section", { "data-student-save-adventure": "true", "data-help-key": "student_adventure_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: cx(styles.adventurePanel, "rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4"), "aria-labelledby": adventureTitleId }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.adventureHeader, "p-3 flex justify-between items-center") }, /* @__PURE__ */ React.createElement("div", { id: adventureTitleId, className: cx("text-sm font-bold flex items-center gap-2", styles.adventureTitle) }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16, "aria-hidden": "true" }), " ", tr("adventure.title", "Adventure")), safePoints >= rawUnlockXp && /* @__PURE__ */ React.createElement("span", { className: cx("text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-1", styles.unlockedBadge), role: "status" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 10, "aria-hidden": "true" }), " ", tr("adventure.unlocked", "Unlocked"))), /* @__PURE__ */ React.createElement("div", { className: "p-4" }, safePoints < rawUnlockXp ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-3 mb-2", styles.muted) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("strong", { className: cx("block", styles.adventureTitle) }, tr("adventure.locked_status", "Adventure locked")), tr("adventure.earn", "Earn"), " ", /* @__PURE__ */ React.createElement("span", { className: cx("font-bold", styles.accentText) }, rawUnlockXp, " XP"), " ", tr("adventure.to_unlock", "to unlock"))), /* @__PURE__ */ React.createElement(
     "div",
     {
       className: cx("w-full rounded-full h-2.5 overflow-hidden", styles.progressTrack),
@@ -315,7 +488,7 @@ function StudentSaveAdventurePanel({
         style: { width: `${adventureProgress}%` }
       }
     )
-  ), /* @__PURE__ */ React.createElement("div", { id: adventureProgressId, className: cx("flex items-center justify-between gap-2 text-[11px] font-mono", styles.progressLabel) }, /* @__PURE__ */ React.createElement("span", { "data-student-adventure-remaining": "true", className: "font-sans font-bold" }, tr("adventure.xp_to_go", "{remaining} XP to go ({percent}%)", { remaining: adventureRemainingXp, percent: adventurePercent })), /* @__PURE__ */ React.createElement("span", null, safePoints, " / ", rawUnlockXp, " XP"))) : offlineAdventurePlay ? /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { id: adventureProgressId, className: cx("flex items-center justify-between gap-2 text-xs font-mono", styles.progressLabel) }, /* @__PURE__ */ React.createElement("span", { "data-student-adventure-remaining": "true", className: "font-sans font-bold" }, tr("adventure.xp_to_go", "{remaining} XP to go ({percent}%)", { remaining: adventureRemainingXp, percent: adventurePercent })), /* @__PURE__ */ React.createElement("span", null, safePoints, " / ", rawUnlockXp, " XP"))) : offlineAdventurePlay ? /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -329,7 +502,7 @@ function StudentSaveAdventurePanel({
     /* @__PURE__ */ React.createElement(MapIcon, { size: 18, "aria-hidden": "true" }),
     " ",
     tr("adventure.start", "Start Adventure")
-  ) : soloAdventureAiOff ? /* @__PURE__ */ React.createElement("p", { "data-adventure-solo-ai-off": true, className: cx("text-xs leading-relaxed", styles.muted) }, soloAiNeededText) : !activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, hasSavedAdventure ? /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(
+  ) : soloAdventureAiOff ? /* @__PURE__ */ React.createElement("p", { "data-adventure-solo-ai-off": true, className: cx("text-xs leading-relaxed", styles.muted) }, bt(soloAiNeededText)) : !activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, hasSavedAdventure ? /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -369,7 +542,7 @@ function StudentSaveAdventurePanel({
     /* @__PURE__ */ React.createElement(Sparkles, { size: 18, "aria-hidden": "true" }),
     " ",
     tr("adventure.start", "Start Adventure")
-  )) : /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl text-center", styles.livePanel), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: cx("text-sm font-bold mb-1", styles.liveTitle) }, /* @__PURE__ */ React.createElement(Wifi, { size: 16, className: "inline mr-1 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), " ", tr("session.live_active", "Live session active")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.liveText) }, sessionData?.democracy?.isActive ? tr("session.vote_prompt", "Vote on the next step") : tr("session.watch_prompt", "Watch the shared adventure"))), studentStoryAllowed && /* @__PURE__ */ React.createElement(
+  )) : /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl text-center", styles.livePanel), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: cx("text-sm font-bold mb-1", styles.liveTitle) }, /* @__PURE__ */ React.createElement(Wifi, { size: 16, className: "inline mr-1 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), " ", tr("session.live_active", "Live session active")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.liveText) }, bt(sessionData?.democracy?.isActive ? tr("session.vote_prompt", "Vote on the next step") : tr("session.watch_prompt", "Watch the shared adventure")))), studentStoryAllowed && /* @__PURE__ */ React.createElement(
     "button",
     {
       ref: storyBtnRef,

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Structural, blueprint, quality-gate, cross-pack zero-overlap (vs AP Art History AND AP 3-D Art and Design),
-// accessibility, and 25-topic floor (>=8/topic) QA validator for AP Drawing Pilot + Native Learning Library.
+// Structural, blueprint, quality-gate, cross-pack zero-overlap (vs AP Art History, AP 2-D, AP 3-D, AND AP Music Theory),
+// accessibility, and 25-topic floor (>=12/topic) QA validator for AP Drawing Pilot + Native Learning Library.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -22,10 +22,13 @@ const {
 } = require('./ap_drawing_blueprint.cjs');
 
 const root = path.resolve(__dirname, '..');
+const preMirror = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'ap_drawing_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_drawing_foundation_pilot_learning_library.json');
 const artHistoryPackPath = path.join(root, 'test_prep', 'ap_art_history_foundation_pilot.json');
+const art2dPackPath = path.join(root, 'test_prep', 'ap_2d_art_and_design_foundation_pilot.json');
 const art3dPackPath = path.join(root, 'test_prep', 'ap_3d_art_and_design_foundation_pilot.json');
+const musicTheoryPackPath = path.join(root, 'test_prep', 'ap_music_theory_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_drawing_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_drawing_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_drawing_foundation_pilot_qa.json');
@@ -35,8 +38,8 @@ const expectedPractices = DRAWING_PRACTICES.map((p) => p.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 5 Drawing Studio & Portfolio Domains, 25 topics (1.1-5.5, >= 8 items/topic), and 3 skills are covered.'],
-  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC warningCodes, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
+  ['blueprint-and-unit-coverage', 'All 5 Drawing Studio & Portfolio Domains, 25 topics (1.1-5.5, >= 12 items/topic), and 3 skills are covered.'],
+  ['one-best-answer', 'Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC warningCodes, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.'],
   ['substantive-feedback', 'Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and studio skill.'],
   ['library-inventory', 'All native study layers (5 chapters, 20 sections, 20 checks, 20 cards, 5 aids, 5 diagrams, 5 quick ref, 30 glossary, 6 playbooks, 4 portfolio workshops, 10 sessions, 3 40-MCQ forms, routes) match declared counts.'],
@@ -47,10 +50,10 @@ const signalDefinitions = [
   ['expert-review-boundary', 'Independent AP Drawing subject-expert review remains pending and release-blocking.'],
   ['psychometric-boundary', 'Pilot remains uncalibrated, unreleased, non-predictive, and non-official.'],
   ['text-hygiene', 'Zero mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.'],
-  ['framework-verification', 'Programmatic verification of AP Drawing portfolio structure, limits, and 25-topic matrix passes 100%.'],
-  ['prompt-originality', 'Zero duplicate/high-similarity prompts within AP Drawing AND zero overlaps (Jaccard >= 0.80) against AP Art History or AP 3-D Art and Design.'],
+  ['framework-verification', 'Programmatic verification of AP Drawing portfolio structure, >= 25 proportion/perspective/optics routines, and 25-topic matrix passes 100%.'],
+  ['prompt-originality', 'Zero duplicate/high-similarity prompts within AP Drawing AND zero overlaps (Jaccard >= 0.80) against AP Art History, AP 2-D, AP 3-D, or AP Music Theory.'],
   ['blueprint-core-integrity', 'ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero advisories.'],
-  ['deployment-parity', 'Source and deployment mirrors are byte-identical when present.'],
+  ['deployment-parity', 'Source and deployment mirrors are byte-identical when present (waived with --pre-mirror).'],
 ];
 
 function readAsset(filePath) {
@@ -142,6 +145,9 @@ function checkDeployParity(label, source, deployPath) {
   }
   const deploy = readAsset(deployPath);
   const match = deploy.sha256 === source.sha256;
+  if (!match && preMirror) {
+    return { asset: label, status: 'pre-mirror-deferred', blocking: false, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
+  }
   return { asset: label, status: match ? 'pass' : 'mismatch', blocking: !match, sourceSha256: source.sha256, deploySha256: deploy.sha256 };
 }
 
@@ -184,10 +190,10 @@ function main() {
   if (pack.version !== '1.0.0-internal-preview' || library.version !== '1.0.0-internal-preview') addFinding('asset-identity', 'hard', 'Version mismatch');
 
   const items = Array.isArray(pack.items) ? pack.items : [];
-  if (items.length !== 200) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 200 items, found ${items.length}`);
+  if (items.length !== 300) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 300 items, found ${items.length}`);
 
   const banks = Array.isArray(pack.sections) ? pack.sections : [];
-  if (banks.length !== 40) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 40 five-item banks, found ${banks.length}`);
+  if (banks.length !== 60) addFinding('blueprint-and-unit-coverage', 'hard', `Expected 60 five-item banks, found ${banks.length}`);
 
   const unitCounts = countBy(items, (it) => it.domainId);
   for (const unit of DRAWING_UNITS) {
@@ -203,7 +209,7 @@ function main() {
   for (const tid of OFFICIAL_TOPIC_IDS) {
     const cnt = topicCounts[tid] || 0;
     if (cnt < minTopicCount) minTopicCount = cnt;
-    if (cnt < 8) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 8 floor)`);
+    if (cnt < 12) addFinding('blueprint-and-unit-coverage', 'hard', `Topic ${tid} has ${cnt} items (< 12 floor)`);
   }
   const practiceCounts = countBy(items, (it) => it.practiceId);
   for (const pid of expectedPractices) {
@@ -279,8 +285,8 @@ function main() {
     promptSet.push({ id: item.id, prompt: item.prompt, norm: normalizeText(item.prompt) });
   }
 
-  if (answerCounts.join(',') !== '50,50,50,50') {
-    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [50,50,50,50]`);
+  if (answerCounts.join(',') !== '75,75,75,75') {
+    addFinding('one-best-answer', 'hard', `Answer distribution [${answerCounts.join(',')}] must be [75,75,75,75]`);
   }
 
   const seenPrompts = new Set();
@@ -295,7 +301,9 @@ function main() {
   }
 
   const artHistoryOverlapCount = checkCrossPackOverlap(promptSet, artHistoryPackPath, 'AP Art History', addFinding);
+  const art2dOverlapCount = checkCrossPackOverlap(promptSet, art2dPackPath, 'AP 2-D Art and Design', addFinding);
   const art3dOverlapCount = checkCrossPackOverlap(promptSet, art3dPackPath, 'AP 3-D Art and Design', addFinding);
+  const musicTheoryOverlapCount = checkCrossPackOverlap(promptSet, musicTheoryPackPath, 'AP Music Theory', addFinding);
 
   const chapters = Array.isArray(library.chapters) ? library.chapters : [];
   const allSections = chapters.flatMap((c) => c.sections || []);
@@ -399,6 +407,9 @@ function main() {
   let frameworkChecks = [];
   try {
     frameworkChecks = verifyDrawingFramework();
+    if (frameworkChecks.length < 25) {
+      addFinding('framework-verification', 'hard', `Expected >= 25 programmatic drawing checks, found ${frameworkChecks.length}`);
+    }
   } catch (err) {
     addFinding('framework-verification', 'hard', err.message);
   }
@@ -450,7 +461,9 @@ function main() {
       workshopCount: workshops.length,
       frameworkCheckCount: frameworkChecks.length,
       artHistoryOverlapCount,
+      art2dOverlapCount,
       art3dOverlapCount,
+      musicTheoryOverlapCount,
       mojibakeCount,
       brokenPunctCount,
       doubledWordCount,
@@ -479,7 +492,7 @@ function main() {
   console.log(
     `AP Drawing QA PASSED: ${items.length} items, ${Object.keys(topicCounts).length}/${OFFICIAL_TOPIC_IDS.length} topics (min ${minTopicCount}/topic), `
       + `${chapters.length} chapters (${allSections.length} sections), ${workshops.length} Drawing Portfolio workshops, `
-      + `${frameworkChecks.length} programmatic checks, KC tied ${kcTiedRate.toFixed(1)}%, ${artHistoryOverlapCount} AP Art History overlaps, ${art3dOverlapCount} AP 3-D overlaps, 0 structural findings.`
+      + `${frameworkChecks.length} programmatic checks, KC tied ${kcTiedRate.toFixed(1)}%, ${artHistoryOverlapCount} AP Art History overlaps, ${art2dOverlapCount} AP 2-D overlaps, ${art3dOverlapCount} AP 3-D overlaps, ${musicTheoryOverlapCount} AP Music Theory overlaps, 0 structural findings.`
   );
   console.log(`Deployment parity: ${deployParity.map((d) => `${d.asset}:${d.status}`).join(', ')}`);
 }

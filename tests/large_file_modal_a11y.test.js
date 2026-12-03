@@ -46,7 +46,7 @@ describe('Large-file transcription modal accessibility', () => {
     expect(source).toContain('aria-disabled={isProcessing}');
     expect(source).toContain('aria-busy={isProcessing}');
     expect(source).toContain("aria-label={t?.('common.close') || 'Close'}");
-    expect(source.match(/type="button"/g)).toHaveLength(3);
+    expect(source.match(/type="button"/g)).toHaveLength(5);
     expect(source.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(3);
     expect(source).toContain('min-w-11 min-h-11');
     expect(source.match(/focus-visible:ring-2/g)?.length).toBeGreaterThanOrEqual(3);

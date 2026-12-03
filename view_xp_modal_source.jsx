@@ -27,6 +27,28 @@ const _XP_MODAL_A11Y_CSS = `
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
 }
+.theme-dark [data-xp-modal="true"] .xp-trophy-icon {
+  color: #1e1b4b !important;
+}
+.theme-contrast [data-xp-modal="true"] .xp-level-pill {
+  border-bottom-width: 1px !important;
+}
+.theme-contrast [data-xp-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+[data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) {
+  background: var(--allo-rt-bg, #ffffff) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  font-family: var(--allo-font-family, inherit);
+  line-height: var(--allo-line-height, inherit);
+  letter-spacing: var(--allo-letter-spacing, inherit);
+}
+[data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50 {
+  background: var(--allo-rt-surface, var(--allo-rt-bg, #f8fafc)) !important;
+  color: var(--allo-rt-fg, #0f172a) !important;
+  border-color: var(--allo-rt-border, #cbd5e1) !important;
+}
 @media (forced-colors: active) {
   [data-xp-modal="true"] .allo-docsuite {
     border: 1px solid CanvasText !important;
@@ -79,7 +101,84 @@ function XPModal({
   const backdropMouseDownRef = React.useRef(false);
   const closeHandlerRef = React.useRef(handleSetShowXPModalToFalse);
   closeHandlerRef.current = handleSetShowXPModalToFalse;
-  const safeClose = () => { if (typeof closeHandlerRef.current === 'function') closeHandlerRef.current(); };
+  const xpMountedRef = React.useRef(true);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = str => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isXpGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopXpSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (xpMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const safeClose = () => { stopXpSpeech(); if (typeof closeHandlerRef.current === 'function') closeHandlerRef.current(); };
+  React.useEffect(() => {
+    xpMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isXpGlobalMuted()) stopXpSpeech(); };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (xpMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      xpMountedRef.current = false;
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopXpSpeech();
+    };
+  }, [stopXpSpeech]);
+  const openXpReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const canOpenXpReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   const progressPercent = Math.max(0, Math.min(100, Math.round(Number(globalProgress) || 0)));
   const historyEntries = Array.isArray(pointHistory) ? pointHistory.filter(entry => entry && typeof entry === 'object') : [];
   const xpText = (key, fallback) => { const v = typeof t === 'function' ? t(key) : ''; return v && v !== key ? v : fallback; };
@@ -112,7 +211,7 @@ function XPModal({
     while (branch && branch.parentElement && branch !== document.body) {
       const parent = branch.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (sibling === branch || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (sibling === branch || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         isolatedSiblings.push({
           el: sibling,
           hadInert: sibling.hasAttribute('inert'),
@@ -151,6 +250,7 @@ function XPModal({
     });
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
@@ -195,25 +295,66 @@ function XPModal({
     };
   }, []);
 
+  const toggleXpSpeech = () => {
+    if (speakingRef.current) { stopXpSpeech(); return; }
+    if (isXpGlobalMuted()) return;
+    // Concise level & progress readout only — avoids reading raw activity history timestamps aloud.
+    const nextLvl = (Number(globalLevel) || 0) + 1;
+    const text = [
+      xpText('learner.level', 'Level') + ' ' + String(Number(globalLevel) || 0) + '.',
+      xpText('student_dashboard.total_xp', 'Total XP') + ': ' + String(Number(globalPoints) || 0) + '.',
+      xpText('common.progress', 'Progress') + ': ' + String(progressPercent) + '%.',
+      remainingXP > 0 ? xpText('modals.xp_to_next_level', '{xp} XP to Level {level}').replace('{xp}', String(remainingXP)).replace('{level}', String(nextLvl)) + '.' : '',
+    ].filter(Boolean).join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (xpMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (xpMountedRef.current) setIsSpeaking(false);
+  };
+
   return (
     <div
       data-xp-modal="true"
       className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
-      onMouseDown={(e) => { backdropMouseDownRef.current = e.target === e.currentTarget; }}
-      onClick={(e) => { const shouldClose = backdropMouseDownRef.current && e.target === e.currentTarget; backdropMouseDownRef.current = false; if (shouldClose) safeClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropMouseDownRef.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const shouldClose = backdropMouseDownRef.current && e.target === e.currentTarget; backdropMouseDownRef.current = false; if (shouldClose) safeClose(); }}
       role="presentation"
     >
-      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="xp-modal-title">
+      <div ref={dialogRef} tabIndex={-1} data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="xp-modal-title" aria-describedby="xp-modal-subtitle">
         <button type="button" onClick={safeClose} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" aria-label={t?.('common.close') || 'Close'}><X size={16} aria-hidden="true"/></button>
-        <div className="text-center mb-6 relative">
+        <div className="text-center mb-4 relative">
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-900 shadow-lg relative">
-            <Trophy size={40} className="text-indigo-900 fill-current" aria-hidden="true" />
-            <div className="absolute -bottom-2 bg-indigo-900 text-yellow-400 text-xs font-black px-2 py-1 rounded-full border border-white">
+            <Trophy size={40} className="xp-trophy-icon text-indigo-900 fill-current" style={{ color: '#1e1b4b' }} aria-hidden="true" />
+            <div className="xp-level-pill absolute -bottom-2 bg-indigo-900 text-yellow-400 text-xs font-black px-2 py-1 rounded-full border border-white">
               {t('student_dashboard.level_abbr')} {globalLevel}
             </div>
           </div>
           <h2 id="xp-modal-title" className="text-2xl font-black text-indigo-900 uppercase tracking-tight" data-help-key="xp_modal_summary">{t('student_dashboard.level_progress')}</h2>
-          <p className="text-slate-600 font-bold text-sm">{t('student_dashboard.total_xp')}: <span className="text-green-700">{globalPoints}</span></p>
+          <p id="xp-modal-subtitle" className="text-slate-600 font-bold text-sm">{bt(xpText('student_dashboard.total_xp', t('student_dashboard.total_xp')))}: <span className="text-green-700">{globalPoints}</span></p>
+          <div className="mt-2 flex items-center justify-center gap-1.5">
+            {canOpenXpReadingSettings && (
+              <button type="button" data-xp-reading-settings="true" data-help-key="xp_modal_reading_settings" aria-haspopup="dialog" onClick={openXpReadingSettings} aria-label={xpText('reading_settings.title', 'Reading settings')} title={xpText('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600">Aa</button>
+            )}
+            <button type="button" data-xp-listen="true" data-help-key="xp_modal_listen" aria-pressed={isSpeaking} onClick={toggleXpSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? xpText('common.stop', 'Stop') : xpText('common.listen', 'Listen')}</button>
+          </div>
         </div>
         <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-400 shadow-inner">
           <div className="flex justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
@@ -225,10 +366,10 @@ function XPModal({
               className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all duration-1000 ease-out relative motion-reduce:transition-none"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite] motion-reduce:animate-none" aria-hidden="true"></div>
+              <div className="absolute inset-0 w-full h-full animate-[shimmer_2s_infinite] motion-reduce:animate-none" style={{ background: 'rgba(255,255,255,0.2)' }} aria-hidden="true"></div>
             </div>
           </div>
-          <div className="flex justify-between text-[11px] font-mono font-bold text-slate-600 mt-1.5">
+          <div className="flex justify-between text-xs font-mono font-bold text-slate-600 mt-1.5">
             <span>{currentLevelXP} {t('common.xp')}</span>
             <span>{globalXPNext} {t('common.xp')} · {t('learner.level')} {(Number(globalLevel) || 0) + 1}</span>
           </div>
@@ -245,7 +386,7 @@ function XPModal({
           {activityBreakdown.length >= 2 && (
             <div data-xp-activity-summary className="mb-3 flex flex-wrap gap-1.5">
               {activityBreakdown.map(([label, pts]) => (
-                <span key={label} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-green-700">
+                <span key={label} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-green-700">
                   <span className="truncate max-w-[11rem]">{label}</span>
                   <span>+{pts} XP</span>
                 </span>
@@ -262,7 +403,7 @@ function XPModal({
                 <li key={entry.id ?? idx} className="flex justify-between items-center text-sm p-2 rounded hover:bg-slate-50 transition-colors motion-reduce:transition-none border-b border-slate-50 last:border-0">
                   <div className="flex flex-col">
                     <span className="font-bold text-slate-700 truncate max-w-[200px]" title={entry.activity}>{entry.activity}</span>
-                    {timeLabel ? <span className="text-[11px] text-slate-600">{timeLabel}</span> : null}
+                    {timeLabel ? <span className="text-xs text-slate-600">{timeLabel}</span> : null}
                   </div>
                   <span className="font-black text-green-700">+{Number(entry.points) || 0} XP</span>
                 </li>

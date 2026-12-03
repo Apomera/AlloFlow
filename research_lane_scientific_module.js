@@ -17,6 +17,24 @@ function _alloE2T(key, fallback, params) {
   }
   return out;
 }
+function tr(tFn, key, fallback, params) {
+  var fn = typeof tFn === "function" ? tFn : (typeof _alloE2PropT === "function" ? _alloE2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 (function initResearchLaneScientific(retriesLeft) {
   "use strict";
   window.AlloModules = window.AlloModules || {};
@@ -47,7 +65,7 @@ function _alloE2T(key, fallback, params) {
     if (document.getElementById("rls-a11y-css")) return;
     var st = document.createElement("style");
     st.id = "rls-a11y-css";
-    st.textContent = '[data-research-lane="scientific"] button,[data-research-lane="scientific"] [role="button"],[data-research-lane="scientific"] [role="tab"],[data-research-lane="scientific"] summary,[data-research-lane="scientific"] a,[data-research-lane="scientific"] input,[data-research-lane="scientific"] select,[data-research-lane="scientific"] textarea{touch-action:manipulation;}[data-research-lane="scientific"] button:focus-visible,[data-research-lane="scientific"] [role="button"]:focus-visible,[data-research-lane="scientific"] [role="tab"]:focus-visible,[data-research-lane="scientific"] summary:focus-visible,[data-research-lane="scientific"] a:focus-visible,[data-research-lane="scientific"] input:focus-visible,[data-research-lane="scientific"] select:focus-visible,[data-research-lane="scientific"] textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){[data-research-lane="scientific"] button:focus-visible,[data-research-lane="scientific"] [role="button"]:focus-visible,[data-research-lane="scientific"] [role="tab"]:focus-visible,[data-research-lane="scientific"] summary:focus-visible,[data-research-lane="scientific"] a:focus-visible,[data-research-lane="scientific"] input:focus-visible,[data-research-lane="scientific"] select:focus-visible,[data-research-lane="scientific"] textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-research-lane="scientific"] *,[data-research-lane="scientific"] *::before,[data-research-lane="scientific"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    st.textContent = '[data-research-lane="scientific"] button,[data-research-lane="scientific"] [role="button"],[data-research-lane="scientific"] [role="tab"],[data-research-lane="scientific"] summary,[data-research-lane="scientific"] a,[data-research-lane="scientific"] input,[data-research-lane="scientific"] select,[data-research-lane="scientific"] textarea{touch-action:manipulation;}[data-research-lane="scientific"] button:focus-visible,[data-research-lane="scientific"] [role="button"]:focus-visible,[data-research-lane="scientific"] [role="tab"]:focus-visible,[data-research-lane="scientific"] summary:focus-visible,[data-research-lane="scientific"] a:focus-visible,[data-research-lane="scientific"] input:focus-visible,[data-research-lane="scientific"] select:focus-visible,[data-research-lane="scientific"] textarea:focus-visible,[data-research-lane="scientific"] [tabindex="0"]:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}[data-research-lane="scientific"] summary{min-height:44px;display:flex;align-items:center;gap:6px;}.theme-dark [data-research-lane="scientific"] .rls-card{background:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}.theme-dark [data-research-lane="scientific"] .rls-surface-muted{background:#0f172a !important;border-color:#475569 !important;color:#e2e8f0 !important;}.theme-dark [data-research-lane="scientific"] .rls-input{background:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}.theme-dark [data-research-lane="scientific"] .rls-badge-warn{background:#451a03 !important;border-color:#f59e0b !important;color:#fef3c7 !important;}.theme-dark [data-research-lane="scientific"] .rls-badge-ai{background:#2e1065 !important;border-color:#a78bfa !important;color:#ede9fe !important;}.theme-dark [data-research-lane="scientific"] .rls-modal-panel{background:#1e293b !important;color:#f8fafc !important;border:1px solid #64748b !important;}.theme-dark [data-research-lane="scientific"] h3,.theme-dark [data-research-lane="scientific"] h4,.theme-dark [data-research-lane="scientific"] label,.theme-dark [data-research-lane="scientific"] strong,.theme-dark [data-research-lane="scientific"] td,.theme-dark [data-research-lane="scientific"] th{color:#f1f5f9 !important;}.theme-dark [data-research-lane="scientific"] p,.theme-dark [data-research-lane="scientific"] li,.theme-dark [data-research-lane="scientific"] summary,.theme-dark [data-research-lane="scientific"] output,.theme-dark [data-research-lane="scientific"] legend{color:#cbd5e1 !important;}.theme-contrast [data-research-lane="scientific"] .rls-card,.theme-contrast [data-research-lane="scientific"] .rls-surface-muted,.theme-contrast [data-research-lane="scientific"] .rls-modal-panel,.theme-contrast [data-research-lane="scientific"] .rls-badge-warn,.theme-contrast [data-research-lane="scientific"] .rls-badge-ai{background:#000000 !important;color:#ffffff !important;border:2px solid #ffffff !important;}.theme-contrast [data-research-lane="scientific"] .rls-input{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;}.theme-contrast [data-research-lane="scientific"] h3,.theme-contrast [data-research-lane="scientific"] h4,.theme-contrast [data-research-lane="scientific"] p,.theme-contrast [data-research-lane="scientific"] li,.theme-contrast [data-research-lane="scientific"] label,.theme-contrast [data-research-lane="scientific"] summary,.theme-contrast [data-research-lane="scientific"] output,.theme-contrast [data-research-lane="scientific"] strong,.theme-contrast [data-research-lane="scientific"] legend,.theme-contrast [data-research-lane="scientific"] td,.theme-contrast [data-research-lane="scientific"] th{color:#ffffff !important;}@media (forced-colors: active){[data-research-lane="scientific"] button:focus-visible,[data-research-lane="scientific"] [role="button"]:focus-visible,[data-research-lane="scientific"] [role="tab"]:focus-visible,[data-research-lane="scientific"] summary:focus-visible,[data-research-lane="scientific"] a:focus-visible,[data-research-lane="scientific"] input:focus-visible,[data-research-lane="scientific"] select:focus-visible,[data-research-lane="scientific"] textarea:focus-visible,[data-research-lane="scientific"] [tabindex="0"]:focus-visible{outline:2px solid Highlight;outline-offset:2px;}[data-research-lane="scientific"] [role="tab"][aria-selected="true"],[data-research-lane="scientific"] button[aria-pressed="true"],[data-research-lane="scientific"] button[aria-current="step"]{border:2px solid Highlight !important;forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;}[data-research-lane="scientific"] [role="progressbar"]{border:1px solid CanvasText;}}@media (prefers-reduced-motion: reduce){[data-research-lane="scientific"] *,[data-research-lane="scientific"] *::before,[data-research-lane="scientific"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
     document.head.appendChild(st);
   }
   _ensureRlsA11yCss();
@@ -56,7 +74,8 @@ function _alloE2T(key, fallback, params) {
   var useMemo = React.useMemo;
   var useRef = React.useRef;
   var useCallback = React.useCallback;
-  var useFocusTrap = window.__alloHooks && window.__alloHooks.useFocusTrap || function() {
+  var hasHostFocusTrap = !!(window.__alloHooks && typeof window.__alloHooks.useFocusTrap === "function");
+  var useFocusTrap = hasHostFocusTrap ? window.__alloHooks.useFocusTrap : function() {
   };
   function announce(msg, priority) {
     try {
@@ -74,8 +93,312 @@ function _alloE2T(key, fallback, params) {
   var tokenJaccard = H.tokenJaccard || function() {
     return 0;
   };
-  var MECHANISM_VERBS = H.MECHANISM_VERBS || [];
+  var DEFAULT_MECHANISM_VERBS = [
+    "causes",
+    "cause",
+    "makes",
+    "make",
+    "creates",
+    "create",
+    "produces",
+    "produce",
+    "carries",
+    "carry",
+    "moves",
+    "move",
+    "increases",
+    "increase",
+    "decreases",
+    "decrease",
+    "changes",
+    "change",
+    "blocks",
+    "block",
+    "absorbs",
+    "absorb",
+    "transfers",
+    "transfer",
+    "depends",
+    "depend",
+    "affects",
+    "affect",
+    "converts",
+    "convert",
+    "prevents",
+    "prevent",
+    "triggers",
+    "trigger",
+    "conducts",
+    "conduct",
+    "radiates",
+    "radiate",
+    "pushes",
+    "push",
+    "pulls",
+    "pull",
+    "drives",
+    "drive",
+    "reduces",
+    "reduce",
+    "raises",
+    "raise",
+    "lowers",
+    "lower"
+  ];
+  var MECHANISM_VERBS = Array.isArray(H.MECHANISM_VERBS) && H.MECHANISM_VERBS.length ? H.MECHANISM_VERBS : DEFAULT_MECHANISM_VERBS;
   var PERSPECTIVE_MARKERS_RE = H.PERSPECTIVE_MARKERS_RE || /\b(could|might|someone|alternatively)\b/i;
+  function _fmtTime(ts) {
+    var n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return "\u2014";
+    try {
+      return new Date(n).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch (_) {
+      return "\u2014";
+    }
+  }
+  function _extractContentTokens(text) {
+    var stop = H.SHARED_STOP_WORDS || /* @__PURE__ */ new Set();
+    var out = /* @__PURE__ */ new Set();
+    normalizeForCompare(text || "").split(/\W+/).forEach(function(w) {
+      if (w.length > 3 && !stop.has(w)) out.add(w);
+    });
+    return out;
+  }
+  function _findMechanismVerb(text) {
+    var lower = normalizeForCompare(text || "");
+    for (var i = 0; i < MECHANISM_VERBS.length; i++) {
+      var v = MECHANISM_VERBS[i];
+      if (typeof v === "string" && v && new RegExp("\\b" + _escapeRegExp(v) + "\\b").test(lower)) return v;
+    }
+    return "";
+  }
+  function _diffModelSnapshots(prevText, nextText) {
+    var prevSet = _extractContentTokens(prevText || "");
+    var nextSet = _extractContentTokens(nextText || "");
+    var added = [];
+    var removed = [];
+    nextSet.forEach(function(tok) {
+      if (!prevSet.has(tok)) added.push(tok);
+    });
+    prevSet.forEach(function(tok) {
+      if (!nextSet.has(tok)) removed.push(tok);
+    });
+    return { added: added.slice(0, 8), removed: removed.slice(0, 8), jaccard: tokenJaccard(prevText || "", nextText || "") };
+  }
+  function _extractNumericSummary(cards) {
+    var vals = [];
+    var re = /(^|[\s(,:])(-?\d+(?:\.\d+)?)\s*(°[CF]|%|mm|cm|m|km|mg|g|kg|mL|L|ms|s|min|hr|Hz|V|A|W|N|Pa|J|K)?\b/g;
+    (Array.isArray(cards) ? cards : []).forEach(function(c) {
+      if (!c || typeof c.text !== "string") return;
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(c.text)) !== null) {
+        var num = Number(m[2]);
+        if (Number.isFinite(num)) vals.push({ value: num, unit: m[3] || "" });
+      }
+    });
+    if (vals.length < 2) return null;
+    var nums = vals.map(function(v) {
+      return v.value;
+    });
+    var min = Math.min.apply(null, nums);
+    var max = Math.max.apply(null, nums);
+    var sum = nums.reduce(function(acc, n) {
+      return acc + n;
+    }, 0);
+    var mean = sum / nums.length;
+    var units = Array.from(new Set(vals.map(function(v) {
+      return v.unit;
+    }).filter(Boolean)));
+    return {
+      count: nums.length,
+      min: Number(min.toFixed(2)),
+      max: Number(max.toFixed(2)),
+      mean: Number(mean.toFixed(2)),
+      range: Number((max - min).toFixed(2)),
+      units
+    };
+  }
+  var WONDERING_STARTERS = {
+    k2: [
+      "I wonder why ___ happens when ___?",
+      "What happens if we change ___?",
+      "How does ___ move or change?"
+    ],
+    "3_5": [
+      "I wonder whether ___ increases or decreases when ___ changes?",
+      "What happens to ___ if we keep ___ the same and vary ___?",
+      "Why did ___ happen faster/slower than ___?"
+    ],
+    default: [
+      "I wonder whether ___ changes more when ___ is varied than when ___ stays constant?",
+      "How does the mechanism of ___ affect ___ under different conditions?",
+      "Could an unmeasured factor like ___ explain why ___ varied across trials?",
+      "Does the relationship between ___ and ___ hold if we replicate it with ___?"
+    ]
+  };
+  var MODEL_STARTERS = {
+    k2: [
+      "I think ___ makes ___ happen because ___.",
+      "When ___ changes, it pushes/pulls ___ so ___."
+    ],
+    default: [
+      "I think [entity A] transfers/carries [energy or matter] to [entity B], which causes [outcome] to increase/decrease when [condition].",
+      "In my model, [factor A] depends on [factor B] because [mechanism], though [factor C] might block or alter this effect."
+    ]
+  };
+  var STEELMAN_STARTERS = [
+    "Someone could reasonably read this evidence as showing ___ rather than ___, because ___.",
+    "On the other hand, the variation we observed might happen because of ___, and our current trials do not separate these.",
+    "Alternatively, a skeptic could argue that ___ explains our observations without needing ___."
+  ];
+  var METHOD_DESIGN_PROMPTS = {
+    controlled: [
+      { key: "field1", label: _alloE2T("scientific.design.controlled_f1", "Independent variable (what you change)"), placeholder: _alloE2T("scientific.design.controlled_p1", "e.g., wire thickness (3 levels)") },
+      { key: "field2", label: _alloE2T("scientific.design.controlled_f2", "Dependent variable (what you measure)"), placeholder: _alloE2T("scientific.design.controlled_p2", "e.g., base temperature after 5 min (\xB0C)") },
+      { key: "field3", label: _alloE2T("scientific.design.controlled_f3", "Constants held steady"), placeholder: _alloE2T("scientific.design.controlled_p3", "e.g., wire material, length, bulb voltage") }
+    ],
+    observational: [
+      { key: "field1", label: _alloE2T("scientific.design.obs_f1", "What you will observe & record"), placeholder: _alloE2T("scientific.design.obs_p1", "e.g., pollinator visits per flower species") },
+      { key: "field2", label: _alloE2T("scientific.design.obs_f2", "Sampling schedule / conditions"), placeholder: _alloE2T("scientific.design.obs_p2", "e.g., 10 min intervals at 9am, 12pm, 3pm") },
+      { key: "field3", label: _alloE2T("scientific.design.obs_f3", "Confounders you cannot control"), placeholder: _alloE2T("scientific.design.obs_p3", "e.g., wind speed, passing clouds, ambient temp") }
+    ],
+    simulation: [
+      { key: "field1", label: _alloE2T("scientific.design.sim_f1", "Parameters you will vary"), placeholder: _alloE2T("scientific.design.sim_p1", "e.g., initial velocity, drag coefficient") },
+      { key: "field2", label: _alloE2T("scientific.design.sim_f2", "Key model assumptions"), placeholder: _alloE2T("scientific.design.sim_p2", "e.g., uniform density, frictionless surface") },
+      { key: "field3", label: _alloE2T("scientific.design.sim_f3", "Reality gap to watch for"), placeholder: _alloE2T("scientific.design.sim_p3", "e.g., turbulence or heat loss not in the sim") }
+    ],
+    secondary_data: [
+      { key: "field1", label: _alloE2T("scientific.design.sec_f1", "Dataset source & original purpose"), placeholder: _alloE2T("scientific.design.sec_p1", "e.g., NOAA buoy archive (2015-2025)") },
+      { key: "field2", label: _alloE2T("scientific.design.sec_f2", "Variables you will compare"), placeholder: _alloE2T("scientific.design.sec_p2", "e.g., surface temp vs. dissolved oxygen") },
+      { key: "field3", label: _alloE2T("scientific.design.sec_f3", "Missing variables or sampling bias"), placeholder: _alloE2T("scientific.design.sec_p3", "e.g., winter months have sensor gaps") }
+    ],
+    comparative: [
+      { key: "field1", label: _alloE2T("scientific.design.comp_f1", "Cases compared (2-4 cases)"), placeholder: _alloE2T("scientific.design.comp_p1", "e.g., shaded stream vs. open meadow stream") },
+      { key: "field2", label: _alloE2T("scientific.design.comp_f2", "Key difference across cases"), placeholder: _alloE2T("scientific.design.comp_p2", "e.g., canopy cover percentage") },
+      { key: "field3", label: _alloE2T("scientific.design.comp_f3", "Shared context & remaining differences"), placeholder: _alloE2T("scientific.design.comp_p3", "e.g., same watershed, different runoff") }
+    ],
+    replicate: [
+      { key: "field1", label: _alloE2T("scientific.design.rep_f1", "Original finding / study you are replicating"), placeholder: _alloE2T("scientific.design.rep_p1", "e.g., Class team 2 or published protocol") },
+      { key: "field2", label: _alloE2T("scientific.design.rep_f2", "Exact steps matched faithfully"), placeholder: _alloE2T("scientific.design.rep_p2", "e.g., same concentration, timing, sensor") },
+      { key: "field3", label: _alloE2T("scientific.design.rep_f3", "What could differ in your run"), placeholder: _alloE2T("scientific.design.rep_p3", "e.g., room humidity or instrument calibration") }
+    ],
+    measurement_design: [
+      { key: "field1", label: _alloE2T("scientific.design.meas_f1", "Property you need to measure"), placeholder: _alloE2T("scientific.design.meas_p1", "e.g., soil moisture retention") },
+      { key: "field2", label: _alloE2T("scientific.design.meas_f2", "Instrument / calibration check"), placeholder: _alloE2T("scientific.design.meas_p2", "e.g., test against known dry & saturated samples") },
+      { key: "field3", label: _alloE2T("scientific.design.meas_f3", "Sources of measurement error"), placeholder: _alloE2T("scientific.design.meas_p3", "e.g., probe depth or reading drift") }
+    ],
+    mixed: [
+      { key: "field1", label: _alloE2T("scientific.design.mix_f1", "Primary method + what it answers"), placeholder: _alloE2T("scientific.design.mix_p1", "e.g., structured observation to map patterns") },
+      { key: "field2", label: _alloE2T("scientific.design.mix_f2", "Secondary method + what it adds"), placeholder: _alloE2T("scientific.design.mix_p2", "e.g., controlled follow-up to test mechanism") },
+      { key: "field3", label: _alloE2T("scientific.design.mix_f3", "How the two evidence streams connect"), placeholder: _alloE2T("scientific.design.mix_p3", "e.g., observations set the levels to test") }
+    ]
+  };
+  var SCIENTIFIC_GLOSSARY = [
+    { term: _alloE2T("scientific.glossary.model_term", "Model"), def: _alloE2T("scientific.glossary.model_def", "A testable explanation naming the parts of a system and how they interact \u2014 expected to change as new evidence arrives.") },
+    { term: _alloE2T("scientific.glossary.mech_term", "Mechanism"), def: _alloE2T("scientific.glossary.mech_def", "HOW or WHY one thing affects another (e.g., conducts, blocks, transfers, absorbs), not just that two things happen together.") },
+    { term: _alloE2T("scientific.glossary.disc_term", "Disconfirmer"), def: _alloE2T("scientific.glossary.disc_def", "Specific evidence that, if observed, would prove your current reading wrong or incomplete.") },
+    { term: _alloE2T("scientific.glossary.steel_term", "Steelman"), def: _alloE2T("scientific.glossary.steel_def", "The strongest, fairest version of an opposing reading of the exact same evidence \u2014 never a weak caricature.") },
+    { term: _alloE2T("scientific.glossary.over_term", "Overreach"), def: _alloE2T("scientific.glossary.over_def", "A claim that goes further than your sample size, controls, or method can honestly justify.") }
+  ];
+  var ERROR_ANALYSIS_ITEMS = [
+    { key: "sample_size", label: _alloE2T("scientific.err.sample_size", "Sample size / trial count limits how general my claim can be") },
+    { key: "measurement_precision", label: _alloE2T("scientific.err.precision", "Measurement noise or instrument precision could affect small differences") },
+    { key: "uncontrolled_factors", label: _alloE2T("scientific.err.uncontrolled", "At least one uncontrolled variable or confounder remains open") },
+    { key: "alternative_open", label: _alloE2T("scientific.err.alternative", "An alternative reading still fits part of the evidence") }
+  ];
+  function _buildScientificNotebookMarkdown(journal) {
+    var j = journal && typeof journal === "object" ? journal : {};
+    var lines = ["# Scientific Inquiry Lab Notebook", ""];
+    lines.push("**Phenomenon:** " + (j.questionTitle || "(not yet titled)"));
+    lines.push("**Developmental Level:** " + (j.devLevel || "6_8"));
+    lines.push("**Loop-Backs Completed:** " + (Array.isArray(j.loopBacks) ? j.loopBacks.length : 0));
+    lines.push("");
+    var wonderings = Array.isArray(j.wonderings) ? j.wonderings.filter(Boolean) : [];
+    lines.push("## 1. Notice & Wonder (" + wonderings.length + ")");
+    if (wonderings.length) {
+      wonderings.forEach(function(w, i) {
+        lines.push(i + 1 + ". " + (w.text || "[voice note " + (w.durationS || "?") + "s]"));
+      });
+    } else {
+      lines.push("_No wonderings logged yet._");
+    }
+    lines.push("");
+    var snaps = Array.isArray(j.modelSnapshots) ? j.modelSnapshots.filter(Boolean) : [];
+    lines.push("## 2. Model Trajectory (" + snaps.length + " version" + (snaps.length === 1 ? "" : "s") + ")");
+    if (snaps.length) {
+      snaps.forEach(function(s, i) {
+        lines.push("### v" + (s.v || i + 1) + " (confidence: " + (s.confidence || "unstated") + ")");
+        lines.push(s.text || "");
+        if (s.knownUnknowns) lines.push("- **Known unknowns:** " + s.knownUnknowns);
+        if (s.loopBackOrigin && s.loopBackOrigin.fromStage) lines.push("- **Revised after loop-back from:** " + s.loopBackOrigin.fromStage);
+        lines.push("");
+      });
+    } else {
+      lines.push("_No model snapshots saved yet._");
+      lines.push("");
+    }
+    var plan = j.stageNotes && j.stageNotes.plan || {};
+    lines.push("## 3. Plan an Approach");
+    lines.push("- **Method:** " + (plan.method || "(not chosen)"));
+    if (plan.text) lines.push("- **Why it fits:** " + plan.text);
+    if (plan.cantTell) lines.push("- **What this method cannot tell me:** " + plan.cantTell);
+    if (plan.designCheck && typeof plan.designCheck === "object") {
+      var prompts = METHOD_DESIGN_PROMPTS[plan.method] || [];
+      prompts.forEach(function(p) {
+        if (plan.designCheck[p.key]) lines.push("- **" + p.label + ":** " + plan.designCheck[p.key]);
+      });
+    }
+    lines.push("");
+    var evidence = (Array.isArray(j.evidenceCards) ? j.evidenceCards : []).filter(function(c) {
+      return c && typeof c === "object" && c.tag !== "wondering";
+    });
+    var surprises = evidence.filter(function(c) {
+      return c.tag === "surprise";
+    });
+    lines.push("## 4. Gather Evidence (" + evidence.length + " cards; " + surprises.length + " unexpected)");
+    if (evidence.length) {
+      evidence.forEach(function(c, i) {
+        lines.push(i + 1 + ". [" + (c.tag === "surprise" ? "UNEXPECTED" : "expected") + "] " + (c.text || ""));
+      });
+    } else {
+      lines.push("_No evidence cards logged yet._");
+    }
+    lines.push("");
+    var interp = j.stageNotes && j.stageNotes.interpret_argue || {};
+    lines.push("## 5. Interpret & Argue");
+    if (interp.text) lines.push("- **My reading:** " + interp.text);
+    if (interp.steelmanText) lines.push("- **Opposing steelman:** " + interp.steelmanText);
+    if (Array.isArray(interp.studentSideAssumptionsRequired) && interp.studentSideAssumptionsRequired.length) {
+      lines.push("- **Assumptions required:** " + interp.studentSideAssumptionsRequired.join("; "));
+    }
+    if (Array.isArray(interp.studentSideDisconfirmers) && interp.studentSideDisconfirmers.length) {
+      lines.push("- **Disconfirmers:** " + interp.studentSideDisconfirmers.join("; "));
+    }
+    if (interp.comparisonText) lines.push("- **Comparison of readings:** " + interp.comparisonText);
+    lines.push("");
+    var claims = Array.isArray(j.claims) ? j.claims.filter(Boolean) : [];
+    var rev = j.stageNotes && j.stageNotes.revise_share || {};
+    lines.push("## 6. Revise & Share (" + claims.length + " claims)");
+    if (rev.revisionReflection) lines.push("- **What changed in my thinking:** " + rev.revisionReflection);
+    if (claims.length) {
+      claims.forEach(function(c, i) {
+        lines.push(i + 1 + ". [" + (c.label || "unlabeled") + (c.staleLabel ? " \u2014 STALE" : "") + "] " + (c.text || ""));
+      });
+    } else {
+      lines.push("_No claims written yet._");
+    }
+    lines.push("");
+    var loops = Array.isArray(j.loopBacks) ? j.loopBacks.filter(Boolean) : [];
+    if (loops.length) {
+      lines.push("## Loop-Back Log");
+      loops.forEach(function(lb, i) {
+        lines.push(i + 1 + ". " + (lb.fromStage || "?") + " -> " + (lb.toStage || "?") + " (" + (lb.whyChipId || "other") + (lb.why ? ": " + lb.why : "") + ")");
+      });
+      lines.push("");
+    }
+    return lines.join("\n");
+  }
   var STAGES = [
     {
       key: "notice_wonder",
@@ -416,9 +739,15 @@ function _alloE2T(key, fallback, params) {
     var note = (journal.stageNotes || {}).interpret_argue || {};
     var ownReading = (typeof note.text === "string" ? note.text : "").trim();
     var ownSteelman = (typeof note.steelmanText === "string" ? note.steelmanText : "").trim();
-    var ownAssumps = Array.isArray(note.studentSideAssumptionsRequired) ? note.studentSideAssumptionsRequired : [];
-    var ownDiscs = Array.isArray(note.studentSideDisconfirmers) ? note.studentSideDisconfirmers : [];
-    if (_hasSciCrisis([journal.questionTitle || "", ownReading, ownSteelman].join("\n"))) {
+    var ownAssumps = Array.isArray(note.studentSideAssumptionsRequired) ? note.studentSideAssumptionsRequired.filter(Boolean) : [];
+    var ownDiscs = Array.isArray(note.studentSideDisconfirmers) ? note.studentSideDisconfirmers.filter(Boolean) : [];
+    var evidence = (Array.isArray(journal.evidenceCards) ? journal.evidenceCards : []).filter(function(c) {
+      return c && typeof c === "object" && c.tag !== "wondering";
+    });
+    var crisisCorpus = [journal.questionTitle || "", ownReading, ownSteelman].concat(ownAssumps.map(String)).concat(ownDiscs.map(String)).concat(evidence.map(function(c) {
+      return c.text || "";
+    })).join("\n");
+    if (_hasSciCrisis(crisisCorpus)) {
       return {
         ok: false,
         reason: "It sounds like you may be going through a difficult time. Please talk to a trusted adult, school counselor, or call/text 988 (US) for free, confidential support.",
@@ -470,9 +799,6 @@ function _alloE2T(key, fallback, params) {
         bypass_signals: ["too_few_own_disconfirmers"]
       };
     }
-    var evidence = (Array.isArray(journal.evidenceCards) ? journal.evidenceCards : []).filter(function(c) {
-      return c && typeof c === "object" && c.tag !== "wondering";
-    });
     if (evidence.length < 2) {
       return { ok: false, reason: "Log at least 2 evidence cards before interpreting.", bypass_signals: ["too_few_evidence"] };
     }
@@ -499,9 +825,13 @@ function _alloE2T(key, fallback, params) {
       return s && typeof s === "object";
     }) : [];
     var latestSnap = snaps.length ? normalizeForCompare(snaps[snaps.length - 1].text || "") : "";
-    if (_hasSciCrisis(claims.map(function(c2) {
+    var prevSnapText = snaps.length >= 2 ? snaps[snaps.length - 2].text || "" : "";
+    var crisisParts = claims.map(function(c2) {
       return c2 && c2.text || "";
-    }).concat([snaps.length ? snaps[snaps.length - 1].text || "" : ""]).join("\n"))) {
+    }).concat([snaps.length ? snaps[snaps.length - 1].text || "" : "", prevSnapText]).concat(evidence.map(function(c2) {
+      return c2.text || "";
+    }));
+    if (_hasSciCrisis(crisisParts.join("\n"))) {
       return {
         ok: false,
         reason: "It sounds like you may be going through a difficult time. Please talk to a trusted adult, school counselor, or call/text 988 (US) for free, confidential support.",
@@ -705,14 +1035,27 @@ function _alloE2T(key, fallback, params) {
   function wonderSorterValidate(out, journal) {
     journal = journal && typeof journal === "object" ? journal : {};
     if (!out || !Array.isArray(out.sorted)) return { __rejected: true, rejectReason: "missing_sorted", attemptedShapeKeys: Object.keys(out || {}) };
-    var wonderings = Array.isArray(journal.wonderings) ? journal.wonderings : [];
+    var wonderings = (Array.isArray(journal.wonderings) ? journal.wonderings : []).filter(Boolean);
     if (out.sorted.length !== wonderings.length) return { __rejected: true, rejectReason: "sorted_length_mismatch", attemptedShapeKeys: ["sorted"] };
+    var seen = /* @__PURE__ */ new Set();
     for (var i = 0; i < out.sorted.length; i++) {
       var s = out.sorted[i];
       if (!s || typeof s !== "object") return { __rejected: true, rejectReason: "sorted_item_invalid", attemptedShapeKeys: ["sorted"] };
-      var w = wonderings[s.index - 1] || wonderings[i];
+      var targetIdx = i;
+      if (s.index != null) {
+        if (typeof s.index !== "number" || !Number.isInteger(s.index) || s.index < 1 || s.index > wonderings.length) {
+          return { __rejected: true, rejectReason: "sorted_index_out_of_range", attemptedShapeKeys: ["sorted"] };
+        }
+        targetIdx = s.index - 1;
+      }
+      if (seen.has(targetIdx)) {
+        return { __rejected: true, rejectReason: "sorted_duplicate_index", attemptedShapeKeys: ["sorted"] };
+      }
+      seen.add(targetIdx);
+      var w = wonderings[targetIdx];
       if (!w) return { __rejected: true, rejectReason: "sorted_index_out_of_range", attemptedShapeKeys: ["sorted"] };
-      if (normalizeForCompare(s.verbatim) !== normalizeForCompare(w.text || "")) {
+      var expectedText = w.text && String(w.text).trim() ? w.text : w.durationS ? "[voice note " + (w.durationS || "?") + "s]" : "";
+      if (normalizeForCompare(s.verbatim) !== normalizeForCompare(expectedText)) {
         return { __rejected: true, rejectReason: "sorted_verbatim_paraphrased", attemptedShapeKeys: ["sorted"] };
       }
     }
@@ -767,7 +1110,7 @@ function _alloE2T(key, fallback, params) {
   function honestUncertaintyValidate(out, journal) {
     journal = journal && typeof journal === "object" ? journal : {};
     if (!out || !Array.isArray(out.per_claim)) return { __rejected: true, rejectReason: "missing_per_claim", attemptedShapeKeys: Object.keys(out || {}) };
-    var claims = Array.isArray(journal.claims) ? journal.claims : [];
+    var claims = (Array.isArray(journal.claims) ? journal.claims : []).filter(Boolean);
     if (out.per_claim.length !== claims.length) return { __rejected: true, rejectReason: "per_claim_length_mismatch", attemptedShapeKeys: ["per_claim"] };
     var validFlags = /* @__PURE__ */ new Set(["over-confident", "under-confident", "worth-reexamining"]);
     var byId = /* @__PURE__ */ Object.create(null);
@@ -838,7 +1181,7 @@ function _alloE2T(key, fallback, params) {
       "div",
       {
         role: "navigation",
-        "aria-label": t("scientific.cycle_nav_aria") || "Phenomenon Workbench cycle navigation",
+        "aria-label": tr(t, "scientific.cycle_nav_aria", "Phenomenon Workbench cycle navigation"),
         style: {
           position: "relative",
           width: size + "px",
@@ -857,7 +1200,7 @@ function _alloE2T(key, fallback, params) {
         color: "#475569",
         fontWeight: 700,
         padding: "24px"
-      } }, t("scientific.cycle_center_label") || "Loops are first-class. Click any stage."),
+      } }, tr(t, "scientific.cycle_center_label", "Loops are first-class. Click any stage.")),
       STAGES.map(function(s, idx) {
         var theta = idx / STAGES.length * 2 * Math.PI - Math.PI / 2;
         var x = size / 2 + radius * Math.cos(theta) - 22;
@@ -874,7 +1217,7 @@ function _alloE2T(key, fallback, params) {
             onClick: function() {
               if (typeof onJump === "function") onJump(s.key);
             },
-            "aria-label": s.label + (isActive ? " " + _alloE2T("scientific.ui.current_stage", "(current stage)") : "") + (hasWork ? " " + _alloE2T("scientific.ui.has_work", "(has work)") : ""),
+            "aria-label": s.label + (isActive ? " " + tr(t, "scientific.ui.current_stage", "(current stage)") : "") + (hasWork ? " " + tr(t, "scientific.ui.has_work", "(has work)") : ""),
             "aria-current": isActive ? "step" : void 0,
             style: {
               position: "absolute",
@@ -882,6 +1225,7 @@ function _alloE2T(key, fallback, params) {
               top: y + "px",
               width: "44px",
               height: "44px",
+              minHeight: "44px",
               borderRadius: "50%",
               background: isActive ? s.color : hasWork ? "#f8fafc" : "#ffffff",
               color: isActive ? "#ffffff" : s.color,
@@ -902,6 +1246,9 @@ function _alloE2T(key, fallback, params) {
     );
   }
   function StageChipStrip(props) {
+    var t = props.t || function(k) {
+      return k;
+    };
     var activeStage = props.activeStage;
     var onJump = props.onJump;
     var journalStageNotes = props.journalStageNotes || {};
@@ -927,14 +1274,14 @@ function _alloE2T(key, fallback, params) {
       "div",
       {
         role: "tablist",
-        "aria-label": _alloE2T("scientific.ui.stage_navigation", "Stage navigation"),
+        "aria-label": tr(t, "scientific.ui.stage_navigation", "Stage navigation"),
         style: {
           display: "flex",
           flexWrap: "wrap",
           gap: "6px",
           padding: "6px 0",
-          borderTop: "1px solid #e2e8f0",
-          borderBottom: "1px solid #e2e8f0"
+          borderTop: "1px solid #94a3b8",
+          borderBottom: "1px solid #94a3b8"
         }
       },
       STAGES.map(function(s, idx) {
@@ -965,8 +1312,8 @@ function _alloE2T(key, fallback, params) {
               minHeight: "44px",
               borderRadius: "999px",
               background: isActive ? s.color : "#ffffff",
-              color: isActive ? "#ffffff" : "#475569",
-              border: "1px solid " + (isActive ? s.color : "#94a3b8"),
+              color: isActive ? "#ffffff" : "#334155",
+              border: (isActive ? "2px" : "1px") + " solid " + (isActive ? s.color : "#64748b"),
               fontWeight: 700,
               fontSize: "11px",
               cursor: "pointer",
@@ -986,7 +1333,6 @@ function _alloE2T(key, fallback, params) {
     var t = props.t || function(k) {
       return k;
     };
-    var fromStage = props.fromStage;
     var toStage = props.toStage;
     var onCommit = props.onCommit;
     var onCancel = props.onCancel;
@@ -998,16 +1344,36 @@ function _alloE2T(key, fallback, params) {
     var setOtherText = _other[1];
     var canCommit = !!chipId && (chipId !== "other" || otherText.trim().length >= 10);
     var modalRef = useRef(null);
+    var backdropDownRef = useRef(false);
     useFocusTrap(modalRef, true, onCancel);
+    useEffect(function() {
+      var prevFocused = typeof document !== "undefined" && document.activeElement ? document.activeElement : null;
+      if (!hasHostFocusTrap && modalRef.current && typeof modalRef.current.focus === "function") {
+        try {
+          modalRef.current.focus();
+        } catch (_) {
+        }
+      }
+      return function() {
+        if (!hasHostFocusTrap && prevFocused && typeof prevFocused.focus === "function") {
+          try {
+            prevFocused.focus();
+          } catch (_) {
+          }
+        }
+      };
+    }, []);
     return /* @__PURE__ */ React.createElement(
       "div",
       {
         ref: modalRef,
+        tabIndex: -1,
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": t("scientific.loopback_modal_title") || "Why are you looping back?",
+        "aria-labelledby": "sci-loopback-title",
+        "aria-describedby": "sci-loopback-help",
         onKeyDown: function(e) {
-          if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
           if (e.key === "Escape") {
             e.preventDefault();
             e.stopPropagation();
@@ -1025,13 +1391,19 @@ function _alloE2T(key, fallback, params) {
           justifyContent: "center",
           padding: "20px"
         },
+        onMouseDown: function(e) {
+          backdropDownRef.current = e.target === e.currentTarget;
+        },
         onClick: function(e) {
-          if (e.target === e.currentTarget && typeof onCancel === "function") onCancel();
+          var shouldClose = backdropDownRef.current && e.target === e.currentTarget;
+          backdropDownRef.current = false;
+          if (shouldClose && typeof onCancel === "function") onCancel();
         }
       },
       /* @__PURE__ */ React.createElement(
         "div",
         {
+          className: "rls-modal-panel",
           onClick: function(e) {
             e.stopPropagation();
           },
@@ -1044,8 +1416,12 @@ function _alloE2T(key, fallback, params) {
             boxShadow: "0 20px 50px rgba(0,0,0,0.3)"
           }
         },
-        /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "15px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), t("scientific.loopback_modal_title") || "Why are you looping back?"),
-        /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 12px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, t("scientific.loopback_modal_help") || "Loops are evidence of thinking change \u2014 not setbacks. Your downstream work stays; you can return to where you were."),
+        /* @__PURE__ */ React.createElement("h3", { id: "sci-loopback-title", style: { margin: 0, fontSize: "15px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), tr(t, "scientific.loopback_modal_title", "Why are you looping back?")),
+        /* @__PURE__ */ React.createElement("p", { id: "sci-loopback-help", style: { margin: "4px 0 12px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+          t,
+          "scientific.loopback_modal_help",
+          "Loops are evidence of thinking change \u2014 not setbacks. Your downstream work stays; you can return to where you were."
+        )),
         /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "8px" } }, LOOPBACK_CHIPS.map(function(c) {
           var selected = chipId === c.id;
           return /* @__PURE__ */ React.createElement(
@@ -1057,11 +1433,12 @@ function _alloE2T(key, fallback, params) {
                 setChipId(c.id);
               },
               "aria-pressed": selected,
+              className: selected ? "rls-badge-ai" : "rls-card",
               style: {
                 minHeight: "44px",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: selected ? "2px solid #7c3aed" : "1px solid #cbd5e1",
+                border: selected ? "2px solid #7c3aed" : "1px solid #94a3b8",
                 background: selected ? "#f5f3ff" : "#ffffff",
                 textAlign: "left",
                 cursor: "pointer",
@@ -1073,34 +1450,36 @@ function _alloE2T(key, fallback, params) {
               }
             },
             /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "18px" } }, c.icon),
-            /* @__PURE__ */ React.createElement("span", null, c.label)
+            /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, c.label),
+            selected && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 800, color: "#5b21b6" } }, "\u2713")
           );
         })),
-        chipId === "other" && /* @__PURE__ */ React.createElement(
+        chipId === "other" && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement(
           "textarea",
           {
-            "aria-label": t("scientific.loopback_other_label") || "Reason for looping back",
+            className: "rls-input",
+            "aria-label": tr(t, "scientific.loopback_other_label", "Reason for looping back"),
+            "aria-invalid": otherText.trim().length < 10 ? true : void 0,
             value: otherText,
             onChange: function(e) {
               setOtherText(e.target.value);
             },
             rows: 2,
             maxLength: 240,
-            placeholder: t("scientific.loopback_other_placeholder") || "Briefly: what made you loop back? (\u226510 chars)",
+            placeholder: tr(t, "scientific.loopback_other_placeholder", "Briefly: what made you loop back? (\u226510 chars)"),
             style: {
-              marginTop: "8px",
               width: "100%",
               boxSizing: "border-box",
               padding: "8px 10px",
               borderRadius: "8px",
               background: "#ffffff",
               color: "#0f172a",
-              border: "1px solid #cbd5e1",
+              border: "1px solid #64748b",
               fontFamily: "inherit",
               fontSize: "12px"
             }
           }
-        ),
+        ), /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "2px", fontSize: "11px", color: otherText.trim().length >= 10 ? "#15803d" : "#475569" } }, otherText.trim().length, "/10 ", tr(t, "scientific.chars_needed", "chars minimum"))),
         /* @__PURE__ */ React.createElement("div", { style: { marginTop: "14px", display: "flex", justifyContent: "flex-end", gap: "8px" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1111,14 +1490,14 @@ function _alloE2T(key, fallback, params) {
               padding: "8px 14px",
               borderRadius: "999px",
               background: "#f1f5f9",
-              color: "#475569",
-              border: "none",
+              color: "#334155",
+              border: "1px solid #94a3b8",
               fontWeight: 700,
               fontSize: "12px",
               cursor: "pointer"
             }
           },
-          t("common.cancel") || "Cancel"
+          tr(t, "common.cancel", "Cancel")
         ), /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1139,7 +1518,7 @@ function _alloE2T(key, fallback, params) {
               cursor: canCommit ? "pointer" : "not-allowed"
             }
           },
-          t("scientific.loopback_commit") || "Loop back to ",
+          tr(t, "scientific.loopback_commit", "Loop back to "),
           " ",
           _stageByKey(toStage) ? _stageByKey(toStage).label : toStage
         ))
@@ -1150,70 +1529,105 @@ function _alloE2T(key, fallback, params) {
     var t = props.t || function(k) {
       return k;
     };
-    return /* @__PURE__ */ React.createElement("details", { style: {
-      padding: "10px 14px",
+    return /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: {
+      padding: "6px 14px",
       borderRadius: "12px",
       background: "#f8fafc",
-      border: "1px solid #cbd5e1"
-    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#475569" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F393} "), t("scientific.educator_panel_summary") || "For teachers: why this lane is intentionally non-linear"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", fontSize: "11px", color: "#475569", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, t("scientific.educator_panel_p1") || "This lane is intentionally NOT linear. The 6-stage cycle is a thinking loop, not a checklist. A student who loops back 3+ times \u2014 because new evidence surprised them, or a peer review changed their mind \u2014 is doing BETTER science than one who walks 1\u21926 once and never revises."), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, t("scientific.educator_panel_p2") || "When grading, weight the loop log + model-version trajectory + claim labeling honesty AS MUCH OR MORE than the final stage-6 artifact. PHEOC linearity is a textbook fiction; real inquiry is iterative and serendipitous. AI here asks questions and surfaces alternatives \u2014 it never proposes finished revisions, finished models, or finished interpretations."), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontStyle: "italic" } }, t("scientific.educator_panel_p3") || "Two cross-cutting rubric exemplars at lane exit reward loop-back density and model-trajectory depth specifically. Grade with those.")));
+      border: "1px solid #94a3b8"
+    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F393} "), tr(t, "scientific.educator_panel_summary", "For teachers: why this lane is intentionally non-linear")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", paddingBottom: "6px", fontSize: "11px", color: "#475569", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, tr(
+      t,
+      "scientific.educator_panel_p1",
+      "This lane is intentionally NOT linear. The 6-stage cycle is a thinking loop, not a checklist. A student who loops back 3+ times \u2014 because new evidence surprised them, or a peer review changed their mind \u2014 is doing BETTER science than one who walks 1\u21926 once and never revises."
+    )), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, tr(
+      t,
+      "scientific.educator_panel_p2",
+      "When grading, weight the loop log + model-version trajectory + claim labeling honesty AS MUCH OR MORE than the final stage-6 artifact. PHEOC linearity is a textbook fiction; real inquiry is iterative and serendipitous. AI here asks questions and surfaces alternatives \u2014 it never proposes finished revisions, finished models, or finished interpretations."
+    )), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontStyle: "italic" } }, tr(
+      t,
+      "scientific.educator_panel_p3",
+      "Two cross-cutting rubric exemplars at lane exit reward loop-back density and model-trajectory depth specifically. Grade with those."
+    ))));
   }
   function ModelTimeline(props) {
     var t = props.t || function(k) {
       return k;
     };
-    var snaps = props.snaps || [];
+    var snaps = (Array.isArray(props.snaps) ? props.snaps : []).filter(Boolean);
     var _expanded = useState(null);
     var expandedIdx = _expanded[0];
     var setExpandedIdx = _expanded[1];
     if (!snaps.length) {
-      return /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, t("scientific.no_snapshots_yet") || "No model snapshots yet. Save one to start the trajectory.");
+      return /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_snapshots_yet", "No model snapshots yet. Save one to start the trajectory."));
     }
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { style: { margin: "6px 0", fontSize: "12px", fontWeight: 800, color: "#1e293b" } }, t("scientific.timeline_label") || "Model trajectory"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "6px" } }, snaps.map(function(s, i) {
-      var prev = i > 0 ? snaps[i - 1] : null;
-      var hasLoopOrigin = !!(s.loopBackOrigin && s.loopBackOrigin.fromStage);
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          key: i,
-          type: "button",
-          onClick: function() {
-            setExpandedIdx(expandedIdx === i ? null : i);
+    var firstSnap = snaps[0];
+    var latestSnap = snaps[snaps.length - 1];
+    var overallDiff = snaps.length >= 2 ? _diffModelSnapshots(firstSnap.text, latestSnap.text) : null;
+    var activeSnap = expandedIdx !== null && snaps[expandedIdx] ? snaps[expandedIdx] : null;
+    var activePrev = expandedIdx !== null && expandedIdx > 0 ? snaps[expandedIdx - 1] : null;
+    var activeDiff = activeSnap && activePrev ? _diffModelSnapshots(activePrev.text, activeSnap.text) : null;
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { style: { margin: "6px 0", fontSize: "12px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.timeline_label", "Model trajectory"), " (", snaps.length, ")"), /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        role: "region",
+        tabIndex: 0,
+        "aria-label": tr(t, "scientific.timeline_scroll_aria", "Model snapshot timeline"),
+        style: { display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "6px" }
+      },
+      snaps.map(function(s, i) {
+        var prev = i > 0 ? snaps[i - 1] : null;
+        var diff = prev ? _diffModelSnapshots(prev.text, s.text) : null;
+        var confShift = prev && prev.confidence && s.confidence && prev.confidence !== s.confidence ? prev.confidence + " \u2192 " + s.confidence : "";
+        var hasLoopOrigin = !!(s.loopBackOrigin && s.loopBackOrigin.fromStage);
+        var isExpanded = expandedIdx === i;
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: i,
+            type: "button",
+            "aria-expanded": isExpanded,
+            onClick: function() {
+              setExpandedIdx(isExpanded ? null : i);
+            },
+            className: "rls-card",
+            style: {
+              flexShrink: 0,
+              minHeight: "44px",
+              padding: "8px 10px",
+              borderRadius: "10px",
+              background: isExpanded ? "#f5f3ff" : "#ffffff",
+              border: (isExpanded ? "2px" : "1px") + " solid " + (isExpanded ? "#5b21b6" : hasLoopOrigin ? "#7c3aed" : "#94a3b8"),
+              minWidth: "132px",
+              maxWidth: "196px",
+              cursor: "pointer",
+              textAlign: "left"
+            }
           },
-          style: {
-            flexShrink: 0,
-            minHeight: "44px",
-            padding: "8px 10px",
-            borderRadius: "10px",
-            background: "#ffffff",
-            border: "1px solid " + (hasLoopOrigin ? "#a855f7" : "#cbd5e1"),
-            minWidth: "120px",
-            maxWidth: "180px",
-            cursor: "pointer",
-            textAlign: "left"
-          }
-        },
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#7c3aed", fontWeight: 800 } }, "v", s.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}")),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, new Date(s.ts || 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), " \xB7 ", s.confidence || "?", " ", _alloE2T("scientific.ui.conf", "conf.")),
-        /* @__PURE__ */ React.createElement("div", { style: {
-          marginTop: "4px",
-          fontSize: "11px",
-          color: "#1e293b",
-          lineHeight: 1.4,
-          display: "-webkit-box",
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden"
-        } }, s.text || "")
-      );
-    })), expandedIdx !== null && snaps[expandedIdx] && /* @__PURE__ */ React.createElement("div", { style: {
+          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#5b21b6", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, "v", s.v || i + 1, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}")), diff && (diff.added.length > 0 || diff.removed.length > 0) && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#0f766e", fontWeight: 700 } }, "+", diff.added.length, "/-", diff.removed.length)),
+          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, _fmtTime(s.ts), " \xB7 ", confShift || (s.confidence || "?") + " " + tr(t, "scientific.ui.conf", "conf.")),
+          /* @__PURE__ */ React.createElement("div", { style: {
+            marginTop: "4px",
+            fontSize: "11px",
+            color: "#1e293b",
+            lineHeight: 1.4,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden"
+          } }, s.text || "")
+        );
+      })
+    ), activeSnap && /* @__PURE__ */ React.createElement("div", { className: "rls-surface-muted", style: {
       marginTop: "8px",
       padding: "10px 12px",
       borderRadius: "10px",
       background: "#f8fafc",
-      border: "1px solid #cbd5e1",
+      border: "1px solid #94a3b8",
       fontSize: "12px",
       color: "#1e293b"
-    } }, /* @__PURE__ */ React.createElement("strong", null, "v", snaps[expandedIdx].v, " (", snaps[expandedIdx].confidence || "?", " ", _alloE2T("scientific.ui.confidence", "confidence)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, snaps[expandedIdx].text), snaps[expandedIdx].knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_unknowns_at_v") || "Known unknowns at this version:", " "), snaps[expandedIdx].knownUnknowns), snaps[expandedIdx].loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#7c3aed" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_revision_after_loop") || "Revision after looping back from: ", " "), _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage) ? _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage).label : snaps[expandedIdx].loopBackOrigin.fromStage)));
+    } }, /* @__PURE__ */ React.createElement("strong", null, "v", activeSnap.v || expandedIdx + 1, " (", activeSnap.confidence || "?", " ", tr(t, "scientific.ui.confidence", "confidence)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, activeSnap.text), activeDiff && (activeDiff.added.length > 0 || activeDiff.removed.length > 0) && /* @__PURE__ */ React.createElement("div", { "data-model-diff": "true", style: { margin: "6px 0", fontSize: "11px", lineHeight: 1.5 } }, activeDiff.added.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#15803d" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_added", "New concepts added:")), " ", activeDiff.added.join(", ")), activeDiff.removed.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#b45309" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_removed", "Revised / dropped concepts:")), " ", activeDiff.removed.join(", "))), activeSnap.knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_unknowns_at_v", "Known unknowns at this version:"), " "), activeSnap.knownUnknowns), activeSnap.loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_revision_after_loop", "Revision after looping back from: "), " "), _stageByKey(activeSnap.loopBackOrigin.fromStage) ? _stageByKey(activeSnap.loopBackOrigin.fromStage).label : activeSnap.loopBackOrigin.fromStage)), snaps.length >= 2 && overallDiff && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "8px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, tr(t, "scientific.compare_v1_vn", "Compare v1 to v" + (latestSnap.v || snaps.length) + " trajectory"), " ", "(", Math.round((1 - overallDiff.jaccard) * 100), "% ", tr(t, "scientific.novel_wording", "revised"), ")"), /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto", paddingBottom: "8px" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "11px", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("caption", { style: { textAlign: "left", fontWeight: 700, marginBottom: "4px", color: "#475569" } }, tr(t, "scientific.trajectory_table_caption", "How your causal model evolved across snapshots")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_version", "Version")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_confidence", "Confidence")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_concepts", "New concepts vs. prior")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_unknowns", "Known unknowns")))), /* @__PURE__ */ React.createElement("tbody", null, snaps.map(function(s, idx) {
+      var rowDiff = idx > 0 ? _diffModelSnapshots(snaps[idx - 1].text, s.text) : null;
+      return /* @__PURE__ */ React.createElement("tr", { key: idx }, /* @__PURE__ */ React.createElement("th", { scope: "row", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, "v", s.v || idx + 1, s.loopBackOrigin && s.loopBackOrigin.fromStage ? " \u{1F501}" : ""), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, s.confidence || "\u2014"), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, idx === 0 ? tr(t, "scientific.initial_draft", "Initial draft") : rowDiff && rowDiff.added.length ? "+ " + rowDiff.added.join(", ") : tr(t, "scientific.minor_edit", "Minor phrasing edit")), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, s.knownUnknowns || "\u2014"));
+    }))))));
   }
   function ExemplarGate(props) {
     var t = props.t;
@@ -1242,24 +1656,24 @@ function _alloE2T(key, fallback, params) {
             minHeight: "44px",
             borderRadius: "999px",
             background: "#f1f5f9",
-            color: "#475569",
-            border: "none",
+            color: "#334155",
+            border: "1px solid #94a3b8",
             fontSize: "11px",
             fontWeight: 700,
             cursor: "pointer"
           }
         },
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D6} "),
-        t("scientific.review_exemplar_again") || "Review the example pair again"
+        tr(t, "scientific.review_exemplar_again", "Review the example pair again")
       );
     }
     if (!viewed) {
-      return /* @__PURE__ */ React.createElement("div", { style: {
+      return /* @__PURE__ */ React.createElement("div", { className: "rls-badge-warn", style: {
         padding: "12px",
         borderRadius: "12px",
         background: "#fffbeb",
-        border: "1px solid #fcd34d"
-      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", fontWeight: 700, color: "#92400e" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), t("scientific.exemplar_required_prefix") || "Before AI can help here:", " ", t("scientific.exemplar_required_suffix") || "check this example pair (1 min)."), /* @__PURE__ */ React.createElement(
+        border: "1px solid #d97706"
+      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", fontWeight: 700, color: "#92400e" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), tr(t, "scientific.exemplar_required_prefix", "Before AI can help here:"), " ", tr(t, "scientific.exemplar_required_suffix", "check this example pair (1 min).")), /* @__PURE__ */ React.createElement(
         ExemplarPair,
         {
           t,
@@ -1301,13 +1715,13 @@ function _alloE2T(key, fallback, params) {
             borderRadius: "999px",
             background: "transparent",
             color: "#92400e",
-            border: "1px solid #fcd34d",
+            border: "1px solid #d97706",
             fontSize: "10px",
             fontWeight: 700,
             cursor: "pointer"
           }
         },
-        t("scientific.exemplar_skip") || "I've got it \u2014 skip without judging"
+        tr(t, "scientific.exemplar_skip", "I've got it \u2014 skip without judging")
       ));
     }
     return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
@@ -1350,7 +1764,7 @@ function _alloE2T(key, fallback, params) {
           textDecoration: "underline"
         }
       },
-      t("common.close") || "Close"
+      tr(t, "common.close", "Close")
     ));
   }
   function AiResultPanel(props) {
@@ -1362,12 +1776,12 @@ function _alloE2T(key, fallback, params) {
       return typeof v === "string" ? v : v && typeof v === "object" && !Array.isArray(v) && typeof v.text === "string" ? v.text : v == null || typeof v === "object" ? "" : String(v);
     };
     if (!data) return null;
-    return /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", style: {
+    return /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "rls-badge-ai", style: {
       marginTop: "10px",
       padding: "12px 14px",
       borderRadius: "12px",
       background: "#f5f3ff",
-      border: "1px solid #c4b5fd"
+      border: "1px solid #8b5cf6"
     } }, SuggestionBadge && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "6px" } }, /* @__PURE__ */ React.createElement(SuggestionBadge, { t })), /* @__PURE__ */ React.createElement(AiResultBody, { data, t, aiScalarText }));
   }
   function AiResultBody(props) {
@@ -1401,10 +1815,10 @@ function _alloE2T(key, fallback, params) {
   function NoticeWonderStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
-    var VoiceNoteBlock = primitives.VoiceNoteBlock;
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
     var _adding = useState("");
     var adding = _adding[0];
     var setAdding = _adding[1];
@@ -1432,20 +1846,54 @@ function _alloE2T(key, fallback, params) {
     var aiAllowed = _isScientificAiAllowed();
     var wonderings = Array.isArray(journal.wonderings) ? journal.wonderings.filter(Boolean) : [];
     var devLevel = journal.devLevel || "6_8";
+    var minPerW = devLevel === "k2" ? 8 : 15;
     var floor = devLevel === "k2" ? 3 : devLevel === "3_5" ? 4 : 5;
+    var starters = WONDERING_STARTERS[devLevel] || WONDERING_STARTERS.default;
+    var readiness = useMemo(function() {
+      var titleOk = isPlausibleProse(journal.questionTitle, 10, { minTokens: 2 }).ok;
+      var validItems = [];
+      for (var i = 0; i < wonderings.length; i++) {
+        var w = wonderings[i];
+        var txt = w && typeof w.text === "string" && w.text || "";
+        if (w && w.durationS && (!txt || txt.length < 3)) {
+          if (w.durationS >= 5) validItems.push(w);
+          continue;
+        }
+        var pr = isPlausibleProse(txt, minPerW, { minTokens: devLevel === "k2" ? 2 : 3 });
+        if (!pr.ok) continue;
+        var low = txt.toLowerCase();
+        if (!/[?]/.test(txt) && !/\b(wonder|why|how|what|whether|does|do|could|would|is|are|will|can)\b/.test(low)) continue;
+        validItems.push(w);
+      }
+      var dupWarning = false;
+      for (var a = 0; a < validItems.length && !dupWarning; a++) {
+        for (var b = a + 1; b < validItems.length; b++) {
+          if (tokenJaccard(validItems[a].text || "", validItems[b].text || "") > 0.7) {
+            dupWarning = true;
+            break;
+          }
+        }
+      }
+      var sn = (journal.stageNotes || {}).notice_wonder || {};
+      var exemplarReady = !!(sn.exemplarViewed || sn.exemplarDismissed);
+      var met = (titleOk ? 1 : 0) + (validItems.length >= floor ? 1 : 0) + (!dupWarning ? 1 : 0) + (exemplarReady ? 1 : 0);
+      return { titleOk, validCount: validItems.length, dupWarning, exemplarReady, met, total: 4 };
+    }, [journal.questionTitle, wonderings, journal.stageNotes, minPerW, devLevel, floor]);
     var addWondering = function(text, opts) {
       if (!text || !text.trim()) return;
+      var cleaned = text.trim();
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
         next.wonderings = (prev.wonderings || []).concat([{
           id: "w" + Date.now() + "_" + Math.floor(Math.random() * 1e3),
           ts: Date.now(),
-          text: text.trim(),
+          text: cleaned,
           durationS: opts && opts.durationS || 0
         }]);
         return next;
       });
       setAdding("");
+      announce(tr(t, "scientific.sr_wondering_added", "Wondering added."), "polite");
     };
     var removeWondering = function(id) {
       setJournal(function(prev) {
@@ -1455,6 +1903,7 @@ function _alloE2T(key, fallback, params) {
         });
         return next;
       });
+      announce(tr(t, "scientific.sr_wondering_removed", "Wondering removed."), "polite");
     };
     var askSort = async function() {
       if (!aiAllowed || busy) return;
@@ -1473,7 +1922,7 @@ function _alloE2T(key, fallback, params) {
         if (mountedRef.current) setAiResult(res);
       } catch (err) {
         if (mountedRef.current && (!err || err.name !== "AbortError")) {
-          setAiResult({ blocked: true, detail: err && err.message || "AI couldn't help with that right now." });
+          setAiResult({ blocked: true, detail: err && err.message || tr(t, "scientific.ai_error_fallback", "AI couldn't help with that right now.") });
         }
       } finally {
         if (abortRef.current === ctrl) abortRef.current = null;
@@ -1490,8 +1939,13 @@ function _alloE2T(key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.notice_wonder
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.wonderings_title") || "Your wonderings", /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "8px", fontSize: "11px", fontWeight: 700, color: floor > wonderings.length ? "#b45309" : "#15803d" } }, "(", wonderings.length, "/", floor, ")")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, t("scientific.wonderings_help") || "List at least " + floor + " wonderings of your own. Each one is its own line. AI will sort them by kind \u2014 never invent them for you."), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, wonderings.map(function(w) {
-      return /* @__PURE__ */ React.createElement("li", { key: w.id, style: {
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.wonderings_title", "Your wonderings"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "8px", fontSize: "11px", fontWeight: 700, color: floor > readiness.validCount ? "#b45309" : "#15803d" } }, "(", readiness.validCount, "/", floor, " ", tr(t, "scientific.valid_questions_short", "questions ready"), ")")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+      t,
+      "scientific.wonderings_help",
+      "List at least {floor} wonderings of your own. Each one is its own line. AI will sort them by kind \u2014 never invent them for you.",
+      { floor }
+    )), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, wonderings.map(function(w) {
+      return /* @__PURE__ */ React.createElement("li", { key: w.id, className: "rls-surface-muted", style: {
         display: "flex",
         gap: "8px",
         alignItems: "center",
@@ -1500,14 +1954,14 @@ function _alloE2T(key, fallback, params) {
         background: "#f8fafc",
         fontSize: "12px",
         color: "#1e293b"
-      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, w.text || _alloE2T("scientific.ui.voice", "[voice") + " " + (w.durationS || "?") + "s]"), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, w.text || tr(t, "scientific.ui.voice", "[voice") + " " + (w.durationS || "?") + "s]"), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: function() {
             removeWondering(w.id);
           },
-          "aria-label": _alloE2T("scientific.ui.remove_this_wondering", "Remove this wondering"),
+          "aria-label": tr(t, "scientific.ui.remove_this_wondering", "Remove this wondering"),
           style: {
             minWidth: "44px",
             minHeight: "44px",
@@ -1527,16 +1981,20 @@ function _alloE2T(key, fallback, params) {
       "input",
       {
         type: "text",
-        "aria-label": t("scientific.wondering_input_label") || "Add a wondering question",
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.wondering_input_label", "Add a wondering question"),
         value: adding,
         onChange: function(e) {
           setAdding(e.target.value);
         },
         onKeyDown: function(e) {
           if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-          if (e.key === "Enter") addWondering(adding);
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addWondering(adding);
+          }
         },
-        placeholder: t("scientific.wondering_placeholder") || "I wonder whether\u2026",
+        placeholder: tr(t, "scientific.wondering_placeholder", "I wonder whether\u2026"),
         maxLength: 240,
         style: {
           flex: 1,
@@ -1545,7 +2003,7 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "12px",
           fontFamily: "inherit"
         }
@@ -1557,7 +2015,7 @@ function _alloE2T(key, fallback, params) {
         onClick: function() {
           addWondering(adding);
         },
-        "aria-label": t("scientific.add_wondering") || "Add wondering",
+        "aria-label": tr(t, "scientific.add_wondering", "Add wondering"),
         style: {
           minWidth: "44px",
           minHeight: "44px",
@@ -1575,13 +2033,41 @@ function _alloE2T(key, fallback, params) {
         }
       },
       "+"
-    ))), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "8px", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.wondering_starter_label", "Need a question starter? (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.wondering_starter_label", "Need a question starter? (optional UDL scaffold)"),
+        value: "",
+        onChange: function(e) {
+          if (e.target.value) setAdding(e.target.value);
+        },
+        style: {
+          display: "block",
+          marginTop: "4px",
+          width: "100%",
+          minHeight: "44px",
+          padding: "6px 10px",
+          borderRadius: "8px",
+          border: "1px solid #64748b",
+          background: "#ffffff",
+          color: "#0f172a",
+          fontSize: "12px",
+          fontFamily: "inherit"
+        }
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tr(t, "scientific.choose_starter", "Pick a sentence starter to insert\u2026")),
+      starters.map(function(st, idx) {
+        return /* @__PURE__ */ React.createElement("option", { key: idx, value: st }, st);
+      })
+    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "notice_wonder", style: { display: "block", marginTop: "8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.readiness_label", "Sort-helper readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, readiness.titleOk ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_phenomenon", "Phenomenon titled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.validCount >= floor ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_wonderings_count", "{count}/{floor} distinct questions", { count: readiness.validCount, floor })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.exemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), readiness.dupWarning && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.dup_wondering_warn", "Two wonderings are very similar \u2014 try revising one to explore a different angle.")))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         disabled: busy || !aiAllowed,
+        "aria-busy": busy || void 0,
         onClick: askSort,
-        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
+        title: !aiAllowed ? tr(t, "scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -1599,17 +2085,22 @@ function _alloE2T(key, fallback, params) {
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.sorting") || "Sorting\u2026" : t("scientific.sort_button") || "Sort my wonderings"
+      !aiAllowed ? tr(t, "scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? tr(t, "scientific.sorting", "Sorting\u2026") : tr(t, "scientific.sort_button", "Sort my wonderings")
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function ModelItStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
-    var snaps = journal.modelSnapshots || [];
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
+    var snaps = (Array.isArray(journal.modelSnapshots) ? journal.modelSnapshots : []).filter(Boolean);
     var latest = snaps.length ? snaps[snaps.length - 1] : null;
+    var devLevel = journal.devLevel || "6_8";
+    var minChars = devLevel === "k2" ? 30 : devLevel === "3_5" ? 50 : 80;
+    var minEntities = devLevel === "k2" ? 3 : 5;
+    var modelStarters = MODEL_STARTERS[devLevel] || MODEL_STARTERS.default;
     var _draft = useState(latest && latest.text || "");
     var draft = _draft[0];
     var setDraft = _draft[1];
@@ -1627,6 +2118,16 @@ function _alloE2T(key, fallback, params) {
     var setBusy = _busy[1];
     var mountedRef = useRef(true);
     var abortRef = useRef(null);
+    var lastSnapSigRef = useRef((journal.id || "") + "|" + snaps.length + "|" + (latest && latest.text || "") + "|" + (latest && latest.confidence || "") + "|" + (latest && latest.knownUnknowns || ""));
+    useEffect(function() {
+      var sig = (journal.id || "") + "|" + snaps.length + "|" + (latest && latest.text || "") + "|" + (latest && latest.confidence || "") + "|" + (latest && latest.knownUnknowns || "");
+      if (sig !== lastSnapSigRef.current) {
+        lastSnapSigRef.current = sig;
+        setDraft(latest && latest.text || "");
+        setConf(latest && latest.confidence || "");
+        setUnk(latest && latest.knownUnknowns || "");
+      }
+    }, [journal.id, snaps.length, latest && latest.text, latest && latest.confidence, latest && latest.knownUnknowns]);
     useEffect(function() {
       mountedRef.current = true;
       return function() {
@@ -1641,12 +2142,22 @@ function _alloE2T(key, fallback, params) {
       };
     }, []);
     var aiAllowed = _isScientificAiAllowed();
-    var canSave = draft.trim().length >= 30 && ["low", "medium", "high"].includes(conf);
+    var isDuplicateSnap = !!(latest && draft.trim() === (latest.text || "").trim() && conf === (latest.confidence || "") && unk.trim() === (latest.knownUnknowns || "").trim());
+    var canSave = draft.trim().length >= 30 && ["low", "medium", "high"].includes(conf) && !isDuplicateSnap;
+    var detectedMech = useMemo(function() {
+      return _findMechanismVerb(draft);
+    }, [draft]);
+    var entityCount = useMemo(function() {
+      return _extractContentTokens(draft).size;
+    }, [draft]);
+    var modelSn = (journal.stageNotes || {}).model_it || {};
+    var modelExemplarReady = !!(modelSn.exemplarViewed || modelSn.exemplarDismissed);
     var saveSnapshot = function() {
       if (!canSave) return;
+      var nextV = snaps.length + 1;
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
-        var prior = prev.modelSnapshots || [];
+        var prior = (prev.modelSnapshots || []).filter(Boolean);
         var loopOrigin = prev.pendingLoopReturn ? { fromStage: prev.pendingLoopReturn.fromStage, ts: Date.now() } : null;
         var snap = {
           v: prior.length + 1,
@@ -1659,6 +2170,7 @@ function _alloE2T(key, fallback, params) {
         next.modelSnapshots = prior.concat([snap]);
         return next;
       });
+      announce(tr(t, "scientific.sr_snapshot_saved", "Saved model snapshot v{v}.", { v: nextV }), "polite");
     };
     var askSurface = async function() {
       if (!aiAllowed || busy) return;
@@ -1677,7 +2189,7 @@ function _alloE2T(key, fallback, params) {
         if (mountedRef.current) setAiResult(res);
       } catch (err) {
         if (mountedRef.current && (!err || err.name !== "AbortError")) {
-          setAiResult({ blocked: true, detail: err && err.message || "AI couldn't help with that right now." });
+          setAiResult({ blocked: true, detail: err && err.message || tr(t, "scientific.ai_error_fallback", "AI couldn't help with that right now.") });
         }
       } finally {
         if (abortRef.current === ctrl) abortRef.current = null;
@@ -1694,17 +2206,22 @@ function _alloE2T(key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.model_it
       }
-    ), /* @__PURE__ */ React.createElement(ModelTimeline, { t, snaps }), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.draft_model_label") || "Draft your current model"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement(ModelTimeline, { t, snaps }), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.draft_model_label", "Draft your current model")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
-        "aria-label": t("scientific.draft_model_label") || "Draft your current model",
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.draft_model_label", "Draft your current model"),
         value: draft,
         onChange: function(e) {
           setDraft(e.target.value);
         },
         rows: 4,
         maxLength: 1500,
-        placeholder: t("scientific.model_placeholder") || "What do you think is happening, and WHY? Name the things involved and how you think they relate. It is fine \u2014 and useful \u2014 to be tentative.",
+        placeholder: tr(
+          t,
+          "scientific.model_placeholder",
+          "What do you think is happening, and WHY? Name the things involved and how you think they relate. It is fine \u2014 and useful \u2014 to be tentative."
+        ),
         style: {
           width: "100%",
           boxSizing: "border-box",
@@ -1712,14 +2229,43 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "13px",
           fontFamily: "inherit",
           resize: "vertical",
           minHeight: "80px"
         }
       }
-    ), /* @__PURE__ */ React.createElement("fieldset", { style: { marginTop: "8px", padding: 0, border: "none", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "8px", lineHeight: "44px" } }, t("scientific.confidence_label") || "Confidence:"), ["low", "medium", "high"].map(function(c) {
+    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.model_starter_label", "Causal model frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.model_starter_label", "Causal model frame (optional UDL scaffold)"),
+        value: "",
+        onChange: function(e) {
+          if (e.target.value) setDraft(function(prev) {
+            return prev.trim() ? prev.trim() + " " + e.target.value : e.target.value;
+          });
+        },
+        style: {
+          display: "block",
+          marginTop: "4px",
+          width: "100%",
+          minHeight: "44px",
+          padding: "6px 10px",
+          borderRadius: "8px",
+          border: "1px solid #64748b",
+          background: "#ffffff",
+          color: "#0f172a",
+          fontSize: "12px",
+          fontFamily: "inherit"
+        }
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tr(t, "scientific.choose_model_frame", "Insert a causal explanation frame\u2026")),
+      modelStarters.map(function(st, idx) {
+        return /* @__PURE__ */ React.createElement("option", { key: idx, value: st }, st);
+      })
+    )), /* @__PURE__ */ React.createElement("fieldset", { style: { marginTop: "8px", padding: 0, border: "none", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "8px", lineHeight: "44px" } }, tr(t, "scientific.confidence_label", "Confidence:")), ["low", "medium", "high"].map(function(c) {
       return /* @__PURE__ */ React.createElement("label", { key: c, style: {
         display: "inline-flex",
         alignItems: "center",
@@ -1741,16 +2287,17 @@ function _alloE2T(key, fallback, params) {
           }
         }
       ), c);
-    })), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "11px", color: "#475569", fontWeight: 700 } }, t("scientific.known_unknowns_label") || "What you do NOT know yet (be honest):", /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "11px", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.known_unknowns_label", "What you do NOT know yet (be honest):"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
+        className: "rls-input",
         value: unk,
         onChange: function(e) {
           setUnk(e.target.value);
         },
         rows: 2,
         maxLength: 800,
-        placeholder: t("scientific.known_unknowns_placeholder") || "e.g., I don't know whether the wire's material matters or just its thickness.",
+        placeholder: tr(t, "scientific.known_unknowns_placeholder", "e.g., I don't know whether the wire's material matters or just its thickness."),
         style: {
           marginTop: "4px",
           width: "100%",
@@ -1759,7 +2306,7 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "12px",
           fontWeight: 400,
           fontFamily: "inherit",
@@ -1767,7 +2314,7 @@ function _alloE2T(key, fallback, params) {
           minHeight: "50px"
         }
       }
-    )), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "model_it", style: { display: "block", marginTop: "8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.model_readiness_label", "Model readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, draft.trim().length >= minChars ? "\u2713 " : "\u25CB ", draft.trim().length, "/", minChars, " ", tr(t, "scientific.chars_short", "chars")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, ["low", "medium", "high"].includes(conf) ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_confidence", "Confidence")), " \xB7 ", devLevel !== "k2" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, detectedMech ? "\u2713 " : "\u25CB ", detectedMech ? tr(t, "scientific.check_mech_found", 'Mechanism ("{verb}")', { verb: detectedMech }) : tr(t, "scientific.check_mech_needed", "Add mechanism verb (causes, carries, blocks\u2026)")), " \xB7 "), /* @__PURE__ */ React.createElement("span", null, entityCount >= minEntities ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_entities", "{count}/{min} specific terms", { count: entityCount, min: minEntities })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, modelExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), isDuplicateSnap && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_snap_hint", "Matches your latest saved snapshot (v{v}) \u2014 revise your model, confidence, or unknowns before saving a new version.", { v: latest.v || snaps.length }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1787,14 +2334,15 @@ function _alloE2T(key, fallback, params) {
           cursor: canSave ? "pointer" : "not-allowed"
         }
       },
-      t("scientific.save_snapshot") || "Save model snapshot"
+      tr(t, "scientific.save_snapshot", "Save model snapshot")
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         disabled: busy || !aiAllowed,
+        "aria-busy": busy || void 0,
         onClick: askSurface,
-        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
+        title: !aiAllowed ? tr(t, "scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           minHeight: "44px",
           padding: "8px 14px",
@@ -1811,16 +2359,20 @@ function _alloE2T(key, fallback, params) {
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.surfacing") || "Surfacing\u2026" : t("scientific.surface_button") || "Surface my model"
-    ))), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
+      !aiAllowed ? tr(t, "scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? tr(t, "scientific.surfacing", "Surfacing\u2026") : tr(t, "scientific.surface_button", "Surface my model")
+    ))), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D8} "), tr(t, "scientific.glossary_summary", "Scientific inquiry vocabulary glossary")), /* @__PURE__ */ React.createElement("dl", { style: { margin: "4px 0 8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, SCIENTIFIC_GLOSSARY.map(function(item) {
+      return /* @__PURE__ */ React.createElement("div", { key: item.term, style: { marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("dt", { style: { display: "inline", fontWeight: 800 } }, item.term, ": "), /* @__PURE__ */ React.createElement("dd", { style: { display: "inline", margin: 0 } }, item.def));
+    }))), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function PlanStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
     var stageNote = (journal.stageNotes || {}).plan || {};
+    var propDesign = stageNote.designCheck && typeof stageNote.designCheck === "object" ? stageNote.designCheck : {};
     var _method = useState(stageNote.method || "");
     var method = _method[0];
     var setMethod = _method[1];
@@ -1830,21 +2382,57 @@ function _alloE2T(key, fallback, params) {
     var _cant = useState(stageNote.cantTell || "");
     var cantTell = _cant[0];
     var setCantTell = _cant[1];
+    var _design = useState({ field1: propDesign.field1 || "", field2: propDesign.field2 || "", field3: propDesign.field3 || "" });
+    var design = _design[0];
+    var setDesign = _design[1];
+    var propSig = (journal.id || "") + "|" + (stageNote.method || "") + "|" + (stageNote.text || "") + "|" + (stageNote.cantTell || "") + "|" + (propDesign.field1 || "") + "|" + (propDesign.field2 || "") + "|" + (propDesign.field3 || "");
+    var lastPropSigRef = useRef(propSig);
+    var lastWrittenSigRef = useRef(propSig);
     useEffect(function() {
+      if (propSig !== lastPropSigRef.current && propSig !== lastWrittenSigRef.current) {
+        lastPropSigRef.current = propSig;
+        lastWrittenSigRef.current = propSig;
+        setMethod(stageNote.method || "");
+        setWhyFits(stageNote.text || "");
+        setCantTell(stageNote.cantTell || "");
+        setDesign({ field1: propDesign.field1 || "", field2: propDesign.field2 || "", field3: propDesign.field3 || "" });
+      } else {
+        lastPropSigRef.current = propSig;
+      }
+    }, [propSig]);
+    useEffect(function() {
+      var localSig = (journal.id || "") + "|" + method + "|" + whyFits + "|" + cantTell + "|" + (design.field1 || "") + "|" + (design.field2 || "") + "|" + (design.field3 || "");
+      if (localSig === lastWrittenSigRef.current) return;
+      lastWrittenSigRef.current = localSig;
       setJournal(function(prev) {
         var cur = (prev && prev.stageNotes || {}).plan || {};
-        if ((cur.method || "") === method && (cur.text || "") === whyFits && (cur.cantTell || "") === cantTell) return prev;
+        var curD = cur.designCheck && typeof cur.designCheck === "object" ? cur.designCheck : {};
+        if ((cur.method || "") === method && (cur.text || "") === whyFits && (cur.cantTell || "") === cantTell && (curD.field1 || "") === (design.field1 || "") && (curD.field2 || "") === (design.field2 || "") && (curD.field3 || "") === (design.field3 || "")) return prev;
         var next = Object.assign({}, prev);
         next.stageNotes = Object.assign({}, prev.stageNotes || {});
         next.stageNotes.plan = Object.assign({}, next.stageNotes.plan || {}, {
           method,
           text: whyFits,
           cantTell,
+          designCheck: Object.assign({}, design),
           ts: Date.now()
         });
         return next;
       });
-    }, [method, whyFits, cantTell]);
+    }, [method, whyFits, cantTell, design.field1, design.field2, design.field3]);
+    var designPrompts = METHOD_DESIGN_PROMPTS[method] || [];
+    var modelAlignment = useMemo(function() {
+      var snaps = (Array.isArray(journal.modelSnapshots) ? journal.modelSnapshots : []).filter(Boolean);
+      if (!snaps.length) return null;
+      var latestText = snaps[snaps.length - 1].text || "";
+      var modelTokens = Array.from(_extractContentTokens(latestText));
+      if (!modelTokens.length) return null;
+      var planCorpus = normalizeForCompare([whyFits, cantTell, design.field1, design.field2, design.field3].join(" "));
+      var matched = modelTokens.filter(function(tok) {
+        return planCorpus.indexOf(tok) !== -1;
+      });
+      return { matched: matched.slice(0, 6), total: modelTokens.length };
+    }, [journal.modelSnapshots, whyFits, cantTell, design.field1, design.field2, design.field3]);
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(
       ExemplarGate,
       {
@@ -1855,7 +2443,7 @@ function _alloE2T(key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.plan
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.method_menu_title") || 'Pick a method (none is "best" \u2014 each has trade-offs)'), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "8px" } }, METHOD_MENU.map(function(m) {
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.method_menu_title", 'Pick a method (none is "best" \u2014 each has trade-offs)')), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "8px" } }, METHOD_MENU.map(function(m) {
       var selected = method === m.key;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -1864,14 +2452,16 @@ function _alloE2T(key, fallback, params) {
           type: "button",
           onClick: function() {
             setMethod(m.key);
+            announce(tr(t, "scientific.sr_method_selected", "Selected method: {label}", { label: m.label }), "polite");
           },
           "aria-pressed": selected,
+          className: selected ? "rls-badge-ai" : "rls-card",
           style: {
             minHeight: "44px",
             padding: "10px 12px",
             borderRadius: "10px",
             background: selected ? "#f5f3ff" : "#ffffff",
-            border: selected ? "2px solid #7c3aed" : "1px solid #cbd5e1",
+            border: selected ? "2px solid #7c3aed" : "1px solid #94a3b8",
             textAlign: "left",
             cursor: "pointer",
             display: "flex",
@@ -1879,27 +2469,28 @@ function _alloE2T(key, fallback, params) {
             gap: "4px"
           }
         },
-        /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b" } }, m.label),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("scientific.ui.fits_when", "Fits when:")), " ", m.fits),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("scientific.ui.doesnt_fit_when", "Doesn't fit when:")), " ", m.doesntFit)
+        /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, m.label), selected && /* @__PURE__ */ React.createElement("span", { style: { color: "#5b21b6", fontSize: "11px" } }, "\u2713 ", tr(t, "scientific.selected_badge", "Selected"))),
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.fits_when", "Fits when:")), " ", m.fits),
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.doesnt_fit_when", "Doesn't fit when:")), " ", m.doesntFit)
       );
-    }))), method && /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, t("scientific.why_method_fits") || "Why does THIS method fit MY question?", /* @__PURE__ */ React.createElement(
+    }))), method && /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, tr(t, "scientific.why_method_fits", "Why does THIS method fit MY question?"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
+        className: "rls-input",
         value: whyFits,
         onChange: function(e) {
           setWhyFits(e.target.value);
         },
         rows: 3,
         maxLength: 800,
-        placeholder: t("scientific.why_method_placeholder") || "Explain in your own words\u2026",
+        placeholder: tr(t, "scientific.why_method_placeholder", "Explain in your own words\u2026"),
         style: {
           marginTop: "4px",
           width: "100%",
           boxSizing: "border-box",
           padding: "10px",
           borderRadius: "8px",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           background: "#ffffff",
           color: "#0f172a",
           fontSize: "12px",
@@ -1908,23 +2499,24 @@ function _alloE2T(key, fallback, params) {
           resize: "vertical"
         }
       }
-    )), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, t("scientific.what_cant_tell") || "What this method CAN'T tell you:", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, tr(t, "scientific.what_cant_tell", "What this method CAN'T tell you:"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
+        className: "rls-input",
         value: cantTell,
         onChange: function(e) {
           setCantTell(e.target.value);
         },
         rows: 2,
         maxLength: 600,
-        placeholder: t("scientific.what_cant_tell_placeholder") || "Be honest about the method's limits\u2026",
+        placeholder: tr(t, "scientific.what_cant_tell_placeholder", "Be honest about the method's limits\u2026"),
         style: {
           marginTop: "4px",
           width: "100%",
           boxSizing: "border-box",
           padding: "10px",
           borderRadius: "8px",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           background: "#ffffff",
           color: "#0f172a",
           fontSize: "12px",
@@ -1933,30 +2525,66 @@ function _alloE2T(key, fallback, params) {
           resize: "vertical"
         }
       }
-    ))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, t("scientific.plan_no_ai_note") || "There's no AI helper on this stage by design \u2014 picking a method is your call."));
+    )), designPrompts.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "10px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F9EA} "), tr(t, "scientific.design_check_summary", "Investigation design check (variables, constants & limits)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "8px", paddingBottom: "8px" } }, designPrompts.map(function(dp) {
+      return /* @__PURE__ */ React.createElement("label", { key: dp.key, style: { display: "block", fontSize: "11px", fontWeight: 700, color: "#334155" } }, dp.label, /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          type: "text",
+          className: "rls-input",
+          value: design[dp.key] || "",
+          onChange: function(e) {
+            var val = e.target.value;
+            setDesign(function(prev) {
+              var nxt = Object.assign({}, prev);
+              nxt[dp.key] = val;
+              return nxt;
+            });
+          },
+          maxLength: 240,
+          placeholder: dp.placeholder,
+          style: {
+            marginTop: "4px",
+            width: "100%",
+            boxSizing: "border-box",
+            minHeight: "44px",
+            padding: "8px 10px",
+            borderRadius: "8px",
+            border: "1px solid #64748b",
+            background: "#ffffff",
+            color: "#0f172a",
+            fontSize: "12px",
+            fontFamily: "inherit"
+          }
+        }
+      ));
+    }))), modelAlignment && /* @__PURE__ */ React.createElement("output", { "data-model-plan-align": "true", style: { display: "block", marginTop: "8px", fontSize: "11px", color: modelAlignment.matched.length > 0 ? "#15803d" : "#b45309" } }, modelAlignment.matched.length > 0 ? tr(t, "scientific.plan_aligns_model", "\u2713 Plan connects to {count} terms from your latest model ({terms}).", { count: modelAlignment.matched.length, terms: modelAlignment.matched.join(", ") }) : tr(t, "scientific.plan_missing_model_terms", "\u26A0\uFE0F Tip: mention at least one entity or mechanism from your latest model so your plan directly tests it."))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.plan_no_ai_note", "There's no AI helper on this stage by design \u2014 picking a method is your call.")));
   }
   function GatherStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
-    var VoiceNoteBlock = primitives.VoiceNoteBlock;
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
     var evidence = (Array.isArray(journal.evidenceCards) ? journal.evidenceCards : []).filter(function(c) {
       return c && typeof c === "object" && c.tag !== "wondering";
     });
     var _adding = useState({ text: "", surprise: false });
     var addingDraft = _adding[0];
     var setAddingDraft = _adding[1];
+    var _filter = useState("all");
+    var filterMode = _filter[0];
+    var setFilterMode = _filter[1];
     var addCard = function(kind, opts) {
       var text = (addingDraft.text || "").trim();
       if (kind === "text" && !text) return;
+      var isSurprise = !!addingDraft.surprise;
       var card = {
         id: "ev" + Date.now() + "_" + Math.floor(Math.random() * 1e3),
         ts: Date.now(),
         kind,
         text,
-        tag: addingDraft.surprise ? "surprise" : "expected",
+        tag: isSurprise ? "surprise" : "expected",
         audioBase64: opts && opts.audioBase64 || null,
         durationS: opts && opts.durationS || 0
       };
@@ -1966,15 +2594,17 @@ function _alloE2T(key, fallback, params) {
         return next;
       });
       setAddingDraft({ text: "", surprise: false });
+      announce(tr(t, "scientific.sr_evidence_added", isSurprise ? "Unexpected evidence card logged." : "Expected evidence card logged."), "polite");
     };
     var removeCard = function(id) {
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
         next.evidenceCards = (prev.evidenceCards || []).filter(function(c) {
-          return c.id !== id;
+          return c && c.id !== id;
         });
         return next;
       });
+      announce(tr(t, "scientific.sr_evidence_removed", "Evidence card removed."), "polite");
     };
     var expected = evidence.filter(function(c) {
       return c.tag !== "surprise";
@@ -1982,6 +2612,10 @@ function _alloE2T(key, fallback, params) {
     var surprise = evidence.filter(function(c) {
       return c.tag === "surprise";
     });
+    var surpriseRatio = evidence.length ? surprise.length / evidence.length : 0;
+    var numericStats = useMemo(function() {
+      return _extractNumericSummary(evidence);
+    }, [evidence]);
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(
       ExemplarGate,
       {
@@ -1992,17 +2626,18 @@ function _alloE2T(key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.gather
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.add_evidence_label") || "Log an evidence card"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.add_evidence_label", "Log an evidence card")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
-        "aria-label": t("scientific.add_evidence_label") || "Log an evidence card",
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.add_evidence_label", "Log an evidence card"),
         value: addingDraft.text,
         onChange: function(e) {
           setAddingDraft(Object.assign({}, addingDraft, { text: e.target.value }));
         },
         rows: 2,
         maxLength: 400,
-        placeholder: t("scientific.evidence_placeholder") || "What did you observe / measure / find? Be specific.",
+        placeholder: tr(t, "scientific.evidence_placeholder", "What did you observe / measure / find? Be specific."),
         style: {
           width: "100%",
           boxSizing: "border-box",
@@ -2010,12 +2645,12 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "12px",
           fontFamily: "inherit"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#b45309", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 4px", fontSize: "11px", color: "#92400e", fontWeight: 700, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -2024,7 +2659,7 @@ function _alloE2T(key, fallback, params) {
           setAddingDraft(Object.assign({}, addingDraft, { surprise: e.target.checked }));
         }
       }
-    ), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), t("scientific.surprise_check") || "Didn't expect this"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), tr(t, "scientific.surprise_check", "Didn't expect this")), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2045,15 +2680,45 @@ function _alloE2T(key, fallback, params) {
           cursor: "pointer"
         }
       },
-      t("scientific.add_card_button") || "+ Add card"
-    ))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" } }, /* @__PURE__ */ React.createElement(EvidenceColumn, { t, title: t("scientific.expected_column") || "Expected", cards: expected, onRemove: removeCard, accent: "#15803d" }), /* @__PURE__ */ React.createElement(EvidenceColumn, { t, title: t("scientific.surprise_column") || "Didn't expect this", cards: surprise, onRemove: removeCard, accent: "#b45309" })));
+      tr(t, "scientific.add_card_button", "+ Add card")
+    ), /* @__PURE__ */ React.createElement("label", { style: { marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.evidence_filter_label", "Show:"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.evidence_filter_label", "Filter evidence cards"),
+        value: filterMode,
+        onChange: function(e) {
+          setFilterMode(e.target.value);
+        },
+        style: { minHeight: "44px", padding: "6px 8px", borderRadius: "8px", border: "1px solid #64748b", background: "#ffffff", color: "#0f172a", fontSize: "11px" }
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "all" }, tr(t, "scientific.filter_all", "All ({n})", { n: evidence.length })),
+      /* @__PURE__ */ React.createElement("option", { value: "expected" }, tr(t, "scientific.filter_expected", "Expected ({n})", { n: expected.length })),
+      /* @__PURE__ */ React.createElement("option", { value: "surprise" }, tr(t, "scientific.filter_surprise", "Surprises ({n})", { n: surprise.length }))
+    )))), evidence.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "rls-surface-muted", style: { padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", display: "flex", flexDirection: "column", gap: "6px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.surprise_meter_label", "Unexpected evidence ratio:")), /* @__PURE__ */ React.createElement(
+      "meter",
+      {
+        min: 0,
+        max: evidence.length,
+        value: surprise.length,
+        "aria-label": tr(t, "scientific.surprise_meter_aria", "{s} of {n} evidence cards were unexpected", { s: surprise.length, n: evidence.length }),
+        style: { width: "110px", height: "14px" }
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, surprise.length, "/", evidence.length, " (", Math.round(surpriseRatio * 100), "%)")), (surprise.length >= 2 || evidence.length >= 3 && surpriseRatio > 0.4) && /* @__PURE__ */ React.createElement("output", { "data-surprise-loop-cue": "true", style: { color: "#92400e", fontWeight: 700 } }, "\u{1F501} ", tr(t, "scientific.surprise_loop_nudge", "Multiple surprises logged \u2014 consider clicking Model-It or Plan on the cycle wheel to loop back and revise your model!")), numericStats && /* @__PURE__ */ React.createElement("output", { "data-numeric-evidence-summary": "true", style: { color: "#0f766e", fontWeight: 700 } }, tr(t, "scientific.numeric_summary", "Numeric measurements detected (n={count}): min {min}, max {max}, mean {mean}, range {range}{units}", {
+      count: numericStats.count,
+      min: numericStats.min,
+      max: numericStats.max,
+      mean: numericStats.mean,
+      range: numericStats.range,
+      units: numericStats.units.length ? " [" + numericStats.units.join(", ") + "]" : ""
+    }))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" } }, (filterMode === "all" || filterMode === "expected") && /* @__PURE__ */ React.createElement(EvidenceColumn, { t, title: tr(t, "scientific.expected_column", "Expected"), cards: expected, onRemove: removeCard, accent: "#15803d" }), (filterMode === "all" || filterMode === "surprise") && /* @__PURE__ */ React.createElement(EvidenceColumn, { t, title: tr(t, "scientific.surprise_column", "Didn't expect this"), cards: surprise, onRemove: removeCard, accent: "#b45309" })));
   }
   function EvidenceColumn(props) {
     var t = props.t;
-    var cards = props.cards || [];
+    var cards = (Array.isArray(props.cards) ? props.cards : []).filter(Boolean);
     var accent = props.accent || "#475569";
-    return /* @__PURE__ */ React.createElement("div", { style: { padding: "10px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h5", { style: { margin: "0 0 6px", fontSize: "11px", fontWeight: 800, color: accent, textTransform: "uppercase", letterSpacing: "0.4px" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", width: "8px", height: "8px", background: accent, borderRadius: "50%", marginRight: "6px" }, "aria-hidden": "true" }), props.title, " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, color: "#475569", textTransform: "none" } }, "(", cards.length, ")")), cards.length === 0 ? /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#475569", fontStyle: "italic" } }, t("scientific.no_evidence_yet") || "Nothing yet.") : /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" } }, cards.map(function(c) {
-      return /* @__PURE__ */ React.createElement("li", { key: c.id, style: {
+    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "10px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "11px", fontWeight: 800, color: accent, textTransform: "uppercase", letterSpacing: "0.4px" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", width: "8px", height: "8px", background: accent, borderRadius: "50%", marginRight: "6px" }, "aria-hidden": "true" }), props.title, " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, color: "#475569", textTransform: "none" } }, "(", cards.length, ")")), cards.length === 0 ? /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_evidence_yet", "Nothing yet.")) : /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" } }, cards.map(function(c) {
+      return /* @__PURE__ */ React.createElement("li", { key: c.id, className: "rls-surface-muted", style: {
         padding: "6px 8px",
         borderRadius: "8px",
         background: "#f8fafc",
@@ -2062,14 +2727,14 @@ function _alloE2T(key, fallback, params) {
         display: "flex",
         gap: "6px",
         alignItems: "flex-start"
-      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569" } }, new Date(c.ts || 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), " ", c.text), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569" } }, _fmtTime(c.ts)), " ", c.text), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: function() {
             props.onRemove(c.id);
           },
-          "aria-label": _alloE2T("scientific.ui.remove_evidence_card", "Remove evidence card"),
+          "aria-label": tr(t, "scientific.ui.remove_evidence_card", "Remove evidence card"),
           style: { minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#475569", cursor: "pointer" }
         },
         "\u2715"
@@ -2079,20 +2744,23 @@ function _alloE2T(key, fallback, params) {
   function InterpretArgueStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
     var note = (journal.stageNotes || {}).interpret_argue || {};
+    var propAsA = Array.isArray(note.studentSideAssumptionsRequired) ? note.studentSideAssumptionsRequired.join("\n") : "";
+    var propDisC = Array.isArray(note.studentSideDisconfirmers) ? note.studentSideDisconfirmers.join("\n") : "";
     var _read = useState(note.text || "");
     var reading = _read[0];
     var setReading = _read[1];
     var _steel = useState(note.steelmanText || "");
     var steelman = _steel[0];
     var setSteelman = _steel[1];
-    var _asA = useState(Array.isArray(note.studentSideAssumptionsRequired) ? note.studentSideAssumptionsRequired.join("\n") : "");
+    var _asA = useState(propAsA);
     var asA = _asA[0];
     var setAsA = _asA[1];
-    var _disC = useState(Array.isArray(note.studentSideDisconfirmers) ? note.studentSideDisconfirmers.join("\n") : "");
+    var _disC = useState(propDisC);
     var disC = _disC[0];
     var setDisC = _disC[1];
     var _comp = useState(note.comparisonText || "");
@@ -2120,6 +2788,22 @@ function _alloE2T(key, fallback, params) {
       };
     }, []);
     var aiAllowed = _isScientificAiAllowed();
+    var propSig = (journal.id || "") + "|" + (note.text || "") + "|" + (note.steelmanText || "") + "|" + propAsA + "|" + propDisC + "|" + (note.comparisonText || "");
+    var lastPropSigRef = useRef(propSig);
+    var lastWrittenSigRef = useRef(propSig);
+    useEffect(function() {
+      if (propSig !== lastPropSigRef.current && propSig !== lastWrittenSigRef.current) {
+        lastPropSigRef.current = propSig;
+        lastWrittenSigRef.current = propSig;
+        setReading(note.text || "");
+        setSteelman(note.steelmanText || "");
+        setAsA(propAsA);
+        setDisC(propDisC);
+        setComp(note.comparisonText || "");
+      } else {
+        lastPropSigRef.current = propSig;
+      }
+    }, [propSig]);
     useEffect(function() {
       var assumpsArr = asA.split("\n").map(function(s) {
         return s.trim();
@@ -2127,6 +2811,9 @@ function _alloE2T(key, fallback, params) {
       var discsArr = disC.split("\n").map(function(s) {
         return s.trim();
       }).filter(Boolean);
+      var localSig = (journal.id || "") + "|" + reading + "|" + steelman + "|" + assumpsArr.join("\n") + "|" + discsArr.join("\n") + "|" + comp;
+      if (localSig === lastWrittenSigRef.current) return;
+      lastWrittenSigRef.current = localSig;
       setJournal(function(prev) {
         var cur = (prev && prev.stageNotes || {}).interpret_argue || {};
         var curA = Array.isArray(cur.studentSideAssumptionsRequired) ? cur.studentSideAssumptionsRequired.join("\n") : "";
@@ -2162,18 +2849,26 @@ function _alloE2T(key, fallback, params) {
         if (mountedRef.current) setAiResult(res);
       } catch (err) {
         if (mountedRef.current && (!err || err.name !== "AbortError")) {
-          setAiResult({ blocked: true, detail: err && err.message || "AI couldn't help with that right now." });
+          setAiResult({ blocked: true, detail: err && err.message || tr(t, "scientific.ai_error_fallback", "AI couldn't help with that right now.") });
         }
       } finally {
         if (abortRef.current === ctrl) abortRef.current = null;
         if (mountedRef.current) setBusy(false);
       }
     };
-    var canAsk = reading.trim().length >= 40 && steelman.trim().length >= 50 && asA.split("\n").filter(function(s) {
+    var assumpsCount = asA.split("\n").filter(function(s) {
       return s.trim();
-    }).length >= 2 && disC.split("\n").filter(function(s) {
+    }).length;
+    var discsCount = disC.split("\n").filter(function(s) {
       return s.trim();
-    }).length >= 2;
+    }).length;
+    var evidenceCount = (Array.isArray(journal.evidenceCards) ? journal.evidenceCards : []).filter(function(c) {
+      return c && typeof c === "object" && c.tag !== "wondering";
+    }).length;
+    var steelmanSim = reading.trim() && steelman.trim() ? tokenJaccard(reading, steelman) : 0;
+    var hasPerspective = PERSPECTIVE_MARKERS_RE.test(steelman);
+    var interpExemplarReady = !!(note.exemplarViewed || note.exemplarDismissed);
+    var canAsk = reading.trim().length >= 40 && steelman.trim().length >= 50 && assumpsCount >= 2 && discsCount >= 2;
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(
       ExemplarGate,
       {
@@ -2188,30 +2883,59 @@ function _alloE2T(key, fallback, params) {
       TextareaCard,
       {
         t,
-        label: t("scientific.your_reading_label") || "Your reading of the evidence",
-        help: t("scientific.your_reading_help") || "What do YOU think the data shows? Be specific. \u226540 chars.",
+        label: tr(t, "scientific.your_reading_label", "Your reading of the evidence"),
+        help: tr(t, "scientific.your_reading_help", "What do YOU think the data shows? Be specific. \u226540 chars."),
         value: reading,
         onChange: setReading,
         rows: 4,
         max: 1200
       }
-    ), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "6px" } }, /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
-        label: t("scientific.your_steelman_label") || "Your steelman of an OPPOSING reading",
-        help: t("scientific.your_steelman_help") || 'Argue the other side as strongly as you can. Try "Someone could reasonably read this as \u2026". \u226550 chars.',
+        label: tr(t, "scientific.your_steelman_label", "Your steelman of an OPPOSING reading"),
+        help: tr(t, "scientific.your_steelman_help", 'Argue the other side as strongly as you can. Try "Someone could reasonably read this as \u2026". \u226550 chars.'),
         value: steelman,
         onChange: setSteelman,
         rows: 4,
         max: 1200
       }
-    ), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.steelman_starter_label", "Opposing-perspective frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.steelman_starter_label", "Opposing-perspective frame (optional UDL scaffold)"),
+        value: "",
+        onChange: function(e) {
+          if (e.target.value) setSteelman(function(prev) {
+            return prev.trim() ? prev.trim() + " " + e.target.value : e.target.value;
+          });
+        },
+        style: {
+          display: "block",
+          marginTop: "4px",
+          width: "100%",
+          minHeight: "44px",
+          padding: "6px 10px",
+          borderRadius: "8px",
+          border: "1px solid #64748b",
+          background: "#ffffff",
+          color: "#0f172a",
+          fontSize: "12px",
+          fontFamily: "inherit"
+        }
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tr(t, "scientific.choose_steelman_frame", "Insert an opposing-reading frame\u2026")),
+      STEELMAN_STARTERS.map(function(st, idx) {
+        return /* @__PURE__ */ React.createElement("option", { key: idx, value: st }, st);
+      })
+    ))), /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
-        label: t("scientific.your_assumptions_label") || "Assumptions YOUR OWN reading requires (one per line, \u22652)",
-        help: t("scientific.your_assumptions_help") || "What would have to be true for your reading to hold?",
+        label: tr(t, "scientific.your_assumptions_label", "Assumptions YOUR OWN reading requires (one per line, \u22652)"),
+        help: tr(t, "scientific.your_assumptions_help", "What would have to be true for your reading to hold?"),
         value: asA,
         onChange: setAsA,
         rows: 3,
@@ -2221,20 +2945,21 @@ function _alloE2T(key, fallback, params) {
       TextareaCard,
       {
         t,
-        label: t("scientific.your_disconfirmers_label") || "What would disconfirm YOUR OWN reading (one per line, \u22652)",
-        help: t("scientific.your_disconfirmers_help") || "What evidence would tell you your reading is wrong?",
+        label: tr(t, "scientific.your_disconfirmers_label", "What would disconfirm YOUR OWN reading (one per line, \u22652)"),
+        help: tr(t, "scientific.your_disconfirmers_help", "What evidence would tell you your reading is wrong?"),
         value: disC,
         onChange: setDisC,
         rows: 3,
         max: 800
       }
-    ), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "interpret_argue", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.steelman_readiness_label", "Another-reading readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, reading.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reading", "Reading ({n}/40)", { n: reading.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, steelman.trim().length >= 50 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_steelman", "Steelman ({n}/50)", { n: steelman.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, hasPerspective ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_perspective", "Other-side cue")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, assumpsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_assumptions", "Assumptions ({n}/2)", { n: assumpsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, discsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_disconfirmers", "Disconfirmers ({n}/2)", { n: discsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, evidenceCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_evidence", "Evidence ({n}/2)", { n: evidenceCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, interpExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example")), steelmanSim > 0.5 && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.steelman_mirror_warn", "Your steelman overlaps heavily with your own reading ({pct}%) \u2014 argue from the opposite viewpoint.", { pct: Math.round(steelmanSim * 100) }))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         disabled: busy || !canAsk || !aiAllowed,
+        "aria-busy": busy || void 0,
         onClick: askAnother,
-        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
+        title: !aiAllowed ? tr(t, "scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -2252,15 +2977,15 @@ function _alloE2T(key, fallback, params) {
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.asking") || "Asking\u2026" : t("scientific.ask_another_button") || "Show me another reading"
+      !aiAllowed ? tr(t, "scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? tr(t, "scientific.asking", "Asking\u2026") : tr(t, "scientific.ask_another_button", "Show me another reading")
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }), (aiResult && !aiResult.blocked || (journal.aiHistory || []).some(function(h) {
       return h && h.touchpoint === "steelman_second_pass" && !h.blocked;
     }) || !!(comp && comp.trim())) && /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
-        label: t("scientific.comparison_label") || "Your comparison (gate to Revise & Share + export, \u226580 chars)",
-        help: t("scientific.comparison_help") || "Given OUR evidence: which reading is stronger, and what additional evidence would distinguish them? You author this \u2014 AI does not.",
+        label: tr(t, "scientific.comparison_label", "Your comparison (gate to Revise & Share + export, \u226580 chars)"),
+        help: tr(t, "scientific.comparison_help", "Given OUR evidence: which reading is stronger, and what additional evidence would distinguish them? You author this \u2014 AI does not."),
         value: comp,
         onChange: setComp,
         rows: 4,
@@ -2269,9 +2994,10 @@ function _alloE2T(key, fallback, params) {
     ));
   }
   function TextareaCard(props) {
-    return /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
       "textarea",
       {
+        className: "rls-input",
         value: props.value,
         onChange: function(e) {
           props.onChange(e.target.value);
@@ -2284,7 +3010,7 @@ function _alloE2T(key, fallback, params) {
           boxSizing: "border-box",
           padding: "10px",
           borderRadius: "8px",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           background: "#ffffff",
           color: "#0f172a",
           fontSize: "12px",
@@ -2299,12 +3025,15 @@ function _alloE2T(key, fallback, params) {
   function ReviseShareStage(props) {
     var t = props.t;
     var ctx = props.ctx;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
-    var claims = journal.claims || [];
-    var snaps = journal.modelSnapshots || [];
+    var journal = ctx && ctx.journal || {};
+    var setJournal = ctx && ctx.setJournal || function() {
+    };
+    var primitives = ctx && ctx.primitives || {};
+    var claims = Array.isArray(journal.claims) ? journal.claims : [];
+    var snaps = (Array.isArray(journal.modelSnapshots) ? journal.modelSnapshots : []).filter(Boolean);
     var lastSnap = snaps.length ? snaps[snaps.length - 1] : null;
+    var revStageNote = (journal.stageNotes || {}).revise_share || {};
+    var propErrorChecks = revStageNote.errorChecks && typeof revStageNote.errorChecks === "object" ? revStageNote.errorChecks : {};
     var _revised = useState(lastSnap && lastSnap.text || "");
     var revised = _revised[0];
     var setRevised = _revised[1];
@@ -2314,9 +3043,12 @@ function _alloE2T(key, fallback, params) {
     var _revUnk = useState(lastSnap && lastSnap.knownUnknowns || "");
     var revUnk = _revUnk[0];
     var setRevUnk = _revUnk[1];
-    var _refl = useState(((journal.stageNotes || {}).revise_share || {}).revisionReflection || "");
+    var _refl = useState(revStageNote.revisionReflection || "");
     var refl = _refl[0];
     var setRefl = _refl[1];
+    var _errChecks = useState(Object.assign({}, propErrorChecks));
+    var errChecks = _errChecks[0];
+    var setErrChecks = _errChecks[1];
     var _aiResult = useState(null);
     var aiResult = _aiResult[0];
     var setAiResult = _aiResult[1];
@@ -2328,6 +3060,32 @@ function _alloE2T(key, fallback, params) {
     var setAdding = _adding[1];
     var mountedRef = useRef(true);
     var abortRef = useRef(null);
+    var snapPropSig = (journal.id || "") + "|" + snaps.length + "|" + (lastSnap && lastSnap.text || "") + "|" + (lastSnap && lastSnap.confidence || "") + "|" + (lastSnap && lastSnap.knownUnknowns || "");
+    var lastSnapPropSigRef = useRef(snapPropSig);
+    useEffect(function() {
+      if (snapPropSig !== lastSnapPropSigRef.current) {
+        lastSnapPropSigRef.current = snapPropSig;
+        setRevised(lastSnap && lastSnap.text || "");
+        setRevConf(lastSnap && lastSnap.confidence || "");
+        setRevUnk(lastSnap && lastSnap.knownUnknowns || "");
+      }
+    }, [snapPropSig]);
+    var errSig = ERROR_ANALYSIS_ITEMS.map(function(it) {
+      return it.key + ":" + (propErrorChecks[it.key] ? "1" : "0");
+    }).join(",");
+    var reflPropSig = (journal.id || "") + "|" + (revStageNote.revisionReflection || "") + "|" + errSig;
+    var lastReflPropSigRef = useRef(reflPropSig);
+    var lastReflWrittenSigRef = useRef(reflPropSig);
+    useEffect(function() {
+      if (reflPropSig !== lastReflPropSigRef.current && reflPropSig !== lastReflWrittenSigRef.current) {
+        lastReflPropSigRef.current = reflPropSig;
+        lastReflWrittenSigRef.current = reflPropSig;
+        setRefl(revStageNote.revisionReflection || "");
+        setErrChecks(Object.assign({}, propErrorChecks));
+      } else {
+        lastReflPropSigRef.current = reflPropSig;
+      }
+    }, [reflPropSig]);
     useEffect(function() {
       mountedRef.current = true;
       return function() {
@@ -2342,24 +3100,38 @@ function _alloE2T(key, fallback, params) {
       };
     }, []);
     var aiAllowed = _isScientificAiAllowed();
+    var localErrSig = ERROR_ANALYSIS_ITEMS.map(function(it) {
+      return it.key + ":" + (errChecks[it.key] ? "1" : "0");
+    }).join(",");
     useEffect(function() {
+      var localSig = (journal.id || "") + "|" + refl + "|" + localErrSig;
+      if (localSig === lastReflWrittenSigRef.current) return;
+      lastReflWrittenSigRef.current = localSig;
       setJournal(function(prev) {
         var cur = (prev && prev.stageNotes || {}).revise_share || {};
-        if ((cur.revisionReflection || "") === refl) return prev;
+        var curErr = cur.errorChecks && typeof cur.errorChecks === "object" ? cur.errorChecks : {};
+        var curErrSig = ERROR_ANALYSIS_ITEMS.map(function(it) {
+          return it.key + ":" + (curErr[it.key] ? "1" : "0");
+        }).join(",");
+        if ((cur.revisionReflection || "") === refl && curErrSig === localErrSig) return prev;
         var next = Object.assign({}, prev);
         next.stageNotes = Object.assign({}, prev.stageNotes || {});
         next.stageNotes.revise_share = Object.assign({}, next.stageNotes.revise_share || {}, {
           revisionReflection: refl,
+          errorChecks: Object.assign({}, errChecks),
           ts: Date.now()
         });
         return next;
       });
-    }, [refl]);
+    }, [refl, localErrSig]);
+    var isDuplicateRevised = !!(lastSnap && revised.trim() === (lastSnap.text || "").trim() && revConf === (lastSnap.confidence || "") && revUnk.trim() === (lastSnap.knownUnknowns || "").trim());
+    var canSaveRevised = revised.trim().length >= 30 && !!revConf && !isDuplicateRevised;
     var saveRevised = function() {
-      if (revised.trim().length < 30 || !revConf) return;
+      if (!canSaveRevised) return;
+      var nextV = snaps.length + 1;
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
-        var prior = prev.modelSnapshots || [];
+        var prior = (prev.modelSnapshots || []).filter(Boolean);
         next.modelSnapshots = prior.concat([{
           v: prior.length + 1,
           ts: Date.now(),
@@ -2370,21 +3142,24 @@ function _alloE2T(key, fallback, params) {
         }]);
         return next;
       });
+      announce(tr(t, "scientific.sr_revised_saved", "Saved revised model snapshot v{v}.", { v: nextV }), "polite");
     };
     var addClaim = function() {
       if (!adding.trim()) return;
+      var cleaned = adding.trim();
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
         next.claims = (prev.claims || []).concat([{
           id: "cl" + Date.now() + "_" + Math.floor(Math.random() * 1e3),
           ts: Date.now(),
-          text: adding.trim(),
+          text: cleaned,
           label: "",
           staleLabel: false
         }]);
         return next;
       });
       setAdding("");
+      announce(tr(t, "scientific.sr_claim_added", "Claim added."), "polite");
     };
     var setClaimLabel = function(id, label) {
       setJournal(function(prev) {
@@ -2395,6 +3170,7 @@ function _alloE2T(key, fallback, params) {
         });
         return next;
       });
+      announce(tr(t, "scientific.sr_claim_labeled", "Claim labeled as {label}.", { label }), "polite");
     };
     var removeClaim = function(id) {
       setJournal(function(prev) {
@@ -2404,6 +3180,7 @@ function _alloE2T(key, fallback, params) {
         });
         return next;
       });
+      announce(tr(t, "scientific.sr_claim_removed", "Claim removed."), "polite");
     };
     var askQuestion = async function() {
       if (!aiAllowed || busy) return;
@@ -2422,7 +3199,7 @@ function _alloE2T(key, fallback, params) {
         if (mountedRef.current) setAiResult(res);
       } catch (err) {
         if (mountedRef.current && (!err || err.name !== "AbortError")) {
-          setAiResult({ blocked: true, detail: err && err.message || "AI couldn't help with that right now." });
+          setAiResult({ blocked: true, detail: err && err.message || tr(t, "scientific.ai_error_fallback", "AI couldn't help with that right now.") });
         }
       } finally {
         if (abortRef.current === ctrl) abortRef.current = null;
@@ -2430,9 +3207,38 @@ function _alloE2T(key, fallback, params) {
       }
     };
     var safeClaims = Array.isArray(claims) ? claims.filter(Boolean) : [];
-    var canAsk = safeClaims.length >= 2 && safeClaims.every(function(c) {
+    var evidenceCorpus = useMemo(function() {
+      var ev = (Array.isArray(journal.evidenceCards) ? journal.evidenceCards : []).filter(function(c) {
+        return c && typeof c === "object" && c.tag !== "wondering";
+      });
+      return normalizeForCompare(ev.map(function(c) {
+        return c.text || "";
+      }).join(" "));
+    }, [journal.evidenceCards]);
+    var latestSnapCorpus = lastSnap ? normalizeForCompare(lastSnap.text || "") : "";
+    var claimLinkStatus = useMemo(function() {
+      var stop = H.SHARED_STOP_WORDS || /* @__PURE__ */ new Set();
+      return safeClaims.map(function(c) {
+        var norm = normalizeForCompare(c && c.text || "");
+        var hits = 0;
+        norm.split(/\W+/).forEach(function(tok) {
+          if (tok.length > 4 && !stop.has(tok)) {
+            if (evidenceCorpus.indexOf(tok) !== -1 || latestSnapCorpus.indexOf(tok) !== -1) hits++;
+          }
+        });
+        return hits > 0;
+      });
+    }, [safeClaims, evidenceCorpus, latestSnapCorpus]);
+    var hasStaleLabel = safeClaims.some(function(c) {
+      return !!c.staleLabel;
+    });
+    var allClaimsLabeled = safeClaims.length >= 2 && safeClaims.every(function(c) {
       return c.text && c.text.length >= 25 && ["supported", "overreach", "still_unknown"].includes(c.label);
     });
+    var allClaimsLinked = safeClaims.length >= 2 && claimLinkStatus.every(Boolean);
+    var hasSubstantiveRevision = snaps.length >= 2 && tokenJaccard(snaps[snaps.length - 2].text || "", snaps[snaps.length - 1].text || "") <= 0.9;
+    var revExemplarReady = !!(revStageNote.exemplarViewed || revStageNote.exemplarDismissed);
+    var canAsk = allClaimsLabeled && !hasStaleLabel;
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(
       ExemplarGate,
       {
@@ -2443,10 +3249,11 @@ function _alloE2T(key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.revise_share
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.revised_model_label") || "Revised model (becomes vN+1 snapshot)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, t("scientific.revised_model_help") || "What changed in your thinking, and why? Save a new snapshot."), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.revised_model_label", "Revised model (becomes vN+1 snapshot)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(t, "scientific.revised_model_help", "What changed in your thinking, and why? Save a new snapshot.")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
-        "aria-label": t("scientific.revised_model_label") || "Revised model (becomes vN+1 snapshot)",
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.revised_model_label", "Revised model (becomes vN+1 snapshot)"),
         value: revised,
         onChange: function(e) {
           setRevised(e.target.value);
@@ -2460,13 +3267,13 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "13px",
           fontFamily: "inherit",
           resize: "vertical"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, _alloE2T("scientific.ui.confidence_2", "Confidence:")), ["low", "medium", "high"].map(function(c) {
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, tr(t, "scientific.ui.confidence_2", "Confidence:")), ["low", "medium", "high"].map(function(c) {
       return /* @__PURE__ */ React.createElement("label", { key: c, style: { display: "inline-flex", alignItems: "center", gap: "3px", minHeight: "44px", padding: "0 4px", fontSize: "11px", color: "#475569", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "rev-conf", value: c, checked: revConf === c, onChange: function() {
         setRevConf(c);
       } }), c);
@@ -2475,33 +3282,34 @@ function _alloE2T(key, fallback, params) {
       {
         type: "button",
         onClick: saveRevised,
-        disabled: revised.trim().length < 30 || !revConf,
+        disabled: !canSaveRevised,
         style: {
           minHeight: "44px",
           padding: "6px 14px",
           borderRadius: "999px",
           display: "inline-flex",
           alignItems: "center",
-          background: revised.trim().length < 30 || !revConf ? "#475569" : "#7c3aed",
+          background: !canSaveRevised ? "#475569" : "#7c3aed",
           color: "#fff",
           border: "none",
           fontWeight: 700,
           fontSize: "11px",
-          cursor: "pointer"
+          cursor: canSaveRevised ? "pointer" : "not-allowed"
         }
       },
-      t("scientific.save_revised_snapshot") || "Save revised snapshot"
-    )), /* @__PURE__ */ React.createElement(
+      tr(t, "scientific.save_revised_snapshot", "Save revised snapshot")
+    )), isDuplicateRevised && /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "6px", fontSize: "11px", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_revised_hint", "Edit your revised model, confidence, or unknowns so v{next} captures what changed since v{curr}.", { next: snaps.length + 1, curr: snaps.length })), /* @__PURE__ */ React.createElement(
       "textarea",
       {
-        "aria-label": t("scientific.revised_unknowns_label") || "What is still unknown at this version",
+        className: "rls-input",
+        "aria-label": tr(t, "scientific.revised_unknowns_label", "What is still unknown at this version"),
         value: revUnk,
         onChange: function(e) {
           setRevUnk(e.target.value);
         },
         rows: 2,
         maxLength: 600,
-        placeholder: t("scientific.revised_unknowns_placeholder") || "What is still unknown at this version?",
+        placeholder: tr(t, "scientific.revised_unknowns_placeholder", "What is still unknown at this version?"),
         style: {
           marginTop: "8px",
           width: "100%",
@@ -2510,7 +3318,7 @@ function _alloE2T(key, fallback, params) {
           background: "#ffffff",
           color: "#0f172a",
           borderRadius: "8px",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "12px",
           fontFamily: "inherit"
         }
@@ -2519,27 +3327,51 @@ function _alloE2T(key, fallback, params) {
       TextareaCard,
       {
         t,
-        label: t("scientific.revision_reflection_label") || "What changed in your thinking? (export gate, \u226540 chars)",
-        help: t("scientific.revision_reflection_help") || "Articulate what shifted between your v1 model and now \u2014 in your own words.",
+        label: tr(t, "scientific.revision_reflection_label", "What changed in your thinking? (export gate, \u226540 chars)"),
+        help: tr(t, "scientific.revision_reflection_help", "Articulate what shifted between your v1 model and now \u2014 in your own words."),
         value: refl,
         onChange: setRefl,
         rows: 3,
         max: 800
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("scientific.claims_label") || "Your claims (\u22652; label each honestly)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, t("scientific.claims_help") || "Claims should be ABOUT what you investigated. Label EACH yourself before AI questions your labels."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", marginBottom: "8px" } }, /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50D} "), tr(t, "scientific.error_analysis_summary", "Sources of error & uncertainty self-check (optional)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "4px", paddingBottom: "8px" } }, ERROR_ANALYSIS_ITEMS.map(function(item) {
+      return /* @__PURE__ */ React.createElement("label", { key: item.key, style: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", fontSize: "11px", color: "#334155", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          type: "checkbox",
+          checked: !!errChecks[item.key],
+          onChange: function(e) {
+            var checked = e.target.checked;
+            setErrChecks(function(prev) {
+              var nxt = Object.assign({}, prev);
+              nxt[item.key] = checked;
+              return nxt;
+            });
+          }
+        }
+      ), /* @__PURE__ */ React.createElement("span", null, item.label));
+    }))), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.claims_label", "Your claims (\u22652; label each honestly)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+      t,
+      "scientific.claims_help",
+      "Claims should be ABOUT what you investigated. Label EACH yourself before AI questions your labels."
+    )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", marginBottom: "8px" } }, /* @__PURE__ */ React.createElement(
       "input",
       {
+        className: "rls-input",
         type: "text",
-        "aria-label": t("scientific.claim_input_label") || "New investigation claim",
+        "aria-label": tr(t, "scientific.claim_input_label", "New investigation claim"),
         value: adding,
         onChange: function(e) {
           setAdding(e.target.value);
         },
         onKeyDown: function(e) {
           if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-          if (e.key === "Enter") addClaim();
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addClaim();
+          }
         },
-        placeholder: t("scientific.claim_placeholder") || "A specific claim about your investigation\u2026",
+        placeholder: tr(t, "scientific.claim_placeholder", "A specific claim about your investigation\u2026"),
         maxLength: 400,
         style: {
           flex: 1,
@@ -2548,7 +3380,7 @@ function _alloE2T(key, fallback, params) {
           borderRadius: "8px",
           background: "#ffffff",
           color: "#0f172a",
-          border: "1px solid #cbd5e1",
+          border: "1px solid #64748b",
           fontSize: "12px",
           fontFamily: "inherit"
         }
@@ -2558,7 +3390,7 @@ function _alloE2T(key, fallback, params) {
       {
         type: "button",
         onClick: addClaim,
-        "aria-label": t("scientific.add_claim") || "Add claim",
+        "aria-label": tr(t, "scientific.add_claim", "Add claim"),
         style: {
           minWidth: "44px",
           minHeight: "44px",
@@ -2577,15 +3409,16 @@ function _alloE2T(key, fallback, params) {
       },
       "+"
     )), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" } }, safeClaims.map(function(c, idx) {
-      return /* @__PURE__ */ React.createElement("li", { key: c.id, style: {
+      var isLinked = claimLinkStatus[idx];
+      return /* @__PURE__ */ React.createElement("li", { key: c.id, className: c.staleLabel ? "rls-badge-warn" : "rls-surface-muted", style: {
         padding: "8px 10px",
         borderRadius: "10px",
         background: c.staleLabel ? "#fef3c7" : "#f8fafc",
-        border: "1px solid " + (c.staleLabel ? "#fbbf24" : "#e2e8f0")
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "10px", color: "#92400e", fontWeight: 700 } }, _alloE2T("scientific.ui.label_is_stale_your_model_changed", "label is stale \u2014 your model changed"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
-        { k: "supported", label: _alloE2T("scientific.ui.supported", "Supported"), color: "#15803d" },
-        { k: "overreach", label: _alloE2T("scientific.ui.overreach", "Overreach"), color: "#b45309" },
-        { k: "still_unknown", label: _alloE2T("scientific.ui.still_unknown", "Still unknown"), color: "#4f46e5" }
+        border: "1px solid " + (c.staleLabel ? "#d97706" : "#94a3b8")
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "10px", color: "#92400e", fontWeight: 700 } }, tr(t, "scientific.ui.label_is_stale_your_model_changed", "label is stale \u2014 your model changed"))), /* @__PURE__ */ React.createElement("div", { "data-claim-substrate-link": isLinked ? "linked" : "unlinked", style: { fontSize: "10px", marginBottom: "6px", color: isLinked ? "#15803d" : "#b45309", fontWeight: 700 } }, isLinked ? tr(t, "scientific.claim_linked_ok", "\u2713 Connected to your evidence or model") : tr(t, "scientific.claim_linked_warn", "\u26A0\uFE0F Mention a specific detail from your evidence cards or model")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
+        { k: "supported", label: tr(t, "scientific.ui.supported", "Supported"), color: "#15803d" },
+        { k: "overreach", label: tr(t, "scientific.ui.overreach", "Overreach"), color: "#b45309" },
+        { k: "still_unknown", label: tr(t, "scientific.ui.still_unknown", "Still unknown"), color: "#4f46e5" }
       ].map(function(opt) {
         var selected = c.label === opt.k;
         return /* @__PURE__ */ React.createElement(
@@ -2603,14 +3436,16 @@ function _alloE2T(key, fallback, params) {
               borderRadius: "999px",
               display: "inline-flex",
               alignItems: "center",
+              gap: "4px",
               background: selected ? opt.color : "#ffffff",
               color: selected ? "#fff" : opt.color,
-              border: "1px solid " + opt.color,
+              border: (selected ? "2px" : "1px") + " solid " + opt.color,
               fontSize: "11px",
               fontWeight: 700,
               cursor: "pointer"
             }
           },
+          selected && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"),
           opt.label
         );
       }), /* @__PURE__ */ React.createElement(
@@ -2620,18 +3455,19 @@ function _alloE2T(key, fallback, params) {
           onClick: function() {
             removeClaim(c.id);
           },
-          "aria-label": _alloE2T("scientific.ui.remove_claim", "Remove claim"),
+          "aria-label": tr(t, "scientific.ui.remove_claim", "Remove claim"),
           style: { marginLeft: "auto", minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#475569", cursor: "pointer", fontSize: "12px" }
         },
         "\u2715"
       )));
-    }))), /* @__PURE__ */ React.createElement(
+    }))), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "revise_share", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.uncertainty_readiness_label", "Label-questioning readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, hasSubstantiveRevision ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_revised_snap", "Revised model (v2+)")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLabeled ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_labeled", "\u22652 claims labeled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, !hasStaleLabel ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_no_stale", "No stale labels")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLinked ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_linked", "Claims match evidence/model")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, refl.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reflection", "Reflection ({n}/40)", { n: refl.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, revExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example"))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         disabled: busy || !canAsk || !aiAllowed,
+        "aria-busy": busy || void 0,
         onClick: askQuestion,
-        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
+        title: !aiAllowed ? tr(t, "scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -2649,33 +3485,38 @@ function _alloE2T(key, fallback, params) {
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.questioning") || "Questioning\u2026" : t("scientific.question_my_labels") || "Question my labels"
+      !aiAllowed ? tr(t, "scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? tr(t, "scientific.questioning", "Questioning\u2026") : tr(t, "scientific.question_my_labels", "Question my labels")
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function BlockedNote(props) {
     var t = props.t;
-    var reason = props.reason || (t("scientific.blocked_generic") || "AI couldn't help with that \u2014 try again later.");
-    return /* @__PURE__ */ React.createElement("div", { role: "alert", style: {
+    var reason = props.reason || tr(t, "scientific.blocked_generic", "AI couldn't help with that \u2014 try again later.");
+    return /* @__PURE__ */ React.createElement("div", { role: "alert", "aria-atomic": "true", className: "rls-badge-warn", style: {
       padding: "10px 12px",
       borderRadius: "10px",
       background: "#fef3c7",
-      border: "1px solid #fbbf24",
+      border: "1px solid #d97706",
       fontSize: "11px",
       color: "#92400e",
       lineHeight: 1.5
-    } }, /* @__PURE__ */ React.createElement("strong", { style: { marginRight: "4px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6E1}\uFE0F "), t("scientific.blocked_prefix") || "AI helper paused:"), reason);
+    } }, /* @__PURE__ */ React.createElement("strong", { style: { marginRight: "4px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6E1}\uFE0F "), tr(t, "scientific.blocked_prefix", "AI helper paused:")), reason);
   }
   function LaneRoot(props) {
-    var ctx = props.ctx;
-    var t = ctx.t;
-    var journal = ctx.journal;
-    var setJournal = ctx.setJournal;
-    var primitives = ctx.primitives;
+    var ctx = props && props.ctx && typeof props.ctx === "object" ? props.ctx : {};
+    var t = typeof ctx.t === "function" ? ctx.t : function(k) {
+      return k;
+    };
+    _alloE2PropT = typeof ctx.t === "function" ? ctx.t : null;
+    var journal = ctx.journal && typeof ctx.journal === "object" ? ctx.journal : {};
+    var setJournal = typeof ctx.setJournal === "function" ? ctx.setJournal : function() {
+    };
+    var primitives = ctx.primitives && typeof ctx.primitives === "object" ? ctx.primitives : {};
     var activeStage = journal.activeStage || "notice_wonder";
     if (STAGE_KEYS.indexOf(activeStage) === -1) activeStage = "notice_wonder";
     var _loopback = useState(null);
     var loopback = _loopback[0];
     var setLoopback = _loopback[1];
+    var sessionStartRef = useRef(typeof journal.createdAt === "number" && journal.createdAt > 0 ? journal.createdAt : Date.now());
     var jumpStage = useCallback(function(toStage) {
       if (toStage === activeStage) return;
       var toIdx = STAGE_KEYS.indexOf(toStage);
@@ -2688,8 +3529,8 @@ function _alloE2T(key, fallback, params) {
       setJournal(function(prev) {
         return Object.assign({}, prev, { activeStage: toStage });
       });
-      announce((t("scientific.sr_now_on") || "Now on: ") + (_stageByKey(toStage) && _stageByKey(toStage).label || toStage), "polite");
-    }, [activeStage]);
+      announce(tr(t, "scientific.sr_now_on", "Now on: ") + (_stageByKey(toStage) && _stageByKey(toStage).label || toStage), "polite");
+    }, [activeStage, setJournal, t]);
     var commitLoopBack = useCallback(function(payload) {
       if (!loopback) return;
       var fromStage = loopback.fromStage;
@@ -2713,8 +3554,8 @@ function _alloE2T(key, fallback, params) {
             next.stageNotes[sk] = sn;
           }
         });
-        if (next.claims && next.claims.length) {
-          next.claims = next.claims.map(function(c) {
+        if (Array.isArray(next.claims) && next.claims.length) {
+          next.claims = next.claims.filter(Boolean).map(function(c) {
             return Object.assign({}, c, { staleLabel: true });
           });
         }
@@ -2723,11 +3564,17 @@ function _alloE2T(key, fallback, params) {
         return next;
       });
       setLoopback(null);
-      announce((t("scientific.sr_looped_back") || "Looped back to ") + (_stageByKey(toStage) && _stageByKey(toStage).label || toStage) + ". " + (t("scientific.sr_work_preserved") || "Your earlier work is preserved; you can return to where you were."), "polite");
-    }, [loopback]);
+      announce(tr(t, "scientific.sr_looped_back", "Looped back to ") + (_stageByKey(toStage) && _stageByKey(toStage).label || toStage) + ". " + tr(t, "scientific.sr_work_preserved", "Your earlier work is preserved; you can return to where you were."), "polite");
+    }, [loopback, setJournal, t]);
     var returnToOrigin = useCallback(function() {
       if (!journal.pendingLoopReturn) return;
       var origin = journal.pendingLoopReturn.fromStage;
+      if (!origin || STAGE_KEYS.indexOf(origin) === -1) {
+        setJournal(function(prev) {
+          return Object.assign({}, prev, { pendingLoopReturn: null });
+        });
+        return;
+      }
       setJournal(function(prev) {
         var next = Object.assign({}, prev);
         next.activeStage = origin;
@@ -2741,7 +3588,8 @@ function _alloE2T(key, fallback, params) {
         }
         return next;
       });
-    }, [journal.pendingLoopReturn]);
+      announce(tr(t, "scientific.sr_returned_to", "Returned to {stage}.", { stage: _stageByKey(origin) && _stageByKey(origin).label || origin }), "polite");
+    }, [journal.pendingLoopReturn, setJournal, t]);
     var stageNote = (journal.stageNotes || {})[activeStage] || {};
     var superseded = stageNote.supersededBy && !stageNote.acknowledgedSuperseded;
     var acknowledgeSuperseded = function() {
@@ -2753,14 +3601,54 @@ function _alloE2T(key, fallback, params) {
         next.stageNotes[activeStage] = sn;
         return next;
       });
+      announce(tr(t, "scientific.sr_superseded_acknowledged", "Superseded notice acknowledged."), "polite");
     };
     useEffect(function() {
       _ensureRlsA11yCss();
     }, []);
+    var startedStagesCount = useMemo(function() {
+      var notes = journal.stageNotes || {};
+      var count = 0;
+      if (Array.isArray(journal.wonderings) && journal.wonderings.filter(Boolean).length > 0 || notes.notice_wonder && notes.notice_wonder.text) count++;
+      if (Array.isArray(journal.modelSnapshots) && journal.modelSnapshots.filter(Boolean).length > 0 || notes.model_it && notes.model_it.text) count++;
+      if (notes.plan && (notes.plan.method || notes.plan.text)) count++;
+      if (Array.isArray(journal.evidenceCards) && journal.evidenceCards.filter(function(c) {
+        return c && c.tag !== "wondering";
+      }).length > 0 || notes.gather && notes.gather.text) count++;
+      if (notes.interpret_argue && (notes.interpret_argue.text || notes.interpret_argue.steelmanText)) count++;
+      if (Array.isArray(journal.claims) && journal.claims.filter(Boolean).length > 0 || notes.revise_share && notes.revise_share.revisionReflection) count++;
+      return count;
+    }, [journal.stageNotes, journal.wonderings, journal.modelSnapshots, journal.evidenceCards, journal.claims]);
+    var loopBacks = Array.isArray(journal.loopBacks) ? journal.loopBacks.filter(Boolean) : [];
+    var nowMs = Date.now();
+    var elapsedMin = (nowMs - sessionStartRef.current) / 6e4;
+    var recentLoops10Min = loopBacks.filter(function(lb) {
+      return lb && typeof lb.ts === "number" && nowMs - lb.ts <= 6e5;
+    }).length;
+    var activeStageIdx = STAGE_KEYS.indexOf(activeStage);
+    var loopNudge = "";
+    if (recentLoops10Min >= 6) {
+      loopNudge = tr(t, "scientific.nudge_high_loops", "Looping is good \u2014 it is also OK to commit to a plan and gather more evidence.");
+    } else if (elapsedMin >= 20 && loopBacks.length === 0 && activeStageIdx >= 3) {
+      loopNudge = tr(t, "scientific.nudge_zero_loops", "Inquiry usually loops; worth checking whether new evidence changes your earlier model or plan?");
+    }
+    var notebookHref = useMemo(function() {
+      return "data:text/markdown;charset=utf-8," + encodeURIComponent(_buildScientificNotebookMarkdown(journal));
+    }, [journal]);
+    var activeStageObj = _stageByKey(activeStage);
+    var progressValueText = tr(t, "scientific.stage_progress_text", "{started} of 6 stages started \xB7 {loops} loop-backs \xB7 Current stage: {stage}", {
+      started: startedStagesCount,
+      loops: loopBacks.length,
+      stage: activeStageObj ? activeStageObj.label : activeStage
+    });
     var laneCtx = Object.assign({}, ctx, {
+      t,
+      journal,
+      setJournal,
+      primitives,
       activeStage
     });
-    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "scientific", style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "scientific", style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2771,37 +3659,76 @@ function _alloE2T(key, fallback, params) {
           minHeight: "44px",
           borderRadius: "999px",
           background: "#f1f5f9",
-          color: "#475569",
-          border: "none",
+          color: "#334155",
+          border: "1px solid #94a3b8",
           fontSize: "11px",
           fontWeight: 700,
           cursor: "pointer"
         }
       },
       "\u2190 ",
-      t("scientific.back_to_hub_lanes") || "Choose a different lane"
-    ), /* @__PURE__ */ React.createElement(EducatorPanel, { t }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+      tr(t, "scientific.back_to_hub_lanes", "Choose a different lane")
+    ), /* @__PURE__ */ React.createElement(
+      "a",
+      {
+        href: notebookHref,
+        download: "scientific-inquiry-notebook.md",
+        "data-export-notebook": "scientific",
+        style: {
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "6px",
+          minHeight: "44px",
+          padding: "8px 14px",
+          borderRadius: "999px",
+          background: "#f8fafc",
+          color: "#334155",
+          border: "1px solid #64748b",
+          fontSize: "11px",
+          fontWeight: 700,
+          textDecoration: "none"
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4E5}"),
+      tr(t, "scientific.export_notebook_md", "Export Lab Notebook (.md)")
+    )), /* @__PURE__ */ React.createElement(EducatorPanel, { t }), /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        "data-lane-stage-progress": "true",
+        role: "progressbar",
+        "aria-label": tr(t, "scientific.inquiry_progress_aria", "Scientific inquiry progress"),
+        "aria-valuemin": 0,
+        "aria-valuemax": 6,
+        "aria-valuenow": startedStagesCount,
+        "aria-valuetext": progressValueText,
+        className: "rls-surface-muted",
+        style: { padding: "8px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" }
+      },
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", fontSize: "11px", fontWeight: 700, color: "#334155", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.stages_started_badge", "{started} of 6 stages started", { started: startedStagesCount })), /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.loop_count_badge", "{loops} loop-backs \xB7 {snaps} model versions", { loops: loopBacks.length, snaps: (journal.modelSnapshots || []).filter(Boolean).length }))),
+      /* @__PURE__ */ React.createElement("div", { style: { height: "6px", borderRadius: "999px", background: "#e2e8f0", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { width: Math.round(startedStagesCount / 6 * 100) + "%", height: "100%", background: "#4f46e5", borderRadius: "999px" } }))
+    ), loopNudge && /* @__PURE__ */ React.createElement("output", { "data-loop-density-nudge": "true", className: "rls-badge-ai", style: { display: "block", padding: "8px 12px", borderRadius: "10px", background: "#f5f3ff", border: "1px solid #8b5cf6", fontSize: "11px", color: "#4c1d95", fontWeight: 700 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), loopNudge), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       CycleWheel,
       {
         t,
         activeStage,
         onJump: jumpStage,
         journalStageNotes: journal.stageNotes || {},
-        modelSnapshotCount: (journal.modelSnapshots || []).length
+        modelSnapshotCount: (journal.modelSnapshots || []).filter(Boolean).length
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "200px" } }, /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "17px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, _stageByKey(activeStage) ? _stageByKey(activeStage).icon + " " : ""), _stageByKey(activeStage) ? _stageByKey(activeStage).label : activeStage), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "12px", color: "#475569", lineHeight: 1.5 } }, t("scientific.stage_intro_" + activeStage) || ""))), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "200px" } }, /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "17px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, activeStageObj ? activeStageObj.icon + " " : ""), activeStageObj ? activeStageObj.label : activeStage), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "12px", color: "#475569", lineHeight: 1.5 } }, tr(t, "scientific.stage_intro_" + activeStage, "")))), /* @__PURE__ */ React.createElement(
       StageChipStrip,
       {
+        t,
         activeStage,
         onJump: jumpStage,
         journalStageNotes: journal.stageNotes || {},
-        modelSnapshotCount: (journal.modelSnapshots || []).length
+        modelSnapshotCount: (journal.modelSnapshots || []).filter(Boolean).length
       }
-    ), superseded && /* @__PURE__ */ React.createElement("div", { role: "alert", style: {
+    ), superseded && /* @__PURE__ */ React.createElement("div", { role: "alert", "aria-atomic": "true", className: "rls-badge-warn", style: {
       padding: "10px 14px",
       borderRadius: "10px",
       background: "#fef3c7",
-      border: "1px solid #fbbf24",
+      border: "1px solid #d97706",
       fontSize: "12px",
       color: "#92400e",
       display: "flex",
@@ -2809,7 +3736,11 @@ function _alloE2T(key, fallback, params) {
       justifyContent: "space-between",
       gap: "10px",
       flexWrap: "wrap"
-    } }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u26A0\uFE0F "), t("scientific.superseded_banner") || "Your work here was written against earlier upstream content. The upstream changed; this is preserved as a record of your earlier thinking."), /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u26A0\uFE0F "), tr(
+      t,
+      "scientific.superseded_banner",
+      "Your work here was written against earlier upstream content. The upstream changed; this is preserved as a record of your earlier thinking."
+    )), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2819,14 +3750,14 @@ function _alloE2T(key, fallback, params) {
           minHeight: "44px",
           borderRadius: "999px",
           background: "#fff",
-          border: "1px solid #fbbf24",
+          border: "1px solid #d97706",
           color: "#92400e",
           fontWeight: 700,
           fontSize: "11px",
           cursor: "pointer"
         }
       },
-      t("scientific.acknowledge_superseded") || "I understand \u2014 keep as a record"
+      tr(t, "scientific.acknowledge_superseded", "I understand \u2014 keep as a record")
     )), journal.pendingLoopReturn && journal.pendingLoopReturn.fromStage !== activeStage && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -2847,13 +3778,13 @@ function _alloE2T(key, fallback, params) {
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21AA\uFE0F "),
-      (t("scientific.return_to_where_i_was") || "Return to where I was: ") + (_stageByKey(journal.pendingLoopReturn.fromStage) ? _stageByKey(journal.pendingLoopReturn.fromStage).label : "")
-    ), /* @__PURE__ */ React.createElement("div", { role: "tabpanel", id: "sci-stage-panel", "aria-labelledby": "sci-tab-" + activeStage }, activeStage === "notice_wonder" && /* @__PURE__ */ React.createElement(NoticeWonderStage, { t, ctx: laneCtx }), activeStage === "model_it" && /* @__PURE__ */ React.createElement(ModelItStage, { t, ctx: laneCtx }), activeStage === "plan" && /* @__PURE__ */ React.createElement(PlanStage, { t, ctx: laneCtx }), activeStage === "gather" && /* @__PURE__ */ React.createElement(GatherStage, { t, ctx: laneCtx }), activeStage === "interpret_argue" && /* @__PURE__ */ React.createElement(InterpretArgueStage, { t, ctx: laneCtx }), activeStage === "revise_share" && /* @__PURE__ */ React.createElement(ReviseShareStage, { t, ctx: laneCtx })), primitives && primitives.ExemplarPair && /* @__PURE__ */ React.createElement("details", { style: {
-      padding: "10px 14px",
+      tr(t, "scientific.return_to_where_i_was", "Return to where I was: ") + (_stageByKey(journal.pendingLoopReturn.fromStage) ? _stageByKey(journal.pendingLoopReturn.fromStage).label : "")
+    ), /* @__PURE__ */ React.createElement("div", { role: "tabpanel", id: "sci-stage-panel", "aria-labelledby": "sci-tab-" + activeStage }, activeStage === "notice_wonder" && /* @__PURE__ */ React.createElement(NoticeWonderStage, { t, ctx: laneCtx }), activeStage === "model_it" && /* @__PURE__ */ React.createElement(ModelItStage, { t, ctx: laneCtx }), activeStage === "plan" && /* @__PURE__ */ React.createElement(PlanStage, { t, ctx: laneCtx }), activeStage === "gather" && /* @__PURE__ */ React.createElement(GatherStage, { t, ctx: laneCtx }), activeStage === "interpret_argue" && /* @__PURE__ */ React.createElement(InterpretArgueStage, { t, ctx: laneCtx }), activeStage === "revise_share" && /* @__PURE__ */ React.createElement(ReviseShareStage, { t, ctx: laneCtx })), primitives && primitives.ExemplarPair && /* @__PURE__ */ React.createElement("details", { className: "rls-badge-ai", style: {
+      padding: "6px 14px",
       borderRadius: "12px",
       background: "#f5f3ff",
-      border: "1px solid #c4b5fd"
-    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), t("scientific.cross_cutting_exemplars_title") || "How is strong inquiry recognized? (cross-cutting examples)"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "flex", flexDirection: "column", gap: "10px" } }, LOOP_REWARDING_EXEMPLARS.map(function(pair, i) {
+      border: "1px solid #8b5cf6"
+    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#5b21b6", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), tr(t, "scientific.cross_cutting_exemplars_title", "How is strong inquiry recognized? (cross-cutting examples)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", paddingBottom: "8px", display: "flex", flexDirection: "column", gap: "10px" } }, LOOP_REWARDING_EXEMPLARS.map(function(pair, i) {
       return /* @__PURE__ */ React.createElement(
         primitives.ExemplarPair,
         {
@@ -2881,9 +3812,9 @@ function _alloE2T(key, fallback, params) {
   }
   window.ResearchHub.registerLane("scientific", {
     label: _alloE2T("scientific.ui.scientific_inquiry", "Scientific Inquiry"),
-    tagline: "Phenomenon Workbench",
+    tagline: _alloE2T("scientific.ui.tagline", "Phenomenon Workbench"),
     icon: "\u{1F52C}",
-    blurb: "Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates. AI here surfaces assumptions and asks questions \u2014 it never writes your model.",
+    blurb: _alloE2T("scientific.ui.lane_blurb", "Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates. AI here surfaces assumptions and asks questions \u2014 it never writes your model."),
     stages: STAGES,
     touchpoints: Object.keys(TOUCHPOINTS).map(function(k) {
       return TOUCHPOINTS[k];

@@ -280,6 +280,7 @@ function disproDownload(filename, mime, content, addToast, okMsg, failMsg) {
 
 function disproAnnounce(message) {
   try {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
     const region = document.getElementById('allo-live-dispro');
     if (region) { region.textContent = ''; region.textContent = message; }
   } catch (_) {}
@@ -313,26 +314,26 @@ function DisproChart({ rows, tt }) {
         aria-label={tt('dispro.chart_aria', 'Bar chart of each group’s risk ratio versus all other students. Exact values are in the results table above.')}>
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={x(v)} x2={x(v)} y1={MT - 4} y2={H - MB} stroke={v === 1 ? '#898781' : '#e1e0d9'} strokeWidth={v === 1 ? '1.5' : '1'} strokeDasharray={v === 1 ? '4 3' : 'none'} />
-            <text x={x(v)} y={H - 8} textAnchor="middle" fontSize="10" fill="#52514e">{v}</text>
+            <line className={v === 1 ? 'dispro-svg-parity' : 'dispro-svg-grid'} x1={x(v)} x2={x(v)} y1={MT - 4} y2={H - MB} stroke={v === 1 ? '#898781' : '#e1e0d9'} strokeWidth={v === 1 ? '1.5' : '1'} strokeDasharray={v === 1 ? '4 3' : 'none'} />
+            <text className="dispro-svg-axis" x={x(v)} y={H - 8} textAnchor="middle" fontSize="12" fill="#52514e">{v}</text>
           </g>
         ))}
-        {!ticks.includes(1) && <line x1={x(1)} x2={x(1)} y1={MT - 4} y2={H - MB} stroke="#898781" strokeWidth="1.5" strokeDasharray="4 3" />}
-        <text x={x(1)} y={MT - 8} textAnchor="middle" fontSize="9" fill="#52514e">{tt('dispro.chart_parity', 'parity (1.0)')}</text>
+        {!ticks.includes(1) && <line className="dispro-svg-parity" x1={x(1)} x2={x(1)} y1={MT - 4} y2={H - MB} stroke="#898781" strokeWidth="1.5" strokeDasharray="4 3" />}
+        <text className="dispro-svg-axis" x={x(1)} y={MT - 6} textAnchor="middle" fontSize="12" fill="#52514e">{tt('dispro.chart_parity', 'parity (1.0)')}</text>
         {plotRows.map((r, i) => {
           const y = MT + i * ROW_H + 5;
           const barW = Math.max(1, x(Math.min(r.riskRatio, axisMax)) - x(0));
           return (
             <g key={r.name}>
-              <text x={ML - 8} y={y + 11} textAnchor="end" fontSize="11" fill="#0b0b0b">{r.name.length > 22 ? r.name.slice(0, 21) + '…' : r.name}</text>
-              <rect x={x(0)} y={y} width={barW} height="14" rx="4" fill="#2a78d6">
+              <text className="dispro-svg-label" x={ML - 8} y={y + 11} textAnchor="end" fontSize="12" fill="#0b0b0b">{r.name.length > 22 ? r.name.slice(0, 21) + '…' : r.name}</text>
+              <rect className="dispro-svg-bar" x={x(0)} y={y} width={barW} height="14" rx="4" fill="#2a78d6">
                 <title>{r.name + ': RR ' + r.riskRatio.toFixed(2) + ' · risk ' + disproFmtPct(r.risk) + ' vs ' + disproFmtPct(r.riskOthers) + ' for all others'}</title>
               </rect>
-              <text x={x(0) + barW + 6} y={y + 11} fontSize="11" fontWeight="600" fill="#52514e">{r.riskRatio.toFixed(2)}{r.flags.length ? ' †' : ''}</text>
+              <text className="dispro-svg-axis" x={x(0) + barW + 6} y={y + 11} fontSize="12" fontWeight="600" fill="#52514e">{r.riskRatio.toFixed(2)}{r.flags.length ? ' †' : ''}</text>
             </g>
           );
         })}
-        <line x1={ML} x2={ML} y1={MT - 4} y2={H - MB} stroke="#c3c2b7" strokeWidth="1" />
+        <line className="dispro-svg-grid" x1={ML} x2={ML} y1={MT - 4} y2={H - MB} stroke="#c3c2b7" strokeWidth="1" />
       </svg>
     </div>
   );
@@ -380,13 +381,13 @@ function DisproTrendChart({ trend, tt }) {
           aria-label={tt('dispro.trend_aria', 'Line chart of each group’s risk ratio across saved analyses. Exact values are in the data table below.')}>
           {yTicks.map((v) => (
             <g key={v}>
-              <line x1={ML} x2={ML + PW} y1={py(v)} y2={py(v)} stroke={v === 1 ? '#898781' : '#e1e0d9'} strokeWidth={v === 1 ? '1.5' : '1'} strokeDasharray={v === 1 ? '4 3' : 'none'} />
-              <text x={ML - 5} y={py(v) + 3.5} textAnchor="end" fontSize="10" fill="#52514e">{v}</text>
+              <line className={v === 1 ? 'dispro-svg-parity' : 'dispro-svg-grid'} x1={ML} x2={ML + PW} y1={py(v)} y2={py(v)} stroke={v === 1 ? '#898781' : '#e1e0d9'} strokeWidth={v === 1 ? '1.5' : '1'} strokeDasharray={v === 1 ? '4 3' : 'none'} />
+              <text className="dispro-svg-axis" x={ML - 5} y={py(v) + 4} textAnchor="end" fontSize="12" fill="#52514e">{v}</text>
             </g>
           ))}
-          <text x={ML + 4} y={py(1) - 4} fontSize="9" fill="#52514e">{tt('dispro.chart_parity', 'parity (1.0)')}</text>
+          <text className="dispro-svg-axis" x={ML + 4} y={py(1) - 4} fontSize="12" fill="#52514e">{tt('dispro.chart_parity', 'parity (1.0)')}</text>
           {trend.points.map((p, i) => (
-            <text key={p.id} x={px(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#52514e">{p.date}</text>
+            <text className="dispro-svg-axis" key={p.id} x={px(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#52514e">{p.date}</text>
           ))}
           {trend.groups.map((g, gi) => {
             const arr = trend.series[g];
@@ -401,10 +402,10 @@ function DisproTrendChart({ trend, tt }) {
             return (
               <g key={g}>
                 {segments.map((seg, si) => seg.length > 1 ? (
-                  <polyline key={si} points={seg.map((pt) => pt[0] + ',' + pt[1]).join(' ')} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline className="dispro-svg-line" key={si} points={seg.map((pt) => pt[0] + ',' + pt[1]).join(' ')} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 ) : null)}
                 {arr.map((v, i) => v != null ? (
-                  <circle key={i} cx={px(i)} cy={py(v)} r="4" fill={color} stroke="#ffffff" strokeWidth="2">
+                  <circle className="dispro-svg-dot" key={i} cx={px(i)} cy={py(v)} r="4" fill={color} stroke="#ffffff" strokeWidth="2">
                     <title>{g + ' · ' + trend.points[i].date + ' · RR ' + v.toFixed(2)}</title>
                   </circle>
                 ) : null)}
@@ -412,7 +413,7 @@ function DisproTrendChart({ trend, tt }) {
             );
           })}
           {ends.map((e) => (
-            <text key={e.g} x={ML + PW + 8} y={e.y + 3.5} fontSize="11" fontWeight="600" fill="#52514e">{(e.g.length > 14 ? e.g.slice(0, 13) + '…' : e.g)} {e.v.toFixed(2)}</text>
+            <text className="dispro-svg-label" key={e.g} x={ML + PW + 8} y={e.y + 4} fontSize="12" fontWeight="600" fill="#52514e">{(e.g.length > 14 ? e.g.slice(0, 13) + '…' : e.g)} {e.v.toFixed(2)}</text>
           ))}
         </svg>
       </div>
@@ -454,15 +455,15 @@ function DisproResults({ analysis, result, tt }) {
     <div>
       <div data-dispro-highlights="true" className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
-          <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-600">{tt('dispro.hl_enrollment', 'Total enrolled')}</span>
+          <span className="block text-xs font-bold uppercase tracking-wide text-slate-600">{tt('dispro.hl_enrollment', 'Total enrolled')}</span>
           <span className="block text-base font-bold text-slate-900 tabular-nums">{result.totals.enrollment.toLocaleString()}</span>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
-          <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-600">{tt('dispro.hl_overall', 'Overall outcome rate')}</span>
+          <span className="block text-xs font-bold uppercase tracking-wide text-slate-600">{tt('dispro.hl_overall', 'Overall outcome rate')}</span>
           <span className="block text-base font-bold text-slate-900 tabular-nums">{overallRate} <span className="text-xs font-normal text-slate-600">({result.totals.students.toLocaleString()})</span></span>
         </div>
         <div className={'rounded-xl border px-3 py-2 ' + (flagged.length > 0 ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50')}>
-          <span className={'block text-[11px] font-bold uppercase tracking-wide ' + (flagged.length > 0 ? 'text-amber-900' : 'text-emerald-900')}>{tt('dispro.hl_stability', 'Cell stability')}</span>
+          <span className={'block text-xs font-bold uppercase tracking-wide ' + (flagged.length > 0 ? 'text-amber-900' : 'text-emerald-900')}>{tt('dispro.hl_stability', 'Cell stability')}</span>
           <span className={'block text-sm font-bold ' + (flagged.length > 0 ? 'text-amber-900' : 'text-emerald-900')}>
             {flagged.length > 0 ? (flagged.length + ' ' + tt('dispro.hl_flagged', 'group(s) with caution †')) : tt('dispro.hl_stable', 'All cells meet floor')}
           </span>
@@ -475,7 +476,7 @@ function DisproResults({ analysis, result, tt }) {
             <tr>
               <th scope="col" className="text-left p-1.5 text-slate-600">{tt('dispro.col_group', 'Group')}</th>
               <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_enrollment', 'Enrollment')}</th>
-              <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_students', 'Students w/ outcome')}</th>
+              <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_students', 'Students with outcome')}</th>
               <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_risk', 'Risk index')}</th>
               <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_rr', 'Risk ratio')}</th>
               <th scope="col" className="p-1.5 text-slate-600">{tt('dispro.col_composition', 'Outcome share vs enrollment share')}</th>
@@ -541,7 +542,21 @@ function _ensureDisproAnalyzerA11yCss() {
   style.textContent =
     '[data-dispro-analyzer="true"] button,[data-dispro-analyzer="true"] a,[data-dispro-analyzer="true"] summary,[data-dispro-analyzer="true"] [role="tab"],[data-dispro-analyzer="true"] [role="button"],[data-dispro-analyzer="true"] input,[data-dispro-analyzer="true"] select,[data-dispro-analyzer="true"] textarea{touch-action:manipulation}' +
     '[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
-    '@media (forced-colors: active){[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '.theme-contrast [data-dispro-analyzer="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-label{fill:#f1f5f9 !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#cbd5e1 !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-grid{stroke:#334155 !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#94a3b8 !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#60a5fa !important}' +
+    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#0f172a !important}' +
+    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-label,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#ffff00 !important}' +
+    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-grid,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#ffff00 !important}' +
+    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#00ff00 !important}' +
+    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#000000 !important}' +
+    '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #f8fafc) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
+    '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white{background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
+    '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-label,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-axis{fill:var(--allo-rt-fg, #0f172a) !important}' +
+    '@media (forced-colors: active){[data-dispro-analyzer="true"][role="dialog"]{border:2px solid CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-label,[data-dispro-analyzer="true"] .dispro-svg-axis{fill:CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-grid,[data-dispro-analyzer="true"] .dispro-svg-parity{stroke:CanvasText !important}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -613,7 +628,7 @@ function DisproAnalyzerPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -655,11 +670,13 @@ function DisproAnalyzerPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopDisproSpeechRef.current === 'function') stopDisproSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -841,24 +858,158 @@ function DisproAnalyzerPanel(props) {
     { id: 'saved', label: tt('dispro.tab_saved', 'Saved'), icon: '🗂️' },
     { id: 'trends', label: tt('dispro.tab_trends', 'Trends'), icon: '📈' },
   ];
+  const disproMountedRef = React.useRef(true);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = (str) => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isDisproGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopDisproSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (disproMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopDisproSpeechRef = React.useRef(stopDisproSpeech);
+  stopDisproSpeechRef.current = stopDisproSpeech;
+  const handleDisproClose = () => {
+    stopDisproSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(() => {
+    disproMountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isDisproGlobalMuted()) stopDisproSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (disproMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      disproMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopDisproSpeech();
+    };
+  }, [stopDisproSpeech]);
+  const openDisproReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {}
+  };
+  const toggleDisproSpeech = () => {
+    if (speakingRef.current) { stopDisproSpeech(); return; }
+    if (isDisproGlobalMuted()) return;
+    // Strictly static FERPA-safe guidance: never speaks group names, enrollment/outcome counts, risk ratios, or titles.
+    const tabHint = tab === 'analyze'
+      ? tt('dispro.listen_analyze', 'You are in the Analyze tab. Enter or paste aggregate enrollment and outcome counts to compute risk ratios locally.')
+      : tab === 'saved'
+        ? tt('dispro.listen_saved', 'You are in the Saved tab. Review, export, or compare saved aggregate analyses stored on this device.')
+        : tt('dispro.listen_trends', 'You are in the Trends tab. Compare risk ratios across saved analyses over time.');
+    const text = [
+      tt('dispro.title', 'Disproportionality Analyzer') + '.',
+      tt('dispro.subtitle', 'Risk ratios from aggregate counts — computed entirely on this device.'),
+      tabHint,
+      tt('dispro.listen_privacy', 'Metrics are descriptive only and do not declare a formal finding under 34 CFR 300.647. No subgroup labels or counts are read aloud.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (disproMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenDisproReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
 
   return (
     <div
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
-      onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) handleDisproClose(); }}
     >
-      <div ref={dialogRef} data-dispro-analyzer="true" tabIndex={-1} data-help-key="dispro_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="dispro-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} data-dispro-analyzer="true" tabIndex={-1} data-help-key="dispro_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="dispro-title" aria-describedby="dispro-subtitle" onClick={(e) => e.stopPropagation()}>
         {/* Solid, not /95: the host dark theme restyles bg-slate-50 only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 id="dispro-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">⚖️</span> {tt('dispro.title', 'Disproportionality Analyzer')}</h2>
-              <p className="text-xs text-slate-600">{tt('dispro.subtitle', 'Risk ratios from aggregate counts — computed entirely on this device.')}</p>
+              <p id="dispro-subtitle" className="text-xs text-slate-600">{bt(tt('dispro.subtitle', 'Risk ratios from aggregate counts — computed entirely on this device.'))}</p>
             </div>
-            <button type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('dispro.close_aria', 'Close Disproportionality Analyzer')}>✕</button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {canOpenDisproReadingSettings && (
+                <button type="button" data-dispro-reading-settings="true" data-help-key="dispro_reading_settings" aria-haspopup="dialog" onClick={openDisproReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+              )}
+              <button type="button" data-dispro-listen="true" data-help-key="dispro_listen" aria-pressed={isSpeaking} onClick={toggleDisproSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
+              <button type="button" onClick={handleDisproClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('dispro.close_aria', 'Close Disproportionality Analyzer')}>✕</button>
+            </div>
           </div>
           <div role="tablist" aria-label={tt('dispro.tabs_aria', 'Analyzer sections')} className="flex gap-1 mt-2">
             {tabs.map((tb, tbIdx) => (
@@ -917,7 +1068,7 @@ function DisproAnalyzerPanel(props) {
                       <tr>
                         <th scope="col" className="text-left p-1 text-slate-600">{tt('dispro.col_group', 'Group')}</th>
                         <th scope="col" className="text-left p-1 text-slate-600">{tt('dispro.col_enrollment', 'Enrollment')}</th>
-                        <th scope="col" className="text-left p-1 text-slate-600">{tt('dispro.col_students_short', 'Students w/ outcome (unduplicated)')}</th>
+                        <th scope="col" className="text-left p-1 text-slate-600">{tt('dispro.col_students_short', 'Students with outcome (unduplicated)')}</th>
                         <th scope="col" className="p-1"><span className="sr-only">{tt('dispro.col_actions', 'Row actions')}</span></th>
                       </tr>
                     </thead>
@@ -978,7 +1129,7 @@ function DisproAnalyzerPanel(props) {
                     <label htmlFor="dispro-paste" className="block text-xs font-bold text-slate-600 mb-0.5">{tt('dispro.paste_label', 'One line per group: group, enrollment, students with outcome (comma, tab, or semicolon separated — a header row is skipped automatically)')}</label>
                     <textarea id="dispro-paste" rows={5} value={pasteText} onChange={(e) => setPasteText(e.target.value)}
                       placeholder={'Group,Enrollment,Students\nStudents with IEPs,120,18\nAll other students,880,44'}
-                      className="w-full text-xs font-mono border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                      className="w-full min-h-11 text-xs font-mono border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                     <button type="button" onClick={applyPaste} className="mt-1 min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('dispro.paste_apply', 'Load rows')}</button>
                   </div>
                 )}
@@ -998,7 +1149,7 @@ function DisproAnalyzerPanel(props) {
                         className="w-full min-h-11 border border-slate-300 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                     </div>
                     <div className="w-32">
-                      <label htmlFor="dispro-alt-students" className="block text-xs font-bold text-slate-600 mb-0.5">{tt('dispro.col_students_short2', 'Students w/ outcome')}</label>
+                      <label htmlFor="dispro-alt-students" className="block text-xs font-bold text-slate-600 mb-0.5">{tt('dispro.col_students_short2', 'Students with outcome')}</label>
                       <input id="dispro-alt-students" type="text" inputMode="numeric" value={(draft.altComparison && draft.altComparison.students) || ''}
                         onChange={(e) => setDraft((d) => ({ ...d, altComparison: { ...(d.altComparison || {}), students: e.target.value } }))}
                         className="w-full min-h-11 border border-slate-300 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />

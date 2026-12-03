@@ -21,9 +21,14 @@ const {
 } = require('./ap_spanish_literature_blueprint.cjs');
 
 const root = path.resolve(__dirname, '..');
+const preMirror = process.argv.includes('--pre-mirror');
 const packPath = path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot_learning_library.json');
 const spanishLangPackPath = path.join(root, 'test_prep', 'ap_spanish_language_foundation_pilot.json');
+const frenchLangPackPath = path.join(root, 'test_prep', 'ap_french_language_foundation_pilot.json');
+const germanLangPackPath = path.join(root, 'test_prep', 'ap_german_language_foundation_pilot.json');
+const italianLangPackPath = path.join(root, 'test_prep', 'ap_italian_language_foundation_pilot.json');
+const engLitPackPath = path.join(root, 'test_prep', 'ap_english_literature_foundation_pilot.json');
 const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_spanish_literature_foundation_pilot.json');
 const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_spanish_literature_foundation_pilot_learning_library.json');
 const reportPath = path.join(root, 'test_prep', 'ap_spanish_literature_foundation_pilot_qa.json');
@@ -33,7 +38,7 @@ const expectedSkills = APSLIT_SKILLS.map((s) => s.id);
 
 const signalDefinitions = [
   ['asset-identity', 'Pack/library identity, version, internal-preview state, and companion cross-links are consistent.'],
-  ['blueprint-and-unit-coverage', 'All 8 chronological AP Spanish Literature units, all 36 official topics (100% coverage, >= 6 items/topic), 6 themes, and all 4 literary skills (SLIT1-SLIT4) are represented.'],
+  ['blueprint-and-unit-coverage', 'All 8 chronological AP Spanish Literature units, all 36 official topics (100% coverage, >= 8 items/topic), 6 themes, and all 4 literary skills (SLIT1-SLIT4) are represented.'],
   ['one-best-answer', 'Every pilot item and inline knowledge check has 4 distinct choices, valid key, balanced A-D distribution, and choice-length parity.'],
   ['substantive-feedback', 'Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words.'],
   ['learning-alignment', 'Every item resolves to an internal objective, topic, chapter, section route, and skill.'],
@@ -212,7 +217,7 @@ requireCondition(
 );
 for (const unit of APSLIT_UNITS) {
   const domain = domains.find((d) => d.id === unit.id);
-  const minRequired = unit.topics.length * 6;
+  const minRequired = unit.topics.length * 8;
   requireCondition(
     domain && Number(domain.itemCount) >= minRequired,
     'blueprint-and-unit-coverage', `${unit.id} must have >= ${minRequired} items.`, { recordId: unit.id }
@@ -235,17 +240,17 @@ const answerCounts = countBy(items, (i) => i.answerIndex);
 const unitCounts = countBy(items, (i) => i.domainId);
 const skillCounts = countBy(items, (i) => i.practiceId);
 
-requireCondition(items.length === 220 && new Set(items.map((i) => i.id)).size === 220, 'asset-identity', 'AP Spanish Literature pack must contain 220 uniquely identified items.');
+requireCondition(items.length === 300 && new Set(items.map((i) => i.id)).size === 300, 'asset-identity', 'AP Spanish Literature pack must contain 300 uniquely identified items.');
 const missingSkills = expectedSkills.filter((s) => !skillCounts[s]);
 requireCondition(missingSkills.length === 0, 'blueprint-and-unit-coverage', `All 4 Literary Skills (SLIT1-SLIT4) must be represented; missing: ${missingSkills.join(', ')}`);
 requireCondition(
-  answerCounts[0] === 55 && answerCounts[1] === 55 && answerCounts[2] === 55 && answerCounts[3] === 55,
-  'one-best-answer', 'Answer keys must be balanced 55/55/55/55 across A-D.'
+  answerCounts[0] === 75 && answerCounts[1] === 75 && answerCounts[2] === 75 && answerCounts[3] === 75,
+  'one-best-answer', 'Answer keys must be balanced 75/75/75/75 across A-D.'
 );
 requireCondition(
-  Array.isArray(pack.sections) && pack.sections.length === 44 &&
+  Array.isArray(pack.sections) && pack.sections.length === 60 &&
     pack.sections.every((sec) => Array.isArray(sec.itemIds) && sec.itemIds.length === 5),
-  'asset-identity', 'Pack must expose 44 complete five-item banks.'
+  'asset-identity', 'Pack must expose 60 complete five-item banks.'
 );
 
 const packTextRaw = packAsset.bytes.toString('utf8');
@@ -347,22 +352,33 @@ for (let i = 0; i < prompts.length; i += 1) {
   }
 }
 const spanishLangOverlapPairs = [];
-if (fs.existsSync(spanishLangPackPath)) {
-  const spLangPack = JSON.parse(fs.readFileSync(spanishLangPackPath, 'utf8'));
-  const spLangItems = Array.isArray(spLangPack.items) ? spLangPack.items : [];
+const crossPackOverlapPairs = [];
+const overlapTargets = [
+  ['AP Spanish Language', spanishLangPackPath],
+  ['AP French Language', frenchLangPackPath],
+  ['AP German Language', germanLangPackPath],
+  ['AP Italian Language', italianLangPackPath],
+  ['AP English Literature', engLitPackPath],
+];
+for (const [label, cmpPath] of overlapTargets) {
+  if (!fs.existsSync(cmpPath)) continue;
+  const cmpPack = JSON.parse(fs.readFileSync(cmpPath, 'utf8'));
+  const cmpItems = Array.isArray(cmpPack.items) ? cmpPack.items : [];
   for (const left of prompts) {
     const leftNorm = normalizeText(left.prompt);
-    for (const right of spLangItems) {
+    for (const right of cmpItems) {
       const rightPrompt = String(right.prompt || '');
       const sim = jaccardSimilarity(left.prompt, rightPrompt);
       if (leftNorm === normalizeText(rightPrompt) || sim >= 0.75) {
-        spanishLangOverlapPairs.push({ litId: left.id, langId: right.id, similarity: Number(sim.toFixed(3)) });
+        const hit = { pack: label, litId: left.id, otherId: right.id, similarity: Number(sim.toFixed(3)) };
+        crossPackOverlapPairs.push(hit);
+        if (label === 'AP Spanish Language') spanishLangOverlapPairs.push(hit);
       }
     }
   }
 }
 requireCondition(nearDuplicatePairs.length === 0, 'prompt-originality', `Detected ${nearDuplicatePairs.length} internal duplicate or high-similarity prompt pairs: ${JSON.stringify(nearDuplicatePairs.slice(0, 3))}`);
-requireCondition(spanishLangOverlapPairs.length === 0, 'prompt-originality', `Detected ${spanishLangOverlapPairs.length} AP Spanish Language overlap pairs: ${JSON.stringify(spanishLangOverlapPairs.slice(0, 3))}`);
+requireCondition(crossPackOverlapPairs.length === 0, 'prompt-originality', `Detected ${crossPackOverlapPairs.length} cross-pack overlap pairs: ${JSON.stringify(crossPackOverlapPairs.slice(0, 3))}`);
 
 // 5. Text hygiene scan
 const packHygiene = scanTextHygiene(pack, 'pack');
@@ -528,19 +544,24 @@ requireCondition(
     blueprintCoverage.crossReferences.unresolvedCount === 0 &&
     blueprintCoverage.testWiseness.advisories.length === 0 &&
     blueprintCoverage.topics.coveragePercent === 100 &&
-    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 6,
+    blueprintCoverage.topics.minItemsPerDeclaredTopic >= 8,
   'blueprint-core-integrity',
   `Blueprint core check failed: gaps=${JSON.stringify(blueprintCoverage.gaps)}, emptyLayers=${JSON.stringify(blueprintCoverage.emptyLibraryLayers)}, unresolvedRefs=${blueprintCoverage.crossReferences.unresolvedCount}, advisories=${JSON.stringify(blueprintCoverage.testWiseness.advisories)}, topicCoverage=${blueprintCoverage.topics.coveragePercent}%, minItemsPerTopic=${blueprintCoverage.topics.minItemsPerDeclaredTopic}`
 );
 
-// 8. Deployment mirror parity (non-blocking pre-manifest)
+// 8. Deployment mirror parity (non-blocking pre-manifest or under --pre-mirror)
 function inspectParity(assetName, sourceAsset, deployPath) {
   if (!fs.existsSync(deployPath)) {
     return { asset: assetName, status: 'not-present-prebuild', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256: null };
   }
   const deployBytes = fs.readFileSync(deployPath);
   const deploySha256 = crypto.createHash('sha256').update(deployBytes).digest('hex');
-  if (deploySha256 !== sourceAsset.sha256) addFinding('deployment-parity', `${assetName} deployment mirror is not byte-identical to source.`);
+  if (deploySha256 !== sourceAsset.sha256) {
+    if (preMirror) {
+      return { asset: assetName, status: 'pre-mirror-pending', blocking: false, sourceSha256: sourceAsset.sha256, deploySha256 };
+    }
+    addFinding('deployment-parity', `${assetName} deployment mirror is not byte-identical to source.`);
+  }
   return { asset: assetName, status: deploySha256 === sourceAsset.sha256 ? 'pass' : 'mismatch', blocking: deploySha256 !== sourceAsset.sha256, sourceSha256: sourceAsset.sha256, deploySha256 };
 }
 
@@ -608,6 +629,7 @@ const report = {
     richLessonPrototypeCount: chapters.filter((ch) => ch.foundationPrototype).length,
     nearDuplicatePairCount: nearDuplicatePairs.length,
     spanishLangOverlapCount: spanishLangOverlapPairs.length,
+    crossPackOverlapCount: crossPackOverlapPairs.length,
     mojibakeCount: allMojibake.length,
     gluedWordCount: allGlued.length,
     brokenPunctCount: allBrokenPunct.length,

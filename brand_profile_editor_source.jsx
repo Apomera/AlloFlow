@@ -104,7 +104,10 @@ function _ensureBrandProfileEditorA11yCss() {
   style.textContent =
     '[data-brand-profile-editor="true"] button,[data-brand-profile-editor="true"] a,[data-brand-profile-editor="true"] summary,[data-brand-profile-editor="true"] [role="button"],[data-brand-profile-editor="true"] input,[data-brand-profile-editor="true"] select,[data-brand-profile-editor="true"] textarea,[data-brand-profile-editor="true"] label{touch-action:manipulation}' +
     '[data-brand-profile-editor="true"] :focus-visible{outline:2px solid #2563eb;outline-offset:2px}' +
-    '@media (forced-colors: active){[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '.theme-contrast [data-brand-profile-editor="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' +
+    '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #ffffff) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
+    '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white:not([data-brand-preview="true"]){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
+    '@media (forced-colors: active){[data-brand-profile-editor="true"][role="dialog"],[data-brand-profile-editor="true"][role="alertdialog"]{border:2px solid CanvasText !important}[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -174,6 +177,7 @@ function BrandProfileEditor(props) {
         });
     };
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -216,7 +220,7 @@ function BrandProfileEditor(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(function (sibling) {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling: sibling,
@@ -258,11 +262,13 @@ function BrandProfileEditor(props) {
         });
     };
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopBrandSpeechRef.current === 'function') stopBrandSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -553,13 +559,145 @@ function BrandProfileEditor(props) {
     });
   }, [profiles, normalizedProfileQuery]);
 
+  const brandMountedRef = React.useRef(true);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = function (str) { return (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str; };
+  const [readingTheme, setReadingTheme] = React.useState(function () {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(function () {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isBrandGlobalMuted = function () {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopBrandSpeech = React.useCallback(function () {
+    speakingRef.current = false;
+    if (brandMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopBrandSpeechRef = React.useRef(stopBrandSpeech);
+  stopBrandSpeechRef.current = stopBrandSpeech;
+  const handleBrandClose = function () {
+    stopBrandSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(function () {
+    brandMountedRef.current = true;
+    const syncRs = function () {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = function () { if (isBrandGlobalMuted()) stopBrandSpeech(); };
+    const onSpeechState = function (ev) {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (brandMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return function () {
+      brandMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopBrandSpeech();
+    };
+  }, [stopBrandSpeech]);
+  const openBrandReadingSettings = function () {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {}
+  };
+  const toggleBrandSpeech = function () {
+    if (speakingRef.current) { stopBrandSpeech(); return; }
+    if (isBrandGlobalMuted()) return;
+    // Strictly static privacy-safe guidance: never speaks profile names, school/district headers, footers, or logo text.
+    const text = [
+      t('brand.title', 'Brand Settings') + '.',
+      t('brand.subtitle', 'Customize school colors, readable body font, optional logo, and header or footer bands for exported documents and PDFs.'),
+      t('brand.listen_guide', 'Pick an accessible starter palette or adjust colors, check the live contrast readout on the right, and save or activate your profile locally on this device.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); },
+          onError: function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); }).catch(function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); };
+        u.onerror = function () { speakingRef.current = false; if (brandMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (brandMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenBrandReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
+
   return (
     <div className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4" role="presentation" onClick={onClose}>
-      <div ref={dialogRef} data-brand-profile-editor="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="brand-settings-title" aria-hidden={deleteRequest ? 'true' : undefined} inert={deleteRequest ? '' : undefined} onClick={function (e) { e.stopPropagation(); }}>
+      <div ref={dialogRef} data-brand-profile-editor="true" data-help-key="brand_editor_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="brand-settings-title" aria-describedby="brand-settings-subtitle" aria-hidden={deleteRequest ? 'true' : undefined} inert={deleteRequest ? '' : undefined} onClick={function (e) { e.stopPropagation(); }}>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
-          <h2 id="brand-settings-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🎨</span> {t('brand.title', 'Brand Settings')}</h2>
-          <button type="button" ref={closeButtonRef} onClick={onClose} aria-label={t('common.close', 'Close')} className="p-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors motion-reduce:transition-none text-xl leading-none">×</button>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
+            <h2 id="brand-settings-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🎨</span> {t('brand.title', 'Brand Settings')}</h2>
+            <p id="brand-settings-subtitle" className="text-xs text-slate-600">{bt(t('brand.subtitle', 'Customize school colors, readable body font, optional logo, and header or footer bands for exported documents and PDFs.'))}</p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {canOpenBrandReadingSettings && (
+              <button type="button" data-brand-reading-settings="true" data-help-key="brand_editor_reading_settings" aria-haspopup="dialog" onClick={openBrandReadingSettings} aria-label={t('reading_settings.title', 'Reading settings')} title={t('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+            )}
+            <button type="button" data-brand-listen="true" data-help-key="brand_editor_listen" aria-pressed={isSpeaking} onClick={toggleBrandSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? t('common.stop', 'Stop') : t('common.listen', 'Listen')}</button>
+            <button type="button" ref={closeButtonRef} onClick={handleBrandClose} aria-label={t('common.close', 'Close')} className="p-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors motion-reduce:transition-none text-xl leading-none">×</button>
+          </div>
         </div>
 
         {!api ? (
@@ -635,7 +773,7 @@ function BrandProfileEditor(props) {
           <div className="flex-1 overflow-y-auto p-5 min-w-0">
             <label className="block mb-4">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.name', 'Profile name')}</span>
-              <input value={draft.name} aria-label={t('brand.name', 'Profile name')} onChange={function (e) { setField('name', e.target.value); }} maxLength={80} placeholder={t('brand.name_ph', 'e.g. King Middle School')} className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
+              <input value={draft.name} aria-label={t('brand.name', 'Profile name')} onChange={function (e) { setField('name', e.target.value); }} maxLength={80} placeholder={t('brand.name_ph', 'e.g. King Middle School')} className="mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
             </label>
 
             <div className="mb-4">
@@ -643,7 +781,7 @@ function BrandProfileEditor(props) {
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.colors', 'Colors')}</span>
                 <span className="text-xs text-slate-600">{t('brand.presets_hint', 'WCAG AA starter palettes')}</span>
               </div>
-              <div className="flex flex-wrap gap-1.5 mt-1.5 mb-2.5" role="group" aria-label={t('brand.presets_group', 'Accessible color palette presets')}>
+              <div data-help-key="brand_editor_palettes" className="flex flex-wrap gap-1.5 mt-1.5 mb-2.5" role="group" aria-label={t('brand.presets_group', 'Accessible color palette presets')}>
                 {BRAND_PALETTE_PRESETS.map(function (preset) {
                   const isMatch = paletteMatches(c, preset.colors);
                   return (
@@ -684,7 +822,7 @@ function BrandProfileEditor(props) {
 
             <label className="block mb-4">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.font', 'Body font')}</span>
-              <select value={bodyFont} aria-label={t('brand.font', 'Body font')} onChange={function (e) { setDraft(function (d) { return Object.assign({}, d, { fonts: Object.assign({}, d.fonts, { body: e.target.value }) }); }); }} className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600">
+              <select value={bodyFont} aria-label={t('brand.font', 'Body font')} onChange={function (e) { setDraft(function (d) { return Object.assign({}, d, { fonts: Object.assign({}, d.fonts, { body: e.target.value }) }); }); }} className="mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600">
                 {FONT_CHOICES.concat(FONT_CHOICES.some(function (x) { return x.value === bodyFont; }) ? [] : [{ label: _alloW2DT("brand_profile.ui.current", "Current"), value: bodyFont }]).map(function (f) {
                   return <option key={f.value} value={f.value}>{f.label}</option>;
                 })}
@@ -709,7 +847,7 @@ function BrandProfileEditor(props) {
                     <input ref={fileInputRef} aria-label={t('brand.logo_file', 'Upload logo image file')} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onLogoFile} className="hidden" />
                   </div>
                   {draft.logo && safeRasterLogoSrc(draft.logo.src) && (
-                    <input aria-label={t('brand.logo_alt', 'Logo alternative text')} value={draft.logo.alt || ''} onChange={function (e) { setLogoAlt(e.target.value); }} placeholder={t('brand.logo_alt_ph', 'Logo alt text (required) — describe the logo')} className="mt-1 w-full px-2 py-1 border border-slate-300 rounded text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
+                    <input aria-label={t('brand.logo_alt', 'Logo alternative text')} value={draft.logo.alt || ''} onChange={function (e) { setLogoAlt(e.target.value); }} placeholder={t('brand.logo_alt_ph', 'Logo alt text (required) — describe the logo')} className="mt-1 w-full min-h-11 px-2.5 py-1.5 border border-slate-300 rounded text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
                   )}
                 </div>
               </div>
@@ -719,12 +857,12 @@ function BrandProfileEditor(props) {
             <div className="grid grid-cols-1 gap-3 mb-2">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.header', 'Header band')}</span>
-                <input aria-label={t('brand.header_text', 'Header text')} value={draft.header.text} onChange={function (e) { setHeader({ text: e.target.value }); }} maxLength={200} placeholder={t('brand.header_ph', 'Header text (e.g. school name)')} className="mt-1 w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
+                <input aria-label={t('brand.header_text', 'Header text')} value={draft.header.text} onChange={function (e) { setHeader({ text: e.target.value }); }} maxLength={200} placeholder={t('brand.header_ph', 'Header text (e.g. school name)')} className="mt-1 w-full min-h-11 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
                 <label className="min-h-11 flex items-center gap-2 mt-1 text-xs text-slate-600 cursor-pointer"><input type="checkbox" className="w-4 h-4" checked={!!draft.header.showLogo} onChange={function (e) { setHeader({ showLogo: e.target.checked }); }} /> {t('brand.header_logo', 'Show logo in header')}</label>
               </div>
               <div>
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.footer', 'Footer band')}</span>
-                <input aria-label={t('brand.footer_text', 'Footer text')} value={draft.footer.text} onChange={function (e) { setFooter({ text: e.target.value }); }} maxLength={200} placeholder={t('brand.footer_ph', 'Footer text (e.g. © School 2026)')} className="mt-1 w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
+                <input aria-label={t('brand.footer_text', 'Footer text')} value={draft.footer.text} onChange={function (e) { setFooter({ text: e.target.value }); }} maxLength={200} placeholder={t('brand.footer_ph', 'Footer text (e.g. © School 2026)')} className="mt-1 w-full min-h-11 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
                 <label className="min-h-11 flex items-center gap-2 mt-1 text-xs text-slate-600 cursor-pointer"><input type="checkbox" className="w-4 h-4" checked={!!draft.footer.showPageNumber} onChange={function (e) { setFooter({ showPageNumber: e.target.checked }); }} /> {t('brand.footer_page', 'Show page numbers')}</label>
               </div>
             </div>
@@ -734,7 +872,7 @@ function BrandProfileEditor(props) {
           <aside aria-label={t('brand.preview_panel', 'Live brand preview')} className="w-full lg:w-72 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col">
             <div className="flex-1 overflow-y-auto p-3">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.preview', 'Preview')}</span>
-              <div className="mt-1 rounded-lg overflow-hidden border border-slate-200" style={{ background: c.bg, fontFamily: bodyFont }}>
+              <div data-brand-preview="true" data-help-key="brand_editor_preview" className="mt-1 rounded-lg overflow-hidden border border-slate-200" style={{ background: c.bg, fontFamily: bodyFont }}>
                 {(draft.header.text || (draft.header.showLogo && draft.logo && safeRasterLogoSrc(draft.logo.src))) && (
                   <div style={{ background: c.heading, color: c.bg, padding: '8px 10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {draft.header.showLogo && draft.logo && safeRasterLogoSrc(draft.logo.src) && <img src={safeRasterLogoSrc(draft.logo.src)} alt={draft.logo.alt || ''} style={{ maxHeight: '24px', width: 'auto' }} />}
@@ -745,11 +883,11 @@ function BrandProfileEditor(props) {
                   <div style={{ color: c.heading, fontFamily: headingFont, fontWeight: 800, fontSize: '15px' }}>{t('brand.preview_heading', 'Sample Heading')}</div>
                   <p style={{ color: c.body, fontSize: '12px', margin: '4px 0' }}>{t('brand.preview_body', 'Body text shows how readable your colors are.')} <span style={{ color: c.accent, textDecoration: 'underline' }}>{t('brand.preview_link', 'a link')}</span>.</p>
                   <div style={{ background: c.cardBg, border: '1px solid ' + c.cardBorder, borderRadius: '6px', padding: '6px', marginTop: '4px' }}>
-                    <span style={{ color: c.body, fontSize: '11px' }}>{t('brand.preview_card', 'A card / callout box.')}</span>
+                    <span style={{ color: c.body, fontSize: '12px' }}>{t('brand.preview_card', 'A card / callout box.')}</span>
                   </div>
                 </div>
                 {(draft.footer.text || draft.footer.showPageNumber) && (
-                  <div style={{ borderTop: '1px solid ' + c.cardBorder, color: c.body, padding: '6px 10px', fontSize: '10px', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ borderTop: '1px solid ' + c.cardBorder, color: c.body, padding: '6px 10px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{draft.footer.text}</span>{draft.footer.showPageNumber && <span>{t('brand.preview_page', 'Page 1')}</span>}
                   </div>
                 )}
@@ -793,6 +931,7 @@ function BrandProfileEditor(props) {
             <div
               ref={deleteDialogRef}
               data-brand-profile-editor="true"
+              data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
               tabIndex={-1}
               role="alertdialog"
               aria-modal="true"
@@ -814,5 +953,7 @@ function BrandProfileEditor(props) {
   );
 }
 
-window.AlloModules = window.AlloModules || {};
-window.AlloModules.BrandProfileEditor = BrandProfileEditor;
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.BrandProfileEditor = BrandProfileEditor;
+}

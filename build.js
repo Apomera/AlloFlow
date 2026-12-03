@@ -406,6 +406,11 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'SocraticRigor',
+        filename: 'socratic_rigor_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'AdventureHandlersModule',
         filename: 'adventure_handlers_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -2635,6 +2640,7 @@ const CONTENT_HASH_PINNED = new Set([
     'read_aloud_artifact_audio_module.js',
     'persona_session_artifact_module.js',
     'persona_rigor_module.js',
+    'socratic_rigor_module.js',
     'export_module.js',
     'view_storybook_export_modal_module.js',
     'personas_module.js',

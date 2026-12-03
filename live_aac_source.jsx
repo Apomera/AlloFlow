@@ -1144,6 +1144,15 @@ function _ensureLiveAacA11yCss() {
   style.textContent = [
     '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+    '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }',
+    '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+    '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }',
+    '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }',
+    '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+    '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }',
+    '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }',
     '@media (forced-colors: active) {',
     '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }',
     '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -1164,6 +1173,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
   const [scanIndex, setScanIndex] = useState(0);
   const [scanIntervalMs, setScanIntervalMs] = useState(1400);
   const dialogRef = useRef(null);
+  const cardRef = useRef(null);
   const backdropDownRef = useRef(null);
   const openerRef = useRef(null);
   const onDismissRef = useRef(onDismiss);
@@ -1184,13 +1194,85 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
   const interactiveCells = cells.filter((cell) => !!(cell && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image)));
   const locale = portable && portable.board ? portable.board.locale : 'en-US';
   const direction = portable && portable.board && portable.board.direction === 'rtl' ? 'rtl' : 'ltr';
+  const bionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const bionicOn = bionicHookRef.current();
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? window.__alloBionicReact(s)
+    : s;
+  const [readingTheme, setReadingTheme] = useState(() => {
+    try { return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || ''; } catch (_) { return ''; }
+  });
+  const canOpenReadingSettings = () => typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  const [rsReady, setRsReady] = useState(canOpenReadingSettings);
+  const [isSpeakingSentence, setIsSpeakingSentence] = useState(false);
+  const speakingSentenceRef = useRef(false);
+  const mountedAacRef = useRef(true);
   const speakTapRef = useRef(0);
-  const speak = React.useCallback((text, cell) => {
+  const stopAacSpeech = React.useCallback(() => {
+    speakTapRef.current += 1;
+    speakingSentenceRef.current = false;
+    if (mountedAacRef.current) setIsSpeakingSentence(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  useEffect(() => {
+    mountedAacRef.current = true;
+    if (typeof window === 'undefined') return () => { mountedAacRef.current = false; };
+    const syncReading = (e) => {
+      setRsReady(canOpenReadingSettings());
+      try {
+        const nextTheme = (e && e.detail && typeof e.detail.readingTheme === 'string')
+          ? e.detail.readingTheme
+          : ((window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && window.__alloReadingSettings.get()?.readingTheme) || '');
+        setReadingTheme(nextTheme || '');
+      } catch (_) {}
+    };
+    const onMute = () => {
+      try {
+        const muted = window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted());
+        if (muted && speakingSentenceRef.current) stopAacSpeech();
+      } catch (_) {}
+    };
+    const onSpeechState = (e) => {
+      const d = e && e.detail;
+      if (d && (d.playing === false || d.isPlaying === false || d.state === 'idle' || d.state === 'stopped' || d.state === 'ended' || d.state === 'error' || d.status === 'idle' || d.status === 'stopped')) {
+        speakingSentenceRef.current = false;
+        if (mountedAacRef.current) setIsSpeakingSentence(false);
+      }
+    };
+    syncReading();
+    window.addEventListener('alloflow:reading-settings-changed', syncReading);
+    window.addEventListener('alloflow:module-registry-changed', syncReading);
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('allo-speech-state', onSpeechState);
+    return () => {
+      mountedAacRef.current = false;
+      window.removeEventListener('alloflow:reading-settings-changed', syncReading);
+      window.removeEventListener('alloflow:module-registry-changed', syncReading);
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('allo-speech-state', onSpeechState);
+    };
+  }, [stopAacSpeech]);
+  const speak = React.useCallback((text, cell, trackSentence) => {
     const phrase = _alloAacText(text, 2000);
     if (!phrase) return;
     const tap = ++speakTapRef.current;
+    if (trackSentence) {
+      speakingSentenceRef.current = true;
+      if (mountedAacRef.current) setIsSpeakingSentence(true);
+    }
+    const finishSentence = () => {
+      if (trackSentence && tap === speakTapRef.current) {
+        speakingSentenceRef.current = false;
+        if (mountedAacRef.current) setIsSpeakingSentence(false);
+      }
+    };
     if (typeof onSpeak !== 'function') {
       _alloAacStudentDeviceVoice(phrase, locale);
+      finishSentence();
       return;
     }
     try {
@@ -1198,14 +1280,20 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
       if (result && typeof result.then === 'function') {
         result.then((played) => {
           if (!played && tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          finishSentence();
         }, () => {
           if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          finishSentence();
         });
       } else if (result === false) {
         _alloAacStudentDeviceVoice(phrase, locale);
+        finishSentence();
+      } else {
+        finishSentence();
       }
     } catch (_) {
       if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+      finishSentence();
     }
   }, [onSpeak, locale]);
   const activateCell = React.useCallback((cell) => {
@@ -1229,6 +1317,8 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
   }, []);
   useEffect(() => {
     speakTapRef.current += 1;
+    speakingSentenceRef.current = false;
+    setIsSpeakingSentence(false);
     setPageIndex(0);
     setSentence([]);
     setScanning(false);
@@ -1269,7 +1359,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
       document.body.style.overflow = 'hidden';
     }
     const hiddenNodes = [];
-    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region]';
+    const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region], [data-allo-reading-settings]';
     if (typeof document !== 'undefined' && dialog) {
       const seenHidden = new Set();
       let cur = dialog;
@@ -1301,6 +1391,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
     };
     const handleKey = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       const kb = keyboardStateRef.current;
@@ -1421,13 +1512,33 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
       }}
       style={{ position: 'fixed', inset: 0, zIndex: 99998, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.58)', padding: 12 }}
     >
-      <div className='allo-docsuite bg-white text-slate-900 rounded-[20px] shadow-2xl border border-slate-200' onClick={(event) => event.stopPropagation()} style={{ width: 'min(900px,96vw)', maxHeight: '94vh', overflowY: 'auto' }}>
+      <div ref={cardRef} data-help-key='live_aac_board' data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className='allo-docsuite bg-white text-slate-900 rounded-[20px] shadow-2xl border border-slate-200' onClick={(event) => event.stopPropagation()} style={{ width: 'min(900px,96vw)', maxHeight: '94vh', overflowY: 'auto' }}>
         <div className='border-b border-slate-200' style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 18px' }}>
           <div>
             <h2 className='text-indigo-800 font-bold' style={{ margin: 0, fontSize: 20 }}>{portable && portable.board ? portable.board.title : tr('live_aac.default_title', 'AAC Board')}</h2>
-            <div className='text-slate-600' style={{ fontSize: 12 }}>{tr('live_aac.shared_by_teacher', 'Shared by Teacher')}</div>
+            <div className='text-slate-600' style={{ fontSize: 12 }}>{bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher'))}</div>
           </div>
-          <button type='button' onClick={() => { if (typeof onDismiss === 'function') onDismiss(); }} aria-label={tr('live_aac.close_board', 'Close AAC Board')} className='bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' style={{ border: 0, borderRadius: 10, minWidth: 44, minHeight: 44, width: 44, height: 44, cursor: 'pointer', fontSize: 18 }}>x</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {rsReady && (
+              <button
+                type='button'
+                data-live-aac-reading-settings='true'
+                aria-haspopup='dialog'
+                aria-label={tr('reading_settings.title', 'Reading & Display Settings')}
+                title={tr('reading_settings.title', 'Reading & Display Settings')}
+                onClick={(event) => {
+                  const opts = { opener: event.currentTarget, container: cardRef.current || dialogRef.current, t: tFn };
+                  if (typeof window.__alloOpenReadingSettings === 'function') window.__alloOpenReadingSettings(opts);
+                  else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+                }}
+                className='rounded-lg border border-slate-300 bg-white text-slate-800 font-black hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'
+                style={{ minWidth: 44, minHeight: 44, padding: '0 10px', cursor: 'pointer', fontSize: 13 }}
+              >
+                <span aria-hidden='true'>Aa</span>
+              </button>
+            )}
+            <button type='button' onClick={() => { if (typeof onDismiss === 'function') onDismiss(); }} aria-label={tr('live_aac.close_board', 'Close AAC Board')} className='bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' style={{ border: 0, borderRadius: 10, minWidth: 44, minHeight: 44, width: 44, height: 44, cursor: 'pointer', fontSize: 20 }}><span aria-hidden='true'>×</span></button>
+          </div>
         </div>
         <div style={{ padding: '14px 18px' }}>
           {pages.length > 1 && (
@@ -1445,7 +1556,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
               </span>
             )}
           </div>
-          <div role='status' aria-live='polite' aria-label={_alloW2DT("live_aac.sentence_strip", "Sentence strip")} className='bg-indigo-50 text-slate-900 border-2 border-indigo-200 rounded-xl font-bold' style={{ minHeight: 48, padding: 10, marginBottom: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+          <div data-help-key='live_aac_sentence_strip' role='status' aria-live='polite' aria-label={_alloW2DT("live_aac.sentence_strip", "Sentence strip")} className='bg-indigo-50 text-slate-900 border-2 border-indigo-200 rounded-xl font-bold' style={{ minHeight: 48, padding: 10, marginBottom: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
             {sentence.length > 0
               ? sentence.map((word, wordIdx) => (
                   <React.Fragment key={wordIdx}>
@@ -1453,10 +1564,10 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
                     {wordIdx < sentence.length - 1 ? ' ' : ''}
                   </React.Fragment>
                 ))
-              : tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.')}
+              : bt(tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.'))}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <button type='button' onClick={() => speak(sentenceText)} disabled={!sentenceText} className='rounded-lg border border-indigo-600 bg-indigo-700 text-white font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:border-slate-300 disabled:bg-white disabled:text-slate-900 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.speak_sentence', 'Speak sentence')}</button>
+          <div data-help-key='live_aac_controls' style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+            <button type='button' aria-pressed={isSpeakingSentence} onClick={() => (isSpeakingSentence ? stopAacSpeech() : speak(sentenceText, null, true))} disabled={!sentenceText && !isSpeakingSentence} className='rounded-lg border border-indigo-600 bg-indigo-700 text-white font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:border-slate-300 disabled:bg-white disabled:text-slate-900 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{isSpeakingSentence ? tr('live_aac.stop_speaking', 'Stop') : tr('live_aac.speak_sentence', 'Speak sentence')}</button>
             <button type='button' onClick={() => setSentence((previous) => previous.slice(0, -1))} disabled={!sentence.length} aria-keyshortcuts='Backspace' className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.undo', 'Undo')}</button>
             <button type='button' onClick={() => setSentence([])} disabled={!sentence.length} className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.clear', 'Clear')}</button>
             <button type='button' aria-pressed={scanning} disabled={interactiveCells.length === 0} onClick={() => setScanning((current) => !current)} className={'rounded-lg border font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50 ' + (scanning ? 'border-violet-700 bg-violet-700 text-white hover:bg-violet-800' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50')} style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{scanning ? tr('live_aac.stop_scanning', 'Stop scanning') : tr('live_aac.start_scanning', 'Start scanning')}</button>
@@ -1486,7 +1597,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
             const rows = [];
             for (let i = 0; i < cells.length; i += colCount) rows.push(cells.slice(i, i + colCount));
             return (
-          <div role='grid' aria-label={page.title || tr('live_aac.board_symbols', 'AAC Board symbols')} style={{ display: 'grid', gridTemplateColumns: 'repeat(' + colCount + ', minmax(76px,1fr))', gap: 9 }}>
+          <div data-help-key='live_aac_grid' role='grid' aria-label={page.title || tr('live_aac.board_symbols', 'AAC Board symbols')} style={{ display: 'grid', gridTemplateColumns: 'repeat(' + colCount + ', minmax(76px,1fr))', gap: 9 }}>
             {rows.map((rowCells, rowIndex) => (
               <div key={rowIndex} role='row' style={{ display: 'contents' }}>
                 {rowCells.map((cell, colIndex) => {
@@ -1524,7 +1635,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
             );
           })()}
           </div>
-          {scanning && <p role='status' className='text-violet-800 font-bold' style={{ margin: '12px 0 0' }}>{tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.')}</p>}
+          {scanning && <p role='status' className='text-violet-800 font-bold' style={{ margin: '12px 0 0' }}>{bt(tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.'))}</p>}
         </div>
       </div>
     </div>
@@ -1558,7 +1669,7 @@ const MailboxImageDeliveryMonitor = ({ resource, enabled, sessionKey, assignment
     if (!enabled || (!receiveError && (state.status === 'idle' || state.status === 'ready'))) return null;
     const failed = receiveError || state.status === 'failed';
     const failure = _alloMailboxImageFailure(state);
-    return <div data-live-aac="true" className="no-print" style={{ position: 'fixed', bottom: 92, left: 12, zIndex: 145, width: 'min(430px, calc(100vw - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: '1px solid ' + (failed ? '#be123c' : '#0369a1'), background: failed ? '#fff1f2' : '#f0f9ff', color: failed ? '#881337' : '#075985', fontSize: 14 }}>
+    return <div data-live-aac="true" data-aac-mailbox-monitor="true" className="no-print" style={{ position: 'fixed', bottom: 92, left: 12, zIndex: 145, width: 'min(430px, calc(100vw - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: '1px solid ' + (failed ? '#be123c' : '#0369a1'), background: failed ? '#fff1f2' : '#f0f9ff', color: failed ? '#881337' : '#075985', fontSize: 14 }}>
         <span role={failed ? 'alert' : 'status'} aria-live="polite">{receiveError ? _alloW2DT("live_aac.ui.a_class_resource_could_not_be", "A class resource could not be opened. Retry to download it again.")
             : failed ? failure.text
                 : (_alloW2DT("live_aac.ui.loading_class_images", "Loading class images:") + " ") + state.ready + ' of ' + state.total + '.'}</span>
@@ -1609,7 +1720,7 @@ const MailboxImageStatusFeedback = ({ entry, status, onRetry }) => {
             }
         }
     };
-    return <span data-live-aac="true" style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, fontSize: 12, color: status.status === 'ready' ? '#166534' : status.status === 'failed' ? '#9f1239' : '#075985' }}>
+    return <span data-live-aac="true" data-aac-mailbox-status="true" style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, fontSize: 12, color: status.status === 'ready' ? '#166534' : status.status === 'failed' ? '#9f1239' : '#075985' }}>
         <span>{status.label}</span>
         {status.retry && <button type="button" disabled={busy} aria-label={(_alloW2DT("live_aac.ui.retry_images_for", "Retry images for") + " ") + (entry?.name || _alloW2DT("live_aac.ui.student", "student"))} onClick={retry} style={{ minHeight: 44, padding: '4px 8px', background: 'white', color: '#075985', border: '1px solid #0369a1', borderRadius: 6, fontWeight: 700 }}>{busy ? _alloW2DT("live_aac.ui.resending_images", "Resending images…") : _alloW2DT("live_aac.ui.retry_images", "Retry images")}</button>}
         {error && <span role="alert">{error}</span>}

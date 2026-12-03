@@ -254,6 +254,17 @@ function FaqView(props) {
   var formatInteractiveText = typeof props.formatInteractiveText === 'function' ? props.formatInteractiveText : function (s) {
     return s;
   };
+  var bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
+  var bt = function (s) {
+    return bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' ? window.__alloBionicReact(s) : s;
+  };
+  var renderFaqSentence = function (s) {
+    if (typeof props.formatInteractiveText === 'function') {
+      var rendered = formatInteractiveText(s, false);
+      return typeof rendered === 'string' ? bt(rendered) : rendered;
+    }
+    return bt(s);
+  };
   var prepState_state = React.useState({
     busy: false,
     done: 0,
@@ -811,7 +822,10 @@ function FaqView(props) {
       if (typeof setVoiceSpeed === 'function') setVoiceSpeed(parseFloat(e.target.value));
     },
     className: "w-16 min-h-11 bg-transparent rounded-lg cursor-pointer accent-cyan-600"
-  })), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", {
+    "data-faq-speed-value": "true",
+    className: "text-xs font-bold text-slate-700 tabular-nums min-w-[2.5em] text-right"
+  }, Number(voiceSpeed || 1).toFixed(1), "×")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.stop') || 'Stop',
     onClick: e => {
@@ -891,6 +905,7 @@ function FaqView(props) {
     type: "button",
     "data-faq-play-all": true,
     "aria-pressed": isFaqAudioPlaying,
+    title: isFaqAudioPlaying ? label('common.stop', 'Stop reading') : label('faq.play_all_tip', 'Read every visible question and answer aloud in order'),
     onClick: handlePlayAllFaq,
     className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isFaqAudioPlaying ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100' : 'bg-cyan-700 text-white border-cyan-700 hover:bg-cyan-800'}`
   }, /*#__PURE__*/React.createElement(Volume2, {
@@ -914,6 +929,7 @@ function FaqView(props) {
     type: "button",
     "data-faq-study-mode": true,
     "aria-pressed": studyMode,
+    title: studyMode ? label('faq.study_mode_off_tip', 'Exit Self-Check Mode to browse questions normally') : label('faq.study_mode_tip', 'Hide answers so you can recall them first, then mark Got it or Review again'),
     onClick: function () {
       setStudyMode(function (prev) {
         var next = !prev;
@@ -1100,6 +1116,8 @@ function FaqView(props) {
           type: "button",
           key: sIdx,
           id: `sentence-${currentGlobalIdx}`,
+          "data-faq-sentence": "true",
+          "data-faq-speaking": isActive ? 'true' : undefined,
           "data-faq-listen-question": true,
           "aria-label": label('faq.read_sentence', 'Read sentence: {sentence}').replace('{sentence}', s),
           onClick: e => {
@@ -1107,7 +1125,7 @@ function FaqView(props) {
             if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', currentGlobalIdx);
           },
           className: `bg-transparent border-0 font-inherit text-inherit text-start transition-colors motion-reduce:transition-none duration-300 rounded px-1 py-0.5 box-decoration-clone cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isActive ? 'bg-yellow-400 text-black shadow-lg' : 'hover:bg-cyan-100'}`
-        }, formatInteractiveText(s, false), " ");
+        }, renderFaqSentence(s), " ");
       })), studyMode && studyStatus && /*#__PURE__*/React.createElement("span", {
         "data-faq-study-badge": studyStatus,
         className: `shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full border ${studyStatus === 'got-it' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}`
@@ -1136,7 +1154,7 @@ function FaqView(props) {
         className: "w-full min-h-11 rounded-md border border-indigo-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       })), isExpanded && faq.question_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-sm text-slate-600 italic mb-2"
-      }), "(", faq.question_en, ")"), /*#__PURE__*/React.createElement("div", {
+      }), "(", bt(faq.question_en), ")"), /*#__PURE__*/React.createElement("div", {
         id: `faq-answer-${idx}`,
         hidden: !isExpanded,
         className: "bg-slate-50 p-3 rounded border-l-4 border-cyan-400 text-slate-600 text-sm leading-relaxed animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200"
@@ -1154,20 +1172,22 @@ function FaqView(props) {
             type: "button",
             key: sIdx,
             id: `sentence-${currentGlobalIdx}`,
+            "data-faq-sentence": "true",
+            "data-faq-speaking": isActive ? 'true' : undefined,
             "aria-label": label('faq.read_sentence', 'Read sentence: {sentence}').replace('{sentence}', s),
             className: `bg-transparent border-0 font-inherit text-inherit text-start transition-colors motion-reduce:transition-none duration-300 rounded px-1 py-0.5 box-decoration-clone cursor-pointer ${isActive ? 'bg-yellow-400 text-black shadow-lg font-medium' : 'hover:bg-cyan-100'}`,
             onClick: e => {
               e.stopPropagation();
               if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', currentGlobalIdx);
             }
-          }, formatInteractiveText(s, false), " ");
+          }, renderFaqSentence(s), " ");
         });
       })(), isExpanded && (faq.evidence || faq.quote || faq.sourceRef) && /*#__PURE__*/React.createElement("p", {
         "data-faq-evidence": idx,
         className: "mt-2 pt-2 border-t border-cyan-200 text-xs text-cyan-900 bg-cyan-50/70 rounded px-2.5 py-1.5"
-      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", String(faq.evidence || faq.quote || faq.sourceRef)), isExpanded && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
+      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", bt(String(faq.evidence || faq.quote || faq.sourceRef))), isExpanded && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-xs text-slate-600 mt-2 pt-2 border-t border-slate-200 italic"
-      }), "(", faq.answer_en, ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
+      }), "(", bt(faq.answer_en), ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
         className: "mt-2 flex flex-wrap items-center justify-between gap-2"
       }, studyMode ? /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-1.5",

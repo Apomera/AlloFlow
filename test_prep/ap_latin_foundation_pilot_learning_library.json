@@ -6969,9 +6969,15 @@
         "ap-lat-u1-011",
         "ap-lat-u1-012",
         "ap-lat-u1-013",
-        "ap-lat-u1-014"
+        "ap-lat-u1-014",
+        "ap-lat-u1-201",
+        "ap-lat-u1-202",
+        "ap-lat-u1-203",
+        "ap-lat-u1-204",
+        "ap-lat-u1-205",
+        "ap-lat-u1-206"
       ],
-      "recommendedAction": "Study 1.1-1.2 Core Morphology: Declensions 1-5 & Verb Systems, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 1.1-1.2 Core Morphology: Declensions 1-5 & Verb Systems, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-02",
@@ -6992,9 +6998,16 @@
         "ap-lat-u1-024",
         "ap-lat-u1-025",
         "ap-lat-u1-026",
-        "ap-lat-u1-027"
+        "ap-lat-u1-027",
+        "ap-lat-u1-207",
+        "ap-lat-u1-208",
+        "ap-lat-u1-209",
+        "ap-lat-u1-210",
+        "ap-lat-u1-211",
+        "ap-lat-u1-212",
+        "ap-lat-u1-213"
       ],
-      "recommendedAction": "Study 1.3-1.4 Participles, Indirect Statement & Subjunctive Clauses, review the grammar/scansion matrices, and complete 13 aligned AP Latin items."
+      "recommendedAction": "Study 1.3-1.4 Participles, Indirect Statement & Subjunctive Clauses, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-03",
@@ -7008,9 +7021,13 @@
         "ap-lat-u1-030",
         "ap-lat-u1-031",
         "ap-lat-u1-032",
-        "ap-lat-u1-033"
+        "ap-lat-u1-033",
+        "ap-lat-u1-214",
+        "ap-lat-u1-215",
+        "ap-lat-u1-216",
+        "ap-lat-u1-217"
       ],
-      "recommendedAction": "Study 1.5 Sight-Prose Reading & Periodic Sentence Architecture, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 1.5 Sight-Prose Reading & Periodic Sentence Architecture, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-04",
@@ -7032,9 +7049,15 @@
         "ap-lat-u2-044",
         "ap-lat-u2-045",
         "ap-lat-u2-046",
-        "ap-lat-u2-047"
+        "ap-lat-u2-047",
+        "ap-lat-u2-218",
+        "ap-lat-u2-219",
+        "ap-lat-u2-220",
+        "ap-lat-u2-221",
+        "ap-lat-u2-222",
+        "ap-lat-u2-223"
       ],
-      "recommendedAction": "Study 2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 2.1-2.2 Epistolary Genre, Self-Fashioning & Otium vs. Negotium, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-05",
@@ -7055,9 +7078,16 @@
         "ap-lat-u2-057",
         "ap-lat-u2-058",
         "ap-lat-u2-059",
-        "ap-lat-u2-060"
+        "ap-lat-u2-060",
+        "ap-lat-u2-224",
+        "ap-lat-u2-225",
+        "ap-lat-u2-226",
+        "ap-lat-u2-227",
+        "ap-lat-u2-228",
+        "ap-lat-u2-229",
+        "ap-lat-u2-230"
       ],
-      "recommendedAction": "Study 2.3 Roman Family, Marriage, Women & Household Ethics in Pliny, review the grammar/scansion matrices, and complete 13 aligned AP Latin items."
+      "recommendedAction": "Study 2.3 Roman Family, Marriage, Women & Household Ethics in Pliny, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-06",
@@ -7071,9 +7101,13 @@
         "ap-lat-u2-063",
         "ap-lat-u2-064",
         "ap-lat-u2-065",
-        "ap-lat-u2-066"
+        "ap-lat-u2-066",
+        "ap-lat-u2-231",
+        "ap-lat-u2-232",
+        "ap-lat-u2-233",
+        "ap-lat-u2-234"
       ],
-      "recommendedAction": "Study 2.4-2.5 Education, Silver Latin Rhetoric & Literal Prose Precision, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 2.4-2.5 Education, Silver Latin Rhetoric & Literal Prose Precision, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-07",
@@ -7095,9 +7129,15 @@
         "ap-lat-u3-077",
         "ap-lat-u3-078",
         "ap-lat-u3-079",
-        "ap-lat-u3-080"
+        "ap-lat-u3-080",
+        "ap-lat-u3-235",
+        "ap-lat-u3-236",
+        "ap-lat-u3-237",
+        "ap-lat-u3-238",
+        "ap-lat-u3-239",
+        "ap-lat-u3-240"
       ],
-      "recommendedAction": "Study 3.1-3.2 Mount Vesuvius (79 CE — Epistulae 6.16 & 6.20), review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 3.1-3.2 Mount Vesuvius (79 CE — Epistulae 6.16 & 6.20), review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-08",
@@ -7119,9 +7159,15 @@
         "ap-lat-u3-091",
         "ap-lat-u3-092",
         "ap-lat-u3-093",
-        "ap-lat-u3-094"
+        "ap-lat-u3-094",
+        "ap-lat-u3-241",
+        "ap-lat-u3-242",
+        "ap-lat-u3-243",
+        "ap-lat-u3-244",
+        "ap-lat-u3-245",
+        "ap-lat-u3-246"
       ],
-      "recommendedAction": "Study 3.3-3.4 Bithynia-Pontus Governance & Trajan Correspondence (Book 10), review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 3.3-3.4 Bithynia-Pontus Governance & Trajan Correspondence (Book 10), review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-09",
@@ -7135,9 +7181,13 @@
         "ap-lat-u3-097",
         "ap-lat-u3-098",
         "ap-lat-u3-099",
-        "ap-lat-u3-100"
+        "ap-lat-u3-100",
+        "ap-lat-u3-247",
+        "ap-lat-u3-248",
+        "ap-lat-u3-249",
+        "ap-lat-u3-250"
       ],
-      "recommendedAction": "Study 3.5 Historical Inference & Paired-Passage Synthesis in Prose, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 3.5 Historical Inference & Paired-Passage Synthesis in Prose, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-10",
@@ -7159,9 +7209,15 @@
         "ap-lat-u4-111",
         "ap-lat-u4-112",
         "ap-lat-u4-113",
-        "ap-lat-u4-114"
+        "ap-lat-u4-114",
+        "ap-lat-u4-251",
+        "ap-lat-u4-252",
+        "ap-lat-u4-253",
+        "ap-lat-u4-254",
+        "ap-lat-u4-255",
+        "ap-lat-u4-256"
       ],
-      "recommendedAction": "Study 4.1-4.2 Dactylic Hexameter Scansion, Elision & Caesura, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 4.1-4.2 Dactylic Hexameter Scansion, Elision & Caesura, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-11",
@@ -7182,9 +7238,16 @@
         "ap-lat-u4-124",
         "ap-lat-u4-125",
         "ap-lat-u4-126",
-        "ap-lat-u4-127"
+        "ap-lat-u4-127",
+        "ap-lat-u4-257",
+        "ap-lat-u4-258",
+        "ap-lat-u4-259",
+        "ap-lat-u4-260",
+        "ap-lat-u4-261",
+        "ap-lat-u4-262",
+        "ap-lat-u4-263"
       ],
-      "recommendedAction": "Study 4.3-4.4 Poetic Word Order, Epic Similes & Sound Craft, review the grammar/scansion matrices, and complete 13 aligned AP Latin items."
+      "recommendedAction": "Study 4.3-4.4 Poetic Word Order, Epic Similes & Sound Craft, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-12",
@@ -7198,9 +7261,13 @@
         "ap-lat-u4-130",
         "ap-lat-u4-131",
         "ap-lat-u4-132",
-        "ap-lat-u4-133"
+        "ap-lat-u4-133",
+        "ap-lat-u4-264",
+        "ap-lat-u4-265",
+        "ap-lat-u4-266",
+        "ap-lat-u4-267"
       ],
-      "recommendedAction": "Study 4.5 Sight-Poetry Translation & Poetic Morphology, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 4.5 Sight-Poetry Translation & Poetic Morphology, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-13",
@@ -7222,9 +7289,15 @@
         "ap-lat-u5-144",
         "ap-lat-u5-145",
         "ap-lat-u5-146",
-        "ap-lat-u5-147"
+        "ap-lat-u5-147",
+        "ap-lat-u5-268",
+        "ap-lat-u5-269",
+        "ap-lat-u5-270",
+        "ap-lat-u5-271",
+        "ap-lat-u5-272",
+        "ap-lat-u5-273"
       ],
-      "recommendedAction": "Study 5.1-5.2 Book 1 Proem, Juno's Ira, Storm & Jupiter's Prophecy, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 5.1-5.2 Book 1 Proem, Juno's Ira, Storm & Jupiter's Prophecy, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-14",
@@ -7245,9 +7318,16 @@
         "ap-lat-u5-157",
         "ap-lat-u5-158",
         "ap-lat-u5-159",
-        "ap-lat-u5-160"
+        "ap-lat-u5-160",
+        "ap-lat-u5-274",
+        "ap-lat-u5-275",
+        "ap-lat-u5-276",
+        "ap-lat-u5-277",
+        "ap-lat-u5-278",
+        "ap-lat-u5-279",
+        "ap-lat-u5-280"
       ],
-      "recommendedAction": "Study 5.3 Arrival at Carthage, Dido as Leader & Temple Murals (Book 1), review the grammar/scansion matrices, and complete 13 aligned AP Latin items."
+      "recommendedAction": "Study 5.3 Arrival at Carthage, Dido as Leader & Temple Murals (Book 1), review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-15",
@@ -7261,9 +7341,13 @@
         "ap-lat-u5-163",
         "ap-lat-u5-164",
         "ap-lat-u5-165",
-        "ap-lat-u5-166"
+        "ap-lat-u5-166",
+        "ap-lat-u5-281",
+        "ap-lat-u5-282",
+        "ap-lat-u5-283",
+        "ap-lat-u5-284"
       ],
-      "recommendedAction": "Study 5.4-5.5 Book 2: Wooden Horse, Laocoön, Sinon & Fall of Troy, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 5.4-5.5 Book 2: Wooden Horse, Laocoön, Sinon & Fall of Troy, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-16",
@@ -7285,9 +7369,15 @@
         "ap-lat-u6-177",
         "ap-lat-u6-178",
         "ap-lat-u6-179",
-        "ap-lat-u6-180"
+        "ap-lat-u6-180",
+        "ap-lat-u6-285",
+        "ap-lat-u6-286",
+        "ap-lat-u6-287",
+        "ap-lat-u6-288",
+        "ap-lat-u6-289",
+        "ap-lat-u6-290"
       ],
-      "recommendedAction": "Study 6.1 Book 4: Dido & Aeneas, Fama, Mercury & Tragedy, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 6.1 Book 4: Dido & Aeneas, Fama, Mercury & Tragedy, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-17",
@@ -7309,9 +7399,15 @@
         "ap-lat-u6-191",
         "ap-lat-u6-192",
         "ap-lat-u6-193",
-        "ap-lat-u6-194"
+        "ap-lat-u6-194",
+        "ap-lat-u6-291",
+        "ap-lat-u6-292",
+        "ap-lat-u6-293",
+        "ap-lat-u6-294",
+        "ap-lat-u6-295",
+        "ap-lat-u6-296"
       ],
-      "recommendedAction": "Study 6.2-6.3 Book 6: Katabasis, Dido's Shade & Anchises's Roman Mission, review the grammar/scansion matrices, and complete 14 aligned AP Latin items."
+      "recommendedAction": "Study 6.2-6.3 Book 6: Katabasis, Dido's Shade & Anchises's Roman Mission, review the grammar/scansion matrices, and complete 20 aligned AP Latin items."
     },
     {
       "id": "ap-lat-route-18",
@@ -7325,9 +7421,13 @@
         "ap-lat-u6-197",
         "ap-lat-u6-198",
         "ap-lat-u6-199",
-        "ap-lat-u6-200"
+        "ap-lat-u6-200",
+        "ap-lat-u6-297",
+        "ap-lat-u6-298",
+        "ap-lat-u6-299",
+        "ap-lat-u6-300"
       ],
-      "recommendedAction": "Study 6.4-6.5 Book 12 Final Duel, Augustan Ideology & Paired Essays, review the grammar/scansion matrices, and complete 6 aligned AP Latin items."
+      "recommendedAction": "Study 6.4-6.5 Book 12 Final Duel, Augustan Ideology & Paired Essays, review the grammar/scansion matrices, and complete 10 aligned AP Latin items."
     }
   ],
   "studySessionPlans": [
@@ -7337,11 +7437,11 @@
       "chapterId": "ap-lat-ch-01",
       "title": "Session 1: Unit 1 — Prose & Sight Foundations Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 1: Teacher's Choice — Latin Prose & Sight Foundations across all 3 sections and 33 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 1: Teacher's Choice — Latin Prose & Sight Foundations across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 1: Teacher's Choice — Latin Prose & Sight Foundations and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 33 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7356,11 +7456,11 @@
       "chapterId": "ap-lat-ch-02",
       "title": "Session 2: Unit 2 — Pliny: Society & Rhetoric Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life across all 3 sections and 33 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 2: Pliny's Letters — Roman Society, Rhetoric & Daily Life and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 33 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7375,11 +7475,11 @@
       "chapterId": "ap-lat-ch-03",
       "title": "Session 3: Unit 3 — Pliny: Vesuvius & Empire Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context across all 3 sections and 34 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 3: Pliny's Letters — Vesuvius, Governance & Imperial Context and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 34 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7394,11 +7494,11 @@
       "chapterId": "ap-lat-ch-04",
       "title": "Session 4: Unit 4 — Poetry, Meter & Devices Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices across all 3 sections and 33 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 4: Teacher's Choice — Latin Poetry, Meter & Poetic Devices and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 33 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7413,11 +7513,11 @@
       "chapterId": "ap-lat-ch-05",
       "title": "Session 5: Unit 5 — Aeneid Books 1-2 (Troy) Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy across all 3 sections and 33 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 5: Vergil's Aeneid (Books 1 & 2) — Pietas, Fate & the Fall of Troy and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 33 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7432,11 +7532,11 @@
       "chapterId": "ap-lat-ch-06",
       "title": "Session 6: Unit 6 — Aeneid Books 4, 6 & 12 Mastery Sprint",
       "durationMinutes": 50,
-      "focus": "Master Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny across all 3 sections and 34 aligned grammar, scansion, and textual-analysis MCQs.",
+      "focus": "Master Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny across all 3 sections and 50 aligned grammar, scansion, and textual-analysis MCQs.",
       "steps": [
         "Read all 3 sections of Unit 6: Vergil's Aeneid (Books 4, 6 & 12) — Duty, Underworld & Roman Destiny and review the 4-node conceptual diagram.",
         "Complete all 3 inline AP Latin knowledge checks without peeking at rationales.",
-        "Drill 34 unit-aligned morphology, translation, literary-device, and contextual items.",
+        "Drill 50 unit-aligned morphology, translation, literary-device, and contextual items.",
         "Close with the unit quick-reference card and memory aid."
       ],
       "sectionIds": [
@@ -7681,7 +7781,24 @@
         "ap-lat-u1-030",
         "ap-lat-u1-031",
         "ap-lat-u1-032",
-        "ap-lat-u1-033"
+        "ap-lat-u1-033",
+        "ap-lat-u1-201",
+        "ap-lat-u1-202",
+        "ap-lat-u1-203",
+        "ap-lat-u1-204",
+        "ap-lat-u1-205",
+        "ap-lat-u1-206",
+        "ap-lat-u1-207",
+        "ap-lat-u1-208",
+        "ap-lat-u1-209",
+        "ap-lat-u1-210",
+        "ap-lat-u1-211",
+        "ap-lat-u1-212",
+        "ap-lat-u1-213",
+        "ap-lat-u1-214",
+        "ap-lat-u1-215",
+        "ap-lat-u1-216",
+        "ap-lat-u1-217"
       ],
       "officialWeightRange": "14%-19%"
     },
@@ -7728,7 +7845,24 @@
         "ap-lat-u2-063",
         "ap-lat-u2-064",
         "ap-lat-u2-065",
-        "ap-lat-u2-066"
+        "ap-lat-u2-066",
+        "ap-lat-u2-218",
+        "ap-lat-u2-219",
+        "ap-lat-u2-220",
+        "ap-lat-u2-221",
+        "ap-lat-u2-222",
+        "ap-lat-u2-223",
+        "ap-lat-u2-224",
+        "ap-lat-u2-225",
+        "ap-lat-u2-226",
+        "ap-lat-u2-227",
+        "ap-lat-u2-228",
+        "ap-lat-u2-229",
+        "ap-lat-u2-230",
+        "ap-lat-u2-231",
+        "ap-lat-u2-232",
+        "ap-lat-u2-233",
+        "ap-lat-u2-234"
       ],
       "officialWeightRange": "15%-20%"
     },
@@ -7776,7 +7910,23 @@
         "ap-lat-u3-097",
         "ap-lat-u3-098",
         "ap-lat-u3-099",
-        "ap-lat-u3-100"
+        "ap-lat-u3-100",
+        "ap-lat-u3-235",
+        "ap-lat-u3-236",
+        "ap-lat-u3-237",
+        "ap-lat-u3-238",
+        "ap-lat-u3-239",
+        "ap-lat-u3-240",
+        "ap-lat-u3-241",
+        "ap-lat-u3-242",
+        "ap-lat-u3-243",
+        "ap-lat-u3-244",
+        "ap-lat-u3-245",
+        "ap-lat-u3-246",
+        "ap-lat-u3-247",
+        "ap-lat-u3-248",
+        "ap-lat-u3-249",
+        "ap-lat-u3-250"
       ],
       "officialWeightRange": "15%-20%"
     },
@@ -7823,7 +7973,24 @@
         "ap-lat-u4-130",
         "ap-lat-u4-131",
         "ap-lat-u4-132",
-        "ap-lat-u4-133"
+        "ap-lat-u4-133",
+        "ap-lat-u4-251",
+        "ap-lat-u4-252",
+        "ap-lat-u4-253",
+        "ap-lat-u4-254",
+        "ap-lat-u4-255",
+        "ap-lat-u4-256",
+        "ap-lat-u4-257",
+        "ap-lat-u4-258",
+        "ap-lat-u4-259",
+        "ap-lat-u4-260",
+        "ap-lat-u4-261",
+        "ap-lat-u4-262",
+        "ap-lat-u4-263",
+        "ap-lat-u4-264",
+        "ap-lat-u4-265",
+        "ap-lat-u4-266",
+        "ap-lat-u4-267"
       ],
       "officialWeightRange": "14%-19%"
     },
@@ -7870,7 +8037,24 @@
         "ap-lat-u5-163",
         "ap-lat-u5-164",
         "ap-lat-u5-165",
-        "ap-lat-u5-166"
+        "ap-lat-u5-166",
+        "ap-lat-u5-268",
+        "ap-lat-u5-269",
+        "ap-lat-u5-270",
+        "ap-lat-u5-271",
+        "ap-lat-u5-272",
+        "ap-lat-u5-273",
+        "ap-lat-u5-274",
+        "ap-lat-u5-275",
+        "ap-lat-u5-276",
+        "ap-lat-u5-277",
+        "ap-lat-u5-278",
+        "ap-lat-u5-279",
+        "ap-lat-u5-280",
+        "ap-lat-u5-281",
+        "ap-lat-u5-282",
+        "ap-lat-u5-283",
+        "ap-lat-u5-284"
       ],
       "officialWeightRange": "15%-20%"
     },
@@ -7918,7 +8102,23 @@
         "ap-lat-u6-197",
         "ap-lat-u6-198",
         "ap-lat-u6-199",
-        "ap-lat-u6-200"
+        "ap-lat-u6-200",
+        "ap-lat-u6-285",
+        "ap-lat-u6-286",
+        "ap-lat-u6-287",
+        "ap-lat-u6-288",
+        "ap-lat-u6-289",
+        "ap-lat-u6-290",
+        "ap-lat-u6-291",
+        "ap-lat-u6-292",
+        "ap-lat-u6-293",
+        "ap-lat-u6-294",
+        "ap-lat-u6-295",
+        "ap-lat-u6-296",
+        "ap-lat-u6-297",
+        "ap-lat-u6-298",
+        "ap-lat-u6-299",
+        "ap-lat-u6-300"
       ],
       "officialWeightRange": "15%-20%"
     }

@@ -16,6 +16,10 @@
 .drop-zone { margin-top: 0.6rem; padding: 0.9rem 1rem; border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--note); }
 .drop-zone.is-over { border-color: var(--accent); background: var(--accent-soft); }
 
+.bundle-picker { padding: 0.9rem 1rem; border: 1.5px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
+.bundle-heading { margin: 0 0 0.55rem; font-weight: 700; color: var(--ink); }
+.bundle-picker .field { margin-top: 0.35rem; }
+
 .strip-panel { padding: 1rem 1.1rem; border: 1.5px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
 .strip-panel h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--ink); }
 .strip-headline { margin: 0 0 0.6rem; font-weight: 700; color: var(--ink); }

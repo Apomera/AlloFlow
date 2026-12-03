@@ -62,15 +62,17 @@ const outputCode =
 'use strict';
   // WCAG 2.1 AA: respect prefers-reduced-motion + keep slate-600 AA contrast
   if (typeof document !== "undefined" && document.head && typeof document.getElementById === "function" && typeof document.createElement === "function" && !document.getElementById("large-file-module-a11y")) { var _s = document.createElement("style"); _s.id = "large-file-module-a11y"; _s.textContent = "[data-large-file-modal] button,[data-large-file-modal] [role='button'],[data-large-file-modal] a,[data-large-file-modal] input,[data-large-file-modal] select,[data-large-file-modal] textarea{touch-action:manipulation;}[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-large-file-modal] *,[data-large-file-modal] *::before,[data-large-file-modal] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}"; document.head.appendChild(_s); }
-if (window.AlloModules && window.AlloModules.LargeFileModule) { console.log('[CDN] LargeFileModule already loaded, skipping'); return; }
+if (typeof window !== 'object' || !window) return;
+if (window.AlloModules && window.AlloModules.LargeFileModule) { if (typeof console !== 'undefined' && console.log) console.log('[CDN] LargeFileModule already loaded, skipping'); return; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-var React = window.React || React;
+var React = window.React || (typeof React !== 'undefined' ? React : null);
+if (!React) return;
 ${compiled}
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.LargeFileHandler = (typeof LargeFileHandler !== 'undefined') ? LargeFileHandler : null;
 window.AlloModules.LargeFileTranscriptionModal = (typeof LargeFileTranscriptionModal !== 'undefined') ? LargeFileTranscriptionModal : null;
 window.AlloModules.LargeFileModule = true;
-console.log('[LargeFileModule] LargeFileHandler + LargeFileTranscriptionModal registered');
+if (typeof console !== 'undefined' && console.log) console.log('[LargeFileModule] LargeFileHandler + LargeFileTranscriptionModal registered');
 })();
 `;
 

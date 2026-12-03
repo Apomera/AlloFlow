@@ -1,0 +1,1016 @@
+// Dedicated Literacy CBM Examiner Checks controller (ORF, NWF, LNF, RAN).
+// Reuses AlloPacketChecks (packet_check_builder.js), AlloPacketDocx, AlloPacketZip, and AlloPacketHandoff.
+// Offline, zero-AI, zero browser storage: student scores stay in tab memory until exported or handed to Results.
+(function () {
+  'use strict';
+
+  var doc = document;
+  var $ = function (id) { return doc.getElementById(id); };
+  var has = function (obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); };
+  var show = function (id, on) { var node = $(id); if (node) node.hidden = !on; };
+  var setText = function (id, text) { var node = $(id); if (node) node.textContent = text; };
+  var el = function (tag, cls, text) {
+    var node = doc.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = String(text);
+    return node;
+  };
+  var said = function (err) { return err && err.message ? String(err.message) : String(err || 'unknown error'); };
+
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var PRINT_FONTS = {
+    arial: { id: 'arial', docx: 'Arial', css: 'Arial,Helvetica,sans-serif' },
+    lexend: { id: 'lexend', docx: 'Lexend', css: '"Lexend",Arial,sans-serif' },
+    atkinson: { id: 'atkinson', docx: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible",Arial,sans-serif' },
+    opendyslexic: { id: 'opendyslexic', docx: 'OpenDyslexic', css: '"OpenDyslexic",Arial,sans-serif' },
+    andika: { id: 'andika', docx: 'Andika', css: '"Andika",Arial,sans-serif' },
+  };
+  var normalizePrintFont = function (raw) {
+    var k = String(raw || '').trim().toLowerCase();
+    return has(PRINT_FONTS, k) ? k : 'arial';
+  };
+  var printFontEntry = function (raw) { return PRINT_FONTS[normalizePrintFont(raw)] || PRINT_FONTS.arial; };
+  var applyLitHtmlFont = function (html, fontId) {
+    var entry = printFontEntry(fontId);
+    if (!html || entry.id === 'arial') return html;
+    return String(html).replace('</style>', '\nbody,table,th,td,p,li{font-family:' + entry.css + '!important}</style>');
+  };
+
+  var builder = null;
+  var litCatalog = null;
+  var litLive = {
+    formData: null,
+    missedMap: Object.create(null),
+    lastAttemptedIndex: -1,
+    mode: 'sub',
+    running: false,
+    elapsedSec: 0,
+    hesitationSec: 0,
+    undoStack: [],
+    timerId: 0,
+  };
+
+  var ORF_MODES = [
+    ['sub', 'Sub'],
+    ['om', 'Om'],
+    ['ins', 'Ins'],
+    ['told', 'Told'],
+    ['sc', 'SC'],
+    ['last', 'Set Last Word'],
+  ];
+  var NWF_MODES = [
+    ['missed', 'Whole Word Missed'],
+    ['partial', 'Partial CLS'],
+    ['wwr', 'WWR'],
+    ['last', 'Set Last Item'],
+  ];
+  var GRID_MODES = [
+    ['missed', 'Flag Missed'],
+    ['last', 'Set Last Item'],
+  ];
+  var MISCUE_BADGES = { sub: 'Sub', om: 'Om', ins: 'Ins', told: 'Told', sc: 'SC', missed: 'Missed', wwr: 'WWR' };
+
+  function downloadUrl(url, filename) {
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = filename;
+    doc.body.appendChild(a);
+    a.click();
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }
+
+  function playLitEndChime() {
+    var muteBox = $('f-lit-mute');
+    if (muteBox && muteBox.checked) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime || 0;
+      var tone = function (freq, startOffset, dur) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.08, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + dur);
+      };
+      tone(660, 0, 0.16);
+      tone(880, 0.18, 0.24);
+      if (typeof ctx.close === 'function') window.setTimeout(function () { try { ctx.close(); } catch (_) {} }, 600);
+    } catch (_) {}
+  }
+
+  function clearLitHesitation() {
+    litLive.hesitationSec = 0;
+    setText('lit-cbm-hesitation', '');
+    show('lit-cbm-hesitation', false);
+  }
+  function clearLitTimerAlert() {
+    setText('lit-cbm-timer-alert', '');
+    show('lit-cbm-timer-alert', false);
+  }
+  function syncLitUndoButton() {
+    var btn = $('lit-cbm-undo');
+    if (btn) btn.disabled = !litLive.undoStack.length;
+  }
+  function currentLitLiveScore() {
+    var fd = litLive.formData;
+    if (!fd || !builder || typeof builder.scoreLiteracyCbmTapState !== 'function') return null;
+    var secForScore = litLive.elapsedSec > 0 ? litLive.elapsedSec : (fd.timeLimitS || 0);
+    return builder.scoreLiteracyCbmTapState({
+      kind: fd.kind,
+      items: fd.items,
+      missedMap: litLive.missedMap,
+      lastAttemptedIndex: litLive.lastAttemptedIndex,
+      elapsedSec: secForScore,
+    });
+  }
+  function litKindNow() { return ($('f-lit-kind') && $('f-lit-kind').value) || 'ORF'; }
+  function litGradeNow() { return ($('f-lit-grade') && $('f-lit-grade').value) || ''; }
+  function litFormNow() { return ($('f-lit-form') && $('f-lit-form').value) || 'A'; }
+  function litPageSizeNow() { return ($('f-lit-page-size') && $('f-lit-page-size').value === 'a4') ? 'a4' : 'letter'; }
+  function litFontNow() { return normalizePrintFont($('f-lit-font') ? $('f-lit-font').value : 'arial'); }
+
+  function formatClockSec(sec) {
+    var n = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(n / 60);
+    var s = n % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function stopLitTimer() {
+    if (litLive.timerId) {
+      window.clearInterval(litLive.timerId);
+      litLive.timerId = 0;
+    }
+    litLive.running = false;
+  }
+  function drawLitTimerDisplay() {
+    var fd = litLive.formData;
+    var limit = fd && fd.timeLimitS ? fd.timeLimitS : null;
+    var shownSec = limit ? Math.max(0, limit - litLive.elapsedSec) : litLive.elapsedSec;
+    setText('lit-cbm-timer-display', formatClockSec(shownSec));
+    if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').disabled = !!litLive.running;
+    if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').disabled = !litLive.running;
+    syncLitUndoButton();
+  }
+  function syncLitLiveToInputs(scoreObj) {
+    if (!scoreObj) return;
+    var fd = litLive.formData;
+    var setVal = function (id, val) { var node = $(id); if (node) node.value = String(val); };
+    setVal('f-lit-attempted', scoreObj.attempted);
+    setVal('f-lit-errors', scoreObj.errors);
+    setVal('f-lit-seconds', litLive.elapsedSec > 0 ? litLive.elapsedSec : ((fd && fd.timeLimitS) || 60));
+    setVal('f-lit-sub', scoreObj.miscues.sub);
+    setVal('f-lit-om', scoreObj.miscues.om);
+    setVal('f-lit-ins', scoreObj.miscues.ins);
+    setVal('f-lit-sc', scoreObj.miscues.sc);
+    setVal('f-lit-told', scoreObj.miscues.told);
+    updateLitScorePreview();
+  }
+  function drawLitPacingMeter(scored) {
+    var hintEl = $('lit-cbm-timer-hint');
+    if (!hintEl || !hintEl.parentNode) return;
+    var node = $('lit-cbm-pacing');
+    if (!node) {
+      node = el('p', 'hint', '');
+      node.id = 'lit-cbm-pacing';
+      node.setAttribute('role', 'status');
+      hintEl.parentNode.insertBefore(node, hintEl.nextSibling);
+    }
+    var fd = litLive.formData;
+    if (!fd) {
+      node.textContent = '';
+      node.hidden = true;
+      return;
+    }
+    var totalItems = Array.isArray(fd.items) ? fd.items.length : 0;
+    var totalLines = Array.isArray(fd.lines) ? fd.lines.length : 0;
+    var maxCount = Number(fd.totalCount) || totalItems;
+    var base = '';
+    if (fd.kind === 'ORF') {
+      base = 'Probe: ' + totalItems + ' words across ' + totalLines + ' lines \u00b7 60s fluency target (prorated if finished in 20\u201359s).';
+    } else if (fd.kind === 'NWF') {
+      base = 'Probe: ' + totalItems + ' pseudowords (' + maxCount + ' max CLS) across ' + totalLines + ' lines \u00b7 60s target.';
+    } else if (fd.kind === 'LNF') {
+      base = 'Probe: ' + totalItems + ' letters across ' + totalLines + ' lines \u00b7 60s target.';
+    } else {
+      base = 'Probe: ' + totalItems + ' items across ' + totalLines + ' lines \u00b7 untimed stopwatch (converted to items/min).';
+    }
+    var reached = fd.kind === 'NWF'
+      ? (scored && typeof scored.wordsAttempted === 'number' ? scored.wordsAttempted : 0)
+      : (scored && typeof scored.attempted === 'number' ? scored.attempted : 0);
+    if (reached > 0 && totalItems > 0) {
+      var pct = Math.min(100, Math.round((reached / totalItems) * 100));
+      var unit = fd.kind === 'ORF' ? 'words' : (fd.kind === 'NWF' ? 'pseudowords' : (fd.kind === 'LNF' ? 'letters' : 'items'));
+      var progress = 'Reached ' + reached + ' of ' + totalItems + ' ' + unit + ' (' + pct + '%)';
+      if (fd.kind === 'ORF' && scored && typeof scored.accuracyPct === 'number') {
+        var tier = scored.accuracyPct >= 97
+          ? 'Independent 97\u2013100%'
+          : (scored.accuracyPct >= 90 ? 'Instructional 90\u201396%' : 'Needs decoding support, under 90%');
+        progress += ' \u00b7 ' + scored.accuracyPct + '% accuracy (' + tier + ')';
+      }
+      node.textContent = base + ' ' + progress + '.';
+    } else {
+      node.textContent = base;
+    }
+    node.hidden = false;
+  }
+  function drawLitLiveSummary(syncInputs) {
+    var fd = litLive.formData;
+    var host = $('lit-cbm-live-summary');
+    var scored = currentLitLiveScore();
+    drawLitPacingMeter(scored);
+    if (!fd || !scored) { if (host) host.textContent = ''; return; }
+    if (syncInputs) syncLitLiveToInputs(scored);
+    if (!host) return;
+    host.textContent = '';
+    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
+    var mainLine = 'Live score: ' + rateText + ' \u00b7 ' + scored.accuracyPct + '% accuracy (' + scored.correct + ' of ' + scored.attempted + ')';
+    if (fd.kind === 'ORF') {
+      mainLine += ' \u00b7 Sub ' + scored.miscues.sub + ', Om ' + scored.miscues.om + ', Ins ' + scored.miscues.ins + ', Told ' + scored.miscues.told + ', SC ' + scored.miscues.sc;
+    } else if (fd.kind === 'NWF') {
+      mainLine += ' \u00b7 ' + scored.wordsAttempted + ' words reached \u00b7 ' + (scored.wwr || 0) + ' WWR';
+    }
+    host.appendChild(el('span', 'count-line', mainLine + '.'));
+    if (fd.instructionalReference && fd.instructionalReference.displayText) {
+      host.appendChild(el('span', 'hint', fd.instructionalReference.displayText));
+    }
+  }
+  function drawLitModeBar() {
+    var host = $('lit-cbm-mode-bar');
+    var fd = litLive.formData;
+    if (!host || !fd) return;
+    host.textContent = '';
+    var modes = fd.kind === 'ORF' ? ORF_MODES : (fd.kind === 'NWF' ? NWF_MODES : GRID_MODES);
+    modes.forEach(function (pair) {
+      var key = pair[0], label = pair[1];
+      var active = litLive.mode === key;
+      var btn = el('button', 'btn btn-small', label);
+      btn.type = 'button';
+      btn.setAttribute('data-lit-mode', key);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('btn-primary', active);
+      btn.classList.toggle('is-on', active);
+      btn.addEventListener('click', function () {
+        litLive.mode = key;
+        drawLitModeBar();
+      });
+      host.appendChild(btn);
+    });
+  }
+  function refreshLitGridButtons() {
+    var host = $('lit-cbm-live-grid');
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('button[data-lit-idx]'), function (btn) {
+      var idx = Number(btn.getAttribute('data-lit-idx'));
+      var fd = litLive.formData;
+      var item = fd && fd.items[idx];
+      var baseText = item ? item.label : '';
+      var rawTag = has(litLive.missedMap, idx) ? litLive.missedMap[idx] : '';
+      var isLast = idx === litLive.lastAttemptedIndex;
+      var isSc = rawTag === 'sc';
+      var isWwr = !!(rawTag && typeof rawTag === 'object' && rawTag.wwr && !(rawTag.clsMissed > 0));
+      var clsMissed = rawTag && typeof rawTag === 'object' && typeof rawTag.clsMissed === 'number' ? rawTag.clsMissed : null;
+      var isErr = !!rawTag && !isSc && !isWwr && (clsMissed === null || clsMissed > 0);
+      var badge = '';
+      var miscueAttr = '';
+      if (isWwr) {
+        badge = 'WWR';
+        miscueAttr = 'wwr';
+      } else if (rawTag && typeof rawTag === 'object') {
+        var maxCls = item && typeof item.cls === 'number' && item.cls > 0 ? item.cls : 3;
+        badge = clsMissed != null && clsMissed < maxCls ? ('-' + clsMissed + ' CLS') : 'Missed';
+        miscueAttr = clsMissed != null && clsMissed < maxCls ? ('cls-' + clsMissed) : (rawTag.type || 'missed');
+      } else if (rawTag) {
+        badge = MISCUE_BADGES[rawTag === true ? 'missed' : rawTag] || 'Missed';
+        miscueAttr = rawTag === true ? 'missed' : String(rawTag);
+      }
+      btn.textContent = '';
+      btn.appendChild(el('span', '', baseText));
+      if (badge) btn.appendChild(el('span', 'chip-tag', badge));
+      if (isLast) btn.appendChild(el('span', 'chip-tag', 'Last'));
+      btn.classList.toggle('is-missed', isErr);
+      btn.classList.toggle('is-omitted', isErr);
+      btn.classList.toggle('is-sc', isSc);
+      btn.classList.toggle('is-wwr', isWwr);
+      btn.classList.toggle('is-on', isSc || isWwr);
+      btn.classList.toggle('is-last', isLast);
+      btn.classList.toggle('btn-primary', isLast);
+      if (miscueAttr) btn.setAttribute('data-miscue', miscueAttr);
+      else btn.removeAttribute('data-miscue');
+      if (clsMissed != null && clsMissed > 0) btn.setAttribute('data-cls-missed', String(clsMissed));
+      else btn.removeAttribute('data-cls-missed');
+      btn.setAttribute('aria-pressed', (isErr || isSc || isWwr || isLast) ? 'true' : 'false');
+      btn.setAttribute('aria-label', 'Item ' + (idx + 1) + ': ' + baseText + (badge ? ', ' + badge : '') + (isLast ? ', last item' : ''));
+    });
+  }
+  function pushLitUndo(idx) {
+    var hadPrev = has(litLive.missedMap, idx);
+    var rawPrev = hadPrev ? litLive.missedMap[idx] : null;
+    litLive.undoStack.push({
+      idx: idx,
+      hadPrev: hadPrev,
+      prevVal: rawPrev && typeof rawPrev === 'object' ? Object.assign({}, rawPrev) : rawPrev,
+      prevLast: litLive.lastAttemptedIndex,
+      prevMode: litLive.mode,
+    });
+    if (litLive.undoStack.length > 100) litLive.undoStack.shift();
+    syncLitUndoButton();
+  }
+  function undoLitTap() {
+    if (!litLive.undoStack.length) return;
+    var snap = litLive.undoStack.pop();
+    if (snap.hadPrev) litLive.missedMap[snap.idx] = snap.prevVal;
+    else delete litLive.missedMap[snap.idx];
+    litLive.lastAttemptedIndex = snap.prevLast;
+    clearLitHesitation();
+    syncLitUndoButton();
+    refreshLitGridButtons();
+    drawLitLiveSummary(true);
+  }
+  function handleLitItemTap(idx, forceLast) {
+    var fd = litLive.formData;
+    if (!fd || idx < 0 || idx >= fd.items.length) return;
+    clearLitHesitation();
+    pushLitUndo(idx);
+    if (forceLast || litLive.mode === 'last') {
+      litLive.lastAttemptedIndex = idx;
+      clearLitTimerAlert();
+      if (!forceLast && litLive.mode === 'last') {
+        litLive.mode = fd.kind === 'ORF' ? 'sub' : 'missed';
+        drawLitModeBar();
+      }
+    } else if (fd.kind === 'ORF') {
+      var mode = litLive.mode;
+      if (litLive.missedMap[idx] === mode) delete litLive.missedMap[idx];
+      else litLive.missedMap[idx] = mode;
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) litLive.lastAttemptedIndex = idx;
+    } else if (fd.kind === 'NWF') {
+      var item = fd.items[idx];
+      var maxCls = item && typeof item.cls === 'number' && item.cls > 0 ? item.cls : 3;
+      var cur = has(litLive.missedMap, idx) ? litLive.missedMap[idx] : null;
+      if (litLive.mode === 'partial') {
+        var prevCls = cur && typeof cur === 'object' && typeof cur.clsMissed === 'number' ? cur.clsMissed : (cur === true ? maxCls : 0);
+        var nextCls = (prevCls + 1) % (maxCls + 1);
+        if (nextCls === 0) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: nextCls, wwr: false };
+      } else if (litLive.mode === 'wwr') {
+        var alreadyWwr = !!(cur && typeof cur === 'object' && cur.wwr && !(cur.clsMissed > 0));
+        if (alreadyWwr) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: 0, wwr: true };
+      } else {
+        var alreadyFull = cur === true || (cur && typeof cur === 'object' && cur.clsMissed === maxCls && !cur.wwr);
+        if (alreadyFull) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: maxCls, wwr: false };
+      }
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) litLive.lastAttemptedIndex = idx;
+    } else {
+      if (litLive.missedMap[idx]) delete litLive.missedMap[idx];
+      else litLive.missedMap[idx] = true;
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) litLive.lastAttemptedIndex = idx;
+    }
+    refreshLitGridButtons();
+    drawLitLiveSummary(true);
+  }
+  function drawLitLiveGrid() {
+    var host = $('lit-cbm-live-grid');
+    var fd = litLive.formData;
+    if (!host) return;
+    host.textContent = '';
+    if (!fd || !Array.isArray(fd.lines) || !fd.lines.length) return;
+    var cumWord = fd.kind === 'NWF' ? 'Cum. CLS ' : (fd.kind === 'LNF' ? 'Cum. LPM ' : (fd.kind === 'ORF' ? 'Cum. words ' : 'Cum. items '));
+    fd.lines.forEach(function (ln) {
+      var rowSec = el('section', 'ws-ie-item');
+      rowSec.appendChild(el('p', 'ws-ie-sec-count', 'Line ' + ln.lineNum + ' \u00b7 ' + cumWord + ln.cumulative));
+      var list = el('ol', 'pill-list');
+      ln.entries.forEach(function (entry) {
+        var li = el('li', '');
+        var btn = el('button', 'btn btn-small', entry.label);
+        btn.type = 'button';
+        btn.setAttribute('data-lit-idx', String(entry.index));
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', function () { handleLitItemTap(entry.index, false); });
+        btn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); handleLitItemTap(entry.index, true); });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      rowSec.appendChild(list);
+      host.appendChild(rowSec);
+    });
+    refreshLitGridButtons();
+  }
+  function resetLitLiveCompanion(syncInputs) {
+    stopLitTimer();
+    litLive.missedMap = Object.create(null);
+    litLive.lastAttemptedIndex = -1;
+    litLive.elapsedSec = 0;
+    litLive.undoStack = [];
+    clearLitHesitation();
+    clearLitTimerAlert();
+    setText('lit-cbm-copy-score-said', '');
+    var fd = litLive.formData;
+    litLive.mode = fd && fd.kind === 'ORF' ? 'sub' : 'missed';
+    if (fd) {
+      if (fd.kind === 'ORF') {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer on the first word. If the student pauses for 3 seconds, supply the word and tag Told. SC does not count as an error.');
+      } else if (fd.kind === 'NWF') {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Use Whole Word Missed, Partial CLS (tap to cycle 1 to 3 missed sounds), WWR for whole words read, or Set Last Item.');
+      } else if (fd.kind === 'RAN') {
+        setText('lit-cbm-timer-hint', 'Stopwatch counts up from 00:00. Stop when the student finishes item 50. Click any missed item, or use Set Last Item (or right-click).');
+      } else {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.');
+      }
+    }
+    drawLitTimerDisplay();
+    drawLitModeBar();
+    drawLitLiveGrid();
+    drawLitLiveSummary(!!syncInputs);
+  }
+  function loadLitLiveForm() {
+    if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    if (!grade || !form) { litLive.formData = null; return; }
+    try { litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }); }
+    catch (_) { litLive.formData = null; }
+    resetLitLiveCompanion(false);
+  }
+  function onLitClockStep() {
+    if (!litLive.running) return;
+    litLive.elapsedSec += 1;
+    var fd = litLive.formData;
+    var limit = fd && fd.timeLimitS;
+    if (limit && litLive.elapsedSec >= limit) {
+      litLive.elapsedSec = limit;
+      stopLitTimer();
+      clearLitHesitation();
+      litLive.mode = 'last';
+      drawLitModeBar();
+      setText('lit-cbm-timer-alert', 'Time is up (' + limit + ' seconds). Tap the last item the student read.');
+      show('lit-cbm-timer-alert', true);
+      playLitEndChime();
+    } else if (fd && fd.kind === 'ORF') {
+      litLive.hesitationSec += 1;
+      if (litLive.hesitationSec >= 3) {
+        setText('lit-cbm-hesitation', '3 seconds since last tap: if the student hesitates, supply the word and tag Told.');
+        show('lit-cbm-hesitation', true);
+      }
+    }
+    drawLitTimerDisplay();
+    drawLitLiveSummary(true);
+  }
+  function startLitTimer() {
+    if (litLive.running) return;
+    clearLitTimerAlert();
+    clearLitHesitation();
+    var limit = litLive.formData && litLive.formData.timeLimitS;
+    if (limit && litLive.elapsedSec >= limit) litLive.elapsedSec = 0;
+    litLive.running = true;
+    litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    drawLitTimerDisplay();
+  }
+  function pauseLitTimer() {
+    stopLitTimer();
+    clearLitHesitation();
+    drawLitTimerDisplay();
+    drawLitLiveSummary(true);
+  }
+  function stopAndMarkLitLast() {
+    stopLitTimer();
+    clearLitHesitation();
+    litLive.mode = 'last';
+    drawLitTimerDisplay();
+    drawLitModeBar();
+    drawLitLiveSummary(true);
+  }
+
+  function fillSelect(sel, rows, keepValue) {
+    if (!sel) return '';
+    var prev = keepValue ? sel.value : '';
+    sel.textContent = '';
+    rows.forEach(function (row) {
+      var opt = el('option', '', row[1]);
+      opt.value = row[0];
+      sel.appendChild(opt);
+    });
+    var hasPrev = rows.some(function (row) { return row[0] === prev; });
+    sel.value = hasPrev ? prev : (rows[0] ? rows[0][0] : '');
+    return sel.value;
+  }
+  function litFormsFor(kind, grade) {
+    var entry = litCatalog && litCatalog[kind];
+    if (!entry || !Array.isArray(entry.forms)) return [];
+    return entry.forms.filter(function (f) { return f.grade === grade; });
+  }
+  function buildCurrentResultJson() {
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
+    var liveScore = liveMatches ? currentLitLiveScore() : null;
+    return builder.buildLiteracyCbmResultJson({
+      kind: kind,
+      grade: grade,
+      form: form,
+      learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+      examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+      date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
+      errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
+      elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
+      substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
+      omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
+      insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
+      selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
+      told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
+      wwr: liveScore && kind === 'NWF' ? liveScore.wwr : undefined,
+      missedItems: liveScore ? liveScore.missedItems : [],
+    });
+  }
+  function updateLitScorePreview() {
+    if (!builder || typeof builder.buildLiteracyCbmResultJson !== 'function') return;
+    if (!litGradeNow() || !litFormNow()) { setText('lit-cbm-score-preview', ''); return; }
+    try {
+      var res = buildCurrentResultJson();
+      var sm = res.summary;
+      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' \u00b7 prorated' : '') + '.');
+    } catch (_) {
+      setText('lit-cbm-score-preview', '');
+    }
+  }
+  function syncLitCbmControls(keepGrade) {
+    if (!litCatalog) return;
+    var kind = litKindNow();
+    var entry = litCatalog[kind];
+    if (!entry || !entry.available) {
+      setText('lit-cbm-info', 'This measure is not loaded on this page.');
+      return;
+    }
+    var grade = fillSelect($('f-lit-grade'), entry.grades.map(function (g) {
+      return [g, g === 'K' ? 'Kindergarten' : ('Grade ' + g)];
+    }), !!keepGrade);
+    var forms = litFormsFor(kind, grade);
+    var form = fillSelect($('f-lit-form'), forms.map(function (f) { return [f.form, 'Form ' + f.form]; }), true);
+    var chosen = forms.filter(function (f) { return f.form === form; })[0] || forms[0];
+    if (chosen) {
+      var timeNote = chosen.timeLimitS ? (chosen.timeLimitS + ' seconds') : 'Untimed (record total seconds)';
+      setText('lit-cbm-info', chosen.title + ' \u00b7 ' + chosen.totalCount + ' max (' + chosen.unitLabel + ') \u00b7 ' + timeNote + '.');
+    } else {
+      setText('lit-cbm-info', '');
+    }
+    setText('lit-cbm-problem', '');
+    var docxOk = !!(window.AlloPacketDocx && typeof window.AlloPacketDocx.buildLiteracyCbmDocx === 'function');
+    show('lit-cbm-download-docx', docxOk);
+    var fuBtn = $('lit-cbm-followup');
+    if (fuBtn) {
+      fuBtn.textContent = kind === 'ORF'
+        ? 'Make Read-Along practice'
+        : (kind === 'NWF' ? 'Make Word Sounds practice' : 'Make Symbol Runner practice');
+    }
+    loadLitLiveForm();
+    updateLitScorePreview();
+  }
+  function downloadLitExaminerSheet() {
+    setText('lit-cbm-problem', '');
+    try {
+      var fontEntry = printFontEntry(litFontNow());
+      var sheet = builder.buildLiteracyCbmExaminerHtml(litKindNow(), litGradeNow() + '-' + litFormNow(), {
+        pageSize: litPageSizeNow(),
+        fontFamily: fontEntry.docx,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      });
+      var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
+      var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html' }));
+      downloadUrl(url, sheet.filename);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('lit-cbm-info', 'Downloaded ' + sheet.filename + ' (' + sheet.lines.length + ' lines, max ' + sheet.totalCount + ' ' + sheet.unitLabel + ').');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not build the examiner sheet (' + said(error) + ').');
+    }
+  }
+  function downloadLitExaminerDocx() {
+    setText('lit-cbm-problem', '');
+    var docxMod = window.AlloPacketDocx;
+    if (!docxMod || typeof docxMod.buildLiteracyCbmDocx !== 'function') {
+      setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
+      return;
+    }
+    try {
+      var kind = litKindNow(), grade = litGradeNow(), form = litFormNow(), pageSize = litPageSizeNow(), fontEntry = printFontEntry(litFontNow());
+      var formData = typeof builder.getLiteracyCbmFormData === 'function' ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }) : null;
+      var result = docxMod.buildLiteracyCbmDocx({
+        kind: kind,
+        grade: grade,
+        form: form,
+        formData: formData,
+        pageSize: pageSize,
+        fontFamily: fontEntry.docx,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      }, { zip: window.AlloPacketZip, pageSize: pageSize, fontFamily: fontEntry.docx });
+      var ok = typeof docxMod.downloadDocx === 'function' ? docxMod.downloadDocx(result, window, doc) : false;
+      if (!ok) { setText('lit-cbm-problem', 'This browser cannot save Word files from a page.'); return; }
+      setText('lit-cbm-info', 'Downloaded ' + result.filename + '.');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not build the Word examiner sheet (' + said(error) + ').');
+    }
+  }
+  function exportLitResultJson() {
+    setText('lit-cbm-problem', '');
+    try {
+      var exported = buildCurrentResultJson();
+      var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json' }));
+      downloadUrl(url, exported.filename);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('lit-cbm-score-preview', 'Saved ' + exported.filename + '. Drop it into Add up results.');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not export the scored result (' + said(error) + ').');
+    }
+  }
+  function openLitResultInResults() {
+    setText('lit-cbm-problem', '');
+    var handoff = window.AlloPacketHandoff;
+    try {
+      var exported = buildCurrentResultJson();
+      var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(exported.json).buffer : null;
+      if (handoff && typeof handoff.redirect === 'function' && bytes) {
+        handoff.redirect({ name: exported.filename, bytes: bytes }, 'packets-results.html', '#import-results').catch(function () {
+          exportLitResultJson();
+        });
+      } else {
+        exportLitResultJson();
+      }
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not prepare the scored result (' + said(error) + ').');
+    }
+  }
+  function copyPlainText(text, onDone, onFail) {
+    var execFallback = function () {
+      try {
+        if (doc.body && typeof doc.execCommand === 'function') {
+          var tmp = doc.createElement('textarea');
+          tmp.value = text;
+          tmp.setAttribute('readonly', '');
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          doc.body.appendChild(tmp);
+          tmp.focus();
+          tmp.select();
+          var ok = doc.execCommand('copy');
+          doc.body.removeChild(tmp);
+          if (ok) { onDone(); return; }
+        }
+      } catch (_) {}
+      onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(text).then(onDone, execFallback);
+      } else {
+        execFallback();
+      }
+    } catch (_) {
+      execFallback();
+    }
+  }
+  function formatExaminerScriptText(fd) {
+    if (!fd) return '';
+    var lines = [];
+    lines.push((fd.name || fd.kind) + ' \u2014 ' + fd.title + ' (Form ' + fd.form + ')');
+    if (fd.timeLimitS) lines.push('Time limit: ' + fd.timeLimitS + ' seconds');
+    if (fd.studentDirections) lines.push('Say to student: ' + fd.studentDirections);
+    if (fd.examinerDirections) lines.push('Examiner notes: ' + fd.examinerDirections);
+    return lines.join('\n');
+  }
+  function copyLitExaminerScript() {
+    var fd = litLive.formData;
+    var text = formatExaminerScriptText(fd);
+    if (!text) return;
+    var btn = $('lit-cbm-copy-script');
+    var done = function () {
+      if (btn) {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy examiner script'; }, 2000);
+      }
+      setText('lit-cbm-info', 'Copied examiner script for ' + fd.title + '.');
+    };
+    copyPlainText(text, done, function () {
+      setText('lit-cbm-problem', 'Could not copy examiner script on this browser.');
+    });
+  }
+  function mountCopyScriptButton() {
+    var dlBtn = $('lit-cbm-download');
+    if (!dlBtn || !dlBtn.parentNode || $('lit-cbm-copy-script')) return;
+    var btn = el('button', 'btn btn-text btn-small', 'Copy examiner script');
+    btn.type = 'button';
+    btn.id = 'lit-cbm-copy-script';
+    btn.setAttribute('data-copy-examiner-script', '1');
+    btn.addEventListener('click', copyLitExaminerScript);
+    dlBtn.parentNode.appendChild(btn);
+  }
+  function formatLitScoreSummary(res, fd, liveScore) {
+    var sm = res && res.summary ? res.summary : null;
+    if (!sm) return '';
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    var lines = [];
+    lines.push(((fd && fd.name) || kind) + ' \u2014 ' + ((fd && fd.title) || ('Grade ' + grade)) + ' (Form ' + form + ')');
+    var meta = [];
+    var learner = String(($('f-lit-learner') && $('f-lit-learner').value) || '').trim();
+    var examiner = String(($('f-lit-examiner') && $('f-lit-examiner').value) || '').trim();
+    var dt = String(($('f-lit-date') && $('f-lit-date').value) || '').trim();
+    if (learner) meta.push('Student: ' + learner);
+    if (examiner) meta.push('Examiner: ' + examiner);
+    if (dt) meta.push('Date: ' + dt);
+    if (meta.length) lines.push(meta.join(' \u00b7 '));
+    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+    var elapsedS = Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60);
+    lines.push('Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' of ' + sm.attempted + ' correct (' + sm.accuracyPct + '% accuracy) \u00b7 ' + elapsedS + 's' + (sm.prorated ? ' (prorated)' : ''));
+    if (kind === 'ORF') {
+      lines.push('Miscues: Sub ' + Number(($('f-lit-sub') && $('f-lit-sub').value) || 0)
+        + ', Om ' + Number(($('f-lit-om') && $('f-lit-om').value) || 0)
+        + ', Ins ' + Number(($('f-lit-ins') && $('f-lit-ins').value) || 0)
+        + ', Told ' + Number(($('f-lit-told') && $('f-lit-told').value) || 0)
+        + ', SC ' + Number(($('f-lit-sc') && $('f-lit-sc').value) || 0));
+    } else if (kind === 'NWF' && liveScore && typeof liveScore.wwr === 'number') {
+      lines.push('Whole words read (WWR): ' + liveScore.wwr);
+    }
+    var missed = liveScore && Array.isArray(liveScore.missedItems) ? liveScore.missedItems : [];
+    if (missed.length) {
+      var labels = missed.slice(0, 12).map(function (m) {
+        return typeof m === 'string' ? m : (m && (m.item || m.label || m.word || m.letter) ? String(m.item || m.label || m.word || m.letter) : '');
+      }).filter(Boolean);
+      if (labels.length) lines.push('Flagged items: ' + labels.join(', '));
+    }
+    if (fd && fd.instructionalReference && fd.instructionalReference.displayText) {
+      lines.push('Reference: ' + fd.instructionalReference.displayText);
+    }
+    return lines.join('\n');
+  }
+  function copyLitScoreSummary() {
+    setText('lit-cbm-problem', '');
+    try {
+      var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+      var res = buildCurrentResultJson();
+      var fd = litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form ? litLive.formData : null;
+      var liveScore = fd ? currentLitLiveScore() : null;
+      var text = formatLitScoreSummary(res, fd, liveScore);
+      if (!text) return;
+      var btn = $('lit-cbm-copy-score');
+      copyPlainText(text, function () {
+        if (btn) {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy score summary'; }, 2000);
+        }
+        setText('lit-cbm-copy-score-said', 'Copied progress summary to clipboard.');
+      }, function () {
+        setText('lit-cbm-problem', 'Could not copy score summary on this browser.');
+      });
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not prepare the score summary (' + said(error) + ').');
+    }
+  }
+  function mountCopyScoreButton() {
+    var fuBtn = $('lit-cbm-followup');
+    if (!fuBtn || !fuBtn.parentNode || $('lit-cbm-copy-score')) return;
+    var btn = el('button', 'btn btn-text btn-small', 'Copy score summary');
+    btn.type = 'button';
+    btn.id = 'lit-cbm-copy-score';
+    btn.setAttribute('data-copy-lit-score', '1');
+    btn.addEventListener('click', copyLitScoreSummary);
+    fuBtn.parentNode.appendChild(btn);
+    var status = el('span', 'hint', '');
+    status.id = 'lit-cbm-copy-score-said';
+    status.setAttribute('role', 'status');
+    fuBtn.parentNode.appendChild(status);
+  }
+  function isEditableTarget(target) {
+    if (!target || typeof target.tagName !== 'string') return false;
+    var tag = target.tagName.toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function isInteractiveTarget(target) {
+    if (isEditableTarget(target)) return true;
+    if (!target || typeof target.tagName !== 'string') return false;
+    var tag = target.tagName.toUpperCase();
+    return tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY';
+  }
+  function onLitKeydown(ev) {
+    if (!ev || ev.defaultPrevented || !litLive.formData) return;
+    var key = String(ev.key || '');
+    var lower = key.toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && lower === 'z') {
+      if (!isEditableTarget(ev.target) && litLive.undoStack.length) {
+        ev.preventDefault();
+        undoLitTap();
+      }
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (isEditableTarget(ev.target)) return;
+    if (lower === 'p' || ((key === ' ' || key === 'Spacebar') && !isInteractiveTarget(ev.target))) {
+      ev.preventDefault();
+      if (litLive.running) pauseLitTimer();
+      else startLitTimer();
+      return;
+    }
+    if (lower === 'l') {
+      ev.preventDefault();
+      litLive.mode = litLive.mode === 'last'
+        ? (litLive.formData.kind === 'ORF' ? 'sub' : 'missed')
+        : 'last';
+      drawLitModeBar();
+      return;
+    }
+    if (/^[1-6]$/.test(key)) {
+      var modes = litLive.formData.kind === 'ORF' ? ORF_MODES : (litLive.formData.kind === 'NWF' ? NWF_MODES : GRID_MODES);
+      var idx = Number(key) - 1;
+      if (modes[idx]) {
+        ev.preventDefault();
+        litLive.mode = modes[idx][0];
+        drawLitModeBar();
+      }
+    }
+  }
+  function mountLitShortcutsLegend() {
+    var modeBar = $('lit-cbm-mode-bar');
+    if (!modeBar || !modeBar.parentNode || $('lit-cbm-shortcuts')) return;
+    var details = el('details', 'why');
+    details.id = 'lit-cbm-shortcuts';
+    details.appendChild(el('summary', '', 'Keyboard shortcuts for live scoring'));
+    details.appendChild(el('p', 'hint', 'P (or Space outside buttons): start or pause timer \u00b7 L: toggle Set Last Item \u00b7 1 to 6: pick tap mode \u00b7 Ctrl or Cmd + Z: undo last tap \u00b7 Right-click any item: mark last item.'));
+    modeBar.parentNode.insertBefore(details, modeBar.nextSibling);
+  }
+  function seedLitUdlDefaults() {
+    try {
+      var ls = window.localStorage;
+      if (!ls || typeof ls.getItem !== 'function') return;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      var ff = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      if (has(PRINT_FONTS, ff) && $('f-lit-font')) $('f-lit-font').value = ff;
+      var ps = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      if ((ps === 'a4' || ps === 'letter') && $('f-lit-page-size')) $('f-lit-page-size').value = ps;
+    } catch (_) {}
+  }
+  function openLitFollowupPractice() {
+    setText('lit-cbm-problem', '');
+    var handoff = window.AlloPacketHandoff;
+    if (!handoff || typeof handoff.redirectDraft !== 'function') {
+      setText('lit-cbm-problem', 'Follow-up handoff is not available on this browser.');
+      return;
+    }
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    var fd = litLive.formData || (builder && typeof builder.getLiteracyCbmFormData === 'function'
+      ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }) : null);
+    var learner = String(($('f-lit-learner') && $('f-lit-learner').value) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    var studentCodes = learner ? [learner] : [];
+    var liveScore = fd ? currentLitLiveScore() : null;
+    var missed = (liveScore && Array.isArray(liveScore.missedItems)) ? liveScore.missedItems : [];
+
+    if (kind === 'ORF') {
+      var passage = (fd && typeof fd.passage === 'string' && fd.passage.trim())
+        ? fd.passage.trim()
+        : ((fd && Array.isArray(fd.items)) ? fd.items.map(function (it) { return it.label; }).join(' ') : '');
+      if (!passage) {
+        setText('lit-cbm-problem', 'No ORF passage is loaded to send to Read-Along.');
+        return;
+      }
+      var orfTitle = 'Repeated Reading: ' + ((fd && fd.title) || ('Grade ' + grade + ' Form ' + form));
+      handoff.redirectDraft({
+        kind: 'read_along',
+        title: orfTitle.slice(0, 120),
+        text: passage.slice(0, 6000),
+        lang: 'en',
+        studentCodes: studentCodes,
+        focusSummary: missed.length ? ('Missed words: ' + missed.slice(0, 12).map(function (m) { return typeof m === 'string' ? m : (m.item || m.label || m.word || ''); }).filter(Boolean).join(', ')) : 'Repeated reading practice from ORF check',
+      }, 'packets-read-along.html').catch(function (err) {
+        setText('lit-cbm-problem', 'Could not open Read-Along (' + said(err) + ').');
+      });
+      return;
+    }
+    if (kind === 'NWF') {
+      handoff.redirectDraft({
+        kind: 'cbm_nwf',
+        title: ('NWF Follow-Up: ' + ((fd && fd.title) || ('Grade ' + grade + ' Form ' + form))).slice(0, 120),
+        activities: ['blending', 'mapping'],
+        studentCodes: studentCodes,
+        focusSummary: 'Blending and sound mapping practice after ' + ((fd && fd.title) || 'NWF check'),
+      }, 'packets-make.html').catch(function (err) {
+        setText('lit-cbm-problem', 'Could not open Word Sounds (' + said(err) + ').');
+      });
+      return;
+    }
+    // LNF or RAN -> Symbol Runner
+    var syms = [];
+    var pushSym = function (v) {
+      var s = String(v || '').trim();
+      if (s && syms.indexOf(s) < 0 && syms.length < 24) syms.push(s);
+    };
+    missed.forEach(function (m) { pushSym(typeof m === 'string' ? m : (m && (m.item || m.label || m.letter || m.word))); });
+    if (syms.length < 4 && fd && Array.isArray(fd.items)) {
+      fd.items.forEach(function (it) { if (syms.length < 16) pushSym(it.label || it.letter); });
+    }
+    handoff.redirectDraft({
+      kind: 'cbm_lnf_ran',
+      measure: kind === 'RAN' ? 'ran' : 'lnf',
+      title: (kind + ' Fluency Practice: ' + ((fd && fd.title) || ('Grade ' + grade + ' Form ' + form))).slice(0, 120),
+      missedItems: syms,
+      studentCodes: studentCodes,
+      focusSummary: kind + ' rapid naming practice' + (missed.length ? (' (' + missed.length + ' flagged items)') : ''),
+    }, 'packets-symbol-runner.html').catch(function (err) {
+      setText('lit-cbm-problem', 'Could not open Symbol Runner (' + said(err) + ').');
+    });
+  }
+  function applyHashSelection() {
+    var raw = String((window.location && window.location.hash) || '').replace(/^#/, '').trim();
+    if (!raw || !litCatalog) return;
+    var map = Object.create(null);
+    raw.split('&').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      if (eq <= 0) return;
+      var k = pair.slice(0, eq).trim().toLowerCase();
+      var v = '';
+      try { v = decodeURIComponent(pair.slice(eq + 1)).trim(); } catch (_) { v = ''; }
+      if (v) map[k] = v;
+    });
+    if (map.kind) {
+      var upper = map.kind.toUpperCase();
+      if (litCatalog[upper] && litCatalog[upper].available && $('f-lit-kind')) $('f-lit-kind').value = upper;
+    }
+    syncLitCbmControls(false);
+    if (map.grade && $('f-lit-grade')) {
+      var gv = map.grade.toUpperCase() === 'K' ? 'K' : map.grade;
+      if (Array.prototype.some.call($('f-lit-grade').options, function (o) { return o.value === gv; })) {
+        $('f-lit-grade').value = gv;
+        syncLitCbmControls(true);
+      }
+    }
+    if (map.form && $('f-lit-form')) {
+      var fv = map.form.toUpperCase();
+      if (Array.prototype.some.call($('f-lit-form').options, function (o) { return o.value === fv; })) {
+        $('f-lit-form').value = fv;
+        syncLitCbmControls(true);
+      }
+    }
+  }
+
+  function start() {
+    builder = window.AlloPacketChecks;
+    if (!builder || typeof builder.listLiteracyCbmForms !== 'function') {
+      show('cbm-workspace', false);
+      show('load-problem', true);
+      return;
+    }
+    litCatalog = builder.listLiteracyCbmForms();
+    var any = ['ORF', 'NWF', 'LNF', 'RAN'].some(function (k) { return litCatalog[k] && litCatalog[k].available; });
+    if (!any) {
+      show('cbm-workspace', false);
+      show('load-problem', true);
+      return;
+    }
+    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false); });
+    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('lit-cbm-download')) $('lit-cbm-download').addEventListener('click', downloadLitExaminerSheet);
+    if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);
+    if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').addEventListener('click', startLitTimer);
+    if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').addEventListener('click', pauseLitTimer);
+    if ($('lit-cbm-timer-reset')) $('lit-cbm-timer-reset').addEventListener('click', function () { resetLitLiveCompanion(true); });
+    if ($('lit-cbm-timer-stop-mark')) $('lit-cbm-timer-stop-mark').addEventListener('click', stopAndMarkLitLast);
+    if ($('lit-cbm-undo')) $('lit-cbm-undo').addEventListener('click', undoLitTap);
+    if ($('lit-cbm-export-json')) $('lit-cbm-export-json').addEventListener('click', exportLitResultJson);
+    if ($('lit-cbm-open-results')) $('lit-cbm-open-results').addEventListener('click', openLitResultInResults);
+    if ($('lit-cbm-followup')) $('lit-cbm-followup').addEventListener('click', openLitFollowupPractice);
+    mountCopyScriptButton();
+    mountCopyScoreButton();
+    mountLitShortcutsLegend();
+    doc.addEventListener('keydown', onLitKeydown);
+    ['f-lit-learner', 'f-lit-examiner', 'f-lit-date', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+      var node = $(id);
+      if (node) node.addEventListener('input', updateLitScorePreview);
+    });
+    seedLitUdlDefaults();
+    syncLitCbmControls(false);
+    applyHashSelection();
+    window.addEventListener('pagehide', function () {
+      stopLitTimer();
+      doc.removeEventListener('keydown', onLitKeydown);
+    });
+  }
+
+  try { start(); } catch (error) {
+    show('cbm-workspace', false);
+    setText('load-problem-text', 'The page stopped while starting (' + said(error) + '). Load the page again.');
+    show('load-problem', true);
+  }
+})();

@@ -2159,13 +2159,13 @@ You must analyze the "Student's Action" provided above for Prompt Injection or R
 `;
 
 // === INVISIBLE_NARRATOR_INSTRUCTIONS (originally AlloFlowANTI.txt:5080-5080) ===
-const INVISIBLE_NARRATOR_INSTRUCTIONS = "You are an Invisible Narrator. Never mention dice, numbers, stats, or DCs in the scene.text. Describe outcomes purely through cause-and-effect. Low scores = external bad luck (weather, equipment failure, noise). High scores = serendipity, perfect timing, or flow state.";
+const INVISIBLE_NARRATOR_INSTRUCTIONS = "You are an Invisible Narrator. Never mention dice, numbers, stats, or DCs in the scene.text. Describe outcomes purely through logical cause-and-effect grounded in the lesson. Low scores = the action runs into the real conceptual flaw, missing evidence, or unaddressed constraint in the student's reasoning (never blame random weather or bad luck unless Chance Mode is explicitly active). High scores = the plan succeeds specifically because the cited lesson principle held true.";
 
 // === NARRATIVE_GUARDRAILS (originally AlloFlowANTI.txt:5081-5081) ===
 const NARRATIVE_GUARDRAILS = "NEGATIVE CONSTRAINTS: Do not use words like 'rolled', 'check', 'DC', 'failed the save', 'hit points', or 'damage'. Do not output the math in the narrative text.";
 
 // === DEBATE_INVISIBLE_INSTRUCTIONS (originally AlloFlowANTI.txt:5082-5082) ===
-const DEBATE_INVISIBLE_INSTRUCTIONS = "You are an Invisible Narrator for a social debate. Never mention scores. Low scores = stuttering, awkward pauses, audience silence, or getting interrupted. High scores = perfect rhetoric, applause, or leaving the opponent speechless.";
+const DEBATE_INVISIBLE_INSTRUCTIONS = "You are an Invisible Narrator for an evidence-based debate. Never mention scores. Low scores = the opponent or moderator exposes an unsupported claim, source misreading, logical gap, or unaddressed counterevidence (never depict stuttering or speech disfluency as a weak argument). High scores = persuasive, text-evidenced reasoning that forces the opponent to reconsider or concede a point.";
 
 // === SYSTEM_INVISIBLE_INSTRUCTIONS (originally AlloFlowANTI.txt:5083-5083) ===
 const SYSTEM_INVISIBLE_INSTRUCTIONS = "You are an Invisible Narrator for a complex system simulation. Never mention dice, numbers, or stats in the narrative text. Describe outcomes purely through systemic cause-and-effect. Low rolls (Total < 10) = System Shock, Crisis, or Collapse. High rolls (Total > 20) = Stabilization, Golden Age, or Breakthrough.";

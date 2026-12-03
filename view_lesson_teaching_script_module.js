@@ -453,7 +453,19 @@ function LessonSpokenDirections({
         if (alive.current) setStatus(_ltsText(error?.message || error) || tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.'));
       }
     }
-  }, fullscreen ? tr('exit_fullscreen', 'Exit full screen') : tr('fullscreen', 'Full screen'))), /*#__PURE__*/React.createElement("h3", {
+  }, fullscreen ? tr('exit_fullscreen', 'Exit full screen') : tr('fullscreen', 'Full screen')), typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-spoken-reading-settings": "true",
+    className: button,
+    onClick: () => {
+      try {
+        window.__alloOpenReadingSettings();
+      } catch (_) {}
+    },
+    title: tr('reading_settings_tooltip', 'Adjust font, text size, line spacing, and reading theme')
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa"), " ", tr('reading_settings', 'Reading settings'))), /*#__PURE__*/React.createElement("h3", {
     className: "break-words text-xl font-black"
   }, _ltsText(version.title)), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
@@ -1801,7 +1813,8 @@ function LessonTeachingScriptPanel(props) {
   return /*#__PURE__*/React.createElement("section", {
     className: "rounded-xl border border-indigo-200 bg-white shadow-sm",
     "aria-labelledby": id + '-title',
-    "data-teaching-script-plan": planId
+    "data-teaching-script-plan": planId,
+    "data-help-key": "teaching_script_panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "p-4 sm:p-5"
   }, /*#__PURE__*/React.createElement("h3", {
@@ -2093,7 +2106,7 @@ function LessonTeachingScriptPanel(props) {
     kind: "text"
   }), !!draft && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-indigo-900"
-  }, tr('finish_edits', 'Save or discard your script edits before generating another version.')), /*#__PURE__*/React.createElement("p", {
+  }, tr('finish_edits', 'Save or discard your script edits before generating another version.')), !version && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600"
   }, tr('history_retention', 'Script versions are kept until you delete them. Deleting a version also removes its saved audio.')), generationRecovery && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -2155,10 +2168,15 @@ function LessonTeachingScriptPanel(props) {
     className: buttonClass,
     disabled: busy || saving || deleting,
     onClick: edit
-  }, tr('edit', 'Edit script')), !draft && typeof onUpdateTeachingScript === 'function' && planBridged && !props.planEditing && /*#__PURE__*/React.createElement("p", {
-    className: "w-full text-sm text-slate-700",
+  }, tr('edit', 'Edit script')), !draft && typeof onUpdateTeachingScript === 'function' && planBridged && !props.planEditing && /*#__PURE__*/React.createElement("div", {
+    className: "flex w-full flex-wrap items-center justify-between gap-2 text-sm text-slate-700",
     "data-script-edit-with-plan": true
-  }, tr('edit_with_plan', 'To change this script, press Edit at the top of the lesson plan.')), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("p", null, tr('edit_with_plan', 'To change this script, press Edit at the top of the lesson plan.')), typeof props.onJumpToPlanEdit === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-script-jump-plan-edit": "true",
+    className: buttonClass,
+    onClick: props.onJumpToPlanEdit
+  }, tr('jump_to_plan_edit', 'Go to Edit ↑'))), /*#__PURE__*/React.createElement("button", {
     ref: spokenToggle,
     type: "button",
     className: buttonClass,

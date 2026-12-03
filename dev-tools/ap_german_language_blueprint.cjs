@@ -27,7 +27,7 @@ const GERMAN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-de-u2',
@@ -37,7 +37,7 @@ const GERMAN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-de-u3',
@@ -47,7 +47,7 @@ const GERMAN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-de-u4',
@@ -57,7 +57,7 @@ const GERMAN_UNITS = [
     weight: 0.17,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 37,
+    targetItems: 50,
   },
   {
     id: 'ap-de-u5',
@@ -67,7 +67,7 @@ const GERMAN_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 50,
   },
   {
     id: 'ap-de-u6',
@@ -77,7 +77,7 @@ const GERMAN_UNITS = [
     weight: 0.16,
     officialWeightMin: 15,
     officialWeightMax: 18,
-    targetItems: 36,
+    targetItems: 50,
   },
 ];
 
@@ -199,10 +199,10 @@ function verifyGermanFramework() {
   const frqWeight = 4 * 12.5;
   assertCheck('exam-weight-sum', mcqWeight + frqWeight === 100, `MCQ ${mcqWeight}% + 4 FRQs (${frqWeight}%) = 100%`);
 
-  // 6 Cultural Themes, 36 CED topics (6 per unit), 220 items total
+  // 6 Cultural Themes, 36 CED topics (6 per unit), 300 items total (50 per unit)
   const unitSum = GERMAN_UNITS.reduce((s, u) => s + u.targetItems, 0);
   const topicsPerUnit = [1, 2, 3, 4, 5, 6].map((u) => TOPIC_SPECS.filter((t) => t.unit === u).length);
-  assertCheck('unit-item-sum', GERMAN_UNITS.length === 6 && unitSum === 220, `6 units totaling ${unitSum} items`);
+  assertCheck('unit-item-sum', GERMAN_UNITS.length === 6 && unitSum === 300, `6 units totaling ${unitSum} items`);
   assertCheck('topic-count-distribution', OFFICIAL_TOPIC_IDS.length === 36 && topicsPerUnit.every((c) => c === 6), `36 topics [${topicsPerUnit.join(',')}]`);
 
   // Clean UTF-8 German diacritics & Eszett check

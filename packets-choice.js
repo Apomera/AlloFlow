@@ -394,7 +394,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -555,12 +555,14 @@
     }
 
     var mins = Number(state.timeLimitMin);
+    var rawCode = ($('f-check-code') && typeof $('f-check-code').value === 'string') ? $('f-check-code').value.trim() : '';
     return {
       title: state.title || (item && item.word) || 'Choice Packet',
       activity: act,
       mode: builder.CHECK_CAPABLE[act] && state.mode === 'probe' ? 'probe' : 'practice',
       form: state.form || 'Form A',
       timeLimitS: mins > 0 ? Math.round(mins * 60) : null,
+      teacherCode: (builder.CHECK_CAPABLE[act] && state.mode === 'probe' && rawCode.length >= 4) ? rawCode.slice(0, 64) : undefined,
       allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
       items: [item],
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
@@ -690,12 +692,14 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateParseNotes();
+        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', lang.nativeName));
       lbl.appendChild(el('span', 'pill-ex', lang.name + (lang.dir === 'rtl' ? ' (RTL)' : '')));
       host.appendChild(lbl);
     });
+    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
   }
 
   function drawStep2() {
@@ -714,6 +718,37 @@
     $('f-sq-prompt').value = state.seq.prompt || '';
     $('f-sq-hint').value = state.seq.hint || '';
     $('f-sq-steps').value = state.seq.stepsText || '';
+
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cs-cats'), {
+        itemLabel: 'Category',
+        maxRows: 4,
+        columns: [
+          { label: 'Category label', placeholder: 'e.g. Solid' },
+          { label: 'Optional description', placeholder: 'Short clue' },
+        ],
+        defaultRow: 'New Category | Description',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cs-cards'), {
+        itemLabel: 'Card',
+        maxRows: 12,
+        columns: [
+          { label: 'Card text', placeholder: 'Item to sort' },
+          { label: 'Category label', placeholder: 'Matches a category above' },
+          { label: 'Optional detail', placeholder: 'Short clue' },
+        ],
+        defaultRow: 'New card | Category',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-sq-steps'), {
+        itemLabel: 'Step',
+        maxRows: 8,
+        columns: [
+          { label: 'Step label', placeholder: 'e.g. Step 1' },
+          { label: 'Step description', placeholder: 'What happens in this step' },
+        ],
+        defaultRow: 'Step | Describe what happens',
+      });
+    }
 
     $('f-tw-topic').value = state.write.topic || '';
     $('f-tw-prompt').value = state.write.prompt || '';
@@ -752,6 +787,46 @@
     $('f-cbc-bank').value = state.choice.cloze.bankText || '';
     $('f-cbc-qs').value = state.choice.cloze.qsText || '';
 
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cbs-cats'), {
+        itemLabel: 'Category',
+        maxRows: 4,
+        columns: [
+          { label: 'Category label', placeholder: 'e.g. Producer' },
+          { label: 'Optional description', placeholder: 'Short clue' },
+        ],
+        defaultRow: 'New Category | Description',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cbs-cards'), {
+        itemLabel: 'Card',
+        maxRows: 12,
+        columns: [
+          { label: 'Card text', placeholder: 'Item to sort' },
+          { label: 'Category label', placeholder: 'Matches a category above' },
+          { label: 'Optional detail', placeholder: 'Short clue' },
+        ],
+        defaultRow: 'New card | Category',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cbq-steps'), {
+        itemLabel: 'Step',
+        maxRows: 8,
+        columns: [
+          { label: 'Step label', placeholder: 'e.g. Step 1' },
+          { label: 'Step description', placeholder: 'What happens in this step' },
+        ],
+        defaultRow: 'Step | Describe what happens',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cbc-qs'), {
+        itemLabel: 'Question',
+        maxRows: 10,
+        columns: [
+          { label: 'Sentence with ___ blank', placeholder: 'e.g. Plants make food using ___.' },
+          { label: 'Accepted answers (comma-separated)', placeholder: 'e.g. sunlight, light' },
+        ],
+        defaultRow: 'Write a sentence with ___ here. | answer',
+      });
+    }
+
     $('f-cbw-title').value = state.choice.write.title || '';
     $('f-cbw-summary').value = state.choice.write.summary || '';
     $('f-cbw-prompt').value = state.choice.write.prompt || '';
@@ -762,6 +837,7 @@
     $('f-cbw-checklist').value = state.choice.write.checklistText || '';
 
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -825,14 +901,18 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n y completa cada actividad. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa. Su hijo o hija puede tomar su tiempo.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement et compl\u00e8te chaque activit\u00e9. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison. Votre enfant peut avancer \u00e0 son rythme.' },
     zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5e76\u5b8c\u6210\u6bcf\u4e00\u9879\u4efb\u52a1\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u7ec3\u4e60\u3002\u5b69\u5b50\u53ef\u4ee5\u6309\u81ea\u5df1\u7684\u8282\u594f\u5b8c\u6210\u3002' },
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u0646\u0634\u0627\u0637. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644. \u064a\u0645\u0643\u0646 \u0644\u0637\u0641\u0644\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0647.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 v\u00e0 ho\u00e0n th\u00e0nh t\u1eebng ho\u1ea1t \u0111\u1ed9ng. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con luy\u1ec7n t\u1eadp \u1edf nh\u00e0. Con c\u00f3 th\u1ec3 l\u00e0m theo nh\u1ecbp ri\u00eang.' },
-    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.' }
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Si taxaddar leh u akhri oo dhammee hawl kasta. Waqti qaado oo dib u eeg shaqadaada.', familyNoteHeading: 'Qoraal loogu talagalay qoyska', familyNote: 'Guriga ku wada tababarta. Ilmahaagu waqti wuu qaadan karaa.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'Li ak atansyon epi konplete chak aktivite. Ou ka pran tan ou epi verifye travay ou.', familyNoteHeading: 'N\u00f2t pou fanmi an', familyNote: 'Pratike ansanm lakay ou. Pitit ou a ka travay nan ritm pa li.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Soma kwa makini na ukamilishe kila zoezi. Unaweza kuchukua muda wako na kukagua kazi yako.', familyNoteHeading: 'Ujumbe kwa familia', familyNote: 'Fanyeni mazoezi pamoja nyumbani. Mtoto wako anaweza kufanya kwa kasi yake.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0641\u0639\u0627\u0644\u06cc\u062a \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.', familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u067e\u06cc\u0634 \u0628\u0631\u0648\u062f.' }
   };
 
   function wsEsc(val) {
@@ -1977,6 +2057,101 @@
     downloadClassroomBundle: downloadChoiceClassroomBundle
   };
 
+  function describeChoiceSize(result) {
+    var first = result && result.lesson && Array.isArray(result.lesson.blocks)
+      && result.lesson.blocks[0] && Array.isArray(result.lesson.blocks[0].items)
+      ? result.lesson.blocks[0].items[0] : null;
+    if (!first || typeof first !== 'object') return '';
+    if (result.activity === 'choice_board' && Array.isArray(first.pathways) && first.pathways.length) {
+      return first.pathways.length + (first.pathways.length === 1 ? ' pathway' : ' pathways');
+    }
+    if (result.activity === 'concept_sort' && Array.isArray(first.cards) && first.cards.length) {
+      return first.cards.length + (first.cards.length === 1 ? ' card' : ' cards');
+    }
+    if (result.activity === 'sequence_order' && Array.isArray(first.steps) && first.steps.length) {
+      return first.steps.length + (first.steps.length === 1 ? ' step' : ' steps');
+    }
+    if (result.activity === 'tiered_writing') return '3 scaffold tiers';
+    return '';
+  }
+
+  function formatChoiceSummary(result, cfg) {
+    if (!result || !cfg) return '';
+    var actTitle = adapters && adapters.ADAPTERS && adapters.ADAPTERS[result.activity]
+      ? adapters.ADAPTERS[result.activity].title
+      : result.activity;
+    var sizeDetail = describeChoiceSize(result);
+    var modeLabel = result.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
+    var lines = [];
+    lines.push('AlloFlow Choice, Sort & Write \u2014 ' + ((cfg.title) || (result.lesson && result.lesson.title) || actTitle || 'Activity'));
+    lines.push('Activity: ' + actTitle + (sizeDetail ? (' (' + sizeDetail + ')') : '') + ' \u00b7 ' + modeLabel);
+    var first = result.lesson && Array.isArray(result.lesson.blocks)
+      && result.lesson.blocks[0] && Array.isArray(result.lesson.blocks[0].items)
+      ? result.lesson.blocks[0].items[0] : null;
+    if (first && result.activity === 'choice_board' && Array.isArray(first.pathways) && first.pathways.length) {
+      lines.push('Pathways: ' + first.pathways.map(function (p, i) { return (i + 1) + '. ' + (p.title || p.kind || 'Option'); }).join(', '));
+    } else if (first && result.activity === 'concept_sort' && Array.isArray(first.categories) && first.categories.length) {
+      lines.push('Groups: ' + first.categories.map(function (c) { return c.label || c.id; }).filter(Boolean).join(', '));
+    }
+    if (result.mode === 'probe') {
+      lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off'));
+    }
+    lines.push('File: ' + (result.name || 'choice-packet.html') + ' (' + fileSize(result.bytes) + ')');
+    var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
+    lines.push('Home languages: ' + langs + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
+    lines.push('Runs offline with zero AI and zero network connections.');
+    return lines.join('\n');
+  }
+
+  function mountChoiceSummaryCopy() {
+    var rows = $('summary-rows');
+    if (!rows || !rows.parentNode) return;
+    var existing = $('ch-copy-summary-said');
+    if (existing) existing.textContent = '';
+    if ($('ch-copy-summary')) return;
+    var wrap = el('p', 'row');
+    wrap.id = 'ch-copy-summary-row';
+    var btn = el('button', 'btn btn-text btn-small', 'Copy activity summary');
+    btn.type = 'button';
+    btn.id = 'ch-copy-summary';
+    btn.setAttribute('data-copy-activity-summary', '1');
+    var said = el('span', 'hint', '');
+    said.id = 'ch-copy-summary-said';
+    said.setAttribute('role', 'status');
+    btn.addEventListener('click', function () {
+      var text = formatChoiceSummary(built, builtCfg);
+      if (!text) return;
+      var onCopied = function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy activity summary'; }, 2000);
+        said.textContent = 'Copied activity summary to clipboard.';
+        announce('Copied activity summary to clipboard.');
+      };
+      var execFallback = function () {
+        try {
+          if (document.body && typeof document.execCommand === 'function') {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        said.textContent = 'Could not copy activity summary on this browser.';
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(said);
+    rows.parentNode.insertBefore(wrap, rows.nextSibling);
+  }
+
   function buildNow() {
     resetPreview();
     built = null;
@@ -2009,8 +2184,26 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
-
+      var actionsRow = $('save') && $('save').parentNode;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built && built.html ? { name: built.name || 'choice-packet.html', bytes: built.html } : null;
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
       var actTitle = adapters.ADAPTERS[result.activity] ? adapters.ADAPTERS[result.activity].title : result.activity;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        var readyMode = result.mode === 'probe' ? 'Check' : 'Practice';
+        var readySize = describeChoiceSize(result);
+        window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+          bytes: result.bytes,
+          homeLanguages: cfg.homeLanguages,
+          stationMode: !!cfg.stationMode,
+          qrSealed: !!cfg.qrPublicKey,
+          extra: [actTitle, readySize, readyMode].filter(Boolean).join(' \u00b7 '),
+        });
+      }
+
       var modeLabel = result.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
       setText('summary-facts', result.name + ' (' + fileSize(result.bytes) + ') — ' + actTitle + ', ' + modeLabel + '.');
       sizeWarning(result.bytes);
@@ -2030,6 +2223,7 @@
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device kiosk reset)' : 'Off');
       addRow('Sealed QR', cfg.qrPublicKey ? 'Enabled' : 'Off');
       addRow('Network access', 'None (connect-src none)');
+      mountChoiceSummaryCopy();
 
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         previewUrl = URL.createObjectURL(new Blob([result.html], { type: 'text/html;charset=utf-8' }));
@@ -2286,11 +2480,42 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function applyFollowupDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'choice_board') return false;
+    var act = String(draft.activity || '').trim();
+    var tpl = (draft.templateId && builder.templateById(draft.templateId))
+      || (act && builder.templates().filter(function (t) { return t.activity === act; })[0])
+      || builder.templates()[0];
+    if (tpl) applyTemplate(tpl);
+    state.mode = 'practice';
+    if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
+    var handoff = window.AlloPacketHandoff;
+    var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (codes.length && $('f-batch-names')) {
+      $('f-batch-names').value = codes.join('\n');
+      drawBatch();
+    }
+    var notes = [];
+    if (codes.length) notes.push('Students (' + codes.length + ' pre-filled in batch list): ' + codes.join(', ') + '.');
+    if (Array.isArray(draft.missedItems) && draft.missedItems.length) notes.push('Missed items to revisit: ' + draft.missedItems.slice(0, 8).join(', ') + '.');
+    remember();
+    gotoStep(2, false);
+    showReopenNote('Follow-up practice ready: ' + (state.title || 'Choice, Sort & Write') + '.', notes, null);
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
+    if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (!applyFollowupDraft(draft)) showReopenNote('The follow-up draft is not here any more. Choose a template below.', [], null);
+      }, function () {});
+      return;
+    }
+    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
@@ -2344,6 +2569,11 @@
 
     bindInput('f-check-form', function (v) { state.form = v; });
     bindInput('f-check-time', function (v) { state.timeLimitMin = v; });
+    if ($('f-check-code')) {
+      $('f-check-code').addEventListener('input', function () {
+        if (step === 3) buildNow();
+      });
+    }
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').addEventListener('change', function (e) {
         state.allowReadAloudInCheck = !!e.target.checked;

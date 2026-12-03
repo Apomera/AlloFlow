@@ -20,7 +20,7 @@
     andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif', docx: 'Andika' },
   };
 
-  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
 
   var BILINGUAL_FALLBACK = {
     es: {
@@ -64,6 +64,34 @@
       directionsText: 'Ou\u00e7a ou leia com aten\u00e7\u00e3o e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.',
       familyNoteHeading: 'Nota para a fam\u00edlia',
       familyNote: 'Pratiquem juntos em casa lendo ou dizendo as palavras em voz alta. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.',
+    },
+    so: {
+      code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr',
+      directionsHeading: 'Tilmaamaha (Soomaali)',
+      directionsText: 'Si taxaddar leh u dhagayso ama u akhri oo ka jawaab su\u2019aal kasta. Waqti qaado oo dib u eeg shaqadaada.',
+      familyNoteHeading: 'Qoraal loogu talagalay qoyska',
+      familyNote: 'Guriga ku wada tababarta idinkoo kor u akhrinaya erayada. Ilmahaagu waqti wuu qaadan karaa.',
+    },
+    ht: {
+      code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr',
+      directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)',
+      directionsText: 'Koute oswa li ak atansyon epi reponn chak kesyon. Ou ka pran tan ou epi verifye travay ou.',
+      familyNoteHeading: 'N\u00f2t pou fanmi an',
+      familyNote: 'Pratike ansanm lakay ou l\u00e8 w ap li oswa di mo yo awotvwa. Pitit ou a ka travay nan ritm pa li.',
+    },
+    sw: {
+      code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr',
+      directionsHeading: 'Maelekezo (Kiswahili)',
+      directionsText: 'Sikiliza au soma kwa makini kisha ujibu kila swali. Unaweza kuchukua muda wako na kukagua kazi yako.',
+      familyNoteHeading: 'Ujumbe kwa familia',
+      familyNote: 'Fanyeni mazoezi pamoja nyumbani kwa kusoma au kutamka maneno kwa sauti. Mtoto wako anaweza kufanya kwa kasi yake.',
+    },
+    fa: {
+      code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl',
+      directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)',
+      directionsText: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.',
+      familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
+      familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u062e\u0648\u0627\u0646\u062f\u0646 \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u067e\u06cc\u0634 \u0628\u0631\u0648\u062f.',
     },
   };
 
@@ -224,9 +252,17 @@
     if ($('f-packs-form')) $('f-packs-form').value = udlDefaults.form;
     if ($('f-packs-lang')) $('f-packs-lang').value = udlDefaults.bilingualLang;
     var sum = $('packs-udl-summary');
-    if (sum) sum.textContent = 'Using classroom defaults: ' + udlSummaryText(udlDefaults) + '.';
+    var sumTxt = udlSummaryText(udlDefaults);
+    if (sum) sum.textContent = 'Using classroom defaults: ' + sumTxt + '.';
+    var now = $('packs-udl-now');
+    if (now) now.textContent = sumTxt;
     var resetBtn = $('btn-reset-udl-defaults');
     if (resetBtn) resetBtn.disabled = isDefaultUdl(udlDefaults);
+    var sb = window.AlloPacketStationBilingual;
+    var udlBox = $('packs-udl-defaults');
+    if (udlBox && sb && typeof sb.renderBilingualPreview === 'function') {
+      sb.renderBilingualPreview(document, udlBox, udlDefaults.bilingualLang ? [udlDefaults.bilingualLang] : []);
+    }
   }
 
   function getUdlDefaults(overrides) {
@@ -358,6 +394,40 @@
     });
   }
 
+  var READ_ALOUD_CLIP_SCRIPTS = {
+    manipulatives: { src: 'packets_read_aloud_manipulatives.js', attr: 'data-allo-ra-manip', key: 'manipulatives' },
+    stem_lab: { src: 'packets_read_aloud_stem_lab.js', attr: 'data-allo-ra-stem', key: 'stem_lab' },
+    life_skills: { src: 'packets_read_aloud_life_skills.js', attr: 'data-allo-ra-life', key: 'life_skills' },
+  };
+
+  function ensureReadAloudClipsForKinds(kinds) {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    if (/jsdom/i.test(ua)) return null;
+    var needed = [];
+    var seen = Object.create(null);
+    (Array.isArray(kinds) ? kinds : [kinds]).forEach(function (k) {
+      var list = k === 'playlist' ? ['manipulatives', 'stem_lab', 'life_skills'] : [k];
+      list.forEach(function (item) {
+        if (!READ_ALOUD_CLIP_SCRIPTS[item] || seen[item]) return;
+        seen[item] = true;
+        var spec = READ_ALOUD_CLIP_SCRIPTS[item];
+        var ready = !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips[spec.key]);
+        if (!ready) needed.push(spec);
+      });
+    });
+    if (!needed.length) return null;
+    return Promise.all(needed.map(function (spec) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var finish = function () { if (!settled) { settled = true; resolve(true); } };
+        var timer = setTimeout(finish, 3000);
+        loadLocalScript(spec.src, spec.attr, function () {
+          return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips[spec.key]);
+        }).then(function () { clearTimeout(timer); finish(); }, function () { clearTimeout(timer); finish(); });
+      });
+    }));
+  }
+
   function ensureDocxTools() {
     var hasZip = function () {
       return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
@@ -399,7 +469,7 @@
     if (!packCopy.buildConfig) packCopy.buildConfig = {};
     if (udl.bilingualLang) {
       var prevLangs = Array.isArray(packCopy.buildConfig.homeLanguages) ? packCopy.buildConfig.homeLanguages : [];
-      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
     }
     if (udl.form !== 'A' && !packCopy.canonicalBenchmark) {
       packCopy.buildConfig.form = udl.form === 'mix' ? 'Form Mix' : ('Form ' + udl.form);
@@ -412,7 +482,7 @@
         if (udl.bilingualLang && nextLesson && typeof nextLesson === 'object') {
           var existing = Array.isArray(nextOpts.homeLanguages) ? nextOpts.homeLanguages
             : (Array.isArray(nextLesson.homeLanguages) ? nextLesson.homeLanguages : []);
-          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
           nextLesson.homeLanguages = merged;
           nextOpts.homeLanguages = merged;
           if (!nextOpts.stationBilingual && window.AlloPacketStationBilingual) {
@@ -684,10 +754,17 @@
     } else if (kind === 'playlist' && window.AlloPacketPlaylist) {
       directions = 'Follow each stage in your unit roadmap and check off each stage when finished.';
       var arc = typeof window.AlloPacketPlaylist.arcById === 'function' ? window.AlloPacketPlaylist.arcById(cfg.arcId) : null;
-      var stages = arc && Array.isArray(arc.stages) ? arc.stages : [];
-      rawItems = stages.map(function (st, idx) {
-        var label = typeof st === 'string' ? st : (st.title || st.label || st.stageId || ('Stage ' + (idx + 1)));
-        return { prompt: 'Stage ' + (idx + 1) + ': ' + label, answer: 'Stage complete', writeLines: 2 };
+      var stageList = arc && Array.isArray(arc.stages) && arc.stages.length
+        ? arc.stages
+        : (arc && Array.isArray(arc.stageIds)
+          ? arc.stageIds.map(function (sid) {
+            return typeof window.AlloPacketPlaylist.stageById === 'function' ? (window.AlloPacketPlaylist.stageById(sid) || sid) : sid;
+          })
+          : []);
+      rawItems = stageList.map(function (st, idx) {
+        var label = typeof st === 'string' ? st : (st.title || st.label || st.stageId || st.id || ('Stage ' + (idx + 1)));
+        var detail = (st && typeof st === 'object' && st.summary) ? (' — ' + st.summary) : '';
+        return { prompt: 'Stage ' + (idx + 1) + ': ' + label + detail, answer: 'Stage complete', writeLines: 2 };
       });
     }
 
@@ -951,6 +1028,22 @@
     return filters.subject !== 'All' || filters.gradeBand !== 'All' || filters.features.length > 0 || !!filters.query.trim();
   }
 
+  function clearAllFilters(focusSubject) {
+    highlightedPackId = '';
+    filters.subject = 'All';
+    filters.gradeBand = 'All';
+    filters.features = [];
+    filters.query = '';
+    if ($('f-subject')) $('f-subject').value = 'All';
+    if ($('f-grade')) $('f-grade').value = 'All';
+    if ($('f-search')) $('f-search').value = '';
+    drawFeaturePills();
+    drawGrid();
+    if (focusSubject && $('f-subject')) {
+      try { $('f-subject').focus(); } catch (_) {}
+    }
+  }
+
   function populateSelect(sel, values, allLabel) {
     sel.textContent = '';
     var allOpt = document.createElement('option');
@@ -962,6 +1055,88 @@
       o.value = v;
       o.textContent = v;
       sel.appendChild(o);
+    });
+  }
+
+  function syncDropdownCounts() {
+    if (!catalog || typeof catalog.filterPacks !== 'function') return;
+    var subjSel = $('f-subject');
+    if (subjSel) {
+      Array.prototype.forEach.call(subjSel.options, function (opt) {
+        var val = opt.value;
+        var n = catalog.filterPacks({
+          subject: val,
+          gradeBand: filters.gradeBand,
+          features: filters.features,
+          query: filters.query,
+        }).length;
+        opt.textContent = (val === 'All' ? 'All subjects' : val) + ' (' + n + ')';
+      });
+    }
+    var gradeSel = $('f-grade');
+    if (gradeSel) {
+      Array.prototype.forEach.call(gradeSel.options, function (opt) {
+        var val = opt.value;
+        var n = catalog.filterPacks({
+          subject: filters.subject,
+          gradeBand: val,
+          features: filters.features,
+          query: filters.query,
+        }).length;
+        opt.textContent = (val === 'All' ? 'All grade bands' : val) + ' (' + n + ')';
+      });
+    }
+  }
+
+  function copyPlainText(text, onCopied, onFallback) {
+    var execFallback = function () {
+      try {
+        if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { onCopied(); return; }
+        }
+      } catch (_) {}
+      if (typeof onFallback === 'function') onFallback();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+      } else {
+        execFallback();
+      }
+    } catch (_) { execFallback(); }
+  }
+
+  function formatPathwaySummary(pw, packs) {
+    var list = Array.isArray(packs) ? packs : [];
+    var lines = [];
+    lines.push('AlloFlow Packets \u2014 ' + pw.label + ' (' + list.length + ' starter ' + (list.length === 1 ? 'pack' : 'packs') + ')');
+    if (pw.standards) lines.push('Standards: ' + pw.standards);
+    if (pw.focus) lines.push('Focus: ' + pw.focus);
+    lines.push('');
+    list.forEach(function (p, idx) {
+      lines.push((idx + 1) + '. ' + p.title + ' \u2014 ' + p.subject + ' (' + p.makerName + '; ' + (p.directDownload ? 'Direct offline .html' : 'Customize in maker') + (p.standards ? ('; ' + p.standards) : '') + ')');
+    });
+    lines.push('');
+    lines.push('Student files stay grade-label free and run offline with zero AI.');
+    return lines.join('\n');
+  }
+
+  function copyPathwayList(pw, packs, btn) {
+    var list = Array.isArray(packs) ? packs : [];
+    var payload = formatPathwaySummary(pw, list);
+    copyPlainText(payload, function () {
+      if (btn) {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy pathway list'; }, 2000);
+      }
+      showStatus('Copied ' + pw.label + ' pathway list (' + list.length + ' starter ' + (list.length === 1 ? 'pack' : 'packs') + ') to clipboard.');
+    }, function () {
+      showStatus('Could not copy the ' + pw.label + ' pathway list on this browser.');
     });
   }
 
@@ -992,14 +1167,116 @@
         showStatus('Filtered starter library to suggested ' + pw.label + ' pathway (student files stay grade-label free).');
       });
       row.appendChild(btn);
+      var pwAll = catalog.filterPacks({ subject: 'All', gradeBand: pw.gradeBand, features: [], query: '' });
+      var pwDirect = pwAll.filter(function (p) { return p.directDownload; });
+      if (pwDirect.length && window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function') {
+        var zipBtn = el('button', 'btn btn-small', 'Download ' + pw.gradeBand + ' ZIP (' + pwDirect.length + ')');
+        zipBtn.type = 'button';
+        zipBtn.setAttribute('data-pathway-zip', pw.gradeBand);
+        zipBtn.addEventListener('click', function () { downloadPathwayZip(pw); });
+        row.appendChild(zipBtn);
+      }
       if (pw.benchmarkLink && pw.benchmarkLink.href) {
         var bm = el('a', 'btn btn-small', pw.benchmarkLink.label);
         bm.href = pw.benchmarkLink.href;
         row.appendChild(bm);
       }
+      var copyPwBtn = el('button', 'btn btn-text btn-small', 'Copy pathway list');
+      copyPwBtn.type = 'button';
+      copyPwBtn.setAttribute('data-pathway-copy', pw.gradeBand);
+      copyPwBtn.setAttribute('aria-label', 'Copy ' + pw.label + ' starter pack list');
+      copyPwBtn.addEventListener('click', function () { copyPathwayList(pw, pwAll, copyPwBtn); });
+      row.appendChild(copyPwBtn);
       card.appendChild(row);
       grid.appendChild(card);
     });
+  }
+
+  var QUICK_GOALS = [
+    { id: 'early_literacy', label: 'Early Literacy (K\u20132)', subject: 'Literacy', gradeBand: 'K-2', features: [] },
+    { id: 'math_visuals', label: 'Math & Visuals', subject: 'Math', gradeBand: 'All', features: [] },
+    { id: 'stem_labs', label: 'STEM Labs', subject: 'STEM', gradeBand: 'All', features: [] },
+    { id: 'udl_choice', label: 'UDL Choice', subject: 'All', gradeBand: 'All', features: ['UDL Choice'] },
+    { id: 'switch_access', label: 'Switch-Accessible', subject: 'All', gradeBand: 'All', features: ['Switch-Accessible'] },
+    { id: 'bilingual_kits', label: 'Bilingual Family Kits', subject: 'All', gradeBand: 'All', features: ['Bilingual Family Kit'] },
+    { id: 'unit_playlists', label: 'Unit Playlists', subject: 'Unit Playlist', gradeBand: 'All', features: [] },
+  ];
+
+  function isQuickGoalActive(goal) {
+    if (!goal) return false;
+    var feats = Array.isArray(goal.features) ? goal.features : [];
+    return filters.subject === goal.subject
+      && filters.gradeBand === goal.gradeBand
+      && !filters.query.trim()
+      && filters.features.length === feats.length
+      && feats.every(function (ft) { return filters.features.indexOf(ft) >= 0; });
+  }
+
+  function syncQuickGoals() {
+    var host = $('quick-goals');
+    if (!host) return;
+    QUICK_GOALS.forEach(function (goal) {
+      var btn = host.querySelector('[data-quick-goal="' + goal.id + '"]');
+      if (btn) btn.setAttribute('aria-pressed', isQuickGoalActive(goal) ? 'true' : 'false');
+    });
+    var resetChip = $('btn-quick-reset');
+    if (resetChip) resetChip.hidden = !hasActiveFilters();
+  }
+
+  function drawQuickGoals() {
+    var filterBar = document.querySelector('#library .filter-bar');
+    if (!filterBar || !filterBar.parentNode || !catalog) return;
+    var host = $('quick-goals');
+    if (!host) {
+      host = el('div', 'quick-goals');
+      host.id = 'quick-goals';
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', 'Quick teacher-goal filters');
+      filterBar.parentNode.insertBefore(host, filterBar);
+    }
+    host.textContent = '';
+    host.appendChild(el('span', 'quick-goals-label', 'Quick filters:'));
+    QUICK_GOALS.forEach(function (goal) {
+      var count = catalog.filterPacks({
+        subject: goal.subject,
+        gradeBand: goal.gradeBand,
+        features: goal.features,
+        query: '',
+      }).length;
+      var btn = el('button', 'feature-pill');
+      btn.type = 'button';
+      btn.setAttribute('data-quick-goal', goal.id);
+      btn.setAttribute('aria-pressed', isQuickGoalActive(goal) ? 'true' : 'false');
+      btn.appendChild(document.createTextNode(goal.label));
+      btn.appendChild(el('span', 'pill-count', '(' + count + ')'));
+      btn.addEventListener('click', function () {
+        highlightedPackId = '';
+        if (isQuickGoalActive(goal)) {
+          filters.subject = 'All';
+          filters.gradeBand = 'All';
+          filters.features = [];
+          filters.query = '';
+        } else {
+          filters.subject = goal.subject;
+          filters.gradeBand = goal.gradeBand;
+          filters.features = goal.features.slice();
+          filters.query = '';
+        }
+        if ($('f-subject')) $('f-subject').value = filters.subject;
+        if ($('f-grade')) $('f-grade').value = filters.gradeBand;
+        if ($('f-search')) $('f-search').value = '';
+        drawFeaturePills();
+        drawGrid();
+      });
+      host.appendChild(btn);
+    });
+    var resetChip = el('button', 'btn btn-text btn-small', 'Reset filters');
+    resetChip.type = 'button';
+    resetChip.id = 'btn-quick-reset';
+    resetChip.setAttribute('data-quick-reset', '1');
+    resetChip.hidden = !hasActiveFilters();
+    resetChip.addEventListener('click', function () { clearAllFilters(true); });
+    host.appendChild(resetChip);
   }
 
   function drawFeaturePills() {
@@ -1056,27 +1333,11 @@
 
   function copyPackLink(pack) {
     var url = buildPackUrl(pack.id);
-    var onCopied = function () { showStatus('Copied direct link for "' + pack.title + '" to clipboard.'); };
-    var execFallback = function () {
-      try {
-        if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
-          var ta = document.createElement('textarea');
-          ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.focus(); ta.select();
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) { onCopied(); return; }
-        }
-      } catch (_) {}
+    copyPlainText(url, function () {
+      showStatus('Copied direct link for "' + pack.title + '" to clipboard.');
+    }, function () {
       showStatus('Direct link ready to copy: ' + url);
-    };
-    try {
-      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(url).then(onCopied, execFallback);
-      } else {
-        execFallback();
-      }
-    } catch (_) { fallback(); }
+    });
   }
 
   function applyHashFilters() {
@@ -1155,7 +1416,7 @@
         if (udl.bilingualLang) {
           draftCopy.bilingualLang = udl.bilingualLang;
           var prev = Array.isArray(draftCopy.homeLanguages) ? draftCopy.homeLanguages : [];
-          draftCopy.homeLanguages = [udl.bilingualLang].concat(prev.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+          draftCopy.homeLanguages = [udl.bilingualLang].concat(prev.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
         }
       }
       showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
@@ -1180,13 +1441,40 @@
   }
 
   function downloadPack(pack) {
-    try {
-      var built = buildPackPacket(pack);
-      downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
-      showStatus('Saved ' + built.name + ' (' + fileSize(built.bytes) + '). Send this single offline file to students or open it in ' + pack.makerName + ' to customize.');
-    } catch (err) {
-      showStatus((err && err.message) || 'Could not build that starter packet.');
+    var run = function () {
+      try {
+        var built = buildPackPacket(pack);
+        downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+        showStatus('Saved ' + built.name + ' (' + fileSize(built.bytes) + '). Send this single offline file to students or open it in ' + pack.makerName + ' to customize.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that starter packet.');
+      }
+    };
+    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    else run();
+  }
+
+  function sendPackToPlaylist(pack) {
+    var handoff = window.AlloPacketHandoff;
+    if (!handoff || typeof handoff.sendToPlaylist !== 'function') {
+      showStatus('Playlist handoff is not available right now. Download the file and add it on Unit Playlists.');
+      return;
     }
+    var run = function () {
+      try {
+        var built = buildPackPacket(pack);
+        showStatus('Adding "' + pack.title + '" to Unit Playlists...');
+        handoff.sendToPlaylist({ name: built.name, bytes: encodeUtf8Buffer(built.html) }).catch(function (err) {
+          showStatus((err && err.message) || 'Could not hand that starter packet to Unit Playlists.');
+        });
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that starter packet for Unit Playlists.');
+      }
+    };
+    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    else run();
   }
 
   function slugPart(text) {
@@ -1197,14 +1485,15 @@
       .slice(0, 24);
   }
 
-  function buildZipName(directCount) {
+  function buildZipName(directCount, activeFilters) {
+    var f = activeFilters || filters;
     var parts = [];
-    if (filters.subject !== 'All') parts.push(slugPart(filters.subject));
-    if (filters.gradeBand !== 'All') parts.push(slugPart(filters.gradeBand));
-    if (filters.features.length) {
-      parts.push(filters.features.slice(0, 2).map(slugPart).filter(Boolean).join('-'));
+    if (f.subject !== 'All') parts.push(slugPart(f.subject));
+    if (f.gradeBand !== 'All') parts.push(slugPart(f.gradeBand));
+    if (Array.isArray(f.features) && f.features.length) {
+      parts.push(f.features.slice(0, 2).map(slugPart).filter(Boolean).join('-'));
     }
-    if (filters.query.trim()) parts.push(slugPart(filters.query.trim()));
+    if (f.query && f.query.trim()) parts.push(slugPart(f.query.trim()));
     parts = parts.filter(Boolean);
     if (!parts.length) return 'alloflow-starter-packs__all-' + directCount + '.zip';
     return 'alloflow-starter-packs__' + parts.join('__') + '.zip';
@@ -1222,8 +1511,9 @@
     return out.buffer;
   }
 
-  function buildFilteredZipBundle() {
-    var matches = catalog.filterPacks(filters);
+  function buildFilteredZipBundle(customFilters, pathwayLabel) {
+    var f = customFilters || filters;
+    var matches = catalog.filterPacks(f);
     var direct = matches.filter(function (p) { return p.directDownload; });
     var draftOnly = matches.filter(function (p) { return !p.directDownload; });
     if (!direct.length) {
@@ -1244,10 +1534,11 @@
       added.push({ name: built.name, pack: pack });
     });
     var filterNotes = [];
-    if (filters.subject !== 'All') filterNotes.push('Subject: ' + filters.subject);
-    if (filters.gradeBand !== 'All') filterNotes.push('Suggested grade band: ' + filters.gradeBand);
-    if (filters.features.length) filterNotes.push('Features: ' + filters.features.join(', '));
-    if (filters.query.trim()) filterNotes.push('Keywords: ' + filters.query.trim());
+    if (pathwayLabel) filterNotes.push('Pathway: ' + pathwayLabel);
+    if (f.subject !== 'All') filterNotes.push('Subject: ' + f.subject);
+    if (f.gradeBand !== 'All') filterNotes.push('Suggested grade band: ' + f.gradeBand);
+    if (Array.isArray(f.features) && f.features.length) filterNotes.push('Features: ' + f.features.join(', '));
+    if (f.query && f.query.trim()) filterNotes.push('Keywords: ' + f.query.trim());
     var readme = [
       'AlloFlow Packets - Offline Starter Pack Bundle',
       '==============================================',
@@ -1283,65 +1574,149 @@
     return {
       parts: parts,
       bytes: zip.bytes,
-      zipName: buildZipName(added.length),
+      zipName: buildZipName(added.length, f),
       direct: direct,
       draftOnly: draftOnly,
     };
   }
 
-  function downloadFilteredZip() {
-    try {
-      var bundle = buildFilteredZipBundle();
-      if (!bundle) return;
-      downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
-      var msg = 'Saved ' + bundle.zipName + ' (' + fileSize(bundle.bytes) + ') with ' + bundle.direct.length + ' offline student ' + (bundle.direct.length === 1 ? 'file' : 'files') + ' and README-starter-packs.txt.';
-      if (bundle.draftOnly.length) {
-        msg += ' ' + bundle.draftOnly.length + ' maker-only draft ' + (bundle.draftOnly.length === 1 ? 'pack was' : 'packs were') + ' listed in the README.';
+  function downloadPathwayZip(pw) {
+    if (!pw || !pw.gradeBand) return;
+    var pwFilters = { subject: 'All', gradeBand: pw.gradeBand, features: [], query: '' };
+    var run = function () {
+      try {
+        var bundle = buildFilteredZipBundle(pwFilters, pw.label);
+        if (!bundle) return;
+        downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
+        var msg = 'Saved ' + bundle.zipName + ' (' + fileSize(bundle.bytes) + ') for ' + pw.label + ' with ' + bundle.direct.length + ' offline student ' + (bundle.direct.length === 1 ? 'file' : 'files') + ' and README-starter-packs.txt.';
+        if (bundle.draftOnly.length) {
+          msg += ' ' + bundle.draftOnly.length + ' maker-only draft ' + (bundle.draftOnly.length === 1 ? 'pack was' : 'packs were') + ' listed in the README.';
+        }
+        showStatus(msg);
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that pathway ZIP.');
       }
-      showStatus(msg);
-    } catch (err) {
-      showStatus((err && err.message) || 'Could not build the starter pack ZIP.');
-    }
+    };
+    var directKinds = catalog.filterPacks(pwFilters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
+    var wait = ensureReadAloudClipsForKinds(directKinds);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for ' + pw.label + '...'); wait.then(run); }
+    else run();
+  }
+
+  function downloadFilteredZip() {
+    var run = function () {
+      try {
+        var bundle = buildFilteredZipBundle();
+        if (!bundle) return;
+        downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
+        var msg = 'Saved ' + bundle.zipName + ' (' + fileSize(bundle.bytes) + ') with ' + bundle.direct.length + ' offline student ' + (bundle.direct.length === 1 ? 'file' : 'files') + ' and README-starter-packs.txt.';
+        if (bundle.draftOnly.length) {
+          msg += ' ' + bundle.draftOnly.length + ' maker-only draft ' + (bundle.draftOnly.length === 1 ? 'pack was' : 'packs were') + ' listed in the README.';
+        }
+        showStatus(msg);
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build the starter pack ZIP.');
+      }
+    };
+    var directKinds = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
+    var wait = ensureReadAloudClipsForKinds(directKinds);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for filtered packs...'); wait.then(run); }
+    else run();
   }
 
   function sealFilteredZip() {
-    var handoff = window.AlloPacketHandoff;
-    try {
-      var bundle = buildFilteredZipBundle();
-      if (!bundle) return;
-      if (!handoff || typeof handoff.redirect !== 'function') {
-        downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
-        showStatus('Saved ' + bundle.zipName + '. Drop it on Collect by sealed QR (packets-qr.html) to attach your class key.');
-        return;
+    var run = function () {
+      var handoff = window.AlloPacketHandoff;
+      try {
+        var bundle = buildFilteredZipBundle();
+        if (!bundle) return;
+        if (!handoff || typeof handoff.redirect !== 'function') {
+          downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
+          showStatus('Saved ' + bundle.zipName + '. Drop it on Collect by sealed QR (packets-qr.html) to attach your class key.');
+          return;
+        }
+        showStatus('Handing ' + bundle.direct.length + ' ' + (bundle.direct.length === 1 ? 'pack' : 'packs') + ' over to Collect by sealed QR...');
+        handoff.redirect({ name: bundle.zipName, bytes: concatZipParts(bundle.parts) }, 'packets-qr.html', '#seal-batch').catch(function () {
+          downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
+          showStatus('Saved ' + bundle.zipName + '. Drop it on Collect by sealed QR (packets-qr.html) to attach your class key.');
+        });
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not prepare the starter packs for Collect by sealed QR.');
       }
-      showStatus('Handing ' + bundle.direct.length + ' ' + (bundle.direct.length === 1 ? 'pack' : 'packs') + ' over to Collect by sealed QR...');
-      handoff.redirect({ name: bundle.zipName, bytes: concatZipParts(bundle.parts) }, 'packets-qr.html', '#seal-batch').catch(function () {
-        downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
-        showStatus('Saved ' + bundle.zipName + '. Drop it on Collect by sealed QR (packets-qr.html) to attach your class key.');
-      });
-    } catch (err) {
-      showStatus((err && err.message) || 'Could not prepare the starter packs for Collect by sealed QR.');
-    }
+    };
+    var directKinds = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
+    var wait = ensureReadAloudClipsForKinds(directKinds);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for filtered packs...'); wait.then(run); }
+    else run();
   }
 
   function previewPack(pack) {
-    try {
-      clearPreview();
-      var built = buildPackPacket(pack);
-      if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-        activePreviewUrl = URL.createObjectURL(new Blob([built.html], { type: 'text/html;charset=utf-8' }));
-        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.hostPreview === 'function') {
-          activePreviewSession = window.AlloPacketHandoff.hostPreview({ url: activePreviewUrl, html: built.html });
+    var run = function () {
+      try {
+        clearPreview();
+        var built = buildPackPacket(pack);
+        if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          activePreviewUrl = URL.createObjectURL(new Blob([built.html], { type: 'text/html;charset=utf-8' }));
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.hostPreview === 'function') {
+            activePreviewSession = window.AlloPacketHandoff.hostPreview({ url: activePreviewUrl, html: built.html });
+          }
+          window.open(TRY_PAGE + '#' + activePreviewUrl, '_blank', 'noopener');
+          showStatus('Opened preview for "' + pack.title + '" in a new tab.');
         }
-        window.open(TRY_PAGE + '#' + activePreviewUrl, '_blank', 'noopener');
-        showStatus('Opened preview for "' + pack.title + '" in a new tab.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not open preview.');
       }
-    } catch (err) {
-      showStatus((err && err.message) || 'Could not open preview.');
-    }
+    };
+    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    else run();
+  }
+
+  function formatFilteredPackList(matches) {
+    var list = Array.isArray(matches) ? matches : [];
+    var parts = [];
+    if (filters.subject !== 'All') parts.push('Subject: ' + filters.subject);
+    if (filters.gradeBand !== 'All') parts.push('Grade band: ' + filters.gradeBand);
+    if (filters.features.length) parts.push('Features: ' + filters.features.join(', '));
+    if (filters.query && filters.query.trim()) parts.push('Search: ' + filters.query.trim());
+    var lines = [];
+    lines.push('AlloFlow Packets \u2014 Starter Pack List (' + list.length + ' starter ' + (list.length === 1 ? 'pack' : 'packs') + ')');
+    lines.push('Filters: ' + (parts.length ? parts.join(' | ') : 'All starter packs'));
+    lines.push('Classroom UDL defaults: ' + udlSummaryText(getUdlDefaults()));
+    lines.push('');
+    list.forEach(function (p, idx) {
+      lines.push((idx + 1) + '. ' + p.title + ' \u2014 ' + p.subject + ' (' + p.makerName + '; typical Grades ' + p.gradeBand + '; ' + (p.directDownload ? 'Direct offline .html' : 'Customize in maker') + (p.standards ? ('; ' + p.standards) : '') + ')');
+    });
+    lines.push('');
+    lines.push('Student files stay grade-label free and run offline with zero AI.');
+    return lines.join('\n');
+  }
+
+  function mountCopyFilterListButton() {
+    var copyLinkBtn = $('btn-copy-filter-link');
+    if (!copyLinkBtn || !copyLinkBtn.parentNode || $('btn-copy-filter-list')) return $('btn-copy-filter-list');
+    var btn = el('button', 'btn btn-small', 'Copy filtered list');
+    btn.type = 'button';
+    btn.id = 'btn-copy-filter-list';
+    btn.setAttribute('data-copy-filter-list', '1');
+    btn.addEventListener('click', function () {
+      var curMatches = catalog ? catalog.filterPacks(filters) : [];
+      if (!curMatches.length) return;
+      copyPlainText(formatFilteredPackList(curMatches), function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy filtered list'; }, 2000);
+        showStatus('Copied list of ' + curMatches.length + ' starter ' + (curMatches.length === 1 ? 'pack' : 'packs') + ' to clipboard.');
+      }, function () {
+        showStatus('Could not copy the filtered starter pack list on this browser.');
+      });
+    });
+    copyLinkBtn.parentNode.insertBefore(btn, copyLinkBtn.nextSibling);
+    return btn;
   }
 
   function drawGrid() {
+    syncQuickGoals();
+    syncDropdownCounts();
     var matches = catalog.filterPacks(filters);
     var total = catalog.PACKS.length;
     var countEl = $('packs-count');
@@ -1350,6 +1725,7 @@
     }
     var clearBtn = $('btn-clear-filters');
     var copyBtn = $('btn-copy-filter-link');
+    var copyListBtn = mountCopyFilterListButton();
     var zipBtn = $('btn-download-zip');
     var sealBtn = $('btn-seal-zip');
     var active = hasActiveFilters();
@@ -1367,6 +1743,7 @@
         : 'Seal filtered packs with QR';
     }
     if (copyBtn) copyBtn.disabled = !active;
+    if (copyListBtn) copyListBtn.disabled = matches.length === 0;
     if (clearBtn) {
       var hadFocus = document.activeElement === clearBtn;
       clearBtn.disabled = !active;
@@ -1379,16 +1756,23 @@
     var empty = $('packs-empty');
     grid.textContent = '';
     empty.hidden = matches.length > 0;
+    if (empty && !$('btn-empty-reset')) {
+      var emptyWrap = el('p', 'actions');
+      var emptyBtn = el('button', 'btn btn-small', 'Reset all filters');
+      emptyBtn.type = 'button';
+      emptyBtn.id = 'btn-empty-reset';
+      emptyBtn.setAttribute('data-packs-empty-reset', '1');
+      emptyBtn.addEventListener('click', function () { clearAllFilters(true); });
+      emptyWrap.appendChild(emptyBtn);
+      empty.appendChild(emptyWrap);
+    }
 
     var highlightedNode = null;
     var highlightedPack = null;
-    var coreMatches = matches.filter(function (p) { return !p.appHome; });
-    var fullAppMatches = matches.filter(function (p) { return !!p.appHome; });
     var renderPackCard = function (pack) {
       var isHighlighted = !!highlightedPackId && pack.id === highlightedPackId;
       var card = el('article', 'pack-card' + (isHighlighted ? ' is-highlighted' : ''));
       card.setAttribute('data-pack-id', pack.id);
-      if (pack.appHome) card.setAttribute('data-pack-app-home', 'true');
       if (isHighlighted) {
         card.setAttribute('data-pack-highlighted', 'true');
         highlightedNode = card;
@@ -1417,14 +1801,6 @@
       }
 
       var actions = el('div', 'pack-actions');
-      if (pack.appHome) {
-        var appLink = el('a', 'btn btn-small', 'Open in full AlloFlow');
-        appLink.href = pack.appHome;
-        appLink.target = '_blank';
-        appLink.rel = 'noopener noreferrer';
-        appLink.setAttribute('data-pack-app-link', pack.id);
-        actions.appendChild(appLink);
-      }
       if (pack.directDownload) {
         var dlBtn = el('button', 'btn btn-primary btn-small', 'Download Student File (.html)');
         dlBtn.type = 'button';
@@ -1437,6 +1813,14 @@
         tryBtn.setAttribute('data-pack-try', pack.id);
         tryBtn.addEventListener('click', function () { previewPack(pack); });
         actions.appendChild(tryBtn);
+
+        if (pack.buildKind !== 'playlist' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.sendToPlaylist === 'function') {
+          var plBtn = el('button', 'btn btn-small', 'Add to Unit Playlist');
+          plBtn.type = 'button';
+          plBtn.setAttribute('data-pack-playlist', pack.id);
+          plBtn.addEventListener('click', function () { sendPackToPlaylist(pack); });
+          actions.appendChild(plBtn);
+        }
       }
 
       var wsBtn = el('button', 'btn btn-small', 'Printable worksheet (.html)');
@@ -1467,9 +1851,10 @@
         actions.appendChild(link);
       }
 
-      if (pack.goDeeper && pack.goDeeper.url) {
-        var deepLink = el('a', 'btn btn-small', pack.goDeeper.label || 'Go deeper in AlloFlow');
-        deepLink.href = pack.goDeeper.url;
+      var deeperUrl = (pack.goDeeper && pack.goDeeper.url) || pack.appHome || '';
+      if (deeperUrl) {
+        var deepLink = el('a', 'btn btn-small', (pack.goDeeper && pack.goDeeper.label) || 'Go deeper in AlloFlow');
+        deepLink.href = deeperUrl;
         deepLink.target = '_blank';
         deepLink.rel = 'noopener noreferrer';
         deepLink.setAttribute('data-pack-go-deeper', pack.id);
@@ -1487,15 +1872,7 @@
       grid.appendChild(card);
     };
 
-    coreMatches.forEach(renderPackCard);
-    if (fullAppMatches.length) {
-      var groupHead = el('div', 'packs-group-head');
-      groupHead.setAttribute('data-full-app-group', 'true');
-      groupHead.appendChild(el('h3', 'packs-group-title', 'Also in the full app'));
-      groupHead.appendChild(el('p', 'hint', 'These deeper tools live in full AlloFlow, with offline packet options below if you need them.'));
-      grid.appendChild(groupHead);
-      fullAppMatches.forEach(renderPackCard);
-    }
+    matches.forEach(renderPackCard);
 
     if (highlightedNode && highlightedPack) {
       showStatus('Linked starter pack: "' + highlightedPack.title + '". Download it right away or customize it in ' + highlightedPack.makerName + '.');
@@ -1543,6 +1920,16 @@
     $('f-subject').addEventListener('change', function (e) { highlightedPackId = ''; filters.subject = e.target.value; drawFeaturePills(); drawGrid(); });
     $('f-grade').addEventListener('change', function (e) { highlightedPackId = ''; filters.gradeBand = e.target.value; drawFeaturePills(); drawGrid(); });
     $('f-search').addEventListener('input', function (e) { highlightedPackId = ''; filters.query = e.target.value; drawFeaturePills(); drawGrid(); });
+    $('f-search').addEventListener('keydown', function (ev) {
+      if (ev && ev.key === 'Escape' && $('f-search').value) {
+        ev.preventDefault();
+        highlightedPackId = '';
+        filters.query = '';
+        $('f-search').value = '';
+        drawFeaturePills();
+        drawGrid();
+      }
+    });
     wireUdlEvents();
     var zipBtn = $('btn-download-zip');
     if (zipBtn) {
@@ -1576,20 +1963,11 @@
           } else {
             execFallback();
           }
-        } catch (_) { fallback(); }
+        } catch (_) { execFallback(); }
       });
     }
     $('btn-clear-filters').addEventListener('click', function () {
-      highlightedPackId = '';
-      filters.subject = 'All';
-      filters.gradeBand = 'All';
-      filters.features = [];
-      filters.query = '';
-      $('f-subject').value = 'All';
-      $('f-grade').value = 'All';
-      $('f-search').value = '';
-      drawFeaturePills();
-      drawGrid();
+      clearAllFilters(false);
     });
     window.addEventListener('hashchange', function () {
       if (applyHashFilters()) {
@@ -1634,6 +2012,7 @@
     populateSelect($('f-grade'), catalog.GRADE_BANDS, 'All grade bands');
     applyHashFilters();
     drawPathways();
+    drawQuickGoals();
     drawFeaturePills();
     wireEvents();
     drawGrid();

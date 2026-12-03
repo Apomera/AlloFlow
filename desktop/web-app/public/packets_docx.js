@@ -766,7 +766,11 @@
       zh: { heading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4e3a\u6bcf\u4e2a\u8bcd\u8bed\u7528\u81ea\u5df1\u7684\u8bdd\u5199\u51fa\u91ca\u4e49\u3001\u5199\u51fa\u7279\u5f81\u6216\u753b\u56fe\uff0c\u5e76\u5199\u51fa\u4f8b\u5b50\u548c\u53cd\u4f8b\u3002' },
       ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0644\u0643\u0644 \u0643\u0644\u0645\u0629\u060c \u0627\u0643\u062a\u0628 \u0627\u0644\u062a\u0639\u0631\u064a\u0641 \u0628\u0643\u0644\u0645\u0627\u062a\u0643 \u0627\u0644\u062e\u0627\u0635\u0629\u060c \u0648\u0627\u0630\u0643\u0631 \u0627\u0644\u062e\u0635\u0627\u0626\u0635 \u0623\u0648 \u0627\u0631\u0633\u0645 \u0635\u0648\u0631\u0629\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0623\u0645\u062b\u0644\u0629 \u0648\u063a\u064a\u0631 \u0623\u0645\u062b\u0644\u0629.' },
       vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'V\u1edbi m\u1ed7i t\u1eeb, h\u00e3y vi\u1ebft \u0111\u1ecbnh ngh\u0129a b\u1eb1ng l\u1eddi c\u1ee7a em, ghi \u0111\u1eb7c \u0111i\u1ec3m ho\u1eb7c v\u1ebd h\u00ecnh, r\u1ed3i vi\u1ebft v\u00ed d\u1ee5 v\u00e0 ph\u1ea3n v\u00ed d\u1ee5.' },
-      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Para cada palavra, escreva a defini\u00e7\u00e3o com suas pr\u00f3prias palavras, anote caracter\u00edsticas ou fa\u00e7a um desenho, e escreva exemplos e n\u00e3o exemplos.' }
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Para cada palavra, escreva a defini\u00e7\u00e3o com suas pr\u00f3prias palavras, anote caracter\u00edsticas ou fa\u00e7a um desenho, e escreva exemplos e n\u00e3o exemplos.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Eray kasta ku qor qeexitaanka erayadaada, qor sifooyinkiisa ama sawir samee, kaddibna qor tusaalooyin iyo wax aan tusaale ahayn.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Pou chak mo, ekri definisyon an ak pw\u00f2p mo pa ou, note karakteristik yo oswa f\u00e8 yon desen, epi ekri egzanp ak ki pa egzanp.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Kwa kila neno, andika maana kwa maneno yako mwenyewe, andika sifa au chora picha, kisha andika mifano na visivyo mifano.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0647\u0631 \u0648\u0627\u0698\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u0631\u0627 \u0628\u0627 \u0632\u0628\u0627\u0646 \u062e\u0648\u062f\u062a\u0627\u0646 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0648\u06cc\u0698\u06af\u06cc\u200c\u0647\u0627 \u0631\u0627 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u06cc\u0627 \u0646\u0642\u0627\u0634\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0648 \u063a\u06cc\u0631\u0645\u062b\u0627\u0644\u200c\u0647\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
     },
     cornell: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa la columna izquierda para palabras clave y preguntas, la derecha para tus notas y evidencia del texto, y escribe un resumen corto al final.' },
@@ -774,7 +778,11 @@
       zh: { heading: '\u7b14\u8bb0\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u5de6\u680f\u5199\u5173\u952e\u8bcd\u548c\u95ee\u9898\uff0c\u53f3\u680f\u5199\u7b14\u8bb0\u548c\u6587\u672c\u8bc1\u636e\uff0c\u6700\u540e\u5728\u5e95\u90e8\u5199\u4e00\u6bb5\u7b80\u77ed\u603b\u7ed3\u3002' },
       ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0633\u0631 \u0644\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0627\u062d\u064a\u0629 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629\u060c \u0648\u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0645\u0646 \u0644\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0648\u0627\u0644\u0623\u062f\u0644\u0629 \u0645\u0646 \u0627\u0644\u0646\u0635\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0645\u0644\u062e\u0635\u064b\u0627 \u0642\u0635\u064a\u0631\u064b\u0627 \u0641\u064a \u0627\u0644\u0623\u0633\u0641\u0644.' },
       vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'D\u00f9ng c\u1ed9t b\u00ean tr\u00e1i cho t\u1eeb kh\u00f3a v\u00e0 c\u00e2u h\u1ecfi, c\u1ed9t b\u00ean ph\u1ea3i cho ghi ch\u00fa v\u00e0 b\u1eb1ng ch\u1ee9ng t\u1eeb b\u00e0i \u0111\u1ecdc, v\u00e0 vi\u1ebft t\u00f3m t\u1eaft ng\u1eafn \u1edf ph\u00eda d\u01b0\u1edbi.' },
-      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use a coluna da esquerda para palavras-chave e perguntas, a da direita para anota\u00e7\u00f5es e evid\u00eancias do texto, e escreva um resumo curto no final.' }
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use a coluna da esquerda para palavras-chave e perguntas, a da direita para anota\u00e7\u00f5es e evid\u00eancias do texto, e escreva um resumo curto no final.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'U isticmaal tiirka bidix erayada muhiimka ah iyo su\u2019aalaha, kan midig qoraalladaada iyo caddaynta qoraalka, kaddibna hoos ku qor kooban gaaban.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak kol\u00f2n g\u00f2ch la pou mo kle ak kesyon, kol\u00f2n dwat la pou n\u00f2t ou yo ak pr\u00e8v ki nan t\u00e8ks la, epi ekri yon ti rezime anba a.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Tumia safu ya kushoto kwa maneno muhimu na maswali, ya kulia kwa maelezo na ushahidi kutoka kwenye kifungu, kisha andika muhtasari mfupi chini.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0633\u062a\u0648\u0646 \u0686\u067e \u0628\u0631\u0627\u06cc \u0648\u0627\u0698\u0647\u200c\u0647\u0627\u06cc \u06a9\u0644\u06cc\u062f\u06cc \u0648 \u0633\u0648\u0627\u0644\u200c\u0647\u0627 \u0648 \u0627\u0632 \u0633\u062a\u0648\u0646 \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u06cc \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627 \u0648 \u0634\u0648\u0627\u0647\u062f \u0645\u062a\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f\u060c \u0633\u067e\u0633 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647\u200c\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
     },
     cer: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Anota tus datos y observaciones en la tabla. Luego escribe una afirmaci\u00f3n clara, ap\u00f3yala con evidencia num\u00e9rica y explica tu razonamiento.' },
@@ -782,7 +790,11 @@
       zh: { heading: '\u5b9e\u9a8c\u62a5\u544a\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u5728\u8868\u683c\u4e2d\u8bb0\u5f55\u5b9e\u9a8c\u6570\u636e\u548c\u89c2\u5bdf\u7ed3\u679c\uff0c\u7136\u540e\u5199\u51fa\u89c2\u70b9\u3001\u6570\u636e\u8bc1\u636e\u548c\u63a8\u7406\u89e3\u91ca\u3002' },
       ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0633\u062c\u0644 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0641\u064a \u0627\u0644\u062c\u062f\u0648\u0644\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0627\u062f\u0639\u0627\u0621\u064b \u0648\u0627\u0636\u062d\u064b\u0627 \u0648\u0627\u062f\u0639\u0645\u0647 \u0628\u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0634\u0631\u062d \u0627\u0644\u062a\u0639\u0644\u064a\u0644.' },
       vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Ghi l\u1ea1i d\u1eef li\u1ec7u v\u00e0 quan s\u00e1t v\u00e0o b\u1ea3ng. Sau \u0111\u00f3 vi\u1ebft nh\u1eadn \u0111\u1ecbnh r\u00f5 r\u00e0ng, n\u00eau b\u1eb1ng ch\u1ee9ng s\u1ed1 li\u1ec7u v\u00e0 gi\u1ea3i th\u00edch l\u00fd do.' },
-      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Registre seus dados e observa\u00e7\u00f5es na tabela. Depois escreva uma afirma\u00e7\u00e3o clara, apresente as evid\u00eancias e explique seu racioc\u00ednio.' }
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Registre seus dados e observa\u00e7\u00f5es na tabela. Depois escreva uma afirma\u00e7\u00e3o clara, apresente as evid\u00eancias e explique seu racioc\u00ednio.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Ku qor xogtaada iyo indha-indheyntaada shaxda. Kaddibna qor sheegasho cad, ku taageer caddayn, oo sharax sababtaada.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Note done ou yo ak obs\u00e8vasyon ou yo nan tablo a. Apre sa, ekri yon afimasyon kl\u00e8, bay pr\u00e8v yo, epi esplike rezonman ou.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Rekodi data na uchunguzi wako kwenye jedwali. Kisha andika dai lililo wazi, lihimili kwa ushahidi, na eleza sababu zako.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0645\u0634\u0627\u0647\u062f\u0627\u062a \u062e\u0648\u062f \u0631\u0627 \u062f\u0631 \u062c\u062f\u0648\u0644 \u062b\u0628\u062a \u06a9\u0646\u06cc\u062f. \u0633\u067e\u0633 \u0627\u062f\u0639\u0627\u06cc \u0631\u0648\u0634\u0646\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0622\u0646 \u0631\u0627 \u0628\u0627 \u0634\u0648\u0627\u0647\u062f \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0627\u0633\u062a\u062f\u0644\u0627\u0644 \u062e\u0648\u062f \u0631\u0627 \u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f.' }
     }
   };
 
@@ -793,7 +805,7 @@
         ? model.bilingualLang
         : ((model && Array.isArray(model.homeLanguages) && model.homeLanguages[0]) || ''));
     var code = String(raw == null ? '' : raw).trim().toLowerCase().split(/[-_]/)[0];
-    return (code === 'es' || code === 'fr' || code === 'zh' || code === 'ar' || code === 'vi' || code === 'pt') ? code : '';
+    return (code === 'es' || code === 'fr' || code === 'zh' || code === 'ar' || code === 'vi' || code === 'pt' || code === 'so' || code === 'ht' || code === 'sw' || code === 'fa') ? code : '';
   }
 
   function buildBilingualDirectionsBoxXml(langCode, kind, d, contentW) {
@@ -4463,6 +4475,55 @@
         'Ler ou conversar juntos por 5 minutos: revezem a leitura em voz alta ou comentem o que aconteceu na hist\u00f3ria.',
         'Praticar com calma 2 ou 3 palavras ou contas mais dif\u00edceis no papel ou em cart\u00f5es, mantendo o momento curto e acolhedor.'
       ]
+    },
+    so: {
+      heading: 'Family Summary / Koobidda qoyska',
+      aboutLabel: 'Waxa koobiddani muujinayso: ',
+      aboutText: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban. Waa sawir xilliyeed lagu hago taageerada, ma aha darajo ama calaamadayn.',
+      celebrateLabel: 'Sida loogu dhiirrigeliyo dadaalka guriga: ',
+      celebrateText: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.',
+      ideasLabel: 'Laba fikradood oo fudud oo 5 daqiiqo ah oo aan shaashad lahayn guriga:',
+      ideas: [
+        'Wada akhriya ama sheekaysta 5 daqiiqo: isku beddela akhrinta codka dheer ama ka hadla wixii ku dhacay sheekada.',
+        'Si deggan ugu celceliya 2 ama 3 eray ama xisaab adag warqad ama kaarar, idinkoo ka dhigaya mid gaaban oo dhiirrigelin leh.'
+      ]
+    },
+    ht: {
+      heading: 'Family Summary / Rezime pou fanmi an',
+      aboutLabel: 'Sa rezime sa a montre: ',
+      aboutText: 'Li montre pratik resan nan klas la ak ti verifikasyon kout. Se yon ap\u00e8si pou gide sip\u00f2 a, se pa yon n\u00f2t ni yon etik\u00e8t.',
+      celebrateLabel: 'Kijan pou ankouraje ef\u00f2 lakay ou: ',
+      celebrateText: 'Felisite es\u00e8 yo, pasyans la, ak chak ti pa ki f\u00e8t pi devan.',
+      ideasLabel: 'De lide senp 5 minit san ekran lakay ou:',
+      ideas: [
+        'Li oswa pale ansanm pandan 5 minit: pran tou pou li awotvwa oswa pale sou sa ki pase nan istwa a.',
+        'Revize ak kalm 2 oswa 3 mo oswa kalkil difisil sou papye oswa kat, nan yon moman kout e pozitif.'
+      ]
+    },
+    sw: {
+      heading: 'Family Summary / Muhtasari kwa familia',
+      aboutLabel: 'Muhtasari huu unaonyesha nini: ',
+      aboutText: 'Unaonyesha mazoezi ya hivi karibuni darasani na ukaguzi mfupi. Ni picha ya kusaidia mwongozo wa kujifunza, si alama wala lebo.',
+      celebrateLabel: 'Jinsi ya kusherehekea juhudi nyumbani: ',
+      celebrateText: 'Pongeza majaribio, uvumilivu, na kila hatua thabiti ya kusonga mbele.',
+      ideasLabel: 'Mawazo mawili rahisi ya dakika 5 bila skrini nyumbani:',
+      ideas: [
+        'Someni au zungumzeni pamoja kwa dakika 5: badilishaneni kusoma kwa sauti au zungumzieni kilichotokea kwenye hadithi.',
+        'Fanyeni mazoezi kwa utulivu ya maneno au hesabu 2 au 3 ngumu kwenye karatasi au kadi, kwa muda mfupi na wa kutia moyo.'
+      ]
+    },
+    fa: {
+      headingEn: 'Family Summary',
+      heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
+      aboutLabel: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u0686\u0647 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f: ',
+      aboutText: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f. \u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u0645\u0627\u06cc \u0644\u062d\u0638\u0647\u200c\u0627\u06cc \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.',
+      celebrateLabel: '\u0686\u06af\u0648\u0646\u0647 \u062a\u0644\u0627\u0634 \u0631\u0627 \u062f\u0631 \u062e\u0627\u0646\u0647 \u062a\u0634\u0648\u06cc\u0642 \u06a9\u0646\u06cc\u062f: ',
+      celebrateText: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u062d\u0633\u06cc\u0646 \u06a9\u0646\u06cc\u062f.',
+      ideasLabel: '\u062f\u0648 \u0627\u06cc\u062f\u0647 \u0633\u0627\u062f\u0647 \u06f5 \u062f\u0642\u06cc\u0642\u0647\u200c\u0627\u06cc \u0628\u062f\u0648\u0646 \u0635\u0641\u062d\u0647\u200c\u0646\u0645\u0627\u06cc\u0634 \u062f\u0631 \u062e\u0627\u0646\u0647:',
+      ideas: [
+        '\u06f5 \u062f\u0642\u06cc\u0642\u0647 \u0628\u0627 \u0647\u0645 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u06af\u0641\u062a\u200c\u0648\u06af\u0648 \u06a9\u0646\u06cc\u062f: \u0628\u0647 \u0646\u0648\u0628\u062a \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u062f\u0631\u0628\u0627\u0631\u0647 \u0627\u062a\u0641\u0627\u0642\u200c\u0647\u0627\u06cc \u062f\u0627\u0633\u062a\u0627\u0646 \u0635\u062d\u0628\u062a \u06a9\u0646\u06cc\u062f.',
+        '\u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06f2 \u06cc\u0627 \u06f3 \u0648\u0627\u0698\u0647 \u06cc\u0627 \u0645\u0633\u0626\u0644\u0647 \u062f\u0634\u0648\u0627\u0631 \u0631\u0627 \u0631\u0648\u06cc \u06a9\u0627\u063a\u0630 \u06cc\u0627 \u06a9\u0627\u0631\u062a \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f \u0648 \u0641\u0636\u0627 \u0631\u0627 \u06a9\u0648\u062a\u0627\u0647 \u0648 \u062f\u0644\u06af\u0631\u0645\u200c\u06a9\u0646\u0646\u062f\u0647 \u0646\u06af\u0647 \u062f\u0627\u0631\u06cc\u062f.'
+      ]
     }
   };
 
@@ -7477,6 +7538,18 @@
         label: 'Geometry Lab',
         question: 'How do dimensions, side lengths, or angle measures change area, perimeter, or angle classification?',
         columns: ['Task / Shape', 'Dimensions or Angle', 'Area (sq units)', 'Perimeter (units)', 'Observation'],
+        rows: [
+          ['1.', '', '', '', ''],
+          ['2.', '', '', '', ''],
+          ['3.', '', '', '', ''],
+          ['4.', '', '', '', '']
+        ]
+      };
+    } else if (rawAct === 'stem_forces_lever' || rawAct === 'forces' || rawAct === 'forces_lever' || rawAct === 'lever') {
+      actDefaults = {
+        label: 'Forces & Simple Machines Lab',
+        question: 'How do distance from the fulcrum, ramp slope, or applied load affect balance and mechanical advantage?',
+        columns: ['Trial', 'Left / Ramp Setup', 'Right / Load Setup', 'Torque or IMA', 'Observation'],
         rows: [
           ['1.', '', '', '', ''],
           ['2.', '', '', '', ''],

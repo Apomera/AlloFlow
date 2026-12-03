@@ -308,14 +308,14 @@ describe('Other Resources Polish — Wave 91 (ExportHandlers, AnalysisView, Visu
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('view_visual_supports_modal_module.js: 4-way parity, source mirror sync, AST 23/23 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
+  it('view_visual_supports_modal_module.js: 4-way parity, source mirror sync, AST 24/24 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_visual_supports_modal_module.js');
     expect(
       sha256(path.resolve(ROOT, 'desktop/web-app/src/view_visual_supports_modal_source.jsx')),
     ).toBe(sha256(path.resolve(ROOT, 'view_visual_supports_modal_source.jsx')));
 
     const ast = auditModuleAst('view_visual_supports_modal_module.js');
-    expect(ast.reactBtnTotal).toBe(23);
+    expect(ast.reactBtnTotal).toBe(24);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.src).toMatch(/canvas\.setAttribute\(['"]aria-hidden['"],\s*['"]true['"]\)/);

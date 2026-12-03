@@ -26,18 +26,19 @@ function buildAssignmentCenterModule(source) {
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.AssignmentCenter) {
-    console.log('[CDN] AssignmentCenter already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] AssignmentCenter already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[AssignmentCenter] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[AssignmentCenter] React not found on window'); return; }
 
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.AssignmentCenter = { AssignmentCenterModal: AssignmentCenterModal };
-  console.log('[CDN] AssignmentCenter loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] AssignmentCenter loaded');
 })();
 `;
 }

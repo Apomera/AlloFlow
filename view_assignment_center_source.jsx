@@ -10,13 +10,19 @@
 const assignmentCenterNoop = () => undefined;
 
 function assignmentCenterText(t, key, fallback, params) {
+  let out = fallback;
   if (typeof t === 'function') {
     try {
       const value = t(key, params);
-      if (value && value !== key) return value;
+      if (value && value !== key) out = value;
     } catch (_) {}
   }
-  return fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach((pKey) => {
+      out = out.split('{' + pKey + '}').join(String(params[pKey] == null ? '' : params[pKey]));
+    });
+  }
+  return out;
 }
 
 const ASSIGNMENT_CENTER_A11Y_CSS_ID = 'allo-assignment-center-a11y-css';
@@ -28,6 +34,9 @@ function _ensureAssignmentCenterA11yCss() {
   style.textContent = [
     '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-assignment-center="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
+    '[data-assignment-center="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white, .bg-slate-50, .bg-sky-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) {',
     '  [data-assignment-center="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
     '  [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -56,7 +65,7 @@ function useFocusTrap(dialogRef, isOpen, onEscape) {
     while (branch && branch.parentElement) {
       const parent = branch.parentElement;
       Array.from(parent.children).forEach((node) => {
-        if (!node || node === branch || seenNodes.has(node) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(node.tagName) || (typeof node.matches === 'function' && node.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!node || node === branch || seenNodes.has(node) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(node.tagName) || (typeof node.matches === 'function' && node.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenNodes.add(node);
         backgroundState.push({
           node,
@@ -107,6 +116,7 @@ function useFocusTrap(dialogRef, isOpen, onEscape) {
       try { (getFocusable()[0] || dialog).focus(); } catch (_) {}
     }, 0);
     const onKeyDown = event => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected) return;
       if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
@@ -211,13 +221,82 @@ function AssignmentCenterModal({
   const [confirmRemoveKey, setConfirmRemoveKey] = useSafeState('');
   const [copiedRowKey, setCopiedRowKey] = useSafeState('');
   const [rowQuery, setRowQuery] = useSafeState('');
+  const [readingTheme, setReadingTheme] = useSafeState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = useSafeState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = useSafeState(false);
+  const speakingRef = React.useRef(false);
+  const mountedRef = React.useRef(true);
   const copyTimerRef = React.useRef(null);
   const removeFocusTimerRef = React.useRef(null);
+  const isAcGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopAcSpeech = () => {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  };
+  React.useEffect(() => {
+    mountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isAcGlobalMuted()) stopAcSpeech(); };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      mountedRef.current = false;
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopAcSpeech();
+    };
+  }, []);
   React.useEffect(() => {
     if (!isOpen) {
       setConfirmRemoveKey('');
       setCopiedRowKey('');
       setRowQuery('');
+      if (speakingRef.current) stopAcSpeech();
     }
     return () => {
       if (copyTimerRef.current) { clearTimeout(copyTimerRef.current); copyTimerRef.current = null; }
@@ -227,13 +306,23 @@ function AssignmentCenterModal({
   const handleDialogEscape = () => {
     if (confirmRemoveKey) { setConfirmRemoveKey(''); return; }
     if (rowQuery) { setRowQuery(''); return; }
+    stopAcSpeech();
     onClose();
   };
   useFocusTrap(dialogRef, isOpen, handleDialogEscape);
 
   if (!isOpen) return null;
 
-  const XIcon = (window.AlloIcons && window.AlloIcons.X) || window.X || (() => null);
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = str => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const openAcReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const canOpenAcReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
+  const XIcon = (typeof window !== 'undefined' && ((window.AlloIcons && window.AlloIcons.X) || window.X)) || (() => null);
   const safeRows = Array.isArray(rowViews) ? rowViews : [];
   const safeVisibleRows = Array.isArray(visibleRowViews) ? visibleRowViews : safeRows;
   const safeSurveyItems = Array.isArray(surveyItems) ? surveyItems : [];
@@ -275,6 +364,37 @@ function AssignmentCenterModal({
     || !activityIdentityMode
   ));
   const tx = (key, fallback, params) => assignmentCenterText(t, key, fallback, params);
+  const toggleAcSpeech = () => {
+    if (speakingRef.current) { stopAcSpeech(); return; }
+    if (isAcGlobalMuted()) return;
+    // Strictly static FERPA-safe guidance: never speaks prompts, survey questions, search terms, or row titles/counts.
+    const text = [
+      tx('assignment_center.listen_title', 'Share and Collect.') + ' ',
+      tx('assignment_center.listen_guide', 'Choose a shared class activity, set privacy options, create a link or QR code, and manage active or closed shares on this teacher device. No prompts, survey questions, or share titles are read aloud.'),
+    ].join('');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
 
   const handleActivityTypeChange = event => {
     const nextType = event.target.value;
@@ -313,12 +433,13 @@ function AssignmentCenterModal({
       data-assignment-center="true"
       className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 p-4 no-print"
       role="presentation"
-      onPointerDown={event => { backdropPressRef.current = event.target === event.currentTarget; }}
+      onPointerDown={event => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; backdropPressRef.current = event.target === event.currentTarget; }}
       onClick={event => {
+        if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
         if (event.target !== event.currentTarget) return;
         const beganOnBackdrop = backdropPressRef.current;
         backdropPressRef.current = false;
-        if (beganOnBackdrop) onClose();
+        if (beganOnBackdrop) { stopAcSpeech(); onClose(); }
       }}
     >
       <div
@@ -328,25 +449,50 @@ function AssignmentCenterModal({
         aria-modal="true"
         aria-labelledby="assignment-control-center-title"
         aria-describedby="assignment-control-center-description"
+        data-help-key="assignment_center_panel"
+        data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
         className="allo-docsuite relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl"
         onClick={event => event.stopPropagation()}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className={`absolute right-3 top-3 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 ${focusBtn}`}
-          aria-label={tx('share_collect.close_aria', 'Close Share & Collect')}
-        >
-          <XIcon size={20} aria-hidden="true" />
-        </button>
-
-        <div className="pr-12">
-          <h2 id="assignment-control-center-title" className="text-xl font-black text-slate-900">
-            {tx('share_collect.title', 'Share & Collect')}
-          </h2>
-          <p id="assignment-control-center-description" className="mt-1 text-xs text-slate-600">
-            {tx('share_collect.subtitle', 'Set up a poll, sign-up sheet or class activity, share it by link or QR, and watch the responses arrive. Everything here is saved on this teacher device.')}
-          </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 id="assignment-control-center-title" className="text-xl font-black text-slate-900">
+              {tx('share_collect.title', 'Share & Collect')}
+            </h2>
+            <p id="assignment-control-center-description" className="mt-1 text-xs text-slate-600">
+              {bt(tx('share_collect.subtitle', 'Set up a poll, sign-up sheet or class activity, share it by link or QR, and watch the responses arrive. Everything here is saved on this teacher device.'))}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => { stopAcSpeech(); onClose(); }}
+              className={`order-last min-w-11 min-h-11 inline-flex items-center justify-center rounded-full p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 ${focusBtn}`}
+              aria-label={tx('share_collect.close_aria', 'Close Share & Collect')}
+            >
+              <XIcon size={20} aria-hidden="true" />
+            </button>
+            {canOpenAcReadingSettings && (
+              <button
+                type="button"
+                data-assignment-reading-settings="true"
+                data-help-key="assignment_center_reading_settings"
+                aria-haspopup="dialog"
+                onClick={openAcReadingSettings}
+                aria-label={tx('reading_settings.title', 'Reading settings')}
+                title={tx('reading_settings.title', 'Reading settings')}
+                className={`min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 ${focusBtn}`}
+              >{tx('reading_settings.abbr', 'Aa')}</button>
+            )}
+            <button
+              type="button"
+              data-assignment-listen="true"
+              data-help-key="assignment_center_listen"
+              aria-pressed={isSpeaking}
+              onClick={toggleAcSpeech}
+              className={`min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ${isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'} ${focusBtn}`}
+            >{isSpeaking ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen')}</button>
+          </div>
         </div>
 
         <section className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4" aria-labelledby="activity-setup-title">
@@ -362,7 +508,7 @@ function AssignmentCenterModal({
               <select
                 value={activityEnabled ? activityType : ''}
                 onChange={handleActivityTypeChange}
-                className="mt-1 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
+                className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
               >
                 <option value="">{tx('share_collect.type_none', 'None')}</option>
                 <option value="word_cloud">{tx('share_collect.type_word_cloud', 'Word Cloud')}</option>
@@ -459,7 +605,7 @@ function AssignmentCenterModal({
                       <select
                         value={String(activityIdentityMode || '')}
                         onChange={event => onActivityChange({ identityMode: event.target.value })}
-                        className="mt-1 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
+                        className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
                       >
                         <option value="">{tx('share_collect.identity_choose', 'Choose before sharing...')}</option>
                         <option value="real_name">{tx('share_collect.identity_real', 'Real names (staff, families)')}</option>
@@ -668,7 +814,7 @@ function AssignmentCenterModal({
                       <select
                         value={String(activityIdentityMode || '')}
                         onChange={event => onActivityChange({ identityMode: event.target.value })}
-                        className="mt-1 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
+                        className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
                       >
                         <option value="">{tx('share_collect.identity_choose', 'Choose before sharing...')}</option>
                         <option value="real_name">{tx('share_collect.identity_real', 'Real names (staff, families)')}</option>

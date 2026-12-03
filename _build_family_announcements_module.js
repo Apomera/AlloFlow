@@ -45,12 +45,13 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.FamilyAnnouncements) {
     console.log('[CDN] FamilyAnnouncements already loaded, skipping');
     return;
   }
   (function() {
-    if (document.getElementById('allo-live-famann')) return;
+    if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-famann')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-famann';
     liveRegion.setAttribute('aria-live', 'polite');

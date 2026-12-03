@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-02T18:14:53.620Z",
+  "generated": "2026-12-03T02:43:19.582Z",
   "count": 63,
   "total_keys_expected": 9307,
   "stemShards": 3,
@@ -29,11 +29,11 @@
       "slug": "arabic",
       "display": "Arabic",
       "endonym": "العربية",
-      "keys": 185782,
-      "bytes": 5973028,
-      "updated": "2026-12-02",
+      "keys": 202336,
+      "bytes": 5973684,
+      "updated": "2026-12-03",
       "stemShards": 3,
-      "stemBytes": 14580209
+      "stemBytes": 16458847
     },
     {
       "slug": "bengali",
@@ -79,11 +79,11 @@
       "slug": "chinese_simplified",
       "display": "Chinese (Simplified)",
       "endonym": "简体中文",
-      "keys": 179008,
-      "bytes": 4346243,
-      "updated": "2026-12-02",
+      "keys": 199321,
+      "bytes": 4346717,
+      "updated": "2026-12-03",
       "stemShards": 3,
-      "stemBytes": 10785509
+      "stemBytes": 12505883
     },
     {
       "slug": "chinese_traditional",
@@ -489,21 +489,21 @@
       "slug": "russian",
       "display": "Russian",
       "endonym": "Русский",
-      "keys": 178050,
-      "bytes": 6922197,
-      "updated": "2026-12-02",
+      "keys": 199298,
+      "bytes": 6922985,
+      "updated": "2026-12-03",
       "stemShards": 3,
-      "stemBytes": 15213986
+      "stemBytes": 18104285
     },
     {
       "slug": "somali",
       "display": "Somali",
       "endonym": "Soomaali",
-      "keys": 184140,
+      "keys": 205383,
       "bytes": 4975283,
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "stemShards": 3,
-      "stemBytes": 12466080
+      "stemBytes": 14549451
     },
     {
       "slug": "spanish_castilian",
@@ -619,11 +619,11 @@
       "slug": "vietnamese",
       "display": "Vietnamese",
       "endonym": "Tiếng Việt",
-      "keys": 178076,
-      "bytes": 5577219,
-      "updated": "2026-12-02",
+      "keys": 199324,
+      "bytes": 5577792,
+      "updated": "2026-12-03",
       "stemShards": 3,
-      "stemBytes": 12603866
+      "stemBytes": 14893763
     },
     {
       "slug": "yoruba",

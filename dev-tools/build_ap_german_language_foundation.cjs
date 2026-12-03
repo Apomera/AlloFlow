@@ -26,6 +26,7 @@ const { buildGermanStudyLayers } = require('./ap_german_language_study_layers.cj
 const { GERMAN_ITEMS_U1_U2 } = require('./ap_german_language_items_u1_u2.cjs');
 const { GERMAN_ITEMS_U3_U4 } = require('./ap_german_language_items_u3_u4.cjs');
 const { GERMAN_ITEMS_U5_U6 } = require('./ap_german_language_items_u5_u6.cjs');
+const { GERMAN_ITEMS_WAVE9 } = require('./ap_german_language_items_wave9.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-german-language-foundation-pilot';
@@ -221,14 +222,15 @@ function main() {
     return obj;
   });
 
-  // 3. Build 220 Original Items with exact 55/55/55/55 A-D balance
+  // 3. Build 300 Original Items with exact 75/75/75/75 A-D balance
   const rawItems = [
     ...GERMAN_ITEMS_U1_U2,
     ...GERMAN_ITEMS_U3_U4,
     ...GERMAN_ITEMS_U5_U6,
+    ...GERMAN_ITEMS_WAVE9,
   ];
-  if (rawItems.length !== 220) {
-    throw new Error(`Expected 220 AP German items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP German items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];
@@ -292,7 +294,7 @@ function main() {
     };
   });
 
-  // 4. Build 44 Five-Item Practice Banks
+  // 4. Build 60 Five-Item Practice Banks
   const sections = [];
   for (let i = 0; i < items.length; i += 5) {
     const bankNum = Math.floor(i / 5) + 1;

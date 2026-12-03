@@ -2280,8 +2280,8 @@ function buildAlloCommandContext(deps) {
             text: _alloS2T("cmd_context.ui.adjust_font_size_dyslexia_friendly_fonts", "Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.")
           }, {
             helpKey: 'fab_toggle',
-            title: t('fab.reading_tools') || 'Reading Tools',
-            text: _alloS2T("cmd_context.ui.open_the_reading_tools_button_for", "Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.")
+            title: t('student_tools.title') || 'Student tools',
+            text: _alloS2T("cmd_context.ui.open_the_reading_tools_button_for", "Open the **Student tools** button for Reading aids (Reading Ruler, Page Magnifier, Bionic Reading, Paragraph spotlight, Visual Supports), Focus Timer, and Dictation.")
           }, {
             helpKey: 'socratic_toggle',
             title: t('socratic.title') || 'Study Helper',

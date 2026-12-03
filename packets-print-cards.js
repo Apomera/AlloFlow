@@ -107,7 +107,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: {
       code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr',
@@ -150,6 +150,34 @@
       directionsText: 'Ou\u00e7a ou leia com aten\u00e7\u00e3o e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.',
       familyNoteHeading: 'Nota para a fam\u00edlia',
       familyNote: 'Pratiquem juntos em casa lendo ou dizendo as palavras em voz alta. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.'
+    },
+    so: {
+      code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr',
+      directionsHeading: 'Tilmaamaha (Soomaali)',
+      directionsText: 'Si taxaddar leh u dhagayso ama u akhri oo ka jawaab su\u2019aal kasta. Waqti qaado oo dib u eeg shaqadaada.',
+      familyNoteHeading: 'Qoraal loogu talagalay qoyska',
+      familyNote: 'Guriga ku wada tababarta idinkoo kor u akhrinaya erayada. Ilmahaagu waqti wuu qaadan karaa.'
+    },
+    ht: {
+      code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr',
+      directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)',
+      directionsText: 'Koute oswa li ak atansyon epi reponn chak kesyon. Ou ka pran tan ou epi verifye travay ou.',
+      familyNoteHeading: 'N\u00f2t pou fanmi an',
+      familyNote: 'Pratike ansanm lakay ou l\u00e8 w ap li oswa di mo yo awotvwa. Pitit ou a ka travay nan ritm pa li.'
+    },
+    sw: {
+      code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr',
+      directionsHeading: 'Maelekezo (Kiswahili)',
+      directionsText: 'Sikiliza au soma kwa makini kisha ujibu kila swali. Unaweza kuchukua muda wako na kukagua kazi yako.',
+      familyNoteHeading: 'Ujumbe kwa familia',
+      familyNote: 'Fanyeni mazoezi pamoja nyumbani kwa kusoma au kutamka maneno kwa sauti. Mtoto wako anaweza kufanya kwa kasi yake.'
+    },
+    fa: {
+      code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl',
+      directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)',
+      directionsText: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.',
+      familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
+      familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u062e\u0648\u0627\u0646\u062f\u0646 \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0646\u06cc\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u067e\u06cc\u0634 \u0628\u0631\u0648\u062f.'
     }
   };
   function wsNormalizeForm(value) {
@@ -1406,7 +1434,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : ''
+        bilingualLang: wsNormalizeBilingualLang(bi)
       };
     } catch (_) {
       return empty;

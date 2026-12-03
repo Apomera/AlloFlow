@@ -387,7 +387,7 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
   it('polishes view_lesson_plan_module.js with scoped a11y CSS, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_lesson_plan_module.js');
     const ast = auditModuleAst('view_lesson_plan_module.js');
-    expect(ast.reactBtnTotal).toBe(24);
+    expect(ast.reactBtnTotal).toBe(25);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

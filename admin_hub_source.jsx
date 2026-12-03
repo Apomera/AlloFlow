@@ -358,6 +358,11 @@ function _ensureAdminHubA11yCss() {
   style.textContent = [
     '[data-admin-hub="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-admin-hub="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-admin-hub="true"] :focus-visible, [data-admin-hub="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-admin-hub="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
+    '[data-admin-hub="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is([data-hub-id], [data-help-key="adminhub_backup_section"], .bg-slate-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; background-image: none !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+    '[data-admin-hub="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, h3, p, span, strong, label):not(.bg-indigo-700):not(.bg-indigo-700 *) { color: var(--allo-rt-fg, #0f172a) !important; }',
+    '[data-admin-hub="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
     '@media (forced-colors: active) {',
     '  [data-admin-hub="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
     '  [data-admin-hub="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -407,6 +412,83 @@ function AdminHubPanel(props) {
   const [toolQuery, setToolQuery] = React.useState('');
   const toolQueryComposingRef = React.useRef(false);
   const [backupCountTick, setBackupCountTick] = React.useState(0);
+  const mountedRef = React.useRef(true);
+  const bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  let bionicOn = false;
+  try { bionicOn = !!bionicHookRef.current(); } catch (_) { bionicOn = false; }
+  const bt = (s) => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isAhGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopAhSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const handleAhClose = React.useCallback(() => {
+    stopAhSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  }, [stopAhSpeech]);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isAhGlobalMuted()) stopAhSpeech(); };
+    const onSpeechState = (ev) => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      mountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      stopAhSpeech();
+    };
+  }, [stopAhSpeech]);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -423,7 +505,7 @@ function AdminHubPanel(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -465,11 +547,13 @@ function AdminHubPanel(props) {
     const first = getFocusable()[0];
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        stopAhSpeech();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -595,6 +679,51 @@ function AdminHubPanel(props) {
     try { return _adminHubCollectBackup().keyCount; } catch (_) { return 0; }
   }, [backupCountTick]);
 
+  const openAhReadingSettings = (event) => {
+    const opts = { opener: event && event.currentTarget ? event.currentTarget : null, container: dialogRef.current, t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  };
+  const toggleAhSpeech = () => {
+    if (speakingRef.current || isSpeaking) { stopAhSpeech(); return; }
+    if (isAhGlobalMuted()) return;
+    // Privacy-safe static UI guidance only — never read Drive folder URLs, tokens, or backup storage contents.
+    const toolTitles = visibleTools.map((tool) => tool.title).join(', ');
+    const text = [
+      tt('adminhub.title', 'Leadership Hub') + '.',
+      tt('adminhub.subtitle', 'Tools for principals, coaches, and student-services leaders') + '.',
+      toolTitles ? ('Available tools: ' + toolTitles + '.') : '',
+      tt('adminhub.covenant', 'How this suite handles information: analysis tools use aggregate counts or de-identified codes. Everything you enter stays in your signed-in profile on this device and is never uploaded, protected by your device sign-in rather than by separate encryption. Connecting a district portal adds shared, authenticated records staff can see and acknowledge. Apply your district’s retention rules, and keep a backup so a lost device is not a lost year. Human review stays in control—never an automated verdict about a teacher or student.'),
+    ].filter(Boolean).join(' ').trim();
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenAhReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   const backdropDownRef = React.useRef(false);
   return (
     <div
@@ -602,18 +731,24 @@ function AdminHubPanel(props) {
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
-      onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
-      onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) handleAhClose(); }}
     >
-      <div ref={dialogRef} tabIndex={-1} data-help-key="adminhub_panel" className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '90vh' }} role="dialog" aria-modal="true" aria-labelledby="adminhub-title" aria-describedby="adminhub-subtitle" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <div>
+      <div ref={dialogRef} tabIndex={-1} data-help-key="adminhub_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '90vh' }} role="dialog" aria-modal="true" aria-labelledby="adminhub-title" aria-describedby="adminhub-subtitle" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="min-w-0">
             <h2 id="adminhub-title" className="text-xl font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🏛️</span> {tt('adminhub.title', 'Leadership Hub')}</h2>
-            <p id="adminhub-subtitle" className="text-sm text-slate-600 mt-1">{tt('adminhub.subtitle', 'Tools for principals, coaches, and student-services leaders')}</p>
+            <p id="adminhub-subtitle" className="text-sm text-slate-600 mt-1">{bt(tt('adminhub.subtitle', 'Tools for principals, coaches, and student-services leaders'))}</p>
           </div>
-          <button type="button" onClick={onClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none text-xl" aria-label={tt('adminhub.close_aria', 'Close Leadership Hub')}>✕</button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {canOpenAhReadingSettings && (
+              <button type="button" data-admin-hub-reading-settings="true" data-help-key="adminhub_reading_settings" aria-haspopup="dialog" onClick={openAhReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none">Aa</button>
+            )}
+            <button type="button" data-admin-hub-listen="true" data-help-key="adminhub_listen" aria-pressed={isSpeaking} onClick={toggleAhSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none ' + (isSpeaking ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
+            <button type="button" onClick={handleAhClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none text-xl" aria-label={tt('adminhub.close_aria', 'Close Leadership Hub')}>✕</button>
+          </div>
         </div>
-        <div className="mb-4 flex flex-col gap-2" data-testid="adminhub-filter-bar">
+        <div className="mb-4 flex flex-col gap-2" data-testid="adminhub-filter-bar" data-help-key="adminhub_filter_bar">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tt('adminhub.filter_categories', 'Filter leadership tools by focus area')}>
             {TOOL_CATEGORIES.map((cat) => {
               const active = toolCategory === cat.id;
@@ -633,6 +768,7 @@ function AdminHubPanel(props) {
           <div className="flex items-center gap-2">
             <input
               type="search"
+              data-help-key="adminhub_search"
               value={toolQuery}
               aria-label={tt('adminhub.search_tools', 'Filter leadership tools by name or description')}
               placeholder={tt('adminhub.search_tools_ph', 'Find a leadership tool…')}
@@ -697,7 +833,7 @@ function AdminHubPanel(props) {
               <span className="text-3xl mt-1" aria-hidden="true">{tool.icon}</span>
               <span className="block">
                 <span className={'block font-bold ' + tool.titleCls}>{tool.title}</span>
-                <span className={'block text-xs mt-1 ' + tool.descCls}>{tool.desc}</span>
+                <span className={'block text-xs mt-1 ' + tool.descCls}>{bt(tool.desc)}</span>
                 {isMaineCase && typeof window.__alloOpenMaineSldPractice !== 'function' && <span className="block text-xs font-semibold mt-2">{tt('adminhub.opens_in_new_tab', 'Opens in a new tab ↗')}</span>}
               </span>
             </Card>;
@@ -718,7 +854,7 @@ function AdminHubPanel(props) {
                     : tt('adminhub.backup_count_none', 'No local hub data yet')}
                 </span>
               </div>
-              <p className="text-xs text-slate-600 mt-0.5">{tt('adminhub.backup_desc', 'Everything above lives only in this browser. Download one file with all of it, and restore on a new device or after a wipe.')}</p>
+              <p className="text-xs text-slate-600 mt-0.5">{bt(tt('adminhub.backup_desc', 'Everything above lives only in this browser. Download one file with all of it, and restore on a new device or after a wipe.'))}</p>
             </div>
             <div className="flex gap-2 shrink-0">
               <button type="button" data-help-key="adminhub_backup_export"
@@ -849,7 +985,7 @@ function AdminHubPanel(props) {
               so the covenant now says that instead of pretending otherwise.
               The one honest caveat kept: AlloFlow adds no encryption of its
               own; it inherits the device's. */}
-          {tt('adminhub.covenant', 'How this suite handles information: analysis tools use aggregate counts or de-identified codes. Everything you enter stays in your signed-in profile on this device and is never uploaded, protected by your device sign-in rather than by separate encryption. Connecting a district portal adds shared, authenticated records staff can see and acknowledge. Apply your district’s retention rules, and keep a backup so a lost device is not a lost year. Human review stays in control—never an automated verdict about a teacher or student.')}
+          {bt(tt('adminhub.covenant', 'How this suite handles information: analysis tools use aggregate counts or de-identified codes. Everything you enter stays in your signed-in profile on this device and is never uploaded, protected by your device sign-in rather than by separate encryption. Connecting a district portal adds shared, authenticated records staff can see and acknowledge. Apply your district’s retention rules, and keep a backup so a lost device is not a lost year. Human review stays in control—never an automated verdict about a teacher or student.'))}
         </p>
         {/* The written manual for this suite (2026-08-17): per-tool first
             sessions, the integrity boundaries, and a year-rhythm. Absolute URL
@@ -861,7 +997,7 @@ function AdminHubPanel(props) {
             /* The accessible name says where it goes: a link that silently
                opens a new tab disorients screen-reader and magnifier users. */
             aria-label={tt('adminhub.guide_link_aria', 'Leader’s guide: how to use these tools (opens in a new tab)')}
-            className="font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900">
+            className="inline-flex min-h-11 items-center font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900">
             {tt('adminhub.guide_link', 'Leader’s guide: how to use these tools')}
             {/* Non-breaking space binds the arrow to the last word: on a phone
                 it otherwise wrapped alone onto its own line (caught by a

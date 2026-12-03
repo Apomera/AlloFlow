@@ -62,7 +62,7 @@
     '@media print{.bi-bar{display:none!important}}',
   ].join('\n');
 
-  // Six curated static home-language packs (zero live translation, zero AI, zero network).
+  // Ten curated static home-language packs matching L1 phonology coverage (zero live translation, zero AI, zero network).
   var LANGUAGES = {
     es: {
       code: 'es',
@@ -484,9 +484,289 @@
         start_timer: '\u5f00\u59cb\u8ba1\u65f6',
       },
     },
+    so: {
+      code: 'so',
+      name: 'Somali',
+      nativeName: 'Soomaali',
+      dir: 'ltr',
+      strings: {
+        toggle_label: 'Luqadda guriga',
+        english_only: 'Ingiriisi keliya',
+        directions_heading: 'Tilmaamaha (Soomaali)',
+        intro: 'Si taxaddar leh u dhagayso ama u akhri oo ka jawaab su\u2019aal kasta. Waqti qaado oo mar kale isku day haddii loo baahdo.',
+        learner_label: 'Magacaaga ama magaca sirta ah',
+        start: 'Bilow',
+        continue: 'Sii wad',
+        next: 'Xiga',
+        finish: 'Arag natiijooyinkayga',
+        save_work: 'Kaydi shaqadayda',
+        try_again: 'Waa ku dhowdahay. Mar kale fiiri ama dhagayso oo isku day.',
+        correct: 'Haa! Taasi waa sax.',
+        missed: 'Waa tan jawaabtu.',
+        done_title: 'Waad dhammaysay!',
+        done_last_step: 'Tallaabada u dambaysa: u kaydi shaqadaada macallinkaaga.',
+        station_next: 'Diyaar u ah ardayga xiga',
+        hint_heading: 'Tilmaan iyo tusaale tallaabo-tallaabo ah',
+        stretch_button: 'Isku day tartan dheeraad ah',
+        glossary_heading: 'Caawimaadda erayada',
+        family_note_heading: 'Qoraal loogu talagalay qoyska',
+        family_note: 'Faylkan wuxuu shaqeeyaa internet la\u2019aan, koonto la\u2019aan, iyo AI la\u2019aan. Ilmahaagu waqti wuu qaadan karaa wuuna isticmaali karaa qalabka akhriska (Aa). Marka la dhammeeyo, taabo "Kaydi shaqadayda" ama tus macallinka koodhka QR ee xiran.',
+        offline_badge: 'Internet la\u2019aan \u00b7 Koonto la\u2019aan \u00b7 AI la\u2019aan',
+        check: 'Hubi',
+        skip: 'Ka bood',
+        reading_tools: 'Qalabka akhriska',
+        start_over: 'Dib u bilow',
+        back: 'Dib u noqo',
+        clear: 'Tirtir',
+        reset: 'Dib u deji',
+        show_hint: 'Tus tilmaan',
+        done: 'Dhammaad',
+        close: 'Xir',
+        show_teacher: 'Tus macallinka',
+        tools_size: 'Cabbirka qoraalka',
+        tools_colors: 'Midabbada',
+        tools_spacing: 'Kala fogaanshaha',
+        tools_font: 'Nooca far-qorista',
+        tools_focus: 'Diiradda akhriska',
+        tools_lens: 'Muraayadda weyneynta',
+        tools_speed: 'Xawaaraha codka',
+        tools_motion: 'Dhaqdhaqaaqa',
+        tools_normal: 'Caadi',
+        tools_larger: 'Ka weyn',
+        tools_largest: 'Ugu weyn',
+        tools_high_contrast: 'Kala duwanaansho sare',
+        tools_soft: 'Jilicsan',
+        tools_dark: 'Madow',
+        tools_wider: 'Ka ballaaran',
+        tools_off: 'Dansan',
+        tools_on: 'Shidan',
+        tools_ruler: 'Mastaradda akhriska',
+        tools_slower: 'Ka gaabis ah',
+        tools_faster: 'Ka dheereeya',
+        about_file: 'Ku saabsan faylkan',
+        keep_results: 'Hay natiijooyinkayga',
+        switch_pathway: 'Beddel habka',
+        print: 'Daabac',
+        undo: 'Ka noqo',
+        hide_hint: 'Qari tilmaanta',
+        speak_sentence: 'Akhri jumladda',
+        backspace: 'Tirtir kii u dambeeyay',
+        start_timer: 'Bilow saacadda',
+      },
+    },
+    ht: {
+      code: 'ht',
+      name: 'Haitian Creole',
+      nativeName: 'Krey\u00f2l Ayisyen',
+      dir: 'ltr',
+      strings: {
+        toggle_label: 'Lang lakay',
+        english_only: 'Angl\u00e8 s\u00e8lman',
+        directions_heading: 'Enstriksyon (Krey\u00f2l Ayisyen)',
+        intro: 'Koute oswa li ak atansyon epi reponn chak kesyon. Ou ka pran tan ou epi eseye ank\u00f2.',
+        learner_label: 'Non ou oswa non k\u00f2d ou',
+        start: 'K\u00f2manse',
+        continue: 'Kontinye',
+        next: 'Suivan',
+        finish: 'W\u00e8 rezilta mwen yo',
+        save_work: 'Anrejistre travay mwen',
+        try_again: 'Pr\u00e8ske. Verifye oswa koute ank\u00f2 epi eseye yon l\u00f2t fwa.',
+        correct: 'Wi! Sa k\u00f2r\u00e8k.',
+        missed: 'Men repons lan.',
+        done_title: 'Ou fini!',
+        done_last_step: 'D\u00e8nye etap: anrejistre travay ou pou pwofes\u00e8 ou.',
+        station_next: 'Pare pou pwochen el\u00e8v la',
+        hint_heading: 'Endis ak egzanp etap pa etap',
+        stretch_button: 'Eseye yon defi anplis',
+        glossary_heading: '\u00c8d pou mo yo',
+        family_note_heading: 'N\u00f2t pou fanmi an',
+        family_note: 'Fichye sa a mache n\u00e8t san ent\u00e8n\u00e8t, san kont, epi san ent\u00e8lijans atifisy\u00e8l. Pitit ou a ka pran tan li epi s\u00e8vi ak zouti lekti yo (Aa). L\u00e8 li fini, peze "Anrejistre travay mwen" oswa montre pwofes\u00e8 a k\u00f2d QR sele a.',
+        offline_badge: 'San ent\u00e8n\u00e8t \u00b7 San kont \u00b7 San AI',
+        check: 'Verifye',
+        skip: 'Sote',
+        reading_tools: 'Zouti lekti',
+        start_over: 'Rek\u00f2manse',
+        back: 'Retounen',
+        clear: 'Efase',
+        reset: 'Reyinisyalize',
+        show_hint: 'Montre endis',
+        done: 'Fini',
+        close: 'F\u00e8men',
+        show_teacher: 'Montre pwofes\u00e8 a',
+        tools_size: 'Gwos\u00e8 t\u00e8ks',
+        tools_colors: 'Koul\u00e8',
+        tools_spacing: 'Espasman',
+        tools_font: 'Polis ekriti',
+        tools_focus: 'Konsantrasyon lekti',
+        tools_lens: 'Loup',
+        tools_speed: 'Vit\u00e8s vwa a',
+        tools_motion: 'Mouvman',
+        tools_normal: 'N\u00f2mal',
+        tools_larger: 'Pi gwo',
+        tools_largest: 'Tr\u00e8 gwo',
+        tools_high_contrast: 'Gwo kontras',
+        tools_soft: 'Dous',
+        tools_dark: 'Nwa',
+        tools_wider: 'Pi laj',
+        tools_off: 'F\u00e8men',
+        tools_on: 'Louvri',
+        tools_ruler: 'R\u00e8g lekti',
+        tools_slower: 'Pi dousman',
+        tools_faster: 'Pi vit',
+        about_file: 'Kons\u00e8nan fichye sa a',
+        keep_results: 'Kenbe rezilta mwen yo',
+        switch_pathway: 'Chanje opsyon',
+        print: 'Enprime',
+        undo: 'Anile',
+        hide_hint: 'Kache endis la',
+        speak_sentence: 'Li fraz la',
+        backspace: 'Efase d\u00e8nye a',
+        start_timer: 'K\u00f2manse rev\u00e8y la',
+      },
+    },
+    sw: {
+      code: 'sw',
+      name: 'Swahili',
+      nativeName: 'Kiswahili',
+      dir: 'ltr',
+      strings: {
+        toggle_label: 'Lugha ya nyumbani',
+        english_only: 'Kiingereza pekee',
+        directions_heading: 'Maelekezo (Kiswahili)',
+        intro: 'Sikiliza au soma kwa makini kisha ujibu kila swali. Unaweza kuchukua muda wako na kujaribu tena.',
+        learner_label: 'Jina lako au jina la msimbo',
+        start: 'Anza',
+        continue: 'Endelea',
+        next: 'Inayofuata',
+        finish: 'Angalia matokeo yangu',
+        save_work: 'Hifadhi kazi yangu',
+        try_again: 'Karibu sana. Angalia au sikiliza tena kisha jaribu mara nyingine.',
+        correct: 'Ndiyo! Hilo ni sahihi.',
+        missed: 'Hili ndilo jibu.',
+        done_title: 'Umemaliza!',
+        done_last_step: 'Hatua ya mwisho: hifadhi kazi yako kwa mwalimu wako.',
+        station_next: 'Tayari kwa mwanafunzi anayefuata',
+        hint_heading: 'Dokezo na mfano hatua kwa hatua',
+        stretch_button: 'Jaribu changamoto ya ziada',
+        glossary_heading: 'Msaada wa maneno',
+        family_note_heading: 'Ujumbe kwa familia',
+        family_note: 'Faili hii inafanya kazi bila intaneti, bila akaunti, na bila akili bandia. Mtoto wako anaweza kufanya kwa kasi yake na kutumia zana za kusoma (Aa). Akimaliza, bonyeza "Hifadhi kazi yangu" au mwonyeshe mwalimu msimbo wa QR uliofungwa.',
+        offline_badge: 'Bila intaneti \u00b7 Bila akaunti \u00b7 Bila AI',
+        check: 'Kagua',
+        skip: 'Ruka',
+        reading_tools: 'Zana za kusoma',
+        start_over: 'Anza upya',
+        back: 'Rudi nyuma',
+        clear: 'Futa',
+        reset: 'Weka upya',
+        show_hint: 'Onyesha dokezo',
+        done: 'Imekamilika',
+        close: 'Funga',
+        show_teacher: 'Mwonyeshe mwalimu',
+        tools_size: 'Ukubwa wa maandishi',
+        tools_colors: 'Rangi',
+        tools_spacing: 'Nafasi',
+        tools_font: 'Aina ya herufi',
+        tools_focus: 'Umakini wa kusoma',
+        tools_lens: 'Kikuza maandishi',
+        tools_speed: 'Kasi ya sauti',
+        tools_motion: 'Mwendo',
+        tools_normal: 'Kawaida',
+        tools_larger: 'Kubwa zaidi',
+        tools_largest: 'Kubwa sana',
+        tools_high_contrast: 'Tofauti kubwa ya rangi',
+        tools_soft: 'Laini',
+        tools_dark: 'Giza',
+        tools_wider: 'Pana zaidi',
+        tools_off: 'Imezimwa',
+        tools_on: 'Imewashwa',
+        tools_ruler: 'Rula ya kusoma',
+        tools_slower: 'Polepole zaidi',
+        tools_faster: 'Haraka zaidi',
+        about_file: 'Kuhusu faili hii',
+        keep_results: 'Hifadhi matokeo yangu',
+        switch_pathway: 'Badili chaguo',
+        print: 'Chapisha',
+        undo: 'Tendua',
+        hide_hint: 'Ficha dokezo',
+        speak_sentence: 'Soma sentensi',
+        backspace: 'Futa la mwisho',
+        start_timer: 'Anzisha kipima muda',
+      },
+    },
+    fa: {
+      code: 'fa',
+      name: 'Farsi / Dari',
+      nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc',
+      dir: 'rtl',
+      strings: {
+        toggle_label: '\u0632\u0628\u0627\u0646 \u062e\u0627\u0646\u0647',
+        english_only: '\u0641\u0642\u0637 \u0627\u0646\u06af\u0644\u06cc\u0633\u06cc',
+        directions_heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)',
+        intro: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u062f\u0648\u0628\u0627\u0631\u0647 \u062a\u0644\u0627\u0634 \u06a9\u0646\u06cc\u062f.',
+        learner_label: '\u0646\u0627\u0645 \u06cc\u0627 \u06a9\u062f \u0634\u0645\u0627',
+        start: '\u0634\u0631\u0648\u0639',
+        continue: '\u0627\u062f\u0627\u0645\u0647',
+        next: '\u0628\u0639\u062f\u06cc',
+        finish: '\u062f\u06cc\u062f\u0646 \u0646\u062a\u0627\u06cc\u062c \u0645\u0646',
+        save_work: '\u0630\u062e\u06cc\u0631\u0647 \u06a9\u0627\u0631 \u0645\u0646',
+        try_again: '\u0646\u0632\u062f\u06cc\u06a9 \u0628\u0648\u062f. \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u0631\u0631\u0633\u06cc \u06cc\u0627 \u06af\u0648\u0634 \u06a9\u0646\u06cc\u062f \u0648 \u062f\u0648\u0628\u0627\u0631\u0647 \u0627\u0645\u062a\u062d\u0627\u0646 \u06a9\u0646\u06cc\u062f.',
+        correct: '\u0628\u0644\u0647! \u062f\u0631\u0633\u062a \u0627\u0633\u062a.',
+        missed: '\u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u062f\u0631\u0633\u062a \u0627\u0633\u062a.',
+        done_title: '\u062a\u0645\u0627\u0645 \u0634\u062f!',
+        done_last_step: '\u0645\u0631\u062d\u0644\u0647 \u0622\u062e\u0631: \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0627\u06cc \u0645\u0639\u0644\u0645 \u0630\u062e\u06cc\u0631\u0647 \u06a9\u0646\u06cc\u062f.',
+        station_next: '\u0622\u0645\u0627\u062f\u0647 \u0628\u0631\u0627\u06cc \u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632 \u0628\u0639\u062f\u06cc',
+        hint_heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u0648 \u0645\u062b\u0627\u0644 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645',
+        stretch_button: '\u0627\u0645\u062a\u062d\u0627\u0646 \u0686\u0627\u0644\u0634 \u0627\u0636\u0627\u0641\u06cc',
+        glossary_heading: '\u06a9\u0645\u06a9 \u0628\u0631\u0627\u06cc \u0648\u0627\u0698\u0647\u200c\u0647\u0627',
+        family_note_heading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647',
+        family_note: '\u0627\u06cc\u0646 \u0641\u0627\u06cc\u0644 \u06a9\u0627\u0645\u0644\u0627\u064b \u0628\u062f\u0648\u0646 \u0627\u06cc\u0646\u062a\u0631\u0646\u062a\u060c \u0628\u062f\u0648\u0646 \u062d\u0633\u0627\u0628 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0648 \u0628\u062f\u0648\u0646 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u06a9\u0627\u0631 \u0645\u06cc\u200c\u06a9\u0646\u062f. \u0641\u0631\u0632\u0646\u062f \u0634\u0645\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u062f \u0648 \u0627\u0632 \u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646 (Aa) \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u062f. \u062f\u0631 \u067e\u0627\u06cc\u0627\u0646\u060c \u062f\u06a9\u0645\u0647 \u00ab\u0630\u062e\u06cc\u0631\u0647 \u06a9\u0627\u0631 \u0645\u0646\u00bb \u0631\u0627 \u0628\u0632\u0646\u06cc\u062f \u06cc\u0627 \u06a9\u062f QR \u0645\u0647\u0631\u0648\u0645\u0648\u0645 \u0631\u0627 \u0628\u0647 \u0645\u0639\u0644\u0645 \u0646\u0634\u0627\u0646 \u062f\u0647\u06cc\u062f.',
+        offline_badge: '\u0628\u062f\u0648\u0646 \u0627\u06cc\u0646\u062a\u0631\u0646\u062a \u00b7 \u0628\u062f\u0648\u0646 \u062d\u0633\u0627\u0628 \u00b7 \u0628\u062f\u0648\u0646 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc',
+        check: '\u0628\u0631\u0631\u0633\u06cc',
+        skip: '\u0631\u062f \u06a9\u0631\u062f\u0646',
+        reading_tools: '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646',
+        start_over: '\u0634\u0631\u0648\u0639 \u062f\u0648\u0628\u0627\u0631\u0647',
+        back: '\u0628\u0627\u0632\u06af\u0634\u062a',
+        clear: '\u067e\u0627\u06a9 \u06a9\u0631\u062f\u0646',
+        reset: '\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc',
+        show_hint: '\u0646\u0645\u0627\u06cc\u0634 \u0631\u0627\u0647\u0646\u0645\u0627',
+        done: '\u0627\u0646\u062c\u0627\u0645 \u0634\u062f',
+        close: '\u0628\u0633\u062a\u0646',
+        show_teacher: '\u0646\u0634\u0627\u0646 \u062f\u0627\u062f\u0646 \u0628\u0647 \u0645\u0639\u0644\u0645',
+        tools_size: '\u0627\u0646\u062f\u0627\u0632\u0647 \u0645\u062a\u0646',
+        tools_colors: '\u0631\u0646\u06af\u200c\u0647\u0627',
+        tools_spacing: '\u0641\u0627\u0635\u0644\u0647\u200c\u06af\u0630\u0627\u0631\u06cc',
+        tools_font: '\u0642\u0644\u0645 \u0646\u0648\u0634\u062a\u0647',
+        tools_focus: '\u062a\u0645\u0631\u06a9\u0632 \u062e\u0648\u0627\u0646\u062f\u0646',
+        tools_lens: '\u0630\u0631\u0647\u200c\u0628\u06cc\u0646',
+        tools_speed: '\u0633\u0631\u0639\u062a \u0635\u062f\u0627',
+        tools_motion: '\u062d\u0631\u06a9\u062a',
+        tools_normal: '\u0639\u0627\u062f\u06cc',
+        tools_larger: '\u0628\u0632\u0631\u06af\u200c\u062a\u0631',
+        tools_largest: '\u062e\u06cc\u0644\u06cc \u0628\u0632\u0631\u06af',
+        tools_high_contrast: '\u06a9\u0646\u062a\u0631\u0627\u0633\u062a \u0628\u0627\u0644\u0627',
+        tools_soft: '\u0645\u0644\u0627\u06cc\u0645',
+        tools_dark: '\u062a\u06cc\u0631\u0647',
+        tools_wider: '\u067e\u0647\u0646\u200c\u062a\u0631',
+        tools_off: '\u062e\u0627\u0645\u0648\u0634',
+        tools_on: '\u0631\u0648\u0634\u0646',
+        tools_ruler: '\u062e\u0637\u200c\u06a9\u0634 \u062e\u0648\u0627\u0646\u062f\u0646',
+        tools_slower: '\u0622\u0647\u0633\u062a\u0647\u200c\u062a\u0631',
+        tools_faster: '\u0633\u0631\u06cc\u0639\u200c\u062a\u0631',
+        about_file: '\u062f\u0631\u0628\u0627\u0631\u0647 \u0627\u06cc\u0646 \u0641\u0627\u06cc\u0644',
+        keep_results: '\u0646\u06af\u0647 \u062f\u0627\u0634\u062a\u0646 \u0646\u062a\u0627\u06cc\u062c \u0645\u0646',
+        switch_pathway: '\u062a\u063a\u06cc\u06cc\u0631 \u0645\u0633\u06cc\u0631',
+        print: '\u0686\u0627\u067e',
+        undo: '\u0628\u0627\u0632\u06af\u0634\u062a \u062d\u0631\u06a9\u062a',
+        hide_hint: '\u067e\u0646\u0647\u0627\u0646 \u06a9\u0631\u062f\u0646 \u0631\u0627\u0647\u0646\u0645\u0627',
+        speak_sentence: '\u062e\u0648\u0627\u0646\u062f\u0646 \u062c\u0645\u0644\u0647',
+        backspace: '\u067e\u0627\u06a9 \u06a9\u0631\u062f\u0646 \u0622\u062e\u0631\u06cc',
+        start_timer: '\u0634\u0631\u0648\u0639 \u0632\u0645\u0627\u0646\u200c\u0633\u0646\u062c',
+      },
+    },
   };
 
-  var SUPPORTED_LANGUAGES = ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+  var SUPPORTED_LANGUAGES = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
 
   function cleanText(val, maxLen) {
     var s = val == null ? '' : String(val);
@@ -985,6 +1265,109 @@
     return { node: label, input: input, isEnabled: function () { return !!input.checked; } };
   }
 
+  function listLanguages() {
+    return SUPPORTED_LANGUAGES.map(function (c) { return LANGUAGES[c]; }).filter(Boolean);
+  }
+
+  function renderBilingualPreview(doc, hostEl, selectedCodes) {
+    if (!doc || !hostEl) return null;
+    var codes = normalizeHomeLanguages(selectedCodes || []);
+    var isPillList = !!(hostEl.classList && hostEl.classList.contains('pill-list'));
+    var box = null;
+    if (!isPillList && typeof hostEl.querySelector === 'function') {
+      box = hostEl.querySelector('[data-bi-preview="1"]');
+    }
+    if (!box && isPillList) {
+      var next = hostEl.nextElementSibling;
+      if (next && typeof next.getAttribute === 'function' && next.getAttribute('data-bi-preview') === '1') box = next;
+    }
+    if (!box) {
+      box = doc.createElement('div');
+      box.className = 'bi-preview';
+      box.setAttribute('data-bi-preview', '1');
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Preview of home-language directions');
+      if (isPillList && hostEl.parentNode) {
+        hostEl.parentNode.insertBefore(box, hostEl.nextSibling);
+      } else {
+        hostEl.appendChild(box);
+      }
+    }
+    box.textContent = '';
+    if (!codes.length) {
+      box.hidden = true;
+      return box;
+    }
+    box.hidden = false;
+    var bar = doc.createElement('div');
+    bar.className = 'bi-preview-bar';
+    var head = doc.createElement('p');
+    head.className = 'bi-preview-head';
+    head.textContent = 'Offline directions students will see';
+    bar.appendChild(head);
+    var copyTextParts = [];
+    codes.forEach(function (code) {
+      var p = LANGUAGES[code];
+      if (!p || !p.strings) return;
+      var lines = [];
+      if (p.strings.directions_heading) lines.push(p.strings.directions_heading);
+      if (p.strings.intro) lines.push(p.strings.intro);
+      if (p.strings.family_note) lines.push(p.strings.family_note);
+      if (lines.length) copyTextParts.push(lines.join('\n'));
+    });
+    if (copyTextParts.length) {
+      var copyBtn = doc.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
+      copyBtn.setAttribute('data-copy-bi-note', '1');
+      copyBtn.textContent = 'Copy family note';
+      var payload = copyTextParts.join('\n\n');
+      copyBtn.addEventListener('click', function () {
+        var done = function () {
+          copyBtn.textContent = 'Copied';
+          var win = doc.defaultView || root;
+          if (win && typeof win.setTimeout === 'function') {
+            win.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
+          }
+        };
+        var nav = (doc.defaultView && doc.defaultView.navigator) || (root && root.navigator);
+        if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+          nav.clipboard.writeText(payload).then(done, function () {});
+        }
+      });
+      bar.appendChild(copyBtn);
+    }
+    box.appendChild(bar);
+    codes.forEach(function (code) {
+      var pack = LANGUAGES[code];
+      if (!pack || !pack.strings) return;
+      var item = doc.createElement('div');
+      item.className = 'bi-preview-item';
+      item.setAttribute('lang', pack.code);
+      item.setAttribute('dir', pack.dir || 'ltr');
+      item.setAttribute('data-bi-preview-lang', pack.code);
+      var titleRow = doc.createElement('div');
+      titleRow.className = 'bi-preview-title';
+      var strong = doc.createElement('strong');
+      strong.textContent = pack.strings.directions_heading || (pack.name + ' (' + pack.nativeName + ')');
+      titleRow.appendChild(strong);
+      if (pack.dir === 'rtl') {
+        var badge = doc.createElement('span');
+        badge.className = 'bi-preview-rtl';
+        badge.setAttribute('dir', 'ltr');
+        badge.textContent = 'RTL';
+        titleRow.appendChild(badge);
+      }
+      item.appendChild(titleRow);
+      var body = doc.createElement('p');
+      body.className = 'bi-preview-copy';
+      body.textContent = pack.strings.intro || '';
+      item.appendChild(body);
+      box.appendChild(item);
+    });
+    return box;
+  }
+
   function createBilingualPickerControl(doc, options) {
     var o = options || {};
     var initial = normalizeHomeLanguages(o.selected || []);
@@ -994,11 +1377,13 @@
     legend.textContent = cleanText(o.legend || 'Optional home-language bridge (curated offline directions)', 140);
     fieldset.appendChild(legend);
     var inputs = {};
-    var notify = function () {
-      if (typeof o.onChange === 'function') o.onChange(getSelected());
-    };
     var getSelected = function () {
       return SUPPORTED_LANGUAGES.filter(function (c) { return inputs[c] && inputs[c].checked; });
+    };
+    var notify = function () {
+      var chosen = getSelected();
+      renderBilingualPreview(doc, fieldset, chosen);
+      if (typeof o.onChange === 'function') o.onChange(chosen);
     };
     SUPPORTED_LANGUAGES.forEach(function (code) {
       var pack = LANGUAGES[code];
@@ -1014,7 +1399,15 @@
       lbl.appendChild(doc.createTextNode(' ' + pack.name + ' (' + pack.nativeName + ')'));
       fieldset.appendChild(lbl);
     });
-    return { node: fieldset, getSelected: getSelected };
+    renderBilingualPreview(doc, fieldset, initial);
+    var sync = function (codes) {
+      var chosen = normalizeHomeLanguages(codes || []);
+      SUPPORTED_LANGUAGES.forEach(function (c) {
+        if (inputs[c]) inputs[c].checked = chosen.indexOf(c) >= 0;
+      });
+      renderBilingualPreview(doc, fieldset, chosen);
+    };
+    return { node: fieldset, getSelected: getSelected, sync: sync };
   }
 
   var api = {
@@ -1024,12 +1417,14 @@
     BILINGUAL_CSS: BILINGUAL_CSS,
     SUPPORTED_LANGUAGES: SUPPORTED_LANGUAGES,
     LANGUAGES: LANGUAGES,
+    listLanguages: listLanguages,
     maskStudentLabel: maskStudentLabel,
     normalizeStationConfig: normalizeStationConfig,
     normalizeHomeLanguages: normalizeHomeLanguages,
     sanitizeGlossary: sanitizeGlossary,
     bilingualBundle: bilingualBundle,
     takeHomeBilingual: takeHomeBilingual,
+    renderBilingualPreview: renderBilingualPreview,
     createStationConfigControl: createStationConfigControl,
     createBilingualPickerControl: createBilingualPickerControl,
   };

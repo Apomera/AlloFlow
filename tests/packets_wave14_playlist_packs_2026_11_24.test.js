@@ -256,7 +256,8 @@ describe('Wave 5A — Multi-Activity Unit Playlists ("Arc Builder") Runtime & Se
   });
 
   it('builds and verifies all 4 curated Starter Unit Arcs with verifyPacket closed verdict and validates 2-5 stage bounds', async () => {
-    expect(PL.STARTER_ARCS).toHaveLength(4);
+    // 2026-12-02 Wave 70: expanded from 4 to 7 starter arcs (added Early Elem, STEM Engineering, Transition Independence).
+    expect(PL.STARTER_ARCS).toHaveLength(7);
     for (const arc of PL.STARTER_ARCS) {
       const made = PL.buildPlaylistPacket({ loader: TH, builders: ALL_BUILDERS, arcId: arc.id, stationBilingual: SB });
       await expectClosedVerified(made.html);
@@ -424,7 +425,8 @@ describe('Wave 5A — Remixable OER Starter Packet Library (packets_starter_pack
 
     // Verify filterPacks deterministically
     expect(SP.filterPacks({ subject: 'STEM' }).every((p) => p.subject === 'STEM')).toBe(true);
-    expect(SP.filterPacks({ features: ['Switch-Accessible'] }).map((p) => p.id)).toEqual(['oer_aac_core_16']);
+    // 2026-12-02 Wave 84: Switch-Accessible expanded from 1 to 11 packs (AAC, SEL & Life Skills).
+    expect(SP.filterPacks({ features: ['Switch-Accessible'] }).map((p) => p.id)).toContain('oer_aac_core_16');
     expect(SP.filterPacks({ features: ['Bilingual Family Kit'] }).length).toBeGreaterThanOrEqual(4);
     expect(SP.filterPacks({ query: 'fractions' }).some((p) => p.id === 'oer_manip_fractions_g45')).toBe(true);
 

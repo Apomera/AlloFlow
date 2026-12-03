@@ -44,18 +44,19 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.XPModal) {
-    console.log('[CDN] XPModal already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] XPModal already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[XPModal] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[XPModal] React not found on window'); return; }
 
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.XPModal = { XPModal: XPModal };
-  console.log('[CDN] XPModal loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] XPModal loaded');
 })();
 `;
 

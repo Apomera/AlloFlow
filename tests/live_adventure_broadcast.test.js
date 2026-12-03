@@ -54,6 +54,33 @@ describe('live Adventure presentation payload', () => {
     expect(payload.activeAdventureScene.options.map(option => option.action)).toEqual(['Cross it', 'Find another route']);
     expect(original.currentScene.options[0].audio).toContain('data:audio');
   });
+
+  it('strips hidden choiceDesign, choiceAudit, and spiraledConcept keys so students never receive spoilers over Firestore', () => {
+    const build = loadPayloadBuilder();
+    const original = {
+      currentScene: {
+        text: 'The council debates the canal.',
+        options: ['Retain riparian shade', 'Widen unshaded canal'],
+        choiceDesign: [
+          { text: 'Retain riparian shade', tier: 'optimal', readingAnchor: '¶33', rationale: 'SECRET_KEY_RATIONALE' },
+          { text: 'Widen unshaded canal', tier: 'misconception', readingAnchor: '¶33', rationale: 'SECRET_TRAP', misconceptionTag: 'SECRET_MISCONCEPTION' }
+        ],
+        choiceAudit: { hasKey: true, shuffled: true },
+        spiraledConcept: 'SECRET_SPIRAL_CONCEPT'
+      },
+      level: 1,
+      turnCount: 2
+    };
+    const payload = build(original, { inputMode: 'choice' }, 500, 490);
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain('choiceDesign');
+    expect(serialized).not.toContain('SECRET_KEY_RATIONALE');
+    expect(serialized).not.toContain('SECRET_MISCONCEPTION');
+    expect(serialized).not.toContain('choiceAudit');
+    expect(serialized).not.toContain('SECRET_SPIRAL_CONCEPT');
+    // Teacher's local state stays intact for private Teacher Key preview
+    expect(original.currentScene.choiceDesign).toHaveLength(2);
+  });
 });
 
 describe('live Adventure delivery wiring', () => {

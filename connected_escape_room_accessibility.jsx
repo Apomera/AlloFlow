@@ -21,7 +21,11 @@ export function useRoomDialog(dialogRef, closeRef) {
       }
     };
     isolate();
-    const observer = new MutationObserver(isolate); observer.observe(document.body, { childList: true, subtree: true });
+    const observer = new MutationObserver(records => {
+      if (records.every(r => dialog && (dialog === r.target || dialog.contains(r.target)))) return;
+      isolate();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
     const focusable = () => [...dialog.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex]')].filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[inert]') && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && ![...dialog.querySelectorAll('details:not([open])')].some(d => d.contains(el) && el !== d.querySelector('summary')));
     dialog.querySelector('button')?.focus();
     const key = event => {

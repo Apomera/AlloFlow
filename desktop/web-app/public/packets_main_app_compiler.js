@@ -9,7 +9,7 @@
   var CHECK_CAPABLE = { quiz: true, cloze: true, concept_sort: true, timeline: true };
 
   var UNSAFE_KEYS = { __proto__: true, constructor: true, prototype: true };
-  var STRIP_KEY_RE = /^(?:system_?prompt|ai_?prompt|prompt_?template|user_?prompt|llm_?.*|model(?:_?name|_?id)?|api_?key|secret_?key|auth_?token|access_?token|bearer|firebase.*|firestore.*|webhook.*|endpoint|mailbox_?url|ai_?config|ai_?settings|ai_?grader|ai_?feedback|ai_?rubric|generation_?config|temperature|top_?p|max_?tokens|gemini.*|openai.*|claude.*|anthropic.*|provider|email|user_?email|teacher_?email|student_?email)$/i;
+  var STRIP_KEY_RE = /^(?:system_?prompt|ai_?prompt|imagen_?prompt|prompt_?template|user_?prompt|llm_?.*|model(?:_?name|_?id)?|api_?key|secret_?key|auth_?token|access_?token|bearer|firebase.*|firestore.*|webhook.*|endpoint|mailbox_?url|ai_?config|ai_?settings|ai_?grader|ai_?feedback|ai_?rubric|generation_?config|temperature|top_?p|max_?tokens|gemini.*|openai.*|claude.*|anthropic.*|provider|email|user_?email|teacher_?email|student_?email)$/i;
   var IMAGE_KEY_RE = /^(?:image|img|imageUrl|sceneImage|thumbnail|photo|picture|src|poster|iconUrl)$/i;
   var RASTER_IMG_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i;
   var URL_RE = /\b(?:https?|wss?|ftp):\/\/[^\s"'`<>)\]},;]+/gi;
@@ -89,8 +89,8 @@
       if (!trimmed) {
         return { ok: false, error: 'Paste or choose a JSON activity first.', artifact: null, stripReport: report };
       }
-      if (trimmed.length > 4 * 1024 * 1024) {
-        return { ok: false, error: 'This JSON input is larger than 4 MB.', artifact: null, stripReport: report };
+      if (trimmed.length > 16 * 1024 * 1024) {
+        return { ok: false, error: 'This JSON input is larger than 16 MB.', artifact: null, stripReport: report };
       }
       try {
         parsed = JSON.parse(trimmed, function (k, v) {
@@ -130,7 +130,7 @@
         if (seenObjs.indexOf(val) >= 0) return [];
         seenObjs.push(val);
         var arr = [];
-        for (var i = 0; i < val.length && i < 200; i++) {
+        for (var i = 0; i < val.length && i < 800; i++) {
           var item = walk(val[i], depth + 1, '');
           if (item !== undefined) arr.push(item);
         }
@@ -199,6 +199,264 @@
     return { ok: true, artifact: cleanObj, stripReport: report };
   }
 
+  function stripMarkdownInline(rawText) {
+    return String(rawText == null ? '' : rawText)
+      .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+      .replace(/__([^_\n]+)__/g, '$1')
+      .replace(/`([^`\n]+)`/g, '$1')
+      .replace(/^\s*[-*]\s+/gm, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  }
+
+  function splitMarkdownSections(rawMd, fallbackHeading) {
+    var text = String(rawMd == null ? '' : rawMd).replace(/\r\n?/g, '\n').trim();
+    if (!text) return [];
+    var lines = text.split('\n');
+    var sections = [];
+    var cur = null;
+    function pushCur() {
+      if (!cur) return;
+      var body = cur.paras.join('\n').trim();
+      if (body || cur.bullets.length) {
+        sections.push({
+          heading: str(cur.heading || fallbackHeading || ('Section ' + (sections.length + 1)), 100),
+          summary: str(body, 600),
+          bullets: cur.bullets.slice(0, 6),
+        });
+      }
+    }
+    for (var i = 0; i < lines.length && sections.length < 8; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var hm = /^#{1,4}\s+(.+)$/.exec(line);
+      if (hm) {
+        pushCur();
+        cur = { heading: stripMarkdownInline(hm[1]), paras: [], bullets: [] };
+        continue;
+      }
+      if (!cur) cur = { heading: str(fallbackHeading || 'Reading Guide', 100), paras: [], bullets: [] };
+      if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+        var bText = stripMarkdownInline(line.replace(/^(?:[-*]|\d+\.)\s+/, ''));
+        if (bText) cur.bullets.push(str(bText, 200));
+      } else if (!/^\|[-:\s|]+\|$/.test(line)) {
+        var cleanLine = stripMarkdownInline(line.replace(/^\|/, '').replace(/\|$/, '').replace(/\s*\|\s*/g, ' — '));
+        if (cleanLine) cur.paras.push(cleanLine);
+      }
+    }
+    pushCur();
+    if (!sections.length && text) {
+      sections.push({
+        heading: str(fallbackHeading || 'Reading Guide', 100),
+        summary: str(stripMarkdownInline(text), 600),
+        bullets: [],
+      });
+    }
+    return sections.slice(0, 8);
+  }
+
+  function isTestPrepBank(obj) {
+    if (!isObj(obj) || !Array.isArray(obj.items) || !obj.items.length) return false;
+    if (Array.isArray(obj.categories)) return false;
+    for (var i = 0; i < obj.items.length && i < 12; i++) {
+      var it = obj.items[i];
+      if (isObj(it) && (it.prompt || it.question) && (Array.isArray(it.choices) || Array.isArray(it.options) || Number.isInteger(it.answerIndex))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isAlloPackBundle(obj) {
+    if (!isObj(obj) || !Array.isArray(obj.history) || !obj.history.length) return false;
+    if (isObj(obj.allopack) || typeof obj.sourceTopic === 'string') return true;
+    for (var i = 0; i < obj.history.length && i < 8; i++) {
+      var h = obj.history[i];
+      if (isObj(h) && typeof h.type === 'string' && h.data != null) return true;
+    }
+    return false;
+  }
+
+  function parseRubricChecklist(rubric) {
+    if (Array.isArray(rubric)) {
+      return rubric.map(function (c) {
+        return typeof c === 'string' ? str(stripMarkdownInline(c), 160) : (isObj(c) ? str(c.criterion || c.text || c.label, 160) : '');
+      }).filter(Boolean).slice(0, 6);
+    }
+    if (typeof rubric === 'string' && rubric.trim()) {
+      var rows = rubric.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      var out = [];
+      for (var i = 0; i < rows.length && out.length < 6; i++) {
+        if (/^\|[-:\s|]+\|$/.test(rows[i])) continue;
+        if (/^\|\s*Criteria\b/i.test(rows[i])) continue;
+        var cells = rows[i].replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return stripMarkdownInline(c); }).filter(Boolean);
+        if (cells.length >= 2) out.push(str(cells[0] + ': ' + cells[cells.length - 1], 160));
+        else if (cells.length === 1) out.push(str(cells[0], 160));
+      }
+      return out;
+    }
+    return [];
+  }
+
+  function extractPackEntry(entry, packTitle) {
+    if (!isObj(entry)) return null;
+    var rawType = str(entry.type || entry.kind, 40).toLowerCase();
+    var title = str(entry.title || packTitle || 'Offline Activity', 80);
+    var data = entry.data;
+    if (!rawType || rawType === 'image' || data == null) return null;
+
+    if (rawType === 'quiz' && isObj(data)) {
+      return Object.assign({ kind: 'quiz', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'math' && isObj(data) && Array.isArray(data.problems)) {
+      return { kind: 'quiz', title: str(data.title || title, 80), problems: data.problems };
+    }
+    if ((rawType === 'concept-sort' || rawType === 'concept_sort') && isObj(data)) {
+      return Object.assign({ kind: 'concept_sort', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'timeline' && isObj(data)) {
+      return Object.assign({ kind: 'timeline', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'cloze' && isObj(data)) {
+      return Object.assign({ kind: 'cloze', title: str(data.title || title, 80) }, data);
+    }
+    if ((rawType === 'sentence-frames' || rawType === 'sentence_frames') && isObj(data)) {
+      return Object.assign({ kind: 'writing', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'dbq' && isObj(data)) {
+      return Object.assign({ kind: 'writing', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'applied-challenge' && isObj(data)) {
+      var briefParts = [];
+      if (isObj(data.brief)) {
+        if (typeof data.brief.context === 'string') briefParts.push(data.brief.context);
+        if (typeof data.brief.scenario === 'string') briefParts.push(data.brief.scenario);
+        if (typeof data.brief.summary === 'string') briefParts.push(data.brief.summary);
+        if (Array.isArray(data.brief.constraints)) briefParts.push('Constraints: ' + data.brief.constraints.map(function (c) { return str(c, 160); }).filter(Boolean).join('; '));
+      } else if (typeof data.brief === 'string') {
+        briefParts.push(data.brief);
+      }
+      var acFrames = [];
+      var acStarters = [];
+      if (isObj(data.supports)) {
+        if (Array.isArray(data.supports.sentenceFrames)) acFrames = data.supports.sentenceFrames;
+        if (Array.isArray(data.supports.sentenceStarters)) acStarters = data.supports.sentenceStarters;
+      }
+      return {
+        kind: 'writing',
+        title: str(data.title || title, 80),
+        prompt: str(data.instructions || data.prompt || title, 400),
+        passageTitle: briefParts.length ? 'Challenge Brief' : '',
+        passage: briefParts.join('\n\n'),
+        frames: acFrames,
+        starters: acStarters,
+        checklist: parseRubricChecklist(data.rubric || (isObj(data.supports) ? data.supports.checklist : null)),
+      };
+    }
+    if (rawType === 'anchor-chart' || rawType === 'anchor_chart') {
+      return isObj(data) ? Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data) : null;
+    }
+    if (rawType === 'glossary') {
+      var termList = Array.isArray(data) ? data : (isObj(data) && Array.isArray(data.terms) ? data.terms : []);
+      if (!termList.length) return null;
+      return { kind: 'anchor_chart', title: title, terms: termList };
+    }
+    if (rawType === 'faq') {
+      var faqList = Array.isArray(data) ? data : (isObj(data) && Array.isArray(data.faqs) ? data.faqs : []);
+      if (!faqList.length) return null;
+      return { kind: 'anchor_chart', title: title, faqs: faqList };
+    }
+    if (rawType === 'memory-aid' && isObj(data) && Array.isArray(data.cards)) {
+      return Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'outline' && isObj(data) && Array.isArray(data.branches)) {
+      return Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'note-taking' && isObj(data)) {
+      return Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'directions' && isObj(data)) {
+      return Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'lesson-plan' && isObj(data)) {
+      return Object.assign({ kind: 'anchor_chart', title: str(data.title || title, 80) }, data);
+    }
+    if (rawType === 'simplified') {
+      var md = typeof data === 'string' ? data : (isObj(data) ? str(data.text || data.markdown || data.body, 8000) : '');
+      if (!md) return null;
+      return { kind: 'anchor_chart', title: title, markdown: md };
+    }
+    if (isObj(data)) {
+      return Object.assign({ title: title }, data);
+    }
+    return null;
+  }
+
+  function buildTestPrepSlice(bank, domainId, maxItems) {
+    var wantDomain = str(domainId, 80);
+    var limit = Math.max(1, Math.min(30, Number(maxItems) || 20));
+    var rawItems = Array.isArray(bank.items) ? bank.items : [];
+    var filtered = rawItems.filter(function (it) {
+      if (!isObj(it)) return false;
+      if (!wantDomain || wantDomain === 'all') return true;
+      return str(it.domainId || it.unitId, 80) === wantDomain;
+    });
+    var chosen = filtered.slice(0, limit);
+    var domainLabel = '';
+    if (wantDomain && wantDomain !== 'all' && Array.isArray(bank.domains)) {
+      for (var i = 0; i < bank.domains.length; i++) {
+        var dom = bank.domains[i];
+        if (isObj(dom) && str(dom.id, 80) === wantDomain) {
+          domainLabel = str(dom.shortLabel || dom.label || dom.name || dom.title, 48);
+          break;
+        }
+      }
+    }
+    var baseTitle = str(bank.shortTitle || bank.title || 'Practice Question Bank', 60);
+    var sliceTitle = domainLabel ? str(baseTitle + ' — ' + domainLabel, 80) : baseTitle;
+    return {
+      kind: 'quiz',
+      title: sliceTitle,
+      questions: chosen.map(function (it, idx) {
+        var stem = str(it.prompt || it.question || it.stem, 400);
+        var stim = str(it.stimulus || it.passage || '', 300);
+        var prompt = stim && stem.indexOf(stim.slice(0, 40)) < 0 ? (stim + ' — ' + stem) : stem;
+        return {
+          id: str(it.id, 40) || ('tp-' + (idx + 1)),
+          question: prompt,
+          options: Array.isArray(it.choices) ? it.choices : (Array.isArray(it.options) ? it.options : []),
+          correctIndex: Number.isInteger(it.answerIndex) ? it.answerIndex
+            : (Number.isInteger(it.correctIndex) ? it.correctIndex : undefined),
+          answer: it.answer != null ? it.answer : it.expectedAnswer,
+          explanation: str(it.rationale || it.explanation || it.hint, 300) || undefined,
+        };
+      }),
+    };
+  }
+
+  function listTestPrepDomains(bank) {
+    var counts = Object.create(null);
+    var order = [];
+    (Array.isArray(bank.items) ? bank.items : []).forEach(function (it) {
+      if (!isObj(it)) return;
+      var did = str(it.domainId || it.unitId || 'general', 80);
+      if (!counts[did]) {
+        counts[did] = 0;
+        order.push(did);
+      }
+      counts[did]++;
+    });
+    var labels = Object.create(null);
+    (Array.isArray(bank.domains) ? bank.domains : []).forEach(function (dom) {
+      if (isObj(dom) && dom.id) {
+        labels[str(dom.id, 80)] = str(dom.label || dom.shortLabel || dom.name || dom.title || dom.id, 72);
+      }
+    });
+    return order.map(function (did) {
+      return { id: did, label: labels[did] || did, count: counts[did] || 0 };
+    });
+  }
+
   function unwrapPayload(obj) {
     if (!isObj(obj)) return {};
     var cur = obj;
@@ -217,22 +475,32 @@
     var hint = str(d.kind || d.activityKind || d.activity || d.type || d.view || d.activeView).toLowerCase();
 
     if (/adventure|branching|story|escape/.test(hint)) return 'adventure';
-    if (/anchor|chart|study_?guide|reference/.test(hint)) return 'anchor_chart';
+    if (/anchor|chart|study_?guide|reference|glossary|faq|memory[_-]?aid|outline|note[_-]?taking|simplified|directions|lesson[_-]?plan/.test(hint)) return 'anchor_chart';
     if (/timeline|sequence|chronolog/.test(hint)) return 'timeline';
-    if (/concept_?sort|sort|categor/.test(hint)) return 'concept_sort';
-    if (/writing|sentence_?frames?|dbq|essay|scaffold/.test(hint)) return 'writing';
-    if (/cloze|fill_?in|blanks?/.test(hint)) return 'cloze';
-    if (/quiz|assessment|questions|test/.test(hint)) return 'quiz';
+    if (/concept[_-]?sort|sort|categor/.test(hint)) return 'concept_sort';
+    if (/writing|sentence[_-]?frames?|dbq|essay|scaffold|applied[_-]?challenge/.test(hint)) return 'writing';
+    if (/cloze|fill[_-]?in|blanks?/.test(hint)) return 'cloze';
+    if (/quiz|assessment|questions|test|math/.test(hint)) return 'quiz';
 
     // Structural detection
     if (Array.isArray(d.scenes) || (isObj(d.scenes) && Object.keys(d.scenes).length > 0)) return 'adventure';
     if (Array.isArray(d.nodes) && (Array.isArray(d.areas) || d.exitNodeId || d.mission)) return 'adventure';
     if (Array.isArray(d.rooms) && d.rooms.length > 0) return 'adventure';
     if (Array.isArray(d.sections) && d.sections.length > 0) return 'anchor_chart';
+    if (Array.isArray(d.branches) && d.branches.length > 0) return 'anchor_chart';
+    if (Array.isArray(d.cards) && d.cards.length > 0 && !Array.isArray(d.categories)) return 'anchor_chart';
+    if (Array.isArray(d.cues) && d.cues.length > 0) return 'anchor_chart';
+    if (Array.isArray(d.terms) && d.terms.length > 0) return 'anchor_chart';
+    if (Array.isArray(d.faqs) && d.faqs.length > 0) return 'anchor_chart';
+    if (typeof d.markdown === 'string' && d.markdown.trim()) return 'anchor_chart';
     if (Array.isArray(d.events) && d.events.length > 0) return 'timeline';
     if (Array.isArray(d.categories) && (Array.isArray(d.cards) || Array.isArray(d.items))) return 'concept_sort';
+    if (isTestPrepBank(d)) return 'quiz';
+    if (Array.isArray(d.problems) && d.problems.length > 0) return 'quiz';
+    if (Array.isArray(d.items) && d.items.length >= 2 && isObj(d.items[0]) && (d.items[0].date || d.items[0].event)) return 'timeline';
     if (Array.isArray(d.documents) && d.documents.length > 0) return 'writing';
     if (Array.isArray(d.frames) || Array.isArray(d.sentenceFrames) || Array.isArray(d.starters) || typeof d.scaffoldParagraph === 'string') return 'writing';
+    if (Array.isArray(d.items) && d.items.length > 0 && isObj(d.items[0]) && typeof d.items[0].text === 'string' && !d.items[0].choices && !d.items[0].options) return 'writing';
     if (Array.isArray(d.blanks) && d.blanks.length > 0) return 'cloze';
     if (typeof (d.passage || d.text) === 'string' && (/\[\[[^\]]+\]\]|\{\{[^}]+\}\}|\[blank\]/i.test(d.passage || d.text) || (Array.isArray(d.glossary) && d.glossary.length > 0))) return 'cloze';
     if (Array.isArray(d.questions) && d.questions.length > 0) return 'quiz';
@@ -248,16 +516,43 @@
     if (isObj(d.title) && isObj(d.title.text) && typeof d.title.text.headline === 'string' && d.title.text.headline.trim()) {
       return str(d.title.text.headline, 80);
     }
-    return str(d.name || d.topic || d.headline || fallback || 'Offline Activity', 80);
+    return str(d.shortTitle || d.name || d.topic || d.sourceTopic || d.headline || fallback || 'Offline Activity', 80);
   }
 
   function normalizeQuiz(d, imagesOut) {
-    var rawQs = Array.isArray(d.questions) ? d.questions : [];
+    var rawQs = Array.isArray(d.questions) ? d.questions
+      : Array.isArray(d.items) ? d.items
+      : Array.isArray(d.problems) ? d.problems
+      : [];
     var items = [];
+    if (!rawQs.length && Array.isArray(d.terms) && d.terms.length >= 2) {
+      var cleanTerms = d.terms.filter(isObj).map(function (t) {
+        return { term: str(t.term || t.word, 80), def: str(t.def || t.definition || t.meaning, 260) };
+      }).filter(function (t) { return t.term && t.def; }).slice(0, 15);
+      for (var ti = 0; ti < cleanTerms.length; ti++) {
+        var opts = [cleanTerms[ti].term];
+        for (var tj = 0; tj < cleanTerms.length && opts.length < 4; tj++) {
+          var cand = cleanTerms[(ti + tj + 1) % cleanTerms.length].term;
+          if (opts.indexOf(cand) < 0) opts.push(cand);
+        }
+        opts.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+        items.push({
+          id: 'gl-' + (ti + 1),
+          word: 'Question ' + (ti + 1),
+          prompt: 'Which term matches this meaning: ' + cleanTerms[ti].def,
+          questionKind: 'mc',
+          choices: opts,
+          answer: cleanTerms[ti].term,
+        });
+      }
+      return items;
+    }
     for (var i = 0; i < rawQs.length && items.length < 30; i++) {
       var q = rawQs[i];
       if (!isObj(q)) continue;
-      var prompt = str(q.question || q.prompt || q.stem || q.text, 400);
+      var stem = str(q.question || q.prompt || q.stem || q.text, 400);
+      var stim = str(q.stimulus || '', 260);
+      var prompt = stim && stem && stem.indexOf(stim.slice(0, 32)) < 0 ? str(stim + ' — ' + stem, 400) : stem;
       if (!prompt) continue;
       var rawOpts = Array.isArray(q.options) ? q.options : Array.isArray(q.choices) ? q.choices : [];
       var choices = rawOpts.map(function (c) {
@@ -270,14 +565,16 @@
       var ans = '';
       if (qKind === 'mc') {
         var idx = Number.isInteger(q.correctIndex) ? q.correctIndex
+          : Number.isInteger(q.answerIndex) ? q.answerIndex
           : (typeof q.correctAnswer === 'number' && Number.isInteger(q.correctAnswer) ? q.correctAnswer : -1);
         if (idx >= 0 && idx < choices.length) ans = choices[idx];
         else if (typeof q.correctAnswer === 'string' && q.correctAnswer.trim()) ans = str(q.correctAnswer, 180);
         else if (typeof q.answer === 'string' && q.answer.trim()) ans = str(q.answer, 180);
+        else if (typeof q.expectedAnswer === 'string' && q.expectedAnswer.trim()) ans = str(q.expectedAnswer, 180);
         else ans = choices[0];
         if (ans === '?') continue;
       } else {
-        ans = str(q.answer != null ? q.answer : q.correctAnswer, 180);
+        ans = str(q.answer != null ? q.answer : (q.correctAnswer != null ? q.correctAnswer : q.expectedAnswer), 180);
         if (!ans || ans === '?') continue;
       }
 
@@ -285,6 +582,13 @@
         ? q.acceptableAnswers.map(function (a) { return str(a, 180); }).filter(Boolean).slice(0, 8)
         : [];
       if (ans && accept.indexOf(ans) < 0) accept.unshift(ans);
+
+      var stepHint = '';
+      if (Array.isArray(q.steps) && q.steps.length) {
+        stepHint = q.steps.map(function (st) {
+          return isObj(st) ? str(st.explanation || st.text, 120) : str(st, 120);
+        }).filter(Boolean).slice(0, 2).join(' ');
+      }
 
       var item = {
         id: str(q.id, 40) || ('qz-' + (items.length + 1)),
@@ -294,7 +598,7 @@
         choices: qKind === 'mc' ? choices : [],
         answer: ans,
         acceptableAnswers: qKind === 'short' ? accept : undefined,
-        hint: str(q.hint || q.explanation, 300) || undefined,
+        hint: str(q.hint || q.explanation || q.rationale || stepHint, 300) || undefined,
         imageNote: str(q.imageNote, 240) || undefined,
       };
       var imgUri = str(q.image || q.img || q.imageUrl);
@@ -473,6 +777,13 @@
       });
       evs.sort(function (a, b) { return a.sortKey - b.sortKey; });
       steps = evs.map(function (e, i) { return { id: 's' + (i + 1), label: e.label, text: e.text }; });
+    } else if (Array.isArray(d.items) && d.items.length >= 2 && isObj(d.items[0]) && (d.items[0].date || d.items[0].event)) {
+      steps = d.items.filter(isObj).slice(0, 10).map(function (it, i) {
+        var lbl = str(it.date || it.label || it.title || ('Event ' + (i + 1)), 60);
+        var txt = str(it.event || it.description || it.text || it.summary, 240);
+        if (!txt) return null;
+        return { id: 's' + (i + 1), label: lbl, text: txt };
+      }).filter(Boolean);
     } else if (Array.isArray(d.steps) && d.steps.length) {
       steps = d.steps.slice(0, 10).map(function (s, i) {
         if (typeof s === 'string') return { id: 's' + (i + 1), label: 'Step ' + (i + 1), text: str(s, 240) };
@@ -488,7 +799,7 @@
     return [{
       id: 'timeline-1',
       word: extractTitle(d, 'Timeline Sequence'),
-      prompt: str(d.prompt || d.instructions || (isObj(d.title) && isObj(d.title.text) ? d.title.text.text : '') || 'Put these events in chronological order from earliest to latest.', 300),
+      prompt: str(d.prompt || d.instructions || d.progressionLabel || (isObj(d.title) && isObj(d.title.text) ? d.title.text.text : '') || 'Put these events in chronological order from earliest to latest.', 300),
       hint: str(d.hint, 240) || 'Look for dates, causes, and what had to happen first.',
       steps: steps,
     }];
@@ -497,6 +808,7 @@
   function normalizeWriting(d) {
     var passageTitle = str(d.passageTitle || d.sourceTitle || '', 120);
     var passageParts = [];
+    if (typeof d.historicalContext === 'string' && d.historicalContext.trim()) passageParts.push(str(d.historicalContext, 1200));
     if (typeof d.passage === 'string' && d.passage.trim()) passageParts.push(str(d.passage, 2500));
     if (Array.isArray(d.documents) && d.documents.length) {
       if (!passageTitle) passageTitle = 'Source Documents (' + d.documents.length + ')';
@@ -510,13 +822,15 @@
     }
     var rawFrames = Array.isArray(d.frames) ? d.frames
       : Array.isArray(d.sentenceFrames) ? d.sentenceFrames
+      : (Array.isArray(d.items) && d.items.length && isObj(d.items[0]) && typeof d.items[0].text === 'string') ? d.items
       : typeof d.scaffoldParagraph === 'string' && d.scaffoldParagraph.trim() ? [d.scaffoldParagraph] : [];
     var frames = rawFrames.map(function (f) {
       return typeof f === 'string' ? str(f, 240) : (isObj(f) ? str(f.text || f.frame || f.template, 240) : '');
     }).filter(Boolean).slice(0, 6);
 
     var rawStarters = Array.isArray(d.starters) ? d.starters
-      : Array.isArray(d.sentenceStarters) ? d.sentenceStarters : [];
+      : Array.isArray(d.sentenceStarters) ? d.sentenceStarters
+      : (typeof d.thesisStarter === 'string' && d.thesisStarter.trim() ? [d.thesisStarter] : []);
     var starters = rawStarters.map(function (s) {
       return typeof s === 'string' ? str(s, 200) : (isObj(s) ? str(s.text || s.starter, 200) : '');
     }).filter(Boolean).slice(0, 6);
@@ -525,9 +839,9 @@
       .map(function (w) { return typeof w === 'string' ? str(w, 60) : (isObj(w) ? str(w.term || w.word, 60) : ''); })
       .filter(Boolean).slice(0, 16);
 
-    var checklist = (Array.isArray(d.checklist) ? d.checklist : Array.isArray(d.rubric) ? d.rubric : [])
-      .map(function (c) { return typeof c === 'string' ? str(c, 160) : (isObj(c) ? str(c.criterion || c.text || c.label, 160) : ''); })
-      .filter(Boolean).slice(0, 6);
+    var checklist = Array.isArray(d.checklist)
+      ? parseRubricChecklist(d.checklist)
+      : parseRubricChecklist(d.rubric);
 
     if (!frames.length) {
       frames = [
@@ -549,7 +863,7 @@
       ];
     }
 
-    var prompt = str(d.prompt || d.essentialQuestion || d.question || d.instructions || 'Use the evidence and supports below to write your response.', 400);
+    var prompt = str(d.prompt || d.synthesisPrompt || d.essentialQuestion || d.question || d.instructions || 'Use the evidence and supports below to write your response.', 400);
     return [{
       id: 'write-1',
       word: extractTitle(d, 'Tiered Writing Response'),
@@ -739,9 +1053,9 @@
     var title = extractTitle(d, 'Anchor Chart & Study Guide');
     var rawSections = Array.isArray(d.sections) ? d.sections : [];
     var sections = rawSections.filter(isObj).slice(0, 8).map(function (s, si) {
-      var heading = str(s.heading || s.title || s.name || ('Key Idea ' + (si + 1)), 100);
+      var heading = str(s.heading || s.title || s.label || s.name || ('Key Idea ' + (si + 1)), 100);
       var summary = str(s.summary || s.content || s.text || s.body, 600);
-      var rawBullets = Array.isArray(s.bullets) ? s.bullets : Array.isArray(s.points) ? s.points : Array.isArray(s.steps) ? s.steps : [];
+      var rawBullets = Array.isArray(s.bullets) ? s.bullets : Array.isArray(s.points) ? s.points : Array.isArray(s.steps) ? s.steps : Array.isArray(s.items) ? s.items : [];
       var bullets = rawBullets.map(function (b) { return typeof b === 'string' ? str(b, 200) : (isObj(b) ? str(b.text || b.label, 200) : ''); }).filter(Boolean).slice(0, 6);
       var example = str(s.example || s.workedExample, 300);
       var takeaway = str(s.takeaway || s.remember || s.rule, 240);
@@ -755,13 +1069,77 @@
         takeaway: takeaway,
       };
     }).filter(Boolean);
+
+    if (!sections.length && Array.isArray(d.branches) && d.branches.length) {
+      sections = d.branches.filter(isObj).slice(0, 8).map(function (br, bi) {
+        var bullets = (Array.isArray(br.items) ? br.items : []).map(function (it) { return str(typeof it === 'string' ? it : (isObj(it) ? it.text || it.label : ''), 200); }).filter(Boolean).slice(0, 6);
+        return bullets.length ? { id: 'sec-' + (bi + 1), heading: str(br.title || br.heading || ('Branch ' + (bi + 1)), 100), summary: '', bullets: bullets, example: '', takeaway: '' } : null;
+      }).filter(Boolean);
+    }
+    if (!sections.length && Array.isArray(d.cards) && d.cards.length) {
+      sections = d.cards.filter(isObj).slice(0, 8).map(function (cd, ci) {
+        var bullets = (Array.isArray(cd.essentialFacts) ? cd.essentialFacts : []).map(function (f) { return str(f, 200); }).filter(Boolean).slice(0, 6);
+        var ex = str(cd.aiExample || cd.example || cd.mnemonic, 300);
+        var tk = str(cd.mapping || cd.takeaway, 240);
+        if (!bullets.length && !ex && !tk) return null;
+        return { id: 'sec-' + (ci + 1), heading: str(cd.target || cd.title || ('Memory Aid ' + (ci + 1)), 100), summary: '', bullets: bullets, example: ex, takeaway: tk };
+      }).filter(Boolean);
+    }
+    if (!sections.length && Array.isArray(d.terms) && d.terms.length) {
+      sections = d.terms.filter(isObj).slice(0, 8).map(function (t, ti) {
+        var term = str(t.term || t.word, 100);
+        var def = str(t.def || t.definition || t.meaning, 400);
+        if (!term || !def) return null;
+        return { id: 'sec-' + (ti + 1), heading: term, summary: def, bullets: [], example: str(t.example, 240), takeaway: str(t.tier ? ('Vocabulary tier: ' + t.tier) : '', 120) };
+      }).filter(Boolean);
+    }
+    if (!sections.length && Array.isArray(d.faqs) && d.faqs.length) {
+      sections = d.faqs.filter(isObj).slice(0, 8).map(function (f, fi) {
+        var q = str(f.question || f.q, 140);
+        var a = str(f.answer || f.a, 500);
+        if (!q || !a) return null;
+        return { id: 'sec-' + (fi + 1), heading: q, summary: a, bullets: [], example: '', takeaway: '' };
+      }).filter(Boolean);
+    }
+    if (!sections.length && Array.isArray(d.cues) && d.cues.length) {
+      sections = d.cues.filter(isObj).slice(0, 8).map(function (c, ci) {
+        var h = str(c.text || c.cue || c.heading || ('Cue ' + (ci + 1)), 100);
+        var sum = str(c.guidance || c.notes || c.answer, 400);
+        if (!h && !sum) return null;
+        return { id: 'sec-' + (ci + 1), heading: h, summary: sum, bullets: [], example: '', takeaway: '' };
+      }).filter(Boolean);
+    }
+    if (!sections.length && typeof d.markdown === 'string' && d.markdown.trim()) {
+      sections = splitMarkdownSections(d.markdown, title).map(function (s, si) {
+        return { id: 'sec-' + (si + 1), heading: s.heading, summary: s.summary, bullets: s.bullets, example: '', takeaway: '' };
+      });
+    }
+    if (!sections.length && typeof d.body === 'string' && d.body.trim()) {
+      sections = splitMarkdownSections(d.body, title).map(function (s, si) {
+        return { id: 'sec-' + (si + 1), heading: s.heading, summary: s.summary, bullets: s.bullets, example: '', takeaway: '' };
+      });
+    }
+    if (!sections.length && (Array.isArray(d.objectives) || d.hook || d.directInstruction || d.guidedPractice)) {
+      var lp = [];
+      if (Array.isArray(d.objectives) && d.objectives.length) {
+        lp.push({ heading: 'Learning Goals', summary: '', bullets: d.objectives.map(function (o) { return str(o, 200); }).filter(Boolean).slice(0, 6) });
+      }
+      [['hook', 'Warm-Up'], ['directInstruction', 'Core Explanation'], ['guidedPractice', 'Guided Practice'], ['independentPractice', 'Independent Practice'], ['closure', 'Wrap-Up']].forEach(function (pair) {
+        var val = d[pair[0]];
+        var txt = typeof val === 'string' ? str(stripMarkdownInline(val), 500) : (isObj(val) ? str(val.summary || val.text || val.description, 500) : '');
+        if (txt) lp.push({ heading: pair[1], summary: txt, bullets: [] });
+      });
+      sections = lp.slice(0, 8).map(function (s, si) {
+        return { id: 'sec-' + (si + 1), heading: s.heading, summary: s.summary, bullets: s.bullets, example: '', takeaway: '' };
+      });
+    }
     if (!sections.length) return [];
 
     var rawChecks = Array.isArray(d.selfCheck) ? d.selfCheck : Array.isArray(d.questions) ? d.questions : [];
     var checks = rawChecks.filter(isObj).slice(0, 6).map(function (q, qi) {
       var prompt = str(q.prompt || q.question, 260);
       var opts = (Array.isArray(q.choices) ? q.choices : Array.isArray(q.options) ? q.options : []).map(function (c) { return str(c, 140); }).filter(Boolean).slice(0, 5);
-      var idx = Number.isInteger(q.correctIndex) ? q.correctIndex : -1;
+      var idx = Number.isInteger(q.correctIndex) ? q.correctIndex : (Number.isInteger(q.answerIndex) ? q.answerIndex : -1);
       var ans = idx >= 0 && idx < opts.length ? opts[idx] : str(q.answer || q.correctAnswer, 140);
       if (!prompt || !ans) return null;
       if (opts.length && opts.indexOf(ans) < 0) opts.push(ans);
@@ -788,7 +1166,7 @@
     return [{
       id: 'anchor-1',
       word: title,
-      essentialQuestion: str(d.essentialQuestion || d.subtitle || d.bigIdea || d.goal, 260),
+      essentialQuestion: str(d.essentialQuestion || d.main || d.instructions || d.subtitle || d.bigIdea || d.goal, 260),
       sections: sections,
       selfCheck: checks,
     }];
@@ -1576,6 +1954,77 @@
     },
   };
 
+  function compiledReadAloudWrapper(origRender, activityId) {
+    return function (item, ctx) {
+      var handle = origRender(item, ctx) || {};
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      return ctx.readAloud({
+        handle: handle,
+        btnClass: 'cmp-btn-sm',
+        toolsRow: '.cmp-tools',
+        rowClass: 'row cmp-tools',
+        anchorSelectors: ['.cmp-prompt', '.anc-eq', '.adv-bar'],
+        stopSelectors: '[data-adv-choice],[data-adv-back],[data-adv-restart]',
+        getText: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          if (activityId === 'branching_adventure' && root) {
+            var h = root.querySelector('.adv-title');
+            if (h) add(h.textContent);
+            Array.prototype.forEach.call(root.querySelectorAll('.adv-text, .adv-puzzle-prompt'), function (n) { add(n.textContent); });
+          } else if (activityId === 'anchor_study' && root) {
+            var eq = root.querySelector('.anc-eq');
+            if (eq) add(eq.textContent);
+            Array.prototype.forEach.call(root.querySelectorAll('.anc-card-title, .anc-summary, .anc-takeaway'), function (n) { add(n.textContent); });
+          } else if (activityId === 'compiled_cloze' && root) {
+            var pr = root.querySelector('.cmp-prompt');
+            if (pr) add(pr.textContent);
+            var box = root.querySelector('[data-ccl-passage]');
+            if (box) {
+              var bits = [];
+              Array.prototype.forEach.call(box.childNodes, function (n) {
+                if (n.nodeType === 1 && n.classList && n.classList.contains('cmp-cloze-ctrl')) bits.push('blank');
+                else bits.push(n.textContent || '');
+              });
+              add(bits.join(' '));
+            }
+          } else {
+            add(item && item.prompt);
+          }
+          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        getChoices: function () {
+          if (!root) return [];
+          var btns = Array.prototype.slice.call(root.querySelectorAll('.cmp-mc-btn, [data-adv-choice]'));
+          var labels = btns.map(function (b) { return String(b.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+          return labels.length ? [{ title: 'Choices', plain: true, items: labels }] : [];
+        },
+      });
+    };
+  }
+
+  function wrapCompiledAdapters(rawAdapters) {
+    var out = {};
+    Object.keys(rawAdapters || {}).forEach(function (id) {
+      var spec = rawAdapters[id];
+      if (!spec || typeof spec.render !== 'function') { out[id] = spec; return; }
+      var origRender = spec.render;
+      var wrapped = function (item, ctx) {
+        return compiledReadAloudWrapper(origRender, id)(item, ctx);
+      };
+      var src = '(' + compiledReadAloudWrapper.toString() + ')(' + origRender.toString() + ',' + JSON.stringify(id) + ')';
+      wrapped.toString = function () { return src; };
+      out[id] = Object.assign({}, spec, { render: wrapped });
+    });
+    return out;
+  }
+
+  var COMPILER_READ_ALOUD_CSS = '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}@media print{[data-read-aloud-btn]{display:none!important}}';
+
   // ---------------------------------------------------------------------------
   // Student Packet CSS (Light, Dark/HC [data-lt-colors], Forced Colors, Print Poster)
   // ---------------------------------------------------------------------------
@@ -1909,6 +2358,138 @@
         ],
       },
     },
+    {
+      id: 'sample_allopack',
+      name: 'Weather vs. Climate AlloPack Bundle',
+      kind: 'concept_sort',
+      summary: 'Multi-resource .allopack.json bundle containing a Concept Sort, Quiz, and Anchor Chart so you can pick any resource to compile.',
+      artifact: {
+        allopack: { format: 'alloflow-pack', schemaVersion: 1 },
+        sourceTopic: 'Weather vs. Climate',
+        history: [
+          {
+            type: 'concept-sort',
+            title: 'Weather or Climate Sort',
+            data: {
+              instructions: 'Sort each report into daily Weather or long-term Climate.',
+              categories: [
+                { id: 'weather', label: 'Weather (Short-Term)' },
+                { id: 'climate', label: 'Climate (Long-Term Pattern)' },
+              ],
+              items: [
+                { id: 'wc-1', content: 'A thunderstorm dropped 2 inches of rain this afternoon.', categoryId: 'weather' },
+                { id: 'wc-2', content: 'Phoenix averages over 300 sunny days each year.', categoryId: 'climate' },
+                { id: 'wc-3', content: 'Frost formed on the grass before sunrise today.', categoryId: 'weather' },
+                { id: 'wc-4', content: 'The Pacific Northwest has cool, wet winters across decades.', categoryId: 'climate' },
+              ],
+            },
+          },
+          {
+            type: 'quiz',
+            title: 'Weather vs. Climate Check',
+            data: {
+              title: 'Weather vs. Climate Check',
+              questions: [
+                {
+                  id: 'wcq1',
+                  question: 'Which statement describes climate rather than weather?',
+                  options: [
+                    'Wind gusts reached 25 mph at noon today.',
+                    'Winters in northern Minnesota average below freezing for thirty years.',
+                    'Light snow is falling outside right now.',
+                  ],
+                  correctIndex: 1,
+                  explanation: 'Climate describes long-term patterns measured over decades.',
+                },
+                {
+                  id: 'wcq2',
+                  question: 'What tool measures air temperature for a daily weather report?',
+                  options: ['Thermometer', 'Compass', 'Seismograph'],
+                  correctIndex: 0,
+                  explanation: 'A thermometer measures temperature.',
+                },
+              ],
+            },
+          },
+          {
+            type: 'anchor-chart',
+            title: 'Weather vs. Climate Reference',
+            data: {
+              title: 'Weather vs. Climate Reference',
+              sections: [
+                { label: 'Weather', bullets: ['Happens right now or over a few days.', 'Changes quickly from hour to hour.'] },
+                { label: 'Climate', bullets: ['Average pattern over 30 or more years.', 'Helps predict typical seasons in a region.'] },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      id: 'sample_test_prep',
+      name: 'Foundations Test Prep Item Bank',
+      kind: 'quiz',
+      summary: 'Multi-domain Test Prep question bank with domain picker, answerIndex keys, rationales, and stripped reference links.',
+      artifact: {
+        schemaVersion: 1,
+        id: 'sample-foundations-prep',
+        title: 'Foundations Practice Bank',
+        shortTitle: 'Foundations Practice',
+        officialBlueprintUrl: DEMO_PROTO + 'blueprint.example.org/foundations',
+        domains: [
+          { id: 'reading', label: 'Domain 1: Reading & Evidence', shortLabel: 'Reading' },
+          { id: 'math', label: 'Domain 2: Quantitative Reasoning', shortLabel: 'Math' },
+        ],
+        items: [
+          {
+            id: 'tp-r1',
+            type: 'single-choice',
+            domainId: 'reading',
+            prompt: 'Which revision corrects the comma splice: "The bell rang, students opened their notebooks."?',
+            choices: [
+              'The bell rang, and, students opened their notebooks.',
+              'The bell rang; students opened their notebooks.',
+              'The bell rang students opened their notebooks.',
+              'The bell rang: and students opened their notebooks.',
+            ],
+            answerIndex: 1,
+            rationale: 'A semicolon cleanly joins two closely related independent clauses.',
+          },
+          {
+            id: 'tp-r2',
+            type: 'single-choice',
+            domainId: 'reading',
+            prompt: 'In an argument essay, what makes a piece of evidence most relevant?',
+            choices: [
+              'It directly supports the specific claim being made.',
+              'It uses the longest quotation available.',
+              'It repeats the title of the passage.',
+              'It avoids mentioning any data or examples.',
+            ],
+            answerIndex: 0,
+            rationale: 'Relevant evidence connects logically to the writer claim.',
+          },
+          {
+            id: 'tp-m1',
+            type: 'single-choice',
+            domainId: 'math',
+            prompt: 'If 3x + 4 = 19, what is the value of x?',
+            choices: ['3', '5', '6', '15'],
+            answerIndex: 1,
+            rationale: 'Subtract 4 from both sides to get 3x = 15, then divide by 3 to get x = 5.',
+          },
+          {
+            id: 'tp-m2',
+            type: 'single-choice',
+            domainId: 'math',
+            prompt: 'A trail is 2.4 miles long. If a hiker walks 3/4 of the trail, how many miles did they walk?',
+            choices: ['1.2 miles', '1.6 miles', '1.8 miles', '2.0 miles'],
+            answerIndex: 2,
+            rationale: 'One quarter of 2.4 is 0.6, and three quarters is 3 x 0.6 = 1.8 miles.',
+          },
+        ],
+      },
+    },
   ];
 
   function samples() {
@@ -1997,19 +2578,14 @@
     return false;
   }
 
-  // ---------------------------------------------------------------------------
-  // Inspect / Dry-Run Compile (for live Step 2 Strip Report preview!)
-  // ---------------------------------------------------------------------------
-  function inspectArtifact(rawInput, forcedKind) {
-    var san = sanitizeArtifact(rawInput);
-    if (!san.ok) return { ok: false, error: san.error, stripReport: san.stripReport };
-    var d = unwrapPayload(san.artifact);
+  function inspectSingleObject(rawObj, forcedKind, stripReport) {
+    var d = unwrapPayload(rawObj);
     var kind = forcedKind && SUPPORTED_KINDS.indexOf(forcedKind) >= 0 ? forcedKind : detectActivityKind(d);
     if (!kind) {
       return {
         ok: false,
         error: 'Could not recognize the activity type. Include questions, blanks, categories+cards, events, frames/documents, scenes/nodes, or sections.',
-        stripReport: san.stripReport,
+        stripReport: stripReport,
       };
     }
     var title = extractTitle(d, 'Offline Activity');
@@ -2019,7 +2595,7 @@
         kind: kind,
         title: title,
         error: 'Replace every "?" placeholder answer or category from the reopened Check file before compiling.',
-        stripReport: san.stripReport,
+        stripReport: stripReport,
       };
     }
     var images = {};
@@ -2038,7 +2614,7 @@
         kind: kind,
         title: title,
         error: 'Detected ' + kind.replace(/_/g, ' ') + ', but no valid items could be compiled from the JSON.',
-        stripReport: san.stripReport,
+        stripReport: stripReport,
       };
     }
 
@@ -2057,9 +2633,145 @@
       items: items,
       images: images,
       unitCount: unitCount,
-      sanitized: san.artifact,
-      stripReport: san.stripReport,
+      sanitized: rawObj,
+      selectedArtifact: rawObj,
+      stripReport: stripReport,
     };
+  }
+
+  function inspectBundle(rawInput) {
+    var san = sanitizeArtifact(rawInput);
+    if (!san.ok) return { ok: false, isBundle: false, error: san.error, stripReport: san.stripReport };
+    var obj = san.artifact;
+    if (isAlloPackBundle(obj)) {
+      var packTitle = str(obj.sourceTopic || (isObj(obj.allopack) && obj.allopack.title) || obj.title || 'AlloPack Bundle', 80);
+      var resources = [];
+      for (var i = 0; i < obj.history.length; i++) {
+        var entry = obj.history[i];
+        var extracted = extractPackEntry(entry, packTitle);
+        if (!extracted) continue;
+        var res = inspectSingleObject(extracted, '', san.stripReport);
+        if (!res.ok) continue;
+        resources.push({
+          index: resources.length,
+          historyIndex: i,
+          sourceType: str(entry.type || res.kind, 40),
+          kind: res.kind,
+          title: res.title,
+          unitCount: res.unitCount,
+          checkCapable: res.checkCapable,
+          artifact: extracted,
+        });
+      }
+      return {
+        ok: resources.length > 0,
+        isBundle: true,
+        bundleKind: 'allopack',
+        packTitle: packTitle,
+        totalHistory: obj.history.length,
+        resources: resources,
+        error: resources.length ? '' : 'This AlloPack has no compilable text or activity resources.',
+        stripReport: san.stripReport,
+      };
+    }
+    if (isTestPrepBank(obj)) {
+      var bankTitle = str(obj.shortTitle || obj.title || 'Practice Question Bank', 80);
+      var domains = listTestPrepDomains(obj);
+      return {
+        ok: true,
+        isBundle: true,
+        bundleKind: 'test_prep',
+        packTitle: bankTitle,
+        totalItems: obj.items.length,
+        domains: domains,
+        stripReport: san.stripReport,
+      };
+    }
+    return { ok: true, isBundle: false, stripReport: san.stripReport };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Inspect / Dry-Run Compile (for live Step 2 Strip Report preview!)
+  // ---------------------------------------------------------------------------
+  function inspectArtifact(rawInput, forcedKind, opts) {
+    var san = sanitizeArtifact(rawInput);
+    if (!san.ok) return { ok: false, error: san.error, stripReport: san.stripReport };
+    var o = isObj(opts) ? opts : {};
+    var obj = san.artifact;
+
+    if (isAlloPackBundle(obj)) {
+      var packTitle = str(obj.sourceTopic || (isObj(obj.allopack) && obj.allopack.title) || obj.title || 'AlloPack Bundle', 80);
+      var resources = [];
+      for (var i = 0; i < obj.history.length; i++) {
+        var entry = obj.history[i];
+        var extracted = extractPackEntry(entry, packTitle);
+        if (!extracted) continue;
+        var probe = inspectSingleObject(extracted, '', san.stripReport);
+        if (!probe.ok) continue;
+        resources.push({
+          index: resources.length,
+          historyIndex: i,
+          sourceType: str(entry.type || probe.kind, 40),
+          kind: probe.kind,
+          title: probe.title,
+          unitCount: probe.unitCount,
+          checkCapable: probe.checkCapable,
+          artifact: extracted,
+        });
+      }
+      if (!resources.length) {
+        return {
+          ok: false,
+          error: 'This AlloPack bundle does not contain a compilable activity resource.',
+          stripReport: san.stripReport,
+        };
+      }
+      var selIdx = Number.isInteger(o.resourceIndex) && o.resourceIndex >= 0 && o.resourceIndex < resources.length ? o.resourceIndex : 0;
+      var chosenRes = resources[selIdx];
+      var out = inspectSingleObject(chosenRes.artifact, forcedKind, san.stripReport);
+      out.sanitized = obj;
+      out.selectedArtifact = chosenRes.artifact;
+      out.bundle = {
+        bundleKind: 'allopack',
+        packTitle: packTitle,
+        totalHistory: obj.history.length,
+        selectedIndex: selIdx,
+        resources: resources.map(function (r) {
+          return {
+            index: r.index,
+            historyIndex: r.historyIndex,
+            sourceType: r.sourceType,
+            kind: r.kind,
+            title: r.title,
+            unitCount: r.unitCount,
+            checkCapable: r.checkCapable,
+          };
+        }),
+      };
+      return out;
+    }
+
+    if (isTestPrepBank(obj)) {
+      var bankTitle = str(obj.shortTitle || obj.title || 'Practice Question Bank', 80);
+      var domains = listTestPrepDomains(obj);
+      var selDomain = str(o.domainId || 'all', 80) || 'all';
+      var maxItems = Math.max(1, Math.min(30, Number(o.maxItems) || 20));
+      var slice = buildTestPrepSlice(obj, selDomain, maxItems);
+      var tpOut = inspectSingleObject(slice, forcedKind, san.stripReport);
+      tpOut.sanitized = obj;
+      tpOut.selectedArtifact = slice;
+      tpOut.bundle = {
+        bundleKind: 'test_prep',
+        packTitle: bankTitle,
+        totalItems: obj.items.length,
+        selectedDomain: selDomain,
+        maxItems: maxItems,
+        domains: domains,
+      };
+      return tpOut;
+    }
+
+    return inspectSingleObject(obj, forcedKind, san.stripReport);
   }
 
   // ---------------------------------------------------------------------------
@@ -2071,7 +2783,11 @@
     if (!loader || typeof loader.buildHtml !== 'function') {
       throw new Error('compileActivityPacket needs loader (AlloWordSoundsTakeHome)');
     }
-    var inspected = inspectArtifact(o.artifact, o.kind);
+    var inspected = inspectArtifact(o.artifact, o.kind, {
+      resourceIndex: o.resourceIndex,
+      domainId: o.domainId,
+      maxItems: o.maxItems,
+    });
     if (!inspected.ok) {
       throw new Error(inspected.error || 'Could not compile this activity JSON.');
     }
@@ -2158,17 +2874,21 @@
         labels.done_practice = 'Study guide reviewed (not scored).';
       }
 
+      var readAloudOn = isProbe ? (o.readAloud === true || o.allowReadAloudInCheck === true) : (o.readAloud !== false);
+      var effAdapters = readAloudOn ? wrapCompiledAdapters(ADAPTERS) : ADAPTERS;
       var buildOpts = {
-        extraAdapters: isProbe ? undefined : ADAPTERS,
-        adapters: isProbe ? ADAPTERS : undefined,
+        extraAdapters: isProbe ? undefined : effAdapters,
+        adapters: isProbe ? effAdapters : undefined,
         core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
-        extraCss: EXTRA_CSS,
+        extraCss: EXTRA_CSS + (readAloudOn ? ('\n' + COMPILER_READ_ALOUD_CSS) : ''),
         labels: Object.keys(labels).length ? labels : undefined,
         teacherCode: teacherCode,
         stationMode: !!o.stationMode,
         qrPublicKey: qrKey,
         qrCrypto: o.qrCrypto,
         stationBilingual: o.stationBilingual,
+        readAloud: readAloudOn || undefined,
+        readAloudAccommodation: (isProbe && readAloudOn) || undefined,
       };
       if (homeLanguages) buildOpts.homeLanguages = homeLanguages;
       if (bilingualGlossary) buildOpts.bilingualGlossary = bilingualGlossary;
@@ -2191,7 +2911,7 @@
         htmlTags: inspected.stripReport.htmlTagsStripped,
       },
     };
-    if (!isProbe) compiledMeta.sourceArtifact = inspected.sanitized;
+    if (!isProbe) compiledMeta.sourceArtifact = inspected.selectedArtifact || inspected.sanitized;
 
     html = withManifest(html, {
       compiled: compiledMeta,
@@ -2312,6 +3032,7 @@
     sampleById: sampleById,
     sanitizeArtifact: sanitizeArtifact,
     detectActivityKind: detectActivityKind,
+    inspectBundle: inspectBundle,
     inspectArtifact: inspectArtifact,
     compileActivityPacket: compileActivityPacket,
     readCompiledPacket: readCompiledPacket,

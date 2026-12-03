@@ -156,6 +156,8 @@
       item.correctIndex = indexFor(item.options, item.correctAnswer, item.correctIndex);
       item.concept = text(item.conceptLabel || item.concept || item.standard || item.topic || item.skill || item.category || 'Question ' + (sourceIndex + 1));
       item.explanation = isAnswerKeyDisputed(item) ? '' : text(item.keyCheck && item.keyCheck.checkedKey != null && text(item.keyCheck.checkedKey) !== text(item.correctAnswer) ? item.explanation || item.feedback || item.rationale : item.factCheck || item.explanation || item.feedback || item.rationale);
+      item.hint = isAnswerKeyDisputed(item) ? '' : text(item.hint);
+      item.hintSteps = isAnswerKeyDisputed(item) || !Array.isArray(item.hintSteps) ? [] : item.hintSteps.map(text).filter(Boolean).slice(0, 3);
       item.imageUrl = text(item.imageUrl);
       item.imageAltText = text(item.imageAltText);
       item.optionImageUrls = Array.isArray(item.optionImageUrls) ? item.optionImageUrls : [];
@@ -200,17 +202,64 @@
     if (item.soloPartialCredit === false && score !== maximum) score = 0;
     return Object.assign({ complete: true, correct: score === maximum, gradable: true, status: score === maximum ? 'correct' : score > 0 ? 'partially-correct' : 'incorrect', score: score, maxScore: maximum }, parts || {});
   }
+  function validUnitSuffix(unit) {
+    if (!unit) return true;
+    return /^[a-zA-Z%°µμ$€£¥\u00B2\u00B3\u2103\u2109'"\u00C0-\u024F\u0370-\u03FF]/u.test(unit) && !/[=+()]/.test(unit);
+  }
   function parseNumeric(raw) {
     var value = text(raw).trim().slice(0, 500).replace(/,/g, '');
-    var fraction = value.match(/^([+-]?\d+)\s*\/\s*(\d+)(?:\s+(.+))?$/);
+    var fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)(?:\s+(.+))?$/);
     if (fraction) {
       var denom = Number(fraction[2]);
       if (denom === 0) return null;
+      var fracUnit = text(fraction[3]).trim();
+      if (!validUnitSuffix(fracUnit)) return null;
       var q = Number(fraction[1]) / denom;
-      return Number.isFinite(q) ? { value: q, unit: text(fraction[3]).trim() } : null;
+      return Number.isFinite(q) ? { value: q, unit: fracUnit } : null;
     }
     var decimal = value.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?:\s*(.*))?$/i);
-    return decimal && Number.isFinite(Number(decimal[1])) ? { value: Number(decimal[1]), unit: text(decimal[2]).trim() } : null;
+    if (!decimal || !Number.isFinite(Number(decimal[1]))) return null;
+    var decUnit = text(decimal[2]).trim();
+    if (!validUnitSuffix(decUnit)) return null;
+    return { value: Number(decimal[1]), unit: decUnit };
+  }
+  function soloClue(item) {
+    if (!item || typeof item !== 'object' || isAnswerKeyDisputed(item)) return [];
+    var stripTag = function(s) {
+      return text(s).replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '').replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '').trim();
+    };
+    var steps = [];
+    var authored = [item.hint].concat(Array.isArray(item.hintSteps) ? item.hintSteps : []).map(stripTag).filter(Boolean);
+    authored.forEach(function(step) { if (steps.indexOf(step) < 0) steps.push(step); });
+    if (item.type === 'mcq' && Array.isArray(item.options) && item.options.length >= 3 && Number.isInteger(item.correctIndex) && item.correctIndex >= 0 && item.correctIndex < item.options.length) {
+      var elim = item.options[(item.correctIndex + 1) % item.options.length];
+      if (elim) steps.push('Process of elimination: You can rule out "' + elim + '" — compare the remaining choices against your lesson evidence.');
+    } else if (item.type === 'multi-select') {
+      var expCount = correctMultiIndices(item).length;
+      if (expCount > 0) steps.push('Look for exactly ' + expCount + ' choice' + (expCount === 1 ? '' : 's') + ' supported by the lesson.');
+    } else if (item.type === 'numeric-response') {
+      steps.push(item.unit ? 'Check both your calculated value and the unit (' + text(item.unit) + ').' : 'Estimate the ballpark value first, then verify your calculation step by step.');
+    } else if (item.type === 'sequence-sense') {
+      steps.push('Check each neighboring pair of steps to see which step breaks the logical progression, then confirm the rule that orders them.');
+    } else if (item.type === 'relation-mismatch') {
+      steps.push('Identify the shared relationship connecting most pairs, then spot the one pair that breaks that rule.');
+    } else if (item.type === 'answer-evidence') {
+      steps.push('Pick the claim that matches the lesson first, then check which evidence statement directly supports that specific claim.');
+    } else if (!steps.length) {
+      steps.push('Focus on the concept "' + text(item.concept || 'this lesson') + '" and anchor your answer to a concrete detail from the source.');
+    }
+    return steps.slice(0, 3);
+  }
+  function useItem(base, quest, itemIndex) {
+    if (!base || typeof base.useItem !== 'function' || !quest || !Array.isArray(quest.inventory)) return error(quest, 'That item cannot be used right now.');
+    var itemObj = quest.inventory[Number(itemIndex)];
+    var outcome = base.useItem(quest, itemIndex);
+    if (outcome.error || !itemObj || !itemObj.effect || itemObj.effect.type !== 'clue') return outcome;
+    var activeItem = currentItem(quest);
+    var clues = soloClue(activeItem);
+    var clueDesc = clues.length ? clues[0] : 'Re-read the prompt carefully and match each detail to the lesson evidence.';
+    var nextEvent = Object.assign({}, outcome.quest.activeEvent, { description: clueDesc });
+    return Object.assign({}, outcome, { quest: Object.assign({}, outcome.quest, { activeEvent: nextEvent }) });
   }
   function unitNorm(value) { return norm(value).replace(/\./g, ''); }
   function grade(item, response) {
@@ -376,11 +425,18 @@
     var currentIndex = cursor;
     if (cursor >= quest.solo.bank.length) {
       var retryIndices = quest.solo.bank.map(function(entry, index) { var k = String(entry.sourceIndex); var attempt = hasOwn.call(attempts, k) ? attempts[k] : null; return attempt && attempt.lastCorrect === false ? index : -1; }).filter(function(index) { return index >= 0; });
+      if (!retryIndices.length) retryIndices = quest.solo.bank.map(function(entry, index) { var k = String(entry.sourceIndex); var attempt = hasOwn.call(attempts, k) ? attempts[k] : null; return attempt && attempt.selfReview === 'needs-practice' ? index : -1; }).filter(function(index) { return index >= 0; });
       if (!retryIndices.length) retryIndices = quest.solo.bank.map(function(_, index) { return index; });
       currentIndex = retryIndices[repeatCursor % retryIndices.length];
       repeatCursor += 1;
     }
-    var record = { sourceIndex: item.sourceIndex, type: item.type, roomId: room.id, roomKind: room.kind, turn: quest.turn, response: copy(action.response), status: evaluated.status, correct: evaluated.correct, gradable: evaluated.gradable, firstAttempt: firstAttempt, score: evaluated.score, maxScore: evaluated.maxScore, answerGuide: answerGuide(item), prompt: item.prompt, concept: item.concept, explanation: item.explanation, damage: damage, incoming: incoming, xp: evaluated.gradable ? party.xp - quest.party.xp : 0, selfReview: evaluated.selfReview || null, enemyDefeated: enemy.hp === 0, encounterRule: encounterRule, regrouped: regrouped };
+    var details = null;
+    if (item.type === 'multi-select') details = { selectedCorrect: evaluated.selectedCorrect, selectedWrong: evaluated.selectedWrong, expectedCount: correctMultiIndices(item).length };
+    else if (item.type === 'numeric-response') details = { valueCorrect: evaluated.valueCorrect, unitCorrect: evaluated.unitCorrect, hasUnit: !!(item.unit || (Array.isArray(item.acceptableUnits) && item.acceptableUnits.length)) };
+    else if (item.type === 'sequence-sense') details = { step1Correct: evaluated.step1Correct, step2Correct: evaluated.step2Correct, arrangeCorrect: evaluated.arrangeCorrect, step3Correct: evaluated.step3Correct };
+    else if (item.type === 'relation-mismatch') details = { step1Correct: evaluated.step1Correct, step2Correct: evaluated.step2Correct };
+    else if (item.type === 'answer-evidence') details = { answerCorrect: evaluated.answerCorrect, evidenceCorrect: evaluated.evidenceCorrect };
+    var record = { sourceIndex: item.sourceIndex, type: item.type, roomId: room.id, roomKind: room.kind, turn: quest.turn, response: copy(action.response), status: evaluated.status, correct: evaluated.correct, gradable: evaluated.gradable, firstAttempt: firstAttempt, score: evaluated.score, maxScore: evaluated.maxScore, details: details, answerGuide: answerGuide(item), prompt: item.prompt, concept: item.concept, explanation: item.explanation, damage: damage, incoming: incoming, xp: evaluated.gradable ? party.xp - quest.party.xp : 0, selfReview: evaluated.selfReview || null, enemyDefeated: enemy.hp === 0, encounterRule: encounterRule, regrouped: regrouped };
     var history = (Array.isArray(quest.solo.history) ? quest.solo.history : []).concat([record]);
     var solo = Object.assign({}, quest.solo, { cursor: cursor, currentIndex: currentIndex, repeatCursor: repeatCursor, attempts: attempts, history: history });
     var lastRound = Object.assign({}, next.lastRound, record, { correctAnswer: record.answerGuide, total: evaluated.gradable ? 1 : 0 });
@@ -420,5 +476,5 @@
     var breakdown = Object.keys(groups).map(function(key) { var entry = groups[key]; return Object.assign({}, entry, { accuracy: entry.total ? Math.round(100 * entry.correct / entry.total) : null, firstAttemptAccuracy: entry.total ? Math.round(100 * entry.firstCorrect / entry.total) : null }); });
     return Object.assign({}, summary, { outcome: quest && quest.phase === 'complete' ? 'victory' : quest && quest.phase === 'defeat' ? 'regroup' : 'in-progress', rounds: history.length, history: history, conceptBreakdown: breakdown, sigils: quest && Array.isArray(quest.sigils) ? quest.sigils : [], missedItems: summary.missedItems });
   }
-  return Object.freeze({ VERSION: 1, TYPES: TYPES, isAnswerKeyDisputed: isAnswerKeyDisputed, normalizeItems: normalizeItems, initialResponse: initialResponse, answerGuide: answerGuide, parseNumeric: parseNumeric, grade: grade, currentItem: currentItem, createSession: createSession, resolveTurn: resolveTurn, travel: travel, coverage: coverage, createDebrief: createDebrief });
+  return Object.freeze({ VERSION: 1, TYPES: TYPES, isAnswerKeyDisputed: isAnswerKeyDisputed, normalizeItems: normalizeItems, initialResponse: initialResponse, answerGuide: answerGuide, parseNumeric: parseNumeric, grade: grade, soloClue: soloClue, useItem: useItem, currentItem: currentItem, createSession: createSession, resolveTurn: resolveTurn, travel: travel, coverage: coverage, createDebrief: createDebrief });
 });

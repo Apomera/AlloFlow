@@ -7,32 +7,33 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 200,
-    "bankCount": 40,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-3d-u1": 40,
-      "ap-3d-u2": 40,
-      "ap-3d-u3": 40,
-      "ap-3d-u4": 40,
-      "ap-3d-u5": 40
+      "ap-3d-u1": 60,
+      "ap-3d-u2": 60,
+      "ap-3d-u3": 60,
+      "ap-3d-u4": 60,
+      "ap-3d-u5": 60
     },
     "topicCount": 25,
     "expectedTopicCount": 25,
-    "minItemsPerTopic": 8,
+    "minItemsPerTopic": 12,
     "chapterCount": 5,
     "sectionCount": 20,
     "knowledgeCheckCount": 20,
     "kcTiedOrLongerPercent": 0,
     "flashcardCount": 20,
     "workshopCount": 4,
-    "frameworkCheckCount": 25,
+    "frameworkCheckCount": 42,
     "artHistoryOverlapCount": 0,
+    "peerArtsOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -130,27 +131,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "a49e062a442e0c09fb7679d2978a32f0e7b47ff587bdc95e8e2d0e4e209db7ac",
-      "deploySha256": "a49e062a442e0c09fb7679d2978a32f0e7b47ff587bdc95e8e2d0e4e209db7ac"
+      "sourceSha256": "706d2574fb194fa7e4a6a4f41d9c7b0a109d6010e672cdfda82751854c4ae067",
+      "deploySha256": "706d2574fb194fa7e4a6a4f41d9c7b0a109d6010e672cdfda82751854c4ae067"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "bf5c20316c6242dbc2df74a8fd84893ac89ee860961b2e5566c8a5b7f3bd8243",
-      "deploySha256": "bf5c20316c6242dbc2df74a8fd84893ac89ee860961b2e5566c8a5b7f3bd8243"
+      "sourceSha256": "4b5ec224e832d09a1bd28fae7572a1605b08fe34a4bf2e7d54abc262530be145",
+      "deploySha256": "4b5ec224e832d09a1bd28fae7572a1605b08fe34a4bf2e7d54abc262530be145"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_3d_art_and_design_foundation_pilot.json",
-      "sha256": "a49e062a442e0c09fb7679d2978a32f0e7b47ff587bdc95e8e2d0e4e209db7ac",
-      "bytes": 821408
+      "sha256": "706d2574fb194fa7e4a6a4f41d9c7b0a109d6010e672cdfda82751854c4ae067",
+      "bytes": 1225091
     },
     "library": {
       "path": "test_prep/ap_3d_art_and_design_foundation_pilot_learning_library.json",
-      "sha256": "bf5c20316c6242dbc2df74a8fd84893ac89ee860961b2e5566c8a5b7f3bd8243",
-      "bytes": 452657
+      "sha256": "4b5ec224e832d09a1bd28fae7572a1605b08fe34a4bf2e7d54abc262530be145",
+      "bytes": 457472
     }
   }
 }

@@ -24,7 +24,7 @@ afterEach(()=>{if(root)act(()=>root.unmount());host?.remove();vi.unstubAllGlobal
 const flush=async()=>act(async()=>{for(let i=0;i<10;i++)await Promise.resolve();});
 function render(extra={}){props={...props,...extra};act(()=>root.render(React.createElement(M.KaraokeReaderOverlay,props)));}
 const find=text=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes(text));
-const recordButton=()=>find(props.isTeacher?'Record my voice':'Record this sentence')||find('Record my reading');
+const recordButton=()=>find(props.isTeacher?'Record my voice':'Practice this sentence')||find('Record my reading');
 const click=b=>{expect(b).toBeTruthy();act(()=>b.click());};
 async function record(){act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})));await flush();click(recordButton());await flush();click(find('Stop recording'));await flush();}
 const exitEvent=()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e;};

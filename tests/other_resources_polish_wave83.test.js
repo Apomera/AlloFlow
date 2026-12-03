@@ -195,7 +195,7 @@ describe('Other Resources Polish — Wave 83 (ErrorReporter, LargeFile, AltText,
   it('2. large_file_module.js: 4-way mirror, upgraded guarded WCAG CSS, IME/modifier focus-trap guard, and 0 axe violations', async () => {
     assertFourWayParity('large_file_module.js');
     const audit = auditModuleAst('large_file_module.js');
-    expect(audit.totalReactBtn).toBe(3);
+    expect(audit.totalReactBtn).toBe(5);
     expect(audit.untypedNonForm).toBe(0);
     expect(audit.dupType).toBe(0);
     expect(audit.src).toContain('large-file-module-a11y');

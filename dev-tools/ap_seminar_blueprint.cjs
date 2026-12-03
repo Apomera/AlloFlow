@@ -28,7 +28,7 @@ const SEMINAR_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-sem-u2',
@@ -39,7 +39,7 @@ const SEMINAR_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-sem-u3',
@@ -50,7 +50,7 @@ const SEMINAR_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-sem-u4',
@@ -61,7 +61,7 @@ const SEMINAR_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
   {
     id: 'ap-sem-u5',
@@ -72,7 +72,7 @@ const SEMINAR_UNITS = [
     weight: 0.20,
     officialWeightMin: 18,
     officialWeightMax: 22,
-    targetItems: 40,
+    targetItems: 60,
   },
 ];
 

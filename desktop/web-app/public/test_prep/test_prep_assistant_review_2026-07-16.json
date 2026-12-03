@@ -6,8 +6,8 @@
   "status": "reviewed-target-not-met",
   "snapshot": {
     "algorithm": "sha256",
-    "generatedAt": "2026-11-25T12:45:40.342Z",
-    "hash": "9b76637acd195e483deace5e4b68941d9542fbfa256a334ded96c3734fbafd96"
+    "generatedAt": "2026-12-01T22:01:37.446Z",
+    "hash": "97662b5d88b0436dfe662502418d9ae151cc8d937002c7b06efb34069a67a288"
   },
   "standard": {
     "target": "500 genuinely distinct exam-style questions per non-EPPP pack",
@@ -129,8 +129,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 248,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "6cd373584be98625ed0e5ce5a24ee0dcda6d76544bcdc79799442bec04abd95e",
-      "itemsSha256": "2453b6aa4585a0077bcaa6da886991fd7ccd81db51994715aa389c24b8617f27"
+      "packSha256": "f5210b64c8074ef8fb1548f4c5c6c2a274a64d070013b83bc56ebc742518292d",
+      "itemsSha256": "523d60b74ae94777f2be078ac77d651058c2c539555ea7dfe1b77964e770d2b3"
     },
     {
       "stem": "early_childhood_5025",
@@ -148,8 +148,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 278,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "1684974c6822ef1290619e52fb017fd987873961490864d25b1c0f0a4929bd23",
-      "itemsSha256": "63c5a5cdcae6093179878728c31a2264ec1eaa1c7e8b504b8029b0ce7e372c68"
+      "packSha256": "fc0541dcef232f1b20522e58833fe17f57f65432ae703637d97f237f51e7bba3",
+      "itemsSha256": "789a15e0922c7b9227bb3b5a7f878aba30521889eec289ba43cd7f401626ebb1"
     },
     {
       "stem": "educational_leadership_5412",
@@ -167,8 +167,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 271,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "8c1bc1a73925caa5442505d7ce693a18889228c9c60d166ba8879b987be8a729",
-      "itemsSha256": "4df1151160f3b6c3f83111475584265f557e77f153e765aacc0a4e53054b3f20"
+      "packSha256": "a7f3f7009609ad14e013a576f1e13141f2c41b4d4aaf4c2553f3dc284c5bac68",
+      "itemsSha256": "fcac1398ffd7b9c90e2660abe331c6fc42e679e5547700d98d31cd3ed92bf327"
     },
     {
       "stem": "esol_5362",
@@ -186,8 +186,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 364,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "eefbc1f6ceeb236120ebe870ebe57063b361816c3f6f21f228c7c9e15c9bd9c5",
-      "itemsSha256": "c1b2ca5e673f99d62281a6f34484281a7477071c5c2f932872f4f34dd3ae0611"
+      "packSha256": "47c69603cb71f1e968c08b6a12b2a43a0a3d3bf994fd4e64babcbca751eb1f98",
+      "itemsSha256": "8a9e273c42113f8d0b895cd9b74ca816ebb5a1143e6320b7aaba83052f09f5d8"
     },
     {
       "stem": "parapro",
@@ -224,8 +224,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 355,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "3f7b615636a31f7a62e72b3d38f8823ce0e70912cad8192ee22e4ec7630f075d",
-      "itemsSha256": "b7d25e795488d2a6be23b5287b5c1cd837f3fa30eabf8ae411809bb3b921e717"
+      "packSha256": "a48d8658549ddd4b0dff2cad8202c21733f348976ca33d9f0d4c9af202a0ae26",
+      "itemsSha256": "a7f9a5bbf4ffcfc17cf537a933a3ebd210459b60946a4c39dbd2753a2d60c9fe"
     },
     {
       "stem": "plt_7_12_5624",
@@ -243,8 +243,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 356,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "97381f65dae868742497f7317d2f5926d28dc0cefe76e3953606fd7dd69a33cd",
-      "itemsSha256": "4a19a7f40d15cdf01c432bb229bedc5477e4fcd88a2da4962055db680a5c5d6c"
+      "packSha256": "85ffd25d89126a4d12d387337aebc2e090ef840b747312899703426e4e634458",
+      "itemsSha256": "aef66a88b400a9f93253cc3790e596c14684a5e5a2f579ef2fcd3b7136a86813"
     },
     {
       "stem": "plt_early_childhood_5621",
@@ -262,8 +262,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 356,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "1440ac6d07bbf3be8ffdc109a44e3fb7e6fad2e45946aa52f8300e5eda532647",
-      "itemsSha256": "0ab62e23c1cc9e382d8740dbdec764f2e032606aeb2ad4602f2ff5eb41aedfb3"
+      "packSha256": "60212ddba4e10b894db3b2b64e5140f43bc4225b1608b73d47b3263e30d77dfa",
+      "itemsSha256": "b704dbcb439b7c0035e57fb64779d81d4f8d3eacd6f8dc5212ddacd5510ab81c"
     },
     {
       "stem": "plt_k6_5622",
@@ -281,8 +281,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 357,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "9405009c8af5da6fb614acd2d1c6826fc00a14008da9ead46117a64034f1597f",
-      "itemsSha256": "b1baf368a0d9bf12523c2849f853ca1eb7b336228fd6fa28b1a362263ae22034"
+      "packSha256": "9a1d7e0ac36d0564f4d1c2927e961f3d5dfbe7eb544fbd7ce6a460f40a9f783a",
+      "itemsSha256": "6f896762a6ae4661229c2c248bb7908d4c493e636a4e4b6933689a30cbbc4a1d"
     },
     {
       "stem": "praxis_core_5752",
@@ -300,8 +300,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 373,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "f79731680aeab4fb9636f0ea36b0dda66047f1894c5a96ea7aabc9e47a71c7ad",
-      "itemsSha256": "fc89dd2134fafd0ac90e30bfd18cd1427f74406ddad6005ad55ba99adc98f122"
+      "packSha256": "2dcbacfdb7394cff9e2ab0e7c560805c8154b237c0a2f129e4628e153a8858d0",
+      "itemsSha256": "9995f155aa0614a5f5acb0b19ccadf8549de99291f87b928b230b283ad5fbdfc"
     },
     {
       "stem": "reading_specialist_5302",
@@ -319,8 +319,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 362,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "1450ce79e6794181f2bced7230c6a168a8919a016651298269cc943c8a35c754",
-      "itemsSha256": "1548cc039e98fb29b92d15ee1f8521d2afdb6977ff59027d4fc9fc24e7f66f8c"
+      "packSha256": "9b5906756c2cb1efe038e02245d542e11493a7b9df6c7dae70c8d5ad84386b94",
+      "itemsSha256": "d52f9c64ea4d1a0a25f73141a4edb9d801a1b64e5ba5376d743c8d9e7b05a390"
     },
     {
       "stem": "school_counselor_5422",
@@ -338,8 +338,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 291,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "74cced7ed5355d925d35530e9041a6c19a81f8549977dc1ab6fa21ab61da3480",
-      "itemsSha256": "d67912f2e177db4cb8c6c5c0e2bcf795414a9299f4fff873326cf7974c92d993"
+      "packSha256": "307d43551f18e93e4e874580f0d99462a8f48d61e9c5c96e86d304c9f02ab540",
+      "itemsSha256": "b3694580f78d33f37026682259c9bb68abf77593b73f870ace72031f4dbf75a1"
     },
     {
       "stem": "school_librarian_5312",
@@ -357,8 +357,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 357,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "c37280390ca401b3e565ba3383e1d6e512c5fdb62461af4269330a6a3ece627b",
-      "itemsSha256": "ce4ab64d85ef65290e95668974ef926989d9623b318437e1c33aab1126086504"
+      "packSha256": "d6f0a85560af45d0fb783bbf16a751ad78dc88e7953269ae4fff9031e116e6b9",
+      "itemsSha256": "8b822861d222e75f9b75cdd03865303ccb6eb5859c400d047702a4097c74b405"
     },
     {
       "stem": "school_psychologist_5403",
@@ -376,8 +376,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 297,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "064b92fcada17ee440aa95b54e0cf6a8dec2ca8fb2d55af848dc122b7dbae17d",
-      "itemsSha256": "419be17025d75131fe3917e51fc65e27bb37abb77f2f30ada8a0421d30c429f5"
+      "packSha256": "9920910a3d23b4cca6d58650b00e8a63a9ea57508d0950dee7cf15149b92bb7d",
+      "itemsSha256": "27931e7311335617dec7418dea670eb374a31d14cf925907b6aea8af4528d277"
     },
     {
       "stem": "special_education_5355",
@@ -395,8 +395,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 391,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "1eb2b11d10076a94b37cfdef8033bfb34d8eadf2f6bb1df7b32ab4e3f2098747",
-      "itemsSha256": "2531c4d3be6ee9fb212ccea6e78b6479d44f3caee2a493100a1913fe50435486"
+      "packSha256": "ea68a9f27f17eca27af42d8c463b02942f50717048fcd04a22036f3aa8dc6369",
+      "itemsSha256": "da28ad60491f47a87b914875f69c77ef4c26c0ab375510c2f60fe68cb33b1ae4"
     },
     {
       "stem": "special_education_behavior_emotional_5372",
@@ -414,8 +414,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 385,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "95f97ae409f49e76a8a1b8f67a065c0e24ccb13254464f36a8377bd1effe16cf",
-      "itemsSha256": "d67108a8a9b8ab5304642de3372cd02a6bb2863ac5d63fa51a16c2bd7d276d6b"
+      "packSha256": "78711fcd0ad65e5710a9f463accff281b8e339455254adf7ea9304767b6c8fcb",
+      "itemsSha256": "84564039a447304d8b59b0418228e0ee8f10294ac704b8072aeb83c589965822"
     },
     {
       "stem": "special_education_early_childhood_5692",
@@ -433,8 +433,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 366,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "4b570debf7f76caf73ab1f82576ef12a910fed4641745b0bc4b656d8b682bf33",
-      "itemsSha256": "c9b4bf6904604f286f506283ee585e32ade988f874ab2df01c309bf34818bb92"
+      "packSha256": "1a942d20a2cc840a43c5bd7f94c806d5a819e2bffc6a48fe4ea44351afb15265",
+      "itemsSha256": "23c4d0fed4feeb745c86679d56051a9cc00ac226505aea2c8ea201c17da11955"
     },
     {
       "stem": "special_education_intellectual_disabilities_5322",
@@ -452,8 +452,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 399,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "13b1cfe931892db883788a49e1caa743594858d59bece64b89c364f87e92a09f",
-      "itemsSha256": "075437f3ced024192c2588fa6f5dd265287adc24474497b258a79af1057c1dae"
+      "packSha256": "66cd6a11ff7b35f6e594c7dd7306ca0b1d9b5d49d5aeee6a0e85de8d222b6b42",
+      "itemsSha256": "b91fb0813145dabcf6fb0fd767ed5b0428c34724515f959e90d4b18b9400848a"
     },
     {
       "stem": "special_education_learning_disabilities_5383",
@@ -471,8 +471,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 387,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "d13044b66eb9ccacbd4cec97e1a6eef924e01e67a0bcdd1e7304c2cd73daab28",
-      "itemsSha256": "98c10b5909945eac18c9be5bb29e4b1ebf6913dd1a9f1bc6d95f0df60bdabd38"
+      "packSha256": "58d7df0981ca37a1b1f787e87a0ffcf1a9cd5646cc79affa67a4078c8408beb6",
+      "itemsSha256": "c4098a742ed17f2a7c7612bbe40adccdf94bc1e18c2fc2def2a44998db9697fc"
     },
     {
       "stem": "special_education_severe_profound_5547",
@@ -490,8 +490,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 370,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "26dcfa394531663c17fd27538be9f07baaf719ae0625f9bb78d54cf1676be0cc",
-      "itemsSha256": "c8b26a7dca0f85e9c3cfa16540fb97f2d701b5544aac81ede93e363f7e9bdb90"
+      "packSha256": "d39ab8746feb741935a91ef57e6e52a1c387999f69fc09c48644762bd38bf705",
+      "itemsSha256": "616b55d90b0a020c2ce04d18efbcc8032814e48c877ffa260ffef7fe562ba738"
     },
     {
       "stem": "speech_language_pathology_5331",
@@ -509,8 +509,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 390,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "ce68e1a9bac7eb59b22a0f5d2285e8049e77348b7487da848e3e0963874246a6",
-      "itemsSha256": "4c05d93a41e0033ae39a8858489b23991f191e670cd4a8259c9e9e3b44f615c5"
+      "packSha256": "e4849997eb1c07dbdf58f6a37c1c643da295ffcbd6299d65f6decf45c0f4fc21",
+      "itemsSha256": "ab4625a6e382fef210ae771a1304fc5b12f8aff1854cc5cb6263f9dd7447ce5e"
     },
     {
       "stem": "teaching_reading_5205",
@@ -528,8 +528,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 348,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "93e56c993d99deee89795004b397736b33a4a61269d430dfc2868fc9162fc2c7",
-      "itemsSha256": "da3351ac23c08141187038186600c96b69c343c565bab1248da172e2b494f0d2"
+      "packSha256": "8be3173e20d51389fe448eb98bfa8464d29b8a96a2da2beb6e2d5835b3ae524a",
+      "itemsSha256": "94e7394f8c92ae2d63e24459356c3dca457cfdce48839c54ee787f759518df79"
     }
   ]
 }

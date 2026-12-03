@@ -18,6 +18,8 @@
 .pathway-actions .btn { min-height: 44px; }
 .pack-std { padding: 0.08rem 0.45rem; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--bg); font-size: 0.78rem; font-weight: 700; color: var(--ink); }
 
+.quick-goals { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 0.65rem 0 0; }
+.quick-goals-label { font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-right: 0.2rem; }
 .filter-bar { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; }
 @media (min-width: 44rem) { .filter-bar { grid-template-columns: 1fr 1fr 1.4fr; } }
 .filter-bar .field { margin-top: 0; }
@@ -65,7 +67,7 @@
 }
 
 @media print {
-  header.top, .scope-panel, .filter-bar, .feature-group, .filter-meta-actions, .pack-actions, .about, footer.foot { display: none; }
+  header.top, .scope-panel, .quick-goals, .filter-bar, .feature-group, .filter-meta-actions, .pack-actions, .about, footer.foot { display: none; }
   .sheet { border: 0; padding: 0; }
   .pack-card { break-inside: avoid; }
 }

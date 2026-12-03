@@ -342,8 +342,26 @@
       put('fv', sc.formVersion != null ? sc.formVersion : 2, 2);
       put('at', Number(sc.attempt) || 1, 1);
       if (sc.estimatedTier != null && isFinite(Number(sc.estimatedTier))) o.et = Math.round(Number(sc.estimatedTier));
+      if (sc.tierLow != null && isFinite(Number(sc.tierLow))) o.tlw = Math.round(Number(sc.tierLow));
+      if (sc.tierHigh != null && isFinite(Number(sc.tierHigh))) o.thi = Math.round(Number(sc.tierHigh));
+      if (sc.theta != null && isFinite(Number(sc.theta))) o.th = Number(Number(sc.theta).toFixed(3));
+      if (sc.se != null && isFinite(Number(sc.se))) o.se = Number(Number(sc.se).toFixed(3));
+      if (sc.automatic != null && isFinite(Number(sc.automatic))) o.au = Math.max(0, Math.round(Number(sc.automatic)));
       if (sc.teachNextTier != null && isFinite(Number(sc.teachNextTier))) o.nt = Math.round(Number(sc.teachNextTier));
       if (sc.teachNextLevel != null && isFinite(Number(sc.teachNextLevel))) o.nl = Math.round(Number(sc.teachNextLevel));
+      put('dm', qrText(sc.deliveryMode, 16), '');
+      if (sc.startTier != null && isFinite(Number(sc.startTier))) o.st = Math.round(Number(sc.startTier));
+      if (sc.startLevel != null && isFinite(Number(sc.startLevel))) o.sl = Math.round(Number(sc.startLevel));
+      put('pi', qrText(sc.poolId, 24), '');
+      put('sr', qrText(sc.stopReason, 32), '');
+      put('rp', Number(sc.replays) || 0, 0);
+      put('af', Number(sc.audioFailures) || 0, 0);
+      put('vf', Number(sc.voiceFallbacks) || 0, 0);
+      put('cl', Number(sc.choiceListens) || 0, 0);
+      if (sc.slowAudioUsed) o.sa = 1;
+      if (sc.warmupResult && sc.warmupResult !== 'none') put('wr', qrText(sc.warmupResult, 16), '');
+      if (sc.homeLanguageOn) o.hl = 1;
+      put('ev', qrText(sc.engineVersion, 48), '');
       if (Array.isArray(sc.flags) && sc.flags.length) o.fl = sc.flags.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (Array.isArray(sc.tools) && sc.tools.length) o.tl2 = sc.tools.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (sc.untimed) { o.un = 1; if (sc.usualTimeLimitS != null) o.ut = sc.usualTimeLimitS; }
@@ -1115,8 +1133,26 @@
       };
       if (sc.un) { out.score.untimed = true; out.score.usualTimeLimitS = sc.ut != null ? sc.ut : null; }
       if (sc.et != null) out.score.estimatedTier = Number(sc.et);
+      if (sc.tlw != null) out.score.tierLow = Number(sc.tlw);
+      if (sc.thi != null) out.score.tierHigh = Number(sc.thi);
+      if (sc.th != null) out.score.theta = Number(sc.th);
+      if (sc.se != null) out.score.se = Number(sc.se);
+      if (sc.au != null) out.score.automatic = Number(sc.au);
       if (sc.nt != null) out.score.teachNextTier = Number(sc.nt);
       if (sc.nl != null) out.score.teachNextLevel = Number(sc.nl);
+      if (sc.dm) out.score.deliveryMode = String(sc.dm);
+      if (sc.st != null) out.score.startTier = Number(sc.st);
+      if (sc.sl != null) out.score.startLevel = Number(sc.sl);
+      if (sc.pi) out.score.poolId = String(sc.pi);
+      if (sc.sr) out.score.stopReason = String(sc.sr);
+      if (sc.rp != null) out.score.replays = Number(sc.rp);
+      if (sc.af != null) out.score.audioFailures = Number(sc.af);
+      if (sc.vf != null) out.score.voiceFallbacks = Number(sc.vf);
+      if (sc.cl != null) out.score.choiceListens = Number(sc.cl);
+      if (sc.sa) out.score.slowAudioUsed = true;
+      if (sc.wr) out.score.warmupResult = String(sc.wr);
+      if (sc.hl) out.score.homeLanguageOn = true;
+      if (sc.ev) out.score.engineVersion = String(sc.ev);
     }
     return out;
   }

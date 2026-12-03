@@ -60,7 +60,7 @@ describe('Anchor Charts dialog and target accessibility', () => {
     expect(source.match(/aria-haspopup="dialog"/g)).toHaveLength(2);
     expect(source).toContain('inline-flex min-h-6 min-w-6 items-center justify-center');
     expect(source).toContain('className="mt-2 min-h-6');
-    expect(source.match(/className="min-h-6 text-\[11px\]/g)).toHaveLength(2);
+    expect(source.match(/className="min-h-6 text-xs ac-marker-btn/g)).toHaveLength(2);
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true"');
     expect(source).toContain('role="alert">{tx(\'anchor_chart.grading_error\'');
     expect(source).toContain("alt={iconAlt} role={iconAlt ? undefined : 'presentation'}");

@@ -290,13 +290,13 @@ describe('Other Resources Polish — Wave 99 (ViewSidebarPanels, Games, Research
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('games_module.js + src mirror: 4-way parity, AST 130/130 typed buttons, 3/3 slider aria-valuetext, live TimelineGame WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('games_module.js + src mirror: 4-way parity, AST 137/137 typed buttons, 3/3 slider aria-valuetext, live TimelineGame WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('games_module.js');
     expect(sha256(path.join(ROOT, 'games_source.jsx'))).toBe(
       sha256(path.join(ROOT, 'desktop', 'web-app', 'src', 'games_source.jsx')),
     );
     const ast = auditModuleAst('games_module.js');
-    expect(ast.reactBtnTotal).toBe(130);
+    expect(ast.reactBtnTotal).toBe(137);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(3);

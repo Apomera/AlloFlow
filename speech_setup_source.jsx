@@ -115,10 +115,17 @@ function summaryKind(choice, modelReady) {
 }
 
 var SPEECH_SETUP_CSS = [
-  '.allo-ss-backdrop{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.72)}',
+  '.allo-ss-backdrop{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.72)}',
   '.allo-ss{--ss-bg:#fff;--ss-text:#0f172a;--ss-soft:#475569;--ss-line:#cbd5e1;--ss-tint:#f1f5f9;--ss-accent:#3730a3;--ss-on-accent:#fff;--ss-good:#166534;--ss-warn:#92400e;box-sizing:border-box;width:100%;max-width:560px;max-height:100%;overflow-y:auto;border-radius:14px;padding:20px;background:var(--ss-bg);color:var(--ss-text);font-size:14px;line-height:1.5;box-shadow:0 20px 50px rgba(0,0,0,.4)}',
   '.allo-ss--dark{--ss-bg:#0f172a;--ss-text:#f1f5f9;--ss-soft:#cbd5e1;--ss-line:#475569;--ss-tint:#1e293b;--ss-accent:#a5b4fc;--ss-on-accent:#0f172a;--ss-good:#86efac;--ss-warn:#fcd34d}',
   '.allo-ss--contrast{--ss-bg:#000;--ss-text:#fff;--ss-soft:#fff;--ss-line:#fff;--ss-tint:#000;--ss-accent:#fde047;--ss-on-accent:#000;--ss-good:#fde047;--ss-warn:#fde047;border:2px solid #fff}',
+  '.theme-dark .allo-ss:not([data-reading-theme]){--ss-bg:#0f172a;--ss-text:#f1f5f9;--ss-soft:#cbd5e1;--ss-line:#475569;--ss-tint:#1e293b;--ss-accent:#a5b4fc;--ss-on-accent:#0f172a;--ss-good:#86efac;--ss-warn:#fcd34d}',
+  '.theme-contrast .allo-ss:not([data-reading-theme]){--ss-bg:#000;--ss-text:#fff;--ss-soft:#fff;--ss-line:#fff;--ss-tint:#000;--ss-accent:#fde047;--ss-on-accent:#000;--ss-good:#fde047;--ss-warn:#fde047;border:2px solid #fff}',
+  '.allo-ss[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){--ss-bg:var(--allo-rt-bg,#fff);--ss-text:var(--allo-rt-fg,#0f172a);--ss-soft:var(--allo-rt-muted,#475569);--ss-line:var(--allo-rt-border,#cbd5e1);--ss-tint:var(--allo-rt-surface,#f1f5f9);--ss-accent:var(--allo-rt-focus,#3730a3);--ss-good:var(--allo-rt-ok,#166534);--ss-warn:var(--allo-rt-err,#92400e)}',
+  '.allo-ss[data-reading-theme="highContrast"]{--ss-on-accent:#000;border:2px solid var(--allo-rt-border,#ffff00)}',
+  '.allo-ss[data-reading-theme="highContrast"] :focus-visible,.theme-contrast .allo-ss :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+  '.allo-ss--contrast .allo-ss-button:disabled,.allo-ss[data-reading-theme="highContrast"] .allo-ss-button:disabled{opacity:1;border-style:dashed}',
+  '.allo-ss-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}',
   '.allo-ss *{box-sizing:border-box}',
   '.allo-ss:focus-visible{outline:3px solid var(--ss-accent);outline-offset:2px}',
   '.allo-ss-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
@@ -161,9 +168,71 @@ var SPEECH_SETUP_CSS = [
   '.allo-ss-heard{margin-top:8px;padding:8px 10px;border:1px solid var(--ss-line);border-radius:8px;background:var(--ss-tint)}',
   '.allo-ss-foot{display:flex;justify-content:flex-end;margin-top:16px}',
   '@media (prefers-reduced-motion: reduce){.allo-ss,.allo-ss *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
-  '@media (forced-colors: active){.allo-ss :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'
+  '@media (forced-colors: active){.allo-ss{border:2px solid CanvasText!important}.allo-ss :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'
 ].join('');
 
+var SPEECH_INLINE_THEME_CSS = [
+  '.theme-dark [data-speech-readiness-card="true"],.theme-dark [data-testid="dictation-source-studio"] .bg-white,.theme-dark [data-testid="dictation-source-studio"] .bg-slate-50,.theme-dark [data-testid="dictation-source-studio"] .bg-slate-50\\/80,.theme-dark [data-testid="dictation-source-studio"] .bg-indigo-50\\/50,.theme-dark [data-testid="dictation-source-studio"] .bg-emerald-50\\/70,.theme-dark [data-testid="dictation-source-studio"] .bg-amber-50\\/80,.theme-dark [data-testid="dictation-source-studio"] .bg-amber-50{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}',
+  '.theme-dark [data-speech-readiness-card="true"] :is(p,span,div,label,strong,summary),.theme-dark [data-testid="dictation-source-studio"] :is(p,span,div,label,strong,summary){color:#e2e8f0!important}',
+  '.theme-dark [data-testid="dictation-source-studio"] textarea{background:#0f172a!important;color:#f8fafc!important;border-color:#64748b!important}',
+  '.theme-contrast [data-speech-readiness-card="true"],.theme-contrast [data-testid="dictation-source-studio"] .bg-white,.theme-contrast [data-testid="dictation-source-studio"] .bg-slate-50,.theme-contrast [data-testid="dictation-source-studio"] .bg-slate-50\\/80,.theme-contrast [data-testid="dictation-source-studio"] .bg-indigo-50\\/50,.theme-contrast [data-testid="dictation-source-studio"] .bg-emerald-50\\/70,.theme-contrast [data-testid="dictation-source-studio"] .bg-amber-50\\/80,.theme-contrast [data-testid="dictation-source-studio"] .bg-amber-50,.theme-contrast [data-testid="dictation-source-studio"] textarea{background:#000!important;color:#fff!important;border-color:#fff!important}',
+  '[data-speech-readiness-card="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]),[data-testid="dictation-source-studio"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.bg-white,.bg-slate-50,.bg-slate-50\\/80,.bg-indigo-50\\/50,.bg-emerald-50\\/70,.bg-amber-50\\/80,.bg-amber-50){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}',
+  '[data-speech-readiness-card="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(p,span,div,label,strong,summary),[data-testid="dictation-source-studio"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(p,span,div,label,strong,summary){color:var(--allo-rt-fg,#0f172a)!important}',
+  '[data-testid="dictation-source-studio"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) textarea{background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important}',
+  '[data-speech-readiness-card="true"][data-reading-theme="highContrast"] :focus-visible,[data-testid="dictation-source-studio"][data-reading-theme="highContrast"] :focus-visible,.theme-contrast [data-testid="dictation-source-studio"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
+].join('');
+function _ensureSpeechInlineThemeCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-speech-inline-a11y-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-speech-inline-a11y-css';
+  st.textContent = SPEECH_INLINE_THEME_CSS;
+  document.head.appendChild(st);
+}
+function _ssStopExternalTts() {
+  try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+  try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+}
+function useSpeechReadingTheme() {
+  var _st = React.useState(function() {
+    try {
+      if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+        return (window.__alloReadingSettings.get() || {}).readingTheme || 'default';
+      }
+    } catch (_) {}
+    return 'default';
+  });
+  var rt = _st[0]; var setRt = _st[1];
+  React.useEffect(function() {
+    var sync = function() {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setRt((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+      } catch (_) {}
+    };
+    sync();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', sync);
+      window.addEventListener('alloflow:module-registry-changed', sync);
+    }
+    return function() {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', sync);
+        window.removeEventListener('alloflow:module-registry-changed', sync);
+      }
+    };
+  }, []);
+  return rt;
+}
+function useSpeechBionic() {
+  var hookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function() { return false; });
+  var on = false;
+  try { on = !!hookRef.current(); } catch (_) { on = false; }
+  return function(s) {
+    return (on && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
+  };
+}
 var EMPTY_LANG_CONTEXT = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 
 function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
@@ -214,6 +283,20 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
   var _copied = React.useState(false);
   var copiedTranscript = _copied[0]; var setCopiedTranscript = _copied[1];
   var copyTimerRef = React.useRef(null);
+  var readingTheme = useSpeechReadingTheme();
+  var bt = useSpeechBionic();
+  var _speaking = React.useState(false);
+  var isSpeaking = _speaking[0]; var setIsSpeaking = _speaking[1];
+  var speakingRef = React.useRef(false);
+  function stopSetupSpeech() {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    _ssStopExternalTts();
+  }
+  function closePanel() {
+    stopSetupSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  }
 
   function refreshModelStatus() {
     var voice = voiceNow();
@@ -228,7 +311,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
     var previousFocus = typeof document !== 'undefined' ? document.activeElement : null;
     var dialog = dialogRef.current;
     var isolatedSiblings = [];
-    var liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region]';
+    var liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region], [data-allo-reading-settings]';
     if (dialog && typeof document !== 'undefined' && document.body) {
       var node = dialog;
       while (node && node.parentElement && node !== document.body) {
@@ -270,6 +353,8 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
         d.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
       ).filter(function(el) {
         if (!el || el.disabled || el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]') || el.getAttribute('aria-hidden') === 'true') return false;
+        var closedDetails = el.closest('details:not([open])');
+        if (closedDetails && !(el.tagName === 'SUMMARY' && el.parentElement === closedDetails)) return false;
         if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
           for (var cur = el; cur && cur !== d.parentElement; cur = cur.parentElement) {
             var cs = window.getComputedStyle(cur);
@@ -293,6 +378,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       } catch (_) {}
     }, 0);
     var onDocKeyDown = function(event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || !isTopTrap()) return;
       var d = dialogRef.current;
       if (!d) return;
@@ -335,9 +421,18 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       if (next) setEngine(next);
     };
     var onModules = function() { bump(function(n) { return n + 1; }); };
+    var onMuteChanged = function() { if (_ssIsGlobalMuted()) stopSetupSpeech(); };
+    var onSpeechState = function(ev) {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
     if (typeof window !== 'undefined') {
       window.addEventListener('alloflow:voice-engine-changed', syncEngine);
       window.addEventListener('alloflow:module-registry-changed', onModules);
+      window.addEventListener('alloflow-mute-changed', onMuteChanged);
+      window.addEventListener('allo-speech-state', onSpeechState);
     }
     var voice = voiceNow();
     var unsubscribe = voice && typeof voice.subscribeToVoiceProgress === 'function'
@@ -388,7 +483,10 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       if (typeof window !== 'undefined') {
         window.removeEventListener('alloflow:voice-engine-changed', syncEngine);
         window.removeEventListener('alloflow:module-registry-changed', onModules);
+        window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+        window.removeEventListener('allo-speech-state', onSpeechState);
       }
+      stopSetupSpeech();
       try { unsubscribe(); } catch (_) {}
       // Closing stops the microphone. A download keeps going, and reopening shows it.
       if (checkRef.current) { try { checkRef.current.cancel(); } catch (_) {} checkRef.current = null; }
@@ -404,7 +502,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
   if (!V) {
     return <div className="allo-ss-backdrop" role="presentation" onMouseDown={function(e) { backdropDownRef.current = (e.target === e.currentTarget); }} onClick={function(e) { var allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}>
       <style>{SPEECH_SETUP_CSS}</style>
-      <div className={'allo-ss allo-ss--' + theme} role="dialog" aria-modal="true" aria-labelledby="allo-ss-title" tabIndex={-1} ref={dialogRef} onClick={function(e) { e.stopPropagation(); }}>
+      <div className={'allo-ss allo-ss--' + theme} role="dialog" aria-modal="true" aria-labelledby="allo-ss-title" tabIndex={-1} ref={dialogRef} data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onClick={function(e) { e.stopPropagation(); }}>
         <div className="allo-ss-head">
           <h2 id="allo-ss-title">{say(t('speech_setup.title'), 'Speech setup')}</h2>
           <button type="button" className="allo-ss-close" onClick={onClose} aria-label={say(t('speech_setup.close'), 'Close speech setup')}>&times;</button>
@@ -484,6 +582,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
   }
   function startCheck() {
     if (checkRef.current || checkPhaseRef.current !== 'idle' || typeof V.startMicrophoneCheck !== 'function') return;
+    stopSetupSpeech();
     var status = typeof V.getActiveVoiceSessionStatus === 'function' ? V.getActiveVoiceSessionStatus() : null;
     var stoppedOther = !!(status && status.state && status.state !== 'idle' && status.owner);
     checkPhaseRef.current = 'starting';
@@ -611,14 +710,64 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
     </div>;
   }
 
-  return <div className="allo-ss-backdrop" role="presentation" onMouseDown={function(e) { backdropDownRef.current = (e.target === e.currentTarget); }} onClick={function(e) { var allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}>
+  var canOpenReadingSettings = typeof window !== 'undefined' && (
+    (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+    !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+  function openSpeechReadingSettings(e) {
+    var opts = { opener: e && e.currentTarget ? e.currentTarget : null, container: dialogRef.current, t: t };
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(opts); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') { window.AlloModules.UIFontLibrary.openReadingSettings(opts); }
+    } catch (_) {}
+  }
+  function toggleSetupSpeech() {
+    if (testBusy) return;
+    if (speakingRef.current || isSpeaking) { stopSetupSpeech(); return; }
+    if (_ssIsGlobalMuted()) return;
+    var text = [say(t('speech_setup.title'), 'Speech setup') + '.', summaryText].filter(Boolean).join(' ');
+    if (!text) return;
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        var p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
+          onError: function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.onend = function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onerror = function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  }
+  return <div className="allo-ss-backdrop" role="presentation" onMouseDown={function(e) { backdropDownRef.current = (e.target === e.currentTarget); }} onClick={function(e) { var allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) closePanel(); }}>
     <style>{SPEECH_SETUP_CSS}</style>
-    <div className={'allo-ss allo-ss--' + theme} role="dialog" aria-modal="true" aria-labelledby="allo-ss-title" aria-describedby="allo-ss-summary" tabIndex={-1} ref={dialogRef} data-testid="speech-setup-panel" onClick={function(e) { e.stopPropagation(); }}>
+    <div className={'allo-ss allo-ss--' + theme} role="dialog" aria-modal="true" aria-labelledby="allo-ss-title" aria-describedby="allo-ss-summary" tabIndex={-1} ref={dialogRef} data-testid="speech-setup-panel" data-help-key="speech_setup_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onClick={function(e) { e.stopPropagation(); }}>
       <div className="allo-ss-head">
         <h2 id="allo-ss-title">{say(t('speech_setup.title'), 'Speech setup')}</h2>
-        <button type="button" className="allo-ss-close" onClick={onClose} aria-label={say(t('speech_setup.close'), 'Close speech setup')}>&times;</button>
+        <div className="allo-ss-head-actions">
+          {canOpenReadingSettings && (
+            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={_alloE2T("speech_setup.ui.reading_settings", "Reading settings")} title={_alloE2T("speech_setup.ui.reading_settings", "Reading settings")}>Aa</button>
+          )}
+          <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-listen="true" data-help-key="speech_setup_listen" aria-pressed={isSpeaking} disabled={testBusy} onClick={toggleSetupSpeech}>
+            {isSpeaking ? _alloE2T("speech_setup.ui.stop", "Stop") : _alloE2T("speech_setup.ui.listen", "Listen")}
+          </button>
+          <button type="button" className="allo-ss-close" onClick={closePanel} aria-label={say(t('speech_setup.close'), 'Close speech setup')}>&times;</button>
+        </div>
       </div>
-      <p id="allo-ss-summary" className="allo-ss-banner" data-kind={kind} role="status">{summaryText}</p>
+      <p id="allo-ss-summary" className="allo-ss-banner" data-kind={kind} role="status">{bt(summaryText)}</p>
       <div className="allo-ss-pills" data-testid="speech-setup-status-strip">
         {selectedEngineOption && <span className="allo-ss-pill" data-tone={statusPillTone}>{selectedEngineOption.label}</span>}
         {canUseOnDevice && profile.supported && (
@@ -645,13 +794,13 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       {downloadError === 'storage' && <p className="allo-ss-error" role="alert">{say(t('speech_setup.download_failed_storage'), 'This device ran out of storage for the download. Free some space or choose a smaller size.')}</p>}
       {!profile.supported && <p className="allo-ss-note">{say(t('speech_setup.language_not_supported'), 'The on-device model does not support this language ({language}). Choose another way to enter text.', { language: profile.requestedLanguage })}</p>}
 
-      <fieldset className="allo-ss-section">
+      <fieldset className="allo-ss-section" data-help-key="speech_setup_engine_choice">
         <legend>{say(t('speech_setup.how_heading'), 'How your voice becomes text')}</legend>
         <div>
           {engineOptions.map(function(option) {
             return <label className="allo-ss-option" key={option.id} data-selected={shownEngine === option.id ? 'true' : 'false'} data-disabled={option.disabled ? 'true' : 'false'}>
               <input type="radio" name="allo-ss-engine" value={option.id} checked={shownEngine === option.id} disabled={!!option.disabled} data-autofocus={shownEngine === option.id ? 'true' : undefined} onChange={function() { chooseEngine(option.id); }} />
-              <div><strong>{option.label}</strong><span>{option.help}</span></div>
+              <div><strong>{option.label}</strong><span>{bt(option.help)}</span></div>
             </label>;
           })}
         </div>
@@ -665,9 +814,9 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
           : !canUseOnDevice
             ? <div className="allo-ss-section"><h3>{say(t('speech_setup.model_heading'), 'On-device speech model')}</h3><p className="allo-ss-soft">{say(t('speech_setup.browser_too_old'), 'This browser cannot run the on-device model. It needs microphone access, Web Audio, and modern module support.')}</p></div>
             : <div className="allo-ss-section">
-                <fieldset className="allo-ss-section" style={{ borderTop: 0, margin: 0, padding: 0 }}>
+                <fieldset className="allo-ss-section" data-help-key="speech_setup_model_download" style={{ borderTop: 0, margin: 0, padding: 0 }}>
                   <legend>{say(t('speech_setup.model_heading'), 'On-device speech model')}</legend>
-                  <p className="allo-ss-soft">{say(t('speech_setup.size_intro'), 'Bigger models make fewer mistakes but need a faster computer. Start with Tiny, then test below.')}</p>
+                  <p className="allo-ss-soft">{bt(say(t('speech_setup.size_intro'), 'Bigger models make fewer mistakes but need a faster computer. Start with Tiny, then test below.'))}</p>
                   {TIERS.map(function(id) {
                     var speed = speeds[V.resolveWhisperProfile(lang, id).modelId];
                     var help = { tiny: say(t('speech_setup.tier_tiny_help'), 'Fastest. A good place to start.'), base: say(t('speech_setup.tier_base_help'), 'Fewer mistakes. Works best on newer computers.'), small: say(t('speech_setup.tier_small_help'), 'Fewest mistakes. A large download that can run slowly.') }[id];
@@ -690,14 +839,14 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
                 {!download && lowStorage && <p className="allo-ss-error">{say(t('speech_setup.low_storage'), 'This device may not have room for this download ({free} MB free).', { free: freeMb })}</p>}
               </div>}
 
-      <div className="allo-ss-section">
+      <div className="allo-ss-section" data-help-key="speech_setup_mic_test">
         <h3>{say(t('speech_setup.test_heading'), 'Test your microphone')}</h3>
         <p className="allo-ss-soft">
-          {testTier && canUseOnDevice && profile.supported
+          {bt(testTier && canUseOnDevice && profile.supported
             ? say(t('speech_setup.test_intro_model'), 'Speak for {seconds} seconds to see what the on-device model hears. This also measures how fast this device is. The test stays on this device and nothing is saved.', { seconds: TEST_SECONDS })
-            : say(t('speech_setup.test_intro_level'), 'Speak for {seconds} seconds to check that the microphone picks you up. The test stays on this device and nothing is saved. To see your words too, download a speech model.', { seconds: TEST_SECONDS })}
+            : say(t('speech_setup.test_intro_level'), 'Speak for {seconds} seconds to check that the microphone picks you up. The test stays on this device and nothing is saved. To see your words too, download a speech model.', { seconds: TEST_SECONDS }))}
         </p>
-        {testTier && <p className="allo-ss-quote">{say(t('speech_setup.test_sentence'), 'You could read this: Plants make their own food through photosynthesis. They use sunlight, water, and carbon dioxide.')}</p>}
+        {testTier && <p className="allo-ss-quote">{bt(say(t('speech_setup.test_sentence'), 'You could read this: Plants make their own food through photosynthesis. They use sunlight, water, and carbon dioxide.'))}</p>}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
           {check.phase === 'listening' || check.phase === 'starting'
             ? <button type="button" className="allo-ss-button" data-quiet="true" onClick={stopCheck}>{say(t('speech_setup.test_stop'), 'Stop test')}</button>
@@ -746,7 +895,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       </div>
 
       <div className="allo-ss-foot">
-        <button type="button" className="allo-ss-button" onClick={onClose}>{say(t('speech_setup.done'), 'Done')}</button>
+        <button type="button" className="allo-ss-button" onClick={closePanel}>{say(t('speech_setup.done'), 'Done')}</button>
       </div>
     </div>
   </div>;
@@ -784,6 +933,8 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
   var check = _check[0]; var setCheck = _check[1];
   var _rev = React.useState(0);
   var bump = _rev[1];
+  var readingTheme = useSpeechReadingTheme();
+  var bt = useSpeechBionic();
 
   function refreshStatus() {
     var voice = voiceNow();
@@ -794,6 +945,7 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
   }
 
   React.useEffect(function() {
+    _ensureSpeechInlineThemeCss();
     mountedRef.current = true;
     refreshStatus();
     var onChanged = function() { refreshStatus(); };
@@ -940,7 +1092,7 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
   }
 
   if (!V) {
-    return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700" role="status" data-testid="speech-readiness-loading">
+    return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700" role="status" data-speech-readiness-card="true" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} data-testid="speech-readiness-loading">
       {say(t('speech_setup.still_loading'), 'Voice tools are still loading. Try again in a moment.')}
     </div>;
   }
@@ -948,14 +1100,14 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
   var testBusy = check.phase === 'starting' || check.phase === 'listening' || check.phase === 'transcribing';
 
   if (iosCanvas) {
-    return <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 space-y-2" data-testid="speech-readiness-ios-canvas">
+    return <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 space-y-2" data-speech-readiness-card="true" data-help-key="speech_readiness_card" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} data-testid="speech-readiness-ios-canvas">
       <div className="font-bold">{dsay('dictation.ios_canvas_title', 'On-device Whisper is paused on iPhone/iPad inside Gemini Canvas')}</div>
       <p className="text-xs leading-relaxed">{say(t('speech_setup.ios_canvas_note'), 'On an iPhone or iPad inside Gemini Canvas, the on-device model is paused because it can restart the page.')}</p>
       <p className="text-xs leading-relaxed">{dsay('dictation.ios_canvas_hint', 'You can type directly below, open AlloFlow in a desktop browser for Local Whisper, or use Gemini Audio if configured.')}</p>
     </div>;
   }
 
-  return <div className={'rounded-xl border-2 p-4 text-sm space-y-3 ' + (isReady ? 'border-emerald-200 bg-emerald-50/70 text-slate-900' : 'border-amber-300 bg-amber-50/80 text-slate-900')} data-testid={isReady ? 'speech-readiness-ready' : 'speech-readiness-download-warning'}>
+  return <div className={'rounded-xl border-2 p-4 text-sm space-y-3 ' + (isReady ? 'border-emerald-200 bg-emerald-50/70 text-slate-900' : 'border-amber-300 bg-amber-50/80 text-slate-900')} data-speech-readiness-card="true" data-help-key="speech_readiness_card" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} data-testid={isReady ? 'speech-readiness-ready' : 'speech-readiness-download-warning'}>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="space-y-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -985,7 +1137,7 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
         </div>
         {!isReady && canUseOnDevice && profile.supported && (
           <p className="text-xs leading-relaxed text-amber-950" data-testid="speech-readiness-warning-text">
-            {dsay('dictation.download_warning', 'Download notice: Local Whisper defaults to private on-device speech recognition. Downloading the {name} model takes ~{size} MB once (~1–2 minutes depending on connection), caches offline in your browser, and keeps your voice recordings on this device.', { name: tierLabels[tier], size: tierSize })}
+            {bt(dsay('dictation.download_warning', 'Download notice: Local Whisper defaults to private on-device speech recognition. Downloading the {name} model takes ~{size} MB once (~1–2 minutes depending on connection), caches offline in your browser, and keeps your voice recordings on this device.', { name: tierLabels[tier], size: tierSize }))}
           </p>
         )}
         {!canUseOnDevice && !caps.desktopWhisper && (
@@ -1400,6 +1552,10 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
   var _cleanupError = React.useState('');
   var cleanupError = _cleanupError[0]; var setCleanupError = _cleanupError[1];
 
+  var readingTheme = useSpeechReadingTheme();
+  var bt = useSpeechBionic();
+  React.useEffect(function() { _ensureSpeechInlineThemeCss(); }, []);
+
   // Explicit opt-in Gemini audio cross-triangulation state
   var _checking = React.useState(false);
   var checking = _checking[0]; var setChecking = _checking[1];
@@ -1518,7 +1674,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
     return rec;
   }
 
-  function handleStart() {
+  function handleStart() { _ssStopExternalTts();
     setRecError('');
     if (readyInfo.iosCanvas) {
       setRecError(dsay('dictation.ios_canvas_blocked', 'Local Whisper is paused on iPhone/iPad inside Gemini Canvas. Type directly below or open AlloFlow in a desktop browser.'));
@@ -1539,7 +1695,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
     if (recorderRef.current) recorderRef.current.pause();
   }
 
-  function handleResume() {
+  function handleResume() { _ssStopExternalTts();
     setRecError('');
     if (recorderRef.current) {
       recorderRef.current.setDraft(latestValueRef.current);
@@ -1662,7 +1818,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
     });
   }
 
-  function playDiscrepancySlice(item) {
+  function playDiscrepancySlice(item) { _ssStopExternalTts();
     if (!item) return;
     if (sliceTimerRef.current) { clearTimeout(sliceTimerRef.current); sliceTimerRef.current = null; }
     if (audioElRef.current) { try { audioElRef.current.pause(); } catch (_) {} audioElRef.current = null; }
@@ -1758,21 +1914,21 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
   var openDiscrepancies = discrepancies.filter(function(d) { return d.status === 'open'; });
   var canRecord = !readyInfo.iosCanvas && (readyInfo.ready || readyInfo.canUseOnDevice);
 
-  return <div className="space-y-4 text-left" data-testid="dictation-source-studio">
+  return <div className="space-y-4 text-left" data-testid="dictation-source-studio" data-help-key="dictation_source_studio" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}>
     <SpeechReadinessCard t={t} lang={lang} onReadyChange={setReadyInfo} />
 
     <details data-testid="dictation-engine-guide" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-      <summary className="cursor-pointer font-bold text-slate-900 rounded focus-visible:ring-2 focus-visible:ring-indigo-600">
+      <summary className="min-h-11 flex items-center cursor-pointer font-bold text-slate-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
         {dsay('dictation.guide_summary', 'Local Whisper vs. Gemini Audio — strengths & why use both')}
       </summary>
       <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="rounded-lg border border-emerald-200 bg-white p-2.5 space-y-1">
           <div className="font-bold text-emerald-900">{dsay('dictation.guide_whisper_title', 'Local Whisper (Default)')}</div>
-          <p className="leading-relaxed">{dsay('dictation.guide_whisper_body', 'Private and offline after a one-time download (~39–73 MB). No audio leaves your device, no API key or quota is needed, and long continuous dictation works reliably.')}</p>
+          <p className="leading-relaxed">{bt(dsay('dictation.guide_whisper_body', 'Private and offline after a one-time download (~39–73 MB). No audio leaves your device, no API key or quota is needed, and long continuous dictation works reliably.'))}</p>
         </div>
         <div className="rounded-lg border border-indigo-200 bg-white p-2.5 space-y-1">
           <div className="font-bold text-indigo-900">{dsay('dictation.guide_gemini_title', 'Gemini Audio (Optional check)')}</div>
-          <p className="leading-relaxed">{dsay('dictation.guide_gemini_body', 'No model download required. Stronger on specialized vocabulary, proper nouns, accented speech, noisy classrooms, and punctuation — sends recorded audio chunks to Gemini only if you opt in.')}</p>
+          <p className="leading-relaxed">{bt(dsay('dictation.guide_gemini_body', 'No model download required. Stronger on specialized vocabulary, proper nouns, accented speech, noisy classrooms, and punctuation — sends recorded audio chunks to Gemini only if you opt in.'))}</p>
         </div>
       </div>
       <p className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 leading-relaxed text-slate-800">
@@ -1844,6 +2000,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
         <textarea
           id="dictation-draft-box"
           data-testid="dictation-draft-textarea"
+          data-help-key="dictation_draft_input"
           dir="auto"
           rows={props.compact ? 6 : 8}
           value={value}
@@ -1854,7 +2011,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       </div>
 
       {aiTextAllowed && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2" data-testid="dictation-cleanup-section">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2" data-testid="dictation-cleanup-section" data-help-key="dictation_ai_cleanup">
           <div className="text-xs font-bold text-slate-800">
             {dsay('dictation.cleanup_heading', 'Optional AI text cleanup')} <span className="font-normal text-slate-600">({dsay('dictation.cleanup_text_only', 'text only — no audio is sent')})</span>
           </div>
@@ -1888,7 +2045,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
         </div>
       )}
 
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2" data-testid="dictation-crosscheck-section">
+      <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2" data-testid="dictation-crosscheck-section" data-help-key="dictation_crosscheck">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5 min-w-0">
             <div className="text-xs font-bold text-indigo-950">{dsay('dictation.crosscheck_heading', 'Cross-triangulate against audio with Gemini (Opt-in)')}</div>

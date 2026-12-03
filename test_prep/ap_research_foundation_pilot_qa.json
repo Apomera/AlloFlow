@@ -7,33 +7,35 @@
   "hardFindingCount": 0,
   "totalFindings": 0,
   "metrics": {
-    "itemCount": 200,
-    "bankCount": 40,
+    "itemCount": 300,
+    "bankCount": 60,
     "answerDistribution": [
-      50,
-      50,
-      50,
-      50
+      75,
+      75,
+      75,
+      75
     ],
     "unitCounts": {
-      "ap-res-u1": 40,
-      "ap-res-u2": 40,
-      "ap-res-u3": 40,
-      "ap-res-u4": 40,
-      "ap-res-u5": 40
+      "ap-res-u1": 60,
+      "ap-res-u2": 60,
+      "ap-res-u3": 60,
+      "ap-res-u4": 60,
+      "ap-res-u5": 60
     },
     "topicCount": 20,
     "expectedTopicCount": 20,
-    "minItemsPerTopic": 10,
+    "minItemsPerTopic": 15,
     "chapterCount": 5,
     "sectionCount": 15,
     "knowledgeCheckCount": 15,
     "kcTiedOrLongerPercent": 0,
     "flashcardCount": 15,
     "workshopCount": 5,
-    "frameworkCheckCount": 8,
+    "frameworkCheckCount": 24,
+    "verifiedMethodologyRoutineCount": 50,
     "seminarOverlapCount": 0,
     "engLangOverlapCount": 0,
+    "statsOverlapCount": 0,
     "mojibakeCount": 0,
     "brokenPunctCount": 0,
     "doubledWordCount": 0
@@ -46,12 +48,12 @@
     },
     {
       "id": "blueprint-and-unit-coverage",
-      "description": "All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT), 20 AP Research topics (1.1-5.4, >= 10 items/topic), and 5 QUEST practices are covered.",
+      "description": "All 5 QUEST Big Ideas (QUE/UAA/EMP/SYN/TTT at 60 items each = 300 items, 60 banks), 20 AP Research topics (1.1-5.4, >= 15 items/topic), and 5 QUEST practices are covered.",
       "status": "pass"
     },
     {
       "id": "one-best-answer",
-      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 75/75/75/75 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
       "status": "pass"
     },
     {
@@ -131,27 +133,27 @@
       "asset": "pack",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "05c0a609b456ec1c2633f2a9e63ac4cf80cb5dfd39aff4731dc7bed0033de4e0",
-      "deploySha256": "05c0a609b456ec1c2633f2a9e63ac4cf80cb5dfd39aff4731dc7bed0033de4e0"
+      "sourceSha256": "60d19a7dfffb8015e6726ab64576570be5210f7da9179d372c288206891bf508",
+      "deploySha256": "60d19a7dfffb8015e6726ab64576570be5210f7da9179d372c288206891bf508"
     },
     {
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "59a82c95a302a54d0ea5c8b6dbefb0db1e0cca57bf32e31469c36df3305ac089",
-      "deploySha256": "59a82c95a302a54d0ea5c8b6dbefb0db1e0cca57bf32e31469c36df3305ac089"
+      "sourceSha256": "e6545d9ae50c5ba64981cc684d26946dac4433ccbf668101f66226f227cbdbdc",
+      "deploySha256": "e6545d9ae50c5ba64981cc684d26946dac4433ccbf668101f66226f227cbdbdc"
     }
   ],
   "assets": {
     "pack": {
       "path": "test_prep/ap_research_foundation_pilot.json",
-      "sha256": "05c0a609b456ec1c2633f2a9e63ac4cf80cb5dfd39aff4731dc7bed0033de4e0",
-      "bytes": 831392
+      "sha256": "60d19a7dfffb8015e6726ab64576570be5210f7da9179d372c288206891bf508",
+      "bytes": 1244850
     },
     "library": {
       "path": "test_prep/ap_research_foundation_pilot_learning_library.json",
-      "sha256": "59a82c95a302a54d0ea5c8b6dbefb0db1e0cca57bf32e31469c36df3305ac089",
-      "bytes": 364392
+      "sha256": "e6545d9ae50c5ba64981cc684d26946dac4433ccbf668101f66226f227cbdbdc",
+      "bytes": 369392
     }
   }
 }

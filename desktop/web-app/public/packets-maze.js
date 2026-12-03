@@ -22,6 +22,7 @@
   var previewUrl = '';
   var activeBlankIdx = -1;
   var activeBandFilter = '2-3';
+  var passageFilterQuery = '';
   var state = null;
   var raCache = { key: '', clips: null, waiters: [] };
   var raTimer = 0;
@@ -322,13 +323,99 @@
     });
   }
 
+  function mountPassageFilter() {
+    var host = $('passage-list');
+    if (!host || !host.parentNode || $('mz-passage-filter')) return;
+    var row = el('div', 'v-quick-row');
+    row.id = 'mz-passage-filter-row';
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = 'mz-passage-filter';
+    inp.maxLength = 50;
+    inp.autocomplete = 'off';
+    inp.placeholder = 'Search ' + maze.passages().length + ' passages by topic or form (e.g. garden, bridge, solar, Form B)';
+    inp.setAttribute('aria-label', 'Filter Maze starter passages by topic, grade band, or form');
+    var clearBtn = el('button', 'btn btn-text btn-small', 'Clear filter');
+    clearBtn.type = 'button';
+    clearBtn.id = 'mz-passage-filter-clear';
+    clearBtn.setAttribute('data-mz-filter-clear', '1');
+    clearBtn.hidden = true;
+    var countNote = el('span', 'hint', '');
+    countNote.id = 'mz-passage-filter-count';
+    countNote.setAttribute('role', 'status');
+    countNote.hidden = true;
+    inp.addEventListener('input', function () {
+      passageFilterQuery = String(inp.value || '').trim();
+      drawPassages();
+    });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev && ev.key === 'Escape' && inp.value) {
+        ev.preventDefault();
+        inp.value = '';
+        passageFilterQuery = '';
+        drawPassages();
+      }
+    });
+    clearBtn.addEventListener('click', function () {
+      inp.value = '';
+      passageFilterQuery = '';
+      drawPassages();
+      try { inp.focus(); } catch (_) {}
+    });
+    row.appendChild(inp);
+    row.appendChild(clearBtn);
+    row.appendChild(countNote);
+    host.parentNode.insertBefore(row, host);
+  }
+
+  function passageMatchesQuery(p, qLower) {
+    var hay = [p.title, p.summary, p.gradeBand, p.form ? ('Form ' + p.form) : '', p.passage ? String(p.passage).slice(0, 240) : ''].join(' ').toLowerCase();
+    return hay.indexOf(qLower) >= 0;
+  }
+
   function drawPassages() {
     var host = $('passage-list');
     if (!host) return;
+    mountPassageFilter();
     host.textContent = '';
-    var list = maze.passages().filter(function (p) {
+    var allPassages = maze.passages();
+    var bandPool = allPassages.filter(function (p) {
       return activeBandFilter === 'all' || p.bandKey === activeBandFilter;
     });
+    var rawQ = String(passageFilterQuery || '').trim();
+    var qLower = rawQ.toLowerCase();
+    var clearBtn = $('mz-passage-filter-clear');
+    var countNote = $('mz-passage-filter-count');
+    if (clearBtn) clearBtn.hidden = !qLower;
+    var list = bandPool;
+    if (qLower) {
+      var inBand = bandPool.filter(function (p) { return passageMatchesQuery(p, qLower); });
+      if (inBand.length || activeBandFilter === 'all') {
+        list = inBand;
+        if (countNote) {
+          countNote.textContent = list.length
+            ? ('Showing ' + list.length + ' of ' + bandPool.length + (activeBandFilter === 'all' ? ' passages.' : (' passages in ' + activeBandFilter + '.')))
+            : ('No passages match "' + rawQ + '" across all ' + allPassages.length + '.');
+          countNote.hidden = false;
+        }
+      } else {
+        var acrossAll = allPassages.filter(function (p) { return passageMatchesQuery(p, qLower); });
+        list = acrossAll;
+        if (countNote) {
+          countNote.textContent = acrossAll.length
+            ? ('No matches in ' + activeBandFilter + '; showing ' + acrossAll.length + ' across all ' + allPassages.length + ' passages.')
+            : ('No passages match "' + rawQ + '" across all ' + allPassages.length + '.');
+          countNote.hidden = false;
+        }
+      }
+    } else if (countNote) {
+      countNote.textContent = '';
+      countNote.hidden = true;
+    }
+    if (!list.length) {
+      host.appendChild(el('p', 'hint', 'No starter passages match "' + rawQ + '". Clear the filter to browse all ' + allPassages.length + ' passages.'));
+      return;
+    }
     list.forEach(function (p) {
       var btn = el('button', 'template-card');
       btn.type = 'button';
@@ -401,6 +488,7 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateSupportsSummary();
+        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
         if (built) drawPaperSheet(currentGenerated(), built);
       });
       lbl.appendChild(cb);
@@ -408,6 +496,7 @@
       lbl.appendChild(el('span', 'pill-ex', lang.name + (lang.dir === 'rtl' ? ' (RTL)' : '')));
       host.appendChild(lbl);
     });
+    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
   }
 
   function drawStep2PreviewAndTargets() {
@@ -531,6 +620,7 @@
   function drawStep2() {
     $('f-every-n').value = String(state.everyN || maze.DEFAULT_EVERY_N);
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -688,6 +778,25 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
+      var actionsRow = $('save') && $('save').parentNode;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built && built.html ? { name: built.name || 'maze-packet.html', bytes: built.html } : null;
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        var readyMode = res.mode === 'probe'
+          ? (state.untimed ? 'Check \u00b7 Untimed' : ('Check \u00b7 ' + mins + ' min'))
+          : 'Practice';
+        window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+          bytes: res.bytes,
+          homeLanguages: state.homeLanguages,
+          stationMode: !!state.stationMode,
+          qrSealed: !!String(state.qrPublicKey || '').trim(),
+          extra: res.itemCount + (res.itemCount === 1 ? ' blank' : ' blanks') + ' \u00b7 ' + readyMode,
+        });
+      }
 
       var timingText = res.mode === 'probe'
         ? (state.untimed ? 'Untimed accommodation' : (mins + '-minute countdown'))
@@ -747,14 +856,18 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee el pasaje en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis le passage en silence. Pour chaque groupe entre parenth\u00e8ses, entoure le mot qui a le plus de sens dans la phrase.' },
     zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u9ed8\u8bfb\u77ed\u6587\u3002\u5728\u6bcf\u4e2a\u62ec\u53f7\u8bcd\u7ec4\u4e2d\uff0c\u5708\u51fa\u6700\u7b26\u5408\u53e5\u610f\u7684\u4e00\u4e2a\u8bcd\u3002' },
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0647\u062f\u0648\u0621. \u0641\u064a \u0643\u0644 \u0645\u062c\u0645\u0648\u0639\u0629 \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646\u060c \u0636\u0639 \u062f\u0627\u0626\u0631\u0629 \u062d\u0648\u0644 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0645\u0639\u0646\u0649 \u0627\u0644\u062c\u0645\u0644\u0629.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc th\u1ea7m \u0111o\u1ea1n v\u0103n. \u1ede m\u1ed7i nh\u00f3m t\u1eeb trong ngo\u1eb7c, khoanh tr\u00f2n m\u1ed9t t\u1eeb ph\u00f9 h\u1ee3p nh\u1ea5t v\u1edbi ngh\u0129a c\u1ee7a c\u00e2u.' },
-    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia o texto em sil\u00eancio. Em cada grupo entre par\u00eanteses, circule a palavra que faz mais sentido na frase.' }
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia o texto em sil\u00eancio. Em cada grupo entre par\u00eanteses, circule a palavra que faz mais sentido na frase.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Aamusnaan u akhri qoraalka. Koox kasta oo qaanso ku jirta, goobo geli erayga ugu macnaha habboon jumladda.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'Li pasaj la an silans. Nan chak gwoup ki nan parant\u00e8z, f\u00e8 yon s\u00e8k alantou mo ki gen plis sans nan fraz la.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Soma kifungu kimyakimya. Katika kila kundi kwenye mabano, zungushia neno linaloleta maana bora zaidi katika sentensi.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u0645\u062a\u0646 \u0631\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f. \u062f\u0631 \u0647\u0631 \u06af\u0631\u0648\u0647 \u062f\u0627\u062e\u0644 \u067e\u0631\u0627\u0646\u062a\u0632\u060c \u062f\u0648\u0631 \u0648\u0627\u0698\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0628\u0631\u0627\u06cc \u062c\u0645\u0644\u0647 \u0645\u0646\u0627\u0633\u0628\u200c\u062a\u0631 \u0627\u0633\u062a \u062e\u0637 \u0628\u06a9\u0634\u06cc\u062f.' }
   };
 
   function wsEsc(val) {
@@ -1645,6 +1758,10 @@
         var c = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40);
         if (c && studentCodes.indexOf(c) < 0 && studentCodes.length < 40) studentCodes.push(c);
       });
+    }
+    if (studentCodes.length && $('f-batch-names')) {
+      $('f-batch-names').value = studentCodes.join('\n');
+      drawBatch();
     }
     var lastFormLetter = extractMazeFormLetter(draft.lastForm);
     var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';

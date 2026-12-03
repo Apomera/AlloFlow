@@ -455,12 +455,15 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
   // cover the header and overlays attached to <body>. It reads and writes the
   // host's saved settings through window.__alloReadingSettings (AlloFlowANTI),
   // so a change applies everywhere at once.
-  var RS_CSS = '.allo-reading-settings{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(23rem,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.35);padding:14px 16px;text-align:start}'
+  var RS_CSS = '.allo-reading-settings{position:fixed;z-index:2147483005;box-sizing:border-box;width:min(23rem,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.35);padding:14px 16px;text-align:start}'
     + '.allo-reading-settings h2{margin:0;font-size:1.1rem;font-weight:800}'
-    + '.allo-reading-settings .rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}'
+    + '.allo-reading-settings .rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}'
+    + '.allo-reading-settings .rs-scope-note{margin:0 0 8px;font-size:.8rem;line-height:1.35;color:#475569}'
+    + '.allo-reading-settings .rs-section-title{margin:12px 0 6px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569}'
+    + '.allo-reading-settings .rs-section-title.rs-first{margin-top:4px;padding-top:6px}'
     + '.allo-reading-settings .rs-row{display:grid;gap:4px;margin:10px 0}'
     + '.allo-reading-settings .rs-label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.9rem}'
-    + '.allo-reading-settings .rs-note{font-size:.8rem;line-height:1.35}'
+    + '.allo-reading-settings .rs-note{font-size:.8rem;line-height:1.35;color:#475569}'
     + '.allo-reading-settings .rs-line{display:flex;align-items:center;gap:8px}'
     + '.allo-reading-settings input[type=range]{flex:1;min-width:0;min-height:44px;accent-color:#4338ca}'
     + '.allo-reading-settings select{min-height:44px;width:100%;border:1px solid #64748b;border-radius:8px;padding:4px 8px;background:#fff;color:#0f172a;font:inherit}'
@@ -468,8 +471,27 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     + '.allo-reading-settings button:focus-visible,.allo-reading-settings input:focus-visible,.allo-reading-settings select:focus-visible{outline:3px solid #4338ca;outline-offset:2px}'
     + '.allo-reading-settings fieldset{border:0;padding:0;margin:10px 0}.allo-reading-settings legend{font-weight:700;font-size:.9rem;margin-bottom:4px}'
     + '.allo-reading-settings .rs-choices{display:flex;flex-wrap:wrap;gap:6px}.allo-reading-settings .rs-choices label,.allo-reading-settings .rs-check{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:1px solid #cbd5e1;border-radius:8px}'
+    + '.allo-reading-settings[data-rs-theme="dark"]{background:#0f172a;color:#f8fafc;border-color:#475569;box-shadow:0 18px 50px rgba(0,0,0,.6)}'
+    + '.allo-reading-settings[data-rs-theme="dark"] .rs-scope-note,.allo-reading-settings[data-rs-theme="dark"] .rs-note{color:#cbd5e1}'
+    + '.allo-reading-settings[data-rs-theme="dark"] .rs-section-title{border-top-color:#334155;color:#94a3b8}'
+    + '.allo-reading-settings[data-rs-theme="dark"] select,.allo-reading-settings[data-rs-theme="dark"] button{background:#1e293b;color:#f8fafc;border-color:#64748b}'
+    + '.allo-reading-settings[data-rs-theme="dark"] .rs-choices label,.allo-reading-settings[data-rs-theme="dark"] .rs-check{border-color:#475569;background:#1e293b}'
+    + '.allo-reading-settings[data-rs-theme="dark"] input[type=range]{accent-color:#818cf8}'
+    + '.allo-reading-settings[data-rs-theme="dark"] button:focus-visible,.allo-reading-settings[data-rs-theme="dark"] input:focus-visible,.allo-reading-settings[data-rs-theme="dark"] select:focus-visible{outline-color:#a5b4fc}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"]{background:#000;color:#ffff00;border:2px solid #facc15;box-shadow:0 18px 50px rgba(0,0,0,.85)}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] .rs-scope-note,.allo-reading-settings[data-rs-theme="high-contrast"] .rs-note{color:#fef08a}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] .rs-section-title{border-top-color:#facc15;color:#fde047}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] select,.allo-reading-settings[data-rs-theme="high-contrast"] button{background:#000;color:#ffff00;border:1px solid #facc15}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] .rs-choices label,.allo-reading-settings[data-rs-theme="high-contrast"] .rs-check{border-color:#facc15;background:#000}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] input[type=range]{accent-color:#facc15}'
+    + '.allo-reading-settings[data-rs-theme="high-contrast"] button:focus-visible,.allo-reading-settings[data-rs-theme="high-contrast"] input:focus-visible,.allo-reading-settings[data-rs-theme="high-contrast"] select:focus-visible{outline-color:#ffff00}'
     + '@media (max-width:520px){.allo-reading-settings{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto}}'
     + '@media (prefers-color-scheme:dark){.allo-reading-settings.rs-follow-dark{background:#0f172a;color:#f8fafc;border-color:#475569}}';
+  function rsThemeTone(readingTheme) {
+    if (readingTheme === 'highContrast') return 'high-contrast';
+    if (readingTheme === 'dark') return 'dark';
+    return 'light';
+  }
   var rsActive = null;
   function readingSettingsAvailable() {
     return !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' && typeof window.__alloReadingSettings.set === 'function');
@@ -493,8 +515,8 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     }
     var t = options.t;
     var tx = function (k, en) { return rsText(t, k, en); };
-    // Inside the opener's dialog: a modal's focus trap or inert siblings must not cut the panel off.
-    var container = options.container || (opener && opener.closest && opener.closest('[role="dialog"],[aria-modal="true"]')) || doc.body;
+    // Inside the opener's dialog or fullscreen overlay: a modal's focus trap or inert siblings must not cut the panel off.
+    var container = options.container || (opener && opener.closest && opener.closest('[role="dialog"],[aria-modal="true"],.lp-root,#vo-cg3d-overlay')) || doc.body;
     if (doc.fullscreenElement && !doc.fullscreenElement.contains(container)) container = doc.fullscreenElement;
     var uid = 'allo-rs-' + Math.random().toString(36).slice(2, 8);
     var el = function (tag, attrs, kids) {
@@ -506,9 +528,12 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     var _rawS = api.get();
     var s = (_rawS && typeof _rawS === 'object') ? _rawS : {};
     var _num = function (v, def) { var n = Number(v); return Number.isFinite(n) ? n : def; };
-    var panel = el('div', { 'class': 'allo-reading-settings', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': uid + '-title', 'data-allo-reading-settings': 'true', id: uid });
+    var panel = el('div', { 'class': 'allo-reading-settings', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': uid + '-title', 'data-allo-reading-settings': 'true', 'data-rs-theme': rsThemeTone(s.readingTheme), id: uid });
     var closeBtn = el('button', { type: 'button', 'aria-label': tx('common.close', 'Close'), text: '×' });
     panel.appendChild(el('div', { 'class': 'rs-head' }, [el('h2', { id: uid + '-title', text: tx('reading_settings.title', 'Reading settings') }), closeBtn]));
+    panel.appendChild(el('p', { 'class': 'rs-scope-note', text: tx('reading_settings.scope_note', 'Applies across Adapted Text and Immersive Reader.') }));
+    // Section 1: Text & spacing
+    panel.appendChild(el('h3', { 'class': 'rs-section-title rs-first', 'data-rs-section': 'text', text: tx('reading_settings.section_text', 'Text & spacing') }));
     // Font
     var fontSel = el('select', { id: uid + '-font' });
     (s.fonts || []).forEach(function (f) { var o = el('option', { value: f.id, text: f.label }); fontSel.appendChild(o); });
@@ -531,16 +556,9 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     lh.row.appendChild(lh.input); panel.appendChild(lh.row);
     var ls = range('spacing', tx('settings.text.spacing', 'Letter Spacing'), 0, 0.2, 0.01, _num(s.letterSpacing, 0), function (v) { return _num(v, 0).toFixed(2) + ' em'; });
     ls.row.appendChild(ls.input); panel.appendChild(ls.row);
-    // Bionic reading, syllable breaks, and reading theme.
-    var bionic = null, sylls = null, themeSel = null;
-    if (typeof s.bionic === 'boolean') {
-      bionic = el('input', { type: 'checkbox', id: uid + '-bionic' });
-      bionic.checked = s.bionic;
-      panel.appendChild(el('div', { 'class': 'rs-row' }, [el('label', { 'class': 'rs-check', 'for': uid + '-bionic' }, [bionic, el('span', { text: tx('settings.text.bionic', 'Bionic Reading Style') })])]));
-    }
-    sylls = el('input', { type: 'checkbox', id: uid + '-syllables' });
-    sylls.checked = isSyllablesOn();
-    panel.appendChild(el('div', { 'class': 'rs-row' }, [el('label', { 'class': 'rs-check', 'for': uid + '-syllables' }, [sylls, el('span', { text: tx('settings.text.syllables', 'Syllable Breaks (a·b·c)') })])]));
+    // Section 2: Colors & theme
+    panel.appendChild(el('h3', { 'class': 'rs-section-title', 'data-rs-section': 'colors', text: tx('reading_settings.section_colors', 'Colors & theme') }));
+    var themeSel = null;
     if (Array.isArray(s.readingThemes) && s.readingThemes.length) {
       var themeKeys = Object.assign(Object.create(null), { highContrast: 'contrast', dyslexia: 'easy_read' });
       var themeNames = Object.assign(Object.create(null), { default: 'Default', warm: 'Warm', sepia: 'Sepia', dark: 'Dark', highContrast: 'Contrast', blue: 'Blue', green: 'Green', rose: 'Rose', dyslexia: 'Easy Read', dim: 'Dim' });
@@ -588,6 +606,17 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
       el('span', { id: uid + '-overlay-desc', 'class': 'rs-note', text: tx('reading_settings.overlay_desc', 'Tints the whole screen, like a colored reading sheet.') }),
       choices,
     ]));
+    // Section 3: Reading aids
+    panel.appendChild(el('h3', { 'class': 'rs-section-title', 'data-rs-section': 'aids', text: tx('reading_settings.section_aids', 'Reading aids') }));
+    var bionic = null, sylls = null;
+    if (typeof s.bionic === 'boolean') {
+      bionic = el('input', { type: 'checkbox', id: uid + '-bionic' });
+      bionic.checked = s.bionic;
+      panel.appendChild(el('div', { 'class': 'rs-row' }, [el('label', { 'class': 'rs-check', 'for': uid + '-bionic' }, [bionic, el('span', { text: tx('settings.text.bionic', 'Bionic Reading Style') })])]));
+    }
+    sylls = el('input', { type: 'checkbox', id: uid + '-syllables' });
+    sylls.checked = isSyllablesOn();
+    panel.appendChild(el('div', { 'class': 'rs-row' }, [el('label', { 'class': 'rs-check', 'for': uid + '-syllables' }, [sylls, el('span', { text: tx('settings.text.syllables', 'Syllable Breaks (a·b·c)') })])]));
     // Ruler (single 4-option selector: Off / 1 line / 3 lines / 5 lines)
     var rulerLinesChoices = el('div', { 'class': 'rs-choices' });
     var rulerLineRadios = {};
@@ -647,6 +676,7 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
       if (bionic) bionic.checked = !!n.bionic;
       if (sylls) sylls.checked = isSyllablesOn();
       if (themeSel && n.readingTheme && themeSel.value !== n.readingTheme) themeSel.value = n.readingTheme;
+      panel.setAttribute('data-rs-theme', rsThemeTone(n.readingTheme));
       if (hlSel && n.karaokeHighlight && hlSel.value !== n.karaokeHighlight) hlSel.value = n.karaokeHighlight;
     };
     var onSyllablesEvent = function () { if (sylls) sylls.checked = isSyllablesOn(); };
@@ -1308,12 +1338,37 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     window.__alloBionicReact = bionicReact;
     window.__alloBionicHtml = bionicHtml;
     window.__alloApplyBionicDom = applyBionicDom;
+    window.__alloOpenReadingSettings = function (openerOrOptions) {
+      if (openerOrOptions && typeof openerOrOptions === 'object' && openerOrOptions.nodeType !== 1 && ('opener' in openerOrOptions || 'container' in openerOrOptions || 't' in openerOrOptions || 'onClose' in openerOrOptions)) {
+        var merged = Object.assign({ t: typeof window.__alloT === 'function' ? window.__alloT : undefined }, openerOrOptions);
+        return openReadingSettings(merged);
+      }
+      return openReadingSettings({
+        opener: openerOrOptions && openerOrOptions.nodeType === 1 ? openerOrOptions : null,
+        t: typeof window.__alloT === 'function' ? window.__alloT : undefined,
+      });
+    };
+    window.__alloCloseReadingSettings = closeReadingSettings;
   }
+
+  var READING_THEME_PALETTES = {
+    default: { bg: '#ffffff', fg: '#1e293b', dark: false },
+    warm: { bg: '#fff1e6', fg: '#432714', dark: false },
+    sepia: { bg: '#f3eadb', fg: '#2a1f13', dark: false },
+    dark: { bg: '#1a1a2e', fg: '#e2e8f0', dark: true },
+    highContrast: { bg: '#000000', fg: '#ffff00', dark: true },
+    blue: { bg: '#eef5fc', fg: '#16304b', dark: false },
+    green: { bg: '#eef7ec', fg: '#123f21', dark: false },
+    rose: { bg: '#fdf0f4', fg: '#561530', dark: false },
+    dyslexia: { bg: '#fcf8e4', fg: '#3f3b31', dark: false },
+    dim: { bg: '#adb3bd', fg: '#000000', dark: false },
+  };
 
   // Register on AlloModules so callers + the host upgrade hook can find us.
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.UIFontLibrary = {
     FONT_OPTIONS: FONT_OPTIONS,
+    READING_THEME_PALETTES: READING_THEME_PALETTES,
     readingSettingsAvailable: readingSettingsAvailable,
     openReadingSettings: openReadingSettings,
     closeReadingSettings: closeReadingSettings,

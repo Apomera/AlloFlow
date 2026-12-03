@@ -509,7 +509,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -750,12 +750,14 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateLiveCalculations();
+        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', lang.nativeName));
       lbl.appendChild(el('span', 'pill-ex', lang.name + (lang.dir === 'rtl' ? ' (RTL)' : '')));
       host.appendChild(lbl);
     });
+    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
   }
 
   function drawStep2() {
@@ -778,7 +780,51 @@
     $('f-geo-qs').value = state.geometry.qsText || '';
     if ($('f-frc-qs')) $('f-frc-qs').value = (state.forces && state.forces.qsText) || '';
 
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountPipeRowEditor === 'function') {
+      var stemQCols = [
+        { label: 'Question prompt', placeholder: 'What should the student find?' },
+        { label: 'Type (numeric or mc)', placeholder: 'numeric' },
+        { label: 'Correct answer', placeholder: 'Answer' },
+        { label: 'Choices (;) or unit', placeholder: 'Optional choices separated by ;' },
+      ];
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-cir-qs'), {
+        itemLabel: 'Question',
+        maxRows: 12,
+        columns: stemQCols,
+        defaultRow: 'What is the total current when both switches are closed? | numeric | 1 |  | A',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-dat-qs'), {
+        itemLabel: 'Question',
+        maxRows: 12,
+        columns: stemQCols,
+        defaultRow: 'Which group had the highest median value? | mc | Group A | Group A; Group B',
+      });
+      window.AlloPacketHandoff.mountPipeRowEditor($('f-geo-qs'), {
+        itemLabel: 'Task',
+        maxRows: 12,
+        columns: [
+          { label: 'Mode (tiles/dims/angle)' },
+          { label: 'Task prompt' },
+          { label: 'Target spec (e.g. area=12)' },
+        ],
+        defaultRow: 'tiles | Build a rectangle with area 12 square units. | area=12',
+      });
+      if ($('f-frc-qs')) {
+        window.AlloPacketHandoff.mountPipeRowEditor($('f-frc-qs'), {
+          itemLabel: 'Task',
+          maxRows: 12,
+          columns: [
+            { label: 'Mode (lever or ramp)' },
+            { label: 'Task prompt' },
+            { label: 'Setup or answer type' },
+          ],
+          defaultRow: 'lever | Balance the seesaw lever on both sides. | L=6x2,R=2x2,target=balance',
+        });
+      }
+    }
+
     $('f-glossary').value = state.glossaryText || '';
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountGlossaryEditor === 'function') window.AlloPacketHandoff.mountGlossaryEditor($('f-glossary'));
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
@@ -842,14 +888,18 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n los datos del laboratorio y responde cada pregunta. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa revisando cada paso del laboratorio.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement les donn\u00e9es du laboratoire et r\u00e9ponds \u00e0 chaque question. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison en revoyant chaque \u00e9tape.' },
     zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5b9e\u9a8c\u6570\u636e\u5e76\u56de\u7b54\u6bcf\u4e00\u9898\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u590d\u4e60\u5b9e\u9a8c\u6b65\u9aa4\u3002' },
     ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0645\u062e\u062a\u0628\u0631 \u0628\u0639\u0646\u0627\u064a\u0629 \u062b\u0645 \u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 \u0639\u0644\u0649 \u062e\u0637\u0648\u0627\u062a \u0627\u0644\u0645\u062e\u062a\u0628\u0631.' },
     vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 d\u1eef li\u1ec7u th\u00ed nghi\u1ec7m v\u00e0 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con \u00f4n l\u1ea1i t\u1eebng b\u01b0\u1edbc th\u00ed nghi\u1ec7m \u1edf nh\u00e0.' },
-    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o os dados do laborat\u00f3rio e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa revisando cada etapa do laborat\u00f3rio.' }
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o os dados do laborat\u00f3rio e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa revisando cada etapa do laborat\u00f3rio.' },
+    so: { code: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr', directionsHeading: 'Tilmaamaha (Soomaali)', directionsText: 'Si taxaddar leh u akhri xogta shaybaarka oo ka jawaab su\u2019aal kasta. Waqti qaado oo dib u eeg shaqadaada.', familyNoteHeading: 'Qoraal loogu talagalay qoyska', familyNote: 'Guriga ku wada eega tallaabo kasta oo shaybaarka ah.' },
+    ht: { code: 'ht', name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', dir: 'ltr', directionsHeading: 'Enstriksyon (Krey\u00f2l Ayisyen)', directionsText: 'Li done laboratwa yo ak atansyon epi reponn chak kesyon. Ou ka pran tan ou epi verifye travay ou.', familyNoteHeading: 'N\u00f2t pou fanmi an', familyNote: 'Revize chak etap laboratwa a ansanm lakay ou.' },
+    sw: { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', directionsHeading: 'Maelekezo (Kiswahili)', directionsText: 'Soma data za maabara kwa makini kisha ujibu kila swali. Unaweza kuchukua muda wako na kukagua kazi yako.', familyNoteHeading: 'Ujumbe kwa familia', familyNote: 'Pitia kila hatua ya maabara pamoja nyumbani.' },
+    fa: { code: 'fa', name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', dir: 'rtl', directionsHeading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', directionsText: '\u062f\u0627\u062f\u0647\u200c\u0647\u0627\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06af\u0627\u0647 \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0648\u0627\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u062f \u0648 \u06a9\u0627\u0631 \u062e\u0648\u062f \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f.', familyNoteHeading: '\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647', familyNote: '\u062f\u0631 \u062e\u0627\u0646\u0647 \u0645\u0631\u0627\u062d\u0644 \u0622\u0632\u0645\u0627\u06cc\u0634 \u0631\u0627 \u0628\u0627 \u0647\u0645 \u0645\u0631\u0648\u0631 \u06a9\u0646\u06cc\u062f.' }
   };
   var ANGLE_CLASS_CHOICES = ['Acute (< 90 deg)', 'Right (90 deg)', 'Obtuse (91-179 deg)', 'Straight (180 deg)'];
 
@@ -2243,6 +2293,77 @@
     downloadClassroomBundle: downloadStemClassroomBundle
   };
 
+  function formatStemSummary(res, cfg) {
+    if (!res || !cfg) return '';
+    var actTitle = stem && stem.ADAPTERS && stem.ADAPTERS[res.activity]
+      ? stem.ADAPTERS[res.activity].title
+      : res.activity;
+    var modeLabel = res.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
+    var countText = res.itemCount + (res.itemCount === 1 ? ' item' : ' items');
+    var lines = [];
+    lines.push('AlloFlow Interactive STEM Lab \u2014 ' + (cfg.title || (res.lesson && res.lesson.title) || actTitle || 'STEM Lab'));
+    lines.push('Lab workbench: ' + actTitle + ' (' + countText + ') \u00b7 ' + modeLabel);
+    if (res.mode === 'probe') {
+      lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID));
+    } else {
+      lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
+    }
+    lines.push('File: ' + (res.name || 'stem-lab-packet.html') + ' (' + fileSize(res.bytes) + ')');
+    var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
+    lines.push('Home languages: ' + langs + ' \u00b7 Station Mode: ' + (cfg.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (cfg.qrPublicKey ? 'Enabled' : 'Off'));
+    lines.push('Runs offline with zero AI and zero network connections.');
+    return lines.join('\n');
+  }
+
+  function mountStemSummaryCopy() {
+    var rows = $('summary-rows');
+    if (!rows || !rows.parentNode) return;
+    var existing = $('st-copy-summary-said');
+    if (existing) existing.textContent = '';
+    if ($('st-copy-summary')) return;
+    var wrap = el('p', 'row');
+    wrap.id = 'st-copy-summary-row';
+    var btn = el('button', 'btn btn-text btn-small', 'Copy activity summary');
+    btn.type = 'button';
+    btn.id = 'st-copy-summary';
+    btn.setAttribute('data-copy-activity-summary', '1');
+    var said = el('span', 'hint', '');
+    said.id = 'st-copy-summary-said';
+    said.setAttribute('role', 'status');
+    btn.addEventListener('click', function () {
+      var text = formatStemSummary(built, builtCfg);
+      if (!text) return;
+      var onCopied = function () {
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.textContent = 'Copy activity summary'; }, 2000);
+        said.textContent = 'Copied activity summary to clipboard.';
+        announce('Copied activity summary to clipboard.');
+      };
+      var execFallback = function () {
+        try {
+          if (document.body && typeof document.execCommand === 'function') {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        said.textContent = 'Could not copy activity summary on this browser.';
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(said);
+    rows.parentNode.insertBefore(wrap, rows.nextSibling);
+  }
+
   function buildNow() {
     resetPreview();
     built = null;
@@ -2274,6 +2395,23 @@
       $('summary').hidden = false;
       $('save').hidden = false;
       $('try').hidden = false;
+      var actionsRow = $('save') && $('save').parentNode;
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built && built.html ? { name: built.name || 'stem-lab-packet.html', bytes: built.html } : null;
+        });
+        if (plBtn) plBtn.hidden = false;
+      }
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        var readyMode = res.mode === 'probe' ? 'Check' : (cfg.adaptiveScaffold ? 'Practice \u00b7 Adaptive hints' : 'Practice');
+        window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
+          bytes: res.bytes,
+          homeLanguages: cfg.homeLanguages,
+          stationMode: !!cfg.stationMode,
+          qrSealed: !!cfg.qrPublicKey,
+          extra: res.itemCount + (res.itemCount === 1 ? ' item' : ' items') + ' \u00b7 ' + readyMode,
+        });
+      }
 
       var actTitle = stem.ADAPTERS[res.activity] ? stem.ADAPTERS[res.activity].title : res.activity;
       var modeLabel = res.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
@@ -2306,6 +2444,7 @@
         ddLink.appendChild(aLab);
         rows.appendChild(ddLink);
       }
+      mountStemSummaryCopy();
 
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         previewUrl = URL.createObjectURL(new Blob([res.html], { type: 'text/html;charset=utf-8' }));
@@ -2548,11 +2687,43 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function applyFollowupDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'stem_lab') return false;
+    var act = String(draft.activity || '').trim();
+    var allSt = stem.starters();
+    var st = (draft.starterId && stem.starterById(draft.starterId))
+      || (act && allSt.filter(function (s) { return s.activity === act; })[0])
+      || allSt[0];
+    if (st) applyStarter(st);
+    state.mode = 'practice';
+    if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
+    var handoff = window.AlloPacketHandoff;
+    var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
+    if (codes.length && $('f-batch-names')) {
+      $('f-batch-names').value = codes.join('\n');
+      drawBatch();
+    }
+    var notes = [];
+    if (codes.length) notes.push('Students (' + codes.length + ' pre-filled in batch list): ' + codes.join(', ') + '.');
+    if (Array.isArray(draft.missedItems) && draft.missedItems.length) notes.push('Items to revisit: ' + draft.missedItems.slice(0, 8).join(', ') + '.');
+    remember();
+    gotoStep(2, false);
+    showReopenNote('Follow-up STEM practice ready: ' + (state.title || 'STEM Quick Checks') + '.', notes, null);
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
+    if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (!applyFollowupDraft(draft)) showReopenNote('The follow-up draft is not here any more. Choose a STEM lab below.', [], null);
+      }, function () {});
+      return;
+    }
+    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (file && file.bytes) handleReopenBytes(file.bytes, file.name);

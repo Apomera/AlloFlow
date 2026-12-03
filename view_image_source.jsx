@@ -170,6 +170,9 @@ function ImageView(props) {
   var handleRefinePanel = props.handleRefinePanel;
   var handleUpdateVisualLabel = props.handleUpdateVisualLabel;
   var handleSpeak = props.handleSpeak;
+  var playingContentId = props.playingContentId;
+  var isPlaying = props.isPlaying;
+  var stopPlayback = props.stopPlayback;
   var handleScoreUpdate = props.handleScoreUpdate;
   var handleRestoreImage = props.handleRestoreImage;
   var handleRefineImage = props.handleRefineImage;
@@ -284,28 +287,52 @@ function ImageView(props) {
     reader.readAsDataURL(file);
   };
   const descPanelId = altFieldId + '-desc-panel';
+  const visualDescId = 'visual-desc-' + (generatedContent?.id || 'single');
   const [showDescription, setShowDescription] = React.useState(false);
   const [speakingDesc, setSpeakingDesc] = React.useState(false);
   const speakingDescRef = React.useRef(false);
   speakingDescRef.current = speakingDesc;
+  const isHostSpeakingDesc = typeof playingContentId === 'string' && playingContentId === visualDescId && isPlaying !== false;
+  const isSpeakingDesc = Boolean(speakingDesc || isHostSpeakingDesc);
+  const wasHostSpeakingRef = React.useRef(false);
+  React.useEffect(() => {
+    if (isHostSpeakingDesc) {
+      wasHostSpeakingRef.current = true;
+    } else if (wasHostSpeakingRef.current) {
+      wasHostSpeakingRef.current = false;
+      if (speakingDescRef.current) setSpeakingDesc(false);
+    }
+  }, [isHostSpeakingDesc]);
   const stopDescSpeech = () => {
+    try { if (typeof stopPlayback === 'function') stopPlayback(); } catch (_) {}
     try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
     try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+    if (typeof stopPlayback !== 'function' && isHostSpeakingDesc && typeof handleSpeak === 'function') {
+      try { handleSpeak(String(imageDescription || '').trim(), visualDescId, 0, false, leveledTextLanguage || null); } catch (_) {}
+    }
     setSpeakingDesc(false);
   };
   React.useEffect(() => {
     setShowDescription(false);
-    if (speakingDescRef.current) stopDescSpeech();
+    if (speakingDescRef.current || isHostSpeakingDesc) stopDescSpeech();
   }, [generatedContent?.id, generatedContent?.data?.imageUrl]);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onSpeechState = (e) => {
       if (speakingDescRef.current && e && e.detail && e.detail.isPlaying === false) setSpeakingDesc(false);
     };
+    const onMuteChange = () => {
+      if ((window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())) && speakingDescRef.current) {
+        stopDescSpeech();
+      }
+    };
     window.addEventListener('allo-speech-state', onSpeechState);
+    window.addEventListener('alloflow-mute-changed', onMuteChange);
     return () => {
       window.removeEventListener('allo-speech-state', onSpeechState);
+      window.removeEventListener('alloflow-mute-changed', onMuteChange);
       if (speakingDescRef.current) {
+        try { if (typeof stopPlayback === 'function') stopPlayback(); } catch (_) {}
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
         try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
       }
@@ -321,7 +348,7 @@ function ImageView(props) {
   const toggleSpeakDescription = () => {
     const clean = String(imageDescription || '').trim();
     if (!clean) return;
-    if (speakingDesc) {
+    if (isSpeakingDesc) {
       stopDescSpeech();
       return;
     }
@@ -332,7 +359,8 @@ function ImageView(props) {
     } catch (_) {}
     try {
       if (typeof handleSpeak === 'function') {
-        handleSpeak(clean, 'visual-desc-' + (generatedContent?.id || 'single'), 0, false, leveledTextLanguage || null);
+        setSpeakingDesc(true);
+        Promise.resolve(handleSpeak(clean, visualDescId, 0, false, leveledTextLanguage || null)).catch(() => { if (imageViewMountedRef.current) setSpeakingDesc(false); });
         return;
       }
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
@@ -405,7 +433,7 @@ function ImageView(props) {
                                 />
                             ) : _imgSafeImageUrl(generatedContent?.data?.imageUrl) ? (
                                 <div style={{position:'relative'}}>
-                                <img src={_imgSafeImageUrl(generatedContent?.data?.imageUrl)} alt={imageDescription} aria-describedby={descriptionNeedsAttention ? descriptionId : undefined} role={generatedContent?.data?.decorative ? 'presentation' : undefined} className="w-full h-auto rounded" loading="lazy" decoding="async"/>
+                                <img src={_imgSafeImageUrl(generatedContent?.data?.imageUrl)} alt={imageDescription} aria-describedby={descriptionNeedsAttention ? descriptionId : undefined} role={generatedContent?.data?.decorative ? 'presentation' : undefined} className="w-full h-auto rounded bg-white" loading="lazy" decoding="async"/>
                                 {/* Upload and Find live once, in the toolbar under the picture; only Restore is laid over it. */}
                                 {isTeacherMode && generatedContent?.data?.originalImage && (
                                   <div data-image-overlay-actions style={{position:'absolute',top:'8px',right:'8px',display:'flex',flexWrap:'wrap',justifyContent:'flex-end',gap:'6px',maxWidth:'calc(100% - 16px)'}}>
@@ -430,12 +458,12 @@ function ImageView(props) {
                                       <button
                                         type="button"
                                         data-visual-listen
-                                        aria-pressed={speakingDesc}
+                                        aria-pressed={isSpeakingDesc}
                                         onClick={toggleSpeakDescription}
-                                        className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}
+                                        className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}
                                       >
-                                        <span aria-hidden="true">{speakingDesc ? '⏹' : '🔊'}</span>
-                                        <span>{speakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description')}</span>
+                                        <span aria-hidden="true">{isSpeakingDesc ? '⏹' : '🔊'}</span>
+                                        <span>{isSpeakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description')}</span>
                                       </button>
                                     )}
                                     {!isTeacherMode && (
@@ -569,8 +597,8 @@ function ImageView(props) {
                         {isTeacherMode && (
                         <div hidden={!(usesVisualPanelGrid || _imgSafeImageUrl(generatedContent?.data?.imageUrl))} className="w-full max-w-2xl bg-yellow-50 rounded-xl border border-yellow-200 p-4 shadow-sm mb-6" data-help-key="visuals_refiner">
                              <div className="flex items-center gap-2 mb-3">
-                                <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center text-lg" aria-hidden="true">🍌</div>
-                                <div className="text-sm font-bold text-yellow-800">{t('visuals.refiner_title')}</div>
+                                <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center text-lg" aria-hidden="true">🎨</div>
+                                <div className="text-sm font-bold text-yellow-900">{t('visuals.refiner_title') || 'Image Editor'}</div>
                              </div>
                              <div hidden={!!imageEditDoor?.disabled} className={`${imageEditDoor?.disabled ? 'hidden' : 'flex'} gap-2`}>
                                 <input aria-label={t('common.visuals_refiner_placeholder')}
@@ -593,20 +621,23 @@ function ImageView(props) {
                                     onClick={handleRefineImage}
                                     disabled={!imageRefinementInput.trim() || isProcessing || !!imageEditDoor?.disabled} aria-busy={isProcessing}
                                     className="min-h-11 min-w-11 shrink-0 bg-yellow-400 hover:bg-yellow-500 text-slate-950 font-bold p-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-                                    title={imageEditDoor?.title || t('common.apply_nano_edit')}
-                                    aria-label={t('common.apply_nano_edit')}
+                                    title={imageEditDoor?.title || imageText('visuals.apply_edit', 'Apply image edit')}
+                                    aria-label={imageText('visuals.apply_edit', 'Apply image edit')}
                                 >
                                     {isProcessing ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Send size={16} aria-hidden="true"/>}
                                 </button>
                              </div>
-                             {!imageEditDoor?.disabled && <span className="text-[11px] text-slate-600 italic mt-0.5 block">{t('visuals.nano_active_status')}</span>}
+                             {!imageEditDoor?.disabled && <span className="text-xs text-slate-600 italic mt-0.5 block">{t('visuals.nano_active_status')}</span>}
                              {imageEditDoor?.disabled && typeof window.AlloAiSetupNotice === 'function' && <div className="mt-2"><window.AlloAiSetupNotice t={t} kind="imageEdit" /></div>}
                         </div>
                         )}
                         {isTeacherMode && (
-                        <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg text-sm text-red-800 mb-6">
-                            <div>
-                                <p className="font-bold mb-1">{t('visuals.warning.title')}</p>
+                        <details data-visuals-warning-disclosure="true" className="w-full max-w-2xl bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 text-sm text-amber-950 mb-6">
+                            <summary className="cursor-pointer min-h-11 flex items-center justify-between gap-2 font-bold text-amber-950 select-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">
+                                <span><span aria-hidden="true">ℹ️</span> {t('visuals.warning.title') || 'AI Visual Accuracy Note'}</span>
+                                <span className="text-xs font-semibold text-amber-800">{imageText('visuals.warning_toggle_hint', 'Review tips')}</span>
+                            </summary>
+                            <div className="pt-2 pb-1 border-t border-amber-200 mt-1 text-amber-950">
                                 {typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' ? (
                                   <>
                                     <p className="mb-2" dangerouslySetInnerHTML={{ __html: window.sanitizeHtml(t('visuals.warning.desc') || '') }}></p>
@@ -619,7 +650,7 @@ function ImageView(props) {
                                   </>
                                 )}
                             </div>
-                        </div>
+                        </details>
                         )}
                         {isTeacherMode && (
                         <div data-image-actions className="flex gap-3 w-full max-w-2xl pb-20" style={{flexWrap:'wrap'}}>
@@ -643,7 +674,7 @@ function ImageView(props) {
                             )}
                             {/* A picture that was not saved already shows its own Regenerate button in the empty state above. */}
                             {(usesVisualPanelGrid || _imgSafeImageUrl(generatedContent?.data?.imageUrl)) && (
-                            <button type="button" aria-label={t('common.regenerate')} onClick={handleRestoreImage} disabled={isProcessing || !!imageGenDoor?.disabled} aria-busy={isProcessing} title={imageGenDoor?.title || t('common.regenerate') || 'Regenerate'} data-help-key="visuals_regenerate" className="min-h-11 min-w-11 flex-none flex items-center justify-center gap-2 bg-amber-50 text-amber-800 py-2 px-3 sm:px-4 rounded-lg hover:bg-amber-100 transition-colors motion-reduce:transition-none font-medium border border-amber-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"><RefreshCw size={18} aria-hidden="true" /></button>
+                            <button type="button" aria-label={imageText('common.regenerate', 'Regenerate')} onClick={handleRestoreImage} disabled={isProcessing || !!imageGenDoor?.disabled} aria-busy={isProcessing} title={imageGenDoor?.title || imageText('common.regenerate', 'Regenerate')} data-help-key="visuals_regenerate" className="min-h-11 min-w-11 flex-none flex items-center justify-center gap-2 bg-amber-50 text-amber-900 py-2 px-3 sm:px-4 rounded-lg hover:bg-amber-100 transition-colors motion-reduce:transition-none font-medium border border-amber-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"><RefreshCw size={18} aria-hidden="true" /><span>{imageText('common.regenerate', 'Regenerate')}</span></button>
                             )}
                         </div>
                         )}

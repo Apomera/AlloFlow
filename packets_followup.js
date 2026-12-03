@@ -125,6 +125,16 @@
     manip_number_line: 'Interactive number line',
     manip_fraction_bars: 'Interactive fraction bars',
     manip_base_ten: 'Base-ten blocks',
+    manip_clock: 'Interactive analog clock',
+    manip_area_model: 'Area model & partial products',
+    stem_forces_lever: 'Forces & simple machines lab',
+    life_calendar: 'Calendar & appointment planner',
+    sel_task_chunks: 'Step-by-step task breakdown',
+    taskChunksFocus: 'Single-step focus mode',
+    leverBalance: 'Lever balance trial',
+    clockDial: 'Interactive clock dial',
+    areaModel: 'Partial products grid',
+    calendarGrid: 'Calendar planner view',
   };
 
   var CHOICE_PATHWAY_LABELS = {
@@ -688,6 +698,11 @@
       students: [], seenStu: Object.create(null), sessions: 0, errors: 0,
       latestForm: '', latestChron: null, latestLevel: 3,
     };
+    var manipAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var stemAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var lifeAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var choiceAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var numSenseAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), measures: Object.create(null) };
 
     function addStudentCode(bucket, label) {
       var code = String(label || '').trim();
@@ -977,6 +992,54 @@
             } else {
               var wok = bumpEntry(wsMasteredMap, wsMasteredList, wk, wk, wsOkSeen, studentKey);
               wok.successes += 1;
+            }
+            return;
+          }
+
+          if (!masteredOnItem) {
+            var extLabel = String(it.word || it.target || act).trim().slice(0, 60);
+            var extKey = extLabel.toLowerCase();
+            if (/^manip_/i.test(act)) {
+              addStudentCode(manipAcc, studentLabel);
+              manipAcc.errors += 1;
+              manipAcc.acts[act] = (manipAcc.acts[act] || 0) + 1;
+              if (extLabel && !manipAcc.seenItem[extKey] && manipAcc.items.length < maxMissed) {
+                manipAcc.seenItem[extKey] = true;
+                manipAcc.items.push(extLabel);
+              }
+            } else if (/^stem_/i.test(act)) {
+              addStudentCode(stemAcc, studentLabel);
+              stemAcc.errors += 1;
+              stemAcc.acts[act] = (stemAcc.acts[act] || 0) + 1;
+              if (extLabel && !stemAcc.seenItem[extKey] && stemAcc.items.length < maxMissed) {
+                stemAcc.seenItem[extKey] = true;
+                stemAcc.items.push(extLabel);
+              }
+            } else if (/^life_/i.test(act)) {
+              addStudentCode(lifeAcc, studentLabel);
+              lifeAcc.errors += 1;
+              lifeAcc.acts[act] = (lifeAcc.acts[act] || 0) + 1;
+              if (extLabel && !lifeAcc.seenItem[extKey] && lifeAcc.items.length < maxMissed) {
+                lifeAcc.seenItem[extKey] = true;
+                lifeAcc.items.push(extLabel);
+              }
+            } else if (act === 'concept_sort' || act === 'sequence_order' || act === 'choice_board') {
+              addStudentCode(choiceAcc, studentLabel);
+              choiceAcc.errors += 1;
+              choiceAcc.acts[act] = (choiceAcc.acts[act] || 0) + 1;
+              if (extLabel && !choiceAcc.seenItem[extKey] && choiceAcc.items.length < maxMissed) {
+                choiceAcc.seenItem[extKey] = true;
+                choiceAcc.items.push(extLabel);
+              }
+            } else if (act === 'quantity_discrimination' || act === 'missing_number' || s.measure === 'quantity_discrimination' || s.measure === 'missing_number') {
+              var nm = act === 'missing_number' || s.measure === 'missing_number' ? 'missing_number' : 'quantity_discrimination';
+              addStudentCode(numSenseAcc, studentLabel);
+              numSenseAcc.errors += 1;
+              numSenseAcc.measures[nm] = (numSenseAcc.measures[nm] || 0) + 1;
+              if (extLabel && !numSenseAcc.seenItem[extKey] && numSenseAcc.items.length < maxMissed) {
+                numSenseAcc.seenItem[extKey] = true;
+                numSenseAcc.items.push(extLabel);
+              }
             }
           }
         });
@@ -1430,6 +1493,153 @@
       };
     }
 
+    function topKey(map) {
+      var keys = Object.keys(map || {});
+      if (!keys.length) return '';
+      keys.sort(function (a, b) { return (map[b] - map[a]) || (a < b ? -1 : a > b ? 1 : 0); });
+      return keys[0];
+    }
+
+    if (manipAcc.errors > 0) {
+      var topManip = topKey(manipAcc.acts);
+      var manipLabel = humanSupportLabel(topManip) || 'Visual Math Manipulatives';
+      targets.manipulatives = {
+        target: 'manipulatives',
+        name: 'Visual Math Manipulatives',
+        href: 'packets-manipulatives.html',
+        buttonLabel: scope === 'group' ? 'Open group Visual Math practice' : 'Open Visual Math follow-up practice',
+        missedItems: manipAcc.items.slice(),
+        reviewItems: [],
+        items: manipAcc.items.slice(),
+        missedCount: manipAcc.errors,
+        reviewCount: 0,
+        activityHint: topManip,
+        studentCodes: manipAcc.students.slice(),
+        focusSummary: manipLabel + ' (' + countWord(manipAcc.errors, 'missed item') + ')',
+        summaryLine: 'Visual Math (' + manipLabel + '): ' + countWord(manipAcc.errors, 'item') + ' to revisit (' + countWord(manipAcc.students.length, 'student') + ').',
+        launchDetail: manipLabel,
+        draft: {
+          kind: 'manipulatives',
+          title: clipTitle('Follow-up Visual Math - ' + who),
+          activity: topManip,
+          missedItems: manipAcc.items.slice(),
+          studentCodes: manipAcc.students.slice(),
+        },
+      };
+    }
+
+    if (stemAcc.errors > 0) {
+      var topStem = topKey(stemAcc.acts);
+      var stemLabel = humanSupportLabel(topStem) || 'STEM Quick Checks';
+      targets.stem_lab = {
+        target: 'stem_lab',
+        name: 'STEM Quick Checks',
+        href: 'packets-stem-lab.html',
+        buttonLabel: scope === 'group' ? 'Open group STEM practice' : 'Open STEM follow-up practice',
+        missedItems: stemAcc.items.slice(),
+        reviewItems: [],
+        items: stemAcc.items.slice(),
+        missedCount: stemAcc.errors,
+        reviewCount: 0,
+        activityHint: topStem,
+        studentCodes: stemAcc.students.slice(),
+        focusSummary: stemLabel + ' (' + countWord(stemAcc.errors, 'missed item') + ')',
+        summaryLine: 'STEM Lab (' + stemLabel + '): ' + countWord(stemAcc.errors, 'item') + ' to revisit (' + countWord(stemAcc.students.length, 'student') + ').',
+        launchDetail: stemLabel,
+        draft: {
+          kind: 'stem_lab',
+          title: clipTitle('Follow-up STEM Practice - ' + who),
+          activity: topStem,
+          missedItems: stemAcc.items.slice(),
+          studentCodes: stemAcc.students.slice(),
+        },
+      };
+    }
+
+    if (lifeAcc.errors > 0) {
+      var topLife = topKey(lifeAcc.acts);
+      var lifeLabel = humanSupportLabel(topLife) || 'Life Skills & Transition';
+      targets.life_skills = {
+        target: 'life_skills',
+        name: 'Life Skills & Transition',
+        href: 'packets-life-skills.html',
+        buttonLabel: scope === 'group' ? 'Open group Life Skills practice' : 'Open Life Skills follow-up practice',
+        missedItems: lifeAcc.items.slice(),
+        reviewItems: [],
+        items: lifeAcc.items.slice(),
+        missedCount: lifeAcc.errors,
+        reviewCount: 0,
+        activityHint: topLife,
+        studentCodes: lifeAcc.students.slice(),
+        focusSummary: lifeLabel + ' (' + countWord(lifeAcc.errors, 'missed item') + ')',
+        summaryLine: 'Life Skills (' + lifeLabel + '): ' + countWord(lifeAcc.errors, 'item') + ' to revisit (' + countWord(lifeAcc.students.length, 'student') + ').',
+        launchDetail: lifeLabel,
+        draft: {
+          kind: 'life_skills',
+          title: clipTitle('Follow-up Life Skills - ' + who),
+          activity: topLife,
+          missedItems: lifeAcc.items.slice(),
+          studentCodes: lifeAcc.students.slice(),
+        },
+      };
+    }
+
+    if (choiceAcc.errors > 0) {
+      var topChoice = topKey(choiceAcc.acts);
+      var choiceLabel = CHOICE_PATHWAY_LABELS[topChoice] || 'Choice, Sort & Write';
+      targets.choice_board = {
+        target: 'choice_board',
+        name: 'Choice, Sort & Write',
+        href: 'packets-choice.html',
+        buttonLabel: scope === 'group' ? 'Open group Choice & Sort practice' : 'Open Choice & Sort follow-up practice',
+        missedItems: choiceAcc.items.slice(),
+        reviewItems: [],
+        items: choiceAcc.items.slice(),
+        missedCount: choiceAcc.errors,
+        reviewCount: 0,
+        activityHint: topChoice,
+        studentCodes: choiceAcc.students.slice(),
+        focusSummary: choiceLabel + ' (' + countWord(choiceAcc.errors, 'missed item') + ')',
+        summaryLine: 'Choice & Sort (' + choiceLabel + '): ' + countWord(choiceAcc.errors, 'item') + ' to revisit (' + countWord(choiceAcc.students.length, 'student') + ').',
+        launchDetail: choiceLabel,
+        draft: {
+          kind: 'choice_board',
+          title: clipTitle('Follow-up Choice & Sort - ' + who),
+          activity: topChoice,
+          missedItems: choiceAcc.items.slice(),
+          studentCodes: choiceAcc.students.slice(),
+        },
+      };
+    }
+
+    if (numSenseAcc.errors > 0) {
+      var topNum = topKey(numSenseAcc.measures) || 'quantity_discrimination';
+      var numLabel = topNum === 'missing_number' ? 'Missing Number' : 'Quantity Discrimination';
+      targets.math_number_sense = {
+        target: 'math_number_sense',
+        name: 'Early Math Number Sense',
+        href: 'packets-check.html',
+        buttonLabel: scope === 'group' ? ('Open group ' + numLabel + ' check') : ('Open ' + numLabel + ' follow-up'),
+        missedItems: numSenseAcc.items.slice(),
+        reviewItems: [],
+        items: numSenseAcc.items.slice(),
+        missedCount: numSenseAcc.errors,
+        reviewCount: 0,
+        measure: topNum,
+        studentCodes: numSenseAcc.students.slice(),
+        focusSummary: numLabel + ' (' + countWord(numSenseAcc.errors, 'missed item') + ')',
+        summaryLine: numLabel + ': ' + countWord(numSenseAcc.errors, 'item') + ' missed (' + countWord(numSenseAcc.students.length, 'student') + ').',
+        launchDetail: numLabel,
+        draft: {
+          kind: 'math_number_sense',
+          title: clipTitle('Follow-up ' + numLabel + ' - ' + who),
+          measure: topNum,
+          missedItems: numSenseAcc.items.slice(),
+          studentCodes: numSenseAcc.students.slice(),
+        },
+      };
+    }
+
     var list = [
       targets.word_sounds,
       targets.vocab,
@@ -1440,6 +1650,11 @@
       targets.cbm_maze,
       targets.word_reading_cat,
       targets.sound_check,
+      targets.manipulatives,
+      targets.stem_lab,
+      targets.life_skills,
+      targets.choice_board,
+      targets.math_number_sense,
     ].filter(Boolean);
     var scopeLabel = scope === 'student'
       ? (learners[0] ? learners[0].label : 'Selected student')

@@ -346,7 +346,25 @@ function adventureSetupSummaryParts(props) {
     }
     languageLabel = content + ' · ' + target + ' ' + label('translation', 'translation');
   }
-  return [experience, props.isSocialStoryMode && props.socialStoryFocus?.trim(), limit == null ? label('open', 'Open-ended') : limit + ' ' + label('decisions', 'decisions'), props.adventureFreeResponseEnabled ? label('response_written', 'Write or dictate') : (state.choiceCount || 6) + ' ' + label('suggested_choices', 'suggested choices'), languageLabel, label('final_challenge', 'Final challenge') + ': ' + label(state.enableAutoClimax ? 'common.on' : 'common.off', state.enableAutoClimax ? 'On' : 'Off')].filter(Boolean);
+  const hasExplicitRigor = !!(props.adventureRigorConfig || state.rigorConfig);
+  const rigorRaw = props.adventureRigorConfig || state.rigorConfig || {};
+  const rigorModeLabel = props.adventureFreeResponseEnabled && hasExplicitRigor ? {
+    standards: label('rigor_standards', 'Standards-Aligned Workshop'),
+    mastery: label('rigor_mastery', 'Mastery Check'),
+    exploratory: label('rigor_exploratory', 'Casual Creative Play')
+  }[rigorRaw.rigorMode || 'standards'] || '' : '';
+  const choiceRigorLabel = !props.adventureFreeResponseEnabled && hasExplicitRigor ? {
+    standards: label('choice_rigor_standards', 'Rigorous choices'),
+    high_challenge: label('choice_rigor_high', 'High-challenge choices'),
+    exploratory: label('choice_rigor_exploratory', 'Exploratory choices')
+  }[rigorRaw.choiceRigorMode || 'standards'] || '' : '';
+  const grammarShort = props.adventureFreeResponseEnabled && hasExplicitRigor && rigorRaw.rigorMode !== 'exploratory' ? {
+    coaching_0: '',
+    balanced_15: 'Grammar 15%',
+    strict_35: 'Strict grammar 35%',
+    language_50: 'Language focus 50%'
+  }[rigorRaw.conventionsPolicy || 'coaching_0'] || '' : '';
+  return [experience, props.isSocialStoryMode && props.socialStoryFocus?.trim(), limit == null ? label('open', 'Open-ended') : limit + ' ' + label('decisions', 'decisions'), props.adventureFreeResponseEnabled ? label('response_written', 'Write or dictate') : (state.choiceCount || 6) + ' ' + label('suggested_choices', 'suggested choices'), rigorModeLabel, choiceRigorLabel, grammarShort, languageLabel, label('final_challenge', 'Final challenge') + ': ' + label(state.enableAutoClimax ? 'common.on' : 'common.off', state.enableAutoClimax ? 'On' : 'Off')].filter(Boolean);
 }
 function AdventureSetupSummary(props) {
   const label = adventureSetupText(props.t, 'setup_summary', 'Setup summary');
@@ -763,7 +781,406 @@ function AdventureSetupEditor(props) {
     onClick: undoResourceRemoval
   }, label('undo_resource_removal', 'Undo resource removal'))), resources.length >= 24 && /*#__PURE__*/React.createElement("p", {
     className: "as-help"
-  }, label('resource_limit_hint', 'The story supports up to 24 resources. Remove a row before adding another.')))))), supports && /*#__PURE__*/React.createElement(AdventureSettingSection, {
+  }, label('resource_limit_hint', 'The story supports up to 24 resources. Remove a row before adding another.')))))), props.adventureFreeResponseEnabled && (() => {
+    const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    const rawRigor = props.adventureRigorConfig || state.rigorConfig || {};
+    const rigor = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(rawRigor) : {
+      rigorMode: rawRigor.rigorMode || 'standards',
+      rubricPreset: rawRigor.rubricPreset || 'auto',
+      conventionsPolicy: rawRigor.conventionsPolicy || 'coaching_0',
+      executionMode: rawRigor.executionMode || 'two_pass',
+      allowRevision: rawRigor.allowRevision !== false,
+      showSourceDrawer: rawRigor.showSourceDrawer !== false,
+      strictEvidenceCheck: rawRigor.strictEvidenceCheck !== false,
+      customRubric: Array.isArray(rawRigor.customRubric) ? rawRigor.customRubric : []
+    };
+    const canEditRigor = !locked('allowModeSwitch') && (typeof props.setAdventureRigorConfig === 'function' || typeof props.setAdventureState === 'function');
+    const updateRigor = patch => {
+      if (!canEditRigor) return;
+      const nextRaw = {
+        ...rigor,
+        ...patch
+      };
+      if ('rigorMode' in patch && !('allowRevision' in patch)) nextRaw.allowRevision = patch.rigorMode !== 'exploratory';
+      if ('rigorMode' in patch && !('strictEvidenceCheck' in patch)) nextRaw.strictEvidenceCheck = patch.rigorMode !== 'exploratory';
+      const next = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(nextRaw) : nextRaw;
+      if (typeof props.setAdventureRigorConfig === 'function') props.setAdventureRigorConfig(next);else if (typeof props.setAdventureState === 'function') props.setAdventureState(prev => ({
+        ...prev,
+        rigorConfig: next
+      }));
+    };
+    const rigorSummary = [{
+      standards: 'Standards-Aligned',
+      mastery: 'Mastery Check',
+      exploratory: 'Casual Creative'
+    }[rigor.rigorMode] || 'Standards-Aligned', rigor.rigorMode !== 'exploratory' && ({
+      coaching_0: 'Grammar: coaching (0%)',
+      balanced_15: 'Grammar: 15%',
+      strict_35: 'Strict grammar: 35%',
+      language_50: 'Language focus: 50%'
+    }[rigor.conventionsPolicy] || '')].filter(Boolean).join(' · ');
+    const convHelp = {
+      coaching_0: 'Evaluates ideas, reading evidence, and reasoning. Grammar feedback is coaching-only (0%) and never penalizes dictation or spelling.',
+      balanced_15: 'Weights sentence completeness, punctuation, and clarity at 15% alongside task, evidence, and reasoning.',
+      strict_35: 'Weights grade-level grammar, syntax, verb tense, and mechanics at 35% (CCSS L.1–L.3 / target language) with a grammar ceiling cap.',
+      language_50: 'Weights grammar, usage, and sentence craft at 50% (strict proficiency gate) — ideal for grammar units, ESL, or World Languages.'
+    }[rigor.conventionsPolicy];
+    const stdPreview = rubricApi && typeof rubricApi.resolveWritingStandards === 'function' ? rubricApi.resolveWritingStandards({
+      gradeLevel: props.gradeLevel,
+      inputMode: props.adventureInputMode || 'choice',
+      isSocialStoryMode: !!props.isSocialStoryMode,
+      conventionsPolicy: rigor.conventionsPolicy,
+      standardsContext: props.standardsContext,
+      standardsInput: props.standardsInput
+    }) : null;
+    const customRows = Array.isArray(rigor.customRubric) ? rigor.customRubric : [];
+    return /*#__PURE__*/React.createElement(AdventureSettingSection, {
+      title: label('writing_rigor_heading', 'Writing rigor & rubric'),
+      summary: rigorSummary
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "as-grid"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "as-field",
+      htmlFor: id + '-rigor-mode',
+      "data-help-key": "adventure_setting_rigor_mode"
+    }, label('rigor_mode_label', 'Writing rigor profile'), /*#__PURE__*/React.createElement("select", {
+      id: id + '-rigor-mode',
+      className: "as-control",
+      value: rigor.rigorMode,
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        rigorMode: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: "standards"
+    }, label('rigor_standards_opt', 'Standards-Aligned Workshop (Default)')), /*#__PURE__*/React.createElement("option", {
+      value: "mastery"
+    }, label('rigor_mastery_opt', 'Mastery Check (Revision required)')), /*#__PURE__*/React.createElement("option", {
+      value: "exploratory"
+    }, label('rigor_exploratory_opt', 'Casual / Exploratory Creative Play'))), /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, rigor.rigorMode === 'exploratory' ? 'Open creative writing with light guidance and no revision gate.' : rigor.rigorMode === 'mastery' ? 'Close-ended evidence tasks with one required revision attempt before advancing on Developing/Not Yet answers.' : 'Close-ended writing tasks grounded in grade-level CCSS standards, source-evidence verification, and optional revision.'), fixedHint('allowModeSwitch', 'rigor-mode')), rigor.rigorMode !== 'exploratory' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
+      className: "as-field",
+      htmlFor: id + '-rubric-preset',
+      "data-help-key": "adventure_setting_rubric_preset"
+    }, label('rubric_preset_label', 'Rubric framework'), /*#__PURE__*/React.createElement("select", {
+      id: id + '-rubric-preset',
+      className: "as-control",
+      value: rigor.rubricPreset,
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        rubricPreset: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: "auto"
+    }, "Auto (Grade Level + CCSS)"), /*#__PURE__*/React.createElement("option", {
+      value: "cer"
+    }, "CER (Claim–Evidence–Reasoning)"), /*#__PURE__*/React.createElement("option", {
+      value: "race"
+    }, "RACE (Restate, Answer, Cite, Explain)"), /*#__PURE__*/React.createElement("option", {
+      value: "debate"
+    }, "Argument & Counterclaim"), /*#__PURE__*/React.createElement("option", {
+      value: "systems"
+    }, "Systems & Tradeoff Memo"), /*#__PURE__*/React.createElement("option", {
+      value: "custom"
+    }, "Custom Teacher Rubric")), /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "Adapts expectations automatically to ", props.gradeLevel || 'the target grade', " and any assigned lesson standards.")), /*#__PURE__*/React.createElement("label", {
+      className: "as-field",
+      htmlFor: id + '-conventions-policy',
+      "data-help-key": "adventure_setting_conventions_policy"
+    }, label('conventions_policy_label', 'Grammar & conventions grading'), /*#__PURE__*/React.createElement("select", {
+      id: id + '-conventions-policy',
+      className: "as-control",
+      value: rigor.conventionsPolicy,
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        conventionsPolicy: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: "coaching_0"
+    }, "Coaching only (0% — UDL default)"), /*#__PURE__*/React.createElement("option", {
+      value: "balanced_15"
+    }, "Balanced conventions (15%)"), /*#__PURE__*/React.createElement("option", {
+      value: "strict_35"
+    }, "Strict grammar & mechanics (35%)"), /*#__PURE__*/React.createElement("option", {
+      value: "language_50"
+    }, "Language & grammar focus (50%)")), /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, convHelp)), /*#__PURE__*/React.createElement("label", {
+      className: "as-field",
+      htmlFor: id + '-exec-mode',
+      "data-help-key": "adventure_setting_execution_mode"
+    }, label('execution_mode_label', 'AI grading pipeline'), /*#__PURE__*/React.createElement("select", {
+      id: id + '-exec-mode',
+      className: "as-control",
+      value: rigor.executionMode,
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        executionMode: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: "two_pass"
+    }, "2-Pass Rigorous Grading (Recommended)"), /*#__PURE__*/React.createElement("option", {
+      value: "single_pass"
+    }, "Single-Pass Fast (Local / low-latency models)")), /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "2-Pass runs a dedicated objective evaluator before storytelling so creative roleplay never inflates writing scores.")))), rigor.rigorMode !== 'exploratory' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
+      className: "as-check"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      checked: rigor.showSourceDrawer !== false,
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        showSourceDrawer: e.target.checked
+      })
+    }), /*#__PURE__*/React.createElement("span", null, "Show numbered Source Reading drawer while writing", /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "Lets students inspect paragraphs (¶1, ¶2…) and cite text evidence directly inside Adventure Mode."))), /*#__PURE__*/React.createElement("label", {
+      className: "as-check"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      checked: rigor.allowRevision !== false,
+      disabled: !canEditRigor || rigor.rigorMode === 'mastery',
+      onChange: e => updateRigor({
+        allowRevision: e.target.checked
+      })
+    }), /*#__PURE__*/React.createElement("span", null, "Offer formative revision when below Proficient", /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "Shows criterion feedback and lets students strengthen Draft 1 into Draft 2 before continuing."))), stdPreview && stdPreview.allStandards && stdPreview.allStandards.length > 0 && /*#__PURE__*/React.createElement("p", {
+      className: "as-notice",
+      style: {
+        marginTop: 10
+      }
+    }, /*#__PURE__*/React.createElement("strong", null, "Active writing standards (", stdPreview.gradeLabel, "): "), stdPreview.allStandards.slice(0, 6).map(s => s.code).join(' · ')), rigor.rubricPreset === 'custom' && props.isTeacherMode && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 12
+      }
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "as-help"
+    }, "Define up to 8 custom criteria (1–4 scale), or load a starter template below to customize. Leave weights blank for equal weighting."), rubricApi && rubricApi.CUSTOM_RUBRIC_TEMPLATES && /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginTop: 8,
+        marginBottom: 8
+      }
+    }, Object.values(rubricApi.CUSTOM_RUBRIC_TEMPLATES).map(tpl => /*#__PURE__*/React.createElement("button", {
+      key: tpl.id,
+      type: "button",
+      className: "as-button",
+      disabled: !canEditRigor,
+      onClick: () => updateRigor({
+        customRubric: tpl.criteria.map(c => ({
+          ...c,
+          levels: {
+            ...c.levels
+          }
+        })),
+        ...(tpl.conventionsPolicy ? {
+          conventionsPolicy: tpl.conventionsPolicy
+        } : {})
+      })
+    }, "Load ", tpl.label))), (() => {
+      const explicitWeights = customRows.map(r => Number(r.weight)).filter(n => Number.isFinite(n) && n > 0);
+      const totalW = explicitWeights.reduce((a, b) => a + b, 0);
+      if (!explicitWeights.length) return null;
+      return /*#__PURE__*/React.createElement("p", {
+        className: "as-help",
+        style: {
+          marginBottom: 6
+        }
+      }, /*#__PURE__*/React.createElement("strong", null, "Custom weights sum: ", totalW, "%"), totalW !== 100 ? ' (automatically normalized proportionally to 100% during grading).' : ' (exact 100%).');
+    })(), customRows.map((row, idx) => /*#__PURE__*/React.createElement("div", {
+      key: row.id || idx,
+      className: "as-resource"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "as-grid"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "as-field"
+    }, "Criterion ", idx + 1, /*#__PURE__*/React.createElement("input", {
+      className: "as-control",
+      type: "text",
+      maxLength: 100,
+      value: row.criteria || row.name || '',
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        customRubric: customRows.map((r, i) => i === idx ? {
+          ...r,
+          criteria: e.target.value,
+          name: e.target.value
+        } : r)
+      }),
+      placeholder: "e.g., Textual Evidence"
+    })), /*#__PURE__*/React.createElement("label", {
+      className: "as-field"
+    }, "Weight (%)", /*#__PURE__*/React.createElement("input", {
+      className: "as-control",
+      type: "number",
+      min: "5",
+      max: "100",
+      value: row.weight || '',
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        customRubric: customRows.map((r, i) => i === idx ? {
+          ...r,
+          weight: Number(e.target.value) || null
+        } : r)
+      }),
+      placeholder: "Auto"
+    }))), /*#__PURE__*/React.createElement("div", {
+      className: "as-grid",
+      style: {
+        marginTop: 8
+      }
+    }, [4, 3, 2, 1].map(lvl => /*#__PURE__*/React.createElement("label", {
+      key: lvl,
+      className: "as-field"
+    }, "Level ", lvl, /*#__PURE__*/React.createElement("input", {
+      className: "as-control",
+      type: "text",
+      maxLength: 240,
+      value: row.levels && row.levels[lvl] || '',
+      disabled: !canEditRigor,
+      onChange: e => updateRigor({
+        customRubric: customRows.map((r, i) => i === idx ? {
+          ...r,
+          levels: {
+            ...(r.levels || {}),
+            [lvl]: e.target.value
+          }
+        } : r)
+      })
+    })))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "as-button",
+      style: {
+        marginTop: 8
+      },
+      disabled: !canEditRigor,
+      onClick: () => updateRigor({
+        customRubric: customRows.filter((_, i) => i !== idx)
+      })
+    }, "Remove criterion ", idx + 1))), customRows.length < 8 && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "as-button",
+      style: {
+        marginTop: 8
+      },
+      disabled: !canEditRigor,
+      onClick: () => updateRigor({
+        customRubric: [...customRows, {
+          id: 'custom_' + (customRows.length + 1),
+          criteria: '',
+          name: '',
+          weight: null,
+          levels: {
+            4: 'Exemplary demonstration.',
+            3: 'Proficient demonstration.',
+            2: 'Developing; partial support.',
+            1: 'Not yet demonstrated.'
+          }
+        }]
+      })
+    }, "Add rubric criterion"))));
+  })(), !props.adventureFreeResponseEnabled && (() => {
+    const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    const rawRigor = props.adventureRigorConfig || state.rigorConfig || {};
+    const rigor = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(rawRigor) : {
+      rigorMode: rawRigor.rigorMode || 'standards',
+      rubricPreset: rawRigor.rubricPreset || 'auto',
+      conventionsPolicy: rawRigor.conventionsPolicy || 'coaching_0',
+      executionMode: rawRigor.executionMode || 'two_pass',
+      allowRevision: rawRigor.allowRevision !== false,
+      showSourceDrawer: rawRigor.showSourceDrawer !== false,
+      strictEvidenceCheck: rawRigor.strictEvidenceCheck !== false,
+      choiceRigorMode: rawRigor.choiceRigorMode || 'standards',
+      choiceOptionalRationale: typeof rawRigor.choiceOptionalRationale === 'boolean' ? rawRigor.choiceOptionalRationale : rawRigor.choiceRigorMode === 'high_challenge',
+      customRubric: Array.isArray(rawRigor.customRubric) ? rawRigor.customRubric : []
+    };
+    const canEditChoiceRigor = !locked('allowModeSwitch') && (typeof props.setAdventureRigorConfig === 'function' || typeof props.setAdventureState === 'function');
+    const updateChoiceRigor = patch => {
+      if (!canEditChoiceRigor) return;
+      const nextRaw = {
+        ...rigor,
+        ...patch
+      };
+      if ('choiceRigorMode' in patch && !('choiceOptionalRationale' in patch)) {
+        nextRaw.choiceOptionalRationale = patch.choiceRigorMode === 'high_challenge';
+      }
+      const next = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(nextRaw) : nextRaw;
+      if (typeof props.setAdventureRigorConfig === 'function') props.setAdventureRigorConfig(next);else if (typeof props.setAdventureState === 'function') props.setAdventureState(prev => ({
+        ...prev,
+        rigorConfig: next
+      }));
+    };
+    const choiceSummary = [{
+      standards: 'Plausible distractors',
+      high_challenge: 'High-challenge tradeoffs',
+      exploratory: 'Exploratory'
+    }[rigor.choiceRigorMode] || 'Plausible distractors', rigor.choiceRigorMode !== 'exploratory' && rigor.choiceOptionalRationale && 'Optional Why?'].filter(Boolean).join(' · ');
+    const modeDesc = {
+      standards: 'Grade-calibrated, parallel-length options with neutral tone, reading-grounded misconception distractors, and unbiased option shuffling.',
+      high_challenge: 'Demanding multi-constraint tradeoffs and close distractors calibrated to ' + (props.gradeLevel || 'grade level') + ', plus an optional 1-sentence "Why this choice?" prompt.',
+      exploratory: 'Simpler, accessible story choices without hidden misconception scoring traps.'
+    }[rigor.choiceRigorMode || 'standards'];
+    return /*#__PURE__*/React.createElement(AdventureSettingSection, {
+      title: label('choice_rigor_heading', 'Choice challenge & rigor'),
+      summary: choiceSummary
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "as-grid"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "as-field",
+      htmlFor: id + '-choice-rigor-mode',
+      "data-help-key": "adventure_setting_choice_rigor_mode"
+    }, label('choice_rigor_mode_label', 'Multiple-choice difficulty & design'), /*#__PURE__*/React.createElement("select", {
+      id: id + '-choice-rigor-mode',
+      className: "as-control",
+      value: rigor.choiceRigorMode || 'standards',
+      disabled: !canEditChoiceRigor,
+      onChange: e => updateChoiceRigor({
+        choiceRigorMode: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: "standards"
+    }, label('choice_rigor_standards_opt', 'Rigorous Plausible Distractors (Default)')), /*#__PURE__*/React.createElement("option", {
+      value: "high_challenge"
+    }, label('choice_rigor_high_opt', 'High-Challenge Tradeoffs + Quick Why?')), /*#__PURE__*/React.createElement("option", {
+      value: "exploratory"
+    }, label('choice_rigor_exploratory_opt', 'Accessible / Exploratory Choices'))), /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, modeDesc), fixedHint('allowModeSwitch', 'choice-rigor-mode'))), props.isSocialStoryMode && /*#__PURE__*/React.createElement("p", {
+      className: "as-notice",
+      style: {
+        marginTop: 8
+      }
+    }, "Social scenario mode always respects multiple healthy approaches and never uses misconception traps."), rigor.choiceRigorMode !== 'exploratory' && !props.isSocialStoryMode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
+      className: "as-check",
+      "data-help-key": "adventure_setting_choice_source_drawer"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      checked: rigor.showSourceDrawer !== false,
+      disabled: !canEditChoiceRigor,
+      onChange: e => updateChoiceRigor({
+        showSourceDrawer: e.target.checked
+      })
+    }), /*#__PURE__*/React.createElement("span", null, "Show numbered Source Reading drawer while choosing", /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "Lets students verify facts (¶1, ¶2…) in the passage before picking between close options."))), /*#__PURE__*/React.createElement("label", {
+      className: "as-check",
+      "data-help-key": "adventure_setting_choice_rationale"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      checked: !!rigor.choiceOptionalRationale,
+      disabled: !canEditChoiceRigor,
+      onChange: e => updateChoiceRigor({
+        choiceOptionalRationale: e.target.checked
+      })
+    }), /*#__PURE__*/React.createElement("span", null, "Offer optional 1-sentence \"Why this choice?\" box (Two-Tier)", /*#__PURE__*/React.createElement("span", {
+      className: "as-help"
+    }, "Students can optionally explain their reasoning before clicking a choice; never blocks 1-click participation.")))));
+  })(), supports && /*#__PURE__*/React.createElement(AdventureSettingSection, {
     title: label('learning_supports', 'Learning supports'),
     summary: [typeof props.setAdventureAutoRead === 'function' && label('auto_read_short', 'Auto-read') + ': ' + onOff(props.adventureAutoRead), label('microphone_practice', 'Microphone practice') + ': ' + onOff(props.adventureFluencyEnabled), props.adventureFreeResponseEnabled && label('adventure.typing_pace_label', 'Typing pace') + ': ' + onOff(props.adventureTypingPaceEnabled)].filter(Boolean).join(' · ')
   }, typeof props.setAdventureAutoRead === 'function' && /*#__PURE__*/React.createElement("label", {
@@ -1084,6 +1501,30 @@ function AdventureEpisodeRecap({
   };
   const prompt = prompts[profile];
   const busy = !!(isProcessing || state.isLoading);
+  const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+  const portfolio = rubricApi && typeof rubricApi.extractAdventureWritingPortfolio === 'function' ? rubricApi.extractAdventureWritingPortfolio(state) : null;
+  const downloadWritingPortfolio = () => {
+    if (!rubricApi || typeof rubricApi.renderAdventurePortfolioHtml !== 'function') return;
+    try {
+      const isWriting = !!(portfolio && portfolio.hasRubricData);
+      const docTitle = isWriting ? 'Adventure Writing Portfolio' : 'Adventure Decision Portfolio';
+      const body = rubricApi.renderAdventurePortfolioHtml(state, {
+        isTeacher: false
+      });
+      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
+      const blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isWriting ? 'adventure-writing-portfolio.html' : 'adventure-decision-portfolio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (_) {}
+  };
   const buttonClass = 'min-h-11 rounded-xl border border-[var(--av-control)] px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 text-[var(--av-ink)] bg-[var(--av-wash)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed';
   return /*#__PURE__*/React.createElement("section", {
     "data-adventure-recap": true,
@@ -1119,9 +1560,68 @@ function AdventureEpisodeRecap({
     className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3"
   }, /*#__PURE__*/React.createElement("dt", {
     className: "text-xs leading-relaxed text-[var(--av-muted)]"
-  }, label('level', 'Story level reached')), /*#__PURE__*/React.createElement("dd", {
+  }, portfolio && portfolio.hasRubricData ? label('rubric_avg', 'AI Rubric average') : portfolio && portfolio.choiceEvaluatedCount > 0 ? label('optimal_choices', 'Evidence-optimal choices') : label('level', 'Story level reached')), /*#__PURE__*/React.createElement("dd", {
     className: "mt-1 text-2xl font-bold tabular-nums"
-  }, Number.isFinite(level) && level > 0 ? Math.floor(level) : '—'))), /*#__PURE__*/React.createElement("details", {
+  }, portfolio && portfolio.hasRubricData ? `${portfolio.avgOverallScore.toFixed(2)}/4` : portfolio && portfolio.choiceEvaluatedCount > 0 ? `${portfolio.choiceOptimalCount}/${portfolio.choiceEvaluatedCount}` : Number.isFinite(level) && level > 0 ? Math.floor(level) : '—'))), portfolio && portfolio.hasRubricData && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-recap-rubric": true,
+    className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 space-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs font-bold text-[var(--av-accent)]"
+  }, label('writing_summary', 'Writing rubric summary (AI estimate — teacher reviewable)')), portfolio.revisedCount > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-semibold text-[var(--av-muted)]"
+  }, "Revisions improved: ", portfolio.improvedOnRevisionCount, "/", portfolio.revisedCount)), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 sm:grid-cols-2 gap-2"
+  }, portfolio.criterionAverages.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.id,
+    className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-3 py-2 flex items-center justify-between text-xs"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-semibold"
+  }, c.name, c.coachingOnly ? ' (coaching)' : ''), /*#__PURE__*/React.createElement("strong", {
+    className: "tabular-nums text-[var(--av-accent)]"
+  }, c.average.toFixed(1), "/4")))), Array.isArray(portfolio.turnTrajectory) && portfolio.turnTrajectory.length >= 2 && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-turn-trajectory": true,
+    className: "pt-1 space-y-1"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-[11px] font-bold text-[var(--av-muted)]"
+  }, "Turn-by-turn writing growth"), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-1.5"
+  }, portfolio.turnTrajectory.map((pt, idx) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: pt.turn
+  }, idx > 0 && /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-xs text-[var(--av-muted)]"
+  }, "→"), /*#__PURE__*/React.createElement("span", {
+    className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums",
+    title: pt.archetype
+  }, "T", pt.turn, ": ", pt.score.toFixed(1), "/4"))))), Array.isArray(portfolio.standards) && portfolio.standards.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-1.5 pt-1"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-[11px] font-bold text-[var(--av-muted)]"
+  }, "Standards practiced:"), portfolio.standards.slice(0, 6).map((s, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--av-ink)]"
+  }, s.code || s)))), portfolio && portfolio.choiceEvaluatedCount > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-recap-choices": true,
+    className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-[var(--av-accent)]"
+  }, "🧭 Evidence-Optimal Decisions"), /*#__PURE__*/React.createElement("span", {
+    className: "font-bold tabular-nums text-[var(--av-ink)]"
+  }, portfolio.choiceOptimalCount, " / ", portfolio.choiceEvaluatedCount, " (", Math.round(portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount * 100), "%)")), portfolio && Array.isArray(portfolio.spiraledMastered) && portfolio.spiraledMastered.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-recap-spiraled": true,
+    className: "rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-1.5"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs font-bold text-[var(--av-accent)]"
+  }, "✨ Concepts mastered on revisit"), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-[var(--av-muted)]"
+  }, "You revisited an earlier tricky concept in a new situation and nailed it:"), /*#__PURE__*/React.createElement("ul", {
+    className: "flex flex-wrap gap-1.5 m-0 p-0 list-none"
+  }, portfolio.spiraledMastered.map((concept, idx) => /*#__PURE__*/React.createElement("li", {
+    key: idx,
+    className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--av-ink)]"
+  }, "✓ ", concept)))), /*#__PURE__*/React.createElement("details", {
     className: "border-y border-[var(--av-line)]"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 py-3 cursor-pointer text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg"
@@ -1144,7 +1644,16 @@ function AdventureEpisodeRecap({
     className: "text-sm leading-relaxed"
   }, label(prompt[0], prompt[1]))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 gap-3"
-  }, state.canStartSequel && canContinue && typeof onSequel === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, portfolio && (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-adventure-download-portfolio": true,
+    onClick: downloadWritingPortfolio,
+    disabled: busy,
+    className: buttonClass
+  }, /*#__PURE__*/React.createElement(Download, {
+    size: 17,
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", null, portfolio.hasRubricData ? label('download_portfolio', 'Download Writing Evidence Portfolio') : label('download_decision_portfolio', 'Download Decision Evidence Portfolio'))), state.canStartSequel && canContinue && typeof onSequel === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onSequel,
     disabled: busy,
@@ -1453,6 +1962,9 @@ function AdventureConsequenceCard({
   var concepts = (Array.isArray(consequence.concepts) ? consequence.concepts : []).filter(function (c) {
     return typeof c === 'string';
   }).slice(0, 6);
+  var rubEval = consequence.rubricEvaluation && typeof consequence.rubricEvaluation === 'object' ? consequence.rubricEvaluation : null;
+  var choiceEval = consequence.choiceEvaluation && typeof consequence.choiceEvaluation === 'object' ? consequence.choiceEvaluation : null;
+  var evChecks = rubEval && Array.isArray(rubEval.evidenceChecks) ? rubEval.evidenceChecks : [];
   return /*#__PURE__*/React.createElement("section", {
     "aria-label": label('title', 'Decision debrief'),
     style: adventureVisualTokens(theme, immersive),
@@ -1466,9 +1978,49 @@ function AdventureConsequenceCard({
     className: `inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold bg-[var(--av-wash)] text-[var(--av-ink)] border border-[var(--av-line)]`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, rating[2]), /*#__PURE__*/React.createElement("span", null, label(rating[0], rating[1])))), typeof consequence.explanation === 'string' && consequence.explanation && /*#__PURE__*/React.createElement("p", {
+  }, rating[2]), /*#__PURE__*/React.createElement("span", null, label(rating[0], rating[1]))), rubEval && Number.isFinite(Number(rubEval.weightedScore)) && /*#__PURE__*/React.createElement("span", {
+    "data-adventure-debrief-rubric": true,
+    className: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)] tabular-nums"
+  }, Number(rubEval.weightedScore).toFixed(2), "/4 · ", rubEval.bandLabel || ''), !rubEval && choiceEval && choiceEval.tierLabel && /*#__PURE__*/React.createElement("span", {
+    "data-adventure-debrief-choice-tier": choiceEval.tier || '',
+    className: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)]"
+  }, choiceEval.tierLabel, choiceEval.readingAnchor ? ' · ' + choiceEval.readingAnchor : '')), typeof consequence.explanation === 'string' && consequence.explanation && /*#__PURE__*/React.createElement("p", {
     className: "text-sm leading-relaxed whitespace-pre-wrap"
-  }, bt(consequence.explanation.slice(0, 1800))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+  }, bt(consequence.explanation.slice(0, 1800))), !rubEval && choiceEval && (choiceEval.rationale || choiceEval.misconceptionTag || choiceEval.optionalRationaleText) && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-choice-diagnosis": true,
+    className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 space-y-1.5 text-xs"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "m-0 font-bold text-[var(--av-accent)]"
+  }, "Decision Diagnosis", choiceEval.readingAnchor ? ' (' + choiceEval.readingAnchor + ')' : ''), choiceEval.rationale && /*#__PURE__*/React.createElement("p", {
+    className: "m-0 leading-relaxed text-[var(--av-ink)]"
+  }, bt(choiceEval.rationale)), choiceEval.misconceptionTag && /*#__PURE__*/React.createElement("p", {
+    className: "m-0 leading-relaxed text-[var(--av-ink)]"
+  }, /*#__PURE__*/React.createElement("strong", null, "Concept to revisit:"), " ", choiceEval.misconceptionTag), choiceEval.optionalRationaleText && /*#__PURE__*/React.createElement("p", {
+    className: "m-0 leading-relaxed text-[var(--av-muted)] border-l-2 border-[var(--av-accent)] pl-2.5"
+  }, /*#__PURE__*/React.createElement("strong", null, "Your rationale:"), " ", choiceEval.optionalRationaleText)), rubEval && Array.isArray(rubEval.criteria) && rubEval.criteria.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "space-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2"
+  }, rubEval.criteria.map(function (crit) {
+    return /*#__PURE__*/React.createElement("span", {
+      key: crit.id,
+      className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1 text-xs"
+    }, /*#__PURE__*/React.createElement("strong", null, crit.name, ":"), " ", /*#__PURE__*/React.createElement("span", {
+      className: "tabular-nums font-bold"
+    }, crit.level, "/4"), crit.coachingOnly ? ' (coaching)' : '');
+  })), evChecks.length > 0 && /*#__PURE__*/React.createElement("ul", {
+    className: "space-y-1 text-xs"
+  }, evChecks.map(function (ec, idx) {
+    var evLabel = ec.status === 'accurate' ? 'Verified in source' : ec.status === 'partial' ? 'Partial match' : ec.status === 'misread' ? 'Misreads source' : ec.status === 'not_in_source' ? 'Not in source' : 'Needs reading evidence';
+    return /*#__PURE__*/React.createElement("li", {
+      key: idx,
+      className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1.5"
+    }, /*#__PURE__*/React.createElement("strong", null, evLabel, ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : '', ":"), " ", ec.studentClaim, ec.note ? ' — ' + ec.note : '');
+  })), rubEval.verbatimCopyWarning && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"
+  }, /*#__PURE__*/React.createElement("strong", null, "Originality reminder:"), " Put short source quotes in quotation marks and explain the evidence in your own words to reach Proficient/Exemplary."), rubEval.draftComparison && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs rounded-lg border-l-2 border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"
+  }, /*#__PURE__*/React.createElement("strong", null, "Revision growth:"), " ", rubEval.draftComparison)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold mb-3 text-[var(--av-muted)]"
   }, label('changes', 'Recorded story changes')), changes.length > 0 ? /*#__PURE__*/React.createElement("dl", {
     className: "grid grid-cols-1 sm:grid-cols-2 gap-2"
@@ -2435,6 +2987,26 @@ function AdventureView(props) {
   var handleAdventureChoice = props.handleAdventureChoice;
   var handleAdventureCrashRecovery = props.handleAdventureCrashRecovery;
   var handleAdventureTextSubmit = props.handleAdventureTextSubmit;
+  var handleAdventureContinueFromReview = props.handleAdventureContinueFromReview;
+  var [checkedMoves, setCheckedMoves] = React.useState({});
+  var [sourceFilter, setSourceFilter] = React.useState('');
+  var [eliminatedOptions, setEliminatedOptions] = React.useState({});
+  var [showTeacherChoiceKey, setShowTeacherChoiceKey] = React.useState(false);
+  var [showAnchorHint, setShowAnchorHint] = React.useState(false);
+  React.useEffect(() => {
+    setCheckedMoves({});
+    setSourceFilter('');
+    setEliminatedOptions({});
+    setShowTeacherChoiceKey(false);
+    setShowAnchorHint(false);
+  }, [adventureState.turnCount]);
+  var toggleEliminateOption = function (idx) {
+    setEliminatedOptions(function (prev) {
+      var next = Object.assign({}, prev);
+      next[idx] = !prev[idx];
+      return next;
+    });
+  };
   var handleBroadcastOptions = props.handleBroadcastOptions;
   var handleCloseShop = props.handleCloseShop;
   var handleOptionBufferChange = props.handleOptionBufferChange;
@@ -2654,17 +3226,546 @@ function AdventureView(props) {
       className: "text-sm leading-relaxed text-[var(--av-muted)]"
     }, hasDebatePositions ? adventureSettingsText(t, 'debate_choose_position', 'First, choose a position to explore. You can revise it as you consider the evidence.') : adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.'));
   };
+  var renderAdventureChoiceEliminate = function (idx) {
+    if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
+    var isCrossed = !!eliminatedOptions[idx];
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-choice-eliminate": idx,
+      "aria-pressed": isCrossed,
+      "aria-label": isCrossed ? 'Restore choice ' + (idx + 1) : 'Cross out choice ' + (idx + 1),
+      title: isCrossed ? 'Restore choice' : 'Cross out choice (elimination strategy)',
+      disabled: adventureState.isLoading,
+      onClick: function () {
+        toggleEliminateOption(idx);
+      },
+      className: 'min-w-11 min-h-11 shrink-0 rounded-xl flex items-center justify-center text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50 ' + (isCrossed ? 'bg-[var(--av-wash)] text-[var(--av-accent)]' : 'text-[var(--av-muted)] hover:bg-[var(--av-wash)] hover:text-[var(--av-ink)]')
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true",
+      className: isCrossed ? '' : 'line-through'
+    }, isCrossed ? '↩' : 'S'));
+  };
+  var renderChoiceStudyTools = function (immersive) {
+    if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
+    var rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    var rawRigor = adventureState.rigorConfig || props.adventureRigorConfig || {};
+    var rigorCfg = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function' ? rubricApi.normalizeRigorConfig(rawRigor) : {
+      choiceRigorMode: rawRigor.choiceRigorMode || 'standards',
+      showSourceDrawer: rawRigor.showSourceDrawer !== false,
+      choiceOptionalRationale: !!rawRigor.choiceOptionalRationale
+    };
+    if (rigorCfg.choiceRigorMode === 'exploratory') return null;
+    var sourceRaw = adventureState.readingSource && adventureState.readingSource.text || props.inputText || '';
+    var numberedSrc = rigorCfg.showSourceDrawer !== false && sourceRaw && rubricApi && typeof rubricApi.formatNumberedSource === 'function' ? rubricApi.formatNumberedSource(sourceRaw, 28000) : null;
+    var hasSourceDrawer = !!(numberedSrc && Array.isArray(numberedSrc.paragraphs) && numberedSrc.paragraphs.length > 0);
+    var adaptiveScaffold = rubricApi && typeof rubricApi.computeAdaptiveChoiceScaffold === 'function' ? rubricApi.computeAdaptiveChoiceScaffold(adventureState.history, {
+      currentScene: adventureState.currentScene,
+      gradeLevel: props.gradeLevel,
+      isSocialStoryMode: !!isSocialStoryMode,
+      choiceRigorMode: rigorCfg.choiceRigorMode
+    }) : null;
+    var showRationaleBox = (!!rigorCfg.choiceOptionalRationale || !!(adaptiveScaffold && adaptiveScaffold.suggestOptionalRationale)) && !(democracyActive && !isTeacherMode) && typeof setAdventureState === 'function';
+    var hasTeacherKey = !!(isTeacherMode && adventureState.currentScene && Array.isArray(adventureState.currentScene.choiceDesign) && adventureState.currentScene.choiceDesign.length > 0);
+    var teacherKeySummary = hasTeacherKey && showTeacherChoiceKey && rubricApi && typeof rubricApi.summarizeLiveChoiceVotes === 'function' ? rubricApi.summarizeLiveChoiceVotes(adventureState.currentScene, democracyActive ? democracyVotes : {}) : null;
+    var eliminatedCount = Object.values(eliminatedOptions).filter(Boolean).length;
+    var showAdaptiveBanner = !!(adaptiveScaffold && (adaptiveScaffold.streakMode === 'escalate' || adaptiveScaffold.streakMode === 'scaffold' && adaptiveScaffold.readingAnchorHint));
+    if (!hasSourceDrawer && !showRationaleBox && !hasTeacherKey && !showAdaptiveBanner && eliminatedCount === 0) return null;
+    var filterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var filteredParas = hasSourceDrawer ? filterNorm ? numberedSrc.paragraphs.filter(function (p) {
+      return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm);
+    }) : numberedSrc.paragraphs : [];
+    var rationaleId = 'adventure-choice-rationale-' + (immersive ? 'immersive' : 'standard');
+    return /*#__PURE__*/React.createElement("div", {
+      className: "col-span-full space-y-2.5"
+    }, (showAdaptiveBanner || hasTeacherKey || eliminatedCount > 0) && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-2"
+    }, adaptiveScaffold && adaptiveScaffold.streakMode === 'escalate' && /*#__PURE__*/React.createElement("span", {
+      "data-adventure-adaptive-badge": "escalate",
+      className: "inline-flex items-center gap-1 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1 text-xs font-bold text-[var(--av-accent)]"
+    }, "🔥 Challenge Streak (", adaptiveScaffold.optimalStreak, " optimal) — closer tradeoffs unlocked"), adaptiveScaffold && adaptiveScaffold.streakMode === 'scaffold' && adaptiveScaffold.readingAnchorHint && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-anchor-hint-btn": true,
+      "aria-expanded": showAnchorHint,
+      onClick: function () {
+        setShowAnchorHint(function (v) {
+          return !v;
+        });
+      },
+      className: "min-h-9 rounded-full border border-[var(--av-control)] bg-[var(--av-surface)] px-3 py-1 text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }, "🧭 ", showAnchorHint ? 'Hide Reading Hint' : 'Need a reading hint?'), showAnchorHint && /*#__PURE__*/React.createElement("span", {
+      "data-adventure-anchor-hint-text": true,
+      role: "status",
+      className: "text-xs font-semibold text-[var(--av-accent)]"
+    }, "Re-read ", /*#__PURE__*/React.createElement("strong", null, adaptiveScaffold.readingAnchorHint), " in the Source Reading drawer before choosing.")), eliminatedCount > 0 && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-clear-eliminated": true,
+      onClick: function () {
+        setEliminatedOptions({});
+      },
+      className: "min-h-9 rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--av-muted)] hover:text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }, "↩ Restore ", eliminatedCount, " crossed-out")), hasTeacherKey && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-teacher-key-toggle": true,
+      "aria-pressed": showTeacherChoiceKey,
+      onClick: function () {
+        setShowTeacherChoiceKey(function (v) {
+          return !v;
+        });
+      },
+      className: "min-h-9 rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-3 py-1 text-xs font-bold text-[var(--av-accent)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }, showTeacherChoiceKey ? '🔒 Hide Teacher Key' : '🔑 Teacher Key (Private)')), hasTeacherKey && showTeacherChoiceKey && teacherKeySummary && /*#__PURE__*/React.createElement("section", {
+      "data-adventure-teacher-key-panel": true,
+      "aria-label": "Private teacher answer key and misconceptions",
+      className: "rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-surface)] p-3 space-y-2.5 text-xs text-[var(--av-ink)]"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "text-[var(--av-accent)] uppercase tracking-wide"
+    }, "🔑 Teacher Answer Key & Distractor Rationale (Private — Hidden from Students)"), teacherKeySummary.totalVotes > 0 && /*#__PURE__*/React.createElement("span", {
+      className: "font-bold tabular-nums text-[var(--av-muted)]"
+    }, "Live Poll: ", teacherKeySummary.optimalVotePct, "% optimal · ", teacherKeySummary.misconceptionVotePct, "% misconception (", teacherKeySummary.totalVotes, " vote", teacherKeySummary.totalVotes === 1 ? '' : 's', ")")), teacherKeySummary.thinkPairShareAlert && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-tps-alert": true,
+      role: "status",
+      className: "rounded-lg border border-amber-400 bg-amber-50 p-2.5 text-amber-950 font-semibold"
+    }, "💬 ", /*#__PURE__*/React.createElement("strong", null, "Think-Pair-Share Alert:"), " ", teacherKeySummary.thinkPairShareAlert.pct, "% of votes (", teacherKeySummary.thinkPairShareAlert.voteCount, ") picked Option #", teacherKeySummary.thinkPairShareAlert.optionIndex + 1, " (", teacherKeySummary.thinkPairShareAlert.misconceptionTag, ")", teacherKeySummary.thinkPairShareAlert.readingAnchor ? ' — pause to inspect ' + teacherKeySummary.thinkPairShareAlert.readingAnchor + ' together!' : ' — pause to discuss!'), adventureState.currentScene?.choiceAudit?.giveawayFlags?.length > 0 && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-teacher-giveaway-audit": true,
+      role: "status",
+      className: "rounded-lg border border-sky-300 bg-sky-50 p-2 text-sky-950"
+    }, "🔍 ", /*#__PURE__*/React.createElement("strong", null, "Item Quality Audit:"), " ", adventureState.currentScene.choiceAudit.giveawaySummary, " Next turn automatically tightens length & tone parity."), /*#__PURE__*/React.createElement("ul", {
+      className: "space-y-1.5 m-0 p-0 list-none"
+    }, teacherKeySummary.rows.map(function (row) {
+      var tierColor = row.tier === 'optimal' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : row.tier === 'plausible_tradeoff' ? 'bg-sky-100 text-sky-900 border-sky-300' : row.tier === 'partial_evidence' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-900 border-rose-300';
+      return /*#__PURE__*/React.createElement("li", {
+        key: row.index,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 space-y-0.5"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex flex-wrap items-center justify-between gap-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex flex-wrap items-center gap-1.5"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-black"
+      }, "#", row.index + 1), /*#__PURE__*/React.createElement("span", {
+        className: 'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + tierColor
+      }, row.tierLabel), row.readingAnchor && /*#__PURE__*/React.createElement("span", {
+        className: "font-bold text-[var(--av-accent)]"
+      }, row.readingAnchor)), teacherKeySummary.totalVotes > 0 && /*#__PURE__*/React.createElement("span", {
+        className: "font-bold tabular-nums text-[var(--av-muted)]"
+      }, row.voteCount, " (", row.pct, "%)")), row.rationale && /*#__PURE__*/React.createElement("p", {
+        className: "m-0 leading-relaxed"
+      }, row.rationale), row.misconceptionTag && /*#__PURE__*/React.createElement("p", {
+        className: "m-0 font-semibold text-rose-800"
+      }, "Misconception targeted: ", row.misconceptionTag));
+    }))), hasSourceDrawer && /*#__PURE__*/React.createElement("details", {
+      "data-adventure-choice-source-drawer": true,
+      className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)]"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "min-h-11 px-3 py-2 cursor-pointer text-xs font-bold flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-xl"
+    }, /*#__PURE__*/React.createElement("span", null, "📖 Source Reading (", numberedSrc.paragraphs.length, " paragraph", numberedSrc.paragraphs.length === 1 ? '' : 's', " — check evidence before choosing)"), /*#__PURE__*/React.createElement("span", {
+      className: "text-[var(--av-muted)] font-semibold"
+    }, "Show / hide")), /*#__PURE__*/React.createElement("div", {
+      className: "border-t border-[var(--av-line)] p-3 space-y-2"
+    }, numberedSrc.paragraphs.length > 4 && /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "search",
+      "aria-label": "Filter source reading paragraphs",
+      value: sourceFilter,
+      onChange: function (e) {
+        setSourceFilter(e.target.value);
+      },
+      placeholder: "Find a keyword or ¶ number...",
+      className: "flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }), filterNorm && /*#__PURE__*/React.createElement("span", {
+      className: "text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0"
+    }, filteredParas.length, "/", numberedSrc.paragraphs.length)), /*#__PURE__*/React.createElement("div", {
+      className: "max-h-52 overflow-y-auto space-y-2 pr-1"
+    }, filteredParas.length === 0 ? /*#__PURE__*/React.createElement("p", {
+      className: "m-0 py-1 text-xs italic text-[var(--av-muted)]"
+    }, "No paragraphs match “", sourceFilter, "”.") : filteredParas.map(function (para) {
+      return /*#__PURE__*/React.createElement("div", {
+        key: para.num,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-bold text-[var(--av-accent)] mr-1.5"
+      }, para.label), /*#__PURE__*/React.createElement("span", null, bt(para.text)));
+    })))), showRationaleBox && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-choice-rationale": true,
+      className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 space-y-1.5"
+    }, /*#__PURE__*/React.createElement("label", {
+      htmlFor: rationaleId,
+      className: "block text-xs font-bold text-[var(--av-ink)]"
+    }, "Why this choice? ", /*#__PURE__*/React.createElement("span", {
+      className: "font-normal text-[var(--av-muted)]"
+    }, "(", adaptiveScaffold && adaptiveScaffold.suggestOptionalRationale && !rigorCfg.choiceOptionalRationale ? 'Challenge Streak bonus — optional: explain which ¶ detail supports your pick' : 'Optional — cite a detail or ¶ number before clicking an option below', ")")), /*#__PURE__*/React.createElement("input", {
+      id: rationaleId,
+      type: "text",
+      maxLength: 400,
+      disabled: adventureState.isLoading || liveStudentWaiting,
+      value: adventureState.choiceRationaleDraft || '',
+      onChange: function (e) {
+        var val = e.target.value;
+        setAdventureState(function (prev) {
+          return {
+            ...prev,
+            choiceRationaleDraft: val
+          };
+        });
+      },
+      placeholder: "Optional: In ¶__, the text explains..., so this choice avoids...",
+      className: "w-full min-h-10 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50"
+    })));
+  };
   var renderAdventureComposer = function (immersive) {
     var inputId = 'adventure-response-' + (immersive ? 'immersive' : 'standard');
     var isDebate = adventureInputMode === 'debate';
-    var guidance = isDebateSetup ? adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.') : isDebate ? adventureSettingsText(t, 'response_debate_guide', 'State your claim and connect it to evidence from the scene.') : adventureInputMode === 'system' ? adventureSettingsText(t, 'response_system_guide', 'Propose a change, then explain the outcome you expect.') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_guide', 'What could you say or do? Consider your needs, the other person’s perspective, and any boundaries or support you need.') : adventureSettingsText(t, 'response_action_guide', 'Describe what you want to do and why.');
+    var rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    var activeRubric = adventureState.activeRubric || (rubricApi && typeof rubricApi.buildActiveRubric === 'function' ? rubricApi.buildActiveRubric({
+      gradeLevel: props.gradeLevel,
+      inputMode: adventureInputMode || 'choice',
+      isSocialStoryMode: !!isSocialStoryMode,
+      languageMode: adventureLanguageMode || 'English',
+      rigorConfig: props.adventureRigorConfig || adventureState.rigorConfig,
+      standardsContext: props.standardsContext,
+      standardsInput: props.standardsInput,
+      dokLevel: props.dokLevel
+    }) : null);
+    var rigorConfig = adventureState.rigorConfig || props.adventureRigorConfig || {
+      rigorMode: 'standards',
+      conventionsPolicy: 'coaching_0',
+      showSourceDrawer: true
+    };
+    var isRigorous = rigorConfig.rigorMode !== 'exploratory';
+    var writingTask = adventureState.currentScene && adventureState.currentScene.writingTask && typeof adventureState.currentScene.writingTask === 'object' ? adventureState.currentScene.writingTask : null;
+    var pendingReview = adventureState.pendingReview && adventureState.pendingReview.turnCount === adventureState.turnCount ? adventureState.pendingReview : null;
+    var preflightWarning = adventureState.preflightWarning && adventureState.preflightWarning.draftText === adventureTextInput ? adventureState.preflightWarning : null;
+    var sourceRaw = adventureState.readingSource && adventureState.readingSource.text || props.inputText || '';
+    var numberedSource = rigorConfig.showSourceDrawer !== false && sourceRaw && rubricApi && typeof rubricApi.formatNumberedSource === 'function' ? rubricApi.formatNumberedSource(sourceRaw, 28000) : null;
+    var strictGrammarActive = isRigorous && (rigorConfig.conventionsPolicy === 'strict_35' || rigorConfig.conventionsPolicy === 'language_50');
+    var grammarPct = rigorConfig.conventionsPolicy === 'language_50' ? '50%' : rigorConfig.conventionsPolicy === 'strict_35' ? '35%' : '';
+    var academicStems = rubricApi && typeof rubricApi.getSentenceStarters === 'function' ? rubricApi.getSentenceStarters({
+      archetype: writingTask && writingTask.archetype,
+      gradeBand: activeRubric && activeRubric.gradeBand,
+      gradeLevel: props.gradeLevel,
+      inputMode: adventureInputMode,
+      isSocialStoryMode: !!isSocialStoryMode
+    }) : isDebate ? ['I support this position because according to ¶__, ...', 'Although the opposing view argues that..., the reading in ¶__ shows...', 'This evidence proves my claim because...'] : adventureInputMode === 'system' ? ['The binding constraint here is..., so I recommend...', 'According to ¶__, this policy will cause...', 'The main tradeoff we accept is..., which is justified because...'] : ['I choose ___ because according to ¶__, ...', 'In ¶__, the reading explains that..., which means...', 'The other option is weaker because...'];
+    var insertIntoDraft = function (snippet) {
+      if (typeof setAdventureTextInput !== 'function') return;
+      var el = adventureInputRef && adventureInputRef.current;
+      var hasSel = el && typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number';
+      var start = hasSel ? el.selectionStart : null;
+      var end = hasSel ? el.selectionEnd : null;
+      var nextCursorPos = null;
+      setAdventureTextInput(function (prev) {
+        var cur = String(prev || '');
+        if (start !== null && end !== null && start <= cur.length && end <= cur.length) {
+          var before = cur.slice(0, start);
+          var after = cur.slice(end);
+          var padBefore = before && !/\s$/.test(before) ? ' ' : '';
+          var padAfter = after && !/^\s/.test(after) && !/\s$/.test(snippet) ? ' ' : '';
+          nextCursorPos = before.length + padBefore.length + snippet.length;
+          return before + padBefore + snippet + padAfter + after;
+        }
+        var existing = cur.trimEnd();
+        var combined = existing ? existing + ' ' + snippet : snippet;
+        nextCursorPos = combined.length;
+        return combined;
+      });
+      setTimeout(function () {
+        try {
+          if (el) {
+            el.focus();
+            if (nextCursorPos !== null && typeof el.setSelectionRange === 'function') {
+              el.setSelectionRange(nextCursorPos, nextCursorPos);
+            }
+          }
+        } catch (_) {}
+      }, 0);
+    };
+    var sourceFilterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var filteredParagraphs = numberedSource && Array.isArray(numberedSource.paragraphs) ? sourceFilterNorm ? numberedSource.paragraphs.filter(function (p) {
+      return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm);
+    }) : numberedSource.paragraphs : [];
+    var draftCitations = numberedSource && rubricApi && typeof rubricApi.extractParagraphCitations === 'function' ? rubricApi.extractParagraphCitations(adventureTextInput, numberedSource.paragraphs.length) : {
+      allRefs: [],
+      validRefs: [],
+      outOfRangeRefs: []
+    };
+    var targetMinWords = isRigorous && rubricApi && rubricApi.GRADE_BANDS && activeRubric && activeRubric.gradeBand && rubricApi.GRADE_BANDS[activeRubric.gradeBand] ? rubricApi.GRADE_BANDS[activeRubric.gradeBand].minWords : null;
+    var requiredMovesTotal = writingTask && Array.isArray(writingTask.requiredMoves) ? writingTask.requiredMoves.length : 0;
+    var checkedMovesCount = requiredMovesTotal > 0 ? writingTask.requiredMoves.filter(function (m) {
+      return !!checkedMoves[m.id];
+    }).length : 0;
+    var guidance = writingTask ? writingTask.suggestedLength ? 'Target: ' + writingTask.suggestedLength + '. Ground your answer in the reading.' : 'Address every checklist step below and cite details from the reading.' : isDebateSetup ? adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.') : isDebate ? adventureSettingsText(t, 'response_debate_guide', 'State your claim and connect it to evidence from the scene.') : adventureInputMode === 'system' ? adventureSettingsText(t, 'response_system_guide', 'Propose a change, then explain the outcome you expect.') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_guide', 'What could you say or do? Consider your needs, the other person’s perspective, and any boundaries or support you need.') : adventureSettingsText(t, 'response_action_guide', 'Describe what you want to do and why.');
     return /*#__PURE__*/React.createElement("section", {
       "data-adventure-composer": true,
       "aria-labelledby": inputId + '-label',
       style: adventureVisualTokens(theme, immersive),
-      className: "min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 sm:p-4 text-[var(--av-ink)] shadow-[var(--av-shadow)]"
+      className: "min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 sm:p-4 text-[var(--av-ink)] shadow-[var(--av-shadow)] space-y-3"
+    }, writingTask && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-writing-task": true,
+      className: "rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-2.5"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "mb-3 flex items-start gap-3"
+      className: "flex flex-wrap items-center gap-2 text-xs font-bold"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full bg-[var(--av-accent)] text-[var(--av-surface)] px-2.5 py-0.5"
+    }, writingTask.archetypeLabel || 'Writing Challenge'), writingTask.dokLevel && /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-ink)]"
+    }, "DOK ", writingTask.dokLevel), Array.isArray(writingTask.standardCodes) && writingTask.standardCodes.slice(0, 3).map(function (code) {
+      return /*#__PURE__*/React.createElement("span", {
+        key: code,
+        className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-muted)]"
+      }, code);
+    }), strictGrammarActive && /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-accent)]"
+    }, "Strict Grammar (", grammarPct, ")")), /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-sm font-bold leading-relaxed text-[var(--av-ink)]"
+    }, bt(writingTask.prompt)), Array.isArray(writingTask.requiredMoves) && writingTask.requiredMoves.length > 0 && /*#__PURE__*/React.createElement("fieldset", {
+      className: "border-0 p-0 m-0 space-y-1"
+    }, /*#__PURE__*/React.createElement("legend", {
+      className: "text-xs font-bold text-[var(--av-muted)] mb-1"
+    }, "Checklist — include each part before checking your answer (", checkedMovesCount, "/", requiredMovesTotal, " checked):"), writingTask.requiredMoves.map(function (move) {
+      var isChecked = !!checkedMoves[move.id];
+      var reviewMove = pendingReview && Array.isArray(pendingReview.evaluation?.requiredMovesStatus) ? pendingReview.evaluation.requiredMovesStatus.find(function (m) {
+        return m.id === move.id;
+      }) : null;
+      return /*#__PURE__*/React.createElement("label", {
+        key: move.id,
+        className: "flex items-start gap-2 text-xs leading-relaxed cursor-pointer py-0.5"
+      }, /*#__PURE__*/React.createElement("input", {
+        type: "checkbox",
+        checked: isChecked,
+        onChange: function (e) {
+          setCheckedMoves(function (prev) {
+            return {
+              ...prev,
+              [move.id]: e.target.checked
+            };
+          });
+        },
+        className: "mt-0.5 h-4 w-4 shrink-0 accent-[var(--av-accent)]"
+      }), /*#__PURE__*/React.createElement("span", {
+        className: "flex-1"
+      }, move.label), reviewMove && /*#__PURE__*/React.createElement("span", {
+        className: "shrink-0 font-bold text-[var(--av-accent)]"
+      }, reviewMove.status === 'met' ? '✓ Met' : reviewMove.status === 'partial' ? '◐ Partial' : '✕ Missing'));
+    }))), (numberedSource || activeRubric || isRigorous) && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-col gap-2"
+    }, numberedSource && numberedSource.paragraphs.length > 0 && /*#__PURE__*/React.createElement("details", {
+      "data-adventure-source-drawer": true,
+      className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg"
+    }, /*#__PURE__*/React.createElement("span", null, "📖 Source Reading (", numberedSource.paragraphs.length, " paragraph", numberedSource.paragraphs.length === 1 ? '' : 's', ") — open to cite evidence"), draftCitations.validRefs.length > 0 && /*#__PURE__*/React.createElement("span", {
+      "data-adventure-cited-summary": true,
+      className: "rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--av-accent)]"
+    }, "✓ Cited: ", draftCitations.validRefs.map(function (n) {
+      return '¶' + n;
+    }).join(', '))), /*#__PURE__*/React.createElement("div", {
+      className: "mt-2 space-y-2 border-t border-[var(--av-line)] pt-2"
+    }, draftCitations.outOfRangeRefs.length > 0 && /*#__PURE__*/React.createElement("p", {
+      role: "status",
+      "data-adventure-invalid-citation": true,
+      className: "m-0 rounded-lg border border-[var(--av-accent)] bg-[var(--av-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--av-ink)]"
+    }, "Check citation: ", draftCitations.outOfRangeRefs.map(function (n) {
+      return '¶' + n;
+    }).join(', '), " is outside this reading (¶1–¶", numberedSource.paragraphs.length, ")."), numberedSource.paragraphs.length > 4 && /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "search",
+      "aria-label": "Filter source reading paragraphs",
+      value: sourceFilter,
+      onChange: function (e) {
+        setSourceFilter(e.target.value);
+      },
+      placeholder: "Find a keyword or ¶ number...",
+      className: "flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }), sourceFilterNorm && /*#__PURE__*/React.createElement("span", {
+      className: "text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0"
+    }, filteredParagraphs.length, "/", numberedSource.paragraphs.length)), /*#__PURE__*/React.createElement("div", {
+      className: "max-h-60 overflow-y-auto space-y-2 pr-1"
+    }, filteredParagraphs.length === 0 ? /*#__PURE__*/React.createElement("p", {
+      className: "m-0 py-2 text-xs italic text-[var(--av-muted)]"
+    }, "No paragraphs match “", sourceFilter, "”.") : filteredParagraphs.map(function (para) {
+      var isCitedInDraft = draftCitations.validRefs.indexOf(para.num) >= 0;
+      return /*#__PURE__*/React.createElement("div", {
+        key: para.num,
+        className: 'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedInDraft ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex items-center justify-between gap-2"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "flex items-center gap-1.5"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-black text-[var(--av-accent)]"
+      }, para.label), isCitedInDraft && /*#__PURE__*/React.createElement("span", {
+        className: "rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]"
+      }, "✓ Cited in draft")), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        onClick: function () {
+          insertIntoDraft('According to ' + para.label + ', ');
+        },
+        className: "min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+      }, "Cite ", para.label)), /*#__PURE__*/React.createElement("p", {
+        className: "m-0 text-[var(--av-ink)]"
+      }, bt(para.text)));
+    })))), activeRubric && Array.isArray(activeRubric.criteria) && activeRubric.criteria.length > 0 && isRigorous && /*#__PURE__*/React.createElement("details", {
+      "data-adventure-rubric-drawer": true,
+      className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg"
+    }, /*#__PURE__*/React.createElement("span", null, "📋 Grading Rubric (", activeRubric.gradeLabel, strictGrammarActive ? ' · Strict Grammar ' + grammarPct : '', ")")), /*#__PURE__*/React.createElement("div", {
+      className: "mt-2 space-y-2 border-t border-[var(--av-line)] pt-2 text-xs"
+    }, Array.isArray(activeRubric.standards) && activeRubric.standards.length > 0 && /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-[var(--av-muted)]"
+    }, /*#__PURE__*/React.createElement("strong", null, "Standards: "), activeRubric.standards.slice(0, 5).map(function (s) {
+      return s.code;
+    }).join(' · ')), /*#__PURE__*/React.createElement("div", {
+      className: "space-y-1.5"
+    }, activeRubric.criteria.map(function (c) {
+      return /*#__PURE__*/React.createElement("div", {
+        key: c.id,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] p-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex items-center justify-between gap-2 font-bold"
+      }, /*#__PURE__*/React.createElement("span", null, c.name), /*#__PURE__*/React.createElement("span", {
+        className: "text-[var(--av-accent)]"
+      }, c.coachingOnly ? 'Coaching only (0%)' : Math.round((c.weight || 0) * 100) + '%')), /*#__PURE__*/React.createElement("p", {
+        className: "m-0 mt-1 text-[11px] text-[var(--av-muted)]"
+      }, /*#__PURE__*/React.createElement("strong", null, "4 (Exemplary):"), " ", c.levels && c.levels[4]), /*#__PURE__*/React.createElement("p", {
+        className: "m-0 mt-0.5 text-[11px] text-[var(--av-muted)]"
+      }, /*#__PURE__*/React.createElement("strong", null, "3 (Proficient):"), " ", c.levels && c.levels[3]));
+    })))), isRigorous && /*#__PURE__*/React.createElement("details", {
+      className: "rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg"
+    }, /*#__PURE__*/React.createElement("span", null, "✍️ Optional academic sentence starters")), /*#__PURE__*/React.createElement("div", {
+      className: "mt-2 flex flex-wrap gap-1.5 border-t border-[var(--av-line)] pt-2"
+    }, academicStems.map(function (stem, sIdx) {
+      return /*#__PURE__*/React.createElement("button", {
+        key: sIdx,
+        type: "button",
+        onClick: function () {
+          insertIntoDraft(stem + ' ');
+        },
+        className: "min-h-10 px-2.5 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs text-left text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+      }, "↳ “", stem, "”");
+    })))), pendingReview && pendingReview.evaluation && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-revision-card": true,
+      role: "status",
+      "aria-live": "polite",
+      className: "rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-2.5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "text-sm text-[var(--av-ink)]"
+    }, "Rubric Check (Draft ", pendingReview.revisionAttempt, ") — AI Estimate"), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1.5"
+    }, Array.isArray(pendingReview.drafts) && pendingReview.drafts.length >= 2 && (() => {
+      var firstScore = Number(pendingReview.drafts[0] && pendingReview.drafts[0].weightedScore);
+      var latestScore = Number(pendingReview.evaluation.weightedScore);
+      if (!Number.isFinite(firstScore) || !Number.isFinite(latestScore)) return null;
+      var delta = latestScore - firstScore;
+      var deltaStr = (delta >= 0 ? '+' : '') + delta.toFixed(2);
+      return /*#__PURE__*/React.createElement("span", {
+        className: "rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--av-ink)] tabular-nums"
+      }, "Draft 1: ", firstScore.toFixed(2), " → ", latestScore.toFixed(2), " (", deltaStr, ")");
+    })(), /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2.5 py-0.5 text-xs font-black text-[var(--av-accent)] tabular-nums"
+    }, Number(pendingReview.evaluation.weightedScore).toFixed(2), "/4 · ", pendingReview.evaluation.bandLabel))), /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-xs leading-relaxed text-[var(--av-ink)]"
+    }, /*#__PURE__*/React.createElement("strong", null, "Strength:"), " ", pendingReview.evaluation.strength), /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-xs leading-relaxed text-[var(--av-ink)]"
+    }, /*#__PURE__*/React.createElement("strong", null, "How to strengthen:"), " ", pendingReview.evaluation.revisionDirective), pendingReview.evaluation.draftComparison && /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-xs leading-relaxed text-[var(--av-muted)]"
+    }, /*#__PURE__*/React.createElement("strong", null, "Compared to previous draft:"), " ", pendingReview.evaluation.draftComparison), Array.isArray(pendingReview.evaluation.criteria) && /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-1.5"
+    }, pendingReview.evaluation.criteria.map(function (c) {
+      return /*#__PURE__*/React.createElement("span", {
+        key: c.id,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-1 text-xs"
+      }, /*#__PURE__*/React.createElement("strong", null, c.name, ":"), " ", /*#__PURE__*/React.createElement("span", {
+        className: "tabular-nums font-bold"
+      }, c.level, "/4"), c.coachingOnly ? ' (coaching)' : '');
+    })), Array.isArray(pendingReview.evaluation.evidenceChecks) && pendingReview.evaluation.evidenceChecks.length > 0 && /*#__PURE__*/React.createElement("ul", {
+      className: "m-0 pl-0 list-none space-y-1 text-xs"
+    }, pendingReview.evaluation.evidenceChecks.map(function (ec, idx) {
+      var tag = ec.status === 'accurate' ? '✓ Verified' : ec.status === 'partial' ? '◐ Partial' : ec.status === 'misread' ? '! Misreads source' : ec.status === 'not_in_source' ? '✕ Not in source' : '! Needs evidence';
+      return /*#__PURE__*/React.createElement("li", {
+        key: idx,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1.5"
+      }, /*#__PURE__*/React.createElement("strong", null, tag, ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : '', ":"), " ", ec.studentClaim, ec.note ? ' — ' + ec.note : '');
+    })), Array.isArray(pendingReview.evaluation.grammarIssues) && pendingReview.evaluation.grammarIssues.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] p-2 text-xs space-y-1"
+    }, /*#__PURE__*/React.createElement("strong", {
+      className: "block"
+    }, "Grammar & mechanics focus:"), pendingReview.evaluation.grammarIssues.map(function (g, i) {
+      return /*#__PURE__*/React.createElement("p", {
+        key: i,
+        className: "m-0"
+      }, g.issue, g.hint ? ' — ' + g.hint : '');
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-2 pt-1"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        try {
+          adventureInputRef && adventureInputRef.current && adventureInputRef.current.focus();
+        } catch (_) {}
+      },
+      className: "min-h-11 px-4 py-2 rounded-xl border border-[var(--av-accent)] bg-[var(--av-accent)] text-[var(--av-surface)] text-xs font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }, "Edit draft above, then click Re-check"), !pendingReview.evaluation.requireRevision && typeof handleAdventureContinueFromReview === 'function' && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-continue-from-review": true,
+      onClick: function () {
+        handleAdventureContinueFromReview();
+      },
+      disabled: adventureState.isLoading,
+      className: "min-h-11 px-4 py-2 rounded-xl border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] text-xs font-bold hover:bg-[var(--av-wash)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+    }, "Continue story with this answer"), pendingReview.evaluation.requireRevision && /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-xs text-[var(--av-muted)] self-center"
+    }, "Mastery Check: revise your draft once using the feedback above to unlock story continuation."))), preflightWarning && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-preflight-warning": true,
+      role: "alert",
+      className: "rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 text-xs space-y-2"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "m-0 font-semibold text-[var(--av-ink)]"
+    }, preflightWarning.message), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        if (typeof setAdventureState === 'function') setAdventureState(function (p) {
+          return {
+            ...p,
+            preflightWarning: null
+          };
+        });
+        try {
+          adventureInputRef && adventureInputRef.current && adventureInputRef.current.focus();
+        } catch (_) {}
+      },
+      className: "min-h-10 px-3 py-1.5 rounded-lg border border-[var(--av-accent)] bg-[var(--av-accent)] text-[var(--av-surface)] font-bold"
+    }, "Keep editing"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-adventure-submit-anyway": true,
+      onClick: function () {
+        handleAdventureTextSubmit({
+          text: adventureTextInput,
+          bypassPreflight: true,
+          isDictated: isDictationMode
+        });
+      },
+      disabled: adventureState.isLoading,
+      className: "min-h-10 px-3 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] font-bold"
+    }, "Submit anyway"))), isDictationMode && strictGrammarActive && /*#__PURE__*/React.createElement("p", {
+      role: "status",
+      className: "m-0 rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)]"
+    }, /*#__PURE__*/React.createElement("strong", null, "Dictation reminder:"), " Grammar & mechanics count for ", grammarPct, " on this task. Review punctuation, capitalization, and sentence boundaries before submitting."), /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start gap-3"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: "hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] text-[var(--av-accent)]"
@@ -2676,7 +3777,7 @@ function AdventureView(props) {
       id: inputId + '-label',
       htmlFor: inputId,
       className: "block text-sm font-black leading-relaxed"
-    }, isDebateSetup ? adventureSettingsText(t, 'response_position_label', 'Your position') : isDebate ? adventureSettingsText(t, 'response_argument_label', 'Your argument') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_label', 'What could you say or do?') : adventureSettingsText(t, 'response_action_label', 'Your next action')), /*#__PURE__*/React.createElement("p", {
+    }, pendingReview ? 'Revise your written response' : isDebateSetup ? adventureSettingsText(t, 'response_position_label', 'Your position') : isDebate ? adventureSettingsText(t, 'response_argument_label', 'Your argument') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_label', 'What could you say or do?') : isRigorous ? adventureSettingsText(t, 'response_written_label', 'Your written response') : adventureSettingsText(t, 'response_action_label', 'Your next action')), /*#__PURE__*/React.createElement("p", {
       id: inputId + '-guide',
       className: "m-0 mt-1 text-xs leading-relaxed text-[var(--av-muted)]"
     }, guidance))), /*#__PURE__*/React.createElement("textarea", {
@@ -2689,13 +3790,22 @@ function AdventureView(props) {
       onFocus: typingPace.resume,
       onBlur: typingPace.pause,
       onPaste: () => typingPace.markAssisted('paste'),
-      placeholder: isDebate ? t('adventure.placeholder_debate') : t('adventure.placeholder_action'),
-      rows: 4,
+      placeholder: writingTask ? 'Write your response using evidence from the reading...' : isDebate ? t('adventure.placeholder_debate') : t('adventure.placeholder_action'),
+      rows: isRigorous ? 5 : 4,
       autoFocus: immersive,
-      className: "block w-full min-w-0 min-h-[120px] max-h-56 resize-y rounded-xl border border-[var(--av-control)] bg-[var(--av-wash)] p-3 text-base leading-relaxed text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]",
+      className: "block w-full min-w-0 min-h-[120px] max-h-64 resize-y rounded-xl border border-[var(--av-control)] bg-[var(--av-wash)] p-3 text-base leading-relaxed text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]",
       onKeyDown: e => {
-        // Enter may confirm an input-method candidate instead of submitting the action.
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        // Enter may confirm an input-method candidate instead of submitting.
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey) return;
+        if (isRigorous) {
+          // Multi-sentence academic writing: bare Enter inserts a newline; Ctrl/Cmd + Enter submits.
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && adventureTextInput.trim() && !adventureState.isLoading) {
+            e.preventDefault();
+            handleAdventureTextSubmit();
+          }
+          return;
+        }
+        if (e.ctrlKey || e.metaKey) return;
         if (e.key === 'Enter' && !e.shiftKey && adventureTextInput.trim() && !adventureState.isLoading) {
           e.preventDefault();
           handleAdventureTextSubmit();
@@ -2706,14 +3816,14 @@ function AdventureView(props) {
     }, /*#__PURE__*/React.createElement("p", {
       id: inputId + '-keys',
       className: "m-0 text-xs leading-relaxed text-[var(--av-muted)]"
-    }, adventureSettingsText(t, 'response_keyboard_help', 'Enter to send · Shift + Enter for a new line.')), /*#__PURE__*/React.createElement("div", {
+    }, isRigorous ? adventureSettingsText(t, 'response_keyboard_help_rigor', 'Enter for a new line · Ctrl/Cmd + Enter to check response.') : adventureSettingsText(t, 'response_keyboard_help', 'Enter to send · Shift + Enter for a new line.')), /*#__PURE__*/React.createElement("div", {
       className: "flex items-center gap-2"
     }, renderTypingPace(immersive || theme !== 'light'), !adventureTypingPaceEnabled && String(adventureTextInput || '').trim().length > 0 && (() => {
       var wc = String(adventureTextInput).trim().split(/\s+/).length;
       return /*#__PURE__*/React.createElement("span", {
         "data-adventure-composer-count": "true",
         className: "text-xs font-semibold tabular-nums text-[var(--av-muted)]"
-      }, wc, " ", wc === 1 ? 'word' : 'words');
+      }, wc, " ", wc === 1 ? 'word' : 'words', targetMinWords ? ' · ~' + targetMinWords + '+ target' : '');
     })(), String(adventureTextInput || '').trim().length > 0 && !adventureState.isLoading && typeof setAdventureTextInput === 'function' && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-adventure-composer-clear": "true",
@@ -2754,7 +3864,7 @@ function AdventureView(props) {
     }, /*#__PURE__*/React.createElement(Send, {
       size: 18,
       "aria-hidden": "true"
-    }), /*#__PURE__*/React.createElement("span", null, isDebate ? adventureSettingsText(t, 'response_argument_send', 'Send argument') : adventureSettingsText(t, 'response_action_send', 'Send action')))));
+    }), /*#__PURE__*/React.createElement("span", null, pendingReview ? 'Re-check revised response' : isRigorous ? 'Check & submit response' : isDebate ? adventureSettingsText(t, 'response_argument_send', 'Send argument') : adventureSettingsText(t, 'response_action_send', 'Send action')))));
   };
   var xpMax = Math.max(1, Number(adventureState.xpToNextLevel) || 1);
   var xpValue = Math.max(0, Math.min(xpMax, Number(adventureState.xp) || 0));
@@ -4173,7 +5283,7 @@ function AdventureView(props) {
     className: "m-0 mt-2 text-xs leading-snug text-emerald-100"
   }, t('adventure.collect_class_actions_privacy') || 'Student proposals and votes use the existing peer-to-peer Live Polling channel and are not written to the session document.')) : null, renderStrategyHintCard(true), renderAdventureComposer(true), renderStrategyHintButton(true))) : /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 md:grid-cols-2 gap-3"
-  }, renderDemocracyStatus(true), (() => {
+  }, renderChoiceStudyTools(true), renderDemocracyStatus(true), (() => {
     const mainTextParagraphs = adventureState.currentScene.text.split(/\n{2,}/);
     const isTable = p => p.trim().startsWith('|') || p.includes('\n|');
     const textSentenceCount = mainTextParagraphs.flatMap(p => isTable(p) ? [] : splitTextToSentences(p)).length;
@@ -4184,10 +5294,18 @@ function AdventureView(props) {
       const percent = isTeacherMode && democracyTotalVotes > 0 ? Math.round(voteCount / democracyTotalVotes * 100) : 0;
       const isMyVote = isDemocracy && !isTeacherMode && !!currentUserVote && currentUserVote === optionValue;
       const isReadingThisOption = isPlaying && (playingContentId === 'adventure-option-' + idx || playingContentId === 'adventure-active' && playbackState.currentIdx === textSentenceCount + idx);
+      const isEliminated = !!eliminatedOptions[idx];
       return /*#__PURE__*/React.createElement("div", {
         key: idx,
         "data-adventure-choice": true,
+        "data-eliminated": isEliminated || undefined,
         "data-reading": isReadingThisOption || undefined,
+        onContextMenu: function (e) {
+          if (!isDebateSetup && !isSocialStoryMode) {
+            e.preventDefault();
+            toggleEliminateOption(idx);
+          }
+        },
         className: adventureChoiceClass(isMyVote, isReadingThisOption)
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex items-start gap-1"
@@ -4202,8 +5320,8 @@ function AdventureView(props) {
         "aria-hidden": "true",
         className: "w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold"
       }, idx + 1), /*#__PURE__*/React.createElement("span", {
-        className: "min-w-0 pt-0.5 [overflow-wrap:anywhere]"
-      }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
+        className: 'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')
+      }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceEliminate(idx), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
     });
   })()))) : /*#__PURE__*/React.createElement("div", {
     "data-adventure-reader": true,
@@ -4392,7 +5510,7 @@ function AdventureView(props) {
     className: "min-h-11 px-6 py-3 bg-white text-slate-700 font-bold rounded-xl border border-slate-500 hover:bg-slate-50 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2"
   }, t('common.cancel')))) : sceneHasNoChoices ? renderStoryEndedActions() : !usesWrittenResponse ? /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 gap-3"
-  }, renderDemocracyStatus(theme !== 'light'), (() => {
+  }, renderChoiceStudyTools(false), renderDemocracyStatus(theme !== 'light'), (() => {
     const mainTextParagraphs = adventureState.currentScene.text.split(/\n{2,}/);
     const isTable = p => p.trim().startsWith('|') || p.includes('\n|');
     const textSentenceCount = mainTextParagraphs.flatMap(p => isTable(p) ? [] : splitTextToSentences(p)).length;
@@ -4404,10 +5522,18 @@ function AdventureView(props) {
       const percent = isTeacherMode && democracyTotalVotes > 0 ? Math.round(voteCount / democracyTotalVotes * 100) : 0;
       const isMyVote = isDemocracy && !isTeacherMode && !!currentUserVote && currentUserVote === optionValue;
       const isReadingThisOption = isPlaying && (playingContentId === 'adventure-option-' + idx || playingContentId === 'adventure-active' && playbackState.currentIdx === textSentenceCount + idx);
+      const isEliminated = !!eliminatedOptions[idx];
       return /*#__PURE__*/React.createElement("div", {
         key: idx,
         "data-adventure-choice": true,
+        "data-eliminated": isEliminated || undefined,
         "data-reading": isReadingThisOption || undefined,
+        onContextMenu: function (e) {
+          if (!isDebateSetup && !isSocialStoryMode) {
+            e.preventDefault();
+            toggleEliminateOption(idx);
+          }
+        },
         className: adventureChoiceClass(isMyVote, isReadingThisOption)
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex items-start gap-1"
@@ -4425,8 +5551,8 @@ function AdventureView(props) {
         size: 14,
         "aria-hidden": "true"
       }) : idx + 1), /*#__PURE__*/React.createElement("span", {
-        className: "min-w-0 pt-0.5 [overflow-wrap:anywhere]"
-      }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
+        className: 'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')
+      }, bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? '')))), renderAdventureChoiceEliminate(idx), renderAdventureChoiceListen(opt, idx)), renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption));
     });
   })()) : !isTeacherMode && activeSessionCode ? /*#__PURE__*/React.createElement("div", {
     role: "status",

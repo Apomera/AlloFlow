@@ -176,7 +176,7 @@ function _ensureBrandProfileEditorA11yCss() {
   if (document.getElementById('allo-brand-profile-editor-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-brand-profile-editor-a11y-css';
-  style.textContent = '[data-brand-profile-editor="true"] button,[data-brand-profile-editor="true"] a,[data-brand-profile-editor="true"] summary,[data-brand-profile-editor="true"] [role="button"],[data-brand-profile-editor="true"] input,[data-brand-profile-editor="true"] select,[data-brand-profile-editor="true"] textarea,[data-brand-profile-editor="true"] label{touch-action:manipulation}' + '[data-brand-profile-editor="true"] :focus-visible{outline:2px solid #2563eb;outline-offset:2px}' + '@media (forced-colors: active){[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-brand-profile-editor="true"] button,[data-brand-profile-editor="true"] a,[data-brand-profile-editor="true"] summary,[data-brand-profile-editor="true"] [role="button"],[data-brand-profile-editor="true"] input,[data-brand-profile-editor="true"] select,[data-brand-profile-editor="true"] textarea,[data-brand-profile-editor="true"] label{touch-action:manipulation}' + '[data-brand-profile-editor="true"] :focus-visible{outline:2px solid #2563eb;outline-offset:2px}' + '.theme-contrast [data-brand-profile-editor="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' + '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #ffffff) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' + '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white:not([data-brand-preview="true"]){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' + '@media (forced-colors: active){[data-brand-profile-editor="true"][role="dialog"],[data-brand-profile-editor="true"][role="alertdialog"]{border:2px solid CanvasText !important}[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
 function BrandProfileEditor(props) {
@@ -261,6 +261,7 @@ function BrandProfileEditor(props) {
       });
     };
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -319,7 +320,7 @@ function BrandProfileEditor(props) {
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(function (sibling) {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling: sibling,
@@ -372,11 +373,13 @@ function BrandProfileEditor(props) {
       });
     };
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopBrandSpeechRef.current === 'function') stopBrandSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -768,6 +771,153 @@ function BrandProfileEditor(props) {
       return String(p && p.name || '').toLowerCase().indexOf(normalizedProfileQuery) !== -1;
     });
   }, [profiles, normalizedProfileQuery]);
+  const brandMountedRef = React.useRef(true);
+  const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
+  const bt = function (str) {
+    return bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string' ? window.__alloBionicReact(str) : str;
+  };
+  const [readingTheme, setReadingTheme] = React.useState(function () {
+    try {
+      return typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' ? (window.__alloReadingSettings.get() || {}).readingTheme || 'default' : 'default';
+    } catch (_) {
+      return 'default';
+    }
+  });
+  const [rsReady, setRsReady] = React.useState(function () {
+    try {
+      return typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isBrandGlobalMuted = function () {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (_) {}
+    }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopBrandSpeech = React.useCallback(function () {
+    speakingRef.current = false;
+    if (brandMountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  }, []);
+  const stopBrandSpeechRef = React.useRef(stopBrandSpeech);
+  stopBrandSpeechRef.current = stopBrandSpeech;
+  const handleBrandClose = function () {
+    stopBrandSpeech();
+    if (typeof onCloseRef.current === 'function') onCloseRef.current();
+  };
+  React.useEffect(function () {
+    brandMountedRef.current = true;
+    const syncRs = function () {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = function () {
+      if (isBrandGlobalMuted()) stopBrandSpeech();
+    };
+    const onSpeechState = function (ev) {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (brandMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return function () {
+      brandMountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopBrandSpeech();
+    };
+  }, [stopBrandSpeech]);
+  const openBrandReadingSettings = function () {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+        window.AlloModules.UIFontLibrary.openReadingSettings();
+      }
+    } catch (_) {}
+  };
+  const toggleBrandSpeech = function () {
+    if (speakingRef.current) {
+      stopBrandSpeech();
+      return;
+    }
+    if (isBrandGlobalMuted()) return;
+    // Strictly static privacy-safe guidance: never speaks profile names, school/district headers, footers, or logo text.
+    const text = [t('brand.title', 'Brand Settings') + '.', t('brand.subtitle', 'Customize school colors, readable body font, optional logo, and header or footer bands for exported documents and PDFs.'), t('brand.listen_guide', 'Pick an accessible starter palette or adjust colors, check the live contrast readout on the right, and save or activate your profile locally on this device.')].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: function () {
+            speakingRef.current = false;
+            if (brandMountedRef.current) setIsSpeaking(false);
+          },
+          onError: function () {
+            speakingRef.current = false;
+            if (brandMountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            speakingRef.current = false;
+            if (brandMountedRef.current) setIsSpeaking(false);
+          }).catch(function () {
+            speakingRef.current = false;
+            if (brandMountedRef.current) setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = function () {
+          speakingRef.current = false;
+          if (brandMountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = function () {
+          speakingRef.current = false;
+          if (brandMountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (brandMountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenBrandReadingSettings = rsReady || typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   return /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4",
     role: "presentation",
@@ -775,30 +925,56 @@ function BrandProfileEditor(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: dialogRef,
     "data-brand-profile-editor": "true",
+    "data-help-key": "brand_editor_panel",
+    "data-reading-theme": readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
     tabIndex: -1,
     className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "brand-settings-title",
+    "aria-describedby": "brand-settings-subtitle",
     "aria-hidden": deleteRequest ? 'true' : undefined,
     inert: deleteRequest ? '' : undefined,
     onClick: function (e) {
       e.stopPropagation();
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0"
+    className: "flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "min-w-0"
   }, /*#__PURE__*/React.createElement("h2", {
     id: "brand-settings-title",
     className: "text-lg font-bold text-slate-800 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83C\uDFA8"), " ", t('brand.title', 'Brand Settings')), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83C\uDFA8"), " ", t('brand.title', 'Brand Settings')), /*#__PURE__*/React.createElement("p", {
+    id: "brand-settings-subtitle",
+    className: "text-xs text-slate-600"
+  }, bt(t('brand.subtitle', 'Customize school colors, readable body font, optional logo, and header or footer bands for exported documents and PDFs.')))), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-1.5 shrink-0"
+  }, canOpenBrandReadingSettings && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brand-reading-settings": "true",
+    "data-help-key": "brand_editor_reading_settings",
+    "aria-haspopup": "dialog",
+    onClick: openBrandReadingSettings,
+    "aria-label": t('reading_settings.title', 'Reading settings'),
+    title: t('reading_settings.title', 'Reading settings'),
+    className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"
+  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brand-listen": "true",
+    "data-help-key": "brand_editor_listen",
+    "aria-pressed": isSpeaking,
+    onClick: toggleBrandSpeech,
+    className: 'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')
+  }, isSpeaking ? t('common.stop', 'Stop') : t('common.listen', 'Listen')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     ref: closeButtonRef,
-    onClick: onClose,
+    onClick: handleBrandClose,
     "aria-label": t('common.close', 'Close'),
     className: "p-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors motion-reduce:transition-none text-xl leading-none"
-  }, "\xD7")), !api ? /*#__PURE__*/React.createElement("div", {
+  }, "\xD7"))), !api ? /*#__PURE__*/React.createElement("div", {
     className: "p-8 text-center text-slate-600"
   }, t('brand.unavailable', 'Brand Profile module not loaded.')) : /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col lg:flex-row flex-1 min-h-0 overflow-y-auto lg:overflow-hidden"
@@ -934,7 +1110,7 @@ function BrandProfileEditor(props) {
     },
     maxLength: 80,
     placeholder: t('brand.name_ph', 'e.g. King Middle School'),
-    className: "mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+    className: "mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   })), /*#__PURE__*/React.createElement("div", {
     className: "mb-4"
   }, /*#__PURE__*/React.createElement("div", {
@@ -944,6 +1120,7 @@ function BrandProfileEditor(props) {
   }, t('brand.colors', 'Colors')), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-600"
   }, t('brand.presets_hint', 'WCAG AA starter palettes'))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "brand_editor_palettes",
     className: "flex flex-wrap gap-1.5 mt-1.5 mb-2.5",
     role: "group",
     "aria-label": t('brand.presets_group', 'Accessible color palette presets')
@@ -1026,7 +1203,7 @@ function BrandProfileEditor(props) {
         });
       });
     },
-    className: "mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+    className: "mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   }, FONT_CHOICES.concat(FONT_CHOICES.some(function (x) {
     return x.value === bodyFont;
   }) ? [] : [{
@@ -1082,7 +1259,7 @@ function BrandProfileEditor(props) {
       setLogoAlt(e.target.value);
     },
     placeholder: t('brand.logo_alt_ph', 'Logo alt text (required) — describe the logo'),
-    className: "mt-1 w-full px-2 py-1 border border-slate-300 rounded text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+    className: "mt-1 w-full min-h-11 px-2.5 py-1.5 border border-slate-300 rounded text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-3 mb-2"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
@@ -1097,7 +1274,7 @@ function BrandProfileEditor(props) {
     },
     maxLength: 200,
     placeholder: t('brand.header_ph', 'Header text (e.g. school name)'),
-    className: "mt-1 w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+    className: "mt-1 w-full min-h-11 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   }), /*#__PURE__*/React.createElement("label", {
     className: "min-h-11 flex items-center gap-2 mt-1 text-xs text-slate-600 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
@@ -1121,7 +1298,7 @@ function BrandProfileEditor(props) {
     },
     maxLength: 200,
     placeholder: t('brand.footer_ph', 'Footer text (e.g. © School 2026)'),
-    className: "mt-1 w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+    className: "mt-1 w-full min-h-11 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   }), /*#__PURE__*/React.createElement("label", {
     className: "min-h-11 flex items-center gap-2 mt-1 text-xs text-slate-600 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
@@ -1141,6 +1318,8 @@ function BrandProfileEditor(props) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold uppercase tracking-wide text-slate-600"
   }, t('brand.preview', 'Preview')), /*#__PURE__*/React.createElement("div", {
+    "data-brand-preview": "true",
+    "data-help-key": "brand_editor_preview",
     className: "mt-1 rounded-lg overflow-hidden border border-slate-200",
     style: {
       background: c.bg,
@@ -1200,14 +1379,14 @@ function BrandProfileEditor(props) {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       color: c.body,
-      fontSize: '11px'
+      fontSize: '12px'
     }
   }, t('brand.preview_card', 'A card / callout box.')))), (draft.footer.text || draft.footer.showPageNumber) && /*#__PURE__*/React.createElement("div", {
     style: {
       borderTop: '1px solid ' + c.cardBorder,
       color: c.body,
       padding: '6px 10px',
-      fontSize: '10px',
+      fontSize: '12px',
       display: 'flex',
       justifyContent: 'space-between'
     }
@@ -1269,6 +1448,7 @@ function BrandProfileEditor(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: deleteDialogRef,
     "data-brand-profile-editor": "true",
+    "data-reading-theme": readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
     tabIndex: -1,
     role: "alertdialog",
     "aria-modal": "true",
@@ -1297,6 +1477,8 @@ function BrandProfileEditor(props) {
     className: "min-h-11 rounded-lg bg-red-700 px-4 py-2 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
   }, t('brand.delete', 'Delete'))))));
 }
-window.AlloModules = window.AlloModules || {};
-window.AlloModules.BrandProfileEditor = BrandProfileEditor;
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.BrandProfileEditor = BrandProfileEditor;
+}
 })();

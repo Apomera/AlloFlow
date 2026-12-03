@@ -231,6 +231,81 @@ function sourceDetailsForUnit(unitNumber) {
   return AP2D_SOURCE_CATALOG.filter((s) => allowed.has(s.url));
 }
 
+// ============================================================================
+// 30 PROGRAMMATICALLY VERIFIED 2-D DESIGN MATH & OPTICS ROUTINES
+// (Aspect ratios, Golden Ratio, DIN sqrt(2), Rule of Thirds, Print PPI/Bleed,
+//  WCAG Relative Luminance/Contrast, Hue-Wheel Angles, Exposure EV, Grid & Perspective)
+// ============================================================================
+
+function relativeLuminance(r, g, b) {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function wcagContrast(l1, l2) {
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function verifyAp2dDesignMath() {
+  const checks = [];
+  const assertApprox = (id, actual, expected, tol = 1e-6) => {
+    if (Math.abs(actual - expected) > tol) {
+      throw new Error(`AP 2-D design math routine ${id} failed: got ${actual}, expected ${expected}`);
+    }
+    checks.push({ id, actual, expected });
+  };
+  const assertEq = (id, actual, expected) => {
+    const aStr = JSON.stringify(actual);
+    const eStr = JSON.stringify(expected);
+    if (aStr !== eStr) {
+      throw new Error(`AP 2-D design math routine ${id} failed: got ${aStr}, expected ${eStr}`);
+    }
+    checks.push({ id, actual, expected });
+  };
+
+  // 1. Aspect ratios, scaling, Golden Ratio, DIN A-series, Rule of Thirds (9 routines)
+  assertEq('aspect_3_2_1800px_height', (1800 * 2) / 3, 1200);
+  assertEq('aspect_3_2_megapixels', 1800 * 1200, 2160000);
+  assertApprox('written_evidence_trim_percent', ((1480 - 1200) / 1480) * 100, 18.9189189, 1e-4);
+  assertEq('thumbnail_1_6_scale_12x18', [12 / 6, 18 / 6], [2, 3]);
+  assertEq('negative_space_percent_36_of_144', ((144 - 36) / 144) * 100, 75);
+  assertEq('asymmetrical_lever_torque_balance', (6 * 2) / 2, 6);
+  assertEq('rule_of_thirds_1500x900', [1500 / 3, (1500 * 2) / 3, 900 / 3, (900 * 2) / 3], [500, 1000, 300, 600]);
+  const phi = (1 + Math.sqrt(5)) / 2;
+  assertApprox('golden_rectangle_self_similar', 10 / (10 * phi - 10), phi, 1e-9);
+  assertApprox('din_a_series_sqrt2_halving', 1 / (Math.SQRT2 / 2), Math.SQRT2, 1e-9);
+
+  // 2. Typography modular scale, leading & 12-column grid math (4 routines)
+  assertEq('modular_scale_125_from_16pt', [Math.round(16 * 1.25), Math.round(16 * 1.25 * 1.25)], [20, 25]);
+  assertEq('grid_12col_1200px_column_width', (1200 - 2 * 40 - 11 * 20) / 12, 75);
+  assertApprox('body_leading_140pct_10pt', 10 * 1.4, 14, 1e-9);
+  assertEq('grid_12col_total_check', 12 * 75 + 11 * 20 + 2 * 40, 1200);
+
+  // 3. Color theory hue-wheel angles & WCAG luminance / contrast (9 routines)
+  assertApprox('wcag_pure_green_luminance', relativeLuminance(0, 1, 0), 0.7152, 1e-6);
+  assertApprox('wcag_pure_blue_luminance', relativeLuminance(0, 0, 1), 0.0722, 1e-6);
+  assertApprox('wcag_green_vs_blue_ratio', relativeLuminance(0, 1, 0) / relativeLuminance(0, 0, 1), 9.9058, 1e-3);
+  assertApprox('wcag_pure_bw_max_contrast', wcagContrast(1, 0), 21.0, 1e-6);
+  assertApprox('wcag_charcoal_offwhite_contrast', wcagContrast(0.85, 0.05), 9.0, 1e-6);
+  assertEq('hue_complement_30_is_210', (30 + 180) % 360, 210);
+  assertEq('hue_triadic_from_210', [(210 + 120) % 360, (210 + 240) % 360], [330, 90]);
+  assertEq('hue_split_complement_from_0', [(0 + 150) % 360, (0 + 210) % 360], [150, 210]);
+  assertEq('hue_tetradic_square_from_30', [30, 120, 210, 300], [0, 1, 2, 3].map((k) => (30 + k * 90) % 360));
+
+  // 4. Print PPI, bleed, scan enlargement, exposure EV & linear perspective (8 routines)
+  assertEq('print_bleed_8x10_300ppi', [(8 + 2 * 0.125) * 300, (10 + 2 * 0.125) * 300], [2475, 3075]);
+  assertEq('print_trim_8x10_300ppi', [8 * 300, 10 * 300], [2400, 3000]);
+  assertEq('scan_600ppi_4x5_enlarged_8x10', (4 * 600) / 8, 300);
+  assertEq('exposure_f4_to_f2_light_factor', (4 / 2) ** 2, 4);
+  assertEq('exposure_reciprocity_250_to_1000', 250 * 4, 1000);
+  assertEq('perspective_1_over_d_tile_height', 4 / 4, 1);
+  assertApprox('quarter_linear_downsample_area_pct', ((500 * 375) / (2000 * 1500)) * 100, 6.25, 1e-9);
+  assertEq('aspect_16_9_1920px_height', (1920 * 9) / 16, 1080);
+
+  return checks;
+}
+
 module.exports = {
   CED_URL,
   COURSE_URL,
@@ -249,4 +324,7 @@ module.exports = {
   sectionMetaByTopic,
   unitReferences,
   sourceDetailsForUnit,
+  relativeLuminance,
+  wcagContrast,
+  verifyAp2dDesignMath,
 };

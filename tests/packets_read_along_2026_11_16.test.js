@@ -224,7 +224,8 @@ describe('the read-along activity in a student file', () => {
       const beforeLine = played.length;
       lines()[2].click();
       await until(() => played.length === beforeLine + 1, 'the pressed sentence');
-      expect(played[beforeLine]).toEqual(['"Where is it?" he said.', 0.8]);
+      // 2026-12-01: unified Voice speed Slower (speed-1) plays at 0.75x.
+      expect(played[beforeLine]).toEqual(['"Where is it?" he said.', 0.75]);
       // Single-tap Next page advances cleanly without a second Next tap; page 2 offers Previous page to re-read page 1.
       expect(d.querySelector('[data-read-along-prev]')).toBeNull();
       expect(d.querySelector('[data-read-along-done]').textContent).toBe('Next page');
@@ -282,7 +283,8 @@ describe('the page says what it is, and shares the voice instead of copying it',
     expect(HTML.includes('This page runs without AI')).toBe(false);
     expect(doc.querySelector('meta[name="description"]').getAttribute('content')).toContain('The reading voice is an AI voice that runs on this device. The file itself runs without AI.');
     expect(doc.querySelector('h1').textContent).toBe('Make a read-along');
-    expect(doc.querySelector('.scope').textContent).toContain('Listening practice: nothing is scored.');
+    // 2026-12-01: .scope now notes optional comprehension check-in questions alongside listening/reading practice.
+    expect(doc.querySelector('.scope').textContent).toContain('Listening and reading practice');
     // The front door points to it, in the note that sets the two voice pages apart, and still says its own page runs without AI.
     const door = new JSDOM(read('packets.html')).window.document;
     // 2026-11-23 (owner, front-door review): the note and the link are in the closed fold "More things to make", in the block
@@ -596,7 +598,8 @@ describe('the reading tools in a read-along file', () => {
       expect(lines().map((n) => n.textContent)).toEqual(['She was hap·py a·gain.', 'Then she went home.', 'The next morn·ing was sun·ny.', 'Ev·ery·bod·y re·mem·bered.']);
       lines()[0].click();
       await until(() => played.length === 1, 'a sentence');
-      expect(played[0]).toBe(0.8);
+      // 2026-12-01: unified Voice speed Slower (speed-1) plays at 0.75x.
+      expect(played[0]).toBe(0.75);
       // Off again: the plain words, and no label left behind.
       d.querySelector('[data-read-along-syllables]').click();
       expect(lines().slice(0, 2).map((n) => [n.textContent, n.getAttribute('aria-label')])).toEqual([['She was happy again.', null], ['Then she went home.', null]]);
@@ -617,8 +620,9 @@ describe('the reading tools in a read-along file', () => {
       // The tools that mean something on a page of running text with recordings are offered; question-only tools are not.
       // 2026-11-26 (Wave 50): audio-speed (Slower 0.75x) added to shared Reading tools for audio-enabled packets.
       // 2026-11-26 (Wave 59 / Wave H): scan (Switch scan) added to shared Reading tools.
+      // 2026-12-01: unified audio-speed into speed (Voice speed 0.75x) and grouped Reading tools under Look | Read | Access tabs.
       const shown = [...d.querySelectorAll('[data-tool-group]')].filter((g) => !g.hidden).map((g) => g.getAttribute('data-tool-group'));
-      expect(shown).toEqual(['size', 'colors', 'spacing', 'font', 'audio-speed', 'focus', 'lens', 'speed', 'scan', 'bold', 'motion']);
+      expect(shown).toEqual(['size', 'colors', 'spacing', 'font', 'focus', 'speed', 'bold', 'lens', 'scan', 'motion']);
       d.querySelector('[data-tools-open]').click();
       d.querySelector('[data-tool="font-1"]').click();
       expect(d.documentElement.getAttribute('data-lt-font')).toBe('1');
@@ -662,7 +666,8 @@ describe('the reading tools in a read-along file', () => {
       // or is missing for the language, and 24 always-visible words made into labels.
       // Re-pinned 2026-11-26 (Waves 50-56, 278,416 B): audio-speed, check read-aloud integrity, Station Mode, Bilingual Bridge.
       // Re-pinned 2026-11-27 (Help ladder Sec 2 + Sec 4 comprehension ladder, 309,126 B): fixed help ladder + TF/Order/evidence questions.
-      expect(html.length).toBeLessThan(325000);
+      // Re-pinned 2026-12-01 from 325000 (337,298 B): Reading Tools 3-tab panel (Look | Read | Access) + sticky header.
+      expect(html.length).toBeLessThan(350000);
     } finally { page.dom.window.close(); }
   }, 120000);
 });

@@ -1283,22 +1283,34 @@ it('cancels an active command even after its current availability changes', asyn
 });
 
 
-describe('Focus view command naming and compatibility', () => {
+describe('Full-page reading, Bionic Reading, and Paragraph Spotlight command naming and compatibility', () => {
   it.each([false, true])('uses the same entry and exit names with teacher=%s', isTeacherMode => {
     const ctx = { isTeacherMode, zenActive: false, zenOn: vi.fn(), zenOff: vi.fn() };
     const enter = AC.buildAlloCommands(ctx).find(command => command.id === 'zen_on');
-    expect(enter.label).toBe('Enter focus view');
+    expect(enter.label).toBe('Enter full-page reading');
     enter.run(ctx);expect(ctx.zenOn).toHaveBeenCalledOnce();
     const exit = AC.buildAlloCommands({ ...ctx, zenActive: true }).find(command => command.id === 'zen_off');
-    expect(exit.label).toBe('Exit focus view');
+    expect(exit.label).toBe('Exit full-page reading');
     exit.run(ctx);expect(ctx.zenOff).toHaveBeenCalledOnce();
   });
-  it.each(['focus view', 'enter focus view', 'zen', 'zen mode'])('routes %s to focused reading', async text => {
+  it.each(['full page', 'focus view', 'enter focus view', 'zen', 'zen mode', 'distraction free', 'concentrate'])('routes %s to full-page reading', async text => {
     const result = await AC.routeUtterance({ isTeacherMode: false, zenActive: false, zenOn: vi.fn() }, text, { preview: true, allowAi: false });
     expect(result.commandId).toBe('zen_on');
   });
-  it.each(['exit focus view', 'exit zen'])('routes %s back to the normal workspace', async text => {
+  it.each(['exit full-page', 'exit focus view', 'exit zen'])('routes %s back to the normal workspace', async text => {
     const result = await AC.routeUtterance({ isTeacherMode: false, zenActive: true, zenOff: vi.fn() }, text, { preview: true, allowAi: false });
     expect(result.commandId).toBe('zen_off');
+  });
+  it('labels toggle_focus_mode as Bionic Reading and toggle_line_focus as Paragraph Spotlight', async () => {
+    const ctx = { isTeacherMode: false, handleToggleFocusMode: vi.fn(), toggleLineFocus: vi.fn() };
+    const cmds = AC.buildAlloCommands(ctx);
+    const bionic = cmds.find(c => c.id === 'toggle_focus_mode');
+    const spotlight = cmds.find(c => c.id === 'toggle_line_focus');
+    expect(bionic.label).toBe('Toggle Bionic Reading');
+    expect(spotlight.label).toBe('Toggle Paragraph Spotlight');
+    const r1 = await AC.routeUtterance(ctx, 'bionic reading', { preview: true, allowAi: false });
+    expect(r1.commandId).toBe('toggle_focus_mode');
+    const r2 = await AC.routeUtterance(ctx, 'paragraph spotlight', { preview: true, allowAi: false });
+    expect(r2.commandId).toBe('toggle_line_focus');
   });
 });

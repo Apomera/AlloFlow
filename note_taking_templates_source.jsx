@@ -35,7 +35,7 @@ function _ensureNoteTakingA11yCss() {
   if (document.getElementById('allo-notetaking-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-notetaking-a11y-css';
-  const scopes = ['[data-note-taking-dialog="true"]', '[data-help-key="cornell_notes_panel"]', '[data-help-key="lab_report_panel"]', '[data-help-key="reading_response_panel"]', '[data-help-key="double_entry_panel"]'];
+  const scopes = ['[data-note-taking-dialog="true"]', '[data-help-key="cornell_notes_panel"]', '[data-help-key="lab_report_panel"]', '[data-help-key="reading_response_panel"]', '[data-help-key="double_entry_panel"]', '[data-help-key="guided_notes_panel"]', '[data-help-key="qanda_panel"]'];
   const controls = ['button', 'a', 'input', 'select', 'textarea', 'summary'];
   const touchSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c)).join(',');
   const focusSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c + ':focus-visible')).join(',');
@@ -48,6 +48,27 @@ function _ensureNoteTakingA11yCss() {
   document.head.appendChild(st);
 }
 const _genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+function _useNoteBionic(lang) {
+  const hookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
+  const on = hookRef.current();
+  return (s) => (on && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+    ? (lang ? window.__alloBionicReact(s, { lang }) : window.__alloBionicReact(s))
+    : s;
+}
+function _ntCanOpenReadingSettings() {
+  return typeof window !== 'undefined' && (
+    typeof window.__alloOpenReadingSettings === 'function'
+    || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+  );
+}
+function _ntOpenReadingSettings(opener, t) {
+  if (typeof window === 'undefined') return;
+  if (typeof window.__alloOpenReadingSettings === 'function') {
+    window.__alloOpenReadingSettings(opener);
+  } else if (window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') {
+    window.AlloModules.UIFontLibrary.openReadingSettings({ opener, t });
+  }
+}
 const _ntWrapT = (rawT) => (k, fb, params) => {
   const p = (fb && typeof fb === 'object') ? fb : params;
   const fallback = typeof fb === 'string' ? fb : undefined;
@@ -79,6 +100,7 @@ const _normalizeBlank = (s) => String(s == null ? '' : s)
   .trim();
 
 const _CardSection = ({ title, hint, color = 'indigo', children }) => {
+  const bt = _useNoteBionic();
   const colors = {
     indigo: { bg: 'bg-indigo-50/60', border: 'border-indigo-200', header: 'text-indigo-800' },
     emerald: { bg: 'bg-emerald-50/60', border: 'border-emerald-200', header: 'text-emerald-800' },
@@ -91,8 +113,8 @@ const _CardSection = ({ title, hint, color = 'indigo', children }) => {
   const c = colors[color] || colors.indigo;
   return (
     <div className={`${c.bg} border ${c.border} rounded-lg p-4`}>
-      <h3 className={`font-black text-sm uppercase tracking-wider mb-2 ${c.header}`}>{title}</h3>
-      {hint ? <p className="text-xs text-slate-600 italic mb-3 leading-snug">{hint}</p> : null}
+      <h3 className={`font-black text-sm uppercase tracking-wider mb-2 ${c.header}`}>{bt(title)}</h3>
+      {hint ? <p className="text-xs text-slate-600 italic mb-3 leading-snug">{bt(hint)}</p> : null}
       {children}
     </div>
   );
@@ -341,6 +363,8 @@ When the student's work is already substantively complete and accurate, prefer a
 
 You are NOT a grader. The student does not see a numeric score. You provide rubric scores in the JSON for the system's internal XP calculation only.
 
+UDL CONVENTIONS POLICY: Apply 0% weight and 0% penalty for spelling, grammar, punctuation, capitalization, or writing mechanics. Focus exclusively on conceptual understanding, evidence, synthesis, and connections.
+
 Quality dimensions for ${templateLabel}:
 ${meta.strengthsFocus.map(s => `- ${s}`).join('\n')}
 
@@ -391,10 +415,55 @@ function _normalizeNotesFeedback(value) {
   };
 }
 
+const _NT_STOP_WORDS = new Set(['about', 'above', 'after', 'again', 'against', 'because', 'before', 'between', 'could', 'during', 'every', 'first', 'found', 'great', 'large', 'might', 'never', 'other', 'place', 'point', 'right', 'should', 'since', 'small', 'still', 'study', 'their', 'there', 'these', 'thing', 'think', 'those', 'three', 'through', 'under', 'where', 'which', 'while', 'without', 'world', 'would', 'write']);
+
+function _notesAnalyzeSourceGrounding(templateType, data, sourceText) {
+  const noteText = _serializeTemplateForFeedback(templateType, data || {});
+  const src = String(sourceText || '');
+  const normSrc = src.toLowerCase().replace(/\s+/g, ' ');
+  const citedParagraphs = [];
+  const pRe = /\[?(?:\u00b6|para(?:graph)?\.?\s*)(\d{1,3})\]?/gi;
+  let pm;
+  while ((pm = pRe.exec(noteText)) !== null) {
+    const num = Number(pm[1]);
+    if (num > 0 && citedParagraphs.indexOf(num) === -1) citedParagraphs.push(num);
+  }
+  const matchedQuotes = [];
+  const qRe = /["\u201c]([^"\u201d\n]{8,220})["\u201d]/g;
+  let qm;
+  while ((qm = qRe.exec(noteText)) !== null) {
+    const rawQ = qm[1].trim();
+    const normQ = rawQ.toLowerCase().replace(/\s+/g, ' ');
+    if (normQ.length >= 8 && normSrc && normSrc.includes(normQ) && matchedQuotes.indexOf(rawQ) === -1) {
+      matchedQuotes.push(rawQ);
+    }
+  }
+  const matchedLessonTerms = [];
+  if (normSrc.length >= 30) {
+    const seen = new Set();
+    const words = noteText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5 && !_NT_STOP_WORDS.has(w));
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (!seen.has(w) && normSrc.includes(w)) {
+        seen.add(w);
+        matchedLessonTerms.push(w);
+        if (matchedLessonTerms.length >= 8) break;
+      }
+    }
+  }
+  return {
+    citedParagraphs,
+    matchedQuotes: matchedQuotes.slice(0, 4),
+    matchedLessonTerms,
+    hasGroundedEvidence: citedParagraphs.length > 0 || matchedQuotes.length > 0 || matchedLessonTerms.length >= 2
+  };
+}
+
 // Inline panel that displays the feedback after the AI returns. Strengths-
 // first design: green strength block (top), amber growth nudge (middle), soft
 // source-alignment note (bottom, only if non-empty), small XP toast.
 const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, earlierSource }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  const bt = _useNoteBionic();
   if (!feedback) return null;
   return (
     <div className="max-w-3xl mx-auto px-4 pb-6">
@@ -420,16 +489,36 @@ const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, e
         <div className="space-y-3">
           <div className="bg-emerald-100/70 border-l-4 border-emerald-500 rounded-r-md p-3">
             <div className="text-xs font-black text-emerald-800 uppercase tracking-wider mb-1">{t('notes_feedback.strength_label') || 'What you did well'}</div>
-            <div className="text-sm text-slate-700 leading-relaxed">{feedback.strength}</div>
+            <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.strength)}</div>
           </div>
           <div className="bg-amber-100/70 border-l-4 border-amber-500 rounded-r-md p-3">
             <div className="text-xs font-black text-amber-900 uppercase tracking-wider mb-1">{t('notes_feedback.growth_label') || 'One thing to try next time'}</div>
-            <div className="text-sm text-slate-700 leading-relaxed">{feedback.growthNudge}</div>
+            <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.growthNudge)}</div>
           </div>
           {feedback.sourceAlignment && feedback.sourceAlignment.message ? (
             <div className="bg-sky-100/70 border-l-4 border-sky-500 rounded-r-md p-3">
               <div className="text-xs font-black text-sky-800 uppercase tracking-wider mb-1">{t('notes_feedback.source_label') || 'About the source text'}</div>
-              <div className="text-sm text-slate-700 leading-relaxed">{feedback.sourceAlignment.message}</div>
+              <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.sourceAlignment.message)}</div>
+            </div>
+          ) : null}
+          {feedback.grounding && (feedback.grounding.hasGroundedEvidence || (feedback.grounding.citedParagraphs && feedback.grounding.citedParagraphs.length > 0)) ? (
+            <div data-notes-grounding-badge className="flex flex-wrap items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50/80 px-3 py-2 text-xs text-teal-900">
+              <span className="font-bold">✓ {t('notes_feedback.source_grounded') || 'Grounded in lesson text'}</span>
+              {Array.isArray(feedback.grounding.citedParagraphs) && feedback.grounding.citedParagraphs.length > 0 && (
+                <span className="rounded-full bg-white border border-teal-200 px-2 py-0.5 font-semibold">
+                  {feedback.grounding.citedParagraphs.map(n => `¶${n}`).join(', ')}
+                </span>
+              )}
+              {Array.isArray(feedback.grounding.matchedQuotes) && feedback.grounding.matchedQuotes.length > 0 && (
+                <span className="rounded-full bg-white border border-teal-200 px-2 py-0.5 font-semibold">
+                  {feedback.grounding.matchedQuotes.length} verbatim quote{feedback.grounding.matchedQuotes.length === 1 ? '' : 's'}
+                </span>
+              )}
+              {Array.isArray(feedback.grounding.matchedLessonTerms) && feedback.grounding.matchedLessonTerms.length > 0 && (
+                <span className="text-teal-800">
+                  Terms: {feedback.grounding.matchedLessonTerms.slice(0, 5).join(', ')}
+                </span>
+              )}
             </div>
           ) : null}
           {xpEarned > 0 ? (
@@ -539,7 +628,8 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
       const parsed = _normalizeNotesFeedback(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw)));
       if (!parsed) throw new Error('Notes feedback did not include usable strengths and next steps');
       if (!requestIsCurrent()) return;
-      props.handleNoteUpdate?.('feedback', { ...parsed, sourceScope:request.sourceScope, draftFingerprint: request.draft, createdAt:new Date().toISOString() });
+      const grounding = _notesAnalyzeSourceGrounding(templateType, data, inputText);
+      props.handleNoteUpdate?.('feedback', { ...parsed, grounding, sourceScope:request.sourceScope, draftFingerprint: request.draft, createdAt:new Date().toISOString() });
       // XP wiring — first-time bonus uses the resource's prior max via the
       // handleScoreUpdate delta calc, but we also check whether THIS template
       // type has any feedback history yet for the +5 first-time bonus.
@@ -663,10 +753,33 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => { if (typeof t =
       listenerRef.current = null;
     }
   };
-  React.useEffect(() => {
+  const speakingRef = React.useRef(false);
+  speakingRef.current = speaking;
+  const stopActive = () => {
     stopListener();
+    if (!speakingRef.current) return;
+    speakingRef.current = false;
+    try {
+      const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+      if (player && typeof player.stop === 'function') player.stop();
+      else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  };
+  React.useEffect(() => {
+    const onMute = () => {
+      const muted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+      if (muted && speakingRef.current) { stopActive(); setSpeaking(false); }
+    };
+    if (typeof window !== 'undefined') window.addEventListener('alloflow-mute-changed', onMute);
+    return () => {
+      if (typeof window !== 'undefined') window.removeEventListener('alloflow-mute-changed', onMute);
+      stopActive();
+    };
+  }, []);
+  React.useEffect(() => {
+    stopActive();
     setSpeaking(false);
-    return () => { stopListener(); };
+    return () => { stopActive(); };
   }, [resourceId]);
   const handleToggleSpeak = () => {
     const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
@@ -705,6 +818,7 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => { if (typeof t =
     <button
       type="button"
       data-notes-listen={kind || 'notes'}
+      data-help-key="notes_listen_button"
       aria-pressed={speaking}
       onClick={handleToggleSpeak}
       className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speaking ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}
@@ -735,6 +849,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
   const notes = Array.isArray(data.notes) ? data.notes : [];
   const summary = typeof data.summary === 'string' ? data.summary : '';
   const lessonRef = data.lessonRef || {};
+  const bt = _useNoteBionic(lessonRef.language || (generatedContent && generatedContent.config && generatedContent.config.language));
   const guidanceId = React.useId();
   const hasGuidance = cues.some((cue) => !!_cornellCueGuidance(cue));
   const fb = _useNotesFeedback(props, 'cornell-notes');
@@ -792,6 +907,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
               <button
                 type="button"
                 data-cornell-study-toggle
+                data-help-key="cornell_study_cues_toggle"
                 aria-pressed={effectiveStudyMode}
                 onClick={() => { setStudyMode(m => !m); setRevealedRows(new Set()); }}
                 className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${effectiveStudyMode ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'}`}
@@ -807,7 +923,9 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                 const parts = [title];
                 for (let i = 0; i < rowCount; i++) {
                   const c = (cues[i] && cues[i].text || '').trim();
-                  const n = (notes[i] && notes[i].text || '').trim();
+                  const rawNote = (notes[i] && notes[i].text || '').trim();
+                  const hideNote = effectiveStudyMode && c && rawNote && !revealedRows.has(i);
+                  const n = hideNote ? '' : rawNote;
                   if (c || n) parts.push([c, n].filter(Boolean).join(': '));
                 }
                 if (summary.trim()) parts.push(summary.trim());
@@ -831,7 +949,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
       </div>
       {effectiveStudyMode ? (
         <div data-cornell-study-bar className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900">
-          <span className="font-semibold">{_noteText(t, 'note_taking.cornell_study_hint', "Read each cue on the left, recall your notes, then reveal to check.")}</span>
+          <span className="font-semibold">{bt(_noteText(t, 'note_taking.cornell_study_hint', "Read each cue on the left, recall your notes, then reveal to check."))}</span>
           <button
             type="button"
             data-cornell-reveal-all
@@ -880,7 +998,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                   </button>
                 ) : (
                   <>
-                {guidance ? <p id={rowGuidanceId} data-cornell-guidance="true" className="mb-2 text-sm leading-relaxed text-slate-600 whitespace-pre-wrap break-words">{guidance}</p> : null}
+                {guidance ? <p id={rowGuidanceId} data-cornell-guidance="true" className="mb-2 text-sm leading-relaxed text-slate-600 whitespace-pre-wrap break-words">{bt(guidance)}</p> : null}
                 <textarea
                   value={noteText}
                   onChange={(e) => handleNoteChange(idx, e.target.value)}
@@ -1204,7 +1322,7 @@ const ReadingResponseView = React.memo((props) => { if (props && typeof props.t 
             <button type="button"
               key={ct.id}
               onClick={() => setConnectionType(ct.id)}
-              className={`px-3 py-1 text-xs font-bold rounded-full border ${connection.type === ct.id ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-sky-700 border-sky-300 hover:bg-sky-50'}`}
+              className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full border ${connection.type === ct.id ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-sky-700 border-sky-300 hover:bg-sky-50'}`}
               aria-pressed={connection.type === ct.id}
             >
               {ct.label}
@@ -1366,6 +1484,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
   const blanks = Array.isArray(data.blanks) ? data.blanks : [];
   const notesExtra = typeof data.notesExtra === 'string' ? data.notesExtra : '';
   const lessonRef = data.lessonRef || {};
+  const bt = _useNoteBionic(lessonRef.language || (generatedContent && generatedContent.config && generatedContent.config.language));
   const fb = _useNotesFeedback(props, 'guided-notes');
   const [revealed, setRevealed] = React.useState(false);
   React.useEffect(() => { setRevealed(false); }, [generatedContent && generatedContent.id]);
@@ -1425,7 +1544,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
               return (
                 <li key={b.id || idx} className="text-sm text-slate-700 leading-relaxed">
                   <span className="text-slate-600 text-xs font-bold mr-1">{idx + 1}.</span>
-                  <span id={sentenceId + '-before'}>{b.before || ''}</span>
+                  <span id={sentenceId + '-before'}>{bt(b.before || '')}</span>
                   <input
                     aria-describedby={sentenceId + '-before ' + sentenceId + '-after'}
                     type="text"
@@ -1437,7 +1556,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
                     aria-label={_noteText(t, 'note_taking.blank_n', "Blank {n}").replace('{n}', () => idx + 1)}
                     style={{ width: 'min(100%, 14rem)', maxWidth: '100%' }}
                   />
-                  <span id={sentenceId + '-after'}>{b.after || ''}</span>
+                  <span id={sentenceId + '-after'}>{bt(b.after || '')}</span>
                   {revealed && studentAnswer.trim() && isCorrect ? (
                     <span role="img" className="ml-1 text-xs font-black text-emerald-700" aria-label={_noteText(t, 'note_taking.correct', "Correct")}>✓</span>
                   ) : null}
@@ -1499,6 +1618,7 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
   const title = data.title || '';
   const pairs = Array.isArray(data.pairs) ? data.pairs : [];
   const lessonRef = data.lessonRef || {};
+  const bt = _useNoteBionic(lessonRef.language || (generatedContent && generatedContent.config && generatedContent.config.language));
   const fb = _useNotesFeedback(props, 'q-and-a');
   const [quizMode, setQuizMode] = React.useState(false);
   const [shown, setShown] = React.useState({});
@@ -1578,7 +1698,7 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
                     data-qanda-filter={fKey}
                     aria-pressed={qaFilter === fKey}
                     onClick={() => setQaFilter(fKey)}
-                    className={`min-h-9 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${qaFilter === fKey ? 'bg-cyan-700 text-white border-cyan-700' : 'bg-white text-cyan-900 border-cyan-200 hover:bg-cyan-100'}`}
+                    className={`min-h-11 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${qaFilter === fKey ? 'bg-cyan-700 text-white border-cyan-700' : 'bg-white text-cyan-900 border-cyan-200 hover:bg-cyan-100'}`}
                   >
                     {fLabel} ({count})
                   </button>
@@ -1595,7 +1715,7 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
                     setShown(next);
                   }
                 }}
-                className="min-h-9 px-3 py-1 rounded-full text-xs font-bold border border-cyan-300 bg-white text-cyan-800 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+                className="min-h-11 px-3 py-1 rounded-full text-xs font-bold border border-cyan-300 bg-white text-cyan-800 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-cyan-600"
               >
                 {allQuizShown ? _noteText(t, 'note_taking.hide_all_answers', "Hide all") : _noteText(t, 'note_taking.show_all_answers', "Show all")}
               </button>
@@ -1605,11 +1725,11 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
             const mark = qaMarks[key] || '';
             return (
               <div key={key} className={`bg-white border rounded-lg p-4 ${mark === 'got-it' ? 'border-emerald-400' : mark === 'review' ? 'border-amber-400' : 'border-slate-200'}`}>
-                <div className="text-sm font-bold text-slate-800 mb-2"><span className="text-cyan-700 mr-1">{_noteText(t, 'note_taking.q_n', "Q{n}").replace('{n}', () => idx + 1)}.</span>{p.question}</div>
+                <div className="text-sm font-bold text-slate-800 mb-2"><span className="text-cyan-700 mr-1">{_noteText(t, 'note_taking.q_n', "Q{n}").replace('{n}', () => idx + 1)}.</span>{bt(p.question)}</div>
                 {shown[key] ? (
                   <>
                     <div className="text-sm text-slate-700 bg-cyan-50 border-l-4 border-cyan-400 rounded-r p-2">
-                      {(p.answer || '').trim() ? p.answer : <span className="italic text-slate-600">{_noteText(t, 'note_taking.no_answer_yet', "No answer written yet.")}</span>}
+                      {(p.answer || '').trim() ? bt(p.answer) : <span className="italic text-slate-600">{_noteText(t, 'note_taking.no_answer_yet', "No answer written yet.")}</span>}
                     </div>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -1734,7 +1854,7 @@ const NOTEBOOK_TEMPLATE_META = {
   'cornell-notes':    { get label() { return _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"); },         accent: 'indigo',  short: 'Cornell',   icon: '📓' },
   'lab-report':       { get label() { return _alloW2T("note_taking.ui.lab_report", "Lab Report"); },            accent: 'sky',     short: 'Lab',       icon: '🧪' },
   'reading-response': { get label() { return _alloW2T("note_taking.ui.reading_response", "Reading Response"); },      accent: 'violet',  short: 'Reading',   icon: '📖' },
-  'double-entry':     { get label() { return _alloW2T("note_taking.ui.double_entry_journal", "Double-Entry Journal"); },  accent: 'rose',    short: 'Dialectic', icon: '✍️' },
+  'double-entry':     { get label() { return _alloW2T("note_taking.ui.double_entry_journal", "Double-Entry Journal"); },  accent: 'rose',    short: 'Double-Entry', icon: '✍️' },
   'guided-notes':     { get label() { return _alloW2T("note_taking.ui.guided_notes", "Guided Notes"); },          accent: 'emerald', short: 'Guided',    icon: '📝' },
   'q-and-a':          { get label() { return _alloW2T("note_taking.ui.q_a_study_notes", "Q&A Study Notes"); },       accent: 'cyan',    short: 'Q&A',       icon: '❓' },
   'anchor-chart':     { get label() { return _alloW2T("note_taking.ui.anchor_chart", "Anchor Chart"); },          accent: 'amber',   short: 'Chart',     icon: '📋' },
@@ -1894,6 +2014,60 @@ function _notebookPrintDocument(entries, t) {
     + '<script>window.onload=function(){setTimeout(function(){window.print();},100);};<\/script></body></html>';
 }
 
+// Offline-safe, CSP-hardened standalone HTML study packet (zero inline scripts,
+// works behind popup blockers and can be opened/printed offline or saved by teachers).
+function _notebookStudyPacketHtml(entries, opts) {
+  const o = (opts && typeof opts === 'object') ? opts : {};
+  const t = o.t;
+  const list = Array.isArray(entries) ? entries.filter(Boolean) : [];
+  const title = _ntEsc(o.title || _noteText(t, 'notebook.study_pack_title', 'My Study Notebook'));
+  const studentName = _ntStr(o.studentName).trim();
+  const teacherCommentsById = (o.teacherCommentsById && typeof o.teacherCommentsById === 'object') ? o.teacherCommentsById : null;
+  const lang = (typeof document !== 'undefined' && String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')) || 'en';
+  const dir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '';
+  let dateLabel = '';
+  try { dateLabel = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { dateLabel = ''; }
+
+  const renderEntryWithCoaching = (entry) => {
+    const baseHtml = _notebookEntryPrintHtml(entry, t);
+    const data = (entry && entry.data) || {};
+    const fb = data.feedback && typeof data.feedback === 'object' ? data.feedback : null;
+    const fbHtml = fb && (fb.strength || fb.growthNudge)
+      ? '<div class="coach">'
+        + (fb.strength ? '<p><strong>What you did well:</strong> ' + _ntEsc(fb.strength) + '</p>' : '')
+        + (fb.growthNudge ? '<p><strong>Next step:</strong> ' + _ntEsc(fb.growthNudge) + '</p>' : '')
+        + (fb.grounding && fb.grounding.hasGroundedEvidence ? '<p class="ground">&#10003; Grounded in lesson text' + (Array.isArray(fb.grounding.citedParagraphs) && fb.grounding.citedParagraphs.length ? ' (' + fb.grounding.citedParagraphs.map(n => '&#182;' + n).join(', ') + ')' : '') + '</p>' : '')
+        + '</div>'
+      : '';
+    const comments = teacherCommentsById && entry && entry.id && Array.isArray(teacherCommentsById[entry.id]) ? teacherCommentsById[entry.id] : [];
+    const commentsHtml = comments.length
+      ? '<div class="tnotes"><strong>Teacher Notes (' + comments.length + '):</strong><ul>' + comments.map(c => '<li>' + _ntEsc(_ntStr(c && c.text)) + '</li>').join('') + '</ul></div>'
+      : '';
+    return baseHtml.replace(/<\/section>$/, fbHtml + commentsHtml + '</section>');
+  };
+
+  return '<!DOCTYPE html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<title>' + title + '</title>'
+    + '<style>body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:#0f172a;max-width:840px;margin:0 auto;padding:24px;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:#1e1b4b}.sub{font-size:12px;color:#475569;margin:0}h2{font-size:17px;margin:4px 0 8px;color:#0f172a}h3{font-size:13px;margin:12px 0 4px;color:#334155}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#4f46e5;font-weight:700}.meta{color:#475569;font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:#64748b;margin:0}.guide{color:#475569;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:#f1f5f9}.entry{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.coach p{margin:3px 0}.ground{color:#0f766e;font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
+    + '</head><body><header><h1>&#128211; ' + title + '</h1><p class="sub">'
+    + (studentName ? '<strong>Student:</strong> ' + _ntEsc(studentName) + ' &bull; ' : '')
+    + list.length + ' ' + (list.length === 1 ? 'entry' : 'entries')
+    + (dateLabel ? ' &bull; ' + _ntEsc(dateLabel) : '')
+    + ' &bull; UDL 0% conventions penalty</p></header>'
+    + (list.length ? list.map(renderEntryWithCoaching).join('') : '<p class="empty">No notebook entries included.</p>')
+    + '<footer>Generated by AlloFlow Notebook &bull; Offline-safe CSP Export</footer></body></html>';
+}
+
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.NoteTakingHelpers = {
+    analyzeSourceGrounding: _notesAnalyzeSourceGrounding,
+    buildStudyPacketHtml: _notebookStudyPacketHtml,
+    buildNotesFeedbackPrompt: _buildNotesFeedbackPrompt
+  };
+}
+
 // ── Longitudinal Insights ────────────────────────────────────────────────
 // Process feedback across the student's saved note-taking history. Different
 // from per-instance feedback — this is metacognitive, looks at patterns over
@@ -2024,20 +2198,27 @@ function _useNoteDialogFocus(isOpen, dialogRef, onClose) {
 }
 
 const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  const bt = _useNoteBionic();
   const dialogRef = React.useRef(null);
   _useNoteDialogFocus(isOpen, dialogRef, onClose);
   if (!isOpen) return null;
+  const rsLabel = _noteText(t, 'settings.reading_settings', 'Reading settings');
   return (
     <div className="fixed inset-0 z-[270] flex items-center justify-center p-4" role="presentation">
       <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div ref={dialogRef} tabIndex={-1} data-note-taking-dialog="true" className="allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="note-insights-modal-title" aria-describedby="note-insights-modal-subtitle">
-        <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50">
+      <div ref={dialogRef} tabIndex={-1} data-note-taking-dialog="true" data-help-key="note_insights_modal" className="allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="note-insights-modal-title" aria-describedby="note-insights-modal-subtitle">
+        <div className="flex items-start justify-between gap-2 p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50">
           <div>
             <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.note_taking_insights", "Note-Taking Insights")}</div>
             <h2 id="note-insights-modal-title" className="text-2xl font-black text-slate-800 mt-0.5"><span aria-hidden="true">📊</span> {t('note_insights.title') || 'Your note-taking patterns'}</h2>
-            <p id="note-insights-modal-subtitle" className="text-xs text-slate-600 mt-1 leading-snug">{t('note_insights.subtitle') || 'Growth-focused observations across your saved entries. Not a grade — a mirror.'}</p>
+            <p id="note-insights-modal-subtitle" className="text-xs text-slate-600 mt-1 leading-snug">{bt(t('note_insights.subtitle') || 'Growth-focused observations across your saved entries. Not a grade — a mirror.')}</p>
           </div>
-          <button type="button" onClick={onClose} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100" aria-label={t('note_insights.close_aria') || 'Close insights'}>✕</button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {_ntCanOpenReadingSettings() ? (
+              <button type="button" data-note-insights-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={rsLabel} title={rsLabel} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100">Aa</button>
+            ) : null}
+            <button type="button" onClick={onClose} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100" aria-label={t('note_insights.close_aria') || 'Close insights'}>✕</button>
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto p-5 bg-slate-50 space-y-3">
           {isLoading ? (
@@ -2053,16 +2234,16 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if
               {insights.summary ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-4">
                   <div className="text-xs font-black text-slate-600 uppercase tracking-wider mb-1">{t('note_insights.overview_label') || 'Overview'}</div>
-                  <div className="text-sm text-slate-700 leading-relaxed">{insights.summary}</div>
+                  <div className="text-sm text-slate-700 leading-relaxed">{bt(insights.summary)}</div>
                 </div>
               ) : null}
               {Array.isArray(insights.patterns) && insights.patterns.map((p, i) => (
                 <div key={i} className="bg-white border-l-4 border-violet-400 rounded-r-xl p-4 shadow-sm">
-                  {p.title ? <div className="text-sm font-black text-violet-800 mb-1">{p.title}</div> : null}
-                  {p.observation ? <div className="text-sm text-slate-700 leading-relaxed mb-2">{p.observation}</div> : null}
+                  {p.title ? <div className="text-sm font-black text-violet-800 mb-1">{bt(p.title)}</div> : null}
+                  {p.observation ? <div className="text-sm text-slate-700 leading-relaxed mb-2">{bt(p.observation)}</div> : null}
                   {p.tryNext ? (
                     <div className="text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900">
-                      <span className="font-bold">{t('note_insights.try_next_label') || 'Try next:'}</span> {p.tryNext}
+                      <span className="font-bold">{t('note_insights.try_next_label') || 'Try next:'}</span> {bt(p.tryNext)}
                     </div>
                   ) : null}
                 </div>
@@ -2070,7 +2251,7 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if
               {insights.celebration ? (
                 <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 mt-4">
                   <div className="text-xs font-black text-emerald-800 uppercase tracking-wider mb-1">🌱 {t('note_insights.celebration_label') || 'Keep doing this'}</div>
-                  <div className="text-sm text-slate-700 leading-relaxed">{insights.celebration}</div>
+                  <div className="text-sm text-slate-700 leading-relaxed">{bt(insights.celebration)}</div>
                 </div>
               ) : null}
             </>
@@ -2111,6 +2292,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       setInsightsLoading(false);
     }
   }, [isOpen]);
+  const bt = _useNoteBionic();
   const notebookDialogRef = React.useRef(null);
   _useNoteDialogFocus(isOpen, notebookDialogRef, onClose);
 
@@ -2204,6 +2386,28 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       addToast(_noteText(t, 'notebook.print_failed', 'The notebook could not be printed. Try again.'), 'error');
     }
   };
+  const handleDownloadStudyPack = () => {
+    if (!filtered.length) {
+      addToast(_noteText(t, 'notebook.print_nothing', 'There are no notebook entries to print.'), 'info');
+      return;
+    }
+    try {
+      const html = _notebookStudyPacketHtml(filtered, { title: _noteText(t, 'notebook.study_pack_title', 'My Study Notebook'), t });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `study-notebook-${new Date().toISOString().split('T')[0]}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      addToast(_noteText(t, 'notebook.study_pack_downloaded', 'Study notebook HTML downloaded.'), 'success');
+    } catch (e) {
+      console.warn('[Notebook] download failed', e);
+      addToast(_noteText(t, 'notebook.download_failed', 'Could not download the notebook file. Try again.'), 'error');
+    }
+  };
   const filters = [
     { id: 'all',              label: _alloW2T("note_taking.ui.all", "All"),             accent: 'slate' },
     { id: 'cornell-notes',    label: _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"),   accent: 'indigo' },
@@ -2226,19 +2430,24 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
         onClick={onClose}
         aria-hidden="true"
       />
-      <div ref={notebookDialogRef} tabIndex={-1} data-note-taking-dialog="true" className="allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="notebook-dialog-title" aria-describedby="notebook-dialog-description" inert={insightsOpen ? true : undefined} aria-hidden={insightsOpen ? 'true' : undefined}>
-        <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50">
+      <div ref={notebookDialogRef} tabIndex={-1} data-note-taking-dialog="true" data-help-key="notebook_overlay_modal" className="allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="notebook-dialog-title" aria-describedby="notebook-dialog-description" inert={insightsOpen ? true : undefined} aria-hidden={insightsOpen ? 'true' : undefined}>
+        <div className="flex items-start justify-between gap-2 p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50">
           <div>
             <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.my_notebook", "My Notebook")}</div>
             <h2 id="notebook-dialog-title" className="text-2xl font-black text-slate-800 mt-0.5"><span aria-hidden="true">📓</span> {_alloW2T("note_taking.ui.notebook", "Notebook")}</h2>
-            <p id="notebook-dialog-description" className="text-xs text-slate-600 mt-1 leading-snug">{_noteText(t,'notebook.work_shelf_description','Find your notes, Anchor Charts, Memory Aids and Applied Challenges in one place.')}</p>
+            <p id="notebook-dialog-description" className="text-xs text-slate-600 mt-1 leading-snug">{bt(_noteText(t,'notebook.work_shelf_description','Find your notes, Anchor Charts, Memory Aids and Applied Challenges in one place.'))}</p>
           </div>
-          <button type="button"
-            onClick={onClose}
-            className="nt-no-print min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100"
-            aria-label={_noteText(t, 'notebook.close_aria', 'Close notebook')}
-            title={_noteText(t, 'notebook.close_title', 'Close (Esc)')}
-          >✕</button>
+          <div className="nt-no-print flex items-center gap-1.5 shrink-0">
+            {_ntCanOpenReadingSettings() ? (
+              <button type="button" data-notebook-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={_noteText(t, 'settings.reading_settings', 'Reading settings')} title={_noteText(t, 'settings.reading_settings', 'Reading settings')} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100">Aa</button>
+            ) : null}
+            <button type="button"
+              onClick={onClose}
+              className="nt-no-print min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100"
+              aria-label={_noteText(t, 'notebook.close_aria', 'Close notebook')}
+              title={_noteText(t, 'notebook.close_title', 'Close (Esc)')}
+            >✕</button>
+          </div>
         </div>
         <div className="nt-no-print flex flex-wrap items-center gap-2 px-5 py-3 border-b border-slate-100 bg-white">
           {filters.map((f) => {
@@ -2267,11 +2476,20 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
               {insightsLoading ? '⏳' : '📊'} {t('note_insights.button') || 'Insights'}
             </button>}
             <button type="button"
+              onClick={handleDownloadStudyPack}
+              disabled={filtered.length === 0}
+              className="min-h-11 px-3 py-1.5 text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-300 rounded-full hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
+              aria-label={_noteText(t, 'notebook.download_html_aria', 'Download these notebook entries as an offline HTML study pack')}
+              title={_noteText(t, 'notebook.download_html_title', 'Download offline HTML study pack')}
+              data-notebook-download-html="true"
+            >📄 {_noteText(t, 'notebook.download_html_button', 'Download HTML')}</button>
+            <button type="button"
               onClick={handlePrintAll}
               className="min-h-11 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 rounded-full hover:bg-slate-200"
               aria-label={_noteText(t, 'notebook.print_aria', 'Print or save these notebook entries as PDF')}
               title={_noteText(t, 'notebook.print_title', 'Print or save as PDF')}
               data-notebook-print="true"
+              data-help-key="notebook_print_button"
             >🖨️ {_noteText(t, 'notebook.print_button', 'Print / PDF')}</button>
           </div>
         </div>
@@ -2316,9 +2534,9 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
                             </span>
                             {when ? <span className="text-xs text-slate-600">{when}</span> : null}
                           </div>
-                          <div className="font-bold text-slate-800 text-sm truncate group-hover:text-indigo-700">{title}</div>
+                          <div className="font-bold text-slate-800 text-sm truncate group-hover:text-indigo-700">{bt(title)}</div>
                           {previewTruncated ? (
-                            <div className="text-xs text-slate-600 mt-1 leading-snug line-clamp-2">{previewTruncated}</div>
+                            <div className="text-xs text-slate-600 mt-1 leading-snug line-clamp-2">{bt(previewTruncated)}</div>
                           ) : (
                             <div className="text-xs text-slate-600 italic mt-1">{_alloW2T("note_taking.ui.no_notes_yet_open_to_start", "No notes yet — open to start writing.")}</div>
                           )}

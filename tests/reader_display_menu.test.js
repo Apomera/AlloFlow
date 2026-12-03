@@ -69,12 +69,14 @@ describe('karaoke access after generating reading supports', () => {
       setIsKaraokeOverlayActive: vi.fn(value => { props.isKaraokeOverlayActive = value; render(); }),
       handleAnalyzePOS: vi.fn(), handleSpeak: vi.fn(), callTTS: vi.fn(), setImmersiveSettings: vi.fn()
     });
-    act(() => toggle().click());
-    const immersive = panel().querySelector('[data-help-key="simplified_immersive_reader"]');
+    const immersive = host.querySelector('[data-reader-view-buttons] [data-help-key="simplified_immersive_reader"]');
     expect(immersive.disabled).toBe(false);
     act(() => immersive.click());
     expect(props.setIsImmersiveReaderActive).toHaveBeenCalledWith(true);
     expect(props.handleAnalyzePOS).not.toHaveBeenCalled();
+    const modeMenuToggle = host.querySelector('[data-immersive-menu="mode"]');
+    expect(modeMenuToggle).not.toBeNull();
+    act(() => modeMenuToggle.click());
     const focusReader = host.querySelector('[data-help-key="immersive_karaoke_overlay"]');
     expect(focusReader).not.toBeNull();
     expect(focusReader.disabled).toBe(false);
@@ -128,7 +130,8 @@ describe('the Display (Aa) panel', () => {
     expect(toggle().getAttribute('aria-controls')).toBe(panel().id);
     expect(panel().hidden).toBe(true);
     expect(panel().style.display).toBe('none');
-    expect(panel().querySelector('[data-help-key="simplified_immersive_reader"]')).not.toBeNull();
+    expect(host.querySelector('[data-reader-view-buttons] [data-help-key="simplified_immersive_reader"]')).not.toBeNull();
+    expect(panel().querySelector('[data-help-key="simplified_immersive_reader"]')).toBeNull();
     expect(panel().querySelector('[data-adapted-theme-picker]'), 'the theme lives in the shared settings').toBeNull();
     const settings = panel().querySelector('[data-reader-settings-button]');
     expect(settings.textContent).toBe('AaReading settings');
@@ -242,14 +245,24 @@ describe('the teacher drawer', () => {
     expect(host.querySelector('[id^="simplified-teacher-tools-panel-"]')).toBeNull();
     expect(host.querySelector('details[data-teacher-reading-review]')).toBeNull();
   });
+  it('exposes Paragraph spotlight in Display when host setter is provided', () => {
+    const setIsLineFocusMode = vi.fn();
+    mount({ isLineFocusMode: false, setIsLineFocusMode });
+    act(() => toggle().click());
+    const spotlight = panel().querySelector('[data-reader-paragraph-spotlight]');
+    expect(spotlight).not.toBeNull();
+    expect(spotlight.getAttribute('aria-pressed')).toBe('false');
+    act(() => spotlight.click());
+    expect(setIsLineFocusMode).toHaveBeenCalledWith(true);
+  });
 });
 
 describe('controls a student meets before the text', () => {
-  it('are at most 11', () => {
+  it('are at most 13 (including promoted Immersive Reader)', () => {
     mount();
     const passage = host.querySelector('[data-reading-passage]');
     const before = [...host.querySelectorAll('button, select, input, a[href], [role=button], summary')]
       .filter(el => shown(el) && !passage.contains(el) && (el.compareDocumentPosition(passage) & Node.DOCUMENT_POSITION_FOLLOWING));
-    expect(before.length).toBeLessThanOrEqual(11);
+    expect(before.length).toBeLessThanOrEqual(13);
   });
 });

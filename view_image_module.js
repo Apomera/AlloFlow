@@ -245,6 +245,9 @@ function ImageView(props) {
   var handleRefinePanel = props.handleRefinePanel;
   var handleUpdateVisualLabel = props.handleUpdateVisualLabel;
   var handleSpeak = props.handleSpeak;
+  var playingContentId = props.playingContentId;
+  var isPlaying = props.isPlaying;
+  var stopPlayback = props.stopPlayback;
   var handleScoreUpdate = props.handleScoreUpdate;
   var handleRestoreImage = props.handleRestoreImage;
   var handleRefineImage = props.handleRefineImage;
@@ -387,32 +390,62 @@ function ImageView(props) {
     reader.readAsDataURL(file);
   };
   const descPanelId = altFieldId + '-desc-panel';
+  const visualDescId = 'visual-desc-' + (generatedContent?.id || 'single');
   const [showDescription, setShowDescription] = React.useState(false);
   const [speakingDesc, setSpeakingDesc] = React.useState(false);
   const speakingDescRef = React.useRef(false);
   speakingDescRef.current = speakingDesc;
+  const isHostSpeakingDesc = typeof playingContentId === 'string' && playingContentId === visualDescId && isPlaying !== false;
+  const isSpeakingDesc = Boolean(speakingDesc || isHostSpeakingDesc);
+  const wasHostSpeakingRef = React.useRef(false);
+  React.useEffect(() => {
+    if (isHostSpeakingDesc) {
+      wasHostSpeakingRef.current = true;
+    } else if (wasHostSpeakingRef.current) {
+      wasHostSpeakingRef.current = false;
+      if (speakingDescRef.current) setSpeakingDesc(false);
+    }
+  }, [isHostSpeakingDesc]);
   const stopDescSpeech = () => {
+    try {
+      if (typeof stopPlayback === 'function') stopPlayback();
+    } catch (_) {}
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
     } catch (_) {}
     try {
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
     } catch (_) {}
+    if (typeof stopPlayback !== 'function' && isHostSpeakingDesc && typeof handleSpeak === 'function') {
+      try {
+        handleSpeak(String(imageDescription || '').trim(), visualDescId, 0, false, leveledTextLanguage || null);
+      } catch (_) {}
+    }
     setSpeakingDesc(false);
   };
   React.useEffect(() => {
     setShowDescription(false);
-    if (speakingDescRef.current) stopDescSpeech();
+    if (speakingDescRef.current || isHostSpeakingDesc) stopDescSpeech();
   }, [generatedContent?.id, generatedContent?.data?.imageUrl]);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onSpeechState = e => {
       if (speakingDescRef.current && e && e.detail && e.detail.isPlaying === false) setSpeakingDesc(false);
     };
+    const onMuteChange = () => {
+      if ((window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) && speakingDescRef.current) {
+        stopDescSpeech();
+      }
+    };
     window.addEventListener('allo-speech-state', onSpeechState);
+    window.addEventListener('alloflow-mute-changed', onMuteChange);
     return () => {
       window.removeEventListener('allo-speech-state', onSpeechState);
+      window.removeEventListener('alloflow-mute-changed', onMuteChange);
       if (speakingDescRef.current) {
+        try {
+          if (typeof stopPlayback === 'function') stopPlayback();
+        } catch (_) {}
         try {
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
         } catch (_) {}
@@ -428,7 +461,7 @@ function ImageView(props) {
   const toggleSpeakDescription = () => {
     const clean = String(imageDescription || '').trim();
     if (!clean) return;
-    if (speakingDesc) {
+    if (isSpeakingDesc) {
       stopDescSpeech();
       return;
     }
@@ -439,7 +472,10 @@ function ImageView(props) {
     } catch (_) {}
     try {
       if (typeof handleSpeak === 'function') {
-        handleSpeak(clean, 'visual-desc-' + (generatedContent?.id || 'single'), 0, false, leveledTextLanguage || null);
+        setSpeakingDesc(true);
+        Promise.resolve(handleSpeak(clean, visualDescId, 0, false, leveledTextLanguage || null)).catch(() => {
+          if (imageViewMountedRef.current) setSpeakingDesc(false);
+        });
         return;
       }
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
@@ -546,7 +582,7 @@ function ImageView(props) {
     alt: imageDescription,
     "aria-describedby": descriptionNeedsAttention ? descriptionId : undefined,
     role: generatedContent?.data?.decorative ? 'presentation' : undefined,
-    className: "w-full h-auto rounded",
+    className: "w-full h-auto rounded bg-white",
     loading: "lazy",
     decoding: "async"
   }), isTeacherMode && generatedContent?.data?.originalImage && /*#__PURE__*/React.createElement("div", {
@@ -583,12 +619,12 @@ function ImageView(props) {
   }, canSpeakDescription && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-visual-listen": true,
-    "aria-pressed": speakingDesc,
+    "aria-pressed": isSpeakingDesc,
     onClick: toggleSpeakDescription,
-    className: `min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`
+    className: `min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, speakingDesc ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description'))), !isTeacherMode && /*#__PURE__*/React.createElement("button", {
+  }, isSpeakingDesc ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, isSpeakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description'))), !isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-visual-description-toggle": true,
     "aria-expanded": showDescription,
@@ -779,9 +815,9 @@ function ImageView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center text-lg",
     "aria-hidden": "true"
-  }, "🍌"), /*#__PURE__*/React.createElement("div", {
-    className: "text-sm font-bold text-yellow-800"
-  }, t('visuals.refiner_title'))), /*#__PURE__*/React.createElement("div", {
+  }, "🎨"), /*#__PURE__*/React.createElement("div", {
+    className: "text-sm font-bold text-yellow-900"
+  }, t('visuals.refiner_title') || 'Image Editor')), /*#__PURE__*/React.createElement("div", {
     hidden: !!imageEditDoor?.disabled,
     className: `${imageEditDoor?.disabled ? 'hidden' : 'flex'} gap-2`
   }, /*#__PURE__*/React.createElement("input", {
@@ -814,8 +850,8 @@ function ImageView(props) {
     disabled: !imageRefinementInput.trim() || isProcessing || !!imageEditDoor?.disabled,
     "aria-busy": isProcessing,
     className: "min-h-11 min-w-11 shrink-0 bg-yellow-400 hover:bg-yellow-500 text-slate-950 font-bold p-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700",
-    title: imageEditDoor?.title || t('common.apply_nano_edit'),
-    "aria-label": t('common.apply_nano_edit')
+    title: imageEditDoor?.title || imageText('visuals.apply_edit', 'Apply image edit'),
+    "aria-label": imageText('visuals.apply_edit', 'Apply image edit')
   }, isProcessing ? /*#__PURE__*/React.createElement(RefreshCw, {
     size: 16,
     "aria-hidden": "true",
@@ -824,17 +860,24 @@ function ImageView(props) {
     size: 16,
     "aria-hidden": "true"
   }))), !imageEditDoor?.disabled && /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] text-slate-600 italic mt-0.5 block"
+    className: "text-xs text-slate-600 italic mt-0.5 block"
   }, t('visuals.nano_active_status')), imageEditDoor?.disabled && typeof window.AlloAiSetupNotice === 'function' && /*#__PURE__*/React.createElement("div", {
     className: "mt-2"
   }, /*#__PURE__*/React.createElement(window.AlloAiSetupNotice, {
     t: t,
     kind: "imageEdit"
-  }))), isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg text-sm text-red-800 mb-6"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
-    className: "font-bold mb-1"
-  }, t('visuals.warning.title')), typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }))), isTeacherMode && /*#__PURE__*/React.createElement("details", {
+    "data-visuals-warning-disclosure": "true",
+    className: "w-full max-w-2xl bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 text-sm text-amber-950 mb-6"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "cursor-pointer min-h-11 flex items-center justify-between gap-2 font-bold text-amber-950 select-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "ℹ️"), " ", t('visuals.warning.title') || 'AI Visual Accuracy Note'), /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-semibold text-amber-800"
+  }, imageText('visuals.warning_toggle_hint', 'Review tips'))), /*#__PURE__*/React.createElement("div", {
+    className: "pt-2 pb-1 border-t border-amber-200 mt-1 text-amber-950"
+  }, typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "mb-2",
     dangerouslySetInnerHTML: {
       __html: window.sanitizeHtml(t('visuals.warning.desc') || '')
@@ -887,17 +930,17 @@ function ImageView(props) {
     }
   }, "🔎"), " ", imageText('visuals.find_short', 'Find')), (usesVisualPanelGrid || _imgSafeImageUrl(generatedContent?.data?.imageUrl)) && /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.regenerate'),
+    "aria-label": imageText('common.regenerate', 'Regenerate'),
     onClick: handleRestoreImage,
     disabled: isProcessing || !!imageGenDoor?.disabled,
     "aria-busy": isProcessing,
-    title: imageGenDoor?.title || t('common.regenerate') || 'Regenerate',
+    title: imageGenDoor?.title || imageText('common.regenerate', 'Regenerate'),
     "data-help-key": "visuals_regenerate",
-    className: "min-h-11 min-w-11 flex-none flex items-center justify-center gap-2 bg-amber-50 text-amber-800 py-2 px-3 sm:px-4 rounded-lg hover:bg-amber-100 transition-colors motion-reduce:transition-none font-medium border border-amber-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+    className: "min-h-11 min-w-11 flex-none flex items-center justify-center gap-2 bg-amber-50 text-amber-900 py-2 px-3 sm:px-4 rounded-lg hover:bg-amber-100 transition-colors motion-reduce:transition-none font-medium border border-amber-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
   }, /*#__PURE__*/React.createElement(RefreshCw, {
     size: 18,
     "aria-hidden": "true"
-  })))));
+  }), /*#__PURE__*/React.createElement("span", null, imageText('common.regenerate', 'Regenerate'))))));
 }
 ImageView.replaceSingleImage = replaceSingleImage;
 ImageView.restoreSingleImage = restoreSingleImage;

@@ -1112,6 +1112,134 @@ var ORF_SCREENING_PASSAGES = {
                 ]
             }
         ]
+    },
+    "6-8": {
+        "A": [
+            {
+                "grade": "6",
+                "season": "Fall",
+                "level": "V",
+                "title": "The Bridge Builders of the Gorge",
+                "wordCount": 205,
+                "text": "High above the rushing river, engineers faced a steep canyon where winter floods had washed away two wooden crossings. The town on the north ridge needed a steady route to carry grain, timber, and mail to the rail depot across the gorge. Instead of placing heavy stone piers in the strongest current, the lead designer proposed a steel arch bridge anchored directly into the solid granite cliffs on both sides. Crews worked through cool autumn mornings, fastening thousands of iron plates with heated rivets while cable pulleys lowered each curved beam into place. Every measurement had to match within a fraction of an inch so the two halves extending from opposite walls would meet cleanly at the center. On a bright October morning, workers guided the final keystone section between the twin ribs and bolted it tight as crowds watched from the overlook. Engineers then drove six loaded gravel wagons across the deck to measure how much the arch settled under weight. The steel flexed less than half an inch and returned smoothly to its original curve. For decades afterward, travelers looked down at the whitewater far below and admired how careful planning had turned a narrow canyon into a lasting link between neighboring valleys.",
+                "questions": [
+                    {
+                        "question": "Where was the steel arch bridge anchored?",
+                        "options": [
+                            "Into wooden pilings in the river",
+                            "Into the solid granite cliffs on both sides",
+                            "Onto floating barges",
+                            "Into the old stone piers"
+                        ],
+                        "answer": "Into the solid granite cliffs on both sides"
+                    },
+                    {
+                        "question": "How did engineers test the finished deck?",
+                        "options": [
+                            "By filling the deck with rainwater",
+                            "By driving six loaded gravel wagons across it",
+                            "By dropping stones from the overlook",
+                            "By running a steam train at night"
+                        ],
+                        "answer": "By driving six loaded gravel wagons across it"
+                    },
+                    {
+                        "question": "How much did the steel arch flex under the test load?",
+                        "options": [
+                            "More than six inches",
+                            "About three inches",
+                            "Less than half an inch",
+                            "It did not move at all"
+                        ],
+                        "answer": "Less than half an inch"
+                    }
+                ]
+            }
+        ],
+        "B": [
+            {
+                "grade": "7",
+                "season": "Winter",
+                "level": "W",
+                "title": "Mapping the Quiet Floor",
+                "wordCount": 200,
+                "text": "For centuries, sailors knew the winds and currents on the ocean surface, yet the seafloor beneath their hulls remained almost completely hidden. Early surveyors lowered long hemp ropes tipped with lead weights until the line went slack, a slow method that took hours to record a single depth in deep water. Everything changed in the twentieth century when scientists began sending brief pulses of sound downward from research ships and timing how long each echo took to bounce back from the bottom. Because sound travels quickly and steadily through seawater, a ship could trace continuous profiles of underwater cliffs, broad plains, and towering volcanic ridges while moving forward. When cartographer Marie Tharp carefully plotted thousands of those depth profiles onto large paper sheets in the 1950s, a surprising pattern emerged along the middle of the Atlantic Ocean. Running for thousands of miles down the center of the seabed was a steep valley splitting a submerged mountain range in two. At first, many colleagues doubted her drawing, assuming the ocean floor was mostly flat mud. Later photographic surveys confirmed the rift valley, supplying crucial evidence that Earth's outer plates slowly pull apart and reshape entire ocean basins over millions of years.",
+                "questions": [
+                    {
+                        "question": "What did early ocean surveyors use to measure depth?",
+                        "options": [
+                            "Radio waves",
+                            "Long hemp ropes tipped with lead weights",
+                            "Diving bells",
+                            "Floating glass buoys"
+                        ],
+                        "answer": "Long hemp ropes tipped with lead weights"
+                    },
+                    {
+                        "question": "What pattern did Marie Tharp discover in the middle of the Atlantic Ocean?",
+                        "options": [
+                            "A completely flat plain of mud",
+                            "A steep rift valley splitting an underwater mountain range",
+                            "A coral reef stretching from north to south",
+                            "A series of sunken wooden ships"
+                        ],
+                        "answer": "A steep rift valley splitting an underwater mountain range"
+                    },
+                    {
+                        "question": "What did later photographic surveys confirm?",
+                        "options": [
+                            "That sound pulses do not travel in seawater",
+                            "That the rift valley was real and plates slowly pull apart",
+                            "That the Atlantic Ocean has no mountains",
+                            "That depth charts could only be made in summer"
+                        ],
+                        "answer": "That the rift valley was real and plates slowly pull apart"
+                    }
+                ]
+            }
+        ],
+        "C": [
+            {
+                "grade": "8",
+                "season": "Spring",
+                "level": "X",
+                "title": "The City That Moved Its River",
+                "wordCount": 200,
+                "text": "In the late nineteenth century, a fast-growing Great Lakes city faced a serious public health puzzle. Local factories and neighborhood drains emptied into a slow river that flowed straight into the same lake supplying drinking water to hundreds of thousands of residents. Whenever heavy rainstorms swept across the region, runoff carried muddy water far beyond the intake pipes, prompting engineers to search for a lasting solution. Rather than building ever longer tunnels into the lake, planners proposed digging a twenty-eight-mile shipping and sanitary canal through limestone bedrock and glacial clay to cut across a low continental divide. Once the locks opened in January 1900, gravity pulled clean lake water inland through the river channel, reversing its natural current so it drained southwest toward the Illinois and Mississippi rivers instead. Steam shovels, conveyor belts, and newly designed earth-moving cranes worked for eight years, pioneering construction techniques later used on the Panama Canal. The engineering project reduced waterborne illness in the city, yet it also sparked decades of legal debates with downstream towns and Great Lakes neighbors over water levels and shared ecosystems. Today, modern treatment plants clean wastewater before release, showing how engineering choices often invite new questions for later generations.",
+                "questions": [
+                    {
+                        "question": "Why did the city want to change the direction of its river?",
+                        "options": [
+                            "To create a waterfall for tourists",
+                            "To stop polluted runoff from reaching its drinking water lake",
+                            "To dry up the canal for farming",
+                            "To make the harbor shallower"
+                        ],
+                        "answer": "To stop polluted runoff from reaching its drinking water lake"
+                    },
+                    {
+                        "question": "How long was the canal planners dug across the low divide?",
+                        "options": [
+                            "Eight miles",
+                            "Fifteen miles",
+                            "Twenty-eight miles",
+                            "One hundred miles"
+                        ],
+                        "answer": "Twenty-eight miles"
+                    },
+                    {
+                        "question": "What major later project used earth-moving techniques pioneered on this canal?",
+                        "options": [
+                            "The Panama Canal",
+                            "The Golden Gate Bridge",
+                            "The Hoover Dam",
+                            "The Transcontinental Railroad"
+                        ],
+                        "answer": "The Panama Canal"
+                    }
+                ]
+            }
+        ]
     }
 };
 

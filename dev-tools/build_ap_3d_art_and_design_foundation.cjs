@@ -4,9 +4,9 @@
 // Builder for the AP 3-D Art and Design Independent Foundation Pilot Pack
 // (ap-3d-art-and-design-foundation-pilot, 1.0.0-internal-preview — 5 Units, 25 Topics 1.1-5.5)
 // and its companion Native Learning Library (ap-3d-art-and-design-foundation-pilot-learning-library).
-// 200 100% original, text-accessible items (40 five-item banks, [50,50,50,50] key balance),
+// 300 100% original, text-accessible items (60 five-item banks, [75,75,75,75] key balance),
 // 5 chapters (20 sections), 20 zero-tied KCs, 20 flashcards, 4 unscored 3-D Portfolio workshops,
-// and 24+ programmatically verified 3-D studio, scale, volume, ceramic, kiln, and torque checks.
+// and 42 programmatically verified 3-D studio, scale, volume, ceramic, kiln, and torque checks.
 
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -27,6 +27,8 @@ const { build3dArtStudyLayers } = require('./ap_3d_art_and_design_study_layers.c
 const { ART_3D_ITEMS_U1_U2 } = require('./ap_3d_art_and_design_items_u1_u2.cjs');
 const { ART_3D_ITEMS_U3_U4 } = require('./ap_3d_art_and_design_items_u3_u4.cjs');
 const { ART_3D_ITEMS_U5 } = require('./ap_3d_art_and_design_items_u5.cjs');
+const { ART_3D_ITEMS_WAVE12_A } = require('./ap_3d_art_and_design_items_wave12_a.cjs');
+const { ART_3D_ITEMS_WAVE12_B } = require('./ap_3d_art_and_design_items_wave12_b.cjs');
 
 const root = path.resolve(__dirname, '..');
 const PACK_ID = 'ap-3d-art-and-design-foundation-pilot';
@@ -224,9 +226,11 @@ function main() {
     ...ART_3D_ITEMS_U1_U2,
     ...ART_3D_ITEMS_U3_U4,
     ...ART_3D_ITEMS_U5,
+    ...ART_3D_ITEMS_WAVE12_A,
+    ...ART_3D_ITEMS_WAVE12_B,
   ];
-  if (rawItems.length !== 200) {
-    throw new Error(`Expected 200 AP 3-D Art and Design items, got ${rawItems.length}.`);
+  if (rawItems.length !== 300) {
+    throw new Error(`Expected 300 AP 3-D Art and Design items, got ${rawItems.length}.`);
   }
 
   const KEY_PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 3, 2, 1];

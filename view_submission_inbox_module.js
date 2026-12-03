@@ -358,7 +358,7 @@ function siWorkEvidence(payload, teacherHistory) {
   var notebook = stats.notebook && typeof stats.notebook === "object" && !Array.isArray(stats.notebook) ? stats.notebook : {};
   var interviews = (Array.isArray(p.content) ? p.content : []).filter(function(item, index) {
     return item && (item.type === "persona-reflection" || item.type === "persona-summary") && roleSwapIndexes.indexOf(index) < 0;
-  }).slice(0, 10).map(function(item) {
+  }).slice(0, 10).map(function(item, itemIdx) {
     var d = item.data;
     var body = typeof d === "string" ? d : d && typeof d === "object" ? [d.overview].concat((Array.isArray(d.keyInsights) ? d.keyInsights : []).map(function(k) {
       return k && (k.insight || k);
@@ -366,7 +366,31 @@ function siWorkEvidence(payload, teacherHistory) {
       return typeof s === "string" && s;
     }).join("\n\n") : "";
     body = String(body || "").replace(/\*\*/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").slice(0, 2e4);
-    return { type: item.type, title: String(item.title || item.type).slice(0, 120), body };
+    var cfg = item.config && typeof item.config === "object" && !Array.isArray(item.config) ? item.config : {};
+    var rub = cfg.rubric && typeof cfg.rubric === "object" && !Array.isArray(cfg.rubric) ? cfg.rubric : null;
+    var qc = cfg.questionCraft && typeof cfg.questionCraft === "object" && !Array.isArray(cfg.questionCraft) ? cfg.questionCraft : null;
+    var rawKeyId = siResponseText(cfg.submissionFingerprint || item.id || "item-" + itemIdx, 180);
+    return {
+      type: item.type,
+      key: item.type === "persona-reflection" ? "persona-reflection:" + rawKeyId : null,
+      title: String(item.title || item.type).slice(0, 120),
+      body,
+      reflectionText: typeof cfg.reflectionText === "string" ? cfg.reflectionText.slice(0, 4e3) : "",
+      score: rub && Number.isFinite(Number(rub.score)) ? Math.max(0, Math.min(100, Math.round(Number(rub.score)))) : Number.isFinite(Number(cfg.score)) ? Math.max(0, Math.min(100, Math.round(Number(cfg.score)))) : null,
+      proficiencyBand: rub && typeof rub.proficiencyBand === "string" ? rub.proficiencyBand.slice(0, 40) : null,
+      criteria: rub && rub.criteria && typeof rub.criteria === "object" ? rub.criteria : null,
+      evidenceCheck: rub && rub.evidenceCheck && typeof rub.evidenceCheck === "object" ? rub.evidenceCheck : null,
+      nextStep: rub && typeof rub.nextStep === "string" ? rub.nextStep.slice(0, 400) : "",
+      questionCraft: qc ? {
+        good: Math.max(0, Math.min(999, Math.round(Number(qc.good) || 0))),
+        neutral: Math.max(0, Math.min(999, Math.round(Number(qc.neutral) || 0))),
+        poor: Math.max(0, Math.min(999, Math.round(Number(qc.poor) || 0))),
+        coached: Math.max(0, Math.min(999, Math.round(Number(qc.coached) || 0))),
+        freeform: Math.max(0, Math.min(999, Math.round(Number(qc.freeform) || 0)))
+      } : null,
+      revisionCount: Number.isFinite(Number(cfg.revisionCount)) ? Math.max(0, Math.round(Number(cfg.revisionCount))) : 0,
+      revisionDelta: Number.isFinite(Number(cfg.revisionDelta)) ? Math.round(Number(cfg.revisionDelta)) : null
+    };
   }).filter(function(entry) {
     return entry.body.trim();
   });
@@ -7956,11 +7980,54 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                   { style: { marginBottom: 8 } },
                                   /* @__PURE__ */ React.createElement("div", { style: subheading }, tr("Interview reflections ({n})", { n: ev.interviews.length + ev.roleSwaps.length })),
                                   ev.interviews.map(function(entry, i) {
+                                    const g = entry.key ? (grades[idx] || {})[entry.key] : null;
+                                    const sc = g ? scoreColor(g.score) : entry.score !== null ? scoreColor(entry.score) : null;
+                                    const critEntries = entry.criteria ? [
+                                      ["Insight", entry.criteria.insight],
+                                      ["Evidence", entry.criteria.evidence],
+                                      ["Perspective", entry.criteria.perspective],
+                                      entry.criteria.conventions ? ["Conventions", entry.criteria.conventions] : null
+                                    ].filter(function(pair) {
+                                      return pair && pair[1] && Number.isFinite(Number(pair[1].score));
+                                    }) : [];
+                                    const qc = entry.questionCraft;
+                                    const qcTiered = qc ? qc.good + qc.neutral + qc.poor : 0;
                                     return /* @__PURE__ */ React.createElement(
-                                      "details",
-                                      { key: "interview-" + i, style: { marginBottom: 4, background: "white", border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px" } },
-                                      /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.8rem", fontWeight: 600, color: "#1e293b" } }, entry.title),
-                                      /* @__PURE__ */ React.createElement("div", { style: { marginTop: 4, fontSize: "0.8rem", color: "#1e293b", whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 360, overflowY: "auto" } }, entry.body)
+                                      "div",
+                                      { key: "interview-" + i, "data-persona-reflection-key": entry.key || void 0, style: { marginBottom: 6, background: "white", border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 8px" } },
+                                      /* @__PURE__ */ React.createElement(
+                                        "div",
+                                        { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 4 } },
+                                        /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: "#1e293b" } }, entry.title),
+                                        entry.score !== null && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: sc ? sc.bg : "#eef2ff", color: sc ? sc.color : "#3730a3", fontWeight: 700, fontSize: "0.7rem" } }, entry.score + "/100" + (entry.proficiencyBand ? " \xB7 " + entry.proficiencyBand : "")),
+                                        entry.evidenceCheck && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: entry.evidenceCheck.hasGroundedEvidence ? "#dcfce7" : "#fef3c7", color: entry.evidenceCheck.hasGroundedEvidence ? "#166534" : "#92400e", fontWeight: 700, fontSize: "0.68rem" } }, entry.evidenceCheck.hasGroundedEvidence ? "\u2713 Grounded evidence" : "Needs evidence"),
+                                        entry.revisionCount > 0 && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: "#e0e7ff", color: "#3730a3", fontWeight: 700, fontSize: "0.68rem" } }, "Revised" + (entry.revisionDelta !== null ? " " + (entry.revisionDelta >= 0 ? "+" : "") + entry.revisionDelta + " pts" : "")),
+                                        entry.key && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: entry.key, rawText: entry.reflectionText || entry.body }), title: tr("Score this response yourself or override the AI rubric estimate."), style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.7rem", flexShrink: 0, cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
+                                      ),
+                                      critEntries.length > 0 && /* @__PURE__ */ React.createElement(
+                                        "div",
+                                        { style: { display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 4 } },
+                                        critEntries.map(function(pair) {
+                                          return /* @__PURE__ */ React.createElement("span", { key: pair[0], style: { padding: "1px 6px", borderRadius: 6, background: "#f8fafc", border: "1px solid #cbd5e1", fontSize: "0.68rem", fontWeight: 600, color: "#334155" } }, pair[0] + ": " + Math.round(Number(pair[1].score)) + "/4");
+                                        })
+                                      ),
+                                      qc && (qcTiered > 0 || qc.freeform > 0) && /* @__PURE__ */ React.createElement(
+                                        "div",
+                                        { style: { fontSize: "0.7rem", color: "#475569", marginBottom: 4 } },
+                                        "Question craft: " + (qcTiered > 0 ? "Strong " + qc.good + " \xB7 Baseline " + qc.neutral + " \xB7 Weak " + qc.poor : "") + (qcTiered > 0 && qc.freeform > 0 ? " | " : "") + (qc.freeform > 0 ? "Self-authored: " + qc.freeform : "")
+                                      ),
+                                      g && /* @__PURE__ */ React.createElement(
+                                        "div",
+                                        { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4, fontSize: "0.76rem" } },
+                                        /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", padding: "2px 8px", borderRadius: 999, background: scoreColor(g.score).bg, color: scoreColor(g.score).color, fontWeight: 700 } }, "Teacher: " + (typeof g.score === "number" ? g.score : "\u2013") + "/100"),
+                                        /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontStyle: "italic" } }, g.feedback || "")
+                                      ),
+                                      /* @__PURE__ */ React.createElement(
+                                        "details",
+                                        null,
+                                        /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.74rem", fontWeight: 600, color: "#475569" } }, tr("View full reflection & notes")),
+                                        /* @__PURE__ */ React.createElement("div", { style: { marginTop: 4, fontSize: "0.8rem", color: "#1e293b", whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 360, overflowY: "auto" } }, entry.body)
+                                      )
                                     );
                                   }),
                                   // Role Swap: readable answers + the same manual score form and grade row as responses.

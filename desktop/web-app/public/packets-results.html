@@ -150,8 +150,14 @@
       </fieldset>
 
       <!-- Not a landmark of its own: the group's table is the region named "The group" (packets-results.js). -->
-      <div id="view-group">
+      <div id="view-group" data-group-tab="overview">
         <h3 id="group-title" tabindex="-1">The group</h3>
+        <div id="group-tabs" class="results-subtabs no-print" role="tablist" aria-label="Group result sections">
+          <button type="button" class="btn btn-small" role="tab" data-group-tab-btn="overview" aria-selected="true">Overview &amp; scores</button>
+          <button type="button" class="btn btn-small" role="tab" data-group-tab-btn="skills" aria-selected="false">Skills &amp; next steps</button>
+          <button type="button" class="btn btn-small" role="tab" data-group-tab-btn="supports" aria-selected="false">Supports &amp; MTSS</button>
+          <button type="button" class="btn btn-small" role="tab" data-group-tab-btn="all" aria-selected="false">Show all</button>
+        </div>
         <div id="middles"></div>
         <div id="group-table"></div>
       </div>
@@ -213,6 +219,10 @@
                   <option value="ar">Arabic / العربية</option>
                   <option value="vi">Vietnamese / Tiếng Việt</option>
                   <option value="pt">Portuguese / Português</option>
+                  <option value="so">Somali / Soomaali</option>
+                  <option value="ht">Haitian Creole / Kreyòl Ayisyen</option>
+                  <option value="sw">Swahili / Kiswahili</option>
+                  <option value="fa">Farsi / Dari / فارسی / دری</option>
                 </select>
               </div>
             </div>

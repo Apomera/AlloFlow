@@ -222,7 +222,7 @@ service cloud.firestore {
               'activityId', 'questionIndex', 'submittedAt', 'flow'
             ])
             && receipt.keys().hasOnly([
-              'activityId', 'questionIndex', 'submittedAt', 'flow'
+              'activityId', 'questionIndex', 'questionIndexes', 'submittedAt', 'flow'
             ])
             && receipt.activityId is string
             && receipt.activityId.size() >= 1
@@ -230,6 +230,12 @@ service cloud.firestore {
             && receipt.questionIndex is int
             && receipt.questionIndex >= 0
             && receipt.questionIndex <= 9999
+            && (!('questionIndexes' in receipt)
+              || (receipt.flow == 'assessment'
+                && receipt.questionIndexes is list
+                && receipt.questionIndexes.size() >= 1
+                && receipt.questionIndexes.size() <= 128
+                && receipt.questionIndex in receipt.questionIndexes))
             && receipt.submittedAt is number
             && receipt.submittedAt > 0
             && receipt.flow in ['assessment', 'presentation'];

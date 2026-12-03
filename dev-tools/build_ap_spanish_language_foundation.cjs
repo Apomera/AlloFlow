@@ -23,6 +23,8 @@ const {
 const { APSPL_ITEMS_U1_U2 } = require('./ap_spanish_language_items_u1_u2.cjs');
 const { APSPL_ITEMS_U3_U4 } = require('./ap_spanish_language_items_u3_u4.cjs');
 const { APSPL_ITEMS_U5_U6 } = require('./ap_spanish_language_items_u5_u6.cjs');
+const { APSPL_ITEMS_WAVE8_A } = require('./ap_spanish_language_items_wave8_a.cjs');
+const { APSPL_ITEMS_WAVE8_B } = require('./ap_spanish_language_items_wave8_b.cjs');
 const { APSPL_CHAPTER_SPECS, buildApsplDiagrams } = require('./ap_spanish_language_lessons.cjs');
 const {
   buildQuickReferenceCards,
@@ -238,8 +240,10 @@ function buildItems(objectiveByTopic) {
     ...APSPL_ITEMS_U1_U2,
     ...APSPL_ITEMS_U3_U4,
     ...APSPL_ITEMS_U5_U6,
+    ...APSPL_ITEMS_WAVE8_A,
+    ...APSPL_ITEMS_WAVE8_B,
   ];
-  assert(allRaw.length === 220, `Expected exactly 220 AP Spanish Language items, found ${allRaw.length}.`);
+  assert(allRaw.length === 340, `Expected exactly 340 AP Spanish Language items, found ${allRaw.length}.`);
 
   return allRaw.map((spec, index) => {
     const itemNumber = String(index + 1).padStart(3, '0');
@@ -384,7 +388,7 @@ function main() {
     packId: PACK_ID,
     version: VERSION,
     title: 'AP Spanish Language and Culture Foundation Pilot Learning Library',
-    description: 'An independently authored text-accessible AP Spanish Language and Culture foundation pilot with 220 original multiple-choice items featuring authentic original Spanish texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 6/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
+    description: 'An independently authored text-accessible AP Spanish Language and Culture foundation pilot with 340 original multiple-choice items featuring authentic original Spanish texts, dialogues, and described tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 9/topic), paired with 6 chapters (24 lessons), 24 inline knowledge checks, 24 flashcards, 6 memory aids, 6 quick-reference cards, 30 glossary terms, 6 misconception playbooks, 4 unscored FRQ workshops, 10 study sessions, and 6 accessible structured diagrams. Unofficial, unreleased, and non-predictive.',
     status: 'preview',
     visibility: 'internal',
     released: false,
@@ -398,7 +402,7 @@ function main() {
       officialBlueprintUrl: CED_URL,
       officialCourseUrl: COURSE_URL,
       pilotVersion: 'ap-spanish-language-foundation-v1',
-      pilotNote: 'Foundation pilot only: 220 original text-accessible items covering all 6 AP Spanish Language and Culture units, all 36 official CED topics (1.1-6.6, min 6/topic), and all 4 communicative/interpretive skills (SPL1-SPL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
+      pilotNote: 'Foundation pilot only: 340 original text-accessible items covering all 6 AP Spanish Language and Culture units, all 36 official CED topics (1.1-6.6, min 9/topic), and all 4 communicative/interpretive skills (SPL1-SPL4), paired with 6 four-section chapters (24 lessons), full study layers, and 4 unscored FRQ workshops.',
       themes: APSPL_THEMES,
       skills: APSPL_SKILLS,
       learningObjectiveCatalogVersion: 'ap-spanish-language-foundation-v1',
@@ -501,7 +505,7 @@ function main() {
     id: PACK_ID,
     title: 'AP Spanish Language and Culture Independent Foundation Pilot',
     shortTitle: 'AP Spanish Language Pilot',
-    description: 'An independently authored, 100% text-accessible 220-question AP Spanish Language and Culture foundation pilot featuring authentic original Spanish texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Simulated Conversation, Cultural Comparison).',
+    description: 'An independently authored, 100% text-accessible 340-question AP Spanish Language and Culture foundation pilot featuring authentic original Spanish texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 9/topic). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Simulated Conversation, Cultural Comparison).',
     disclaimer: 'Independent, unofficial AP Spanish Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.',
     credentialOwner: 'College Board',
     version: VERSION,
@@ -515,7 +519,7 @@ function main() {
     itemSchemaVersion: 2,
     responseTypes: ['single-choice'],
     examModes: ['paper-and-audio-recording'],
-    contentReview: 'Two hundred twenty original text-accessible multiple-choice items with clean UTF-8 Spanish passages, dialogues, and tables across all 6 AP Spanish Language and Culture units and all 36 official CED topics (100% coverage, >= 6 items/topic), covering all 4 skills (SPL1-SPL4), plus 6 four-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
+    contentReview: 'Three hundred forty original text-accessible multiple-choice items with clean UTF-8 Spanish passages, dialogues, and tables across all 6 AP Spanish Language and Culture units and all 36 official CED topics (100% coverage, >= 9 items/topic), covering all 4 skills (SPL1-SPL4), plus 6 four-section chapters (24 lessons) and 4 unscored FRQ workshops. Independent subject-expert, rights, accessibility, and psychometric review remain pending.',
     blueprintLabel: 'AP Spanish Language and Culture Course and Exam Description, Public Course Framework V.1',
     blueprintEffective: `Public CED framework reviewed ${VERIFIED_AT}.`,
     officialBlueprintUrl: CED_URL,
@@ -560,7 +564,7 @@ function main() {
       examModeReference: 'paper-and-audio-recording',
       officialSectionOne: '65 multiple-choice questions in 95 minutes (50% of exam score: 30 print-text questions + 35 print-and-audio / audio-only questions).',
       officialSectionTwo: '4 free-response tasks in ~88 minutes (50% of exam score: Email Reply, Argumentative Essay, Simulated Conversation, and Cultural Comparison).',
-      pilotAlignment: '220-item text-accessible foundation bank across all 6 cultural units and all 36 official CED topics (100% coverage, min 6/topic); 44 five-item banks; all 4 skills (SPL1-SPL4); 4 unscored FRQ workshops.',
+      pilotAlignment: '340-item text-accessible foundation bank across all 6 cultural units and all 36 official CED topics (100% coverage, min 9/topic); 68 five-item banks; all 4 skills (SPL1-SPL4); 4 unscored FRQ workshops.',
       lastVerifiedAt: VERIFIED_AT,
       sourceDigest: 'verified-at-build',
       themes: APSPL_THEMES,

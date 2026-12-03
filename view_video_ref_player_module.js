@@ -5,12 +5,13 @@
  */
 (function() {
   'use strict';
+  if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && window.AlloModules.VideoRefPlayer) {
-    console.log('[CDN] VideoRefPlayer already loaded, skipping');
+    if (typeof console !== 'undefined' && console.log) console.log('[CDN] VideoRefPlayer already loaded, skipping');
     return;
   }
   var React = window.React;
-  if (!React) { console.error('[VideoRefPlayer] React not found on window'); return; }
+  if (!React) { if (typeof console !== 'undefined' && console.error) console.error('[VideoRefPlayer] React not found on window'); return; }
 
 /**
  * AlloFlow Video Reference Player
@@ -98,7 +99,7 @@ function _ensureVideoRefPlayerA11yCss() {
   if (document.getElementById('allo-video-ref-player-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-video-ref-player-a11y-css';
-  style.textContent = ['[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }', '[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) { [data-video-ref-player="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-video-ref-player="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-video-ref-player="true"], [data-video-ref-player="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  style.textContent = ['[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }', '[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast [data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-video-ref-player="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }', '[data-video-ref-player="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white, .bg-slate-50, .bg-violet-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '@media (forced-colors: active) { [data-video-ref-player="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-video-ref-player="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-video-ref-player="true"], [data-video-ref-player="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
   document.head.appendChild(style);
 }
 function VideoRefPlayerOverlay({
@@ -165,7 +166,7 @@ function VideoRefPlayerOverlay({
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(sibling => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -227,6 +228,7 @@ function VideoRefPlayerOverlay({
       (getFocusable()[0] || dialog).focus();
     } catch (_) {}
     const onKey = event => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
@@ -234,6 +236,7 @@ function VideoRefPlayerOverlay({
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (typeof stopVideoSpeechRef.current === 'function') stopVideoSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
@@ -502,7 +505,11 @@ function VideoRefPlayerOverlay({
     });
     ['timeupdate', 'seeked', 'loadedmetadata'].forEach(name => video.addEventListener(name, sync));
     const clear = () => setActiveDescriptionText('');
+    const onVideoPlay = () => {
+      if (typeof stopVideoSpeechRef.current === 'function') stopVideoSpeechRef.current();
+    };
     video.addEventListener('ended', clear);
+    video.addEventListener('play', onVideoPlay);
     video.setAttribute('aria-label', String(ref.title || item && item.title || tr('video_ref.player_title') || 'Video reference'));
     if (visualDescriptions.length) video.setAttribute('aria-describedby', 'video-ref-description-summary');else video.removeAttribute('aria-describedby');
     let track = null;
@@ -517,6 +524,7 @@ function VideoRefPlayerOverlay({
       if (typeof window !== 'undefined') window.removeEventListener('alloflow-mute-changed', onMuteChanged);
       ['timeupdate', 'seeked', 'loadedmetadata'].forEach(name => video.removeEventListener(name, sync));
       video.removeEventListener('ended', clear);
+      video.removeEventListener('play', onVideoPlay);
       try {
         video.pause();
       } catch (_) {}
@@ -547,6 +555,144 @@ function VideoRefPlayerOverlay({
     return '';
   })();
   const safeTitle = String(ref.title || item && item.title || 'Teacher video');
+  const vrSafeT = (k, fb) => {
+    const v = tr(k);
+    return v && v !== k ? v : fb;
+  };
+  const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
+  const bt = str => bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string' ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function' ? (window.__alloReadingSettings.get() || {}).readingTheme || 'default' : 'default';
+    } catch (_) {
+      return 'default';
+    }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const stopVideoSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    } catch (_) {}
+  }, []);
+  const stopVideoSpeechRef = React.useRef(stopVideoSpeech);
+  stopVideoSpeechRef.current = stopVideoSpeech;
+  React.useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => {
+      if (isGlobalMuted()) stopVideoSpeech();
+    };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (mountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopVideoSpeech();
+    };
+  }, [stopVideoSpeech]);
+  const openVideoReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') {
+        window.__alloOpenReadingSettings();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const toggleVideoSpeech = () => {
+    if (speakingRef.current) {
+      stopVideoSpeech();
+      return;
+    }
+    if (isGlobalMuted()) return;
+    // Pause video before speaking so read-aloud never talks over video playback.
+    try {
+      if (videoRef.current && typeof videoRef.current.pause === 'function') videoRef.current.pause();
+    } catch (_) {}
+    // Never speak raw local filename or external URL.
+    const descSummary = visualDescriptions.length > 0 ? visualDescriptions.slice(0, 6).map(d => String(d && d.description || '').trim()).filter(Boolean).join(' ') : vrSafeT('video_ref.listen_guide', 'Load your local video file or open the linked video. Nothing is uploaded; playback controls include rewind, skip forward, and speed options.');
+    const text = [safeTitle + '.', badges ? vrSafeT('video_ref.listen_includes', 'Includes') + ': ' + badges + '.' : '', descSummary].filter(Boolean).join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          },
+          onError: () => {
+            speakingRef.current = false;
+            if (mountedRef.current) setIsSpeaking(false);
+          }
+        });
+        if (p && typeof p.then === 'function') p.then(() => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        }).catch(() => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        };
+        u.onerror = () => {
+          speakingRef.current = false;
+          if (mountedRef.current) setIsSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (mountedRef.current) setIsSpeaking(false);
+  };
+  const canOpenVideoReadingSettings = rsReady || typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
+  const handleVideoClose = () => {
+    stopVideoSpeech();
+    if (typeof onClose === 'function') onClose();
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-video-ref-player": "true",
     className: "fixed inset-0 z-[210] flex items-center justify-center p-4",
@@ -559,9 +705,11 @@ function VideoRefPlayerOverlay({
   }, /*#__PURE__*/React.createElement("div", {
     ref: rootRef,
     tabIndex: -1,
+    "data-help-key": "video_ref_player_panel",
+    "data-reading-theme": readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
     className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50"
+    className: "flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 min-w-0"
   }, /*#__PURE__*/React.createElement(MonitorPlay, {
@@ -571,13 +719,31 @@ function VideoRefPlayerOverlay({
   }), /*#__PURE__*/React.createElement("h2", {
     id: "video-ref-player-title",
     className: "font-bold text-slate-800 text-base truncate"
-  }, safeTitle)), /*#__PURE__*/React.createElement("button", {
+  }, bt(safeTitle))), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-1.5 shrink-0"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: onClose,
+    onClick: handleVideoClose,
     "data-alloflow-close-on-escape": "true",
-    className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 text-2xl leading-none px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600",
+    className: "order-last min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 text-2xl leading-none px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600",
     "aria-label": tr('video_ref.close') || 'Close video card'
-  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+  }, "\xD7"), canOpenVideoReadingSettings && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-video-ref-reading-settings": "true",
+    "data-help-key": "video_ref_reading_settings",
+    "aria-haspopup": "dialog",
+    onClick: openVideoReadingSettings,
+    "aria-label": vrSafeT('reading_settings.title', 'Reading settings'),
+    title: vrSafeT('reading_settings.title', 'Reading settings'),
+    className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-video-ref-listen": "true",
+    "data-help-key": "video_ref_listen",
+    "aria-pressed": isSpeaking,
+    onClick: toggleVideoSpeech,
+    className: 'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')
+  }, isSpeaking ? vrSafeT('common.stop', 'Stop') : vrSafeT('common.listen', 'Listen')))), /*#__PURE__*/React.createElement("div", {
     className: "p-5 overflow-y-auto flex-1"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600 mb-3"
@@ -631,7 +797,7 @@ function VideoRefPlayerOverlay({
       "aria-pressed": active,
       "aria-label": (tr('video_ref.speed_aria') || 'Playback speed {rate}x').replace('{rate}', String(rate)),
       onClick: () => setPlaybackRate(rate),
-      className: 'min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')
+      className: 'min-h-11 min-w-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')
     }, rate, "\xD7");
   }))), visualDescriptions.length > 0 && /*#__PURE__*/React.createElement("section", {
     className: "mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3",
@@ -714,5 +880,5 @@ function VideoRefPlayerOverlay({
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.VideoRefPlayer = { VideoRefPlayerOverlay: VideoRefPlayerOverlay };
-  console.log('[CDN] VideoRefPlayer loaded');
+  if (typeof console !== 'undefined' && console.log) console.log('[CDN] VideoRefPlayer loaded');
 })();

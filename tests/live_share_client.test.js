@@ -126,7 +126,7 @@ function createSimulatedNetwork(transportKind = 'host') {
     close() { this.iceConnectionState = 'closed'; }
   }
 
-  return { FakeWebSocket, FakeRTCPeerConnection, signalLog };
+  return { FakeWebSocket, FakeRTCPeerConnection, signalLog, sockets };
 }
 
 describe('Live Class Share — URL privacy, STUN default, and district TURN', () => {
@@ -706,5 +706,1229 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(host.querySelector('[data-live-share-student-join]')).toBeNull();
     act(() => host.querySelector('[data-live-share-reconnect-now]').click());
     expect(reconnectSpy).toHaveBeenCalledOnce();
+  });
+
+  it('syncs teacher lowerHand/lowerAllHands over DTLS without clearing responses, sorts raised hands first, shows Pulse replies, dock Copy link, Enter-to-join PIN, and student bar theme CSS', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'H5K9M',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    let s1Snap = null;
+    const s1 = LS.createLiveShareStudentClient({
+      code: 'H5K9M',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Calm Badger',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s1Snap = snap; }
+    });
+    s1.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    // Student raises hand and answers -> teacher lowers hand non-destructively -> hand drops on BOTH ends while response stays!
+    s1.setHandRaised(true);
+    s1.sendAnswer('r1', { choice: 'B' });
+    await new Promise(r => setTimeout(r, 30));
+    const peerId = hub.getSnapshot().peers[0].peerId;
+    expect(hub.getSnapshot().peers[0].handRaised).toBe(true);
+    expect(s1Snap.handRaised).toBe(true);
+
+    hub.lowerHand(peerId);
+    await new Promise(r => setTimeout(r, 30));
+    expect(hub.getSnapshot().peers[0].handRaised).toBe(false);
+    expect(s1Snap.handRaised).toBe(false);
+    expect(hub.getResponses()).toHaveLength(1);
+
+    // lowerAllHands resets raised hands cleanly too
+    s1.setHandRaised(true);
+    await new Promise(r => setTimeout(r, 25));
+    expect(hub.getSnapshot().peers[0].handRaised).toBe(true);
+    hub.lowerAllHands();
+    await new Promise(r => setTimeout(r, 25));
+    expect(hub.getSnapshot().peers[0].handRaised).toBe(false);
+    expect(s1Snap.handRaised).toBe(false);
+    expect(hub.getResponses()).toHaveLength(1);
+    hub.endSession();
+    s1.disconnect();
+
+    // Teacher panel UI: raised hands sorted first, Lower hand / Lower all hands buttons, Pulse individual replies, dock z-[10040] & Copy link
+    const lowerHandSpy = vi.fn();
+    const lowerAllSpy = vi.fn();
+    let emitPanelState = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'r1', title: 'Water Cycle' },
+        createHub: (opts) => {
+          emitPanelState = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanelState({
+                code: 'H5K9M',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                peers: [
+                  { peerId: 'p1', codename: 'Quiet Seal', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+                  { peerId: 'p2', codename: 'Bright Owl', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 1 }
+                ],
+                responses: [{ receivedAt: Date.now(), codename: 'Bright Owl', resourceId: 'pulse:Check', payload: { choice: 'A' } }],
+                activePulse: {
+                  id: 'P1',
+                  question: 'Check?',
+                  options: ['A', 'B'],
+                  counts: { A: 1, B: 0 },
+                  totalReplies: 1,
+                  replies: [{ peerId: 'p2', codename: 'Bright Owl', choice: 'A', at: Date.now() }]
+                }
+              });
+            },
+            lowerHand: lowerHandSpy,
+            lowerAllHands: lowerAllSpy,
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'H5K9M', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=H5K9M&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    const rosterPeers = Array.from(host.querySelectorAll('[data-live-share-roster-peer]')).map(el => el.getAttribute('data-live-share-roster-peer'));
+    expect(rosterPeers).toEqual(['p2', 'p1']); // Raised hand sorted to top!
+    expect(host.querySelector('[data-live-share-pulse-details]').textContent).toContain('Bright Owl');
+    act(() => host.querySelector('[data-live-share-lower-hand="p2"]').click());
+    expect(lowerHandSpy).toHaveBeenCalledWith('p2');
+    act(() => host.querySelector('[data-live-share-lower-all-hands]').click());
+    expect(lowerAllSpy).toHaveBeenCalledOnce();
+
+    // Minimized dock sits at z-[10040] (above AlloBot) and exposes Copy link
+    act(() => host.querySelector('[data-live-share-minimize]').click());
+    const dock = host.querySelector('[data-live-share-dock]');
+    expect(dock.className).toContain('z-[10040]');
+    expect(host.querySelector('[data-live-share-dock-copy]')).toBeTruthy();
+
+    // StudentJoin: Enter key on PIN input submits joinRoom, received pill appears on push, and Dark/HC student bar CSS exists
+    const connectSpy = vi.fn();
+    let emitStudentState = () => {};
+    let pushStudentItem = () => {};
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'H5K9M', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: true },
+        createClient: (opts) => {
+          emitStudentState = opts.onStateChange;
+          pushStudentItem = opts.onResource;
+          return {
+            connect: () => {
+              connectSpy(opts.pin);
+              emitStudentState({ code: 'H5K9M', codename: opts.codename, status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '' });
+            },
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'H5K9M', codename: opts.codename, status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '' })
+          };
+        }
+      }));
+    });
+    const pinInput = host.querySelector('[data-live-share-pin-input]');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(pinInput, '4821');
+      pinInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      pinInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(connectSpy).toHaveBeenCalledWith('4821');
+
+    act(() => {
+      pushStudentItem({ id: 'res-9', title: 'Ecosystems Quiz', type: 'quiz' }, { open: true });
+    });
+    expect(host.querySelector('[data-live-share-received-pill]').textContent).toContain('Ecosystems Quiz');
+    const styleTag = host.querySelector('style')?.textContent || '';
+    expect(styleTag).toContain('.theme-dark [data-live-share-student-bar] .allo-live-share-student-strip');
+    expect(styleTag).toContain('.theme-contrast [data-live-share-student-bar] .allo-live-share-student-strip');
+  });
+
+  it('broadcasts Eyes-Up attention pause over DTLS (including late joiners), previews live responses + TTL + Esc minimize, and renders non-destructive student pause overlay', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'E8Y4S',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    let s1Snap = null;
+    const s1 = LS.createLiveShareStudentClient({
+      code: 'E8Y4S',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Lucky Falcon',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s1Snap = snap; }
+    });
+    s1.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    // Teacher enables Eyes-Up pause -> student receives immediately over DTLS
+    hub.setAttentionPause(true, 'Eyes up — look at the whiteboard');
+    await new Promise(r => setTimeout(r, 25));
+    expect(hub.getSnapshot().attentionPaused).toBe(true);
+    expect(s1Snap.attentionPaused).toBe(true);
+    expect(s1Snap.attentionMessage).toBe('Eyes up — look at the whiteboard');
+
+    // Late joiner immediately receives active Eyes-Up pause state on connect
+    let s2Snap = null;
+    const s2 = LS.createLiveShareStudentClient({
+      code: 'E8Y4S',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Rapid Wren',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s2Snap = snap; }
+    });
+    s2.connect();
+    await new Promise(r => setTimeout(r, 40));
+    expect(s2Snap.attentionPaused).toBe(true);
+
+    // Privacy invariant: Eyes-Up message NEVER crossed the Matchmaker WebSocket!
+    const allSignaling = net.signalLog.map(x => x.raw).join('\n');
+    expect(allSignaling).not.toContain('whiteboard');
+    expect(allSignaling).not.toContain('attention');
+
+    // Teacher resumes -> both students clear cleanly
+    hub.setAttentionPause(false);
+    await new Promise(r => setTimeout(r, 25));
+    expect(s1Snap.attentionPaused).toBe(false);
+    expect(s2Snap.attentionPaused).toBe(false);
+    hub.endSession();
+    s1.disconnect();
+    s2.disconnect();
+
+    // Teacher Panel UI: TTL pill, Eyes-Up toggle, collapsible recent responses feed, Esc minimizes to dock with dock Eyes-Up button
+    const attentionSpy = vi.fn();
+    let emitPanelState = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'r1', title: 'Solar System' },
+        createHub: (opts) => {
+          emitPanelState = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanelState({
+                code: 'E8Y4S',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                expiresAt: Date.now() + 2 * 3600_000,
+                attentionPaused: false,
+                peers: [{ peerId: 'p1', codename: 'Lucky Falcon', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 1 }],
+                responses: [{ id: 'a1', receivedAt: Date.now(), codename: 'Lucky Falcon', resourceId: 'r1', payload: { answer: 'Mars is the fourth planet' } }]
+              });
+            },
+            setAttentionPause: attentionSpy,
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'E8Y4S', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=E8Y4S&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    expect(host.querySelector('[data-live-share-ttl-pill]').textContent).toContain('Auto-clears in');
+    expect(host.querySelector('[data-live-share-responses-feed]').textContent).toContain('Mars is the fourth planet');
+    act(() => host.querySelector('[data-live-share-attention-toggle]').click());
+    expect(attentionSpy).toHaveBeenCalledWith(true);
+
+    // Pressing Escape minimizes the live panel into the floating dock (which also has Eyes-Up toggle!)
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(host.querySelector('[data-live-share-dock]')).toBeTruthy();
+    expect(host.querySelector('[data-live-share-dock-attention]')).toBeTruthy();
+
+    // Student UI renders non-destructive Eyes-Up overlay when attentionPaused is true
+    let emitStudentState = () => {};
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'E8Y4S', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+        createClient: (opts) => {
+          emitStudentState = opts.onStateChange;
+          return {
+            connect: () => {
+              emitStudentState({
+                code: 'E8Y4S',
+                codename: 'Lucky Falcon',
+                status: 'connected',
+                transport: 'direct',
+                handRaised: false,
+                hasConnectedOnce: true,
+                activePulse: null,
+                myPulseChoice: '',
+                attentionPaused: true,
+                attentionMessage: 'Eyes up — look at the whiteboard'
+              });
+            },
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'E8Y4S', codename: 'Lucky Falcon', status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '', attentionPaused: false })
+          };
+        }
+      }));
+    });
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    const overlay = host.querySelector('[data-live-share-attention-overlay]');
+    expect(overlay).toBeTruthy();
+    expect(overlay.textContent).toContain('Eyes up — look at the whiteboard');
+  });
+
+  it('supports private individual UDL push (peerIds), room lock rejecting late strangers, and synchronized DTLS classroom countdown timer', async () => {
+    const net = createSimulatedNetwork('host');
+    const s1Resources = [];
+    const s2Resources = [];
+    let s1Snap = null;
+    let s2Snap = null;
+    let lockedSnap = null;
+
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'U7D3L',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (item) => JSON.stringify(item),
+      splitChunks: (s) => [s],
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    const s1 = LS.createLiveShareStudentClient({
+      code: 'U7D3L',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Solar Otter',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s1Snap = snap; },
+      onResource: (item) => s1Resources.push(item)
+    });
+    const s2 = LS.createLiveShareStudentClient({
+      code: 'U7D3L',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Bright Owl',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s2Snap = snap; },
+      onResource: (item) => s2Resources.push(item)
+    });
+    s1.connect();
+    s2.connect();
+    await new Promise(r => setTimeout(r, 45));
+
+    // 1. Private individual UDL push sends 3rd Grade Spanish version ONLY to Solar Otter!
+    const otterPeer = hub.getSnapshot().peers.find(p => p.codename === 'Solar Otter');
+    expect(otterPeer).toBeTruthy();
+    const privRes = await hub.pushResource(
+      { id: 'udl-3-es', type: 'simplified', title: 'Reading (3rd · Spanish)' },
+      { open: true, peerIds: [otterPeer.peerId] }
+    );
+    await new Promise(r => setTimeout(r, 30));
+    expect(privRes).toEqual({ delivered: 1, failed: 0, total: 1 });
+    expect(s1Resources.map(x => x.id)).toEqual(['udl-3-es']);
+    expect(s2Resources).toHaveLength(0); // Bright Owl never received Solar Otter's private scaffold!
+
+    // 2. Synchronized DTLS classroom timer reaches connected students (zero signaling leakage!)
+    const timer = hub.startTimer(120_000, 'Read & highlight');
+    await new Promise(r => setTimeout(r, 25));
+    expect(timer.endsAt).toBeGreaterThan(Date.now());
+    expect(s1Snap.activeTimer?.endsAt).toBe(timer.endsAt);
+    expect(s2Snap.activeTimer?.endsAt).toBe(timer.endsAt);
+
+    const allSignalingBeforeLock = net.signalLog.map(x => x.raw).join('\n');
+    expect(allSignalingBeforeLock).not.toContain('Read & highlight');
+    expect(allSignalingBeforeLock).not.toContain('udl-3-es');
+
+    hub.clearTimer();
+    await new Promise(r => setTimeout(r, 25));
+    expect(s1Snap.activeTimer).toBeNull();
+
+    // 3. Locking room keeps connected students live while rejecting new joiners cleanly with room_locked
+    hub.setRoomLocked(true);
+    expect(hub.getSnapshot().roomLocked).toBe(true);
+    const stranger = LS.createLiveShareStudentClient({
+      code: 'U7D3L',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Late Fox',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { lockedSnap = snap; }
+    });
+    stranger.connect();
+    await new Promise(r => setTimeout(r, 35));
+    expect(lockedSnap?.status).toBe('room_locked');
+    expect(hub.getSnapshot().peers).toHaveLength(2); // Existing 2 students unaffected!
+
+    hub.endSession();
+    s1.disconnect();
+    s2.disconnect();
+    stranger.disconnect();
+
+    // 4. Teacher Panel UI: per-student Send button, Lock room toggle, 5m timer preset + badge, and Student locked-room screen & timer badge
+    const pushSpy = vi.fn(async () => ({ delivered: 1, failed: 0, total: 1 }));
+    const lockSpy = vi.fn();
+    const timerSpy = vi.fn();
+    let emitPanelState = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'udl-3-es', title: 'Reading (3rd · Spanish)' },
+        createHub: (opts) => {
+          emitPanelState = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanelState({
+                code: 'U7D3L',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                roomLocked: false,
+                activeTimer: { endsAt: Date.now() + 300_000, label: '' },
+                peers: [{ peerId: 'p_otter', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 }],
+                responses: []
+              });
+            },
+            pushResource: pushSpy,
+            setRoomLocked: lockSpy,
+            startTimer: timerSpy,
+            clearTimer: vi.fn(),
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'U7D3L', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=U7D3L&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      host.querySelector('[data-live-share-send-peer="p_otter"]').click();
+    });
+    expect(pushSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'udl-3-es' }),
+      expect.objectContaining({ open: true, peerIds: ['p_otter'] })
+    );
+    act(() => host.querySelector('[data-live-share-lock-toggle]').click());
+    expect(lockSpy).toHaveBeenCalledWith(true);
+    act(() => host.querySelector('[data-live-share-timer-preset="5"]').click());
+    expect(timerSpy).toHaveBeenCalledWith(300_000);
+    expect(host.querySelector('[data-live-share-timer-badge]')).toBeTruthy();
+
+    // Student locked-room screen and synced student bar timer
+    let emitStudent = () => {};
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'U7D3L', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+        createClient: (opts) => {
+          emitStudent = opts.onStateChange;
+          return {
+            connect: () => {
+              emitStudent({ code: 'U7D3L', codename: 'Late Fox', status: 'room_locked', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '', activeTimer: null });
+            },
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'U7D3L', codename: 'Late Fox', status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '', activeTimer: null })
+          };
+        }
+      }));
+    });
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    expect(host.querySelector('[data-live-share-room-locked]')).toBeTruthy();
+
+    act(() => {
+      emitStudent({ code: 'U7D3L', codename: 'Solar Otter', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '', activeTimer: { endsAt: Date.now() + 90_000, label: '' } });
+    });
+    expect(host.querySelector('[data-live-share-student-timer]').textContent).toContain('⏱');
+  });
+
+  it('supports small-group multi-select UDL push, End-class 2-step safety confirm, True/False Pulse preset + Enter, roster filter (>=6 peers), projector lock warning, and Share Chooser theme CSS', async () => {
+    const pushSpy = vi.fn(async () => ({ delivered: 2, failed: 0, total: 2 }));
+    const pulseSpy = vi.fn();
+    const lockSpy = vi.fn();
+    const endSpy = vi.fn();
+    let emitState = () => {};
+
+    const sixPeers = [
+      { peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+      { peerId: 'p2', codename: 'Bright Owl', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+      { peerId: 'p3', codename: 'Calm Badger', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+      { peerId: 'p4', codename: 'Kind Heron', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+      { peerId: 'p5', codename: 'Swift Puffin', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 },
+      { peerId: 'p6', codename: 'Lucky Falcon', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 }
+    ];
+
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'es-reading', title: 'Reading (Spanish)' },
+        createHub: (opts) => {
+          emitState = opts.onStateChange;
+          return {
+            start: async () => {
+              emitState({
+                code: 'G4R8P',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                roomLocked: true,
+                peers: sixPeers,
+                responses: [{ id: 'r1', receivedAt: Date.now(), codename: 'Solar Otter', resourceId: 'q1', payload: { choice: 'A' } }]
+              });
+            },
+            pushResource: pushSpy,
+            sendPulsePrompt: pulseSpy,
+            setRoomLocked: lockSpy,
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: endSpy,
+            getSnapshot: () => ({ code: 'G4R8P', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=G4R8P&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    // 1. Small-group multi-select UDL push
+    act(() => {
+      host.querySelector('[data-live-share-select-peer="p1"]').click();
+      host.querySelector('[data-live-share-select-peer="p2"]').click();
+    });
+    const sendSelBtn = host.querySelector('[data-live-share-push-selected]');
+    expect(sendSelBtn.textContent).toContain('(2)');
+    await act(async () => { sendSelBtn.click(); });
+    expect(pushSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'es-reading' }),
+      expect.objectContaining({ open: true, peerIds: ['p1', 'p2'] })
+    );
+
+    // 2. Roster filter appears at >= 6 students and narrows visible roster rows
+    const filterInput = host.querySelector('[data-live-share-roster-filter]');
+    expect(filterInput).toBeTruthy();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(filterInput, 'puffin');
+      filterInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('[data-live-share-roster-peer]')).toHaveLength(1);
+
+    // 3. True/False Pulse preset & Enter submit
+    act(() => host.querySelector('[data-live-share-pulse-tf]').click());
+    expect(pulseSpy).toHaveBeenCalledWith(expect.objectContaining({ options: ['👍 True / Agree', '👎 False / Disagree'] }));
+    const pulseInput = host.querySelector('[data-live-share-pulse-input]');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(pulseInput, 'Ready to move on?');
+      pulseInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      pulseInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(pulseSpy).toHaveBeenCalledWith(expect.objectContaining({ question: 'Ready to move on?' }));
+
+    // 4. Whiteboard Projector warns when room is locked and offers 1-click Unlock
+    act(() => host.querySelector('[data-live-share-project-qr]').click());
+    expect(host.querySelector('[data-live-share-projector-locked]')).toBeTruthy();
+    act(() => host.querySelector('[data-live-share-projector-unlock]').click());
+    expect(lockSpy).toHaveBeenCalledWith(false);
+    act(() => host.querySelector('[data-live-share-projector-close]').click());
+
+    // 5. End-class 2-step safety confirm protects active responses from accidental 1-click teardown
+    act(() => host.querySelector('[data-live-share-end]').click());
+    expect(endSpy).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-live-share-end-confirm]').textContent).toContain('Export CSV first');
+    act(() => host.querySelector('[data-live-share-end-cancel]').click());
+    expect(host.querySelector('[data-live-share-end-confirm]')).toBeNull();
+    act(() => host.querySelector('[data-live-share-end]').click());
+    act(() => host.querySelector('[data-live-share-end-yes]').click());
+    expect(endSpy).toHaveBeenCalledOnce();
+
+    // 6. Share Chooser modal includes Dark & High-Contrast CSS rules
+    const coldSrc = readFileSync(resolve('view_cold_path_screens_source.jsx'), 'utf8');
+    expect(coldSrc).toContain('.theme-dark [data-session-start-dialog="true"]');
+    expect(coldSrc).toContain('.theme-contrast [data-session-start-dialog="true"]');
+  });
+
+  it('supports Short-Answer Exit Ticket Pulse over DTLS + CSV unwrap, prunes stale ghost peers on student refresh, recalls student codename/PIN in sessionStorage, and exposes Copy invite with PIN', async () => {
+    sessionStorage.clear();
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'X4T9K',
+      secret: 'SecretTokenValue12345678',
+      pin: '7391',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    let s1Snap = null;
+    const s1 = LS.createLiveShareStudentClient({
+      code: 'X4T9K',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Solar Otter',
+      pin: '7391',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { s1Snap = snap; }
+    });
+    s1.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    // 1. Short-Answer Exit Ticket Pulse over DTLS (zero signaling leakage + unwrapped CSV cell!)
+    hub.sendPulsePrompt({ question: 'Why do plants need chlorophyll?', responseType: 'text', options: [] });
+    await new Promise(r => setTimeout(r, 25));
+    expect(s1Snap.activePulse?.responseType).toBe('text');
+    s1.sendPulseReply('It absorbs sunlight to make glucose.');
+    await new Promise(r => setTimeout(r, 25));
+    expect(hub.getSnapshot().activePulse?.totalReplies).toBe(1);
+    expect(hub.getSnapshot().activePulse?.replies[0].choice).toBe('It absorbs sunlight to make glucose.');
+
+    const csv = LS.formatLiveShareResponsesCsv(hub.getResponses());
+    expect(csv).toContain('Solar Otter');
+    expect(csv).toContain('It absorbs sunlight to make glucose.');
+    expect(csv).not.toContain('{"answer"');
+
+    const allSignaling = net.signalLog.map(x => x.raw).join('\n');
+    expect(allSignaling).not.toContain('chlorophyll');
+    expect(allSignaling).not.toContain('absorbs sunlight');
+
+    // 2. Student tab closes & refreshes with same codename -> stale ghost peer pruned cleanly (only 1 Solar Otter!)
+    s1.disconnect();
+    await new Promise(r => setTimeout(r, 20));
+    const s1Rejoined = LS.createLiveShareStudentClient({
+      code: 'X4T9K',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Solar Otter',
+      pin: '7391',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false
+    });
+    s1Rejoined.connect();
+    await new Promise(r => setTimeout(r, 40));
+    expect(hub.getSnapshot().peers.filter(p => p.codename === 'Solar Otter')).toHaveLength(1);
+    expect(hub.getSnapshot().peers[0].state).toBe('open');
+
+    hub.endSession();
+    s1Rejoined.disconnect();
+
+    // 3. Teacher Panel UI: Copy invite (link + PIN) button + Short Answer preset & live text replies display
+    const pulseSpy = vi.fn();
+    let emitPanel = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        createHub: (opts) => {
+          emitPanel = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanel({
+                code: 'X4T9K',
+                secret: 'SecretTokenValue12345678',
+                pin: '7391',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                peers: [{ peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 1 }],
+                responses: [],
+                activePulse: null
+              });
+            },
+            sendPulsePrompt: pulseSpy,
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'X4T9K', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=X4T9K&s=SecretTokenValue12345678&pin=1'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+    expect(host.querySelector('[data-live-share-copy-invite]')).toBeTruthy();
+    act(() => host.querySelector('[data-live-share-pulse-text]').click());
+    expect(pulseSpy).toHaveBeenCalledWith(expect.objectContaining({ responseType: 'text' }));
+
+    act(() => {
+      emitPanel({
+        code: 'X4T9K',
+        secret: 'SecretTokenValue12345678',
+        pin: '7391',
+        matchmakerUrl: 'wss://match.test/ws',
+        status: 'live',
+        lastError: '',
+        peers: [{ peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 1 }],
+        responses: [],
+        activePulse: { id: 'PT1', question: 'Key takeaway?', responseType: 'text', options: [], counts: {}, totalReplies: 1, replies: [{ peerId: 'p1', codename: 'Solar Otter', choice: 'Plants release oxygen!' }] }
+      });
+    });
+    expect(host.querySelector('[data-live-share-pulse-text-results]').textContent).toContain('Plants release oxygen!');
+
+    // 4. Student UI: tab-scoped sessionStorage recalls codename + PIN on refresh, and Short Answer Pulse input submits on Enter
+    sessionStorage.setItem('alloflow_live_share_student_join:X4T9K', JSON.stringify({ codename: 'Solar Otter', pin: '7391', at: Date.now() }));
+    const replySpy = vi.fn();
+    let emitStudent = () => {};
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'X4T9K', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: true },
+        createClient: (opts) => {
+          emitStudent = opts.onStateChange;
+          return {
+            connect: () => {
+              emitStudent({
+                code: 'X4T9K',
+                codename: opts.codename,
+                status: 'connected',
+                transport: 'direct',
+                handRaised: false,
+                hasConnectedOnce: true,
+                activePulse: { id: 'PT1', question: 'Key takeaway?', responseType: 'text', options: [] },
+                myPulseChoice: ''
+              });
+            },
+            sendPulseReply: replySpy,
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'X4T9K', codename: opts.codename, status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '' })
+          };
+        }
+      }));
+    });
+    expect(host.querySelector('[data-live-share-welcome-back]').textContent).toContain('Solar Otter');
+    expect(host.querySelector('[data-live-share-pin-input]').value).toBe('7391');
+
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    const textInput = host.querySelector('[data-live-share-pulse-text-input]');
+    expect(textInput).toBeTruthy();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(textInput, 'Chlorophyll captures sunlight');
+      textInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      textInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(replySpy).toHaveBeenCalledWith('Chlorophyll captures sunlight');
+    sessionStorage.clear();
+  });
+
+  it('tracks per-peer lastResourceTitle, supports anonymous Hide-names Pulse projection, opt-in Auto-send on join, and student waiting-for-page indicator', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'P5N2W',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (item) => JSON.stringify(item),
+      splitChunks: (s) => [s],
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    const s1 = LS.createLiveShareStudentClient({
+      code: 'P5N2W',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Maya',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      registerGlobalAdapter: false
+    });
+    s1.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    const peerId = hub.getSnapshot().peers[0].peerId;
+    await hub.pushResource({ id: 'r-es', type: 'simplified', title: 'Reading (3rd · Spanish)' }, { open: true, peerIds: [peerId] });
+    expect(hub.getSnapshot().peers[0].lastResourceTitle).toBe('Reading (3rd · Spanish)');
+    hub.endSession();
+    s1.disconnect();
+
+    // Teacher Panel: opt-in Auto-send on join, per-peer lastResourceTitle badge, and Hide/Show names projection toggle
+    const pushSpy = vi.fn(async () => ({ delivered: 0, failed: 0, total: 0 }));
+    let emitPanel = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'r-main', title: 'Photosynthesis Lab' },
+        createHub: (opts) => {
+          emitPanel = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanel({
+                code: 'P5N2W',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                allowFirstNames: true,
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                peers: [{ peerId: 'p1', codename: 'Maya', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 1, lastResourceTitle: 'Reading (3rd · Spanish)' }],
+                responses: [],
+                activePulse: { id: 'PT2', question: 'Main idea?', responseType: 'text', options: [], counts: {}, totalReplies: 1, replies: [{ peerId: 'p1', codename: 'Maya', choice: 'Sunlight fuels glucose.' }] }
+              });
+            },
+            pushResource: pushSpy,
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'P5N2W', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=P5N2W&s=SecretTokenValue12345678&fn=1'
+          };
+        }
+      }));
+    });
+
+    // Enable Allow first names + Auto-send active lesson before starting
+    const firstNamesBox = Array.from(host.querySelectorAll('input[type="checkbox"]')).find(el => el.parentElement?.textContent?.includes('Allow first names'));
+    act(() => {
+      firstNamesBox.click();
+      host.querySelector('[data-live-share-auto-push]').click();
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(pushSpy).toHaveBeenCalledWith(expect.objectContaining({ id: 'r-main' }), { open: true });
+    expect(host.querySelector('[data-live-share-peer-resource="p1"]').textContent).toContain('Reading (3rd · Spanish)');
+
+    // Because Allow first names was enabled, Hide names defaults ON so whiteboard projection stays anonymous!
+    const textResults = host.querySelector('[data-live-share-pulse-text-results]');
+    expect(textResults.textContent).toContain('Student #1');
+    expect(textResults.textContent).not.toContain('Maya');
+    // Toggling Show names reveals Maya privately on teacher screen
+    act(() => host.querySelector('[data-live-share-toggle-pulse-names]').click());
+    expect(host.querySelector('[data-live-share-pulse-text-results]').textContent).toContain('Maya');
+
+    // Student bar: shows waiting indicator before first lesson arrives, hides it once a page is pushed
+    let emitStudent = () => {};
+    let pushStudent = () => {};
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'P5N2W', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+        createClient: (opts) => {
+          emitStudent = opts.onStateChange;
+          pushStudent = opts.onResource;
+          return {
+            connect: () => {
+              emitStudent({ code: 'P5N2W', codename: 'Kind Heron', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '' });
+            },
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'P5N2W', codename: 'Kind Heron', status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '' })
+          };
+        }
+      }));
+    });
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    expect(host.querySelector('[data-live-share-student-waiting]')).toBeTruthy();
+    act(() => { pushStudent({ id: 'l1', title: 'Photosynthesis Lab', type: 'simplified' }, { open: true }); });
+    expect(host.querySelector('[data-live-share-student-waiting]')).toBeNull();
+  });
+
+  it('supports +1m DTLS timer extend, WCAG aria-live="off" timer role, Quick Pulse participation counter, clickable dock hands button, and zero-PII IT self-test report copy', async () => {
+    // 1. extendTimer adds 60s cleanly over DTLS to connected students
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'T6M1X',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    let sSnap = null;
+    const student = LS.createLiveShareStudentClient({
+      code: 'T6M1X',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Golden Lynx',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { sSnap = snap; }
+    });
+    student.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    const t1 = hub.startTimer(60_000);
+    await new Promise(r => setTimeout(r, 20));
+    const t2 = hub.extendTimer(60_000);
+    await new Promise(r => setTimeout(r, 25));
+    expect(t2.endsAt - t1.endsAt).toBeGreaterThanOrEqual(59_000);
+    expect(sSnap.activeTimer?.endsAt).toBe(t2.endsAt);
+    hub.endSession();
+    student.disconnect();
+
+    // 2. formatLiveShareSelfTestReport generates zero-PII IT ticket summary
+    const report = LS.formatLiveShareSelfTestReport(
+      { verdict: 'ready', dataChannelOk: true, rttMs: 4, hostCandidate: true, srflxCandidate: true, relayCandidate: false, summary: 'Ready for Live Class Share!' },
+      'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws'
+    );
+    expect(report).toContain('zero PII / zero IPs');
+    expect(report).toContain('DataChannel loopback: OK (4 ms)');
+    expect(report).toContain('alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev');
+
+    // 3. Teacher Panel UI: Copy IT report button, WCAG role="timer" aria-live="off", +1m button, participation ratio, clickable dock hand badge
+    const extendSpy = vi.fn();
+    let emitPanel = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        selfTestRunner: async () => ({ webrtcAvailable: true, dataChannelOk: true, rttMs: 3, hostCandidate: true, srflxCandidate: true, relayCandidate: false, verdict: 'ready', summary: 'Ready!' }),
+        createHub: (opts) => {
+          emitPanel = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanel({
+                code: 'T6M1X',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                activeTimer: { endsAt: Date.now() + 90_000, label: '' },
+                peers: [
+                  { peerId: 'p1', codename: 'Golden Lynx', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 1 },
+                  { peerId: 'p2', codename: 'Warm Seal', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 }
+                ],
+                responses: [],
+                activePulse: { id: 'P1', question: 'Ready?', responseType: 'choice', options: ['Yes', 'No'], counts: { Yes: 1, No: 0 }, totalReplies: 1, replies: [{ peerId: 'p1', codename: 'Golden Lynx', choice: 'Yes' }] }
+              });
+            },
+            extendTimer: extendSpy,
+            clearTimer: vi.fn(),
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'T6M1X', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=T6M1X&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+
+    await act(async () => {
+      host.querySelector('[data-live-share-selftest]').click();
+      await Promise.resolve();
+    });
+    expect(host.querySelector('[data-live-share-copy-selftest]')).toBeTruthy();
+
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    const timerBadge = host.querySelector('[data-live-share-timer-badge]');
+    expect(timerBadge.getAttribute('role')).toBe('timer');
+    expect(timerBadge.getAttribute('aria-live')).toBe('off');
+    act(() => host.querySelector('[data-live-share-timer-extend]').click());
+    expect(extendSpy).toHaveBeenCalledWith(60_000);
+    expect(host.querySelector('[data-live-share-pulse-participation]').textContent).toContain('1 / 2 replied');
+
+    // Minimize -> dock hands badge names raised student in title and expands panel on click!
+    act(() => host.querySelector('[data-live-share-minimize]').click());
+    const dockHands = host.querySelector('[data-live-share-dock-hands]');
+    expect(dockHands).toBeTruthy();
+    expect(dockHands.getAttribute('title')).toContain('Golden Lynx');
+
+    // Dock 1-click QR flashes whiteboard projector and Esc returns cleanly back to floating dock!
+    act(() => host.querySelector('[data-live-share-dock-qr]').click());
+    expect(host.querySelector('[data-live-share-projector]')).toBeTruthy();
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(host.querySelector('[data-live-share-projector]')).toBeNull();
+    expect(host.querySelector('[data-live-share-dock]')).toBeTruthy();
+
+    act(() => host.querySelector('[data-live-share-dock-hands]').click());
+    expect(host.querySelector('[data-live-share-panel]')).toBeTruthy();
+  });
+
+  it('releases student signaling WebSocket after P2P opens (introduce-and-forget), survives teacher signaling hiccups without kicking healthy peers, and removes student immediately on DTLS student-left', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'R7W3Q',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    const received = [];
+    let sSnap = null;
+    const student = LS.createLiveShareStudentClient({
+      code: 'R7W3Q',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Steady Otter',
+      signalReleaseMs: 25,
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onStateChange: (snap) => { sSnap = snap; },
+      onResource: (item) => received.push(item)
+    });
+    student.connect();
+    await new Promise(r => setTimeout(r, 15));
+
+    const peerId = hub.getSnapshot().peers[0].peerId;
+    const studentWs = net.sockets.get(peerId);
+    const teacherWs = net.sockets.get('teacher');
+    expect(sSnap.status).toBe('connected');
+
+    // 1. Even if a transient teacher_closed signaling bye arrives BEFORE signaling release while DTLS is open, student stays connected!
+    studentWs.onmessage?.({ data: JSON.stringify({ type: 'bye', reason: 'teacher_closed' }) });
+    await new Promise(r => setTimeout(r, 5));
+    expect(sSnap.status).toBe('connected');
+
+    // 2. Even if teacher signaling reconnect replays peer-joined for an already-open peer, existing DTLS channel is NOT replaced or kicked!
+    teacherWs.onmessage?.({ data: JSON.stringify({ type: 'peer-joined', peerId }) });
+    await new Promise(r => setTimeout(r, 10));
+    expect(sSnap.status).toBe('connected');
+    expect(hub.getSnapshot().peers).toHaveLength(1);
+    expect(hub.getSnapshot().peers[0].state).toBe('open');
+
+    // 3. After signalReleaseMs elapses, student's temporary signaling WebSocket closes cleanly while direct DTLS still delivers lessons!
+    await new Promise(r => setTimeout(r, 35));
+    expect(studentWs.readyState).toBe(3);
+    expect(sSnap.status).toBe('connected');
+
+    const pushRes = await hub.pushResource({ id: 'post-release', title: 'Direct After Signaling Close', type: 'simplified' });
+    await new Promise(r => setTimeout(r, 25));
+    expect(pushRes.delivered).toBe(1);
+    expect(received.map(r => r.id)).toEqual(['post-release']);
+
+    // 4. When student clicks Leave after signaling closed, DTLS student-left immediately removes peer from teacher's roster (no 12s ghost)!
+    student.disconnect();
+    await new Promise(r => setTimeout(r, 20));
+    expect(hub.getSnapshot().peers).toHaveLength(0);
+    hub.endSession();
+  });
+
+  it('supports zero-bandwidth DTLS focusResource (Bring class here), Quick Pulse starter & recent prompt bank, and unread badges on Student Pack Switcher', async () => {
+    // 1. E2E DTLS focusResource brings student to already-pushed resource with zero Matchmaker signaling!
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'F8C2K',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      persistSession: false
+    });
+    await hub.start();
+
+    const focusedEvents = [];
+    const student = LS.createLiveShareStudentClient({
+      code: 'F8C2K',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Swift Osprey',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false,
+      onFocusResource: (rid, title) => focusedEvents.push({ rid, title })
+    });
+    student.connect();
+    await new Promise(r => setTimeout(r, 35));
+
+    await hub.pushResource({ id: 'r1', title: 'Reading Passage', type: 'simplified' });
+    await hub.pushResource({ id: 'r2', title: 'Vocabulary Cards', type: 'glossary' });
+    expect(hub.getSnapshot().sentResourceIds).toEqual(['r1', 'r2']);
+
+    const signalCountBefore = net.signalLog.length;
+    const focusRes = hub.focusResource('r1', 'Reading Passage');
+    await new Promise(r => setTimeout(r, 25));
+    expect(focusRes).toEqual({ focused: 1, total: 1 });
+    expect(focusedEvents).toEqual([{ rid: 'r1', title: 'Reading Passage' }]);
+    expect(net.signalLog.length).toBe(signalCountBefore); // Zero signaling bytes!
+    hub.endSession();
+    student.disconnect();
+
+    // 2. Teacher Panel UI: Quick Pulse prompt starters + recent custom prompt memory + Panel & Dock Focus here buttons
+    const focusSpy = vi.fn(() => ({ focused: 1, total: 1 }));
+    const pulseSpy = vi.fn();
+    let emitPanel = () => {};
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'r1', title: 'Reading Passage' },
+        createHub: (opts) => {
+          emitPanel = opts.onStateChange;
+          return {
+            start: async () => {
+              emitPanel({
+                code: 'F8C2K',
+                secret: 'SecretTokenValue12345678',
+                pin: '',
+                matchmakerUrl: 'wss://match.test/ws',
+                status: 'live',
+                lastError: '',
+                sentResourceIds: ['r1'],
+                peers: [{ peerId: 'p1', codename: 'Swift Osprey', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 }],
+                responses: []
+              });
+            },
+            focusResource: focusSpy,
+            sendPulsePrompt: pulseSpy,
+            clearPulsePrompt: vi.fn(),
+            removePeer: vi.fn(),
+            clearClassData: vi.fn(),
+            endSession: vi.fn(),
+            getSnapshot: () => ({ code: 'F8C2K', status: 'connecting', peers: [], responses: [], lastError: '' }),
+            getResponses: () => [],
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=F8C2K&s=SecretTokenValue12345678'
+          };
+        }
+      }));
+    });
+    await act(async () => {
+      host.querySelector('[data-live-share-start]').click();
+      await Promise.resolve();
+    });
+
+    // Click Bring class here in panel + tap Quick Pulse starter chip + save custom recent prompt
+    act(() => host.querySelector('[data-live-share-focus-here]').click());
+    expect(focusSpy).toHaveBeenCalledWith('r1', 'Reading Passage');
+
+    act(() => host.querySelector('[data-live-share-pulse-starter="0"]').click());
+    const pulseInput = host.querySelector('[data-live-share-pulse-input]');
+    expect(pulseInput.value).toBe('How confident do you feel?');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(pulseInput, 'Which step felt trickiest?');
+      pulseInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => host.querySelector('[data-live-share-pulse-status]').click());
+    expect(pulseSpy).toHaveBeenCalledWith(expect.objectContaining({ question: 'Which step felt trickiest?' }));
+    expect(host.querySelector('[data-live-share-pulse-presets]').textContent).toContain('Which step felt trickiest?');
+
+    // Minimize -> Dock also shows Focus here button when targetResource is already sent!
+    act(() => host.querySelector('[data-live-share-minimize]').click());
+    const dockFocus = host.querySelector('[data-live-share-dock-focus]');
+    expect(dockFocus).toBeTruthy();
+    act(() => dockFocus.click());
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+
+    // 3. Student Bar: quiet background pack item gets unread badge, cleared when teacher focuses or student clicks
+    let emitStudent = () => {};
+    let pushStudent = () => {};
+    let focusStudent = () => {};
+    const opened = [];
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'F8C2K', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+        onResource: (item, flags) => { if (flags?.open !== false) opened.push(item.id); },
+        createClient: (opts) => {
+          emitStudent = opts.onStateChange;
+          pushStudent = opts.onResource;
+          focusStudent = opts.onFocusResource;
+          return {
+            connect: () => {
+              emitStudent({ code: 'F8C2K', codename: 'Swift Osprey', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '' });
+            },
+            disconnect: vi.fn(),
+            getSnapshot: () => ({ code: 'F8C2K', codename: 'Swift Osprey', status: 'connecting', transport: 'unknown', handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '' })
+          };
+        }
+      }));
+    });
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    act(() => {
+      pushStudent({ id: 'l1', title: 'Reading', type: 'simplified' }, { open: true, quiet: false });
+      pushStudent({ id: 'l2', title: 'Vocab', type: 'glossary' }, { open: false, quiet: true });
+    });
+    expect(host.querySelector('[data-live-share-student-unread="l2"]')).toBeTruthy();
+
+    // Teacher sends focus-resource('l2') -> student switches to l2 and unread dot clears!
+    act(() => { focusStudent('l2', 'Vocab'); });
+    expect(host.querySelector('[data-live-share-student-unread="l2"]')).toBeNull();
+    expect(opened[opened.length - 1]).toBe('l2');
   });
 });

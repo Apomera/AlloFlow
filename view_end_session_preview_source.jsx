@@ -14,6 +14,9 @@ function _ensureEndSessionPreviewA11yCss() {
   style.textContent = [
     '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '.theme-contrast [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '[data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
+    '[data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white, .bg-slate-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) {',
     '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
     '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -78,7 +81,7 @@ function EndSessionPreview({
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(sibling => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolated.push({
           sibling,
@@ -124,6 +127,7 @@ function EndSessionPreview({
       return true;
     });
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented) return;
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -132,6 +136,7 @@ function EndSessionPreview({
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
         if (!(latest.preview && (latest.preview.busy || latest.preview.followUpBusy)) && typeof latest.onKeepOpen === 'function') {
+          if (typeof stopEspSpeechRef.current === 'function') stopEspSpeechRef.current();
           latest.onKeepOpen();
         }
         return;
@@ -253,14 +258,126 @@ function EndSessionPreview({
       if (box && typeof box.focus === 'function') box.focus();
     } catch (_) {}
   };
+  const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
+  const bt = str => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
+  const [readingTheme, setReadingTheme] = React.useState(() => {
+    try {
+      return (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')
+        ? ((window.__alloReadingSettings.get() || {}).readingTheme || 'default')
+        : 'default';
+    } catch (_) { return 'default'; }
+  });
+  const [rsReady, setRsReady] = React.useState(() => {
+    try {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+        !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+      );
+    } catch (_) { return false; }
+  });
+  const [isSpeaking, setIsSpeaking] = React.useState(false);
+  const speakingRef = React.useRef(false);
+  const isEspGlobalMuted = () => {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
+    return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const stopEspSpeech = React.useCallback(() => {
+    speakingRef.current = false;
+    if (briefMountedRef.current) setIsSpeaking(false);
+    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }, []);
+  const stopEspSpeechRef = React.useRef(stopEspSpeech);
+  stopEspSpeechRef.current = stopEspSpeech;
+  React.useEffect(() => {
+    const syncRs = () => {
+      try {
+        if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function') {
+          setReadingTheme((window.__alloReadingSettings.get() || {}).readingTheme || 'default');
+        }
+        const avail = typeof window !== 'undefined' && (
+          (typeof window.__alloOpenReadingSettings === 'function' && !!(window.__alloReadingSettings && typeof window.__alloReadingSettings.get === 'function')) ||
+          !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())
+        );
+        setRsReady(avail);
+      } catch (_) {}
+    };
+    const onMute = () => { if (isEspGlobalMuted()) stopEspSpeech(); };
+    const onSpeechState = ev => {
+      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
+        speakingRef.current = false;
+        if (briefMountedRef.current) setIsSpeaking(false);
+      }
+    };
+    syncRs();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow:reading-settings-changed', syncRs);
+      window.addEventListener('alloflow:module-registry-changed', syncRs);
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('allo-speech-state', onSpeechState);
+    }
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow:reading-settings-changed', syncRs);
+        window.removeEventListener('alloflow:module-registry-changed', syncRs);
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('allo-speech-state', onSpeechState);
+      }
+      if (speakingRef.current) stopEspSpeech();
+    };
+  }, [stopEspSpeech]);
+  const openEspReadingSettings = () => {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
+      if (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.openReadingSettings === 'function') window.AlloModules.UIFontLibrary.openReadingSettings();
+    } catch (_) {}
+  };
+  const canOpenEspReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   if (!endSessionPreview) return null;
   const summary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const toggleEspSpeech = () => {
+    if (speakingRef.current) { stopEspSpeech(); return; }
+    if (isEspGlobalMuted()) return;
+    // Strictly privacy-safe aggregate summary: never speaks teacher notes, codenames, or custom group/resource titles.
+    const matchedCount = Object.keys(summary.participants || {}).length;
+    const absentCount = (summary.absentCodenames || []).length;
+    const unmatchedCount = (summary.unmatchedCodenames || []).length;
+    const text = [
+      tx('end_session.title', 'End session') + '.',
+      tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'),
+      tx('end_session.listen_counts', '{matched} roster matched, {absent} not present, {unmatched} unmatched.', { matched: matchedCount, absent: absentCount, unmatched: unmatchedCount }),
+      tx('end_session.listen_privacy', 'Teacher notes and student codenames are never read aloud.'),
+    ].join(' ');
+    speakingRef.current = true;
+    setIsSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        const p = window.AlloSpeechPlayer.speak(text, {
+          onEnd: () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); },
+          onError: () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); },
+        });
+        if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); });
+        return;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.onend = () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); };
+        u.onerror = () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); };
+        window.speechSynthesis.speak(u);
+        return;
+      }
+    } catch (_) {}
+    speakingRef.current = false;
+    if (briefMountedRef.current) setIsSpeaking(false);
+  };
 
   return (
     <div data-end-session-preview="true" className="fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
-      <div ref={endSessionPreviewRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="end-session-summary-title" aria-describedby="end-session-summary-description" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 border-2 border-indigo-100">
+      <div ref={endSessionPreviewRef} tabIndex={-1} data-help-key="end_session_preview_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} role="dialog" aria-modal="true" aria-labelledby="end-session-summary-title" aria-describedby="end-session-summary-description" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 border-2 border-indigo-100">
         <h2 id="end-session-summary-title" className="text-xl font-black text-slate-800">{tx('end_session.title', 'End session')}</h2>
-        <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.')}</p>
+        <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{bt(tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'))}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-4">
           <div className="rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-black text-emerald-700">{Object.keys(summary.participants || {}).length}</div><div className="text-xs font-bold text-emerald-800">{tx('end_session.roster_matched', 'Roster matched')}</div></div>
           <div className="rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-black text-amber-700">{(summary.absentCodenames || []).length}</div><div className="text-xs font-bold text-amber-800">{tx('end_session.not_present', 'Not present')}</div></div>
@@ -400,7 +517,13 @@ function EndSessionPreview({
             <p className="mt-1 text-xs text-amber-800">{tx('end_session.delivery_keep_open', 'The session can stay open while learners receive the resource. Ending removes temporary connections.')}</p>
           </div>
         )}
-        <details className="rounded-xl border border-slate-200 p-3 mb-4"><summary tabIndex={0} className="min-h-11 inline-flex items-center cursor-pointer rounded text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">{tx('end_session.what_will_be_saved', 'What will be saved?')}</summary><p className="text-xs text-slate-600 mt-2">{tx('end_session.saved_summary_details', 'Date, duration, matched codenames, groups, response counts, organizer status and bounded score totals, and whether a resource was opened. A codename-only teacher note is saved if provided. Raw answers, organizer card text, resource IDs, account IDs, mailbox tokens, chat, and real names are not otherwise saved.')}</p></details>
+        <details className="rounded-xl border border-slate-200 p-3 mb-3"><summary tabIndex={0} className="min-h-11 inline-flex items-center cursor-pointer rounded text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">{tx('end_session.what_will_be_saved', 'What will be saved?')}</summary><p className="text-xs text-slate-600 mt-2">{tx('end_session.saved_summary_details', 'Date, duration, matched codenames, groups, response counts, organizer status and bounded score totals, and whether a resource was opened. A codename-only teacher note is saved if provided. Raw answers, organizer card text, resource IDs, account IDs, mailbox tokens, chat, and real names are not otherwise saved.')}</p></details>
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+          {canOpenEspReadingSettings && (
+            <button type="button" data-end-session-reading-settings="true" data-help-key="end_session_reading_settings" aria-haspopup="dialog" onClick={openEspReadingSettings} aria-label={tx('reading_settings.title', 'Reading settings')} title={tx('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600">Aa</button>
+          )}
+          <button type="button" data-end-session-listen="true" data-help-key="end_session_listen" aria-pressed={isSpeaking} onClick={toggleEspSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen')}</button>
+        </div>
         <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="end-session-note">{tx('end_session.optional_codename_note', 'Optional codename-only teacher note')}</label>
         {typeof setEndSessionNote === 'function' && (
           <div data-end-session-note-chips="true" className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={tx('end_session.note_starters_aria', 'Quick codename-only note starters')}>

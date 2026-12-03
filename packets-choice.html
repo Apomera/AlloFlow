@@ -199,6 +199,11 @@
             <input type="number" id="f-check-time" min="0" max="60" step="1" autocomplete="off">
           </div>
           <div class="field">
+            <label for="f-check-code">Teacher code (optional, 4 or more characters)</label>
+            <span class="hint" id="check-code-hint">Locks the answers screen at the end of a Check. Never stored on this device.</span>
+            <input type="password" id="f-check-code" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="check-code-hint">
+          </div>
+          <div class="field">
             <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint"> <span>Allow Read Aloud accommodation in Check mode</span></label>
             <span class="hint" id="check-read-aloud-hint">Off by default in Check mode; turn on only as a student read-aloud accommodation (recorded in Check results).</span>
           </div>

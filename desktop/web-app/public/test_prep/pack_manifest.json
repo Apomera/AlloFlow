@@ -656,7 +656,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_learning_disabilities_5383_pack.json",
-      "sha256": "97919403d92e894d74a214d510473aca42e324ebe583e1fb985e669078a516a2",
+      "sha256": "58d7df0981ca37a1b1f787e87a0ffcf1a9cd5646cc79affa67a4078c8408beb6",
       "learningLibraryUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_learning_disabilities_5383_native_qa.json",
@@ -1720,7 +1720,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 8,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1728,12 +1728,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_music_theory_foundation_pilot.json",
-      "sha256": "9b069b5025c1ed9cb3babf82197796ebb44aaad62473a840eadcabb11b732894",
+      "sha256": "7bae96355cfd269b5f1553565b7ab138cbc90359ceb7f1eae8eb85f7686546ce",
       "learningLibraryUrl": "./test_prep/ap_music_theory_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_music_theory_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e00e0e89fd3d6f96ec0627d6d4d023f1de37b1aaafdc7155b121379a7290820c",
-      "nativeQaSha256": "b365943f931509139559bd49a8c8e8fe77fde16ebfef8dfcb05db98185e0cd92"
+      "learningLibrarySha256": "11a5f1afd774bb89b71a70a42a4818eb797dd79e0539454080125a6bb9b9eb3c",
+      "nativeQaSha256": "0498383426439d1fc7c03bb85f29f40d919f371ff4ec303cfd59e54cd7abf0de"
     },
     {
       "id": "ap-seminar-foundation-pilot",
@@ -1752,7 +1752,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1760,12 +1760,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_seminar_foundation_pilot.json",
-      "sha256": "1a399e43d9b6d9edbdbe1ee7a88240dd692ecc899c066700b529d10a887a200a",
+      "sha256": "1925d82ff9d76b4e053dfd9c2fa11605af21f08acc8573960b0d9356a4d3e94f",
       "learningLibraryUrl": "./test_prep/ap_seminar_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_seminar_foundation_pilot_qa.json",
-      "learningLibrarySha256": "ad61ca51f49a5a39c6d2f2c4b2ced1394d3f4b7d7f1414156a29c97dab2b4095",
-      "nativeQaSha256": "bc4ce1152bd9680281c6b7036c109229bb7dac4a887d169096a0d088a695a372"
+      "learningLibrarySha256": "2173767e4e7646f0d6ffaa15eab2ebb07b19766147cdb0fdd929e2c8ba419b8e",
+      "nativeQaSha256": "21178c3acdc6c41121148db082a6602216100d6350bcff48927f543430a53c7e"
     },
     {
       "id": "ap-spanish-language-foundation-pilot",
@@ -1776,7 +1776,7 @@
       ],
       "title": "AP Spanish Language and Culture Independent Foundation Pilot",
       "shortTitle": "AP Spanish Language Pilot",
-      "description": "An independently authored, 100% text-accessible 220-question AP Spanish Language and Culture foundation pilot featuring authentic original Spanish texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Simulated Conversation, Cultural Comparison).",
+      "description": "An independently authored, 100% text-accessible 340-question AP Spanish Language and Culture foundation pilot featuring authentic original Spanish texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6, min 9/topic). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Simulated Conversation, Cultural Comparison).",
       "disclaimer": "Independent, unofficial AP Spanish Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -1784,7 +1784,7 @@
       "blueprintLabel": "AP Spanish Language and Culture Course and Exam Description, Public Course Framework V.1",
       "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 340,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1794,12 +1794,12 @@
         "paper-and-audio-recording"
       ],
       "packUrl": "./test_prep/ap_spanish_language_foundation_pilot.json",
-      "sha256": "b7b605392c56d0d80a743a0127ce7fa47b0068a71f410a607fb6a5d7d98b58d3",
+      "sha256": "dd2ab1fd7083e36c0bc0a3dbf763e599e9ec0ff50691e58353508ff7ed6f5328",
       "learningLibraryUrl": "./test_prep/ap_spanish_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_spanish_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "d7c715756c45b70cf31349cf37ec49f6efd6e9cce65e6b98ce0e6cd4237363b0",
-      "nativeQaSha256": "48713a317cf1378e8096a3b6ef74192cf5e05ac16aacc00ee769cf9dc94d977d"
+      "learningLibrarySha256": "e0970dcfb698e6b90dee8669b63eb4cf9226a8837c4d87aefc08b27537da80a6",
+      "nativeQaSha256": "3f3c269078874fc80d5a0e008c210576ba955f7533d62cc6806f4c72c676a0d7"
     },
     {
       "id": "ap-french-language-foundation-pilot",
@@ -1818,7 +1818,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 340,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1826,12 +1826,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_french_language_foundation_pilot.json",
-      "sha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
+      "sha256": "459c59de8523dc8141cb0d60c767edac7d736b0f80303c3134427476c6724800",
       "learningLibraryUrl": "./test_prep/ap_french_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_french_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d",
-      "nativeQaSha256": "c1a07ae0d9b5c898b356b9249f2c6c12c6dd6591ac89923961dc41b068803895"
+      "learningLibrarySha256": "3b7535cb705880fc4f392f686ab3443dedef9c6b675ca6b94c332d9129929461",
+      "nativeQaSha256": "3537ba636b8173f30e6eb7862d207f6a22d6e76e0906f9729b2a8775b0a91cd5"
     },
     {
       "id": "ap-research-foundation-pilot",
@@ -1850,7 +1850,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1858,12 +1858,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_research_foundation_pilot.json",
-      "sha256": "05c0a609b456ec1c2633f2a9e63ac4cf80cb5dfd39aff4731dc7bed0033de4e0",
+      "sha256": "60d19a7dfffb8015e6726ab64576570be5210f7da9179d372c288206891bf508",
       "learningLibraryUrl": "./test_prep/ap_research_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_research_foundation_pilot_qa.json",
-      "learningLibrarySha256": "59a82c95a302a54d0ea5c8b6dbefb0db1e0cca57bf32e31469c36df3305ac089",
-      "nativeQaSha256": "5e7c7018718f78207a653fd7de6e842ef8a0e72ffabaaf6e97de38b233a2dabe"
+      "learningLibrarySha256": "e6545d9ae50c5ba64981cc684d26946dac4433ccbf668101f66226f227cbdbdc",
+      "nativeQaSha256": "6a54c37a2a9c8aabd1114053fc35d7b8b3631d9991c1d39d30f86f76f5f3cadc"
     },
     {
       "id": "ap-spanish-literature-foundation-pilot",
@@ -1874,7 +1874,7 @@
       ],
       "title": "AP Spanish Literature and Culture Independent Foundation Pilot",
       "shortTitle": "AP Spanish Literature Pilot",
-      "description": "An independently authored, 100% text-accessible 220-question AP Spanish Literature and Culture foundation pilot spanning all 8 chronological CED units (Medieval to Contemporary U.S. & Spain), all 36 official topics (min 6/topic), all 6 overarching literary themes, rhetorical devices, versification/scansion, and historical-cultural context. Paired with a full 8-chapter (24-lesson) native learning library and 4 unscored FRQ workshops.",
+      "description": "An independently authored, 100% text-accessible 300-question AP Spanish Literature and Culture foundation pilot spanning all 8 chronological CED units (Medieval to Contemporary U.S. & Spain), all 36 official topics (min 8/topic), all 6 overarching literary themes, rhetorical devices, versification/scansion, and historical-cultural context. Paired with a full 8-chapter (24-lesson) native learning library and 4 unscored FRQ workshops.",
       "disclaimer": "Independent, unofficial AP Spanish Literature and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay scoring.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -1882,7 +1882,7 @@
       "blueprintLabel": "AP Spanish Literature and Culture Course and Exam Description, Public Course Framework V.1",
       "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 8,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1892,12 +1892,12 @@
         "paper-and-audio-listening"
       ],
       "packUrl": "./test_prep/ap_spanish_literature_foundation_pilot.json",
-      "sha256": "b877346689f7f723c3ecc27bdbb2073795d45df8b721a5515a8e774c3427f5db",
+      "sha256": "7eeae053a7d94f0d983218744258ea32eb7a960dbd8578b69c73e13e5e2de07a",
       "learningLibraryUrl": "./test_prep/ap_spanish_literature_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_spanish_literature_foundation_pilot_qa.json",
-      "learningLibrarySha256": "96e06679d43d0ba0481139f287f99cb2372a0ed26252a844754a3fe406877fcf",
-      "nativeQaSha256": "9fe9f27226e4bb4c9cd578ec6d667c26780c54d4c12328e6468ff248b05a2e95"
+      "learningLibrarySha256": "4b33fc110386e111a2b6b9088c97ceb5f4915aa5b7d524b1031cc2dd5fed88e6",
+      "nativeQaSha256": "48aa2b7dda4e02815de811c14ec107caa132b2ef5e3d6555c81f202a797058ae"
     },
     {
       "id": "ap-german-language-foundation-pilot",
@@ -1916,7 +1916,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1924,12 +1924,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_german_language_foundation_pilot.json",
-      "sha256": "720842f593bfea926bcc7fb0728ebe78a2f8ac638fc779afcfe4f6ea210c1991",
+      "sha256": "ae489daea64226cba77354be8406cc8c35e3413f2dffae96fb1fbbf2eafe1913",
       "learningLibraryUrl": "./test_prep/ap_german_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_german_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "cba370dfcd9705e5bed2de2c180a7e2c9a32427f52bcb510594530314ab6d39d",
-      "nativeQaSha256": "05dc12e463ed856a7370282bf9892c4e0ebd8f70d32d4eb9b3a482847f331c80"
+      "learningLibrarySha256": "59a6b689b4b22fe5d4233cde28dcfde80149b15fcb2ea5d207f60034d6eec234",
+      "nativeQaSha256": "1b7e2815834c61694f8373440da0b65b98631f3c77015c59fe13f71b45d6d73b"
     },
     {
       "id": "ap-latin-foundation-pilot",
@@ -1948,7 +1948,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1956,12 +1956,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_latin_foundation_pilot.json",
-      "sha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
+      "sha256": "e1f57e4002db3ce187a6cf94ed279f513cf691b82efa812fc123f8ca7eb5767b",
       "learningLibraryUrl": "./test_prep/ap_latin_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_latin_foundation_pilot_qa.json",
-      "learningLibrarySha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
-      "nativeQaSha256": "892bc8e832e05269e7f213a1808194a4a5dd5075e8856017f85fe932d9597f81"
+      "learningLibrarySha256": "2b8ec0d4186d1755443a4e8bc045a6da98e0b8c36d0da0d63d888e209056ca7e",
+      "nativeQaSha256": "6091011c3d83c79c7e6d8a1aefcd0e24131931fa054b2883d8794d0850716af4"
     },
     {
       "id": "ap-italian-language-foundation-pilot",
@@ -1972,7 +1972,7 @@
       ],
       "title": "AP Italian Language and Culture Independent Foundation Pilot",
       "shortTitle": "AP Italian Language Pilot",
-      "description": "An independently authored, 100% text-accessible 220-question AP Italian Language and Culture foundation pilot featuring authentic original Italian texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Conversation, Cultural Comparison).",
+      "description": "An independently authored, 100% text-accessible 300-question AP Italian Language and Culture foundation pilot featuring authentic original Italian texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Conversation, Cultural Comparison).",
       "disclaimer": "Independent, unofficial AP Italian Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -1980,7 +1980,7 @@
       "blueprintLabel": "AP Italian Language and Culture Course and Exam Description, Public Course Framework V.1",
       "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1990,12 +1990,12 @@
         "paper-and-audio-recording"
       ],
       "packUrl": "./test_prep/ap_italian_language_foundation_pilot.json",
-      "sha256": "1665ee38ed425e1686e5d3b8c7d7db0ef9c0349f5bb6a123c3dfeba6e4cf2fdc",
+      "sha256": "6c068a15b035d4ca9ef9b70514237bc5f3ca9f2f6169f7d1ef2b34ef24272e88",
       "learningLibraryUrl": "./test_prep/ap_italian_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_italian_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "7c617993eb2a4bf8d47a2da539180d801ce1f86bd2aa479886148d0f9aaa1a98",
-      "nativeQaSha256": "bab45c21993ed4595f2bdccbb3a498b6b205485fce126afdb2dc5f3051276fee"
+      "learningLibrarySha256": "67cb7caed115ba35e8101afd0702bddcb40be5e151b0f5ffff4f6cf076f1b1ac",
+      "nativeQaSha256": "14840c87eb6a11a2ef7b30dc92ec9e3bb0628e3a028bd2d057e30844526817cc"
     },
     {
       "id": "ap-chinese-language-foundation-pilot",
@@ -2014,7 +2014,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2022,12 +2022,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_chinese_language_foundation_pilot.json",
-      "sha256": "8ab97f154deb6e2057acfb34c73f3b460aa21464bc84fd54580f39985e078bf9",
+      "sha256": "e059558bc898b43b2dd3aa2a91c592ecf7f81a16185a07ba3d74b8d73fe322b1",
       "learningLibraryUrl": "./test_prep/ap_chinese_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_chinese_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "078f6fbd61967e416dde5144cfa94105073aa375a176ee9dff9f753475eaff4a",
-      "nativeQaSha256": "4d80b6b2117469b52a25a81a95a29762bcde053d64596c363e0633e597f6c525"
+      "learningLibrarySha256": "dcaa6209fe310533d960241b2335cc77c68e2103ec02c4dc8cc1adf7385eb90e",
+      "nativeQaSha256": "58c8965e0064f6f7e8080b578142531621ad5865a222726e49338605cba63a83"
     },
     {
       "id": "ap-japanese-language-foundation-pilot",
@@ -2046,7 +2046,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-japanese-language-and-culture-course-and-exam-description.pdf",
-      "itemCount": 220,
+      "itemCount": 300,
       "domainCount": 6,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2054,12 +2054,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_japanese_language_foundation_pilot.json",
-      "sha256": "125f4c0fcef980e71fdd08e52c90ac5be5b9e10b33b81669ef93e5752d190562",
+      "sha256": "3e7285bc72708e39585fde69378ef918db8d32c219f331b46fb8522eb6b5b222",
       "learningLibraryUrl": "./test_prep/ap_japanese_language_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_japanese_language_foundation_pilot_qa.json",
-      "learningLibrarySha256": "a08616f916e9553816983b1025b9d8ce6993b22acf588804ec49eec8eb99e32c",
-      "nativeQaSha256": "f2fdd4336e42f234727b6c4ef84e39126f54a3ebe2aaa9456d24171fa699eace"
+      "learningLibrarySha256": "4f348228c087517f1d9984a28c47e7d8518735ea2895c3770b5cc823d0f0af4f",
+      "nativeQaSha256": "79a588bfab27503e1d6fd1b4730d7cd9638adf4b8a01dbf13f613a1b2b5daafe"
     },
     {
       "id": "ap-2d-art-and-design-foundation-pilot",
@@ -2070,7 +2070,7 @@
       ],
       "title": "AP 2-D Art and Design Independent Foundation Pilot",
       "shortTitle": "AP 2-D Art & Design Pilot",
-      "description": "An independently authored, 100% text-accessible 200-question AP 2-D Art and Design studio decision and portfolio inquiry pilot spanning all 5 domains and 25 topics (1.1-5.5): Sustained Investigation, 2-D elements & principles, color/value/RGB-CMYK systems, graphic/photo/printmaking/mixed-media craft & originality ethics, and revision/Selected Works curation. Paired with a 5-chapter (20-lesson) native learning library and 4 unscored Studio Portfolio workshops.",
+      "description": "An independently authored, 100% text-accessible 300-question AP 2-D Art and Design studio decision and portfolio inquiry pilot spanning all 5 domains (60/unit) and 25 topics (1.1-5.5, exact 12/topic): Sustained Investigation, 2-D elements & principles, color/value/RGB-CMYK systems, graphic/photo/printmaking/mixed-media craft & originality ethics, and revision/Selected Works curation. Paired with a 5-chapter (20-lesson) native learning library and 4 unscored Studio Portfolio workshops.",
       "disclaimer": "Independent, unofficial AP 2-D Art and Design preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. The official AP 2-D Art and Design assessment is a digital studio portfolio (15 Sustained Investigation images + 5 Selected Works), not a multiple-choice test; this pilot provides zero-AI conceptual practice and unscored portfolio planning workshops only.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -2078,7 +2078,7 @@
       "blueprintLabel": "AP Art and Design Course and Exam Description (2-D Art and Design Portfolio), Public Framework",
       "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2088,12 +2088,12 @@
         "digital-portfolio-submission"
       ],
       "packUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot.json",
-      "sha256": "bd9ddf3026d7a774633deef07daf46850e072dddba01bc1f2a2e4739cc38903f",
+      "sha256": "9013cc15ff974311aafdad5531fbf9c1fb55c8438705bcc3f9cf1ced8cdd528b",
       "learningLibraryUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_qa.json",
-      "learningLibrarySha256": "3258de4889f6b4629452cfac3c7fa965ea7aea36142a7bbcfbe6d5b54dfe6711",
-      "nativeQaSha256": "d6c86ea4a717d20e661b019676220d5e12f8ba532a8134951afe8ef3bd647338"
+      "learningLibrarySha256": "f11c938a37b522ee839c6730418439a310b49008934c1355d5140881fc737139",
+      "nativeQaSha256": "9700a1519186f58ca1f964212fded76ce500e285ac24ead2ac01f7b2f5e7768b"
     },
     {
       "id": "ap-3d-art-and-design-foundation-pilot",
@@ -2112,7 +2112,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2120,12 +2120,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot.json",
-      "sha256": "a49e062a442e0c09fb7679d2978a32f0e7b47ff587bdc95e8e2d0e4e209db7ac",
+      "sha256": "706d2574fb194fa7e4a6a4f41d9c7b0a109d6010e672cdfda82751854c4ae067",
       "learningLibraryUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_qa.json",
-      "learningLibrarySha256": "bf5c20316c6242dbc2df74a8fd84893ac89ee860961b2e5566c8a5b7f3bd8243",
-      "nativeQaSha256": "0a42ddb41541c714b6f0220ca535ab5f54bfce2f602d47fa41c3f4db41ec8b49"
+      "learningLibrarySha256": "4b5ec224e832d09a1bd28fae7572a1605b08fe34a4bf2e7d54abc262530be145",
+      "nativeQaSha256": "b1b4f3e1b7f440088c04a2fed4a03d5e38463db8d592812646a06a215fc13127"
     },
     {
       "id": "ap-drawing-foundation-pilot",
@@ -2144,7 +2144,7 @@
       "blueprintLabel": "",
       "blueprintEffective": "",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
-      "itemCount": 200,
+      "itemCount": 300,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -2152,12 +2152,12 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/ap_drawing_foundation_pilot.json",
-      "sha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
+      "sha256": "a044232d48e622163965a14449b72f9950611a686dbbc909a7f932466cc632cd",
       "learningLibraryUrl": "./test_prep/ap_drawing_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_drawing_foundation_pilot_qa.json",
-      "learningLibrarySha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
-      "nativeQaSha256": "4109581a319a4c9da00590d52fc08092766b30139227336d9f1a37cc778fce31"
+      "learningLibrarySha256": "a53653af75f4c9dba8e9984f053e5ff502dddb34ee535a827a44dec2ce082dfb",
+      "nativeQaSha256": "0b40bc67fee21a95044fbcdfc765cd0f352b14f88c2a722151da39b1bd4e455a"
     },
     {
       "id": "digital-sat-foundation-pilot",
@@ -2320,6 +2320,398 @@
       "nativeQaUrl": "./test_prep/lsat_foundation_pilot_qa.json",
       "learningLibrarySha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42",
       "nativeQaSha256": "a2aaa3c75527b407c5a48479e0c4460b6dfebfe97eff48a3707b9f7df0b9269d"
+    },
+    {
+      "id": "gre-general-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "GRE General Test Independent Foundation Pilot",
+      "shortTitle": "GRE General Pilot",
+      "description": "An independently authored, 100% text-accessible 220-question GRE General Test foundation pilot spanning 6 content areas (110 Verbal Reasoning + 110 Quantitative Reasoning; 110 Node-verified Quant routines), paired with a 6-chapter native learning library and 4 unscored GRE Analytical Writing & Strategy workshops.",
+      "disclaimer": "Independent, unofficial GRE General Test preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by Educational Testing Service (ETS). GRE is a registered trademark of ETS. Zero copyrighted passages or PowerPrep questions are reproduced, and practice results never predict official 130-170 scaled scores.",
+      "credentialOwner": "Educational Testing Service (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "GRE General Test Content Overview (Shorter Format Public Specification)",
+      "blueprintEffective": "Public GRE General Test content specification reviewed 2026-12-01.",
+      "officialBlueprintUrl": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "section-level-adaptive-digital"
+      ],
+      "packUrl": "./test_prep/gre_general_foundation_pilot.json",
+      "sha256": "cffd733bba439ac176e1d00bfb50b655d44cd8a03f420f38c1b9057fcd620790",
+      "learningLibraryUrl": "./test_prep/gre_general_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/gre_general_foundation_pilot_qa.json",
+      "learningLibrarySha256": "5248abfb88e2ea506dd70a46ca4a616a199f3d48a0fa37744c77aba29faeae5a",
+      "nativeQaSha256": "ec4c06d2c2ea57dc394ab9ab60fcc91151d6d7f4cb008f50b593b7828cb656a9"
+    },
+    {
+      "id": "gmat-focus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "GMAT Focus Edition Independent Foundation Pilot",
+      "shortTitle": "GMAT Focus",
+      "description": "",
+      "disclaimer": "Unofficial independent GMAT Focus Edition foundation practice pack created natively for graduate business admissions preparation. GMAT is a registered trademark of the Graduate Management Admission Council (GMAC), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.mba.com/exams/gmat-exam/about/gmat-exam-structure",
+      "itemCount": 220,
+      "domainCount": 3,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/gmat_focus_foundation_pilot.json",
+      "sha256": "410b1e8234f60ddddf0540ccb0d7f67dacba7eb1f70a1393990953387f83ad4b",
+      "learningLibraryUrl": "./test_prep/gmat_focus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/gmat_focus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "0a0fbb419784dd388775b966f655db268b3da37e55b8c2520a04be64cb048e6d",
+      "nativeQaSha256": "71784be6ad1e612a2744e820c821ccb11e9eb694e462d75f264100028a05440f"
+    },
+    {
+      "id": "dat-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "DAT (Dental Admission Test) Independent Foundation Pilot",
+      "shortTitle": "DAT",
+      "description": "",
+      "disclaimer": "Unofficial independent DAT (Dental Admission Test) foundation practice pack created natively for pre-dental educational preparation. DAT is a registered trademark of the American Dental Association (ADA), which is not affiliated with, sponsoring, or endorsing this resource; visual Perceptual Ability (PAT) strategy is covered via text-accessible workshops, and scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.ada.org/education/testing/exams/dental-admission-test-dat",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/dat_foundation_pilot.json",
+      "sha256": "859270ee84cf34e7efbf7bd82de4d82ded5556fbfdb01651643778054349f2a2",
+      "learningLibraryUrl": "./test_prep/dat_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/dat_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a0c470f4a2a5e529aceb7173981943431c5f337134c5d5bc6650c574d1dea7f0",
+      "nativeQaSha256": "5393b11520865150411e70eabef50e14a9b1466feebb4aab22f3a0d8b14ff7e2"
+    },
+    {
+      "id": "comptia-security-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Security+ (SY0-701) Independent Foundation Pilot",
+      "shortTitle": "CompTIA Security+ SY0-701",
+      "description": "An independently authored, 100% text-accessible 220-question CompTIA Security+ (SY0-701) foundation pilot spanning all 5 official domains (20/20 topics; 50 Node-verified CIDR, ALE/ROI, availability, CVSS, port, and cryptography routines), paired with a 5-chapter native learning library and 4 unscored PBQ & Incident Response workshops.",
+      "disclaimer": "Independent, unofficial CompTIA Security+ (SY0-701) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Security+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.",
+      "credentialOwner": "CompTIA (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Security+ (SY0-701) Public Exam Objectives",
+      "blueprintEffective": "Public SY0-701 exam objectives reviewed 2026-12-01.",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/security",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/comptia_security_plus_foundation_pilot.json",
+      "sha256": "cf1ebd66265683266d180d249a6280a593ec821365a2ff3ee3359bdc4f0d489f",
+      "learningLibraryUrl": "./test_prep/comptia_security_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_security_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "5406bddbc3a5e4163c4eeb1d7e5a3ea099720c0c4cc427af3df9d166095daf18",
+      "nativeQaSha256": "917103970855ea593a5792ef60e04270df9d394b7a57e5489f1b2aef13d84468"
+    },
+    {
+      "id": "comptia-a-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA A+ Core 1 & Core 2 Independent Foundation Pilot",
+      "shortTitle": "CompTIA A+",
+      "description": "",
+      "disclaimer": "Unofficial independent CompTIA A+ Core 1 and Core 2 foundation practice pack created natively for IT support certification preparation. CompTIA and CompTIA A+ are registered trademarks of the Computing Technology Industry Association (CompTIA), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.comptia.org/training/resources/exam-objectives",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/comptia_a_plus_foundation_pilot.json",
+      "sha256": "b917453a84c107e6b7423331a2325f704d921d7b2556677c2ff4c6d1d8587401",
+      "learningLibraryUrl": "./test_prep/comptia_a_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_a_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e887d2b7ccabb1fb968de0755baeb80c241aa52a61b2e464053820f21c5d5f75",
+      "nativeQaSha256": "1a8d9494d281415ac6f0f31a3f3afe8fc889675240402dea8cd83291b3d28bf6"
+    },
+    {
+      "id": "aws-cloud-practitioner-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "AWS Certified Cloud Practitioner (CLF-C02) Independent Foundation Pilot",
+      "shortTitle": "AWS Cloud Practitioner",
+      "description": "",
+      "disclaimer": "Unofficial independent AWS Certified Cloud Practitioner (CLF-C02) foundation practice pack created natively for cloud certification preparation. AWS and Amazon Web Services are trademarks of Amazon.com, Inc. or its affiliates, which are not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://aws.amazon.com/certification/certified-cloud-practitioner/",
+      "itemCount": 220,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot.json",
+      "sha256": "8ec539f60076fb580e9e43fd23e25841f060890b39742d23bf2da4db70705ddb",
+      "learningLibraryUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/aws_cloud_practitioner_foundation_pilot_qa.json",
+      "learningLibrarySha256": "27f85160630a1a8d75e45eed49e6f119140cdde77f0eb14a7d965171ab727ede",
+      "nativeQaSha256": "f587ae2732e377a30c9f0eb5a7ae1ce4318254d81c991520fa6fe13d8a346db2"
+    },
+    {
+      "id": "comptia-network-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Network+ (N10-009) Independent Foundation Pilot",
+      "shortTitle": "CompTIA Network+ N10-009",
+      "description": "An independently authored, 100% text-accessible 220-question CompTIA Network+ (N10-009) foundation pilot spanning all 5 official domains (20/20 topics; 74 Node-verified VLSM, supernetting, IPv6/EUI-64, fiber dB budget, Wi-Fi EIRP, TCP BDP, routing AD, and STP routines), paired with a 5-chapter native learning library and 4 unscored Network+ PBQ & CLI Troubleshooting workshops.",
+      "disclaimer": "Independent, unofficial CompTIA Network+ (N10-009) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by CompTIA. CompTIA and Network+ are registered trademarks of CompTIA, Inc. Zero copyrighted exam items or CertMaster passages are reproduced, and practice results never predict official 100-900 scaled scores or certification pass outcomes.",
+      "credentialOwner": "CompTIA (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Network+ (N10-009) Public Exam Objectives",
+      "blueprintEffective": "Public N10-009 exam objectives reviewed 2026-12-01.",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/network",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/comptia_network_plus_foundation_pilot.json",
+      "sha256": "80de5de631a714a09c4c265e9f3066d9bfa0aeeb6c768b185a65f90db620665b",
+      "learningLibraryUrl": "./test_prep/comptia_network_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_network_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "bae8b113298c4b1719e865d2fa5f9bed7cd25bc14812650a6a4860d9c1f3cb03",
+      "nativeQaSha256": "91122b94c8d632d8c23cddfb8ab1dab45799a5e9547e5a19a02a7c4c821c1caf"
+    },
+    {
+      "id": "pmi-project-management-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "PMI Project Management (PMP / CAPM Foundations) Independent Pilot",
+      "shortTitle": "PMP / CAPM Foundations",
+      "description": "",
+      "disclaimer": "Unofficial independent PMI Project Management (PMP and CAPM Foundations) practice pack created natively for educational preparation. PMI, PMP, CAPM, and PMBOK are registered trademarks of the Project Management Institute, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.pmi.org/certifications/project-management-pmp",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/pmi_project_management_foundation_pilot.json",
+      "sha256": "753d966ff8677e89ccde56e4d21da593d1539201ce154609a0f1d5fc900a0f7b",
+      "learningLibraryUrl": "./test_prep/pmi_project_management_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/pmi_project_management_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6654cdba43034de5157b6967e4eb8b521fc90b218524690bde10e5d61386163f",
+      "nativeQaSha256": "831391839230577d40dd4a9dcb1990cace6d02ca2ad97ddc40fce17b24a89225"
+    },
+    {
+      "id": "azure-fundamentals-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Microsoft Azure Fundamentals (AZ-900) Independent Pilot",
+      "shortTitle": "Azure Fundamentals (AZ-900)",
+      "description": "",
+      "disclaimer": "Unofficial independent Microsoft Azure Fundamentals (AZ-900) practice pack created natively for educational preparation. Microsoft, Azure, and Microsoft Entra are trademarks of the Microsoft group of companies, which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900",
+      "itemCount": 220,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/azure_fundamentals_foundation_pilot.json",
+      "sha256": "551126403ce9c347ff4004c938589e8b620919a866660f06944ad6dfdd6c9c8a",
+      "learningLibraryUrl": "./test_prep/azure_fundamentals_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/azure_fundamentals_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6d8b30dacdc3f005f54345cc54947ee6a0db349acc9c40165059c7e79f323fda",
+      "nativeQaSha256": "045a365a4883a953f42998bfdb9a2194095e12904db5abfdc5f1d0e229b547a4"
+    },
+    {
+      "id": "nclex-rn-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NCLEX-RN Next Generation (NGN) Independent Foundation Pilot",
+      "shortTitle": "NCLEX-RN NGN",
+      "description": "An independently authored, 100% text-accessible 240-question NCLEX-RN Next Generation (NGN) foundation pilot spanning all 4 official NCSBN Client Needs categories and 8 subcategories (24/24 topics; 91 Node-verified dosage, IV drip, Parkland burn, ABG/anion-gap, MAP, Apgar, GCS, and drug-window routines), paired with a 6-chapter native learning library and 4 unscored NGN 6-Step Clinical Judgment Case-Study Workshops.",
+      "disclaimer": "Independent, unofficial NCLEX-RN Next Generation (NGN) preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by NCSBN. NCLEX and NCLEX-RN are registered trademarks of the National Council of State Boards of Nursing, Inc. Zero copyrighted exam items or official NGN case studies are reproduced, and practice results never constitute medical advice or predict official licensure outcomes.",
+      "credentialOwner": "NCSBN (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NCSBN NCLEX-RN Next Generation (NGN) Public Test Plan",
+      "blueprintEffective": "Public NCLEX-RN NGN Test Plan reviewed 2026-12-01.",
+      "officialBlueprintUrl": "https://www.nclex.com/test-plans.page",
+      "itemCount": 240,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/nclex_rn_foundation_pilot.json",
+      "sha256": "797c0d746b454f5a0097323d323dc4494e2a855472263f1e2c072ad9e46097af",
+      "learningLibraryUrl": "./test_prep/nclex_rn_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nclex_rn_foundation_pilot_qa.json",
+      "learningLibrarySha256": "06392bab6fcbfe22ad1e3dd19b4660011b6fe33b8f5ef7862fcab8fc3973ecd5",
+      "nativeQaSha256": "7624e6c0204db21ad13a35e09a528c5ca590179b622a550886e1714515b03de5"
+    },
+    {
+      "id": "teas-7-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ATI TEAS 7 (Nursing & Allied Health Admissions) Independent Pilot",
+      "shortTitle": "ATI TEAS 7 Foundations",
+      "description": "",
+      "disclaimer": "Unofficial independent ATI TEAS Version 7 practice pack created natively for nursing and allied-health admissions preparation. ATI and TEAS are registered trademarks of Assessment Technologies Institute, LLC, which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.atitesting.com/teas/teas-exam",
+      "itemCount": 220,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/teas_7_foundation_pilot.json",
+      "sha256": "201999aeab1dc7538bf87b5d804efd16edd3e6950228ea74250f17bea35731ca",
+      "learningLibraryUrl": "./test_prep/teas_7_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/teas_7_foundation_pilot_qa.json",
+      "learningLibrarySha256": "b709e8091809a6e5cf4993a1aa6ace23a7bf6725307b84919155134733915ac6",
+      "nativeQaSha256": "0c5f4ce00389503c20b43f24d1a5bc22f2e63383ecd63241373ae7f520a77c9f"
+    },
+    {
+      "id": "nremt-emt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NREMT EMT-Basic Independent Foundation Pilot",
+      "shortTitle": "NREMT EMT-Basic",
+      "description": "",
+      "disclaimer": "Unofficial independent NREMT EMT-Basic practice pack created natively for educational preparation. NREMT and National Registry of Emergency Medical Technicians are trademarks of the National Registry of Emergency Medical Technicians, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive and do not replace local medical direction protocols.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.nremt.org/EMT/Certification",
+      "itemCount": 220,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/nremt_emt_foundation_pilot.json",
+      "sha256": "808bece551cf5a5e24d5a3a846da5ac10f49118f6bd0ffb228bec4b510b35188",
+      "learningLibraryUrl": "./test_prep/nremt_emt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nremt_emt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "03a962561327cd118e28d09a00cff8419bce63b47aa5fd016b6d2ee9e5244200",
+      "nativeQaSha256": "4e39425602fa37c948cd3c616432b6be7e8c4a09dfabeca122a5f51035ce7211"
     }
   ]
 }

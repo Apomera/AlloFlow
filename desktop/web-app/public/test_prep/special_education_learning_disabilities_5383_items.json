@@ -2165,7 +2165,7 @@
       "442"
     ],
     "answerIndex": 1,
-    "rationale": "Multiplication represents equal groups: 18 times 24 equals 432.",
+    "rationale": "Multiplication models equal groups: 18 boxes of 24 markers equals 18 × 24 = (10 × 24) + (8 × 24) = 240 + 192 = 432 markers; explicit partial-product decomposition prevents dropping the tens place.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -2177,7 +2177,7 @@
     "qaReviewedAt": "2026-07-14",
     "choiceRationales": [
       "Adding the two given numbers instead of multiplying finds their sum (18+24=42) rather than the total across equal groups.",
-      "Correct. Multiplication represents equal groups: 18 times 24 equals 432.",
+      "Correct. Multiplication models equal groups: 18 boxes of 24 markers equals 18 × 24 = (10 × 24) + (8 × 24) = 240 + 192 = 432 markers; explicit partial-product decomposition prevents dropping the tens place.",
       "This result leaves out the partial product 10 × 24 = 240, counting only 8 × 24 = 192 instead of the full product of 18 groups of 24.",
       "A carrying error in the tens place shifts the product up by 10; checking 18 times 20 plus 18 times 4 confirms 360+72=432."
     ],
@@ -2201,7 +2201,7 @@
       "3/8"
     ],
     "answerIndex": 2,
-    "rationale": "Using eighths, 3/4 + 5/8 = 6/8 + 5/8 = 11/8, which simplifies to 1 3/8.",
+    "rationale": "Finding a common denominator in eighths renames 3/4 as 6/8, giving 6/8 + 5/8 = 11/8 = 1 3/8 in simplest form; visual fraction strips reinforce why denominators stay fixed during addition.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -2214,7 +2214,7 @@
     "choiceRationales": [
       "Converting halves or fourths inaccurately into eighths leaves the fractional remainder off by 2/8 from the true value.",
       "Adding or combining numerators and denominators straight across (3+5 over 4+8) violates common-denominator fraction addition rules.",
-      "Correct. Using eighths, 3/4 + 5/8 = 6/8 + 5/8 = 11/8, which simplifies to 1 3/8.",
+      "Correct. Finding a common denominator in eighths renames 3/4 as 6/8, giving 6/8 + 5/8 = 11/8 = 1 3/8 in simplest form; visual fraction strips reinforce why denominators stay fixed during addition.",
       "Dropping the whole number 1 during mixed-number conversion leaves only the fractional part 3/8 instead of the full value."
     ],
     "skillIds": [
@@ -2345,7 +2345,7 @@
       "14"
     ],
     "answerIndex": 2,
-    "rationale": "Change equals final minus initial: 5 - (-7) equals 12.",
+    "rationale": "Temperature change equals final minus initial: 5 - (-7) = 5 + 7 = 12 degrees; modeling the rise on a number line shows 7 units from -7 to 0 plus 5 more units to 5, totaling 12.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -2358,7 +2358,7 @@
     "choiceRationales": [
       "Reversing initial and final values gives a negative difference (-12), contradicting an upward rise or increase.",
       "Taking the difference of absolute values (|-7| - 5 = 2, ignoring the sign change across zero) understates the 12-degree distance moved from -7 to 5.",
-      "Correct. Change equals final minus initial: 5 - (-7) equals 12.",
+      "Correct. Temperature change equals final minus initial: 5 - (-7) = 5 + 7 = 12 degrees; modeling the rise on a number line shows 7 units from -7 to 0 plus 5 more units to 5, totaling 12.",
       "Miscounting across zero by two units overstates the total span between the negative starting point and positive ending point."
     ],
     "skillIds": [
@@ -2453,7 +2453,7 @@
       "$75"
     ],
     "answerIndex": 1,
-    "rationale": "The remaining fraction is 75% of $80, which equals $60.",
+    "rationale": "A 25% discount reduces the $80 price by 0.25 × $80 = $20, leaving 75% of $80, or $80 - $20 = $60; separating discount amount from sale price prevents mistaking $20 for the final cost.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -2465,7 +2465,7 @@
     "qaReviewedAt": "2026-07-14",
     "choiceRationales": [
       "This figure equals the 25% discount amount on $80 rather than the final price remaining after subtracting the discount.",
-      "Correct. The remaining fraction is 75% of $80, which equals $60.",
+      "Correct. A 25% discount reduces the $80 price by 0.25 × $80 = $20, leaving 75% of $80, or $80 - $20 = $60; separating discount amount from sale price prevents mistaking $20 for the final cost.",
       "Subtracting the percentage number 25 directly from 80 treats a percent discount as a flat $25 dollar reduction.",
       "Taking off only $5 or misapplying the percent factor leaves the price far higher than the stated percentage discount."
     ],
@@ -5903,7 +5903,7 @@
       "442"
     ],
     "answerIndex": 1,
-    "rationale": "Multiplication represents equal groups: 27 times 16 equals 432.",
+    "rationale": "Equal-group multiplication gives 27 × 16 = (27 × 10) + (27 × 6) = 270 + 162 = 432 folders; using an area model during explicit instruction makes every partial product visible and verifiable.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -5915,7 +5915,7 @@
     "qaReviewedAt": "2026-07-14",
     "choiceRationales": [
       "Adding the two given numbers instead of multiplying finds their sum (27+16=43) rather than the total across equal groups.",
-      "Correct. Multiplication represents equal groups: 27 times 16 equals 432.",
+      "Correct. Equal-group multiplication gives 27 × 16 = (27 × 10) + (27 × 6) = 270 + 162 = 432 folders; using an area model during explicit instruction makes every partial product visible and verifiable.",
       "This result omits the tens-by-tens partial product (20 x 10 = 200) during two-digit multiplication, so the total falls 200 short.",
       "A carrying error in the tens place shifts the product up by 10; checking 27 times 10 plus 27 times 6 confirms 270+162=432."
     ],
@@ -5939,7 +5939,7 @@
       "3/8"
     ],
     "answerIndex": 2,
-    "rationale": "Using eighths, 1/2 = 4/8, so 1 7/8 - 4/8 = 1 3/8.",
+    "rationale": "Renaming 1/2 with the common denominator of eighths yields 4/8, so 1 7/8 - 4/8 = 1 3/8 in simplest form; concrete fraction models prevent subtracting numerators before aligning units.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -5952,7 +5952,7 @@
     "choiceRationales": [
       "Converting halves or fourths inaccurately into eighths leaves the fractional remainder off by 2/8 from the true value.",
       "Subtracting numerators without first renaming 1/2 as 4/8 (7 - 1 over 8) gives 1 6/8, or 1 3/4, which takes away too little.",
-      "Correct. Using eighths, 1/2 = 4/8, so 1 7/8 - 4/8 = 1 3/8.",
+      "Correct. Renaming 1/2 with the common denominator of eighths yields 4/8, so 1 7/8 - 4/8 = 1 3/8 in simplest form; concrete fraction models prevent subtracting numerators before aligning units.",
       "Dropping the whole number 1 during mixed-number conversion leaves only the fractional part 3/8 instead of the full value."
     ],
     "skillIds": [
@@ -6083,7 +6083,7 @@
       "14"
     ],
     "answerIndex": 2,
-    "rationale": "Change equals final minus initial: 3 - (-9) equals 12.",
+    "rationale": "Net increase equals final minus initial: 3 - (-9) = 3 + 9 = $12; a number-line representation highlights moving 9 units from -$9 to $0 and 3 additional units to $3 for a $12 rise.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -6096,7 +6096,7 @@
     "choiceRationales": [
       "Reversing initial and final values gives a negative difference (-12), contradicting an upward rise or increase.",
       "Taking the difference of absolute values (|-9| - 3 = 6, ignoring the sign change across zero) understates the $12 increase from -$9 to $3.",
-      "Correct. Change equals final minus initial: 3 - (-9) equals 12.",
+      "Correct. Net increase equals final minus initial: 3 - (-9) = 3 + 9 = $12; a number-line representation highlights moving 9 units from -$9 to $0 and 3 additional units to $3 for a $12 rise.",
       "Miscounting across zero by two units overstates the total span between the negative starting point and positive ending point."
     ],
     "skillIds": [
@@ -6191,7 +6191,7 @@
       "$114"
     ],
     "answerIndex": 1,
-    "rationale": "The remaining fraction is 50% of $120, which equals $60.",
+    "rationale": "A 50% discount removes half of $120 (0.50 × $120 = $60), leaving a resulting fee of $120 - $60 = $60; benchmark percent diagrams help students distinguish 50% from subtracting $50.",
     "references": [
       "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5383.pdf",
       "https://praxis.ets.org/test/special-education-teaching-students-with-learning-disabilities-5383.html",
@@ -6203,7 +6203,7 @@
     "qaReviewedAt": "2026-07-14",
     "choiceRationales": [
       "Applying a 25% discount instead of the stated 50% removes only $30 from $120 and leaves the fee too high.",
-      "Correct. The remaining fraction is 50% of $120, which equals $60.",
+      "Correct. A 50% discount removes half of $120 (0.50 × $120 = $60), leaving a resulting fee of $120 - $60 = $60; benchmark percent diagrams help students distinguish 50% from subtracting $50.",
       "Subtracting the percentage number 50 directly from 120 treats a percent discount as a flat $50 reduction.",
       "Treating 50% as 0.05 takes off only $6 and leaves the fee far higher than the stated percentage discount."
     ],

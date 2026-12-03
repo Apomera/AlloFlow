@@ -129,6 +129,26 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
   };
   const prompt = prompts[profile];
   const busy = !!(isProcessing || state.isLoading);
+  const rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+  const portfolio = rubricApi && typeof rubricApi.extractAdventureWritingPortfolio === 'function' ? rubricApi.extractAdventureWritingPortfolio(state) : null;
+  const downloadWritingPortfolio = () => {
+    if (!rubricApi || typeof rubricApi.renderAdventurePortfolioHtml !== 'function') return;
+    try {
+      const isWriting = !!(portfolio && portfolio.hasRubricData);
+      const docTitle = isWriting ? 'Adventure Writing Portfolio' : 'Adventure Decision Portfolio';
+      const body = rubricApi.renderAdventurePortfolioHtml(state, { isTeacher: false });
+      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isWriting ? 'adventure-writing-portfolio.html' : 'adventure-decision-portfolio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (_) {}
+  };
   const buttonClass = 'min-h-11 rounded-xl border border-[var(--av-control)] px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 text-[var(--av-ink)] bg-[var(--av-wash)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed';
   return <section data-adventure-recap tabIndex={-1} aria-label={label('title', 'Episode recap')} style={adventureVisualTokens(theme, immersive)}
     className="w-full max-w-4xl rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:anywhere] space-y-4">
@@ -150,10 +170,46 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
         <dd className="mt-1 text-2xl font-bold tabular-nums">{completed}</dd>
       </div>
       <div className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3">
-        <dt className="text-xs leading-relaxed text-[var(--av-muted)]">{label('level', 'Story level reached')}</dt>
-        <dd className="mt-1 text-2xl font-bold tabular-nums">{Number.isFinite(level) && level > 0 ? Math.floor(level) : '—'}</dd>
+        <dt className="text-xs leading-relaxed text-[var(--av-muted)]">{portfolio && portfolio.hasRubricData ? label('rubric_avg', 'AI Rubric average') : (portfolio && portfolio.choiceEvaluatedCount > 0 ? label('optimal_choices', 'Evidence-optimal choices') : label('level', 'Story level reached'))}</dt>
+        <dd className="mt-1 text-2xl font-bold tabular-nums">{portfolio && portfolio.hasRubricData ? `${portfolio.avgOverallScore.toFixed(2)}/4` : (portfolio && portfolio.choiceEvaluatedCount > 0 ? `${portfolio.choiceOptimalCount}/${portfolio.choiceEvaluatedCount}` : (Number.isFinite(level) && level > 0 ? Math.floor(level) : '—'))}</dd>
       </div>
     </dl>
+    {portfolio && portfolio.hasRubricData && <div data-adventure-recap-rubric className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold text-[var(--av-accent)]">{label('writing_summary', 'Writing rubric summary (AI estimate — teacher reviewable)')}</p>
+        {portfolio.revisedCount > 0 && <span className="text-xs font-semibold text-[var(--av-muted)]">Revisions improved: {portfolio.improvedOnRevisionCount}/{portfolio.revisedCount}</span>}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {portfolio.criterionAverages.map(c => <div key={c.id} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-3 py-2 flex items-center justify-between text-xs">
+          <span className="font-semibold">{c.name}{c.coachingOnly ? ' (coaching)' : ''}</span>
+          <strong className="tabular-nums text-[var(--av-accent)]">{c.average.toFixed(1)}/4</strong>
+        </div>)}
+      </div>
+      {Array.isArray(portfolio.turnTrajectory) && portfolio.turnTrajectory.length >= 2 && <div data-adventure-turn-trajectory className="pt-1 space-y-1">
+        <p className="text-[11px] font-bold text-[var(--av-muted)]">Turn-by-turn writing growth</p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {portfolio.turnTrajectory.map((pt, idx) => <React.Fragment key={pt.turn}>
+            {idx > 0 && <span aria-hidden="true" className="text-xs text-[var(--av-muted)]">→</span>}
+            <span className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums" title={pt.archetype}>T{pt.turn}: {pt.score.toFixed(1)}/4</span>
+          </React.Fragment>)}
+        </div>
+      </div>}
+      {Array.isArray(portfolio.standards) && portfolio.standards.length > 0 && <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <span className="text-[11px] font-bold text-[var(--av-muted)]">Standards practiced:</span>
+        {portfolio.standards.slice(0, 6).map((s, i) => <span key={i} className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--av-ink)]">{s.code || s}</span>)}
+      </div>}
+    </div>}
+    {portfolio && portfolio.choiceEvaluatedCount > 0 && <div data-adventure-recap-choices className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span className="font-bold text-[var(--av-accent)]">🧭 Evidence-Optimal Decisions</span>
+      <span className="font-bold tabular-nums text-[var(--av-ink)]">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount} ({Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}%)</span>
+    </div>}
+    {portfolio && Array.isArray(portfolio.spiraledMastered) && portfolio.spiraledMastered.length > 0 && <div data-adventure-recap-spiraled className="rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-1.5">
+      <p className="text-xs font-bold text-[var(--av-accent)]">✨ Concepts mastered on revisit</p>
+      <p className="text-xs text-[var(--av-muted)]">You revisited an earlier tricky concept in a new situation and nailed it:</p>
+      <ul className="flex flex-wrap gap-1.5 m-0 p-0 list-none">
+        {portfolio.spiraledMastered.map((concept, idx) => <li key={idx} className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--av-ink)]">✓ {concept}</li>)}
+      </ul>
+    </div>}
     <details className="border-y border-[var(--av-line)]">
       <summary className="min-h-11 py-3 cursor-pointer text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
         {label('concepts', 'Concepts to revisit')} <span className="text-[var(--av-muted)] tabular-nums">({concepts.length})</span>
@@ -168,6 +224,9 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
       <p className="text-sm leading-relaxed">{label(prompt[0], prompt[1])}</p>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {portfolio && (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && <button type="button" data-adventure-download-portfolio onClick={downloadWritingPortfolio} disabled={busy} className={buttonClass}>
+        <Download size={17} aria-hidden="true" /><span>{portfolio.hasRubricData ? label('download_portfolio', 'Download Writing Evidence Portfolio') : label('download_decision_portfolio', 'Download Decision Evidence Portfolio')}</span>
+      </button>}
       {state.canStartSequel && canContinue && typeof onSequel === 'function' && <button type="button"
         onClick={onSequel} disabled={busy} className={buttonClass}>
         <Sparkles size={17} aria-hidden="true" /><span>{t('adventure.start_sequel') || 'Start next chapter'}</span>
@@ -304,13 +363,39 @@ function AdventureConsequenceCard({ consequence, t, immersive = false, theme = '
   var rating = ratings[consequence.reasoning] || ratings.neutral;
   var changes = (Array.isArray(consequence.changes) ? consequence.changes : []).filter(function (c) { return c && Number.isFinite(c.before) && Number.isFinite(c.after); }).slice(0, 12);
   var concepts = (Array.isArray(consequence.concepts) ? consequence.concepts : []).filter(function (c) { return typeof c === 'string'; }).slice(0, 6);
+  var rubEval = consequence.rubricEvaluation && typeof consequence.rubricEvaluation === 'object' ? consequence.rubricEvaluation : null;
+  var choiceEval = consequence.choiceEvaluation && typeof consequence.choiceEvaluation === 'object' ? consequence.choiceEvaluation : null;
+  var evChecks = rubEval && Array.isArray(rubEval.evidenceChecks) ? rubEval.evidenceChecks : [];
   return (
     <section aria-label={label('title', 'Decision debrief')} style={adventureVisualTokens(theme, immersive)} className="not-italic rounded-2xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 space-y-4 min-w-0 break-words text-[var(--av-ink)] shadow-[var(--av-shadow)]">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`text-xs uppercase tracking-wider font-bold text-[var(--av-accent)]`}>{label('title', 'Decision debrief')}</span>
         <span data-adventure-debrief-rating={rating[0]} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold bg-[var(--av-wash)] text-[var(--av-ink)] border border-[var(--av-line)]`}><span aria-hidden="true">{rating[2]}</span><span>{label(rating[0], rating[1])}</span></span>
+        {rubEval && Number.isFinite(Number(rubEval.weightedScore)) && <span data-adventure-debrief-rubric className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)] tabular-nums">{Number(rubEval.weightedScore).toFixed(2)}/4 · {rubEval.bandLabel || ''}</span>}
+        {!rubEval && choiceEval && choiceEval.tierLabel && <span data-adventure-debrief-choice-tier={choiceEval.tier || ''} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)]">{choiceEval.tierLabel}{choiceEval.readingAnchor ? ' · ' + choiceEval.readingAnchor : ''}</span>}
       </div>
       {typeof consequence.explanation === 'string' && consequence.explanation && <p className="text-sm leading-relaxed whitespace-pre-wrap">{bt(consequence.explanation.slice(0, 1800))}</p>}
+      {!rubEval && choiceEval && (choiceEval.rationale || choiceEval.misconceptionTag || choiceEval.optionalRationaleText) && <div data-adventure-choice-diagnosis className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3 space-y-1.5 text-xs">
+        <p className="m-0 font-bold text-[var(--av-accent)]">Decision Diagnosis{choiceEval.readingAnchor ? ' (' + choiceEval.readingAnchor + ')' : ''}</p>
+        {choiceEval.rationale && <p className="m-0 leading-relaxed text-[var(--av-ink)]">{bt(choiceEval.rationale)}</p>}
+        {choiceEval.misconceptionTag && <p className="m-0 leading-relaxed text-[var(--av-ink)]"><strong>Concept to revisit:</strong> {choiceEval.misconceptionTag}</p>}
+        {choiceEval.optionalRationaleText && <p className="m-0 leading-relaxed text-[var(--av-muted)] border-l-2 border-[var(--av-accent)] pl-2.5"><strong>Your rationale:</strong> {choiceEval.optionalRationaleText}</p>}
+      </div>}
+      {rubEval && Array.isArray(rubEval.criteria) && rubEval.criteria.length > 0 && <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          {rubEval.criteria.map(function (crit) {
+            return <span key={crit.id} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1 text-xs"><strong>{crit.name}:</strong> <span className="tabular-nums font-bold">{crit.level}/4</span>{crit.coachingOnly ? ' (coaching)' : ''}</span>;
+          })}
+        </div>
+        {evChecks.length > 0 && <ul className="space-y-1 text-xs">
+          {evChecks.map(function (ec, idx) {
+            var evLabel = ec.status === 'accurate' ? 'Verified in source' : ec.status === 'partial' ? 'Partial match' : ec.status === 'misread' ? 'Misreads source' : ec.status === 'not_in_source' ? 'Not in source' : 'Needs reading evidence';
+            return <li key={idx} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>{evLabel}{ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : ''}:</strong> {ec.studentClaim}{ec.note ? ' — ' + ec.note : ''}</li>;
+          })}
+        </ul>}
+        {rubEval.verbatimCopyWarning && <p className="text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>Originality reminder:</strong> Put short source quotes in quotation marks and explain the evidence in your own words to reach Proficient/Exemplary.</p>}
+        {rubEval.draftComparison && <p className="text-xs rounded-lg border-l-2 border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>Revision growth:</strong> {rubEval.draftComparison}</p>}
+      </div>}
       <div>
         <p className="text-xs font-bold mb-3 text-[var(--av-muted)]">{label('changes', 'Recorded story changes')}</p>
         {changes.length > 0 ? <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1049,6 +1134,26 @@ function AdventureView(props) {
   var handleAdventureChoice = props.handleAdventureChoice;
   var handleAdventureCrashRecovery = props.handleAdventureCrashRecovery;
   var handleAdventureTextSubmit = props.handleAdventureTextSubmit;
+  var handleAdventureContinueFromReview = props.handleAdventureContinueFromReview;
+  var [checkedMoves, setCheckedMoves] = React.useState({});
+  var [sourceFilter, setSourceFilter] = React.useState('');
+  var [eliminatedOptions, setEliminatedOptions] = React.useState({});
+  var [showTeacherChoiceKey, setShowTeacherChoiceKey] = React.useState(false);
+  var [showAnchorHint, setShowAnchorHint] = React.useState(false);
+  React.useEffect(() => {
+    setCheckedMoves({});
+    setSourceFilter('');
+    setEliminatedOptions({});
+    setShowTeacherChoiceKey(false);
+    setShowAnchorHint(false);
+  }, [adventureState.turnCount]);
+  var toggleEliminateOption = function (idx) {
+    setEliminatedOptions(function (prev) {
+      var next = Object.assign({}, prev);
+      next[idx] = !prev[idx];
+      return next;
+    });
+  };
   var handleBroadcastOptions = props.handleBroadcastOptions;
   var handleCloseShop = props.handleCloseShop;
   var handleOptionBufferChange = props.handleOptionBufferChange;
@@ -1245,10 +1350,300 @@ function AdventureView(props) {
       ? adventureSettingsText(t, 'debate_choose_position', 'First, choose a position to explore. You can revise it as you consider the evidence.')
       : adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.')}</p>;
   };
+  var renderAdventureChoiceEliminate = function (idx) {
+    if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
+    var isCrossed = !!eliminatedOptions[idx];
+    return (
+      <button
+        type="button"
+        data-adventure-choice-eliminate={idx}
+        aria-pressed={isCrossed}
+        aria-label={isCrossed ? ('Restore choice ' + (idx + 1)) : ('Cross out choice ' + (idx + 1))}
+        title={isCrossed ? 'Restore choice' : 'Cross out choice (elimination strategy)'}
+        disabled={adventureState.isLoading}
+        onClick={function () { toggleEliminateOption(idx); }}
+        className={'min-w-11 min-h-11 shrink-0 rounded-xl flex items-center justify-center text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50 ' + (isCrossed ? 'bg-[var(--av-wash)] text-[var(--av-accent)]' : 'text-[var(--av-muted)] hover:bg-[var(--av-wash)] hover:text-[var(--av-ink)]')}
+      >
+        <span aria-hidden="true" className={isCrossed ? '' : 'line-through'}>{isCrossed ? '↩' : 'S'}</span>
+      </button>
+    );
+  };
+  var renderChoiceStudyTools = function (immersive) {
+    if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
+    var rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    var rawRigor = adventureState.rigorConfig || props.adventureRigorConfig || {};
+    var rigorCfg = rubricApi && typeof rubricApi.normalizeRigorConfig === 'function'
+      ? rubricApi.normalizeRigorConfig(rawRigor)
+      : { choiceRigorMode: rawRigor.choiceRigorMode || 'standards', showSourceDrawer: rawRigor.showSourceDrawer !== false, choiceOptionalRationale: !!rawRigor.choiceOptionalRationale };
+    if (rigorCfg.choiceRigorMode === 'exploratory') return null;
+    var sourceRaw = (adventureState.readingSource && adventureState.readingSource.text) || props.inputText || '';
+    var numberedSrc = (rigorCfg.showSourceDrawer !== false && sourceRaw && rubricApi && typeof rubricApi.formatNumberedSource === 'function')
+      ? rubricApi.formatNumberedSource(sourceRaw, 28000)
+      : null;
+    var hasSourceDrawer = !!(numberedSrc && Array.isArray(numberedSrc.paragraphs) && numberedSrc.paragraphs.length > 0);
+    var adaptiveScaffold = (rubricApi && typeof rubricApi.computeAdaptiveChoiceScaffold === 'function')
+      ? rubricApi.computeAdaptiveChoiceScaffold(adventureState.history, {
+          currentScene: adventureState.currentScene,
+          gradeLevel: props.gradeLevel,
+          isSocialStoryMode: !!isSocialStoryMode,
+          choiceRigorMode: rigorCfg.choiceRigorMode
+        })
+      : null;
+    var showRationaleBox = (!!rigorCfg.choiceOptionalRationale || !!(adaptiveScaffold && adaptiveScaffold.suggestOptionalRationale))
+      && !(democracyActive && !isTeacherMode)
+      && typeof setAdventureState === 'function';
+    var hasTeacherKey = !!(isTeacherMode && adventureState.currentScene && Array.isArray(adventureState.currentScene.choiceDesign) && adventureState.currentScene.choiceDesign.length > 0);
+    var teacherKeySummary = (hasTeacherKey && showTeacherChoiceKey && rubricApi && typeof rubricApi.summarizeLiveChoiceVotes === 'function')
+      ? rubricApi.summarizeLiveChoiceVotes(adventureState.currentScene, democracyActive ? democracyVotes : {})
+      : null;
+    var eliminatedCount = Object.values(eliminatedOptions).filter(Boolean).length;
+    var showAdaptiveBanner = !!(adaptiveScaffold && (adaptiveScaffold.streakMode === 'escalate' || (adaptiveScaffold.streakMode === 'scaffold' && adaptiveScaffold.readingAnchorHint)));
+    if (!hasSourceDrawer && !showRationaleBox && !hasTeacherKey && !showAdaptiveBanner && eliminatedCount === 0) return null;
+    var filterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var filteredParas = hasSourceDrawer
+      ? (filterNorm
+        ? numberedSrc.paragraphs.filter(function (p) {
+            return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm);
+          })
+        : numberedSrc.paragraphs)
+      : [];
+    var rationaleId = 'adventure-choice-rationale-' + (immersive ? 'immersive' : 'standard');
+    return (
+      <div className="col-span-full space-y-2.5">
+        {(showAdaptiveBanner || hasTeacherKey || eliminatedCount > 0) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {adaptiveScaffold && adaptiveScaffold.streakMode === 'escalate' && (
+                <span data-adventure-adaptive-badge="escalate" className="inline-flex items-center gap-1 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1 text-xs font-bold text-[var(--av-accent)]">
+                  🔥 Challenge Streak ({adaptiveScaffold.optimalStreak} optimal) — closer tradeoffs unlocked
+                </span>
+              )}
+              {adaptiveScaffold && adaptiveScaffold.streakMode === 'scaffold' && adaptiveScaffold.readingAnchorHint && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-adventure-anchor-hint-btn
+                    aria-expanded={showAnchorHint}
+                    onClick={function () { setShowAnchorHint(function (v) { return !v; }); }}
+                    className="min-h-9 rounded-full border border-[var(--av-control)] bg-[var(--av-surface)] px-3 py-1 text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                  >
+                    🧭 {showAnchorHint ? 'Hide Reading Hint' : 'Need a reading hint?'}
+                  </button>
+                  {showAnchorHint && (
+                    <span data-adventure-anchor-hint-text role="status" className="text-xs font-semibold text-[var(--av-accent)]">
+                      Re-read <strong>{adaptiveScaffold.readingAnchorHint}</strong> in the Source Reading drawer before choosing.
+                    </span>
+                  )}
+                </div>
+              )}
+              {eliminatedCount > 0 && (
+                <button
+                  type="button"
+                  data-adventure-clear-eliminated
+                  onClick={function () { setEliminatedOptions({}); }}
+                  className="min-h-9 rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--av-muted)] hover:text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                >
+                  ↩ Restore {eliminatedCount} crossed-out
+                </button>
+              )}
+            </div>
+            {hasTeacherKey && (
+              <button
+                type="button"
+                data-adventure-teacher-key-toggle
+                aria-pressed={showTeacherChoiceKey}
+                onClick={function () { setShowTeacherChoiceKey(function (v) { return !v; }); }}
+                className="min-h-9 rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-3 py-1 text-xs font-bold text-[var(--av-accent)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+              >
+                {showTeacherChoiceKey ? '🔒 Hide Teacher Key' : '🔑 Teacher Key (Private)'}
+              </button>
+            )}
+          </div>
+        )}
+        {hasTeacherKey && showTeacherChoiceKey && teacherKeySummary && (
+          <section data-adventure-teacher-key-panel aria-label="Private teacher answer key and misconceptions" className="rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-surface)] p-3 space-y-2.5 text-xs text-[var(--av-ink)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <strong className="text-[var(--av-accent)] uppercase tracking-wide">🔑 Teacher Answer Key &amp; Distractor Rationale (Private — Hidden from Students)</strong>
+              {teacherKeySummary.totalVotes > 0 && (
+                <span className="font-bold tabular-nums text-[var(--av-muted)]">
+                  Live Poll: {teacherKeySummary.optimalVotePct}% optimal · {teacherKeySummary.misconceptionVotePct}% misconception ({teacherKeySummary.totalVotes} vote{teacherKeySummary.totalVotes === 1 ? '' : 's'})
+                </span>
+              )}
+            </div>
+            {teacherKeySummary.thinkPairShareAlert && (
+              <div data-adventure-tps-alert role="status" className="rounded-lg border border-amber-400 bg-amber-50 p-2.5 text-amber-950 font-semibold">
+                💬 <strong>Think-Pair-Share Alert:</strong> {teacherKeySummary.thinkPairShareAlert.pct}% of votes ({teacherKeySummary.thinkPairShareAlert.voteCount}) picked Option #{teacherKeySummary.thinkPairShareAlert.optionIndex + 1} ({teacherKeySummary.thinkPairShareAlert.misconceptionTag}){teacherKeySummary.thinkPairShareAlert.readingAnchor ? (' — pause to inspect ' + teacherKeySummary.thinkPairShareAlert.readingAnchor + ' together!') : ' — pause to discuss!'}
+              </div>
+            )}
+            {adventureState.currentScene?.choiceAudit?.giveawayFlags?.length > 0 && (
+              <div data-adventure-teacher-giveaway-audit role="status" className="rounded-lg border border-sky-300 bg-sky-50 p-2 text-sky-950">
+                🔍 <strong>Item Quality Audit:</strong> {adventureState.currentScene.choiceAudit.giveawaySummary} Next turn automatically tightens length &amp; tone parity.
+              </div>
+            )}
+            <ul className="space-y-1.5 m-0 p-0 list-none">
+              {teacherKeySummary.rows.map(function (row) {
+                var tierColor = row.tier === 'optimal' ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                  : row.tier === 'plausible_tradeoff' ? 'bg-sky-100 text-sky-900 border-sky-300'
+                  : row.tier === 'partial_evidence' ? 'bg-amber-100 text-amber-900 border-amber-300'
+                  : 'bg-rose-100 text-rose-900 border-rose-300';
+                return (
+                  <li key={row.index} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 space-y-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-black">#{row.index + 1}</span>
+                        <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + tierColor}>{row.tierLabel}</span>
+                        {row.readingAnchor && <span className="font-bold text-[var(--av-accent)]">{row.readingAnchor}</span>}
+                      </div>
+                      {teacherKeySummary.totalVotes > 0 && (
+                        <span className="font-bold tabular-nums text-[var(--av-muted)]">{row.voteCount} ({row.pct}%)</span>
+                      )}
+                    </div>
+                    {row.rationale && <p className="m-0 leading-relaxed">{row.rationale}</p>}
+                    {row.misconceptionTag && <p className="m-0 font-semibold text-rose-800">Misconception targeted: {row.misconceptionTag}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {hasSourceDrawer && (
+          <details data-adventure-choice-source-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)]">
+            <summary className="min-h-11 px-3 py-2 cursor-pointer text-xs font-bold flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-xl">
+              <span>📖 Source Reading ({numberedSrc.paragraphs.length} paragraph{numberedSrc.paragraphs.length === 1 ? '' : 's'} — check evidence before choosing)</span>
+              <span className="text-[var(--av-muted)] font-semibold">Show / hide</span>
+            </summary>
+            <div className="border-t border-[var(--av-line)] p-3 space-y-2">
+              {numberedSrc.paragraphs.length > 4 && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="search"
+                    aria-label="Filter source reading paragraphs"
+                    value={sourceFilter}
+                    onChange={function (e) { setSourceFilter(e.target.value); }}
+                    placeholder="Find a keyword or ¶ number..."
+                    className="flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                  />
+                  {filterNorm && <span className="text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0">{filteredParas.length}/{numberedSrc.paragraphs.length}</span>}
+                </div>
+              )}
+              <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
+                {filteredParas.length === 0 ? (
+                  <p className="m-0 py-1 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
+                ) : filteredParas.map(function (para) {
+                  return (
+                    <div key={para.num} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed">
+                      <span className="font-bold text-[var(--av-accent)] mr-1.5">{para.label}</span>
+                      <span>{bt(para.text)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </details>
+        )}
+        {showRationaleBox && (
+          <div data-adventure-choice-rationale className="rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 space-y-1.5">
+            <label htmlFor={rationaleId} className="block text-xs font-bold text-[var(--av-ink)]">
+              Why this choice? <span className="font-normal text-[var(--av-muted)]">({adaptiveScaffold && adaptiveScaffold.suggestOptionalRationale && !rigorCfg.choiceOptionalRationale ? 'Challenge Streak bonus — optional: explain which ¶ detail supports your pick' : 'Optional — cite a detail or ¶ number before clicking an option below'})</span>
+            </label>
+            <input
+              id={rationaleId}
+              type="text"
+              maxLength={400}
+              disabled={adventureState.isLoading || liveStudentWaiting}
+              value={adventureState.choiceRationaleDraft || ''}
+              onChange={function (e) { var val = e.target.value; setAdventureState(function (prev) { return { ...prev, choiceRationaleDraft: val }; }); }}
+              placeholder="Optional: In ¶__, the text explains..., so this choice avoids..."
+              className="w-full min-h-10 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50"
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
   var renderAdventureComposer = function (immersive) {
     var inputId = 'adventure-response-' + (immersive ? 'immersive' : 'standard');
     var isDebate = adventureInputMode === 'debate';
-    var guidance = isDebateSetup
+    var rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
+    var activeRubric = adventureState.activeRubric || (rubricApi && typeof rubricApi.buildActiveRubric === 'function' ? rubricApi.buildActiveRubric({ gradeLevel: props.gradeLevel, inputMode: adventureInputMode || 'choice', isSocialStoryMode: !!isSocialStoryMode, languageMode: adventureLanguageMode || 'English', rigorConfig: props.adventureRigorConfig || adventureState.rigorConfig, standardsContext: props.standardsContext, standardsInput: props.standardsInput, dokLevel: props.dokLevel }) : null);
+    var rigorConfig = adventureState.rigorConfig || props.adventureRigorConfig || { rigorMode: 'standards', conventionsPolicy: 'coaching_0', showSourceDrawer: true };
+    var isRigorous = rigorConfig.rigorMode !== 'exploratory';
+    var writingTask = adventureState.currentScene && adventureState.currentScene.writingTask && typeof adventureState.currentScene.writingTask === 'object' ? adventureState.currentScene.writingTask : null;
+    var pendingReview = adventureState.pendingReview && adventureState.pendingReview.turnCount === adventureState.turnCount ? adventureState.pendingReview : null;
+    var preflightWarning = adventureState.preflightWarning && adventureState.preflightWarning.draftText === adventureTextInput ? adventureState.preflightWarning : null;
+    var sourceRaw = (adventureState.readingSource && adventureState.readingSource.text) || props.inputText || '';
+    var numberedSource = (rigorConfig.showSourceDrawer !== false && sourceRaw && rubricApi && typeof rubricApi.formatNumberedSource === 'function')
+      ? rubricApi.formatNumberedSource(sourceRaw, 28000)
+      : null;
+    var strictGrammarActive = isRigorous && (rigorConfig.conventionsPolicy === 'strict_35' || rigorConfig.conventionsPolicy === 'language_50');
+    var grammarPct = rigorConfig.conventionsPolicy === 'language_50' ? '50%' : rigorConfig.conventionsPolicy === 'strict_35' ? '35%' : '';
+    var academicStems = (rubricApi && typeof rubricApi.getSentenceStarters === 'function')
+      ? rubricApi.getSentenceStarters({
+          archetype: writingTask && writingTask.archetype,
+          gradeBand: activeRubric && activeRubric.gradeBand,
+          gradeLevel: props.gradeLevel,
+          inputMode: adventureInputMode,
+          isSocialStoryMode: !!isSocialStoryMode
+        })
+      : (isDebate
+        ? ['I support this position because according to ¶__, ...', 'Although the opposing view argues that..., the reading in ¶__ shows...', 'This evidence proves my claim because...']
+        : adventureInputMode === 'system'
+          ? ['The binding constraint here is..., so I recommend...', 'According to ¶__, this policy will cause...', 'The main tradeoff we accept is..., which is justified because...']
+          : ['I choose ___ because according to ¶__, ...', 'In ¶__, the reading explains that..., which means...', 'The other option is weaker because...']);
+    var insertIntoDraft = function (snippet) {
+      if (typeof setAdventureTextInput !== 'function') return;
+      var el = adventureInputRef && adventureInputRef.current;
+      var hasSel = el && typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number';
+      var start = hasSel ? el.selectionStart : null;
+      var end = hasSel ? el.selectionEnd : null;
+      var nextCursorPos = null;
+      setAdventureTextInput(function (prev) {
+        var cur = String(prev || '');
+        if (start !== null && end !== null && start <= cur.length && end <= cur.length) {
+          var before = cur.slice(0, start);
+          var after = cur.slice(end);
+          var padBefore = before && !/\s$/.test(before) ? ' ' : '';
+          var padAfter = after && !/^\s/.test(after) && !/\s$/.test(snippet) ? ' ' : '';
+          nextCursorPos = before.length + padBefore.length + snippet.length;
+          return before + padBefore + snippet + padAfter + after;
+        }
+        var existing = cur.trimEnd();
+        var combined = existing ? (existing + ' ' + snippet) : snippet;
+        nextCursorPos = combined.length;
+        return combined;
+      });
+      setTimeout(function () {
+        try {
+          if (el) {
+            el.focus();
+            if (nextCursorPos !== null && typeof el.setSelectionRange === 'function') {
+              el.setSelectionRange(nextCursorPos, nextCursorPos);
+            }
+          }
+        } catch (_) {}
+      }, 0);
+    };
+    var sourceFilterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var filteredParagraphs = (numberedSource && Array.isArray(numberedSource.paragraphs))
+      ? (sourceFilterNorm
+        ? numberedSource.paragraphs.filter(function (p) {
+            return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm);
+          })
+        : numberedSource.paragraphs)
+      : [];
+    var draftCitations = (numberedSource && rubricApi && typeof rubricApi.extractParagraphCitations === 'function')
+      ? rubricApi.extractParagraphCitations(adventureTextInput, numberedSource.paragraphs.length)
+      : { allRefs: [], validRefs: [], outOfRangeRefs: [] };
+    var targetMinWords = (isRigorous && rubricApi && rubricApi.GRADE_BANDS && activeRubric && activeRubric.gradeBand && rubricApi.GRADE_BANDS[activeRubric.gradeBand])
+      ? rubricApi.GRADE_BANDS[activeRubric.gradeBand].minWords
+      : null;
+    var requiredMovesTotal = (writingTask && Array.isArray(writingTask.requiredMoves)) ? writingTask.requiredMoves.length : 0;
+    var checkedMovesCount = requiredMovesTotal > 0
+      ? writingTask.requiredMoves.filter(function (m) { return !!checkedMoves[m.id]; }).length
+      : 0;
+    var guidance = writingTask
+      ? (writingTask.suggestedLength ? ('Target: ' + writingTask.suggestedLength + '. Ground your answer in the reading.') : 'Address every checklist step below and cite details from the reading.')
+      : isDebateSetup
       ? adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.')
       : isDebate
       ? adventureSettingsText(t, 'response_debate_guide', 'State your claim and connect it to evidence from the scene.')
@@ -1258,12 +1653,195 @@ function AdventureView(props) {
           ? adventureSettingsText(t, 'response_social_guide', 'What could you say or do? Consider your needs, the other person’s perspective, and any boundaries or support you need.')
           : adventureSettingsText(t, 'response_action_guide', 'Describe what you want to do and why.');
     return <section data-adventure-composer aria-labelledby={inputId + '-label'} style={adventureVisualTokens(theme, immersive)}
-      className="min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 sm:p-4 text-[var(--av-ink)] shadow-[var(--av-shadow)]">
-      <div className="mb-3 flex items-start gap-3">
+      className="min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3 sm:p-4 text-[var(--av-ink)] shadow-[var(--av-shadow)] space-y-3">
+      {writingTask && (
+        <div data-adventure-writing-task className="rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="rounded-full bg-[var(--av-accent)] text-[var(--av-surface)] px-2.5 py-0.5">{writingTask.archetypeLabel || 'Writing Challenge'}</span>
+            {writingTask.dokLevel && <span className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-ink)]">DOK {writingTask.dokLevel}</span>}
+            {Array.isArray(writingTask.standardCodes) && writingTask.standardCodes.slice(0, 3).map(function (code) {
+              return <span key={code} className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-muted)]">{code}</span>;
+            })}
+            {strictGrammarActive && <span className="rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2 py-0.5 text-[var(--av-accent)]">Strict Grammar ({grammarPct})</span>}
+          </div>
+          <p className="m-0 text-sm font-bold leading-relaxed text-[var(--av-ink)]">{bt(writingTask.prompt)}</p>
+          {Array.isArray(writingTask.requiredMoves) && writingTask.requiredMoves.length > 0 && (
+            <fieldset className="border-0 p-0 m-0 space-y-1">
+              <legend className="text-xs font-bold text-[var(--av-muted)] mb-1">Checklist — include each part before checking your answer ({checkedMovesCount}/{requiredMovesTotal} checked):</legend>
+              {writingTask.requiredMoves.map(function (move) {
+                var isChecked = !!checkedMoves[move.id];
+                var reviewMove = pendingReview && Array.isArray(pendingReview.evaluation?.requiredMovesStatus)
+                  ? pendingReview.evaluation.requiredMovesStatus.find(function (m) { return m.id === move.id; })
+                  : null;
+                return <label key={move.id} className="flex items-start gap-2 text-xs leading-relaxed cursor-pointer py-0.5">
+                  <input type="checkbox" checked={isChecked} onChange={function (e) { setCheckedMoves(function (prev) { return { ...prev, [move.id]: e.target.checked }; }); }} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--av-accent)]" />
+                  <span className="flex-1">{move.label}</span>
+                  {reviewMove && <span className="shrink-0 font-bold text-[var(--av-accent)]">{reviewMove.status === 'met' ? '✓ Met' : reviewMove.status === 'partial' ? '◐ Partial' : '✕ Missing'}</span>}
+                </label>;
+              })}
+            </fieldset>
+          )}
+        </div>
+      )}
+      {(numberedSource || activeRubric || isRigorous) && (
+        <div className="flex flex-col gap-2">
+          {numberedSource && numberedSource.paragraphs.length > 0 && (
+            <details data-adventure-source-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+              <summary className="cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
+                <span>📖 Source Reading ({numberedSource.paragraphs.length} paragraph{numberedSource.paragraphs.length === 1 ? '' : 's'}) — open to cite evidence</span>
+                {draftCitations.validRefs.length > 0 && (
+                  <span data-adventure-cited-summary className="rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--av-accent)]">
+                    ✓ Cited: {draftCitations.validRefs.map(function (n) { return '¶' + n; }).join(', ')}
+                  </span>
+                )}
+              </summary>
+              <div className="mt-2 space-y-2 border-t border-[var(--av-line)] pt-2">
+                {draftCitations.outOfRangeRefs.length > 0 && (
+                  <p role="status" data-adventure-invalid-citation className="m-0 rounded-lg border border-[var(--av-accent)] bg-[var(--av-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--av-ink)]">
+                    Check citation: {draftCitations.outOfRangeRefs.map(function (n) { return '¶' + n; }).join(', ')} is outside this reading (¶1–¶{numberedSource.paragraphs.length}).
+                  </p>
+                )}
+                {numberedSource.paragraphs.length > 4 && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="search"
+                      aria-label="Filter source reading paragraphs"
+                      value={sourceFilter}
+                      onChange={function (e) { setSourceFilter(e.target.value); }}
+                      placeholder="Find a keyword or ¶ number..."
+                      className="flex-1 min-h-9 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                    />
+                    {sourceFilterNorm && (
+                      <span className="text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0">{filteredParagraphs.length}/{numberedSource.paragraphs.length}</span>
+                    )}
+                  </div>
+                )}
+                <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                  {filteredParagraphs.length === 0 ? (
+                    <p className="m-0 py-2 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
+                  ) : filteredParagraphs.map(function (para) {
+                    var isCitedInDraft = draftCitations.validRefs.indexOf(para.num) >= 0;
+                    return <div key={para.num} className={'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedInDraft ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-black text-[var(--av-accent)]">{para.label}</span>
+                          {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
+                        </span>
+                        <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
+                      </div>
+                      <p className="m-0 text-[var(--av-ink)]">{bt(para.text)}</p>
+                    </div>;
+                  })}
+                </div>
+              </div>
+            </details>
+          )}
+          {activeRubric && Array.isArray(activeRubric.criteria) && activeRubric.criteria.length > 0 && isRigorous && (
+            <details data-adventure-rubric-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+              <summary className="cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
+                <span>📋 Grading Rubric ({activeRubric.gradeLabel}{strictGrammarActive ? ' · Strict Grammar ' + grammarPct : ''})</span>
+              </summary>
+              <div className="mt-2 space-y-2 border-t border-[var(--av-line)] pt-2 text-xs">
+                {Array.isArray(activeRubric.standards) && activeRubric.standards.length > 0 && (
+                  <p className="m-0 text-[var(--av-muted)]"><strong>Standards: </strong>{activeRubric.standards.slice(0, 5).map(function (s) { return s.code; }).join(' · ')}</p>
+                )}
+                <div className="space-y-1.5">
+                  {activeRubric.criteria.map(function (c) {
+                    return <div key={c.id} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] p-2">
+                      <div className="flex items-center justify-between gap-2 font-bold">
+                        <span>{c.name}</span>
+                        <span className="text-[var(--av-accent)]">{c.coachingOnly ? 'Coaching only (0%)' : (Math.round((c.weight || 0) * 100) + '%')}</span>
+                      </div>
+                      <p className="m-0 mt-1 text-[11px] text-[var(--av-muted)]"><strong>4 (Exemplary):</strong> {c.levels && c.levels[4]}</p>
+                      <p className="m-0 mt-0.5 text-[11px] text-[var(--av-muted)]"><strong>3 (Proficient):</strong> {c.levels && c.levels[3]}</p>
+                    </div>;
+                  })}
+                </div>
+              </div>
+            </details>
+          )}
+          {isRigorous && (
+            <details className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+              <summary className="cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
+                <span>✍️ Optional academic sentence starters</span>
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--av-line)] pt-2">
+                {academicStems.map(function (stem, sIdx) {
+                  return <button key={sIdx} type="button" onClick={function () { insertIntoDraft(stem + ' '); }} className="min-h-10 px-2.5 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs text-left text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">↳ &ldquo;{stem}&rdquo;</button>;
+                })}
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+      {pendingReview && pendingReview.evaluation && (
+        <div data-adventure-revision-card role="status" aria-live="polite" className="rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-wash)] p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="text-sm text-[var(--av-ink)]">Rubric Check (Draft {pendingReview.revisionAttempt}) — AI Estimate</strong>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {Array.isArray(pendingReview.drafts) && pendingReview.drafts.length >= 2 && (() => {
+                var firstScore = Number(pendingReview.drafts[0] && pendingReview.drafts[0].weightedScore);
+                var latestScore = Number(pendingReview.evaluation.weightedScore);
+                if (!Number.isFinite(firstScore) || !Number.isFinite(latestScore)) return null;
+                var delta = latestScore - firstScore;
+                var deltaStr = (delta >= 0 ? '+' : '') + delta.toFixed(2);
+                return <span className="rounded-full border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--av-ink)] tabular-nums">Draft 1: {firstScore.toFixed(2)} → {latestScore.toFixed(2)} ({deltaStr})</span>;
+              })()}
+              <span className="rounded-full border border-[var(--av-accent)] bg-[var(--av-surface)] px-2.5 py-0.5 text-xs font-black text-[var(--av-accent)] tabular-nums">{Number(pendingReview.evaluation.weightedScore).toFixed(2)}/4 · {pendingReview.evaluation.bandLabel}</span>
+            </div>
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>Strength:</strong> {pendingReview.evaluation.strength}</p>
+          <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>How to strengthen:</strong> {pendingReview.evaluation.revisionDirective}</p>
+          {pendingReview.evaluation.draftComparison && <p className="m-0 text-xs leading-relaxed text-[var(--av-muted)]"><strong>Compared to previous draft:</strong> {pendingReview.evaluation.draftComparison}</p>}
+          {Array.isArray(pendingReview.evaluation.criteria) && (
+            <div className="flex flex-wrap gap-1.5">
+              {pendingReview.evaluation.criteria.map(function (c) {
+                return <span key={c.id} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2 py-1 text-xs"><strong>{c.name}:</strong> <span className="tabular-nums font-bold">{c.level}/4</span>{c.coachingOnly ? ' (coaching)' : ''}</span>;
+              })}
+            </div>
+          )}
+          {Array.isArray(pendingReview.evaluation.evidenceChecks) && pendingReview.evaluation.evidenceChecks.length > 0 && (
+            <ul className="m-0 pl-0 list-none space-y-1 text-xs">
+              {pendingReview.evaluation.evidenceChecks.map(function (ec, idx) {
+                var tag = ec.status === 'accurate' ? '✓ Verified' : ec.status === 'partial' ? '◐ Partial' : ec.status === 'misread' ? '! Misreads source' : ec.status === 'not_in_source' ? '✕ Not in source' : '! Needs evidence';
+                return <li key={idx} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1.5"><strong>{tag}{ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : ''}:</strong> {ec.studentClaim}{ec.note ? ' — ' + ec.note : ''}</li>;
+              })}
+            </ul>
+          )}
+          {Array.isArray(pendingReview.evaluation.grammarIssues) && pendingReview.evaluation.grammarIssues.length > 0 && (
+            <div className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] p-2 text-xs space-y-1">
+              <strong className="block">Grammar &amp; mechanics focus:</strong>
+              {pendingReview.evaluation.grammarIssues.map(function (g, i) { return <p key={i} className="m-0">{g.issue}{g.hint ? ' — ' + g.hint : ''}</p>; })}
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button type="button" onClick={function () { try { adventureInputRef && adventureInputRef.current && adventureInputRef.current.focus(); } catch (_) {} }} className="min-h-11 px-4 py-2 rounded-xl border border-[var(--av-accent)] bg-[var(--av-accent)] text-[var(--av-surface)] text-xs font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Edit draft above, then click Re-check</button>
+            {!pendingReview.evaluation.requireRevision && typeof handleAdventureContinueFromReview === 'function' && (
+              <button type="button" data-adventure-continue-from-review onClick={function () { handleAdventureContinueFromReview(); }} disabled={adventureState.isLoading} className="min-h-11 px-4 py-2 rounded-xl border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] text-xs font-bold hover:bg-[var(--av-wash)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Continue story with this answer</button>
+            )}
+            {pendingReview.evaluation.requireRevision && (
+              <p className="m-0 text-xs text-[var(--av-muted)] self-center">Mastery Check: revise your draft once using the feedback above to unlock story continuation.</p>
+            )}
+          </div>
+        </div>
+      )}
+      {preflightWarning && (
+        <div data-adventure-preflight-warning role="alert" className="rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 text-xs space-y-2">
+          <p className="m-0 font-semibold text-[var(--av-ink)]">{preflightWarning.message}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={function () { if (typeof setAdventureState === 'function') setAdventureState(function (p) { return { ...p, preflightWarning: null }; }); try { adventureInputRef && adventureInputRef.current && adventureInputRef.current.focus(); } catch (_) {} }} className="min-h-10 px-3 py-1.5 rounded-lg border border-[var(--av-accent)] bg-[var(--av-accent)] text-[var(--av-surface)] font-bold">Keep editing</button>
+            <button type="button" data-adventure-submit-anyway onClick={function () { handleAdventureTextSubmit({ text: adventureTextInput, bypassPreflight: true, isDictated: isDictationMode }); }} disabled={adventureState.isLoading} className="min-h-10 px-3 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] font-bold">Submit anyway</button>
+          </div>
+        </div>
+      )}
+      {isDictationMode && strictGrammarActive && (
+        <p role="status" className="m-0 rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)]"><strong>Dictation reminder:</strong> Grammar &amp; mechanics count for {grammarPct} on this task. Review punctuation, capitalization, and sentence boundaries before submitting.</p>
+      )}
+      <div className="flex items-start gap-3">
         <span aria-hidden="true" className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] text-[var(--av-accent)]"><Pencil size={18} /></span>
         <div className="min-w-0">
           <label id={inputId + '-label'} htmlFor={inputId} className="block text-sm font-black leading-relaxed">
-            {isDebateSetup ? adventureSettingsText(t, 'response_position_label', 'Your position') : isDebate ? adventureSettingsText(t, 'response_argument_label', 'Your argument') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_label', 'What could you say or do?') : adventureSettingsText(t, 'response_action_label', 'Your next action')}
+            {pendingReview ? 'Revise your written response' : isDebateSetup ? adventureSettingsText(t, 'response_position_label', 'Your position') : isDebate ? adventureSettingsText(t, 'response_argument_label', 'Your argument') : isSocialStoryMode ? adventureSettingsText(t, 'response_social_label', 'What could you say or do?') : isRigorous ? adventureSettingsText(t, 'response_written_label', 'Your written response') : adventureSettingsText(t, 'response_action_label', 'Your next action')}
           </label>
           <p id={inputId + '-guide'} className="m-0 mt-1 text-xs leading-relaxed text-[var(--av-muted)]">{guidance}</p>
         </div>
@@ -1273,12 +1851,21 @@ function AdventureView(props) {
         aria-describedby={inputId + '-guide ' + inputId + '-keys'}
         onChange={handleAdventureTextChange} onFocus={typingPace.resume} onBlur={typingPace.pause}
         onPaste={() => typingPace.markAssisted('paste')}
-        placeholder={isDebate ? t('adventure.placeholder_debate') : t('adventure.placeholder_action')}
-        rows={4} autoFocus={immersive}
-        className="block w-full min-w-0 min-h-[120px] max-h-56 resize-y rounded-xl border border-[var(--av-control)] bg-[var(--av-wash)] p-3 text-base leading-relaxed text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]"
+        placeholder={writingTask ? 'Write your response using evidence from the reading...' : isDebate ? t('adventure.placeholder_debate') : t('adventure.placeholder_action')}
+        rows={isRigorous ? 5 : 4} autoFocus={immersive}
+        className="block w-full min-w-0 min-h-[120px] max-h-64 resize-y rounded-xl border border-[var(--av-control)] bg-[var(--av-wash)] p-3 text-base leading-relaxed text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]"
         onKeyDown={(e) => {
-          // Enter may confirm an input-method candidate instead of submitting the action.
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          // Enter may confirm an input-method candidate instead of submitting.
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey) return;
+          if (isRigorous) {
+            // Multi-sentence academic writing: bare Enter inserts a newline; Ctrl/Cmd + Enter submits.
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && adventureTextInput.trim() && !adventureState.isLoading) {
+              e.preventDefault();
+              handleAdventureTextSubmit();
+            }
+            return;
+          }
+          if (e.ctrlKey || e.metaKey) return;
           if (e.key === 'Enter' && !e.shiftKey && adventureTextInput.trim() && !adventureState.isLoading) {
             e.preventDefault();
             handleAdventureTextSubmit();
@@ -1286,12 +1873,12 @@ function AdventureView(props) {
         }}
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p id={inputId + '-keys'} className="m-0 text-xs leading-relaxed text-[var(--av-muted)]">{adventureSettingsText(t, 'response_keyboard_help', 'Enter to send · Shift + Enter for a new line.')}</p>
+        <p id={inputId + '-keys'} className="m-0 text-xs leading-relaxed text-[var(--av-muted)]">{isRigorous ? adventureSettingsText(t, 'response_keyboard_help_rigor', 'Enter for a new line · Ctrl/Cmd + Enter to check response.') : adventureSettingsText(t, 'response_keyboard_help', 'Enter to send · Shift + Enter for a new line.')}</p>
         <div className="flex items-center gap-2">
           {renderTypingPace(immersive || theme !== 'light')}
           {!adventureTypingPaceEnabled && String(adventureTextInput || '').trim().length > 0 && (() => {
             var wc = String(adventureTextInput).trim().split(/\s+/).length;
-            return <span data-adventure-composer-count="true" className="text-xs font-semibold tabular-nums text-[var(--av-muted)]">{wc} {wc === 1 ? 'word' : 'words'}</span>;
+            return <span data-adventure-composer-count="true" className="text-xs font-semibold tabular-nums text-[var(--av-muted)]">{wc} {wc === 1 ? 'word' : 'words'}{targetMinWords ? (' · ~' + targetMinWords + '+ target') : ''}</span>;
           })()}
           {String(adventureTextInput || '').trim().length > 0 && !adventureState.isLoading && typeof setAdventureTextInput === 'function' && (
             <button
@@ -1324,7 +1911,7 @@ function AdventureView(props) {
           className="min-h-11 min-w-0 rounded-xl border border-[var(--av-accent)] bg-[var(--av-accent)] px-5 py-2.5 text-sm font-black text-[var(--av-surface)] flex items-center justify-center gap-2 hover:underline disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]"
         >
           <Send size={18} aria-hidden="true" />
-          <span>{isDebate ? adventureSettingsText(t, 'response_argument_send', 'Send argument') : adventureSettingsText(t, 'response_action_send', 'Send action')}</span>
+          <span>{pendingReview ? 'Re-check revised response' : isRigorous ? 'Check & submit response' : isDebate ? adventureSettingsText(t, 'response_argument_send', 'Send argument') : adventureSettingsText(t, 'response_action_send', 'Send action')}</span>
         </button>
       </div>
     </section>;
@@ -2473,6 +3060,7 @@ function AdventureView(props) {
                                                             </div>
                                                         ) : (
                                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                                {renderChoiceStudyTools(true)}
                                                                 {renderDemocracyStatus(true)}
                                                                 {(() => {
                                                                     const mainTextParagraphs = adventureState.currentScene.text.split(/\n{2,}/);
@@ -2486,15 +3074,17 @@ function AdventureView(props) {
                                                                         const isMyVote = isDemocracy && !isTeacherMode && !!currentUserVote && currentUserVote === optionValue;
                                                                         const isReadingThisOption = isPlaying && (playingContentId === 'adventure-option-' + idx ||
                                                                           (playingContentId === 'adventure-active' && playbackState.currentIdx === (textSentenceCount + idx)));
+                                                                        const isEliminated = !!eliminatedOptions[idx];
                                                                         return (
-                                                                            <div key={idx} data-adventure-choice data-reading={isReadingThisOption || undefined} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
+                                                                            <div key={idx} data-adventure-choice data-eliminated={isEliminated || undefined} data-reading={isReadingThisOption || undefined} onContextMenu={function (e) { if (!isDebateSetup && !isSocialStoryMode) { e.preventDefault(); toggleEliminateOption(idx); } }} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
                                                                                 <div className="flex items-start gap-1">
                                                                                     <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
                                                                                         aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
                                                                                         className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-left text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                                         <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{idx + 1}</span>
-                                                                                        <span className="min-w-0 pt-0.5 [overflow-wrap:anywhere]">{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
+                                                                                        <span className={'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')}>{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
                                                                                     </button>
+                                                                                    {renderAdventureChoiceEliminate(idx)}
                                                                                     {renderAdventureChoiceListen(opt, idx)}
                                                                                 </div>
                                                                                 {renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption)}
@@ -2667,6 +3257,7 @@ function AdventureView(props) {
                                         renderStoryEndedActions()
                                     ) : (!usesWrittenResponse) ? (
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            {renderChoiceStudyTools(false)}
                                             {renderDemocracyStatus(theme !== 'light')}
                                             {(() => {
                                                 const mainTextParagraphs = adventureState.currentScene.text.split(/\n{2,}/);
@@ -2681,15 +3272,17 @@ function AdventureView(props) {
                                                     const isMyVote = isDemocracy && !isTeacherMode && !!currentUserVote && currentUserVote === optionValue;
                                                     const isReadingThisOption = isPlaying && (playingContentId === 'adventure-option-' + idx ||
                                                       (playingContentId === 'adventure-active' && playbackState.currentIdx === (textSentenceCount + idx)));
+                                                    const isEliminated = !!eliminatedOptions[idx];
                                                     return (
-                                                        <div key={idx} data-adventure-choice data-reading={isReadingThisOption || undefined} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
+                                                        <div key={idx} data-adventure-choice data-eliminated={isEliminated || undefined} data-reading={isReadingThisOption || undefined} onContextMenu={function (e) { if (!isDebateSetup && !isSocialStoryMode) { e.preventDefault(); toggleEliminateOption(idx); } }} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
                                                             <div className="flex items-start gap-1">
                                                                 <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
                                                                     aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
                                                                     className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-left text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                     <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{isDebateSetup ? <Scale size={14} aria-hidden="true" /> : idx + 1}</span>
-                                                                    <span className="min-w-0 pt-0.5 [overflow-wrap:anywhere]">{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
+                                                                    <span className={'min-w-0 pt-0.5 [overflow-wrap:anywhere]' + (isEliminated ? ' line-through opacity-50' : '')}>{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
                                                                 </button>
+                                                                {renderAdventureChoiceEliminate(idx)}
                                                                 {renderAdventureChoiceListen(opt, idx)}
                                                             </div>
                                                             {renderAdventureChoiceStatus(isDemocracy, isMyVote, voteCount, percent, isReadingThisOption)}

@@ -184,7 +184,9 @@ describe('Student end screen: the QR code shows by itself', () => {
         expect($('d-qr-img').querySelector('img')).toBeTruthy();
         expect($('d-qr-head').textContent).toBe('Show this QR code to your teacher');
         expect($('b-qr')).toBeNull();
-        expect($('b-json').className).toBe('primary');
+        // 2026-12-01 (Decision 3): when sealed QR is active, QR is the single primary turn-in (with #d-qr-fallback copy fallback) and #b-json is demoted to secondary.
+        expect($('b-json').className).toBe('');
+        expect($('d-qr-fallback')).toBeTruthy();
         const teacher = $('d-teacher-wrap');
         if (mode === 'student') {
           expect(teacher.hidden).toBe(true);

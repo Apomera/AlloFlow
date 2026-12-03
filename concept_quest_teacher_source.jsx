@@ -9,6 +9,17 @@ const _cqAiUsable = (kind, fn) => {
 const _cqSanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
 const _cqFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _cqSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
 
+const _cqCleanText = (val) => String(val == null ? '' : val)
+  .replace(/\[\[KEY:[^\]]*\]\]\s*/gi, '')
+  .replace(/^\s*(?:\*\*|__)?Verified Correct Answer:\s*(?:\*\*|__)?\s*/i, '')
+  .trim();
+const _cqExtractJsonObject = (raw) => {
+  const stripped = String(raw || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+  const first = stripped.indexOf('{');
+  const last = stripped.lastIndexOf('}');
+  return first !== -1 && last > first ? stripped.slice(first, last + 1) : stripped;
+};
+
 function _ensureConceptQuestTeacherA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-concept-quest-teacher-a11y-css')) return;
@@ -31,7 +42,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     const fullKey = `concept_quest.${key}`;
     const translated = typeof t === 'function' ? t(fullKey, params) : '';
     if (typeof translated === 'string' && translated && translated !== fullKey) return translated;
-    return Object.keys(params).reduce((text, name) => text.replace(`{${name}}`, params[name]), fallback);
+    return Object.keys(params).reduce((text, name) => String(text).split(`{${name}}`).join(String(params[name] == null ? '' : params[name])), String(fallback == null ? '' : fallback));
   };
   const gameLabel = (entry, type) => {
     if (!entry) return '';
@@ -77,9 +88,32 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     return undefined;
   }, [canUseHostDoc, appId, activeSessionCode, rawQuest?.sessionId]);
   const rawLooksStripped = !!(rawQuest && Array.isArray(rawQuest.rooms) && rawQuest.rooms.some(r => r && (r.kind === 'battle' || r.kind === 'puzzle' || r.kind === 'boss') && (!Array.isArray(r.challenges) || !r.challenge || r.challenge.correctIndex === undefined)));
+  const hostAhead = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) > (rawQuest.gmRevision || 0));
   const hostReady = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) === (rawQuest.gmRevision || 0));
   const waitingForHost = !!(canUseHostDoc && rawLooksStripped && !hostReady);
-  const quest = hostReady ? hostQuest : rawQuest;
+  const optimisticQuestRef = React.useRef({ scope: '', quest: null });
+  const baseQuest = hostReady ? hostQuest : rawQuest;
+  const optScope = activeSessionCode + ':' + (baseQuest?.sessionId || '');
+  const quest = (baseQuest && optimisticQuestRef.current.scope === optScope && optimisticQuestRef.current.quest && (optimisticQuestRef.current.quest.gmRevision || 0) > (baseQuest.gmRevision || 0))
+    ? optimisticQuestRef.current.quest
+    : baseQuest;
+  const reconciledRevRef = React.useRef('');
+  React.useEffect(() => {
+    if (!hostAhead || !engine || typeof engine.publicQuestState !== 'function' || !db || !activeSessionCode || !appId) return undefined;
+    const revKey = activeSessionCode + ':' + hostQuest.sessionId + ':' + (hostQuest.gmRevision || 0);
+    if (reconciledRevRef.current === revKey) return undefined;
+    reconciledRevRef.current = revKey;
+    let alive = true;
+    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
+    Promise.resolve(updateDoc(ref, {
+      'escapeRoomState.conceptQuest': engine.publicQuestState(hostQuest),
+      'escapeRoomState.teamProgress.All.isEscaped': hostQuest.phase === 'complete',
+    })).catch(err => {
+      warnLog('Concept Quest host revision reconciliation failed:', err);
+      if (alive) reconciledRevRef.current = '';
+    });
+    return () => { alive = false; };
+  }, [hostAhead, hostQuest, engine, db, appId, activeSessionCode]);
   const progress = escapeState?.teamProgress?.All || {};
   const votes = engine?.currentVotes?.(quest, progress.questVotes, progress.questVoteTurns) || {};
   const turnKey = engine?.getTurnKey?.(quest) || quest?.turnKey || String(quest?.turn || 0);
@@ -217,7 +251,15 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     if (waitingForHost || syncRef.current) return false;
     const requestScope = latestScopeRef.current;
     const nextKey = engine.getTurnKey(nextQuest);
-    const stampedQuest = { ...nextQuest, turnKey: nextKey, gmRevision: (quest.gmRevision || 0) + 1 };
+    const livePartyRoster = Object.entries(sessionData?.roster || {})
+      .filter(([uid, entry]) => uid && entry)
+      .map(([uid, entry]) => ({ uid: String(uid), name: String(entry.displayName || entry.name || entry.nickname || 'Classmate').slice(0, 60) }));
+    const stampedQuest = {
+      ...nextQuest,
+      ...(livePartyRoster.length ? { partyRoster: livePartyRoster } : {}),
+      turnKey: nextKey,
+      gmRevision: (quest.gmRevision || 0) + 1,
+    };
     let publishedQuest = stampedQuest;
     const buildUpdates = candidate => {
       const updates = { 'escapeRoomState.conceptQuest': candidate, 'escapeRoomState.teamProgress.All.isEscaped': nextQuest.phase === 'complete' };
@@ -262,6 +304,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       try {
         await updateDoc(sessionRef(), updates);
         savedWriteRef.current = signature;
+        optimisticQuestRef.current = { scope: activeSessionCode + ':' + stampedQuest.sessionId, quest: stampedQuest };
         if (hostWritten && mountedRef.current) { setHostQuest(stampedQuest); setHostStatus('ready'); }
         return true;
       } catch (error) {
@@ -327,10 +370,22 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     if (gmType === 'item') {
       base.item = { name: tr('draft_title_item', 'Concept Relic'), emoji: '🎁', description, effect: { type: gmItemEffect, amount: 2 } };
     }
-    if (gmType === 'challenge') base.challenge = currentRoom?.challenge;
+    const starterChallenge = (currentRoom?.challenge && Array.isArray(currentRoom.challenge.options) && currentRoom.challenge.options.length >= 2 && Number.isInteger(currentRoom.challenge.correctIndex))
+      ? currentRoom.challenge
+      : {
+        prompt: description,
+        options: [
+          tr('draft_option_placeholder_a', 'Choice A (edit before publishing)'),
+          tr('draft_option_placeholder_b', 'Choice B (edit before publishing)'),
+          tr('draft_option_placeholder_c', 'Choice C (edit before publishing)'),
+        ],
+        correctIndex: 0,
+        explanation: '',
+      };
+    if (gmType === 'challenge') base.challenge = starterChallenge;
     if (gmType === 'enemy') {
       base.enemy = { name: tr('teacher_created_enemy', 'Teacher-Created Misconception'), emoji: '👾', hp: 8, attack: 2 };
-      base.challenge = currentRoom?.challenge;
+      base.challenge = starterChallenge;
     }
     try { setGmDraft(engine.normalizeGmDraft(base, quest.localizedStrings)); } catch (error) { setSyncError(error.message); }
   };
@@ -359,7 +414,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         setSyncError(tr('draft_context_changed', 'The room changed while drafting. Create a draft for the current encounter.'));
         return;
       }
-      const jsonText = String(response || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+      const jsonText = _cqExtractJsonObject(response);
       setDraftScope(requestedScope);
       setGmDraft(engine.normalizeGmDraft(JSON.parse(jsonText), quest.localizedStrings));
     } catch (error) {
@@ -428,6 +483,16 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   const enemyHpPct = enemy && enemy.maxHp > 0 ? Math.min(100, Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100))) : 0;
   const phaseSubmissions = quest.phase === 'battle' ? actionTotal : (quest.phase === 'explore' ? voteTotal : 0);
   const allSubmitted = participantCount > 0 && (quest.phase === 'battle' || quest.phase === 'explore') && phaseSubmissions >= participantCount;
+  const actionValues = Object.values(actions);
+  const queuedOptionCounts = (currentRoom?.challenge?.options || []).map((_, idx) => actionValues.filter(a => Number(a?.answerIndex) === idx).length);
+  const uniqueAbilityCount = new Set(actionValues.map(a => a?.abilityId).filter(Boolean)).size;
+  const clearedSet = new Set(quest.cleared || []);
+  const visitedSet = new Set(quest.visited || []);
+  const lastRoundExplanation = _cqCleanText(quest.lastRound?.explanation);
+  const activeEventDesc = _cqCleanText(quest.activeEvent?.description);
+  const teacherKeyIndex = Number.isInteger(currentRoom?.challenge?.correctIndex) ? currentRoom.challenge.correctIndex : null;
+  const teacherKeyOption = teacherKeyIndex != null ? currentRoom?.challenge?.options?.[teacherKeyIndex] : null;
+  const teacherKeyExplanation = _cqCleanText(currentRoom?.challenge?.explanation);
   const liveStatusText = escapeState.isPaused
     ? tr('paused_badge', 'Paused')
     : (quest.phase === 'battle' || quest.phase === 'explore') && participantCount > 0
@@ -445,7 +510,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-black text-indigo-950">{tr('teacher_heading', '🗺️ Concept Quest · Teacher co-GM')}</h3>
             {liveStatusText && (
-              <span data-testid="cq-live-status" className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${escapeState.isPaused ? 'border-amber-400 bg-amber-100 text-amber-950' : allSubmitted ? 'border-emerald-300 bg-emerald-100 text-emerald-900' : 'border-indigo-200 bg-white text-indigo-900'}`}>
+              <span data-testid="cq-live-status" role="status" aria-live="polite" className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${escapeState.isPaused ? 'border-amber-400 bg-amber-100 text-amber-950' : allSubmitted ? 'border-emerald-300 bg-emerald-100 text-emerald-900' : 'border-indigo-200 bg-white text-indigo-900'}`}>
                 {liveStatusText}
               </span>
             )}
@@ -460,7 +525,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
 
       {debrief.coverage && <p data-concept-quest-coverage role="status" className="mt-3 rounded-lg bg-indigo-100 p-2 text-sm text-indigo-950">{tr('assessment_coverage', '{attempted} of {total} supported assessment items explored.', debrief.coverage)}{!debrief.coverage.complete && ' ' + tr('assessment_coverage_help', 'The final barrier stays open until every supported item has been explored.')}</p>}
       {quest.excludedQuestions > 0 && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{tr('excluded_questions_review', '{count} source question(s) were skipped because their format or answer key needs teacher review.', { count: quest.excludedQuestions })}</p>}
-      {waitingForHost && <p role={hostStatus === 'error' || hostStatus === 'missing' ? 'alert' : 'status'} className="mt-3 rounded-lg bg-amber-100 p-2 text-sm text-amber-950">{hostStatus === 'error' || hostStatus === 'missing' ? tr('host_state_unavailable', 'Teacher answer keys could not be loaded yet. Wait for sync or reload before resolving turns.') : tr('host_state_loading', 'Loading teacher answer keys…')}</p>}
+      {waitingForHost && <p role={hostStatus === 'error' || hostStatus === 'missing' ? 'alert' : 'status'} className="mt-3 rounded-lg bg-amber-100 p-2 text-sm text-amber-950">{hostAhead ? tr('host_state_reconciling', 'Syncing latest teacher state to the class…') : hostStatus === 'error' || hostStatus === 'missing' ? tr('host_state_unavailable', 'Teacher answer keys could not be loaded yet. Wait for sync or reload before resolving turns.') : tr('host_state_loading', 'Loading teacher answer keys…')}</p>}
       <fieldset disabled={syncing || busy || waitingForHost} className="min-w-0">
       <legend className="sr-only">{tr('teacher_heading', 'Concept Quest teacher controls')}</legend>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -492,14 +557,29 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
             {roleCounts.map(role => <span key={role.id} className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700">{role.emoji} {gameLabel(role, 'role')}: <strong>{role.count}</strong></span>)}
           </div>
           {quest.lastRound && (
-            <div className="mt-3 rounded-lg border border-cyan-200 bg-cyan-50 p-2 text-xs text-cyan-950">
+            <div data-cq-last-round className="mt-3 rounded-lg border border-cyan-200 bg-cyan-50 p-2.5 text-xs text-cyan-950">
               {quest.lastRound.prompt && <p className="mb-1 font-bold">{md.inline(quest.lastRound.prompt)}</p>}
-              <strong>{tr('last_round', 'Last round:')}</strong>{' '}
-              {tr('round_damage_summary', '{correct}/{total} correct · {damage} damage', { correct: quest.lastRound.correct, total: quest.lastRound.total, damage: quest.lastRound.damage })}
-              {quest.lastRound.combo ? ` · ${tr('concept_combo', 'Concept Combo!')}` : ''}
-              {quest.lastRound.synergyCount ? ` · ${tr('role_synergies_count', '{count} role synergies', { count: quest.lastRound.synergyCount })}` : ''}
-              {quest.lastRound.assistedCount ? ` · ${tr('peer_assists_count', '{count} peer assists', { count: quest.lastRound.assistedCount })}` : ''}
-              {quest.lastRound.encounterRule && <p className="mt-1">{md.inline(quest.lastRound.encounterRule)}</p>}
+              <p>
+                <strong>{tr('last_round', 'Last round:')}</strong>{' '}
+                {tr('round_damage_summary', '{correct}/{total} correct · {damage} damage', { correct: quest.lastRound.correct, total: quest.lastRound.total, damage: quest.lastRound.damage })}
+                {quest.lastRound.combo ? ` · ${tr('concept_combo', 'Concept Combo!')}` : ''}
+                {quest.lastRound.synergyCount ? ` · ${tr('role_synergies_count', '{count} role synergies', { count: quest.lastRound.synergyCount })}` : ''}
+                {quest.lastRound.assistedCount ? ` · ${tr('peer_assists_count', '{count} peer assists', { count: quest.lastRound.assistedCount })}` : ''}
+              </p>
+              {quest.lastRound.correctAnswer && <p className="mt-1 font-semibold text-emerald-900">{tr('correct_answer_label', 'Correct answer: {answer}', { answer: quest.lastRound.correctAnswer })}</p>}
+              {lastRoundExplanation && <p className="mt-1 text-cyan-900">{md.inline(lastRoundExplanation)}</p>}
+              {Array.isArray(quest.lastRound.optionCounts) && quest.lastRound.optionCounts.some(c => c > 0) && (
+                <p data-cq-round-option-counts className="mt-1 text-cyan-900">
+                  <strong>{tr('choice_distribution', 'Class choices:')}</strong>{' '}
+                  {quest.lastRound.optionCounts.map((count, idx) => `${String.fromCharCode(65 + idx)}: ${count}${quest.lastRound.correctIndex === idx ? ' ✓' : ''}`).join(' · ')}
+                </p>
+              )}
+              {quest.lastRound.assists && (quest.lastRound.assists.clarify || quest.lastRound.assists.guard || quest.lastRound.assists.encourage) ? (
+                <p className="mt-1 text-sky-900">
+                  {tr('assist_breakdown', 'Peer support: {clarify} Clarify · {guard} Guard · {encourage} Encourage', { clarify: quest.lastRound.assists.clarify || 0, guard: quest.lastRound.assists.guard || 0, encourage: quest.lastRound.assists.encourage || 0 })}
+                </p>
+              ) : null}
+              {quest.lastRound.encounterRule && <p className="mt-1 font-semibold">{md.inline(quest.lastRound.encounterRule)}</p>}
             </div>
           )}
           <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2">
@@ -518,7 +598,10 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
               <p className="text-xs text-slate-600">{tr('select_connected_room', 'Select a connected room or honor the leading vote.')}</p>
               {voteCounts.map(({ room, count }) => {
                 const isLeading = maxVoteCount > 0 && count === maxVoteCount && canTravelTo(room);
-                return <button key={room.id} type="button" disabled={busy || escapeState.isPaused || !canTravelTo(room)} onClick={() => resolveTravel(room.id)} className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-60 ${isLeading ? 'border-indigo-500 bg-indigo-50 text-indigo-950 hover:bg-indigo-100' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50'}`}><span>{canTravelTo(room) ? room.emoji : '🔒'} {room.name}{!canTravelTo(room) && <span className="block text-xs font-normal">{tr('travel_gate_locked', 'The Mastery Gate needs {count} more concept sigil(s).', { count: neededSigils - (quest.sigils || []).length })}</span>}</span><span className="inline-flex items-center gap-1.5 shrink-0">{isLeading && <span data-testid="cq-leading-vote" className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-bold text-white">{tr('leading_vote', 'Leading')}</span>}<span>{tr(count === 1 ? 'vote_count_one' : 'vote_count_many', count === 1 ? '{count} vote' : '{count} votes', { count })}</span></span></button>;
+                const isCleared = clearedSet.has(room.id);
+                const isVisited = visitedSet.has(room.id);
+                const kindLabel = tr(`room_kind_${room.kind}`, room.kind === 'boss' ? 'Final Boss' : room.kind === 'puzzle' ? 'Puzzle' : room.kind === 'treasure' ? 'Treasure' : room.kind === 'start' ? 'Start' : 'Battle');
+                return <button key={room.id} type="button" disabled={busy || escapeState.isPaused || !canTravelTo(room)} onClick={() => resolveTravel(room.id)} className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-60 ${isLeading ? 'border-indigo-500 bg-indigo-50 text-indigo-950 hover:bg-indigo-100' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50'}`}><span>{canTravelTo(room) ? room.emoji : '🔒'} {room.name} <span className="ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">{kindLabel}</span>{isCleared ? <span className="ml-1 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-900">{tr('cleared_tag', 'Cleared ✓')}</span> : isVisited ? <span className="ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">{tr('visited_tag', 'Visited')}</span> : null}{!canTravelTo(room) && <span className="block text-xs font-normal">{tr('travel_gate_locked', 'The Mastery Gate needs {count} more concept sigil(s).', { count: neededSigils - (quest.sigils || []).length })}</span>}</span><span className="inline-flex items-center gap-1.5 shrink-0">{isLeading && <span data-testid="cq-leading-vote" className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-bold text-white">{tr('leading_vote', 'Leading')}</span>}<span>{tr(count === 1 ? 'vote_count_one' : 'vote_count_many', count === 1 ? '{count} vote' : '{count} votes', { count })}</span></span></button>;
               })}
             </div>
           )}
@@ -530,20 +613,50 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
                   <span className="block h-full rounded-full bg-fuchsia-700 transition-all motion-reduce:transition-none" style={{ width: `${enemyHpPct}%` }} />
                 </div>
               )}
-              <p className="mt-1.5 text-sm text-slate-700">{md.inline(currentRoom?.challenge?.prompt)}</p>
-              {currentRoom?.kind === 'puzzle' && <p className="mt-1 text-xs font-bold text-cyan-800">{tr('reasoning_lock_teacher', 'Reasoning Lock: two-thirds accuracy unlocks bonus damage.')}</p>}
-              {currentRoom?.kind === 'boss' && <p className="mt-1 text-xs font-bold text-amber-800">{tr('mastery_barrier_teacher', 'Mastery Barrier: 60% accuracy breaks the shield.')}</p>}
-              <p className="mt-1 text-xs text-slate-600">{tr('planned_assists', '{count} planned peer assist(s)', { count: Object.values(actions).filter(action => action?.supportTargetUid).length })}</p>
+              <p className="mt-1.5 text-sm font-semibold text-slate-800">{md.inline(currentRoom?.challenge?.prompt)}</p>
+              {Array.isArray(currentRoom?.challenge?.options) && currentRoom.challenge.options.length > 0 && (
+                <ul data-cq-live-choices className="mt-2 space-y-1 text-xs">
+                  {currentRoom.challenge.options.map((opt, idx) => {
+                    const count = queuedOptionCounts[idx] || 0;
+                    const pct = actionTotal > 0 ? Math.round((count / actionTotal) * 100) : 0;
+                    return (
+                      <li key={idx} className="rounded-md border border-fuchsia-200/80 bg-white px-2 py-1.5 text-slate-800">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="min-w-0 flex-1 break-words"><strong className="mr-1">{String.fromCharCode(65 + idx)}.</strong>{md.inline(opt)}</span>
+                          <span className="shrink-0 font-bold text-fuchsia-900">{count}</span>
+                        </div>
+                        {actionTotal > 0 && <div aria-hidden="true" className="mt-1 h-1 w-full overflow-hidden rounded-full bg-fuchsia-100"><span className="block h-full rounded-full bg-fuchsia-600 transition-all motion-reduce:transition-none" style={{ width: `${pct}%` }} /></div>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {teacherKeyOption != null && (
+                <details data-cq-teacher-key className="mt-2 rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-800">
+                  <summary className="flex min-h-9 cursor-pointer items-center font-bold text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('teacher_answer_key_toggle', 'Show teacher answer key (projector-safe)')}</summary>
+                  <p className="mt-1.5 font-bold text-emerald-900">{String.fromCharCode(65 + teacherKeyIndex)}. {md.inline(teacherKeyOption)}</p>
+                  {teacherKeyExplanation && <p className="mt-1 text-slate-700">{md.inline(teacherKeyExplanation)}</p>}
+                </details>
+              )}
+              {currentRoom?.kind === 'puzzle' && <p className="mt-1.5 text-xs font-bold text-cyan-800">{tr('reasoning_lock_teacher', 'Reasoning Lock: two-thirds accuracy unlocks bonus damage.')}</p>}
+              {currentRoom?.kind === 'boss' && <p className="mt-1.5 text-xs font-bold text-amber-800">{tr('mastery_barrier_teacher', 'Mastery Barrier: 60% accuracy breaks the shield.')}</p>}
+              <p className="mt-1.5 text-xs text-slate-700">
+                {tr('queued_abilities_combo', '{count}/3 distinct abilities queued', { count: Math.min(3, uniqueAbilityCount) })}
+                {uniqueAbilityCount >= 3 ? ` · ⚡ ${tr('concept_combo_ready', 'Concept Combo ready!')}` : ''}
+                {' · '}
+                {tr('planned_assists', '{count} planned peer assist(s)', { count: actionValues.filter(action => action?.supportTargetUid).length })}
+              </p>
               <button type="button" disabled={busy || escapeState.isPaused || !actionTotal} onClick={resolveRound} className="mt-3 min-h-11 w-full rounded-lg bg-fuchsia-700 px-3 font-bold text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50">{tr(actionTotal === 1 ? 'resolve_action_one' : 'resolve_actions_many', actionTotal === 1 ? 'Resolve {count} action' : 'Resolve {count} actions', { count: actionTotal })}</button>
             </div>
           )}
-          {(quest.phase === 'complete' || quest.phase === 'defeat') && <p className="mt-3 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{tr('story_reached', 'The story reached {phase}. You can still publish an epilogue, support item, or new encounter.', { phase: phaseLabel })}</p>}
+          {quest.phase === 'complete' && <p className="mt-3 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{tr('story_reached', 'The story reached {phase}. You can still publish an epilogue, support item, or new encounter.', { phase: phaseLabel })}</p>}
+          {quest.phase === 'defeat' && <p data-cq-defeat-guidance className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">{tr('defeat_rally_guidance', 'The party reached 0 HP and needs a regroup. Use Rally +3 HP (or a heal item) to revive the party, then publish a support item or new challenge.')}</p>}
         </section>
 
         <section className="rounded-xl border border-purple-200 bg-white p-3" aria-labelledby="cq-gm-heading">
           <h4 id="cq-gm-heading" className="font-black text-slate-900">{tr('co_gm_workshop', 'Co-GM workshop')}</h4>
           <p className="text-xs text-slate-600">{tr('ai_draft_notice', 'AI only drafts. You preview, edit, and publish every change.')}</p>
-          {quest.activeEvent && <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs"><strong>{md.inline(quest.activeEvent.title)}</strong><p>{md.inline(quest.activeEvent.description)}</p><button type="button" onClick={dismissGmEvent} className="mt-2 min-h-11 rounded-lg border border-amber-300 bg-white px-3 font-bold text-amber-900">{tr('dismiss_announcement', 'Dismiss announcement')}</button></div>}
+          {quest.activeEvent && <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs"><strong>{md.inline(quest.activeEvent.title)}</strong><p>{md.inline(activeEventDesc)}</p><button type="button" onClick={dismissGmEvent} className="mt-2 min-h-11 rounded-lg border border-amber-300 bg-white px-3 font-bold text-amber-900">{tr('dismiss_announcement', 'Dismiss announcement')}</button></div>}
           <div className="mt-2 flex justify-end"><button type="button" disabled={!quest.gmUndo} onClick={undoLastGmChange} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 disabled:opacity-40">{tr('undo_gm_change', 'Undo GM change')}{(quest.gmHistory || []).length > 1 ? ` ${tr('available_count', '({count} available)', { count: quest.gmHistory.length })}` : ''}</button></div>
           <p className="mt-1 text-xs text-slate-600">{tr('undo_boundary', 'Undo is available until the next resolved student turn or room change.')}</p>
           <label className="mt-3 block text-xs font-bold text-slate-700">{tr('type', 'Type')}<select value={gmType} onChange={event => setGmType(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 p-2"><option value="narrative">{tr('story_event', 'Story event')}</option><option value="challenge">{tr('challenge', 'Challenge')}</option><option value="item">{tr('item', 'Item')}</option><option value="enemy">{tr('enemy', 'Enemy')}</option></select></label>
@@ -554,7 +667,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
           {gmDraft.challenge && <fieldset className="mt-3 min-w-0 space-y-2 rounded-lg border border-amber-300 p-3"><legend className="px-1 font-bold">{tr('challenge', 'Challenge')}</legend>
             <label className="block text-xs font-bold">{tr('question', 'Question')}<textarea value={gmDraft.challenge.prompt} onChange={event => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, prompt: event.target.value } })} className="mt-1 w-full rounded border border-amber-300 p-2" rows={3}/></label>
             <p className="text-xs text-slate-700">{tr('draft_answer_help', 'Edit the choices and select the correct answer before publishing.')}</p>
-            {(gmDraft.challenge.options || []).map((option, index) => <div key={index} className="flex items-center gap-2 text-sm"><input type="radio" name="cq-draft-answer" aria-label={tr('draft_correct_choice', 'Correct answer: choice {number}', { number: index + 1 })} checked={gmDraft.challenge.correctIndex === index} onChange={() => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, correctIndex: index } })}/><input aria-label={tr('draft_choice', 'Choice {number}', { number: index + 1 })} value={option} onChange={event => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, options: gmDraft.challenge.options.map((value, i) => i === index ? event.target.value : value) } })} className="min-h-11 min-w-0 flex-1 rounded border border-amber-300 p-2"/></div>)}
+            {(gmDraft.challenge.options || []).map((option, index) => <div key={index} className="flex min-h-11 items-center gap-2 text-sm"><span className="inline-flex h-11 w-11 shrink-0 items-center justify-center"><input type="radio" name="cq-draft-answer" aria-label={tr('draft_correct_choice', 'Correct answer: choice {number}', { number: index + 1 })} checked={gmDraft.challenge.correctIndex === index} onChange={() => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, correctIndex: index } })} className="h-5 w-5 cursor-pointer accent-indigo-700"/></span><input aria-label={tr('draft_choice', 'Choice {number}', { number: index + 1 })} value={option} onChange={event => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, options: gmDraft.challenge.options.map((value, i) => i === index ? event.target.value : value) } })} className="min-h-11 min-w-0 flex-1 rounded border border-amber-300 p-2"/></div>)}
             <label className="block text-xs font-bold">{tr('explanation', 'Explanation')}<textarea value={gmDraft.challenge.explanation} onChange={event => setGmDraft({ ...gmDraft, challenge: { ...gmDraft.challenge, explanation: event.target.value } })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2"/></label>
           </fieldset>}
           {gmDraft.enemy && <div className="mt-3 grid grid-cols-2 gap-2"><label className="col-span-2 text-xs font-bold">{tr('enemy_name', 'Enemy name')}<input value={gmDraft.enemy.name} onChange={event => setGmDraft({ ...gmDraft, enemy: { ...gmDraft.enemy, name: event.target.value } })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2"/></label><label className="text-xs font-bold">{tr('enemy_hp', 'Enemy HP')}<input type="number" min="4" max="16" value={gmDraft.enemy.hp} onChange={event => { const raw = Number(event.target.value); const hp = Number.isFinite(raw) && event.target.value !== '' ? Math.max(4, Math.min(16, Math.round(raw))) : 4; setGmDraft({ ...gmDraft, enemy: { ...gmDraft.enemy, hp, maxHp: hp } }); }} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2"/></label><label className="text-xs font-bold">{tr('enemy_attack', 'Enemy attack')}<input type="number" min="1" max="3" value={gmDraft.enemy.attack} onChange={event => { const raw = Number(event.target.value); const attack = Number.isFinite(raw) && event.target.value !== '' ? Math.max(1, Math.min(3, Math.round(raw))) : 1; setGmDraft({ ...gmDraft, enemy: { ...gmDraft.enemy, attack } }); }} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2"/></label></div>}
@@ -569,7 +682,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       <div role="group" className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs sm:grid-cols-6" aria-label={tr('campaign_summary_aria', 'Campaign evidence summary')}>
         <span><strong className="block text-lg text-emerald-800">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span><strong className="block text-lg text-emerald-800">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span><strong className="block text-lg text-emerald-800">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span><strong className="block text-lg text-emerald-800">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span><strong className="block text-lg text-emerald-800">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span><strong className="block text-lg text-emerald-800">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span>
       </div>
-      {debrief.conceptBreakdown.length > 0 && <details className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50 p-3"><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold text-cyan-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('mastery_evidence', 'Concept mastery evidence')}</summary>{debrief.needsReview ? <p className="mt-2 text-sm text-amber-900">{tr('suggested_review', 'Suggested review: {concept} ({accuracy}% across {rounds} rounds)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy, rounds: debrief.needsReview.rounds })}</p> : <p className="mt-2 text-sm text-emerald-800">{tr('all_above_70', 'Every measured concept is currently at or above 70%.')}</p>}<ul className="mt-2 grid gap-2 text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="rounded-lg bg-white p-2"><strong>{entry.concept}</strong><span className="float-right">{entry.accuracy}%</span><span className="mt-1 block text-slate-600">{tr('checks_rounds', '{correct}/{total} checks · {rounds} rounds', { correct: entry.correct, total: entry.total, rounds: entry.rounds })}</span></li>)}</ul></details>}
+      {debrief.conceptBreakdown.length > 0 && <details key={quest.phase === 'complete' || quest.phase === 'defeat' ? 'cq-mastery-end' : 'cq-mastery-live'} open={quest.phase === 'complete' || quest.phase === 'defeat' ? true : undefined} className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50 p-3"><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold text-cyan-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('mastery_evidence', 'Concept mastery evidence')}</summary>{debrief.needsReview ? <p className="mt-2 text-sm text-amber-900">{tr('suggested_review', 'Suggested review: {concept} ({accuracy}% across {rounds} rounds)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy, rounds: debrief.needsReview.rounds })}</p> : <p className="mt-2 text-sm text-emerald-800">{tr('all_above_70', 'Every measured concept is currently at or above 70%.')}</p>}<ul className="mt-2 grid gap-2 text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="rounded-lg bg-white p-2"><strong>{entry.concept}</strong><span className="float-right">{entry.accuracy}%</span><span className="mt-1 block text-slate-600">{tr('checks_rounds', '{correct}/{total} checks · {rounds} rounds', { correct: entry.correct, total: entry.total, rounds: entry.rounds })}</span></li>)}</ul>{Array.isArray(debrief.missedQuestions) && debrief.missedQuestions.length > 0 && <div data-cq-missed-questions className="mt-3 border-t border-cyan-200 pt-2"><p className="text-xs font-bold text-amber-950">{tr('questions_to_reteach', 'Items below 70% to reteach ({count})', { count: debrief.missedQuestions.length })}</p><ul className="mt-1.5 space-y-1.5 text-xs">{debrief.missedQuestions.map((item, idx) => <li key={item.id || idx} className="rounded-lg bg-white p-2"><p className="font-bold text-slate-900">{md.inline(item.prompt)} <span className="font-normal text-amber-900">({item.accuracy}%)</span></p>{item.correctAnswer && <p className="mt-0.5 text-emerald-900"><strong>{tr('answer_prefix', 'Answer:')}</strong> {md.inline(item.correctAnswer)}</p>}{item.explanation && <p className="mt-0.5 text-slate-700">{md.inline(_cqCleanText(item.explanation))}</p>}</li>)}</ul></div>}</details>}
       <details className="mt-4 rounded-xl border border-slate-200 bg-white p-3"><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('quest_log_inventory', 'Quest log and shared inventory')}</summary><div className="mt-2 grid gap-3 md:grid-cols-2"><ol className="space-y-1 text-xs text-slate-600">{(quest.log || []).slice(-8).reverse().map(entry => <li key={entry.id}><strong>{tr('turn_label', 'Turn {turn}:', { turn: entry.turn })}</strong> {md.inline(entry.text)}</li>)}</ol><ul className="space-y-2 text-xs text-slate-600">{quest.inventory.length ? quest.inventory.map((item, index) => <li key={`${item.id}-${index}`} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2"><span>{item.emoji} <strong>{item.name}</strong> — {item.description}</span><button type="button" onClick={() => useSharedItem(index)} className="min-h-11 shrink-0 rounded-lg bg-indigo-700 px-3 font-bold text-white">{tr('use', 'Use')}</button></li>) : <li>{tr('no_items', 'No items yet.')}</li>}</ul></div></details>
       </fieldset>
       {endConfirm && <div className="fixed inset-0 z-[10000] grid place-items-center bg-black/60 p-4"><div ref={endDialogRef} data-concept-quest-teacher="true" tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="cq-end-title" aria-describedby="cq-end-description" className="allo-docsuite w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl" onKeyDown={handleEndDialogKeyDown}><h4 id="cq-end-title" className="text-lg font-black text-slate-950">{tr('end_quest', 'End quest')}</h4><p id="cq-end-description" className="mt-2 text-sm text-slate-700">{tr('end_quest_description', 'Close this quest for everyone? Keep playing to return to the current encounter.')}</p>{syncError && <p role="alert" className="mt-2 text-sm text-red-800">{syncError}</p>}<div className="mt-4 flex gap-2"><button type="button" disabled={syncing} onClick={() => setEndConfirm(false)} className="min-h-11 flex-1 rounded-lg bg-slate-200 px-3 font-bold text-slate-900 hover:bg-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{tr('keep_playing', 'Keep playing')}</button><button type="button" disabled={syncing} onClick={async () => { if (await sync({ 'escapeRoomState.isActive': false, 'escapeRoomState.isPaused': false, 'escapeRoomState.isGameOver': false }) && mountedRef.current) setEndConfirm(false); }} className="min-h-11 flex-1 rounded-lg bg-red-700 px-3 font-bold text-white hover:bg-red-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1">{tr('end_quest', 'End quest')}</button></div></div></div>}

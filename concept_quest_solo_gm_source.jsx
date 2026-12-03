@@ -34,7 +34,9 @@ const ConceptQuestSoloGMHelpers = (() => {
       if (!question || typeof question !== 'object') return '';
       if (Number.isInteger(index)) referenced.add(index);
       const concept = question.conceptLabel || question.concept || question.topic;
-      const explanation = resolved ? question.factCheck || question.explanation || question.feedback || question.rationale : '';
+      const disputed = !!window.AlloModules?.ConceptQuestSoloEngine?.isAnswerKeyDisputed?.(question);
+      const rawExp = resolved && !disputed ? (question.factCheck || question.explanation || question.feedback || question.rationale) : '';
+      const explanation = typeof rawExp === 'string' ? rawExp.replace(/^\s*\[\[KEY:[A-Z0-9_-]+\]\]\s*/i, '').replace(/^\s*\*\*\s*Verified\s+Correct\s+Answer\s*:\s*\*\*\s*[^\n]*\n*/i, '').trim() : '';
       return clean([concept, question.question || question.prompt, explanation].filter(value => typeof value === 'string').join('\n'), 3200);
     };
     // Keep the relevant late-bank question visible in bounded AI context without
@@ -117,23 +119,28 @@ const ConceptQuestSoloGMHelpers = (() => {
     const prose = [raw.narrative, raw.feedback, raw.character?.dialogue, raw.memory, ...raw.choices.flatMap(item => [item.label, item.prompt]), evidence].filter(Boolean).join(' ').normalize('NFC').toLocaleLowerCase();
     if (/<\/?(?:script|iframe|img|a|div|button)\b|javascript:/.test(prose)) throw new Error('invalid-response');
     if (/\b(?:you|your party|your character|the party)\s+(?:have\s+|has\s+)?(?:gain(?:ed)?|earn(?:ed)?|receiv(?:e|ed)|recover(?:ed)?|restor(?:e|ed)|lose|lost)\s+(?:\d+|an?|some|more)\s+(?:(?:extra|bonus|new)\s+)?(?:xp|experience|hp|health|shields?|sigils?|items?|coins?|gold|points|rewards?)\b/i.test(prose)) throw new Error('invented-effect');
-    if (!ctx.attempted && ctx.quest?.phase === 'battle') {
+    if (!ctx.attempted && ['battle', 'explore'].includes(ctx.quest?.phase)) {
       if (/correct (?:answer|option|choice)\s*(?:is|:)|choose (?:option|answer|choice)\s*[a-f0-9]\b/.test(prose)) throw new Error('answer-reveal');
+      const ch = ctx.room?.challenge || {};
+      const wrongPair = Array.isArray(ch.pairs) && Number.isInteger(ch.wrongPairIndex) ? ch.pairs[ch.wrongPairIndex] : null;
       const rawCandidates = [
-        ...(ctx.room?.challenge?.options || []),
-        ...(ctx.room?.challenge?.answerOptions || []),
-        ...(ctx.room?.challenge?.evidenceOptions || []),
-        ...(ctx.room?.challenge?.principleOptions || []),
-        ...(ctx.room?.challenge?.candidatePartners || []),
-        ...(Array.isArray(ctx.room?.challenge?.acceptableAlternatives) ? ctx.room.challenge.acceptableAlternatives : []),
-        ctx.room?.challenge?.expectedFill,
-        ctx.room?.challenge?.expectedAnswer,
-        ctx.room?.challenge?.correctAnswer,
-        ctx.room?.challenge?.correctEvidence,
-        ctx.room?.challenge?.orderingPrinciple,
-        ctx.room?.challenge?.correctPartnerForWrong,
-        ctx.room?.challenge?.correctValue != null ? String(ctx.room.challenge.correctValue) : null,
-        ctx.room?.challenge?.expectedNumber != null ? String(ctx.room.challenge.expectedNumber) : null,
+        ...(ch.options || []),
+        ...(ch.answerOptions || []),
+        ...(ch.evidenceOptions || []),
+        ...(ch.principleOptions || []),
+        ...(ch.candidatePartners || []),
+        ...(ch.items || []),
+        ...(Array.isArray(ch.acceptableAlternatives) ? ch.acceptableAlternatives : []),
+        wrongPair?.left,
+        wrongPair?.right,
+        ch.expectedFill,
+        ch.expectedAnswer,
+        ch.correctAnswer,
+        ch.correctEvidence,
+        ch.orderingPrinciple,
+        ch.correctPartnerForWrong,
+        ch.correctValue != null ? String(ch.correctValue) : null,
+        ch.expectedNumber != null ? String(ch.expectedNumber) : null,
       ];
       for (const option of rawCandidates) {
         const extracted = typeof option === 'string'
@@ -144,6 +151,22 @@ const ConceptQuestSoloGMHelpers = (() => {
         const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         if (new RegExp('(^|[^\\p{L}\\p{N}])' + escaped + '($|[^\\p{L}\\p{N}])', 'u').test(prose)) throw new Error('answer-reveal');
       }
+      const exactShortAnswers = [
+        Array.isArray(ch.options) && Number.isInteger(ch.correctIndex) ? ch.options[ch.correctIndex] : null,
+        ch.expectedFill,
+        ch.expectedAnswer,
+        ch.correctAnswer,
+        ch.correctValue != null ? String(ch.correctValue) : null,
+        ch.expectedNumber != null ? String(ch.expectedNumber) : null,
+      ].map(v => typeof v === 'string' ? v : (v && typeof v === 'object' ? (v.text || v.label || '') : ''))
+        .map(v => String(v || '').normalize('NFC').trim().toLocaleLowerCase())
+        .filter(v => v.length > 0 && v.length < 3);
+      for (const shortAns of exactShortAnswers) {
+        const escaped = shortAns.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp('(?:answer|value|result|choice|option|equals|pick|select|choose|is)\\s*[:=]?\\s*["\']?' + escaped + '["\']?(?:$|[^\\p{L}\\p{N}])|["\']' + escaped + '["\']', 'u').test(prose)) {
+          throw new Error('answer-reveal');
+        }
+      }
     }
     return { narrative: clean(raw.narrative, LIMITS.narrative), character: raw.character ? { name: clean(raw.character.name, 60), dialogue: clean(raw.character.dialogue, LIMITS.dialogue) } : null,
       feedback: clean(raw.feedback, LIMITS.feedback), evidence, choices: choices(raw.choices), memory: clean(raw.memory, LIMITS.memory) };
@@ -151,7 +174,8 @@ const ConceptQuestSoloGMHelpers = (() => {
   function fallback(ctx, previous, action, translate) {
     const tr = translate || ((_key, text) => text);
     const terminal = ['complete', 'defeat'].includes(ctx.quest?.phase);
-    const narrative = ctx.quest?.phase === 'complete' ? tr('solo_gm_fallback_complete', 'The final misconception has been defeated. Think back to the evidence and ideas that helped you reach this point.') : ctx.quest?.phase === 'defeat' ? tr('solo_gm_fallback_defeat', 'This is a moment to regroup. Review the last question and choose one idea to strengthen before your next adventure.') : ctx.quest?.phase === 'battle' ? tr('solo_gm_fallback_battle', 'A misconception stands in your path. Investigate the lesson evidence, prepare your explanation, and use the question controls when you are ready.') : tr('solo_gm_fallback_explore', 'Study the connected paths and decide what to investigate next. Use the lesson ideas to guide your journey.');
+    const conceptFocus = clean(ctx.room?.challenge?.concept || ctx.room?.concept || '', 80);
+    const narrative = ctx.quest?.phase === 'complete' ? tr('solo_gm_fallback_complete', 'The final misconception has been defeated. Think back to the evidence and ideas that helped you reach this point.') : ctx.quest?.phase === 'defeat' ? tr('solo_gm_fallback_defeat', 'This is a moment to regroup. Review the last question and choose one idea to strengthen before your next adventure.') : ctx.quest?.phase === 'battle' ? tr('solo_gm_fallback_battle', 'A misconception stands in your path. Investigate the lesson evidence, prepare your explanation, and use the question controls when you are ready.') + (conceptFocus ? ' Focus: ' + conceptFocus + '.' : '') : tr('solo_gm_fallback_explore', 'Study the connected paths and decide what to investigate next. Use the lesson ideas to guide your journey.');
     const feedback = action?.intent === 'explain' ? tr('solo_gm_fallback_explain', 'Check your explanation against the lesson. Identify one supporting detail, then explain how it supports your idea.') : action?.intent === 'talk' ? tr('solo_gm_fallback_talk', 'Your guide invites you to name the idea you want to understand. Ask what evidence could help you test it.') : action ? tr('solo_gm_fallback_investigate', 'Look for a detail in the lesson that connects to this location. Describe what you notice and why it might matter.') : '';
     return { narrative, character: { name: tr('solo_gm_guide_name', 'The Wayfinder'), dialogue: terminal ? tr('solo_gm_guide_reflect', 'Which lesson idea will you carry into your next adventure?') : tr('solo_gm_guide_question', 'What do you notice, and which lesson detail supports your thinking?') }, feedback, evidence: '',
       choices: [
@@ -164,8 +188,13 @@ const ConceptQuestSoloGMHelpers = (() => {
   function nextState(ctx, previous, response, action, origin) {
     const entries = [];
     if (action?.text) entries.push({ role: 'player', text: clean(action.text, LIMITS.input), intent: action.intent, turn: ctx.quest?.turn || 0 });
-    entries.push({ role: 'gm', text: clean([response.narrative, response.character?.dialogue, response.feedback].filter(Boolean).join('\n'), 900), intent: 'narrate', turn: ctx.quest?.turn || 0 });
-    return sanitizeState({ ...response, version: 1, scope: ctx.scope, sceneKey: ctx.sceneKey, origin, history: [...(previous?.history || []), ...entries].slice(-LIMITS.history) }, ctx.scope);
+    const gmText = clean([response.narrative, response.character?.dialogue, response.feedback].filter(Boolean).join('\n'), 900);
+    const prevHistory = Array.isArray(previous?.history) ? previous.history : [];
+    const lastEntry = prevHistory[prevHistory.length - 1];
+    if (action?.text || origin !== 'scripted' || !lastEntry || lastEntry.role !== 'gm' || lastEntry.text !== gmText) {
+      entries.push({ role: 'gm', text: gmText, intent: 'narrate', turn: ctx.quest?.turn || 0 });
+    }
+    return sanitizeState({ ...response, version: 1, scope: ctx.scope, sceneKey: ctx.sceneKey, origin, history: [...prevHistory, ...entries].slice(-LIMITS.history) }, ctx.scope);
   }
   return { LIMITS, context, questionView, sanitizeState, prompt, parseResponse, fallback, nextState };
 })();
@@ -174,10 +203,12 @@ function _cqGmAiUsable(fn) {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn);
   } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true));
+  const qr = typeof window !== 'undefined' ? window.__alloQrStudentMode : false;
+  const qrBlocked = qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi !== true);
+  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked));
 }
 
-function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t, gmState, onChange, enabled, onEnabledChange }) {
+function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t, gmState, onChange, enabled, onEnabledChange, paused = false, hidden = false }) {
   // Narration uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
   const helpers = ConceptQuestSoloGMHelpers;
@@ -204,7 +235,7 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
   const current = helpers.sanitizeState(gmState, ctx.scope);
   const hasProvider = _cqGmAiUsable(callGemini);
   const aiEnabled = enabled !== false && hasProvider;
-  const SetupNotice = typeof window !== 'undefined' && window.AlloModules?.AlloAiSetupNotice ? window.AlloModules.AlloAiSetupNotice : null;
+  const SetupNotice = typeof window !== 'undefined' ? (window.AlloModules?.AlloAiSetupNotice || window.AlloAiSetupNotice || null) : null;
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [intent, setIntent] = React.useState('investigate');
@@ -252,10 +283,11 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
   };
   React.useEffect(() => {
     invalidate(); setBusy(false); setFailed(false);
+    if (paused) return invalidate;
     const existing = helpers.sanitizeState(previousRef.current, ctx.scope);
     if (quest && (!existing || existing.sceneKey !== ctx.sceneKey || (aiEnabled && existing.origin !== 'ai'))) run(null);
     return invalidate;
-  }, [ctx.scope, ctx.sceneKey, callGemini, aiEnabled]);
+  }, [ctx.scope, ctx.sceneKey, callGemini, aiEnabled, paused]);
   React.useEffect(() => { setDraft(''); retryRef.current = null; }, [ctx.scope]);
   const shown = current && current.sceneKey === ctx.sceneKey ? current : helpers.fallback(ctx, current, null, tr);
   const send = action => { if (busy || !action?.text?.trim()) return; run({ intent: action.intent, text: action.text.trim().slice(0, helpers.LIMITS.input) }); setDraft(''); };
@@ -263,6 +295,7 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
   const transcript = history.slice(0, current?.sceneKey === ctx.sceneKey && history[history.length - 1]?.role === 'gm' ? -1 : undefined);
   const controls = 'min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
   if (!quest) return null;
+  if (hidden) return <div hidden aria-hidden="true" />;
   return <section data-concept-quest-solo-gm="true" aria-label={tr('solo_gm_title', 'Game master')} className="rounded-xl border-2 border-indigo-200 bg-white p-4 space-y-3">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-black text-indigo-950">{tr('solo_gm_title', 'Game master')}</h3><p className="mt-1 text-sm text-slate-600">{tr('solo_gm_intro', 'Investigate the scene, talk with your guide, or explain a lesson idea.')}</p></div><label className={`flex min-h-11 items-center gap-2 text-sm font-bold text-indigo-900 ${hasProvider ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}><input type="checkbox" checked={aiEnabled} disabled={!hasProvider} onChange={event => onEnabledChange?.(event.target.checked)} className="h-4 w-4 accent-indigo-700 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"/>{tr('solo_gm_ai_toggle', 'AI game master')}</label></div>
     {!hasProvider && <><p className="text-xs text-slate-600">{tr('solo_gm_no_provider', 'The adventure guide is available now. AI narration becomes available when your AI provider is connected.')}</p>{SetupNotice && !(typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) && <SetupNotice t={t} kind="text" />}</>}

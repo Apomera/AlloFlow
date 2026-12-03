@@ -109,121 +109,10 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Symbol Studio Quick Board starter packs (offline, editable button by button)
-  var QUICK_BOARDS = [
-    {
-      id: 'qb_token_economy',
-      quickBoard: true,
-      tokenBoard: true,
-      tokenTotal: 5,
-      tokenPrompt: 'I am working for...',
-      name: 'Token Economy ("I am working for...")',
-      audience: 'Quick Board · 5-Star Reinforcement',
-      gridLayout: '4x4',
-      summary: '5-token star reinforcement strip paired with 8 customizable reward choice tiles for positive behavior support.',
-      title: 'Token Economy — I Am Working For...',
-      lang: 'en',
-      defaultHomeLanguages: [],
-      folders: [
-        {
-          id: 'token_choices',
-          name: 'I Am Working For...',
-          kind: 'fringe',
-          tiles: [
-            { id: 'tk1', label: 'Take a break', speak: 'I am working for take a break', category: 'verb', symbol: '\u23F8' },
-            { id: 'tk2', label: 'Draw', speak: 'I am working for draw', category: 'verb', symbol: '\u270F' },
-            { id: 'tk3', label: 'Read a book', speak: 'I am working for read a book', category: 'noun', symbol: '\uD83D\uDCD6' },
-            { id: 'tk4', label: 'Play a game', speak: 'I am working for play a game', category: 'verb', symbol: '\uD83C\uDFB2' },
-            { id: 'tk5', label: 'Music time', speak: 'I am working for music time', category: 'noun', symbol: '\u266B' },
-            { id: 'tk6', label: 'Choose a seat', speak: 'I am working for choose a seat', category: 'verb', symbol: '\uD83E\uDE91' },
-            { id: 'tk7', label: 'Helper job', speak: 'I am working for helper job', category: 'noun', symbol: '\u2B50' },
-            { id: 'tk8', label: 'Free time', speak: 'I am working for free time', category: 'descriptor', symbol: '\u23F1' },
-          ],
-        },
-        {
-          id: 'token_stars',
-          name: '5-Token Star Strip',
-          kind: 'core',
-          tiles: [
-            { id: 'ts1', label: 'Star 1', speak: 'One star earned', category: 'descriptor', symbol: '\u2605' },
-            { id: 'ts2', label: 'Star 2', speak: 'Two stars earned', category: 'descriptor', symbol: '\u2605' },
-            { id: 'ts3', label: 'Star 3', speak: 'Three stars earned', category: 'descriptor', symbol: '\u2605' },
-            { id: 'ts4', label: 'Star 4', speak: 'Four stars earned', category: 'descriptor', symbol: '\u2605' },
-            { id: 'ts5', label: 'Star 5', speak: 'Five stars earned. Time for my choice!', category: 'descriptor', symbol: '\u2605' },
-            { id: 'ts6', label: 'I am working for', speak: 'I am working for', category: 'pronoun', symbol: '\u27A1' },
-            { id: 'ts7', label: 'Almost done', speak: 'I am almost done', category: 'descriptor', symbol: '\u2713' },
-            { id: 'ts8', label: 'Ready', speak: 'I am ready to work', category: 'social', symbol: '\uD83D\uDC4D' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'qb_sensory_needs',
-      quickBoard: true,
-      name: 'Sensory Needs',
-      audience: 'Quick Board · Desk Reference',
-      gridLayout: '5x4',
-      summary: '10 concrete sensory communication buttons (noise, light, break, fidget, movement, and water) for quick non-verbal advocacy.',
-      title: 'Sensory Needs Quick Board',
-      lang: 'en',
-      defaultHomeLanguages: [],
-      folders: [
-        {
-          id: 'sensory_needs',
-          name: 'Sensory Needs',
-          kind: 'fringe',
-          tiles: [
-            { id: 'qsn1', label: 'Too loud', speak: 'It is too loud', category: 'descriptor', symbol: '\uD83D\uDD07' },
-            { id: 'qsn2', label: 'Need headphones', speak: 'I need headphones', category: 'noun', symbol: '\uD83C\uDFA7' },
-            { id: 'qsn3', label: 'Too bright', speak: 'It is too bright', category: 'descriptor', symbol: '\u2600' },
-            { id: 'qsn4', label: 'Need a break', speak: 'I need a break', category: 'verb', symbol: '\u23F8' },
-            { id: 'qsn5', label: 'Fidget tool', speak: 'I need a fidget tool', category: 'noun', symbol: '\u25CE' },
-            { id: 'qsn6', label: 'Deep breath', speak: 'I need a deep breath', category: 'verb', symbol: '\u2248' },
-            { id: 'qsn7', label: 'Quiet spot', speak: 'I need a quiet spot', category: 'noun', symbol: '\u2302' },
-            { id: 'qsn8', label: 'Stand up', speak: 'I need to stand up', category: 'verb', symbol: '\u2191' },
-            { id: 'qsn9', label: 'Heavy work', speak: 'I need heavy work', category: 'verb', symbol: '\u270B' },
-            { id: 'qsn10', label: 'Water', speak: 'I need water', category: 'noun', symbol: '\uD83D\uDCA7' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'qb_communication_repair',
-      quickBoard: true,
-      name: 'Communication Repair',
-      audience: 'Quick Board · Self-Advocacy',
-      gridLayout: '4x4',
-      summary: '8 self-advocacy buttons to pause, request repetition, ask for extra processing time, or clarify meaning.',
-      title: 'Communication Repair Quick Board',
-      lang: 'en',
-      defaultHomeLanguages: [],
-      folders: [
-        {
-          id: 'comm_repair',
-          name: 'Communication Repair',
-          kind: 'core',
-          tiles: [
-            { id: 'qcr1', label: 'Say that again', speak: 'Please say that again', category: 'social', symbol: '\u21BA' },
-            { id: 'qcr2', label: 'Wait please', speak: 'Wait please', category: 'social', symbol: '\u23F3' },
-            { id: 'qcr3', label: 'I need more time', speak: 'I need more time', category: 'verb', symbol: '\u23F1' },
-            { id: 'qcr4', label: 'Show me', speak: 'Please show me', category: 'verb', symbol: '\uD83D\uDC40' },
-            { id: 'qcr5', label: 'Help me', speak: 'Please help me', category: 'verb', symbol: '\uD83E\uDD1D' },
-            { id: 'qcr6', label: 'Different word', speak: 'Let me try a different word', category: 'noun', symbol: '\u21C4' },
-            { id: 'qcr7', label: "I don't understand", speak: "I don't understand", category: 'question', symbol: '?' },
-            { id: 'qcr8', label: "That's not what I meant", speak: "That's not what I meant", category: 'social', symbol: '\u2717' },
-          ],
-        },
-      ],
-    },
-  ];
-
+  // Symbol Studio Quick Board starter packs live in packet_aac_builder.js (single source of truth).
   function allStarters() {
     var base = aac && typeof aac.starters === 'function' ? aac.starters() : [];
-    var qb = QUICK_BOARDS.map(function (s) {
-      return Object.assign({}, s, {
-        folders: aac && typeof aac.normalizeFolders === 'function' ? aac.normalizeFolders(s.folders) : s.folders,
-      });
-    });
+    var qb = aac && typeof aac.quickBoards === 'function' ? aac.quickBoards() : [];
     return base.concat(qb);
   }
 
@@ -395,7 +284,7 @@
     host.textContent = '';
     var codes = bilingual && Array.isArray(bilingual.SUPPORTED_LANGUAGES)
       ? bilingual.SUPPORTED_LANGUAGES
-      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh'];
+      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa'];
     var map = (bilingual && bilingual.LANGUAGES) || {};
     codes.forEach(function (code) {
       var info = map[code] || { code: code, name: code.toUpperCase(), nativeName: '' };
@@ -413,12 +302,14 @@
         }
         remember();
         updateSupportsNow();
+        if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', '', info.name + (info.nativeName ? ' (' + info.nativeName + ')' : '')));
       host.appendChild(lbl);
     });
     updateSupportsNow();
+    if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
   }
 
   function updateSupportsNow() {
@@ -546,9 +437,10 @@
     if ($('f-token-reward')) $('f-token-reward').value = state.tokenReward || '';
     updateTokenStripNow();
     if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
+    var ho = window.AlloPacketHandoff;
+    if ($('f-glossary') && ho && typeof ho.mountGlossaryEditor === 'function') ho.mountGlossaryEditor($('f-glossary'));
     if ($('f-station-mode')) $('f-station-mode').checked = !!state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey || '';
-    var ho = window.AlloPacketHandoff;
     if ($('f-qr-key') && ho && typeof ho.mountQrKeyHelper === 'function') ho.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto || qrCrypto });
     updateSupportsNow();
   }
@@ -1033,6 +925,33 @@
         }
       }
       if ($('save')) $('save').hidden = false;
+      var aacActionsRow = $('save') && $('save').parentNode;
+      if (aacActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        var aacPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(aacActionsRow, function () {
+          return builtResult && builtResult.html ? { name: builtResult.name || 'aac-board.html', bytes: builtResult.html } : null;
+        });
+        if (aacPlBtn) aacPlBtn.hidden = false;
+      }
+      if (aacActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
+        var aacBytes = builtResult && (builtResult.bytes || (builtResult.html
+          ? (typeof TextEncoder === 'function' ? new TextEncoder().encode(builtResult.html).length : builtResult.html.length)
+          : 0));
+        var aacTiles = builtResult && builtResult.stats ? builtResult.stats.tiles : 0;
+        var aacFolders = builtResult && builtResult.stats ? builtResult.stats.folders : 0;
+        var aacExtra = [];
+        if (aacTiles) aacExtra.push(aacTiles + (aacTiles === 1 ? ' button' : ' buttons'));
+        if (aacFolders > 1) aacExtra.push(aacFolders + ' folders');
+        if (state.gridLayout) aacExtra.push(state.gridLayout + ' grid');
+        aacExtra.push(state.defaultScanMode === 'two_switch' ? '2-switch scan' : 'Auto-scan');
+        window.AlloPacketHandoff.renderReadinessBar(aacActionsRow, {
+          bytes: aacBytes,
+          homeLanguages: state.homeLanguages,
+          stationMode: !!state.stationMode,
+          qrSealed: !!String(state.qrPublicKey || '').trim(),
+          nonScored: true,
+          extra: aacExtra.join(' \u00b7 '),
+        });
+      }
       if ($('print-board')) $('print-board').hidden = false;
       if ($('download-print-html')) $('download-print-html').hidden = false;
       if ($('download-docx')) $('download-docx').hidden = false;
@@ -1714,7 +1633,7 @@
   }
 
   window.AlloPacketAacMaker = {
-    QUICK_BOARDS: QUICK_BOARDS,
+    QUICK_BOARDS: aac && typeof aac.quickBoards === 'function' ? aac.quickBoards() : [],
     WS_PRINT_FONTS: WS_PRINT_FONTS,
     getPrintOpts: getPrintOpts,
     buildPrintableAacHtml: buildPrintableAacHtml,

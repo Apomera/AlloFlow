@@ -6283,6 +6283,15 @@ function projectStudentGuideData(data, mode) {
                   ${_acRubricHtml}
               </div>
           `;
+      } else if (item.type === 'adventure') {
+          const _advRubricApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AdventureRubric) || null;
+          if (_advRubricApi && typeof _advRubricApi.renderAdventurePortfolioHtml === 'function') {
+              return _advRubricApi.renderAdventurePortfolioHtml(item, { isTeacher: !!isTeacher });
+          }
+          const _advSnap = (item.data && item.data.snapshot) || item.data || {};
+          const _advHist = Array.isArray(_advSnap.history) ? _advSnap.history : [];
+          const _advTurns = _advHist.filter(e => e && e.type === 'choice');
+          return `<div class="alloflow-adventure-portfolio"><h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">${_escTxt(item.title || 'Interactive Adventure')}</h3><p style="font-size:12px;color:#475569;">Level ${_escTxt(_advSnap.level || 1)} · ${_advTurns.length} decisions recorded.</p>${_advTurns.map((e, i) => `<div style="margin:6px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"><strong>Turn ${i + 1}:</strong> ${_escTxt(e.text || '')}</div>`).join('')}</div>`;
       }
 
       if (item.type === 'word-sounds' || item.type === 'word_sounds') {
