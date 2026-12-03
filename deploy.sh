@@ -384,6 +384,7 @@ POST_MODULES=(
   immersive_reader_module.js
   lesson_teaching_script_module.js
   live_aac_module.js
+  live_share_module.js
   mailbox_script_source_module.js
   memory_aid_module.js
   persona_ui_module.js
@@ -403,6 +404,7 @@ POST_MODULES=(
   view_directions_result_module.js
   view_end_session_preview_module.js
   view_full_pack_run_module.js
+  view_lesson_map_module.js
   view_lesson_teaching_script_module.js
   view_live_session_dock_module.js
   view_pdf_audit_module.js
