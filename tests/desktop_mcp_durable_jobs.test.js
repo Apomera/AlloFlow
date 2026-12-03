@@ -367,7 +367,7 @@ describe('desktop MCP durable-job source contracts', () => {
   it('binds completion proofs to the source, compatibility digests, artifact hashes, and output root', () => {
     const validate = section('async function validateCompletionManifest(', 'async function findValidCompletionManifest(');
     expect(validate).toContain("hasExactKeys(manifest.source, ['path', 'sizeBytes', 'sha256'])");
-    expect(validate).toContain('path.resolve(manifest.source.path) !== filePath');
+    expect(validate).toContain('!sameResolvedPath(manifest.source.path, filePath)');
     expect(validate).toContain('manifest.source.sha256 !== compatibility.inputSha256');
     expect(validate).toContain('sourceBefore.size !== manifest.source.sizeBytes');
     expect(validate).toContain('const sourceSha256 = await sha256File(filePath)');
@@ -381,7 +381,7 @@ describe('desktop MCP durable-job source contracts', () => {
     expect(validate).toContain('const summary = JSON.parse(verifiedReportBytes.toString');
     expect(validate).toContain('stat.ctimeMs !== statAfter.ctimeMs');
     expect(source).toContain('completion_artifact_changed_while_manifest_was_written');
-    expect(validate).toContain("path.resolve(summary.files.completionManifest || '') !== path.resolve(manifestPath)");
+    expect(validate).toContain("!sameResolvedPath(summary.files.completionManifest || '', manifestPath)");
   });
 
   it('checks verified manifests and journals before consulting the Gemini key', () => {

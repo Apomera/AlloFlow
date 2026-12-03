@@ -14,16 +14,9 @@ const fixtureDriver = requireCjs(resolve('desktop/mcp/remediation_headless_drive
 const clients = [];
 const scratch = [];
 const serverLifecycles = [];
-const FIXTURE_LINES = [
-  'AlloFlow connector self test document.',
-  'Pending requests stop at the configured deadline.',
-  'A resumed run preserves every source sentence.',
-];
-const FIXTURE_TEXT = FIXTURE_LINES.join(' ');
 function buildTerminalFixturePdf() {
-  // Reuse the valid tagged fixture serializer with enough real text to avoid unrelated OCR.
-  const build = new Function('SELFTEST_MARKER', 'return (' + fixtureDriver._buildSelfTestPdf.toString() + ')();');
-  return build(FIXTURE_LINES.join(') Tj 0 -24 Td ('));
+  // Reuse the driver's native born-digital tagged fixture (>60 chars, avoids OCR).
+  return fixtureDriver._buildSelfTestPdf();
 }
 
 function startServer(stateDir) {
@@ -118,7 +111,7 @@ async function finish(client, runId, { allowModelReplies = true } = {}) {
     expect(allowModelReplies || view.pendingRequests.length === 0, 'verified completed work requested another model answer').toBe(true);
     for (const request of view.pendingRequests) {
       expect(request.promptNextOffset).toBeNull();
-      const reply = fixtureDriver._selfTestScriptedReply(request.prompt).replaceAll('AlloFlow connector self test document', FIXTURE_TEXT);
+      const reply = fixtureDriver._selfTestScriptedReply(request.prompt);
       await client.call('remediation_agent_respond', { run_id: runId, request_id: request.requestId, text: reply });
       answered++;
     }
