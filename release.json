@@ -1,6 +1,6 @@
 {
-  "version": "1.26",
-  "canvas_url": "https://share.gemini.google/ylTR5EEF9Mh0",
-  "released": "2026-12-01T06:50:21.148Z",
-  "notes": "Canvas build v1.26 (12-01): contracted UEB Grade 2 electronic braille works again, Send to Google Drive keeps table column widths, session/QR transport and mailbox poll updates, TTS pipeline resilience, glossary view updates"
+  "version": "1.27",
+  "canvas_url": "https://share.gemini.google/CcauJNxHfVmG",
+  "released": "2026-12-03T12:44:10.646Z",
+  "notes": "Canvas build v1.27 (12-03): one-click HTML lesson files (open in AlloFlow, Teacher Backup & Shareable Lesson scope, encrypted .enc.html, Load Project .html/.htm), Lesson Map full 22-activity purpose filter, React hook-order stability fix, Packets waves, Test Prep updates, and studio improvements"
 }
