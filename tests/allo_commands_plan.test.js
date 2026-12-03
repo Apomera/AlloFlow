@@ -756,7 +756,7 @@ describe('AlloBot hands-free agent button', () => {
     const ui = readFileSync('view_misc_modals_source.jsx', 'utf-8');
     expect(ui).toContain('data-help-key="chat_talk_pause"');
     expect(ui).toMatch(/\{alloVoiceActive && \(\s*<button[\s\S]{0,200}chat_talk_pause/);
-    expect(ui).toContain("t('chat_guide.resume', 'Resume')");
+    expect(ui).toMatch(/\btx?\('chat_guide\.resume',\s*'Resume'\)/);
     expect(ui).toContain('aria-pressed={voicePaused');
     // Turning Talk off entirely clears the paused badge.
     expect(ui).toContain('setVoicePaused(false);');

@@ -14,7 +14,7 @@ describe('AlloFlow focused workspace shell', () => {
     expect(app).toContain("window.matchMedia('(min-width: 1100px)')");
     expect(app).not.toContain('flex flex-col md:flex-row');
     expect(app).toContain("flexDirection: isWide ? 'row' : 'column'");
-    expect(app).toContain('{isWide && !isFullscreen && !isZenMode && (');
+    expect(app).toContain('{isWide && !isFullscreen && !isZenMode && !(isTeacherMode && lessonMapMode) && (');
   });
 
   it('offers a touch-sized Create, Preview, and History switch on narrow screens', () => {

@@ -46944,7 +46944,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
     addToast, adventureArtStyle, adventureChanceMode, adventureConsistentCharacters,
     adventureCustomArtStyle, adventureCustomInstructions, adventureDifficulty,
     adventureFreeResponseEnabled, adventureRigorConfig, setAdventureRigorConfig, adventureInputMode, adventureLanguageMode, adventureLanguagePreference, adventureState,
-    standardsContext: activeResolvedStandardsContext, standardsInput,
+    standardsContext: activeResolvedStandardsContext,
     adventureTypingPaceEnabled, adventureFluencyEnabled, setAdventureTypingPaceEnabled, setAdventureFluencyEnabled, adventureAutoRead, setAdventureAutoRead, stopPlayback,
     aiCapability, aiStandardQuery, anchorChartCustomInstructions, anchorChartType,
     appliedChallengeAgencyMode, appliedChallengeCustomInstructions, appliedChallengePlan, appliedChallengeFamily,

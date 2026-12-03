@@ -139,7 +139,10 @@ describe('command coverage drift guards', () => {
     expect(labelBlock).toBeTruthy();
     const contexts = [...new Set([...contextBlock[1].matchAll(/\[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])))];
     const missingFlags = contexts.filter((name) => !new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:').test(flagBlock[1]));
-    const missingLabels = contexts.filter((name) => !new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:').test(labelBlock[1]));
+    const missingLabels = contexts.filter((name) => {
+      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return !new RegExp('(?:\\b' + escaped + '\\s*:|\\bget\\s+' + escaped + '\\s*\\(\\))').test(labelBlock[1]);
+    });
     expect(missingFlags).toEqual([]);
     expect(missingLabels).toEqual([]);
   });

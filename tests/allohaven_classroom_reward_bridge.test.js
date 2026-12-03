@@ -155,7 +155,7 @@ describe('live-session reward transport source contract', () => {
 
   it('renders an accessible private recognition control in the live dock', () => {
     expect(liveDock).toContain("aria-label={t('allohaven.reason_aria') || 'AlloHaven recognition reason'}");
-    expect(liveDock).toContain("aria-label={'Recognize ' + (entry.name || 'student')");
+    expect(liveDock).toContain('aria-label={(_alloW2T("live_dock.ui.recognize", "Recognize") + " ") + (entry.name || _alloW2T("live_dock.ui.student_2", "student"))');
     expect(liveDock).toContain('Awards are private; no behavior notes are synced.');
   });
 
@@ -171,7 +171,7 @@ describe('live-session reward transport source contract', () => {
   it('offers private whole-class and populated-group actions without rankings', () => {
     expect(liveDock).toContain("handleRecognizeStudents(Object.keys(rosterEntries), 'students')");
     expect(liveDock).toContain("handleRecognizeStudents(groupUids, 'students in ' + groupLabel)");
-    expect(liveDock).toContain('Recognize all connected students with ');
+    expect(liveDock).toContain('_alloW2T("live_dock.ui.recognize_all_connected_students_with", "Recognize all connected students with")');
     expect(anti).not.toMatch(/haven(?:Reward)?Leaderboard|publicHavenBalance/i);
   });
 
