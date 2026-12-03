@@ -365,8 +365,8 @@
                             machine; Gemini-dependent operations run only under a key you configure.</p>
                         <code class="checksum">SHA-256 published in SHA256SUMS.txt on the release · provenance: gh attestation verify</code>
                         <a class="promo-button"
-                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.11.3/alloflow-remediation.mcpb">Download
-                            MCPB v0.11.3</a>
+                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.12.0/alloflow-remediation.mcpb">Download
+                            MCPB v0.12.0</a>
                     </article>
                 </div>
                 <p id="checksumCopyStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:0.9rem;font-weight:700;color:#0f766e;min-height:1.25em"></p>
@@ -374,18 +374,22 @@
                         target="_blank" rel="noopener noreferrer">View release notes and manifest on GitHub</a></p>
 
                 <aside id="mcp-status" class="release-note" aria-labelledby="mcp-status-heading">
-                    <h3 id="mcp-status-heading">Install the Claude Desktop connector</h3>
+                    <h3 id="mcp-status-heading">Install the local MCP connector</h3>
                     <p>The MCPB release is built and published by the repository's CI: it must pass parity and
                         artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM,
                         and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R
-                        Apomera/AlloFlow</code>). Install. Download the <code>.mcpb</code> above, open Claude Desktop
+                        Apomera/AlloFlow</code>). For Claude Desktop, download the <code>.mcpb</code> above, open
                         Settings → Extensions, install it, ask Claude to run <code>remediation_capabilities</code>,
-                        and run the one-time browser setup only if requested. The Gemini key is optional, the
-                        deterministic tools (PDF/UA validation, extraction, redaction, contrast repair, exports) work
-                        without it. The connector is also published on the official MCP Registry as
-                        <code>io.github.Apomera/alloflow-remediation</code>, registry-aware clients install the same
-                        checksum-bound bytes from this GitHub release. <a
-                        href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.11.3"
+                        and run the one-time browser setup only if requested. For Antigravity, OpenAI Codex CLI,
+                        Claude Code, Cursor, Gemini CLI, or VS Code, use the universal launcher
+                        (<code>desktop/mcp/launcher</code>) or see <a
+                        href="https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/HOSTS.md"
+                        target="_blank" rel="noopener noreferrer">HOSTS.md</a> for one-command setup. The Gemini key is
+                        optional: deterministic tools (PDF/UA validation, extraction, redaction, contrast repair,
+                        exports) and the keyless agent-bridge workflow work without one. The connector is also
+                        published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>,
+                        and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a
+                        href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.12.0"
                         target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
                 </aside>
             </div>
