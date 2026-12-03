@@ -6,17 +6,17 @@ are standard MCP features that hosts without skill support simply ignore.
 
 ## Quick setup (recommended, no repo clone)
 
-The universal launcher (`desktop/mcp/launcher`, package `@alloflow/remediation-mcp`) downloads and
+The universal launcher (`desktop/mcp/launcher`, package `alloflow-remediation-mcp`) downloads and
 SHA-256-verifies the official `.mcpb` release once into `~/.alloflow-mcp/bundles/`, writes the
 host's MCP configuration, and installs the bundled `alloflow-pdf-remediation` skill so hosts like
 Antigravity and Codex drive the keyless agent-bridge loop automatically:
 
 ```bash
 # Auto-detect installed hosts (Antigravity, Codex, Gemini CLI, Cursor, Claude Code)
-npx -y @alloflow/remediation-mcp setup
+npx -y alloflow-remediation-mcp setup
 
 # Or target specific hosts (supports --dry-run, --uninstall, and --bundle <local-.mcpb>)
-npx -y @alloflow/remediation-mcp setup --host antigravity,codex
+npx -y alloflow-remediation-mcp setup --host antigravity,codex
 ```
 
 From a local checkout or downloaded `.mcpb` without npm:

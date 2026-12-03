@@ -119,10 +119,10 @@ function helpText() {
   return `AlloFlow Document Accessibility MCP Launcher (v${PKG.version})
 
 Usage:
-  npx -y @alloflow/remediation-mcp [run] [options] [-- <server-args>]
-  npx -y @alloflow/remediation-mcp setup [options]
-  npx -y @alloflow/remediation-mcp doctor [options]
-  npx -y @alloflow/remediation-mcp print-config --host <name> [options]
+  npx -y alloflow-remediation-mcp [run] [options] [-- <server-args>]
+  npx -y alloflow-remediation-mcp setup [options]
+  npx -y alloflow-remediation-mcp doctor [options]
+  npx -y alloflow-remediation-mcp print-config --host <name> [options]
 
 Commands:
   run             Download/verify the MCPB bundle if needed and start the MCP server (default).
