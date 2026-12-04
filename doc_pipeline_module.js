@@ -19006,8 +19006,20 @@ var createDocPipeline = function(deps) {
       released = true;
       try { await asset.revoke(); } catch (_) {}
     };
+    let rejectWorkerError = null;
+    let workerSettled = false;
+    const workerErrorPromise = new Promise((_, reject) => { rejectWorkerError = reject; });
+    const errorHandler = (err) => {
+      if (workerSettled) return;
+      const e = err instanceof Error ? err : new Error(String((err && err.message) || err || 'Tesseract worker error'));
+      if (/Desktop cross-origin runtime fetch is disabled/i.test(e.message)) e._nonRetryableOcrPolicy = true;
+      if (rejectWorkerError) rejectWorkerError(e);
+    };
+    let createPromise = null;
     try {
-      const worker = await window.Tesseract.createWorker(lang, 1, { workerPath: asset.url, workerBlobURL: false });
+      createPromise = window.Tesseract.createWorker(lang, 1, { workerPath: asset.url, workerBlobURL: false, errorHandler });
+      const worker = await Promise.race([createPromise, workerErrorPromise]);
+      workerSettled = true;
       if (!worker || typeof worker.terminate !== 'function') throw new Error('Verified Tesseract worker did not initialize');
       const terminate = worker.terminate;
       worker.terminate = async function () {
@@ -19015,7 +19027,14 @@ var createDocPipeline = function(deps) {
         finally { await release(); }
       };
       return worker;
-    } catch (error) { await release(); throw error; }
+    } catch (error) {
+      workerSettled = true;
+      if (createPromise && typeof createPromise.then === 'function') {
+        createPromise.then((late) => { try { if (late && typeof late.terminate === 'function') late.terminate(); } catch (_) {} }, () => {});
+      }
+      await release();
+      throw error;
+    }
   }
   const _waitForGlobal = (isReady, ms) => new Promise((resolve) => {
     if (isReady()) return resolve(true);
@@ -22197,6 +22216,7 @@ var createDocPipeline = function(deps) {
       } catch (eShared) {
         try { warnLog('[Tesseract] shared-worker path failed (' + (eShared && eShared.message) + ') — falling back to fresh-spawn attempts (' + (label || '?') + ')'); } catch (_) {}
         await _ocrWorkerRelease();
+        if (eShared && eShared._nonRetryableOcrPolicy) throw eShared;
       }
     }
     // M17 (deep dive 2026-07-09): these attempts used to call the STATIC Tesseract.recognize with
@@ -22232,7 +22252,7 @@ var createDocPipeline = function(deps) {
         );
         if (i > 0) { try { warnLog('[Tesseract] recognize recovered on attempt ' + (i + 1) + '/' + attempts.length + ' (lang=' + a.l + ', ' + (label || '?') + ')'); } catch (_) {} }
         return res;
-      } catch (e) { lastErr = e; }
+      } catch (e) { lastErr = e; if (e && e._nonRetryableOcrPolicy) throw e; }
       finally { _cancelled = true; if (_w) { try { await _w.terminate(); } catch (_) {} } }
     }
     throw lastErr || new Error('Tesseract.recognize failed (all attempts exhausted)');
