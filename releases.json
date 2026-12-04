@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261204T125655Z_v1_29",
+    "version": "1.29",
+    "canvas_url": "https://share.gemini.google/x6aQPCacGirH",
+    "released": "2026-12-04T12:56:55.384Z",
+    "notes": "Canvas build v1.29 (12-04): Lesson Map custom word counts & Research label, Live Class Share P2P isolation, sound-first L1 classification, encrypted backup confirmation, honest CAT/Word Sounds wording, and security/CI fixes"
+  },
+  {
     "id": "rel_20261204T030146Z_v1_28",
     "version": "1.28",
     "canvas_url": "https://share.gemini.google/nZhHqU51DrJE",
