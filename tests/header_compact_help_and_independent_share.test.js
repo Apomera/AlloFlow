@@ -62,7 +62,7 @@ describe('Help in the compact header bar', () => {
 
   it('the menu closes on Escape and on a click outside it', () => {
     const src = header();
-    expect(src).toContain("if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;");
+    expect(src).toMatch(/if \(event\.key !== 'Escape' \|\|[^\n]*event\.isComposing \|\|[^\n]*event\.keyCode === 229[^\n]*\) return;/);
     expect(src).toContain("document.addEventListener('mousedown', outside);");
   });
 

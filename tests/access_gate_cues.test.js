@@ -32,12 +32,12 @@ const setterNames = [
   'ShowStudentEntry', 'PendingJoinCode', 'ShowWizard', 'WorkspacePane', 'ActiveSidebarTab',
   'ExpandedTools', 'IsTeacherMode', 'IsParentMode', 'IsIndependentMode', 'IsStudentLinkMode',
   'IsAdventureStoryMode', 'GradeLevel', 'SourceLevel', 'HasSelectedRole', 'HasSelectedMode', 'PendingRole',
-  'IsGateOpen', 'IsAdminHubOpen', 'ShowEducatorHub',
+  'IsGateOpen', 'IsAdminHubOpen', 'ShowEducatorHub', 'LessonMapMode',
 ];
 function host() {
   const storage = new Map();
   const ctx = {
-    guidedMode: false, isTeacherMode: true, isParentMode: false, isIndependentMode: false,
+    guidedMode: false, lessonMapMode: false, isTeacherMode: true, isParentMode: false, isIndependentMode: false,
     isSpecialistMode: false, isStudentLinkMode: false, pendingRole: null,
     hasSelectedMode: false, hasSelectedRole: false, isGateOpen: false, showWizard: true,
     expandedTools: [], guidedSelectedIds: null, guidedStep: 0, guidedPlanBrief: null, _guidedSaved: null,
