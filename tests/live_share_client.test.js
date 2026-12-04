@@ -2059,4 +2059,299 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       Object.defineProperty(window, 'location', { configurable: true, value: prevLoc });
     }
   });
+
+  it('falls back seamlessly to HTTPS signaling when WebSocket throws SecurityError (Gemini Canvas)', async () => {
+    const net = createSimulatedNetwork();
+    // In-memory fake HTTP signaling matchmaker backing /signal/open, /signal/poll, /signal/send
+    let teacherQueue = [];
+    let teacherWaiter = null;
+    const studentQueues = new Map();
+    const studentWaiters = new Map();
+    let seq = 0;
+    const pushToTeacher = (msg) => {
+      if (teacherWaiter) { const fn = teacherWaiter; teacherWaiter = null; fn([msg]); }
+      else teacherQueue.push(msg);
+    };
+    const pushToStudent = (pid, msg) => {
+      const fn = studentWaiters.get(pid);
+      if (fn) { studentWaiters.delete(pid); fn([msg]); }
+      else {
+        const q = studentQueues.get(pid) || [];
+        q.push(msg);
+        studentQueues.set(pid, q);
+      }
+    };
+    const fakeFetch = async (urlStr, init = {}) => {
+      const u = new URL(urlStr);
+      const role = u.searchParams.get('role');
+      const pid = u.searchParams.get('peerId') || '';
+      if (u.pathname === '/signal/open') {
+        if (role === 'teacher') {
+          return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'teacher', hostToken: 'h_canvas', expiresAt: Date.now() + 3600000 }) };
+        }
+        const newPid = 'p_http_' + (++seq);
+        studentQueues.set(newPid, []);
+        pushToTeacher({ type: 'peer-joined', peerId: newPid });
+        return { ok: true, status: 200, json: async () => ({ type: 'welcome', role: 'student', peerId: newPid }) };
+      }
+      if (u.pathname === '/signal/poll') {
+        if (role === 'teacher') {
+          if (teacherQueue.length) {
+            const batch = teacherQueue.splice(0);
+            return { ok: true, status: 200, json: async () => ({ messages: batch }) };
+          }
+          return await new Promise((resolve) => {
+            const timer = setTimeout(() => { teacherWaiter = null; resolve({ ok: true, status: 200, json: async () => ({ messages: [] }) }); }, 40);
+            teacherWaiter = (msgs) => { clearTimeout(timer); resolve({ ok: true, status: 200, json: async () => ({ messages: msgs }) }); };
+            if (init.signal) init.signal.addEventListener('abort', () => { clearTimeout(timer); teacherWaiter = null; resolve({ ok: false, status: 499, json: async () => ({}) }); });
+          });
+        }
+        const q = studentQueues.get(pid) || [];
+        if (q.length) {
+          const batch = q.splice(0);
+          return { ok: true, status: 200, json: async () => ({ messages: batch }) };
+        }
+        return await new Promise((resolve) => {
+          const timer = setTimeout(() => { studentWaiters.delete(pid); resolve({ ok: true, status: 200, json: async () => ({ messages: [] }) }); }, 40);
+          studentWaiters.set(pid, (msgs) => { clearTimeout(timer); resolve({ ok: true, status: 200, json: async () => ({ messages: msgs }) }); });
+          if (init.signal) init.signal.addEventListener('abort', () => { clearTimeout(timer); studentWaiters.delete(pid); resolve({ ok: false, status: 499, json: async () => ({}) }); });
+        });
+      }
+      if (u.pathname === '/signal/send') {
+        const body = JSON.parse(String(init.body || '{}'));
+        if (role === 'teacher' && body.to) pushToStudent(body.to, { ...body, from: 'teacher' });
+        if (role === 'student') pushToTeacher({ ...body, from: pid });
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    function CanvasBlockedWebSocket() {
+      const err = new Error("SecurityError: WebSocket connection to 'wss://match.test/ws' is not allowed in Canvas.");
+      err.name = 'SecurityError';
+      throw err;
+    }
+
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'C4NV6',
+      secret: 'CanvasSecretToken9876543',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: CanvasBlockedWebSocket,
+      fetchImpl: fakeFetch,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (obj) => JSON.stringify(obj),
+      persistSession: false
+    });
+    await hub.start();
+    await new Promise(r => setTimeout(r, 30));
+    expect(hub.getSnapshot().status).toBe('live');
+    expect(hub.getSnapshot().signalTransport).toBe('http');
+
+    const received = [];
+    const student = LS.createLiveShareStudentClient({
+      code: 'C4NV6',
+      secret: 'CanvasSecretToken9876543',
+      codename: 'Cosmic Falcon',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: CanvasBlockedWebSocket,
+      fetchImpl: fakeFetch,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      onResource: (item) => received.push(item)
+    });
+    student.connect();
+    await new Promise(r => setTimeout(r, 80));
+
+    expect(student.getSnapshot().status).toBe('connected');
+    expect(student.getSnapshot().signalTransport).toBe('http');
+    expect(hub.getSnapshot().peers.some(p => p.codename === 'Cosmic Falcon' && p.verified)).toBe(true);
+
+    const pushRes = await hub.pushResource({ id: 'canvas-res-1', type: 'simplified', title: 'Canvas Push Test', data: { text: 'Works!' } });
+    expect(pushRes.delivered).toBe(1);
+    await new Promise(r => setTimeout(r, 40));
+    expect(received).toHaveLength(1);
+    expect(received[0].title).toBe('Canvas Push Test');
+
+    hub.endSession();
+    student.disconnect();
+  });
+
+  it('gives students dual adjective/animal dropdowns, totally collapsible teacher dock & student bar, and Follow Teacher navigation lock', async () => {
+    const net = createSimulatedNetwork();
+    // 1. LiveShareStudentJoin dual dropdown codename picker + randomize + localized list support
+    let capturedClientOpts = null;
+    let emitStudent = null;
+    const followChanges = [];
+    const customT = (key, opts) => {
+      if (key === 'codenames.adjectives' && opts?.returnObjects) return ['Alpine', 'Cosmic', 'Solar', 'Zealous'];
+      if (key === 'codenames.animals' && opts?.returnObjects) return ['Badger', 'Dolphin', 'Otter', 'Wolf'];
+      return '';
+    };
+    act(() => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'D2DP9', secret: 'SecretTokenDualDrop12345', matchmakerUrl: 'wss://match.test/ws', pinRequired: false, allowFirstNames: false },
+        t: customT,
+        onFollowTeacherChange: (v) => followChanges.push(v),
+        createClient: (opts) => {
+          capturedClientOpts = opts;
+          emitStudent = opts.onStateChange;
+          return {
+            connect: () => opts.onStateChange({
+              code: 'D2DP9', codename: opts.codename, status: 'connected', transport: 'direct', signalTransport: 'ws',
+              handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '',
+              attentionPaused: false, attentionMessage: '', followTeacher: false, lockedResourceId: '', activeTimer: null
+            }),
+            disconnect: () => {},
+            setHandRaised: () => {},
+            getSnapshot: () => ({
+              code: 'D2DP9', codename: opts.codename, status: 'connecting', transport: 'unknown', signalTransport: 'ws',
+              handRaised: false, hasConnectedOnce: false, activePulse: null, myPulseChoice: '',
+              attentionPaused: false, attentionMessage: '', followTeacher: false, lockedResourceId: '', activeTimer: null
+            })
+          };
+        }
+      }));
+    });
+
+    const adjSelect = host.querySelector('[data-live-share-codename-adj]');
+    const animSelect = host.querySelector('[data-live-share-codename-animal]');
+    expect(adjSelect).toBeTruthy();
+    expect(animSelect).toBeTruthy();
+    expect(adjSelect.querySelectorAll('option')).toHaveLength(4);
+    expect(animSelect.querySelectorAll('option')).toHaveLength(4);
+    expect(host.querySelector('[data-live-share-randomize-codename]')).toBeTruthy();
+
+    // Select specific adjective + animal via dual dropdowns
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(adjSelect, 'Zealous');
+      adjSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      setter.call(animSelect, 'Dolphin');
+      animSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-live-share-codename-preview]').textContent).toBe('Zealous Dolphin');
+
+    // Join with selected dual-dropdown codename
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    expect(capturedClientOpts.codename).toBe('Zealous Dolphin');
+
+    // Deliver 2 resources so pack switcher shows when followTeacher is OFF
+    act(() => {
+      capturedClientOpts.onResource({ id: 'r1', type: 'simplified', title: 'Reading 1' }, { open: true });
+      capturedClientOpts.onResource({ id: 'r2', type: 'quiz', title: 'Quiz 2' }, { open: false });
+    });
+    expect(host.querySelector('[data-live-share-student-pack-switcher]')).toBeTruthy();
+
+    // Collapsible slim student top bar folds down to compact top-right pill and expands back!
+    act(() => host.querySelector('[data-live-share-student-bar-collapse]').click());
+    expect(host.querySelector('[data-live-share-student-bar-collapsed="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-live-share-raise-hand]')).toBeTruthy();
+    act(() => host.querySelector('[data-live-share-student-bar-uncollapse]').click());
+    expect(host.querySelector('[data-live-share-student-bar-collapsed="true"]')).toBeNull();
+
+    // Follow Teacher ON hides student pack switcher, shows Following chip, and notifies host!
+    act(() => emitStudent({
+      code: 'D2DP9', codename: 'Zealous Dolphin', status: 'connected', transport: 'direct', signalTransport: 'ws',
+      handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '',
+      attentionPaused: false, attentionMessage: '', followTeacher: true, lockedResourceId: 'r1', activeTimer: null
+    }));
+    expect(host.querySelector('[data-live-share-student-pack-switcher]')).toBeNull();
+    expect(host.querySelector('[data-live-share-student-following]')).toBeTruthy();
+    expect(followChanges[followChanges.length - 1]).toBe(true);
+
+    // 2. Teacher LiveSharePanel: Follow Teacher toggle + totally collapsible bottom-right dock!
+    let emitHub = null;
+    const setFollowSpy = vi.fn((next) => {
+      emitHub({
+        code: 'DK77M', secret: 'SecretDockCollapse123456', pin: '', allowFirstNames: false, matchmakerUrl: 'wss://match.test/ws',
+        status: 'live', reconnecting: false, lastError: '', expiresAt: Date.now() + 3600000,
+        peers: [{ peerId: 'p1', codename: 'Zealous Dolphin', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 0 }],
+        responses: [], resourceCount: 1, sentResourceIds: ['r1'], activePulse: null,
+        attentionPaused: false, attentionMessage: '', followTeacher: next, roomLocked: false, activeTimer: null
+      });
+    });
+    act(() => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: { id: 'r1', type: 'simplified', title: 'Reading 1' },
+        history: [{ id: 'r1', type: 'simplified', title: 'Reading 1' }],
+        createHub: ({ onStateChange }) => {
+          emitHub = onStateChange;
+          const base = {
+            code: 'DK77M', secret: 'SecretDockCollapse123456', pin: '', allowFirstNames: false, matchmakerUrl: 'wss://match.test/ws',
+            status: 'live', reconnecting: false, lastError: '', expiresAt: Date.now() + 3600000,
+            peers: [{ peerId: 'p1', codename: 'Zealous Dolphin', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 0 }],
+            responses: [], resourceCount: 1, sentResourceIds: ['r1'], activePulse: null,
+            attentionPaused: false, attentionMessage: '', followTeacher: false, roomLocked: false, activeTimer: null
+          };
+          return {
+            start: async () => { onStateChange(base); return base; },
+            getSnapshot: () => base,
+            buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=DK77M',
+            setFollowTeacher: setFollowSpy,
+            focusResource: vi.fn(),
+            endSession: vi.fn()
+          };
+        }
+      }));
+    });
+    await act(async () => { host.querySelector('[data-live-share-start]').click(); });
+
+    // Follow teacher button visible in panel and toggles cleanly
+    const followBtn = host.querySelector('[data-live-share-follow-teacher]');
+    expect(followBtn).toBeTruthy();
+    act(() => followBtn.click());
+    expect(setFollowSpy).toHaveBeenCalledWith(true, 'r1');
+
+    // Minimize to floating dock, then totally collapse to tiny corner pill, then uncollapse back!
+    act(() => host.querySelector('[data-live-share-minimize]').click());
+    expect(host.querySelector('[data-live-share-dock]')).toBeTruthy();
+    expect(host.querySelector('[data-live-share-dock-follow]').getAttribute('aria-pressed')).toBe('true');
+    act(() => host.querySelector('[data-live-share-dock-collapse]').click());
+    expect(host.querySelector('[data-live-share-dock-collapsed="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-live-share-dock-hands]').textContent).toContain('1');
+    expect(host.querySelector('[data-live-share-dock-push]')).toBeNull();
+    act(() => host.querySelector('[data-live-share-dock-uncollapse]').click());
+    expect(host.querySelector('[data-live-share-dock-collapsed="true"]')).toBeNull();
+    expect(host.querySelector('[data-live-share-dock-push]')).toBeTruthy();
+
+    // 3. Engine-level DTLS Follow Teacher sync (including late joiners!)
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'FLW22', secret: 'FollowSecretToken1234567', matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (o) => JSON.stringify(o), persistSession: false
+    });
+    await hub.start();
+    const focusCalls = [];
+    const stu = LS.createLiveShareStudentClient({
+      code: 'FLW22', secret: 'FollowSecretToken1234567', codename: 'Solar Otter', matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+      onFocusResource: (id) => focusCalls.push(id)
+    });
+    stu.connect();
+    await new Promise(r => setTimeout(r, 40));
+    await hub.pushResource({ id: 'page-a', type: 'simplified', title: 'Page A' });
+    hub.setFollowTeacher(true);
+    await new Promise(r => setTimeout(r, 30));
+    expect(stu.getSnapshot().followTeacher).toBe(true);
+    expect(focusCalls).toContain('page-a');
+    hub.setFollowTeacher(false);
+    await new Promise(r => setTimeout(r, 30));
+    expect(stu.getSnapshot().followTeacher).toBe(false);
+
+    hub.endSession();
+    stu.disconnect();
+  });
+
+  it('guards Student View against stuck floating help ? button and unintended Adventure panel in AlloFlowANTI.txt', () => {
+    const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
+    // 1. Floating ? button only uses showWizard when QuickStartWizard is actually open (teacher + role selected + not gate)
+    expect(anti).toContain('(isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode');
+    expect(anti).not.toContain('(isHelpMode || showWizard || isWordSoundsMode');
+    // 2. Live Share student entry clears showWizard and passes t + onFollowTeacherChange
+    expect(anti).toContain('onFollowTeacherChange: setLiveShareFollowTeacher');
+    expect(anti).toContain('const isSyncMode = !isTeacherMode && ((activeSessionCode && sessionData?.mode === \'sync\') || liveShareFollowTeacher);');
+    // 3. Adventure panel in Student View requires configured student project, adventure item, saved adventure, or live session
+    expect(anti).toContain('const _alloStudentAdventureConfigured = isTeacherMode || hasConfiguredStudentProject || _alloHasAdventureItem || hasSavedAdventureForLesson || !!activeSessionCode;');
+  });
 });

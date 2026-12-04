@@ -70,6 +70,8 @@ export function isOriginAllowed(origin, allowedCsv = '', allowCanvasOrigins = tr
     if (
       host === 'gemini.google.com' ||
       host.endsWith('.googleusercontent.com') ||
+      host.endsWith('.scf.usercontent.goog') ||
+      host.endsWith('.usercontent.goog') ||
       host.endsWith('.gstatic.com') ||
       host.endsWith('.alloflow-cdn.pages.dev')
     ) {

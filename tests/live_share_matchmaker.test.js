@@ -186,4 +186,120 @@ describe('LiveShareRoom Durable Object — zero-storage room lifecycle & star si
     expect(expiredJoin.status).toBe(404);
     expect(createdPairs[0].server.closed).toEqual({ code: 1000, reason: 'room_expired' });
   });
+
+  it('allows Gemini Canvas *.scf.usercontent.goog origins and supports zero-storage HTTPS signaling interop', async () => {
+    const allowed = 'https://alloflow.dev';
+    const canvasOrigin = 'https://3frm363gcjzqkzkm224hjoyz0ecefvua0a74mwnz7hd8z6ktuo-h1033611866.scf.usercontent.goog';
+    expect(isOriginAllowed(canvasOrigin, allowed, true)).toBe(true);
+    expect(isOriginAllowed(canvasOrigin, allowed, false)).toBe(false);
+
+    // Health endpoint advertises both transports and echoes Canvas CORS origin
+    const health = await worker.fetch(new Request('https://match.test/health', { headers: { Origin: canvasOrigin } }), {
+      ALLOWED_ORIGINS: allowed,
+      ALLOW_CANVAS_ORIGINS: 'true'
+    });
+    expect(health.status).toBe(200);
+    expect(health.headers.get('access-control-allow-origin')).toBe(canvasOrigin);
+    const healthBody = await health.json();
+    expect(healthBody.transports).toEqual(['ws', 'http']);
+
+    // Preflight OPTIONS for POST /signal/send succeeds for Canvas origin
+    const preflight = await worker.fetch(new Request('https://match.test/signal/send', {
+      method: 'OPTIONS',
+      headers: { Origin: canvasOrigin }
+    }), { ALLOWED_ORIGINS: allowed, ALLOW_CANVAS_ORIGINS: 'true' });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('access-control-allow-origin')).toBe(canvasOrigin);
+
+    const ctx = createFakeDoCtx();
+    const room = new LiveShareRoom(ctx, { MAX_PEERS_PER_ROOM: '10' });
+    const secret = 'CanvasHttpSecretToken1234';
+
+    // 1. Teacher opens room via HTTPS /signal/open (no WebSocket allowed in Canvas!)
+    const openResp = await room.fetch(new Request(
+      `https://match.test/signal/open?room=CNV42&role=teacher&secret=${secret}`,
+      { method: 'POST', headers: { Origin: canvasOrigin } }
+    ));
+    expect(openResp.status).toBe(200);
+    const welcome = await openResp.json();
+    expect(welcome.type).toBe('welcome');
+    expect(welcome.role).toBe('teacher');
+    expect(welcome.hostToken).toMatch(/^[0-9a-f]{24,}$/);
+
+    // 2. Student connects via regular WebSocket -> teacher's HTTP poll receives peer-joined!
+    const wsStudentResp = await room.fetch(new Request(
+      `https://match.test/ws?room=CNV42&role=student&secret=${secret}`,
+      { headers: { Upgrade: 'websocket' } }
+    ));
+    expect(wsStudentResp.status).toBe(101);
+    const studentServer = createdPairs[0].server;
+    const studentId = studentServer.sent[0].peerId;
+
+    const teacherPoll1 = await room.fetch(new Request(
+      `https://match.test/signal/poll?room=CNV42&role=teacher&secret=${secret}&hostToken=${welcome.hostToken}&waitMs=0`
+    ));
+    const pollBody1 = await teacherPoll1.json();
+    expect(pollBody1.messages).toEqual([{ type: 'peer-joined', peerId: studentId }]);
+
+    // 3. Teacher sends WebRTC offer via HTTPS /signal/send -> arrives on student WebSocket
+    const offerResp = await room.fetch(new Request(
+      `https://match.test/signal/send?room=CNV42&role=teacher&secret=${secret}&hostToken=${welcome.hostToken}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'offer', to: studentId, sdp: 'v=0\r\ns=canvas-offer\r\n' })
+      }
+    ));
+    expect(offerResp.status).toBe(200);
+    expect(studentServer.sent[1]).toEqual({ type: 'offer', from: 'teacher', sdp: 'v=0\r\ns=canvas-offer\r\n' });
+
+    // 4. Student sends answer over WebSocket -> teacher receives via HTTP /signal/poll
+    await room.webSocketMessage(studentServer, JSON.stringify({ type: 'answer', to: 'teacher', sdp: 'v=0\r\ns=ws-answer\r\n' }));
+    const teacherPoll2 = await room.fetch(new Request(
+      `https://match.test/signal/poll?room=CNV42&role=teacher&secret=${secret}&hostToken=${welcome.hostToken}&waitMs=0`
+    ));
+    expect((await teacherPoll2.json()).messages).toEqual([
+      { type: 'answer', from: studentId, sdp: 'v=0\r\ns=ws-answer\r\n' }
+    ]);
+
+    // 5. Second student joins via HTTPS fallback too & PII on /signal/send is physically rejected (400)
+    const httpStuOpen = await room.fetch(new Request(
+      `https://match.test/signal/open?room=CNV42&role=student&secret=${secret}`,
+      { method: 'POST' }
+    ));
+    expect(httpStuOpen.status).toBe(200);
+    const httpStuWelcome = await httpStuOpen.json();
+    expect(httpStuWelcome.peerId).toMatch(/^p_/);
+
+    const badPii = await room.fetch(new Request(
+      `https://match.test/signal/send?room=CNV42&role=student&secret=${secret}&peerId=${httpStuWelcome.peerId}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'answer', sdp: 'v=0\r\n', studentName: 'Maya' })
+      }
+    ));
+    expect(badPii.status).toBe(400);
+
+    // 6. Teacher ends room via HTTP bye -> closes both WS & HTTP students cleanly, zero storage used
+    const byeResp = await room.fetch(new Request(
+      `https://match.test/signal/send?room=CNV42&role=teacher&secret=${secret}&hostToken=${welcome.hostToken}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'bye', reason: 'session_ended' })
+      }
+    ));
+    expect(byeResp.status).toBe(200);
+    expect(studentServer.closed).toEqual({ code: 1000, reason: 'session_ended' });
+    const httpStuPoll = await room.fetch(new Request(
+      `https://match.test/signal/poll?room=CNV42&role=student&secret=${secret}&peerId=${httpStuWelcome.peerId}&waitMs=0`
+    ));
+    expect(httpStuPoll.status).toBe(200);
+    const closedBody = await httpStuPoll.json();
+    expect(closedBody.closed).toBe(true);
+    expect(closedBody.messages[0]?.type).toBe('bye');
+    expect(ctx.storage.put).not.toHaveBeenCalled();
+    expect(ctx.storage.get).not.toHaveBeenCalled();
+  });
 });

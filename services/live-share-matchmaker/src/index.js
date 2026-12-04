@@ -49,12 +49,20 @@ function safeClose(ws, code = 1000, reason = 'closed') {
   } catch (_) {}
 }
 
+const HTTP_IDLE_TIMEOUT_MS = 90_000;
+const HTTP_MAX_QUEUE = 128;
+const HTTP_MAX_WAIT_MS = 25_000;
+
 export class LiveShareRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env || {};
-    // Pure in-memory sliding-window join rate limiter (never persisted).
+    // Pure in-memory sliding-window join rate limiter + optional HTTP long-poll fallback
+    // sessions for hosts that block WebSockets (e.g., Gemini Canvas sandbox or strict firewalls).
+    // Nothing here is ever persisted.
     this._recentJoins = [];
+    this._httpTeacher = null;
+    this._httpStudents = new Map();
   }
 
   _maxTtlMs() {
@@ -90,6 +98,99 @@ export class LiveShareRoom {
     }
   }
 
+  _wakeHttpSession(session) {
+    if (!session || !Array.isArray(session.waiters) || !session.waiters.length) return;
+    const waiters = session.waiters.splice(0, session.waiters.length);
+    for (const resolve of waiters) {
+      try { resolve(); } catch (_) {}
+    }
+  }
+
+  _pushHttp(session, obj) {
+    if (!session) return false;
+    if (session.queue.length >= HTTP_MAX_QUEUE) session.queue.shift();
+    session.queue.push(obj);
+    this._wakeHttpSession(session);
+    return true;
+  }
+
+  _pruneIdleHttpSessions(now = Date.now()) {
+    if (this._httpTeacher && now - this._httpTeacher.lastSeen > HTTP_IDLE_TIMEOUT_MS) {
+      const dead = this._httpTeacher;
+      this._httpTeacher = null;
+      dead.closed = true;
+      this._wakeHttpSession(dead);
+      if (!this._getTeacherSocket()) {
+        this._teardownRoom('teacher_closed');
+        return;
+      }
+    }
+    for (const [peerId, session] of this._httpStudents.entries()) {
+      if (now - session.lastSeen > HTTP_IDLE_TIMEOUT_MS) {
+        this._httpStudents.delete(peerId);
+        session.closed = true;
+        this._wakeHttpSession(session);
+        this._deliverToTeacher({ type: 'peer-left', peerId });
+      }
+    }
+  }
+
+  _getActiveTeacher(now = Date.now()) {
+    const ws = this._getTeacherSocket();
+    if (ws) {
+      const att = this._readAttachment(ws);
+      if (att && typeof att.expiresAt === 'number' && now <= att.expiresAt) {
+        return { kind: 'ws', ws, att };
+      }
+    }
+    if (this._httpTeacher && !this._httpTeacher.closed) {
+      if (now <= this._httpTeacher.expiresAt && now - this._httpTeacher.lastSeen <= HTTP_IDLE_TIMEOUT_MS) {
+        return { kind: 'http', session: this._httpTeacher, att: this._httpTeacher };
+      }
+    }
+    return null;
+  }
+
+  _deliverToTeacher(obj) {
+    const ws = this._getTeacherSocket();
+    if (ws) return safeSend(ws, obj);
+    if (this._httpTeacher && !this._httpTeacher.closed) {
+      return this._pushHttp(this._httpTeacher, obj);
+    }
+    return false;
+  }
+
+  _deliverToStudent(peerId, obj, closeReason = '') {
+    let delivered = false;
+    const targets = this.ctx.getWebSockets(peerId);
+    for (const targetWs of targets) {
+      if (safeSend(targetWs, obj)) delivered = true;
+      if (closeReason) safeClose(targetWs, 1000, closeReason);
+    }
+    const httpStudent = this._httpStudents.get(peerId);
+    if (httpStudent && !httpStudent.closed) {
+      if (this._pushHttp(httpStudent, obj)) delivered = true;
+      if (closeReason) {
+        httpStudent.closed = true;
+        this._wakeHttpSession(httpStudent);
+        this._httpStudents.delete(peerId);
+      }
+    }
+    return delivered;
+  }
+
+  _allStudentPeerIds() {
+    const ids = new Set();
+    for (const studentWs of this._getStudentSockets()) {
+      const sAtt = this._readAttachment(studentWs);
+      if (sAtt && sAtt.peerId) ids.add(sAtt.peerId);
+    }
+    for (const peerId of this._httpStudents.keys()) {
+      ids.add(peerId);
+    }
+    return Array.from(ids);
+  }
+
   _teardownRoom(reason = 'session_ended') {
     for (const studentWs of this._getStudentSockets()) {
       safeSend(studentWs, { type: 'bye', from: 'teacher', reason });
@@ -98,15 +199,29 @@ export class LiveShareRoom {
     for (const teacherWs of this.ctx.getWebSockets('teacher')) {
       safeClose(teacherWs, 1000, reason);
     }
+    for (const [peerId, session] of this._httpStudents.entries()) {
+      this._pushHttp(session, { type: 'bye', from: 'teacher', reason });
+      session.closed = true;
+      this._wakeHttpSession(session);
+      this._httpStudents.delete(peerId);
+    }
+    if (this._httpTeacher) {
+      const t = this._httpTeacher;
+      this._httpTeacher = null;
+      this._pushHttp(t, { type: 'bye', from: 'teacher', reason });
+      t.closed = true;
+      this._wakeHttpSession(t);
+    }
     this._recentJoins = [];
   }
 
   _checkExpiry(now = Date.now()) {
-    const teacherWs = this._getTeacherSocket();
-    if (!teacherWs) return true;
-    const att = this._readAttachment(teacherWs);
-    if (!att || typeof att.expiresAt !== 'number' || now > att.expiresAt) {
-      this._teardownRoom('room_expired');
+    this._pruneIdleHttpSessions(now);
+    const active = this._getActiveTeacher(now);
+    if (!active) {
+      if (this._getTeacherSocket() || this._httpTeacher) {
+        this._teardownRoom('room_expired');
+      }
       return true;
     }
     return false;
@@ -120,8 +235,239 @@ export class LiveShareRoom {
     return true;
   }
 
+  async _handleHttpSignal(request, url) {
+    const pathname = url.pathname;
+    const role = url.searchParams.get('role');
+    const secret = url.searchParams.get('secret') || '';
+    const hostToken = url.searchParams.get('hostToken') || '';
+    const peerIdParam = url.searchParams.get('peerId') || '';
+    const now = Date.now();
+
+    if (!isValidSecret(secret)) {
+      return jsonResponse({ error: 'invalid_secret' }, 400);
+    }
+    if (role !== 'teacher' && role !== 'student') {
+      return jsonResponse({ error: 'invalid_role' }, 400);
+    }
+
+    this._pruneIdleHttpSessions(now);
+
+    if (pathname === '/signal/open') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ error: 'method_not_allowed' }, 405);
+      }
+      if (role === 'teacher') {
+        const existing = this._getActiveTeacher(now);
+        let createdAt = now;
+        let expiresAt = now + this._maxTtlMs();
+        let activeHostToken = isValidSecret(hostToken) ? hostToken : randomHex(16);
+
+        if (existing) {
+          const sameSecret = constantTimeEqual(secret, existing.att.secret || '');
+          const sameHost = Boolean(hostToken) && constantTimeEqual(hostToken, existing.att.hostToken || '');
+          if (!sameSecret || !sameHost) {
+            return jsonResponse({ error: 'room_in_use' }, 403);
+          }
+          createdAt = existing.att.createdAt || now;
+          expiresAt = existing.att.expiresAt;
+          activeHostToken = existing.att.hostToken;
+          if (existing.kind === 'ws') {
+            safeClose(existing.ws, 1000, 'replaced_by_reconnect');
+          } else if (existing.kind === 'http') {
+            existing.session.closed = true;
+            this._wakeHttpSession(existing.session);
+          }
+        } else if (this._getTeacherSocket() || this._httpTeacher) {
+          this._teardownRoom('room_expired');
+        }
+
+        const session = {
+          role: 'teacher',
+          peerId: 'teacher',
+          secret,
+          hostToken: activeHostToken,
+          createdAt,
+          expiresAt,
+          lastSeen: now,
+          closed: false,
+          queue: [],
+          waiters: []
+        };
+        this._httpTeacher = session;
+
+        // Notify any already-connected students on teacher reconnect.
+        for (const existingPeerId of this._allStudentPeerIds()) {
+          this._pushHttp(session, { type: 'peer-joined', peerId: existingPeerId });
+          this._deliverToStudent(existingPeerId, { type: 'teacher-ready' });
+        }
+
+        return jsonResponse({
+          type: 'welcome',
+          role: 'teacher',
+          peerId: 'teacher',
+          hostToken: activeHostToken,
+          expiresAt
+        }, 200);
+      }
+
+      // Student HTTP open
+      if (this._checkExpiry(now)) {
+        return jsonResponse({ error: 'room_not_found' }, 404);
+      }
+      const teacher = this._getActiveTeacher(now);
+      if (!teacher) {
+        return jsonResponse({ error: 'room_not_found' }, 404);
+      }
+      if (!constantTimeEqual(secret, teacher.att.secret || '')) {
+        return jsonResponse({ error: 'forbidden' }, 403);
+      }
+      if (!this._allowJoinRate(now)) {
+        return jsonResponse({ error: 'rate_limited' }, 429);
+      }
+      if (this._allStudentPeerIds().length >= this._maxPeers()) {
+        return jsonResponse({ error: 'room_full' }, 429);
+      }
+
+      const peerId = `p_${randomHex(8)}`;
+      this._httpStudents.set(peerId, {
+        role: 'student',
+        peerId,
+        joinedAt: now,
+        lastSeen: now,
+        closed: false,
+        queue: [],
+        waiters: []
+      });
+      this._deliverToTeacher({ type: 'peer-joined', peerId });
+      return jsonResponse({
+        type: 'welcome',
+        role: 'student',
+        peerId,
+        expiresAt: teacher.att.expiresAt
+      }, 200);
+    }
+
+    // Authenticate existing HTTP session for /signal/poll and /signal/send
+    let session = null;
+    if (role === 'teacher') {
+      if (!this._httpTeacher || this._httpTeacher.closed) {
+        return jsonResponse({ error: 'room_not_found' }, 404);
+      }
+      if (!constantTimeEqual(secret, this._httpTeacher.secret || '') ||
+          !hostToken || !constantTimeEqual(hostToken, this._httpTeacher.hostToken || '')) {
+        return jsonResponse({ error: 'forbidden' }, 403);
+      }
+      if (now > this._httpTeacher.expiresAt) {
+        this._teardownRoom('room_expired');
+        return jsonResponse({ error: 'room_expired' }, 410);
+      }
+      session = this._httpTeacher;
+      session.lastSeen = now;
+    } else {
+      const teacher = this._getActiveTeacher(now);
+      if (!teacher) {
+        return jsonResponse({
+          messages: [{ type: 'bye', from: 'teacher', reason: 'teacher_offline' }],
+          closed: true
+        }, 200);
+      }
+      if (!constantTimeEqual(secret, teacher.att.secret || '')) {
+        return jsonResponse({ error: 'forbidden' }, 403);
+      }
+      session = this._httpStudents.get(peerIdParam) || null;
+      if (!session) {
+        return jsonResponse({
+          messages: [{ type: 'bye', from: 'teacher', reason: 'session_ended' }],
+          closed: true
+        }, 200);
+      }
+      session.lastSeen = now;
+    }
+
+    if (pathname === '/signal/poll') {
+      if (request.method !== 'GET') {
+        return jsonResponse({ error: 'method_not_allowed' }, 405);
+      }
+      if (session.queue.length > 0 || session.closed) {
+        const messages = session.queue.splice(0, session.queue.length);
+        return jsonResponse({ messages, closed: Boolean(session.closed) }, 200);
+      }
+      const reqWait = Number(url.searchParams.get('waitMs'));
+      const waitMs = Number.isFinite(reqWait)
+        ? Math.max(0, Math.min(HTTP_MAX_WAIT_MS, Math.floor(reqWait)))
+        : 20_000;
+      if (waitMs > 0) {
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            const idx = session.waiters.indexOf(finish);
+            if (idx >= 0) session.waiters.splice(idx, 1);
+            resolve();
+          };
+          const timer = setTimeout(finish, waitMs);
+          session.waiters.push(finish);
+        });
+      }
+      session.lastSeen = Date.now();
+      const messages = session.queue.splice(0, session.queue.length);
+      return jsonResponse({ messages, closed: Boolean(session.closed) }, 200);
+    }
+
+    if (pathname === '/signal/send') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ error: 'method_not_allowed' }, 405);
+      }
+      const raw = await request.text();
+      const checked = validateSignalEnvelope(raw);
+      if (!checked.ok) {
+        return jsonResponse({ error: checked.error }, 400);
+      }
+      const msg = checked.value;
+      if (msg.type === 'ping') {
+        return jsonResponse({ ok: true, type: 'pong' }, 200);
+      }
+      if (role === 'teacher') {
+        if (msg.type === 'bye' && !msg.to) {
+          this._teardownRoom(msg.reason || 'session_ended');
+          return jsonResponse({ ok: true }, 200);
+        }
+        if (!msg.to || msg.to === 'teacher') {
+          return jsonResponse({ error: 'missing_target' }, 400);
+        }
+        const forwarded = { ...msg, from: 'teacher' };
+        delete forwarded.to;
+        const ok = this._deliverToStudent(msg.to, forwarded, msg.type === 'bye' ? (msg.reason || 'removed_by_teacher') : '');
+        if (!ok) {
+          this._pushHttp(session, { type: 'peer-left', peerId: msg.to });
+        }
+        return jsonResponse({ ok: true }, 200);
+      }
+      // Student -> Teacher only (never student -> student)
+      const forwarded = { ...msg, from: session.peerId };
+      delete forwarded.to;
+      const delivered = this._deliverToTeacher(forwarded);
+      if (!delivered) {
+        return jsonResponse({ error: 'teacher_offline' }, 404);
+      }
+      if (msg.type === 'bye') {
+        session.closed = true;
+        this._wakeHttpSession(session);
+        this._httpStudents.delete(session.peerId);
+      }
+      return jsonResponse({ ok: true }, 200);
+    }
+
+    return jsonResponse({ error: 'not_found' }, 404);
+  }
+
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/signal/')) {
+      return this._handleHttpSignal(request, url);
+    }
     const role = url.searchParams.get('role');
     const secret = url.searchParams.get('secret') || '';
     const hostToken = url.searchParams.get('hostToken') || '';
@@ -138,29 +484,32 @@ export class LiveShareRoom {
     }
 
     const now = Date.now();
+    this._pruneIdleHttpSessions(now);
 
     if (role === 'teacher') {
-      const existingTeacher = this._getTeacherSocket();
+      const existing = this._getActiveTeacher(now);
       let createdAt = now;
       let expiresAt = now + this._maxTtlMs();
       let activeHostToken = isValidSecret(hostToken) ? hostToken : randomHex(16);
 
-      if (existingTeacher) {
-        const prevAtt = this._readAttachment(existingTeacher);
-        if (prevAtt && typeof prevAtt.expiresAt === 'number' && now <= prevAtt.expiresAt) {
-          // Only allow reconnect by the legitimate host holding the same secret + hostToken.
-          const sameSecret = constantTimeEqual(secret, prevAtt.secret || '');
-          const sameHost = Boolean(hostToken) && constantTimeEqual(hostToken, prevAtt.hostToken || '');
-          if (!sameSecret || !sameHost) {
-            return jsonResponse({ error: 'room_in_use' }, 403);
-          }
-          createdAt = prevAtt.createdAt || now;
-          expiresAt = prevAtt.expiresAt;
-          activeHostToken = prevAtt.hostToken;
-          safeClose(existingTeacher, 1000, 'replaced_by_reconnect');
-        } else {
-          this._teardownRoom('room_expired');
+      if (existing) {
+        const sameSecret = constantTimeEqual(secret, existing.att.secret || '');
+        const sameHost = Boolean(hostToken) && constantTimeEqual(hostToken, existing.att.hostToken || '');
+        if (!sameSecret || !sameHost) {
+          return jsonResponse({ error: 'room_in_use' }, 403);
         }
+        createdAt = existing.att.createdAt || now;
+        expiresAt = existing.att.expiresAt;
+        activeHostToken = existing.att.hostToken;
+        if (existing.kind === 'ws') {
+          safeClose(existing.ws, 1000, 'replaced_by_reconnect');
+        } else if (existing.kind === 'http') {
+          existing.session.closed = true;
+          this._wakeHttpSession(existing.session);
+          this._httpTeacher = null;
+        }
+      } else if (this._getTeacherSocket() || this._httpTeacher) {
+        this._teardownRoom('room_expired');
       }
 
       const pair = new WebSocketPair();
@@ -183,34 +532,30 @@ export class LiveShareRoom {
         expiresAt
       });
 
-      // Inform any already-waiting students on teacher reconnect.
-      for (const studentWs of this._getStudentSockets()) {
-        const sAtt = this._readAttachment(studentWs);
-        if (sAtt && sAtt.peerId) {
-          safeSend(server, { type: 'peer-joined', peerId: sAtt.peerId });
-          safeSend(studentWs, { type: 'teacher-ready' });
-        }
+      // Inform any already-waiting students (WS or HTTP) on teacher reconnect.
+      for (const existingPeerId of this._allStudentPeerIds()) {
+        safeSend(server, { type: 'peer-joined', peerId: existingPeerId });
+        this._deliverToStudent(existingPeerId, { type: 'teacher-ready' });
       }
 
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    // Student join path
+    // Student join path (WebSocket — works with both WS and HTTP teacher!)
     if (this._checkExpiry(now)) {
       return jsonResponse({ error: 'room_not_found' }, 404);
     }
-    const teacherWs = this._getTeacherSocket();
-    const teacherAtt = this._readAttachment(teacherWs);
-    if (!teacherWs || !teacherAtt) {
+    const teacher = this._getActiveTeacher(now);
+    if (!teacher) {
       return jsonResponse({ error: 'room_not_found' }, 404);
     }
-    if (!constantTimeEqual(secret, teacherAtt.secret || '')) {
+    if (!constantTimeEqual(secret, teacher.att.secret || '')) {
       return jsonResponse({ error: 'forbidden' }, 403);
     }
     if (!this._allowJoinRate(now)) {
       return jsonResponse({ error: 'rate_limited' }, 429);
     }
-    if (this._getStudentSockets().length >= this._maxPeers()) {
+    if (this._allStudentPeerIds().length >= this._maxPeers()) {
       return jsonResponse({ error: 'room_full' }, 429);
     }
 
@@ -228,9 +573,9 @@ export class LiveShareRoom {
       type: 'welcome',
       role: 'student',
       peerId,
-      expiresAt: teacherAtt.expiresAt
+      expiresAt: teacher.att.expiresAt
     });
-    safeSend(teacherWs, { type: 'peer-joined', peerId });
+    this._deliverToTeacher({ type: 'peer-joined', peerId });
 
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -267,32 +612,27 @@ export class LiveShareRoom {
         safeSend(ws, { type: 'error', code: 'missing_target' });
         return;
       }
-      const targets = this.ctx.getWebSockets(msg.to);
-      if (!targets.length) {
-        safeSend(ws, { type: 'peer-left', peerId: msg.to });
-        return;
-      }
       const forwarded = { ...msg, from: 'teacher' };
       delete forwarded.to;
-      for (const targetWs of targets) {
-        safeSend(targetWs, forwarded);
-        if (msg.type === 'bye') {
-          safeClose(targetWs, 1000, msg.reason || 'removed_by_teacher');
-        }
+      const delivered = this._deliverToStudent(
+        msg.to,
+        forwarded,
+        msg.type === 'bye' ? (msg.reason || 'removed_by_teacher') : ''
+      );
+      if (!delivered) {
+        safeSend(ws, { type: 'peer-left', peerId: msg.to });
       }
       return;
     }
 
     // Student -> Teacher only (never student -> student)
-    const teacherWs = this._getTeacherSocket();
-    if (!teacherWs) {
+    const forwarded = { ...msg, from: att.peerId };
+    delete forwarded.to;
+    if (!this._deliverToTeacher(forwarded)) {
       safeSend(ws, { type: 'bye', from: 'teacher', reason: 'teacher_offline' });
       safeClose(ws, 1000, 'teacher_offline');
       return;
     }
-    const forwarded = { ...msg, from: att.peerId };
-    delete forwarded.to;
-    safeSend(teacherWs, forwarded);
     if (msg.type === 'bye') {
       safeClose(ws, 1000, 'student_left');
     }
@@ -304,18 +644,15 @@ export class LiveShareRoom {
     if (att.role === 'teacher') {
       // If teacher replaced their own socket during a reconnect, leave students open.
       if (reason === 'replaced_by_reconnect') return;
-      // Only tear down if no newer teacher socket is active.
-      const active = this._getTeacherSocket();
-      if (!active || active === ws) {
+      // Only tear down if no newer teacher socket or HTTP teacher is active.
+      const active = this._getActiveTeacher(Date.now());
+      if (!active || (active.kind === 'ws' && active.ws === ws)) {
         this._teardownRoom(reason || 'teacher_closed');
       }
       return;
     }
     if (att.role === 'student' && att.peerId) {
-      const teacherWs = this._getTeacherSocket();
-      if (teacherWs) {
-        safeSend(teacherWs, { type: 'peer-left', peerId: att.peerId });
-      }
+      this._deliverToTeacher({ type: 'peer-left', peerId: att.peerId });
     }
   }
 
@@ -323,10 +660,7 @@ export class LiveShareRoom {
     const att = this._readAttachment(ws);
     safeClose(ws, 1011, 'socket_error');
     if (att && att.role === 'student' && att.peerId) {
-      const teacherWs = this._getTeacherSocket();
-      if (teacherWs) {
-        safeSend(teacherWs, { type: 'peer-left', peerId: att.peerId });
-      }
+      this._deliverToTeacher({ type: 'peer-left', peerId: att.peerId });
     }
   }
 }
@@ -348,7 +682,8 @@ export default {
         status: 204,
         headers: {
           ...corsHeaders,
-          'access-control-allow-methods': 'GET, OPTIONS',
+          'access-control-allow-methods': 'GET, POST, OPTIONS',
+          'access-control-allow-headers': 'content-type',
           'access-control-max-age': '3600'
         }
       });
@@ -360,11 +695,12 @@ export default {
         service: 'alloflow-live-share-matchmaker',
         storage: 'none',
         logging: false,
+        transports: ['ws', 'http'],
         maxRoomTtlMs: Number(env?.MAX_ROOM_TTL_MS) || DEFAULT_MAX_ROOM_TTL_MS
       }, 200, corsHeaders);
     }
 
-    if (url.pathname === '/ws') {
+    if (url.pathname === '/ws' || url.pathname === '/signal/open' || url.pathname === '/signal/poll' || url.pathname === '/signal/send') {
       if (origin && !corsOrigin) {
         return jsonResponse({ error: 'origin_not_allowed' }, 403);
       }
@@ -377,7 +713,13 @@ export default {
       }
       const id = env.LIVE_SHARE_ROOMS.idFromName(room);
       const stub = env.LIVE_SHARE_ROOMS.get(id);
-      return stub.fetch(request);
+      const resp = await stub.fetch(request);
+      if (url.pathname === '/ws' || resp.status === 101 || !Object.keys(corsHeaders).length) {
+        return resp;
+      }
+      const merged = new Headers(resp.headers);
+      for (const [k, v] of Object.entries(corsHeaders)) merged.set(k, v);
+      return new Response(resp.body, { status: resp.status, headers: merged });
     }
 
     return jsonResponse({ error: 'not_found' }, 404, corsHeaders);

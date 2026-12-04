@@ -15357,7 +15357,12 @@ const AlloFlowContent = () => {
           setIsAdventureCloudEnabled(true);
       }
   }, []);
-  const [studentProjectSettings, setStudentProjectSettings] = useState(_alloCreateDefaultStudentProjectSettings);
+  const [studentProjectSettings, _setStudentProjectSettings] = useState(_alloCreateDefaultStudentProjectSettings);
+  const [hasConfiguredStudentProject, setHasConfiguredStudentProject] = useState(false);
+  const setStudentProjectSettings = useCallback((next) => {
+    setHasConfiguredStudentProject(true);
+    return _setStudentProjectSettings(next);
+  }, []);
   const [settingsState, settingsDispatch] = useReducer(settingsReducer, SETTINGS_INITIAL_STATE, initializeSettingsState);
   const { isProjectSettingsOpen, theme, showTextSettings, showVoiceSettings, wordSearchLang, standardDeckLang, targetTranslationLang: storedTargetTranslationLang } = settingsState;
   const targetTranslationLang = typeof storedTargetTranslationLang === 'string' ? storedTargetTranslationLang : currentUiLanguage || 'English';
@@ -22075,6 +22080,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, [activeSessionAppId, activeSessionCode, appId]);
   const [showSessionStartOptions, setShowSessionStartOptions] = useState(false);
   const [showLiveSharePanel, setShowLiveSharePanel] = useState(false);
+  const [liveShareFollowTeacher, setLiveShareFollowTeacher] = useState(false);
   const [liveShareStudentParams, setLiveShareStudentParams] = useState(() => {
     try {
       if (typeof window === 'undefined') return null;
@@ -22088,10 +22094,14 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     } catch (_) { return null; }
   });
   useEffect(() => {
-    if (!liveShareStudentParams) return;
+    if (!liveShareStudentParams) {
+      setLiveShareFollowTeacher(false);
+      return;
+    }
     setIsTeacherMode(false);
     setHasSelectedMode(true);
     setHasSelectedRole(true);
+    setShowWizard(false);
     setShowStudentWelcome(false);
   }, [liveShareStudentParams]);
   const [showLiveLessonPrep, setShowLiveLessonPrep] = useState(false);
@@ -23171,7 +23181,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleStudentEntryConfirm = (name, mode) => {
       studentEntryFromPadRef.current = false;
       setStudentNickname(name);
-      setStudentProjectSettings(prev => ({
+      _setStudentProjectSettings(prev => ({
           ...prev,
           nickname: name,
           preferences: prev.preferences || null
@@ -46080,7 +46090,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const currentResourceIndex = generatedContent ? filteredHistory.findIndex(h => h.id === generatedContent.id) : -1;
   const hasNextResource = currentResourceIndex !== -1 && currentResourceIndex < filteredHistory.length - 1;
   const hasPrevResource = currentResourceIndex > 0;
-  const isSyncMode = !isTeacherMode && activeSessionCode && sessionData?.mode === 'sync';
+  const isSyncMode = !isTeacherMode && ((activeSessionCode && sessionData?.mode === 'sync') || liveShareFollowTeacher);
   const getChatThemeStyles = () => {
     const _m = window.AlloModules && window.AlloModules.ExportHandlers;
     if (_m && typeof _m.getChatThemeStyles === 'function') return _m.getChatThemeStyles({ theme, colorOverlay });
@@ -46207,9 +46217,12 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   // on for this assignment, and there is either source content to build from or a
   // story already in progress for this lesson.
   const _alloOfflineAdventure = window.AlloModules?.AdventureOffline?.find?.(history) || null;
-  const _alloStudentStoryOn = !isTeacherMode && !activeSessionCode && studentProjectSettings.allowStudentStories !== false;
+  const _alloHasAdventureItem = Boolean(_alloOfflineAdventure) || (Array.isArray(history) && history.some(h => h && h.type === 'adventure'));
+  const _alloStudentAdventureConfigured = isTeacherMode || hasConfiguredStudentProject || _alloHasAdventureItem || hasSavedAdventureForLesson || !!activeSessionCode;
+  const _alloStudentStoryOn = !isTeacherMode && !activeSessionCode && !liveShareStudentParams && _alloStudentAdventureConfigured && studentProjectSettings.allowStudentStories !== false;
   const _alloStudentExploring = !isTeacherMode && !isIndependentMode && isStudentLinkMode && !activeSessionCode && !pendingJoinCode && !_alloHasAnyStudentEntry();
   const isAdventureAvailable = studentProjectSettings.adventureEnabled !== false
+      && _alloStudentAdventureConfigured
       && (!!hasSourceOrAnalysis || hasSavedAdventureForLesson || !!_alloOfflineAdventure || _alloStudentStoryOn)
       && (isTeacherMode || !!activeSessionCode || _alloAiUsable('text', callGemini) || !!_alloOfflineAdventure || _alloStudentStoryOn);
   const botAccessoryBase = useMemo(() => getBotAccessoryInternal(), [activeView, isInteractiveFlashcards, isReadingLibraryOpen, isTestPrepHubOpen, generatedContent?.type]);
@@ -46589,9 +46602,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         </CDNModuleGate>
       )}
       {liveShareStudentParams && (
-        <CDNModuleGate moduleKey="LiveShareStudentJoin" loaderName="__alloLazyLiveShareView" size="overlay" displayName="Join Live Class Share" onClose={() => setLiveShareStudentParams(null)} t={t}>
+        <CDNModuleGate moduleKey="LiveShareStudentJoin" loaderName="__alloLazyLiveShareView" size="overlay" displayName="Join Live Class Share" onClose={() => { setLiveShareFollowTeacher(false); setLiveShareStudentParams(null); }} t={t}>
           {(View) => React.createElement(View, {
             params: liveShareStudentParams,
+            t,
+            onFollowTeacherChange: setLiveShareFollowTeacher,
             onResource: (item, flags) => {
               if (!item || !item.id) return;
               setHistory(prev => {
@@ -46601,8 +46616,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               });
               if (flags?.open !== false) handleRestoreView(item);
             },
-            onOpenLessonFileFallback: () => { setLiveShareStudentParams(null); },
-            onExit: () => setLiveShareStudentParams(null)
+            onOpenLessonFileFallback: () => { setLiveShareFollowTeacher(false); setLiveShareStudentParams(null); },
+            onExit: () => { setLiveShareFollowTeacher(false); setLiveShareStudentParams(null); }
           })}
         </CDNModuleGate>
       )}
@@ -49937,7 +49952,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         </div>
       </div>
       )}
-      {!runTour && (isHelpMode || showWizard || isWordSoundsMode || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || !!pdfAuditResult || pdfAuditLoading || showExportPreview) && (
+      {!runTour && (isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || !!pdfAuditResult || pdfAuditLoading || showExportPreview) && (
       <button
         type="button"
         data-help-ignore="true"
