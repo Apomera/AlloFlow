@@ -226,6 +226,18 @@ function getLiveShareRtcConfig(customTurnJson = '') {
   return extraServers.length ? { iceServers: [...base.iceServers, ...extraServers] } : base;
 }
 
+function _lsIsUnreachableStudentHost(urlObj) {
+  if (!urlObj) return true;
+  const proto = String(urlObj.protocol || '').toLowerCase();
+  if (proto !== 'https:' && proto !== 'http:') return true;
+  const host = String(urlObj.hostname || '').toLowerCase();
+  const href = String(urlObj.href || '').toLowerCase();
+  if (!host || href.startsWith('blob:') || href.startsWith('about:')) return true;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]' || host.endsWith('.local')) return true;
+  if (/(?:^|\.)(?:scf\.usercontent\.goog|usercontent\.goog|googleusercontent\.com|gemini\.google\.com|idx\.google\.com|webcontainer\.io|stackblitz\.io|codesandbox\.io|csb\.app)$/i.test(host)) return true;
+  return false;
+}
+
 function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', matchmakerUrl = '', pinRequired = false, allowFirstNames = false } = {}) {
   const cleanCode = String(code || '').toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '');
   const cleanSecret = String(secret || '').trim();
@@ -234,10 +246,29 @@ function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', matchmakerUrl
   let rawBase = String(baseUrl || '').trim();
   if (!rawBase && typeof window !== 'undefined') {
     try {
-      const configured = typeof window._alloGetConfiguredStudentBaseUrl === 'function'
-        ? window._alloGetConfiguredStudentBaseUrl()
-        : '';
-      rawBase = configured || window.location.href;
+      let configured = '';
+      if (typeof window._alloGetConfiguredStudentBaseUrl === 'function') {
+        configured = String(window._alloGetConfiguredStudentBaseUrl() || '').trim();
+      } else if (typeof window.__ALLOFLOW_STUDENT_BASE_URL === 'string' && window.__ALLOFLOW_STUDENT_BASE_URL.trim()) {
+        configured = window.__ALLOFLOW_STUDENT_BASE_URL.trim();
+      } else {
+        try {
+          const stored = window.localStorage && window.localStorage.getItem('alloflow_student_base_url');
+          if (stored && String(stored).trim()) configured = String(stored).trim();
+        } catch (_) {}
+      }
+      if (configured) {
+        try {
+          const parsedCfg = new URL(configured);
+          if (!_lsIsUnreachableStudentHost(parsedCfg)) rawBase = parsedCfg.toString();
+        } catch (_) {}
+      }
+      if (!rawBase && window.location && window.location.href) {
+        try {
+          const parsedLoc = new URL(window.location.href);
+          if (!_lsIsUnreachableStudentHost(parsedLoc)) rawBase = parsedLoc.toString();
+        } catch (_) {}
+      }
     } catch (_) {}
   }
   if (!rawBase) rawBase = 'https://alloflow.dev/app/';
@@ -247,6 +278,11 @@ function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', matchmakerUrl
     u = new URL(rawBase);
   } catch (_) {
     return '';
+  }
+  // Never emit a student QR/join link pointing to an ephemeral Canvas sandbox or loopback host
+  // unless an explicit reachable baseUrl was supplied.
+  if (!baseUrl && _lsIsUnreachableStudentHost(u)) {
+    try { u = new URL('https://alloflow.dev/app/'); } catch (_) { return ''; }
   }
 
   // Strip ALL prior params and hashes so Firebase handoff / Canvas config / mailbox URLs

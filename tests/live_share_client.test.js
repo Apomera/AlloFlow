@@ -2033,4 +2033,30 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     student1.disconnect();
     student2.disconnect();
   });
+
+  it('never emits ephemeral Gemini Canvas (scf.usercontent.goog) URLs in student join links', () => {
+    const prevConfigured = window._alloGetConfiguredStudentBaseUrl;
+    const prevBase = window.__ALLOFLOW_STUDENT_BASE_URL;
+    const prevLoc = window.location;
+    try {
+      delete window._alloGetConfiguredStudentBaseUrl;
+      delete window.__ALLOFLOW_STUDENT_BASE_URL;
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: { href: 'https://3frm363gcjzqkzkm224hjoyz0ecefvua0a74mwnz7hd8z6ktuo-h1033611866.scf.usercontent.goog/d4723d0e-742a-4146-94e0-4146-94e0-41c364027944' },
+      });
+      const url = LS.buildLiveShareUrl({
+        code: 'C4NV5',
+        secret: 'CanvasSecretToken123456',
+        matchmakerUrl: 'wss://alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev/ws',
+      });
+      expect(url.startsWith('https://alloflow.dev/app/?')).toBe(true);
+      expect(url).not.toContain('scf.usercontent.goog');
+      expect(url).toContain('liveShare=C4NV5');
+    } finally {
+      if (prevConfigured !== undefined) window._alloGetConfiguredStudentBaseUrl = prevConfigured;
+      if (prevBase !== undefined) window.__ALLOFLOW_STUDENT_BASE_URL = prevBase;
+      Object.defineProperty(window, 'location', { configurable: true, value: prevLoc });
+    }
+  });
 });
