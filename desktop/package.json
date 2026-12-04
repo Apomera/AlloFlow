@@ -51,7 +51,9 @@
     "playwright": "^1.59.1"
   },
   "overrides": {
-    "tar": "8.1.1"
+    "tar": "8.1.1",
+    "minimatch@^9.0.0": "11.0.10",
+    "minimatch@^10.0.0": "11.0.10"
   },
   "author": "AlloFlow"
 }
