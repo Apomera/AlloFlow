@@ -209,22 +209,22 @@ const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps
         // An empty top-left header cell marks the first column as row labels.
         const hasRowHeaders = headers.length > 1 && headers[0] === '' && rows.length > 0;
         return (
-            <div key={`${keyPrefix}-table`} className="overflow-x-auto my-4 border rounded-lg border-slate-200 shadow-sm">
+            <div key={`${keyPrefix}-table`} style={{ maxWidth: 'none', width: '100%' }} className="w-full max-w-none overflow-x-auto my-4 border rounded-lg border-slate-200 shadow-sm">
                 <table className="w-full text-sm text-left text-slate-600">
-                    {caption ? <caption className="px-6 py-2 text-left text-sm font-bold text-slate-800 bg-white">{formatInlineText(caption, enableGlossary, isDarkBg)}</caption> : null}
+                    {caption ? <caption className="px-4 py-2 text-left text-sm font-bold text-slate-800 bg-white">{formatInlineText(caption, enableGlossary, isDarkBg)}</caption> : null}
                     <thead className="text-xs text-slate-700 uppercase bg-slate-50">
                         <tr>
                             {headers.map((h, i) => hasRowHeaders && i === 0
-                                ? <td key={i} className="px-6 py-3 border-b border-slate-200"></td>
-                                : <th key={i} scope="col" className="px-6 py-3 border-b border-slate-200 font-bold">{h}</th>)}
+                                ? <td key={i} className="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-slate-200"></td>
+                                : <th key={i} scope="col" className="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-slate-200 font-bold">{h}</th>)}
                         </tr>
                     </thead>
                     <tbody>
                         {rows.map((row, rI) => (
                             <tr key={rI} className="bg-white border-b border-slate-100 hover:bg-slate-50 last:border-none">
                                 {row.map((cell, cI) => hasRowHeaders && cI === 0
-                                    ? <th key={cI} scope="row" className="px-6 py-4 align-top font-bold text-slate-700">{formatInlineText(cell, enableGlossary, isDarkBg)}</th>
-                                    : <td key={cI} className="px-6 py-4 align-top">{formatInlineText(cell, enableGlossary, isDarkBg)}</td>)}
+                                    ? <th key={cI} scope="row" className="px-3 py-3 sm:px-4 align-top font-bold text-slate-700">{formatInlineText(cell, enableGlossary, isDarkBg)}</th>
+                                    : <td key={cI} className="px-3 py-3 sm:px-4 align-top">{formatInlineText(cell, enableGlossary, isDarkBg)}</td>)}
                             </tr>
                         ))}
                     </tbody>

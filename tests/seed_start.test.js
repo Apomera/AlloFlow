@@ -137,7 +137,7 @@ describe('Concept Sort from a word list', () => {
   it('still refuses a word list for resources that cannot use one', async () => {
     const f = fixture();
     const error = await generate('quiz', f, words);
-    expect(error && error.message).toMatch(/Glossary, a Concept Sort or Writing Scaffolds/);
+    expect(error && error.message).toMatch(/Glossary, a Concept Sort, Writing Scaffolds or Memory Aids/);
     expect(f.callGemini).not.toHaveBeenCalled();
   });
 });
@@ -239,10 +239,13 @@ describe('Writing Scaffolds from a word list', () => {
     expect(saved(f).data.wordBank).toEqual(words.terms);
   });
 
-  it('a topic seed still cannot start Writing Scaffolds', async () => {
-    const f = fixture();
+  it('a topic seed can also start Writing Scaffolds cleanly without a source passage', async () => {
+    const f = fixture({ answer: reply(), overrides: { inputText: 'UNRELATED READING SECRET', frameType: 'Sentence Starters' } });
     const error = await generate('sentence-frames', f, topicSeed(TOPIC));
-    expect(error && error.code).toBe('allo/source-missing');
+    expect(error).toBeNull();
+    expect(f.prompts[0]).toContain(TOPIC);
+    expect(f.prompts[0]).not.toContain('UNRELATED READING SECRET');
+    expect(f.prompts[0]).not.toContain('based on the text below');
   });
 });
 
@@ -264,7 +267,7 @@ describe('Sequence Builder from a topic', () => {
 });
 
 describe('the gate still holds', () => {
-  it.each(['glossary', 'simplified', 'quiz', 'faq', 'outline', 'lesson-plan'])('%s ignores a topic seed and stops without a source', async type => {
+  it.each(['glossary', 'simplified', 'analysis', 'dbq'])('%s ignores a topic seed and stops without a source', async type => {
     const f = fixture();
     const error = await generate(type, f, topicSeed(TOPIC));
     expect(error && error.code).toBe('allo/source-missing');
@@ -338,10 +341,14 @@ describe('the sidebar offers it only where it works', () => {
   // The topic start sits inside the "Other ways to start" disclosure.
   const openTopic = host => { act(() => host.querySelector('[data-help-key="sidebar_other_ways_toggle"]').click()); act(() => q(host, 'topic_toggle').click()); };
 
-  it('only Anchor Chart, Concept Sort, Persona and Sequence Builder pass a topic handler, each for its own type', () => {
+  it('wires topic handlers for all 15 topic-ready tools, each for its own type', () => {
     const uses = [...SIDEBAR.matchAll(/expandedTools\.includes\("([\w-]+)"\) && !hasSourceOrAnalysis && \/\* @__PURE__ \*\/ React\.createElement\(SourceNeededNotice, \{([^}]*\}[^}]*\}[^}]*)\}/g)];
     const withTopic = uses.filter(m => m[2].includes('onStartFromTopic'));
-    expect(withTopic.map(m => m[1]).sort()).toEqual(['anchor-chart', 'concept-sort', 'persona', 'timeline']);
+    expect(withTopic.map(m => m[1]).sort()).toEqual([
+      'adventure', 'anchor-chart', 'applied-challenge', 'brainstorm', 'concept-sort',
+      'faq', 'image', 'lesson-plan', 'memory-aid', 'note-taking',
+      'outline', 'persona', 'quiz', 'sentence-frames', 'timeline',
+    ]);
     for (const m of withTopic) expect(m[2]).toContain(`handleGenerate("${m[1]}", null, false, null, { seed: { kind: "topic", text: topic } })`);
   });
 

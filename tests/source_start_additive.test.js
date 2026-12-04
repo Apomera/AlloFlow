@@ -34,6 +34,7 @@ function fixture(overrides = {}, answer = '[]') {
     countWords: text => text.trim().split(/\s+/).length, textFormat: 'Standard Text', selectedConcepts: [],
     formatLessonDNA: () => '', glossaryTier2Count: 2, glossaryTier3Count: 2, glossaryImageStyle: '', universalImageStyle: '',
     glossaryDefinitionLevel: 'Same as Source Text', TIMELINE_MODE_DEFINITIONS: window.AlloModules.AlloData.TIMELINE_MODE_DEFINITIONS,
+    buildLessonPlanPrompt: (src, grade) => `LESSON_PLAN(${grade}): ${src}`,
     ...overrides,
   }, { get: (target, key) => key in target ? target[key] : typeof key === 'string' && CALLED.has(key) ? noop : undefined });
   return { deps, saved, prompts, callGemini };
@@ -44,7 +45,7 @@ const seed = (terms, termLanguage = 'English') => ({ kind: 'word-list', terms, t
 const answer = terms => JSON.stringify(terms.map((term, id) => ({ id, term, def: `Definition for ${term}.`, tier: 'Academic', contextSentence: 'Invented source quote.' })).reverse());
 
 describe('explicit independent starts', () => {
-  it.each(['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart'])('blank %s ignores an unavailable reading', async type => {
+  it.each(['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'])('blank %s ignores an unavailable reading', async type => {
     const f = fixture({ inputText: 'Unrelated passage stays exactly here.', selectedReadingSourceId: 'missing', requestGenerationSourceChoice: vi.fn() });
     await run(type, f, { kind: 'blank' });
     expect(f.saved.some(item => item.type === type)).toBe(true);
@@ -52,7 +53,12 @@ describe('explicit independent starts', () => {
     expect(f.deps.requestGenerationSourceChoice).not.toHaveBeenCalled();
     expect(f.deps.inputText).toBe('Unrelated passage stays exactly here.');
   });
-  it.each(['anchor-chart', 'concept-sort', 'persona', 'timeline'])('topic %s reaches its own prompt despite stale reading selection', async type => {
+  it.each([
+    'anchor-chart', 'concept-sort', 'persona', 'timeline',
+    'quiz', 'faq', 'sentence-frames', 'lesson-plan',
+    'adventure', 'outline', 'memory-aid', 'image',
+    'brainstorm', 'applied-challenge', 'note-taking',
+  ])('topic %s reaches its own prompt despite stale reading selection', async type => {
     const f = fixture({ inputText: 'UNRELATED READING SECRET', selectedReadingSourceId: 'missing', requestGenerationSourceChoice: vi.fn() });
     try { await run(type, f, { kind: 'topic', text: 'water cycle' }); } catch (_) { /* empty synthetic model response */ }
     expect(f.prompts.length).toBeGreaterThan(0);
@@ -93,7 +99,7 @@ describe('explicit independent starts', () => {
     expect(item.config.sourceTransformations).toEqual([]);
     expect(JSON.stringify(item)).not.toMatch(/OLD PASSAGE|old-fingerprint|old-identity|old-transform/);
   });
-  it.each(['faq', 'simplified', 'quiz'])('unsupported topic for %s retains the no-source gate', async type => {
+  it.each(['glossary', 'simplified', 'analysis', 'dbq'])('unsupported topic for %s retains the no-source gate', async type => {
     const f = fixture();
     await expect(run(type, f, { kind: 'topic', text: 'water' })).rejects.toMatchObject({ code: 'allo/source-missing' });
     expect(f.callGemini).not.toHaveBeenCalled();
@@ -398,7 +404,7 @@ describe.each(variants)('$label: independent-start host protection', variant => 
 
     it('does not suppress normal adoption for an unsupported seed kind', async () => {
         const f = fixture(variant);
-        const running = f.start({ kind: 'topic', text: 'Not supported for this tool' }, 'quiz');
+        const running = f.start({ kind: 'topic', text: 'Not supported for this tool' }, 'simplified');
         expect(f.ref.seedRuns || 0).toBe(0);
         f.runEffect(); expect(f.state.record.inUse.text).toBe(f.state.inputText);
         running.request.resolve('ordinary'); await running.result;

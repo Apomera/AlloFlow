@@ -10,8 +10,13 @@ const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act } = React;
 const SOURCE = 'The class garden collects rainwater. Students compare how plants grow in sun and shade.';
-const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart'];
-const TOPIC_TYPES = ['anchor-chart', 'concept-sort', 'persona', 'timeline'];
+const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'];
+const TOPIC_TYPES = [
+  'anchor-chart', 'concept-sort', 'persona', 'timeline',
+  'quiz', 'faq', 'sentence-frames', 'lesson-plan',
+  'adventure', 'outline', 'memory-aid', 'image',
+  'brainstorm', 'applied-challenge', 'note-taking',
+];
 const mounts = [];
 let api, moduleExports, originalModules, originalCapability, originalBlankTypes, originalReact;
 
@@ -374,7 +379,7 @@ describe('a word list can also make a Concept Sort', () => {
   it('defaults to Glossary, switches help and button for Concept Sort, and sends the same word-list seed', async () => {
     const m = mount(); choose(m, 'From a word list');
     const resource = field(m, '[data-source-word-resource]');
-    expect([...resource.options].map(option => option.value)).toEqual(['glossary', 'concept-sort', 'sentence-frames']);
+    expect([...resource.options].map(option => option.value)).toEqual(['glossary', 'concept-sort', 'sentence-frames', 'memory-aid']);
     expect(resource.value).toBe('glossary');
     expect(document.activeElement, 'the terms box still gets focus first').toBe(field(m, 'textarea'));
     typeInto(field(m, 'textarea'), 'delta\nestuary\ncanyon');

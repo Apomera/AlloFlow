@@ -1112,9 +1112,21 @@ function FaqView(props) {
     className: "rounded-lg border border-slate-300 bg-slate-50 p-4 text-sm text-slate-700"
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-semibold"
-  }, label('faq.empty', 'No questions are available yet.')), isTeacherMode && /*#__PURE__*/React.createElement("p", {
+  }, label('faq.empty', 'No questions are available yet.')), isTeacherMode && (isEditingFaq && canMutateFaqList ? /*#__PURE__*/React.createElement("div", {
+    className: "mt-3 space-y-2"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-600"
+  }, label('faq.empty_edit_hint', 'Start building your Q&A cards below.')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-add-first": true,
+    onClick: handleAddFaqItem,
+    className: "min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-colors motion-reduce:transition-none shadow-sm"
+  }, /*#__PURE__*/React.createElement(Plus, {
+    size: 14,
+    "aria-hidden": "true"
+  }), label('faq.add_first_question', 'Add your first question'))) : /*#__PURE__*/React.createElement("p", {
     className: "mt-1"
-  }, label('faq.empty_teacher_hint', 'Generate the FAQ again to create questions.'))), !isEditingFaq && faqItems.length > 0 && filteredFaqEntries.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, label('faq.empty_teacher_hint', 'Generate the FAQ again to create questions.')))), !isEditingFaq && faqItems.length > 0 && filteredFaqEntries.length === 0 && /*#__PURE__*/React.createElement("div", {
     role: "status",
     "data-faq-no-matches": true,
     className: "rounded-xl border border-slate-300 bg-slate-50 p-5 text-center space-y-2"

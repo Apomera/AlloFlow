@@ -2812,7 +2812,9 @@ function MemoryAidView(props) {
       if (fallbackSpeakingRef.current) stopFallbackSpeech();
     };
   }, [stopFallbackSpeech]);
-  const [isEditing, setIsEditing] = React.useState(false);
+  const [isEditing, setIsEditing] = React.useState(() => Boolean(isTeacherMode && props.startEditing));
+  const startEditingRef = React.useRef(Boolean(isTeacherMode && props.startEditing));
+  startEditingRef.current = Boolean(isTeacherMode && props.startEditing);
   const [exportPreset, setExportPreset] = React.useState('study');
   const [exportScope, setExportScope] = React.useState('all');
   const [reviewQueue, setReviewQueue] = React.useState(null);
@@ -3067,7 +3069,7 @@ function MemoryAidView(props) {
   // when the teacher opens a different memory aid from history, so reset here
   // rather than letting Done editing act on a resource they never reviewed.
   React.useEffect(() => {
-    setIsEditing(false);
+    setIsEditing(Boolean(startEditingRef.current));
     setImageEditor(null);
     setCorrectionDraft(null);
     setEditSummary('');

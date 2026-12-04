@@ -15,7 +15,7 @@ const read = (env, file) => readFileSync(process.env[env] || file, 'utf8');
 const DISPATCHER = read('ALLO_DISPATCHER_CANDIDATE', 'generate_dispatcher_source.jsx');
 const ANTI = read('ALLO_ANTI_CANDIDATE', 'AlloFlowANTI.txt');
 const SIDEBAR = read('ALLO_SIDEBAR_CANDIDATE', 'view_sidebar_panels_module.js');
-const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart'];
+const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'];
 const noop = () => {};
 const CALLED = new Set([...DISPATCHER.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]));
 
@@ -103,6 +103,11 @@ describe('dispatcher: blank resources', () => {
     expect(dispatcher.blankResourceContent('concept-sort')).toEqual({ categories: [], items: [] });
     expect(dispatcher.blankResourceContent('anchor-chart')).toEqual({ title: '', chartType: 'reference', sections: [] });
     expect(dispatcher.blankResourceContent('timeline')).toMatchObject({ items: [] });
+    expect(dispatcher.blankResourceContent('faq')).toEqual([]);
+    expect(dispatcher.blankResourceContent('note-taking')).toMatchObject({ templateType: 'cornell-notes', title: '', cues: [], summary: '' });
+    expect(dispatcher.blankResourceContent('memory-aid')).toMatchObject({ title: '', cards: [] });
+    expect(dispatcher.blankResourceContent('sentence-frames')).toEqual({ mode: 'list', frameType: 'Sentence Starters', items: [], wordBank: [], rubric: '' });
+    expect(dispatcher.blankResourceContent('lesson-plan')).toEqual({ title: '', essentialQuestion: '', objectives: [], materialsNeeded: [], hook: '', directInstruction: '', guidedPractice: '', independentPractice: '', closure: '', successCriteria: [], extensions: [] });
     expect(dispatcher.BLANK_START_TYPES).toEqual(BLANK_TYPES);
   });
 
@@ -113,7 +118,7 @@ describe('dispatcher: blank resources', () => {
     expect(f.saved.find(entry => entry && entry.type === 'quiz').data.questions).toEqual([]);
   });
 
-  it.each(['faq', 'simplified', 'lesson-plan'])('%s cannot start blank: the gate still stops it without a source', async type => {
+  it.each(['simplified', 'analysis', 'dbq'])('%s cannot start blank: the gate still stops it without a source', async type => {
     const f = fixture();
     const error = await generate(type, f, BLANK);
     expect(error && error.code).toBe('allo/source-missing');
@@ -288,7 +293,7 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
     expect(ANTI).toMatch(/csDeleteItem, csAddItem, csAddCategory, csDeleteCategory, csAddItemManual,/);
     expect(ANTI).toMatch(/handleMoveGlossaryItem, handleAddGlossaryTermAsTyped,/);
     expect(ANTI).toContain('startEditing: isTeacherMode && isUnfilledBlankDraft(generatedContent),');
-    expect(ANTI).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart'];");
+    expect(ANTI).toContain("window.__alloBlankStartTypes = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan'];");
     expect(ANTI).toMatch(/delete window\.__alloBlankStartTypes/);
   });
 });

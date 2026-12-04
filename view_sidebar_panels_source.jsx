@@ -113,7 +113,7 @@ const sourceStartRequests = (() => {
       if (!['topic', 'word-list', 'blank'].includes(mode)) return false;
       const topic = typeof options.topic === 'string' ? options.topic.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
       // Optional: the resource a word-list start should preselect.
-      const type = mode === 'word-list' && ['glossary', 'concept-sort', 'sentence-frames'].includes(options.type) ? options.type : '';
+      const type = mode === 'word-list' && ['glossary', 'concept-sort', 'sentence-frames', 'memory-aid'].includes(options.type) ? options.type : '';
       pending = { mode, topic, type };
       listeners.forEach((listener) => listener());
       return true;
@@ -347,6 +347,17 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['concept-sort', say(t('source_start.concept_sort'), 'Concept Sort')],
     ['persona', say(t('source_start.persona'), 'Interview candidates')],
     ['timeline', say(t('source_start.timeline'), 'Sequence Builder')],
+    ['quiz', say(t('source_start.quiz'), 'Assess')],
+    ['faq', say(t('source_start.faq'), 'Quick FAQ')],
+    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
+    ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
+    ['adventure', say(t('source_start.adventure'), 'Interactive Story')],
+    ['outline', say(t('source_start.outline'), 'Visual Organizer')],
+    ['memory-aid', say(t('source_start.memory_aid'), 'Memory Aid Studio')],
+    ['image', say(t('source_start.image'), 'Concept Illustration')],
+    ['brainstorm', say(t('source_start.brainstorm'), 'Activities & Discussions')],
+    ['applied-challenge', say(t('source_start.applied_challenge'), 'Applied Challenge')],
+    ['note-taking', say(t('source_start.note_taking'), 'Note-Taking Templates')],
   ];
   const blankTypes = [
     ['quiz', say(t('source_start.quiz'), 'Assess')],
@@ -354,6 +365,11 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['timeline', say(t('source_start.timeline'), 'Sequence Builder')],
     ['concept-sort', say(t('source_start.concept_sort'), 'Concept Sort')],
     ['anchor-chart', say(t('source_start.anchor_chart'), 'Anchor Chart')],
+    ['faq', say(t('source_start.faq'), 'Quick FAQ')],
+    ['note-taking', say(t('source_start.note_taking'), 'Note-Taking Templates')],
+    ['memory-aid', say(t('source_start.memory_aid'), 'Memory Aid Studio')],
+    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
+    ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
   ].filter(([type]) => typeof window !== 'undefined' && Array.isArray(window.__alloBlankStartTypes)
     && window.__alloBlankStartTypes.includes(type));
   const selectedBlankType = blankTypes.some(([type]) => type === blankType) ? blankType : (blankTypes[0]?.[0] || '');
@@ -511,6 +527,7 @@ Return only JSON: {"terms": ["term"]}`;
               <option value="glossary">{say(t('source_start.glossary'), 'Glossary')}</option>
               <option value="concept-sort">{say(t('source_start.concept_sort'), 'Concept Sort')}</option>
               <option value="sentence-frames">{say(t('source_start.scaffolds'), 'Writing Scaffolds')}</option>
+              <option value="memory-aid">{say(t('source_start.memory_aid'), 'Memory Aid Studio')}</option>
             </select>
           </label>
           {wordType === 'glossary' && (_spIsEnglish(termLanguage)
@@ -520,6 +537,8 @@ Return only JSON: {"terms": ["term"]}`;
             ? <p id={id + '-help'} className="m-0 text-xs leading-relaxed text-slate-700">{say(t('source_start.words_help_scaffolds'), 'Use one language per list, up to 40 terms. AI writes prompts that use up to 12 of your words, exactly as you wrote them. Every word goes in the word bank. Check them before sharing.')}</p>
             : wordType === 'concept-sort'
             ? <p id={id + '-help'} className="m-0 text-xs leading-relaxed text-slate-700">{say(t('source_start.words_help_sort'), 'Use one language per list, up to 40 terms. Each term becomes one card, exactly as you wrote it. AI suggests 2 or 3 categories; check them before sharing.')}</p>
+            : wordType === 'memory-aid'
+            ? <p id={id + '-help'} className="m-0 text-xs leading-relaxed text-slate-700">{say(t('source_start.words_help_memory_aid'), 'Use one language per list, up to 40 terms. AI builds mnemonics, acronyms, or chunking cues directly for your exact terms; review before sharing.')}</p>
             : <p id={id + '-help'} className="m-0 text-xs leading-relaxed text-slate-700">{say(t('source_start.words_help'), 'Use one language per list. Create a glossary from up to 40 exact terms or phrases, 160 characters each, and 6,000 characters total. Definitions follow glossary language settings and need your review.')}</p>}
           <p className="m-0 text-xs text-slate-700">{say(t('source_start.words_count', { count: terms.length, characters: wordList.length }), '{count}/40 entries · {characters}/6,000 characters', { count: terms.length, characters: wordList.length })}</p>
         </>}
@@ -541,7 +560,7 @@ Return only JSON: {"terms": ["term"]}`;
           <button type="submit" disabled={blocked || !!validation || (needsAi && !aiAvailable) || typeof handleGenerate !== 'function'} aria-busy={submitting || undefined}
             className={actionClass + ' border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800'}>
             {submitting ? say(t('source_start.creating'), 'Creating…') : mode === 'topic' ? say(t('source_start.create_topic'), 'Create from topic')
-              : mode === 'word-list' ? (wordType === 'sentence-frames' ? say(t('source_start.create_scaffolds'), 'Create writing scaffolds') : wordType === 'concept-sort' ? say(t('source_start.create_concept_sort'), 'Create concept sort') : say(t('source_start.create_glossary'), 'Create glossary')) : say(t('source_start.create_blank'), 'Open blank draft')}
+              : mode === 'word-list' ? (wordType === 'sentence-frames' ? say(t('source_start.create_scaffolds'), 'Create writing scaffolds') : wordType === 'concept-sort' ? say(t('source_start.create_concept_sort'), 'Create concept sort') : wordType === 'memory-aid' ? say(t('source_start.create_memory_aid'), 'Create memory aids') : say(t('source_start.create_glossary'), 'Create glossary')) : say(t('source_start.create_blank'), 'Open blank draft')}
           </button>
           <button type="button" disabled={blocked} onClick={() => choose('')} className={actionClass + ' border-slate-400 bg-white text-slate-800 hover:bg-slate-100'}>{say(t('source_start.cancel'), 'Cancel')}</button>
         </div>
@@ -2534,9 +2553,9 @@ function DbqPanel(props) {
                             </div>
                         </div>
                     </div>
-                    {!hasSourceOrAnalysis && window._dbqMode !== 'custom' && (
+                    {!hasSourceOrAnalysis && window._dbqMode !== 'custom' && window._dbqMode !== 'links' && window._dbqMode !== 'search' && (
                         <div className="px-3 pb-2">
-                            <p className="text-xs text-rose-700 italic flex items-center gap-1">{t('dbq.need_source_hint') || '⬆️ Paste a source text above first — the DBQ will be built from it.'}</p>
+                            <p className="text-xs text-rose-700 italic flex items-center gap-1">{t('dbq.need_source_hint') || '⬆️ Paste a source text above first — or switch to Teacher Docs, Teacher Links, or Web-Enhanced mode.'}</p>
                         </div>
                     )}
                     {!aiTextAvailable && <AiSetupNotice t={t} />}
@@ -2552,9 +2571,28 @@ function DbqPanel(props) {
                                 handleGenerate('dbq', null, false, customDocs);
                                 return;
                             }
+                            if (!hasSourceOrAnalysis && window._dbqMode === 'links') {
+                                const teacherLinks = document.getElementById('dbq-teacher-links')?.value?.trim() || '';
+                                const focusTopic = document.getElementById('dbq-focus-topic')?.value?.trim() || '';
+                                if (!teacherLinks) {
+                                    if (addToast) addToast(t('dbq.need_teacher_links_hint') || 'Paste at least one article URL in Teacher Links first.', 'info');
+                                    return;
+                                }
+                                handleGenerate('dbq', null, false, focusTopic || teacherLinks);
+                                return;
+                            }
+                            if (!hasSourceOrAnalysis && window._dbqMode === 'search') {
+                                const focusTopic = document.getElementById('dbq-focus-topic')?.value?.trim() || '';
+                                if (!focusTopic) {
+                                    if (addToast) addToast(t('dbq.need_search_topic_hint') || 'Enter a focus topic in Web-Enhanced mode to find archive documents first.', 'info');
+                                    return;
+                                }
+                                handleGenerate('dbq', null, false, focusTopic);
+                                return;
+                            }
                             handleGenerate('dbq');
                         }}
-                        disabled={(!hasSourceOrAnalysis && window._dbqMode !== 'custom') || isProcessing || !aiTextAvailable} aria-busy={isProcessing}
+                        disabled={(!hasSourceOrAnalysis && window._dbqMode !== 'custom' && window._dbqMode !== 'links' && window._dbqMode !== 'search') || isProcessing || !aiTextAvailable} aria-busy={isProcessing}
                         className="w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="text-sm text-slate-600 group-hover:text-rose-700 transition-colors motion-reduce:transition-none flex items-center gap-2">{t('dbq.generate') || 'Generate DBQ Packet'} <Sparkles size={14} className="text-yellow-600"/></span>
@@ -5417,7 +5455,7 @@ function GeneratorActionsView(props) {
                 <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Layout size={16}/> {t('sidebar.tool_outline')}</div>
                 {expandedTools.includes('outline') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
               </button>
-                {expandedTools.includes('outline') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                {expandedTools.includes('outline') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('outline', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
                 {/* ── OutlinePanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('outline') && window.AlloModules && window.AlloModules.OutlinePanel && React.createElement(window.AlloModules.OutlinePanel, {
           expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing, outlineCustomInstructions,
@@ -5436,7 +5474,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><BookOpen size={16}/> {t('sidebar.tool_note_taking') || 'Note-Taking Templates'}</div>
                   {expandedTools.includes('note-taking') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('note-taking') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('note-taking') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('note-taking', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('note-taking') ? () => startBlank('note-taking') : undefined} />}
                 {/* ── NoteTakingPanel lives in view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('note-taking') && window.AlloModules && window.AlloModules.NoteTakingPanel && React.createElement(window.AlloModules.NoteTakingPanel, {
           expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing, noteTakingCustomInstructions, noteTakingTemplateType, setNoteTakingCustomInstructions, setNoteTakingTemplateType, t
@@ -5472,7 +5510,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Lightbulb size={16}/> {t('sidebar.tool_memory_aid') || 'Memory Aid Studio'}</div>
                   {expandedTools.includes('memory-aid') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('memory-aid') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('memory-aid') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('memory-aid', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartFromWordList={isTeacherMode ? () => openWordListStart('memory-aid') : undefined} onStartBlank={canStartBlank('memory-aid') ? () => startBlank('memory-aid') : undefined} />}
                 {expandedTools.includes('memory-aid') && window.AlloModules && window.AlloModules.MemoryAidPanel && React.createElement(window.AlloModules.MemoryAidPanel, {
                   expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing,
                   memoryAidSelectionMode, setMemoryAidSelectionMode,
@@ -5498,7 +5536,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><ImageIcon size={16}/> {t('sidebar.tool_visual')}</div>
                   {expandedTools.includes('image') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('image') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('image') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('image', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
                 {/* ── ImagePanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('image') && window.AlloModules && window.AlloModules.ImagePanel && React.createElement(window.AlloModules.ImagePanel, {
           expandedTools, creativeMode, fillInTheBlank, handleGenerate, hasSourceOrAnalysis,
@@ -5518,7 +5556,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><FileQuestion size={16}/> {t('sidebar.tool_faq')}</div>
                   {expandedTools.includes('faq') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('faq') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('faq') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('faq', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('faq') ? () => startBlank('faq') : undefined} />}
                 {/* ── FaqPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('faq') && window.AlloModules && window.AlloModules.FaqPanel && React.createElement(window.AlloModules.FaqPanel, {
           expandedTools, faqCount, faqCustomInstructions, handleGenerate, hasSourceOrAnalysis,
@@ -5538,7 +5576,7 @@ function GeneratorActionsView(props) {
                   </div>
                   {expandedTools.includes('sentence-frames') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('sentence-frames') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('sentence-frames') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('sentence-frames', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartFromWordList={isTeacherMode ? () => openWordListStart('sentence-frames') : undefined} onStartBlank={canStartBlank('sentence-frames') ? () => startBlank('sentence-frames') : undefined} />}
                 {/* ── SentenceFramesPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('sentence-frames') && window.AlloModules && window.AlloModules.SentenceFramesPanel && React.createElement(window.AlloModules.SentenceFramesPanel, {
           expandedTools, frameCustomInstructions, frameType, handleGenerate, hasSourceOrAnalysis,
@@ -5559,7 +5597,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Lightbulb size={16}/> {t('sidebar.tool_brainstorm')}</div>
                   {expandedTools.includes('brainstorm') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('brainstorm') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('brainstorm') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('brainstorm', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
                 {/* ── BrainstormPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('brainstorm') && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
           expandedTools, BRIDGE_MODES, Terminal, brainstormCustomInstructions, bridgeSimType,
@@ -5579,7 +5617,7 @@ function GeneratorActionsView(props) {
                   <div className='text-sm font-bold text-slate-700 flex gap-2 items-center'><Target size={16}/> {t('sidebar.tool_applied_challenge') || 'Applied Challenge Studio'}</div>
                   {expandedTools.includes('applied-challenge') ? <ChevronUp size={16} className='text-slate-600'/> : <ChevronDown size={16} className='text-slate-600'/>}
                 </button>
-                  {expandedTools.includes('applied-challenge') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                  {expandedTools.includes('applied-challenge') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('applied-challenge', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
                 {expandedTools.includes('applied-challenge') && window.AlloModules && window.AlloModules.AppliedChallengePanel && React.createElement(window.AlloModules.AppliedChallengePanel, {
                   expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing, t,
                   appliedChallengeSelectionMode, setAppliedChallengeSelectionMode,
@@ -5640,7 +5678,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><Filter size={16}/> {t('concept_sort.title')}</div>
                   {expandedTools.includes('concept-sort') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('concept-sort') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('concept-sort', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('concept-sort') ? () => startBlank('concept-sort') : undefined} />}
+                  {expandedTools.includes('concept-sort') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('concept-sort', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartFromWordList={isTeacherMode ? () => openWordListStart('concept-sort') : undefined} onStartBlank={canStartBlank('concept-sort') ? () => startBlank('concept-sort') : undefined} />}
                 {/* ── ConceptSortPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('concept-sort') && window.AlloModules && window.AlloModules.ConceptSortPanel && React.createElement(window.AlloModules.ConceptSortPanel, {
           expandedTools, addConcept, conceptImageMode, conceptInput, conceptItemCount,
@@ -5707,7 +5745,7 @@ function GeneratorActionsView(props) {
                 </div>
                 {expandedTools.includes('adventure') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
               </button>
-                {expandedTools.includes('adventure') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                {expandedTools.includes('adventure') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('adventure', null, false, null, { seed: { kind: 'topic', text: topic } })} />}
               {/* ── AdventurePanel extracted to view_sidebar_panels_module.js (CDN) ── */}
               {expandedTools.includes('adventure') && window.AlloModules && window.AlloModules.AdventurePanel && React.createElement(window.AlloModules.AdventurePanel, {
           expandedTools, Cloud, CloudOff, Octagon, Package,
@@ -5764,7 +5802,7 @@ function GeneratorActionsView(props) {
                   <div className="text-sm font-bold text-slate-700 flex gap-2 items-center"><CheckSquare size={16}/> {t('sidebar.tool_quiz')}</div>
                   {expandedTools.includes('quiz') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
-                  {expandedTools.includes('quiz') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartBlank={canStartBlank('quiz') ? () => startBlank('quiz') : undefined} />}
+                  {expandedTools.includes('quiz') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('quiz', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('quiz') ? () => startBlank('quiz') : undefined} />}
                  {/* ── QuizPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                  {expandedTools.includes('quiz') && window.AlloModules && window.AlloModules.QuizPanel && React.createElement(window.AlloModules.QuizPanel, {
           expandedTools, InfoTooltip, dokLevel, generatedContent, handleGenerate,
@@ -5788,7 +5826,7 @@ function GeneratorActionsView(props) {
                    </div>
                    {expandedTools.includes('lesson-plan') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                  </button>
-                   {expandedTools.includes('lesson-plan') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
+                   {expandedTools.includes('lesson-plan') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('lesson-plan', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('lesson-plan') ? () => startBlank('lesson-plan') : undefined} />}
                  {/* ── LessonPlanPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                  {expandedTools.includes('lesson-plan') && window.AlloModules && window.AlloModules.LessonPlanPanel && React.createElement(window.AlloModules.LessonPlanPanel, {
           expandedTools, activeView, handleGenerateLessonPlan, hasSourceOrAnalysis, isProcessing,

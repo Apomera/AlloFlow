@@ -1279,7 +1279,7 @@ function LessonPlanView(props) {
       type: "button",
       "data-lp-jump": sec.id,
       onClick: () => jumpToLessonSection(sec.id),
-      className: "min-h-9 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "min-h-11 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, sec.label)));
   })(), !audienceView && added && added.length > 0 && /*#__PURE__*/React.createElement(LessonPlanAddedNotice, {
     items: added,
@@ -1316,7 +1316,7 @@ function LessonPlanView(props) {
     type: "button",
     "data-plan-jump-script": "true",
     onClick: () => jumpToLessonSection('lp-section-script'),
-    className: "min-h-9 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tl('lesson_plan.jump_to_script', 'Jump to Teaching script ↓')))), /*#__PURE__*/React.createElement("div", {
     className: "space-y-6"
   }, (materialsNeeded.length > 0 || isEditingLessonPlan) && /*#__PURE__*/React.createElement("div", {
@@ -1365,6 +1365,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.essentialQuestion`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_essential_question') || 'Edit essential question',
+    placeholder: tl('lesson_plan.placeholder_essential_question', 'Write the big question students will explore...'),
     value: _lessonPlanText(generatedContent.data.essentialQuestion),
     onChange: e => handleLessonPlanChange('essentialQuestion', e.target.value),
     className: "w-full text-lg text-slate-800 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none",
@@ -1404,6 +1405,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.hook`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_hook') || 'Edit hook or opener',
+    placeholder: tl('lesson_plan.placeholder_hook', 'How will you open the lesson and spark curiosity?'),
     value: _lessonPlanText(generatedContent.data.hook),
     onChange: e => handleLessonPlanChange('hook', e.target.value),
     className: "w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none",
@@ -1497,6 +1499,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.directInstruction`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_direct_instruction') || 'Edit direct instruction',
+    placeholder: tl('lesson_plan.placeholder_direct_instruction', 'Outline the core modeling, mini-lesson, or key concept...'),
     value: _lessonPlanText(generatedContent.data.directInstruction),
     onChange: e => handleLessonPlanChange('directInstruction', e.target.value),
     className: "w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none font-medium",
@@ -1520,6 +1523,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.guidedPractice`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_guided_practice') || 'Edit guided practice',
+    placeholder: tl('lesson_plan.placeholder_guided_practice', 'Describe how students will practice together with support...'),
     value: _lessonPlanText(generatedContent.data.guidedPractice),
     onChange: e => handleLessonPlanChange('guidedPractice', e.target.value),
     className: "w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none",
@@ -1539,6 +1543,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.independentPractice`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_independent_practice') || 'Edit independent practice',
+    placeholder: tl('lesson_plan.placeholder_independent_practice', 'Describe what students will create or practice independently...'),
     value: _lessonPlanText(generatedContent.data.independentPractice),
     onChange: e => handleLessonPlanChange('independentPractice', e.target.value),
     className: "w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none",
@@ -1559,6 +1564,7 @@ function LessonPlanView(props) {
     size: 14
   }), " ", t(`lesson_headers.${headerMode}.closure`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_closure') || 'Edit closure',
+    placeholder: tl('lesson_plan.placeholder_closure', 'How will students reflect, share, or check understanding?'),
     value: _lessonPlanText(generatedContent.data.closure),
     onChange: e => handleLessonPlanChange('closure', e.target.value),
     className: "w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none",
@@ -1579,7 +1585,7 @@ function LessonPlanView(props) {
     woven: woven,
     phase: null,
     t: t
-  })), generatedContent?.data.extensions && /*#__PURE__*/React.createElement("div", {
+  })), (Array.isArray(generatedContent?.data.extensions) ? generatedContent.data.extensions.length > 0 : !!generatedContent?.data.extensions) && /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100 mt-4"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2"

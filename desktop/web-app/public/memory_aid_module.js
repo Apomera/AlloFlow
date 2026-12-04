@@ -2379,7 +2379,9 @@ function MemoryAidView(props) {
       if (fallbackSpeakingRef.current) stopFallbackSpeech();
     };
   }, [stopFallbackSpeech]);
-  const [isEditing, setIsEditing] = React.useState(false);
+  const [isEditing, setIsEditing] = React.useState(() => Boolean(isTeacherMode && props.startEditing));
+  const startEditingRef = React.useRef(Boolean(isTeacherMode && props.startEditing));
+  startEditingRef.current = Boolean(isTeacherMode && props.startEditing);
   const [exportPreset, setExportPreset] = React.useState("study");
   const [exportScope, setExportScope] = React.useState("all");
   const [reviewQueue, setReviewQueue] = React.useState(null);
@@ -2614,7 +2616,7 @@ function MemoryAidView(props) {
     commitField("schemaVersion", 2);
   }, [resourceActive, isTeacherMode, handleNoteUpdate, data.schemaVersion, data.authorshipMode, resourceKey, cards, commitField]);
   React.useEffect(() => {
-    setIsEditing(false);
+    setIsEditing(Boolean(startEditingRef.current));
     setImageEditor(null);
     setCorrectionDraft(null);
     setEditSummary("");

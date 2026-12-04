@@ -2216,11 +2216,146 @@ const synchronizeSavedOutline = (previous = {}, next = {}, change = {}) => {
     ...(previous.challenge ? {challenge:{...previous.challenge,targetEdges:remapEdges(previous.challenge.targetEdges)}} : {}) };
 };
 
+const _ALLO_INTEREST_STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'into', 'about', 'that', 'this', 'how', 'why', 'what',
+  'lesson', 'unit', 'grade', 'class', 'student', 'students', 'kids', 'reading', 'passage',
+  'text', 'activity', 'activities', 'bilingual', 'english', 'topic', 'study', 'learning',
+  'comprehensive', 'overview', 'introduction', 'invention', 'history', 'ancient'
+]);
+
+const _alloInterestSignificantWords = (str) => String(str || '')
+  .toLowerCase()
+  .replace(/[^a-z0-9\s-]/g, ' ')
+  .split(/\s+/)
+  .filter((w) => w.length >= 3 && !_ALLO_INTEREST_STOPWORDS.has(w));
+
+const recommendedSourceLengthForGrade = (gradeLevel) => {
+  const g = String(gradeLevel || '').toLowerCase();
+  if (!g) return '500';
+  if (/kindergarten|\b1st\b|\b2nd\b/.test(g)) return '200';
+  if (/\b3rd\b|\b4th\b|\b5th\b/.test(g)) return '500';
+  if (/\b6th\b|\b7th\b|\b8th\b/.test(g)) return '800';
+  if (/\b9th\b|\b10th\b|\b11th\b|\b12th\b/.test(g)) return '1000';
+  if (/college|graduate/.test(g)) return '1200';
+  return '500';
+};
+
+const filterSuperfluousStudentInterests = (rawInterests, { topic = '', language = '', userQuery = '' } = {}) => {
+  if (!Array.isArray(rawInterests) || !rawInterests.length) return [];
+  const topicWords = new Set(_alloInterestSignificantWords(topic));
+  const langLower = String(language || '').trim().toLowerCase();
+  const queryLower = String(userQuery || '').trim().toLowerCase();
+  const queryWords = new Set(_alloInterestSignificantWords(userQuery));
+  const hasQuery = queryLower.length > 0;
+
+  return rawInterests.filter((item) => {
+    const clean = String(item || '').trim();
+    if (!clean) return false;
+    const low = clean.toLowerCase();
+    if (langLower && (low === langLower || low.includes(langLower))) return false;
+    const words = _alloInterestSignificantWords(clean);
+    if (!words.length) return false;
+    if (words.some((w) => topicWords.has(w))) return false;
+    if (hasQuery) {
+      const grounded = queryLower.includes(low) || words.some((w) => queryWords.has(w));
+      if (!grounded) return false;
+    }
+    return true;
+  });
+};
+
+const _ALLO_KNOWN_LANGUAGES = [
+  'English', 'Spanish', 'French', 'Portuguese', 'Arabic', 'Chinese (Simplified)',
+  'Haitian Creole', 'Somali', 'Vietnamese', 'Tagalog', 'Russian', 'Ukrainian',
+  'Korean', 'Japanese', 'Hindi', 'Urdu', 'Farsi', 'German', 'Italian', 'Swahili'
+];
+
+const _ALLO_LANGUAGE_ALIASES = {
+  en: 'English',
+  eng: 'English',
+  es: 'Spanish',
+  spa: 'Spanish',
+  fr: 'French',
+  pt: 'Portuguese',
+  ar: 'Arabic',
+  zh: 'Chinese (Simplified)',
+  chinese: 'Chinese (Simplified)',
+  mandarin: 'Chinese (Simplified)',
+  'simplified chinese': 'Chinese (Simplified)',
+  creole: 'Haitian Creole',
+  ht: 'Haitian Creole',
+  persian: 'Farsi',
+  fa: 'Farsi',
+  filipino: 'Tagalog',
+  tl: 'Tagalog',
+  vi: 'Vietnamese',
+  ru: 'Russian',
+  uk: 'Ukrainian',
+  ko: 'Korean',
+  ja: 'Japanese',
+  hi: 'Hindi',
+  ur: 'Urdu',
+  de: 'German',
+  it: 'Italian',
+  sw: 'Swahili',
+  so: 'Somali'
+};
+
+const normalizePlannedLanguage = (rawLanguage, knownLanguages = _ALLO_KNOWN_LANGUAGES) => {
+  const clean = String(rawLanguage || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return null;
+  if (/^all selected languages$/i.test(clean)) return 'All Selected Languages';
+  const catalog = Array.isArray(knownLanguages) && knownLanguages.length ? knownLanguages : _ALLO_KNOWN_LANGUAGES;
+  const matchSingle = (token) => {
+    const t = String(token || '').trim().replace(/^(?:in|bilingual|dual[- ]?language)\s+/i, '').trim();
+    if (!t) return null;
+    const low = t.toLowerCase();
+    if (_ALLO_LANGUAGE_ALIASES[low]) return _ALLO_LANGUAGE_ALIASES[low];
+    const exact = catalog.find((lang) => lang.toLowerCase() === low);
+    if (exact) return exact;
+    const prefix = catalog.find((lang) => lang.toLowerCase().startsWith(low + ' ') || low.startsWith(lang.toLowerCase() + ' '));
+    if (prefix) return prefix;
+    return t;
+  };
+  const parts = clean
+    .split(/\s*(?:&|\+|,|\/|\band\b|\bwith\b)\s*/i)
+    .map(matchSingle)
+    .filter(Boolean);
+  if (!parts.length) return null;
+  const nonEnglish = parts.find((lang) => !/^english$/i.test(lang));
+  return nonEnglish || parts[0];
+};
+
+const resolvePlannedSourceLength = (rawLength, { gradeLevel = '', userQuery = '', allowDefault = true, maxWords = 5000 } = {}) => {
+  const q = String(userQuery || '');
+  const rawNum = rawLength != null ? parseInt(String(rawLength).replace(/[^\d]/g, ''), 10) : NaN;
+  let length = Number.isFinite(rawNum) && rawNum >= 50 ? String(Math.min(maxWords, rawNum)) : null;
+  const explicitWordMatch = q.match(/\b(\d{2,4})\s*words?\b/i);
+  const wantsShort = /\b(short|brief|mini|quick|concise|one-?paragraph|1-?paragraph)\b/i.test(q);
+  if (!length && explicitWordMatch) {
+    const n = parseInt(explicitWordMatch[1], 10);
+    if (Number.isFinite(n) && n >= 50) length = String(Math.min(maxWords, n));
+  }
+  const recLen = recommendedSourceLengthForGrade(gradeLevel);
+  const recNum = parseInt(recLen, 10);
+  if (!explicitWordMatch && !wantsShort) {
+    const curNum = length ? parseInt(length, 10) : NaN;
+    if ((allowDefault && !Number.isFinite(curNum)) || (Number.isFinite(curNum) && recNum >= 500 && curNum < Math.min(500, recNum))) {
+      length = recLen;
+    }
+  }
+  return length;
+};
+
 // ─── Registration ───────────────────────────────────────────────────────────
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UtilsPure = {
   safeJsonParse,
   cleanJson,
+  recommendedSourceLengthForGrade,
+  filterSuperfluousStudentInterests,
+  normalizePlannedLanguage,
+  resolvePlannedSourceLength,
   calculateTextEntropy,
   validateDraftQuality,
   getAssetManifest,

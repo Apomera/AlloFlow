@@ -591,7 +591,7 @@ const sourceStartRequests = /* @__PURE__ */ (() => {
     request(mode, options = {}) {
       if (!["topic", "word-list", "blank"].includes(mode)) return false;
       const topic = typeof options.topic === "string" ? options.topic.replace(/\s+/g, " ").trim().slice(0, 300) : "";
-      const type = mode === "word-list" && ["glossary", "concept-sort", "sentence-frames"].includes(options.type) ? options.type : "";
+      const type = mode === "word-list" && ["glossary", "concept-sort", "sentence-frames", "memory-aid"].includes(options.type) ? options.type : "";
       pending = { mode, topic, type };
       listeners.forEach((listener) => listener());
       return true;
@@ -823,14 +823,30 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ["anchor-chart", say(t("source_start.anchor_chart"), "Anchor Chart")],
     ["concept-sort", say(t("source_start.concept_sort"), "Concept Sort")],
     ["persona", say(t("source_start.persona"), "Interview candidates")],
-    ["timeline", say(t("source_start.timeline"), "Sequence Builder")]
+    ["timeline", say(t("source_start.timeline"), "Sequence Builder")],
+    ["quiz", say(t("source_start.quiz"), "Assess")],
+    ["faq", say(t("source_start.faq"), "Quick FAQ")],
+    ["sentence-frames", say(t("source_start.scaffolds"), "Writing Scaffolds")],
+    ["lesson-plan", say(t("source_start.lesson_plan"), "Lesson Plan")],
+    ["adventure", say(t("source_start.adventure"), "Interactive Story")],
+    ["outline", say(t("source_start.outline"), "Visual Organizer")],
+    ["memory-aid", say(t("source_start.memory_aid"), "Memory Aid Studio")],
+    ["image", say(t("source_start.image"), "Concept Illustration")],
+    ["brainstorm", say(t("source_start.brainstorm"), "Activities & Discussions")],
+    ["applied-challenge", say(t("source_start.applied_challenge"), "Applied Challenge")],
+    ["note-taking", say(t("source_start.note_taking"), "Note-Taking Templates")]
   ];
   const blankTypes = [
     ["quiz", say(t("source_start.quiz"), "Assess")],
     ["glossary", say(t("source_start.glossary"), "Glossary")],
     ["timeline", say(t("source_start.timeline"), "Sequence Builder")],
     ["concept-sort", say(t("source_start.concept_sort"), "Concept Sort")],
-    ["anchor-chart", say(t("source_start.anchor_chart"), "Anchor Chart")]
+    ["anchor-chart", say(t("source_start.anchor_chart"), "Anchor Chart")],
+    ["faq", say(t("source_start.faq"), "Quick FAQ")],
+    ["note-taking", say(t("source_start.note_taking"), "Note-Taking Templates")],
+    ["memory-aid", say(t("source_start.memory_aid"), "Memory Aid Studio")],
+    ["sentence-frames", say(t("source_start.scaffolds"), "Writing Scaffolds")],
+    ["lesson-plan", say(t("source_start.lesson_plan"), "Lesson Plan")]
   ].filter(([type]) => typeof window !== "undefined" && Array.isArray(window.__alloBlankStartTypes) && window.__alloBlankStartTypes.includes(type));
   const selectedBlankType = blankTypes.some(([type]) => type === blankType) ? blankType : blankTypes[0]?.[0] || "";
   const terms = wordList.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
@@ -1029,7 +1045,7 @@ Return only JSON: {"terms": ["term"]}`;
       className: actionClass + " mt-2 border-sky-300 bg-white text-sky-900 hover:bg-sky-100"
     },
     suggesting ? say(t("source_start.suggesting"), "Suggesting\u2026") : say(t("source_start.suggest_run"), "Suggest words")
-  ), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, suggestNote)), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-word-resource" }, say(t("source_start.resource_label"), "Resource to create"), /* @__PURE__ */ React.createElement("select", { id: id + "-word-resource", "data-source-word-resource": true, value: wordType, disabled: blocked, onChange: (event) => setWordType(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "glossary" }, say(t("source_start.glossary"), "Glossary")), /* @__PURE__ */ React.createElement("option", { value: "concept-sort" }, say(t("source_start.concept_sort"), "Concept Sort")), /* @__PURE__ */ React.createElement("option", { value: "sentence-frames" }, say(t("source_start.scaffolds"), "Writing Scaffolds")))), wordType === "glossary" && (_spIsEnglish(termLanguage) ? /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: id + "-dictionary", aiAvailable, checked: dictionaryChoice, disabled: blocked, onChange: setDictionaryChoice }) : !aiAvailable && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-english-only": true, className: "m-0 text-xs leading-relaxed text-amber-900" }, say(t("glossary.dictionary_english_only_note"), "The built-in dictionary has English words only."))), wordType === "sentence-frames" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_scaffolds"), "Use one language per list, up to 40 terms. AI writes prompts that use up to 12 of your words, exactly as you wrote them. Every word goes in the word bank. Check them before sharing.")) : wordType === "concept-sort" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_sort"), "Use one language per list, up to 40 terms. Each term becomes one card, exactly as you wrote it. AI suggests 2 or 3 categories; check them before sharing.")) : /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help"), "Use one language per list. Create a glossary from up to 40 exact terms or phrases, 160 characters each, and 6,000 characters total. Definitions follow glossary language settings and need your review.")), /* @__PURE__ */ React.createElement("p", { className: "m-0 text-xs text-slate-700" }, say(t("source_start.words_count", { count: terms.length, characters: wordList.length }), "{count}/40 entries \xB7 {characters}/6,000 characters", { count: terms.length, characters: wordList.length }))), mode === "blank" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-resource" }, say(t("source_start.blank_resource_label"), "Resource to fill in yourself"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-resource", value: selectedBlankType, disabled: blocked || !blankTypes.length, "aria-describedby": helpIds, onChange: (event) => setBlankType(event.target.value), className: fieldClass }, !blankTypes.length && /* @__PURE__ */ React.createElement("option", { value: "" }, say(t("source_start.blank_loading"), "Blank resources are loading")), blankTypes.map(([type, label]) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, label)))), /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.blank_help"), "Open an empty draft and fill it in by hand. No AI is needed. Complete the draft before sharing."))), needsAi && !aiAvailable && /* @__PURE__ */ React.createElement("p", { role: "status", className: "m-0 text-xs leading-relaxed text-amber-900" }, mode === "word-list" && wordType !== "glossary" ? say(t("glossary.dictionary_other_types_need_ai"), "Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.") : say(t("source_start.ai_needed"), "Connect AI to create from a topic or word list. You can still start a blank resource.")), showValidation && /* @__PURE__ */ React.createElement("p", { id: id + "-validation", role: "status", className: "m-0 text-xs leading-relaxed text-red-800" }, validation), requestError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "m-0 text-xs leading-relaxed text-red-800" }, requestError), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, suggestNote)), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-word-resource" }, say(t("source_start.resource_label"), "Resource to create"), /* @__PURE__ */ React.createElement("select", { id: id + "-word-resource", "data-source-word-resource": true, value: wordType, disabled: blocked, onChange: (event) => setWordType(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "glossary" }, say(t("source_start.glossary"), "Glossary")), /* @__PURE__ */ React.createElement("option", { value: "concept-sort" }, say(t("source_start.concept_sort"), "Concept Sort")), /* @__PURE__ */ React.createElement("option", { value: "sentence-frames" }, say(t("source_start.scaffolds"), "Writing Scaffolds")), /* @__PURE__ */ React.createElement("option", { value: "memory-aid" }, say(t("source_start.memory_aid"), "Memory Aid Studio")))), wordType === "glossary" && (_spIsEnglish(termLanguage) ? /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: id + "-dictionary", aiAvailable, checked: dictionaryChoice, disabled: blocked, onChange: setDictionaryChoice }) : !aiAvailable && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-english-only": true, className: "m-0 text-xs leading-relaxed text-amber-900" }, say(t("glossary.dictionary_english_only_note"), "The built-in dictionary has English words only."))), wordType === "sentence-frames" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_scaffolds"), "Use one language per list, up to 40 terms. AI writes prompts that use up to 12 of your words, exactly as you wrote them. Every word goes in the word bank. Check them before sharing.")) : wordType === "concept-sort" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_sort"), "Use one language per list, up to 40 terms. Each term becomes one card, exactly as you wrote it. AI suggests 2 or 3 categories; check them before sharing.")) : wordType === "memory-aid" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_memory_aid"), "Use one language per list, up to 40 terms. AI builds mnemonics, acronyms, or chunking cues directly for your exact terms; review before sharing.")) : /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help"), "Use one language per list. Create a glossary from up to 40 exact terms or phrases, 160 characters each, and 6,000 characters total. Definitions follow glossary language settings and need your review.")), /* @__PURE__ */ React.createElement("p", { className: "m-0 text-xs text-slate-700" }, say(t("source_start.words_count", { count: terms.length, characters: wordList.length }), "{count}/40 entries \xB7 {characters}/6,000 characters", { count: terms.length, characters: wordList.length }))), mode === "blank" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-resource" }, say(t("source_start.blank_resource_label"), "Resource to fill in yourself"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-resource", value: selectedBlankType, disabled: blocked || !blankTypes.length, "aria-describedby": helpIds, onChange: (event) => setBlankType(event.target.value), className: fieldClass }, !blankTypes.length && /* @__PURE__ */ React.createElement("option", { value: "" }, say(t("source_start.blank_loading"), "Blank resources are loading")), blankTypes.map(([type, label]) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, label)))), /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.blank_help"), "Open an empty draft and fill it in by hand. No AI is needed. Complete the draft before sharing."))), needsAi && !aiAvailable && /* @__PURE__ */ React.createElement("p", { role: "status", className: "m-0 text-xs leading-relaxed text-amber-900" }, mode === "word-list" && wordType !== "glossary" ? say(t("glossary.dictionary_other_types_need_ai"), "Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.") : say(t("source_start.ai_needed"), "Connect AI to create from a topic or word list. You can still start a blank resource.")), showValidation && /* @__PURE__ */ React.createElement("p", { id: id + "-validation", role: "status", className: "m-0 text-xs leading-relaxed text-red-800" }, validation), requestError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "m-0 text-xs leading-relaxed text-red-800" }, requestError), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "submit",
@@ -1037,7 +1053,7 @@ Return only JSON: {"terms": ["term"]}`;
       "aria-busy": submitting || void 0,
       className: actionClass + " border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800"
     },
-    submitting ? say(t("source_start.creating"), "Creating\u2026") : mode === "topic" ? say(t("source_start.create_topic"), "Create from topic") : mode === "word-list" ? wordType === "sentence-frames" ? say(t("source_start.create_scaffolds"), "Create writing scaffolds") : wordType === "concept-sort" ? say(t("source_start.create_concept_sort"), "Create concept sort") : say(t("source_start.create_glossary"), "Create glossary") : say(t("source_start.create_blank"), "Open blank draft")
+    submitting ? say(t("source_start.creating"), "Creating\u2026") : mode === "topic" ? say(t("source_start.create_topic"), "Create from topic") : mode === "word-list" ? wordType === "sentence-frames" ? say(t("source_start.create_scaffolds"), "Create writing scaffolds") : wordType === "concept-sort" ? say(t("source_start.create_concept_sort"), "Create concept sort") : wordType === "memory-aid" ? say(t("source_start.create_memory_aid"), "Create memory aids") : say(t("source_start.create_glossary"), "Create glossary") : say(t("source_start.create_blank"), "Open blank draft")
   ), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: blocked, onClick: () => choose(""), className: actionClass + " border-slate-400 bg-white text-slate-800 hover:bg-slate-100" }, say(t("source_start.cancel"), "Cancel"))), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "m-0 text-xs text-slate-700" }, submitting ? say(t("source_start.creating_status"), "Creating the resource. Your current source is kept.") : "")))));
 }
 function SourceNeededNotice({ t, onAddSource, onStartFromTopic, onStartFromWordList, onStartBlank, busy, wordListWithoutAi = false }) {
@@ -2731,7 +2747,7 @@ function DbqPanel(props) {
       placeholder: t("dbq.custom_essay_placeholder") || "Essay focus question (optional) \u2014 e.g. 'How did different groups define liberty in 1776?'",
       "aria-label": t("dbq.custom_essay_aria") || "Custom essay focus question"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 border border-rose-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1" }, t("dbq.includes") || "DBQ Packet Includes"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_document_excerpts") || "\u{1F4C4} Document Excerpts"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_happ_sourcing") || "\u{1F50D} HAPP Sourcing"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_corroboration") || "\u{1F517} Corroboration"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_essay_prompt") || "\u270D\uFE0F Essay Prompt"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_rubric") || "\u{1F4CA} 4-Point Rubric"), window._dbqMode === "perspectives" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200 font-medium" }, t("dbq.badge_pov_comparison") || "\u2694\uFE0F POV Comparison"), window._dbqMode === "search" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 font-medium" }, t("dbq.badge_web_sources") || "\u{1F310} Web Sources"), window._dbqMode === "custom" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200 font-medium" }, t("dbq.badge_teacher_docs") || "\u270F\uFE0F Teacher Docs")))), !hasSourceOrAnalysis && window._dbqMode !== "custom" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-700 italic flex items-center gap-1" }, t("dbq.need_source_hint") || "\u2B06\uFE0F Paste a source text above first \u2014 the DBQ will be built from it.")), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 border border-rose-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1" }, t("dbq.includes") || "DBQ Packet Includes"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_document_excerpts") || "\u{1F4C4} Document Excerpts"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_happ_sourcing") || "\u{1F50D} HAPP Sourcing"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_corroboration") || "\u{1F517} Corroboration"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_essay_prompt") || "\u270D\uFE0F Essay Prompt"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_rubric") || "\u{1F4CA} 4-Point Rubric"), window._dbqMode === "perspectives" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200 font-medium" }, t("dbq.badge_pov_comparison") || "\u2694\uFE0F POV Comparison"), window._dbqMode === "search" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 font-medium" }, t("dbq.badge_web_sources") || "\u{1F310} Web Sources"), window._dbqMode === "custom" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200 font-medium" }, t("dbq.badge_teacher_docs") || "\u270F\uFE0F Teacher Docs")))), !hasSourceOrAnalysis && window._dbqMode !== "custom" && window._dbqMode !== "links" && window._dbqMode !== "search" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-700 italic flex items-center gap-1" }, t("dbq.need_source_hint") || "\u2B06\uFE0F Paste a source text above first \u2014 or switch to Teacher Docs, Teacher Links, or Web-Enhanced mode.")), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -2747,9 +2763,28 @@ function DbqPanel(props) {
           handleGenerate("dbq", null, false, customDocs);
           return;
         }
+        if (!hasSourceOrAnalysis && window._dbqMode === "links") {
+          const teacherLinks = document.getElementById("dbq-teacher-links")?.value?.trim() || "";
+          const focusTopic = document.getElementById("dbq-focus-topic")?.value?.trim() || "";
+          if (!teacherLinks) {
+            if (addToast) addToast(t("dbq.need_teacher_links_hint") || "Paste at least one article URL in Teacher Links first.", "info");
+            return;
+          }
+          handleGenerate("dbq", null, false, focusTopic || teacherLinks);
+          return;
+        }
+        if (!hasSourceOrAnalysis && window._dbqMode === "search") {
+          const focusTopic = document.getElementById("dbq-focus-topic")?.value?.trim() || "";
+          if (!focusTopic) {
+            if (addToast) addToast(t("dbq.need_search_topic_hint") || "Enter a focus topic in Web-Enhanced mode to find archive documents first.", "info");
+            return;
+          }
+          handleGenerate("dbq", null, false, focusTopic);
+          return;
+        }
         handleGenerate("dbq");
       },
-      disabled: !hasSourceOrAnalysis && window._dbqMode !== "custom" || isProcessing || !aiTextAvailable,
+      disabled: !hasSourceOrAnalysis && window._dbqMode !== "custom" && window._dbqMode !== "links" && window._dbqMode !== "search" || isProcessing || !aiTextAvailable,
       "aria-busy": isProcessing,
       className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
@@ -5797,7 +5832,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Layout2, { size: 16 }), " ", t("sidebar.tool_outline")),
     expandedTools.includes("outline") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("outline") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("outline") && window.AlloModules && window.AlloModules.OutlinePanel && React.createElement(window.AlloModules.OutlinePanel, {
+  ), expandedTools.includes("outline") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("outline", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("outline") && window.AlloModules && window.AlloModules.OutlinePanel && React.createElement(window.AlloModules.OutlinePanel, {
     expandedTools,
     handleGenerate,
     hasSourceOrAnalysis,
@@ -5821,7 +5856,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(BookOpen2, { size: 16 }), " ", t("sidebar.tool_note_taking") || "Note-Taking Templates"),
     expandedTools.includes("note-taking") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("note-taking") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("note-taking") && window.AlloModules && window.AlloModules.NoteTakingPanel && React.createElement(window.AlloModules.NoteTakingPanel, {
+  ), expandedTools.includes("note-taking") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("note-taking", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("note-taking") ? () => startBlank("note-taking") : void 0 }), expandedTools.includes("note-taking") && window.AlloModules && window.AlloModules.NoteTakingPanel && React.createElement(window.AlloModules.NoteTakingPanel, {
     expandedTools,
     handleGenerate,
     hasSourceOrAnalysis,
@@ -5869,7 +5904,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 16 }), " ", t("sidebar.tool_memory_aid") || "Memory Aid Studio"),
     expandedTools.includes("memory-aid") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("memory-aid") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("memory-aid") && window.AlloModules && window.AlloModules.MemoryAidPanel && React.createElement(window.AlloModules.MemoryAidPanel, {
+  ), expandedTools.includes("memory-aid") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("memory-aid", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("memory-aid") : void 0, onStartBlank: canStartBlank("memory-aid") ? () => startBlank("memory-aid") : void 0 }), expandedTools.includes("memory-aid") && window.AlloModules && window.AlloModules.MemoryAidPanel && React.createElement(window.AlloModules.MemoryAidPanel, {
     expandedTools,
     handleGenerate,
     hasSourceOrAnalysis,
@@ -5906,7 +5941,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(ImageIcon2, { size: 16 }), " ", t("sidebar.tool_visual")),
     expandedTools.includes("image") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("image") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("image") && window.AlloModules && window.AlloModules.ImagePanel && React.createElement(window.AlloModules.ImagePanel, {
+  ), expandedTools.includes("image") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("image", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("image") && window.AlloModules && window.AlloModules.ImagePanel && React.createElement(window.AlloModules.ImagePanel, {
     expandedTools,
     creativeMode,
     fillInTheBlank,
@@ -5942,7 +5977,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(FileQuestion, { size: 16 }), " ", t("sidebar.tool_faq")),
     expandedTools.includes("faq") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("faq") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("faq") && window.AlloModules && window.AlloModules.FaqPanel && React.createElement(window.AlloModules.FaqPanel, {
+  ), expandedTools.includes("faq") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("faq", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("faq") ? () => startBlank("faq") : void 0 }), expandedTools.includes("faq") && window.AlloModules && window.AlloModules.FaqPanel && React.createElement(window.AlloModules.FaqPanel, {
     expandedTools,
     faqCount,
     faqCustomInstructions,
@@ -5965,7 +6000,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Quote, { size: 16 }), " ", isIndependentMode ? t("scaffolds.title_independent") : t(isParentMode ? "sidebar.tool_scaffolds_parent" : "sidebar.tool_scaffolds")),
     expandedTools.includes("sentence-frames") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("sentence-frames") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("sentence-frames") && window.AlloModules && window.AlloModules.SentenceFramesPanel && React.createElement(window.AlloModules.SentenceFramesPanel, {
+  ), expandedTools.includes("sentence-frames") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("sentence-frames", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("sentence-frames") : void 0, onStartBlank: canStartBlank("sentence-frames") ? () => startBlank("sentence-frames") : void 0 }), expandedTools.includes("sentence-frames") && window.AlloModules && window.AlloModules.SentenceFramesPanel && React.createElement(window.AlloModules.SentenceFramesPanel, {
     expandedTools,
     frameCustomInstructions,
     frameType,
@@ -5988,7 +6023,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 16 }), " ", t("sidebar.tool_brainstorm")),
     expandedTools.includes("brainstorm") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("brainstorm") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("brainstorm") && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
+  ), expandedTools.includes("brainstorm") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("brainstorm", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("brainstorm") && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
     expandedTools,
     BRIDGE_MODES,
     Terminal,
@@ -6016,7 +6051,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Target, { size: 16 }), " ", t("sidebar.tool_applied_challenge") || "Applied Challenge Studio"),
     expandedTools.includes("applied-challenge") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("applied-challenge") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("applied-challenge") && window.AlloModules && window.AlloModules.AppliedChallengePanel && React.createElement(window.AlloModules.AppliedChallengePanel, {
+  ), expandedTools.includes("applied-challenge") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("applied-challenge", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("applied-challenge") && window.AlloModules && window.AlloModules.AppliedChallengePanel && React.createElement(window.AlloModules.AppliedChallengePanel, {
     expandedTools,
     handleGenerate,
     hasSourceOrAnalysis,
@@ -6114,7 +6149,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Filter, { size: 16 }), " ", t("concept_sort.title")),
     expandedTools.includes("concept-sort") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("concept-sort") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("concept-sort", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("concept-sort") ? () => startBlank("concept-sort") : void 0 }), expandedTools.includes("concept-sort") && window.AlloModules && window.AlloModules.ConceptSortPanel && React.createElement(window.AlloModules.ConceptSortPanel, {
+  ), expandedTools.includes("concept-sort") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("concept-sort", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("concept-sort") : void 0, onStartBlank: canStartBlank("concept-sort") ? () => startBlank("concept-sort") : void 0 }), expandedTools.includes("concept-sort") && window.AlloModules && window.AlloModules.ConceptSortPanel && React.createElement(window.AlloModules.ConceptSortPanel, {
     expandedTools,
     addConcept,
     conceptImageMode,
@@ -6230,7 +6265,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-100 p-1 rounded-md text-purple-700" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-slate-700 block" }, t("sidebar.tool_adventure")))),
     expandedTools.includes("adventure") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("adventure") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("adventure") && window.AlloModules && window.AlloModules.AdventurePanel && React.createElement(window.AlloModules.AdventurePanel, {
+  ), expandedTools.includes("adventure") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("adventure", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("adventure") && window.AlloModules && window.AlloModules.AdventurePanel && React.createElement(window.AlloModules.AdventurePanel, {
     expandedTools,
     Cloud,
     CloudOff,
@@ -6345,7 +6380,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(CheckSquare, { size: 16 }), " ", t("sidebar.tool_quiz")),
     expandedTools.includes("quiz") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("quiz") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartBlank: canStartBlank("quiz") ? () => startBlank("quiz") : void 0 }), expandedTools.includes("quiz") && window.AlloModules && window.AlloModules.QuizPanel && React.createElement(window.AlloModules.QuizPanel, {
+  ), expandedTools.includes("quiz") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("quiz", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("quiz") ? () => startBlank("quiz") : void 0 }), expandedTools.includes("quiz") && window.AlloModules && window.AlloModules.QuizPanel && React.createElement(window.AlloModules.QuizPanel, {
     expandedTools,
     InfoTooltip,
     dokLevel,
@@ -6383,7 +6418,7 @@ function GeneratorActionsView(props) {
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 16, className: "text-indigo-600" }), isIndependentMode ? t("common.study_guide") : isParentMode ? t("lesson_plan.family_guide") : t("lesson_plan.title")),
     expandedTools.includes("lesson-plan") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
-  ), expandedTools.includes("lesson-plan") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("lesson-plan") && window.AlloModules && window.AlloModules.LessonPlanPanel && React.createElement(window.AlloModules.LessonPlanPanel, {
+  ), expandedTools.includes("lesson-plan") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("lesson-plan", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("lesson-plan") ? () => startBlank("lesson-plan") : void 0 }), expandedTools.includes("lesson-plan") && window.AlloModules && window.AlloModules.LessonPlanPanel && React.createElement(window.AlloModules.LessonPlanPanel, {
     expandedTools,
     activeView,
     handleGenerateLessonPlan,
