@@ -292,7 +292,9 @@ describe('5. shipped strings and cached translations carry no claim', () => {
       for (const match of source.matchAll(/(?<![\w$])(?:__)?t\(\s*['"]([a-zA-Z0-9_.]+)['"]/g)) keys.add(match[1]);
       // The file's OWN __t definition, compiled with each display, so a helper that stops
       // falling back to its English fails the stale-bank checks below.
-      const helpers = [...source.matchAll(/\b(?:const|var|let)\s+__t\s*=\s*([^;\n]+);/g)].map((m) => m[1]);
+      const helpers = [...new Set([...source.matchAll(/\b(?:const|var|let)\s+__t\s*=\s*([^;\n]+);/g)].map((m) => m[1]))];
+      const safeTMatch = source.match(/function _pdfSafeT\([^)]*\)\s*\{[\s\S]*?\n\}/);
+      const safeTSrc = safeTMatch ? safeTMatch[0] + '\n' : '';
       // Compile the actual display expressions, without walking six multi-megabyte ASTs.
       for (const newKey of Object.values(retired)) {
         const escaped = newKey.replace(/\./g, '\\.');
@@ -308,14 +310,14 @@ describe('5. shipped strings and cached translations carry no claim', () => {
           const parsed = babelParser.parseExpression(match[0]);
           expect(parsed.type).toBe('CallExpression');
           expect(parsed.arguments[1].type).toBe('StringLiteral');
-          expect(helpers, file + ' calls __t, so it must define exactly one').toHaveLength(1);
+          expect(helpers, file + ' calls __t, so all __t definitions must match').toHaveLength(1);
           expect(displays.has(file + ':' + newKey), newKey + ' displayed twice in ' + file).toBe(false);
-          displays.set(file + ':' + newKey, new Function('t', 'const __t = ' + helpers[0] + ';\nreturn ' + match[0]));
+          displays.set(file + ':' + newKey, new Function('t', safeTSrc + 'const __t = ' + helpers[0] + ';\nreturn ' + match[0]));
         }
       }
     }
     const host = read('AlloFlowANTI.txt');
-    const body = sliceBetween(host, '  const t = useCallback((keyString, params = {}) => {',
+    const body = sliceBetween(host, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {',
       '  return { t, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack };',
       { file: 'AlloFlowANTI.txt', label: 'live translation resolver' });
     translator = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'window',

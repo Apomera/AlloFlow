@@ -61,8 +61,12 @@ describe.each(['save', 'start', 'dice'])('%s startup readiness', kind => {
   it('waits for the correct module and dispatches once', async () => {
     const f = make(kind), pending = f.handler();
     expect(f.dispatch).not.toHaveBeenCalled();
-    const expected = { save: ['PhaseKHelpersModule', 'PhaseKHelpers', 'project save'], start: ['AdventureHandlersModule', 'AdventureHandlers', 'adventure setup'], dice: ['AdventureSessionHandlersModule', 'AdventureSessionHandlers', 'adventure turn'] }[kind];
-    expect(f.env._alloAwaitModules).toHaveBeenCalledWith([[expected[0], expected[1]]], expected[2]);
+    const expected = {
+      save: [[['PhaseKHelpersModule', 'PhaseKHelpers'], ['LessonFileEnvelope', 'LessonFileEnvelope', true]], 'project save'],
+      start: [[['AdventureHandlersModule', 'AdventureHandlers']], 'adventure setup'],
+      dice: [[['AdventureSessionHandlersModule', 'AdventureSessionHandlers']], 'adventure turn'],
+    }[kind];
+    expect(f.env._alloAwaitModules).toHaveBeenCalledWith(expected[0], expected[1]);
     f.load(); expect(await pending).toBe('dispatched'); expect(f.dispatch).toHaveBeenCalledOnce();
   });
   it.each(fields[kind])('discards a delayed request after %s changes', async field => {
@@ -104,7 +108,7 @@ describe('project save coordination', () => {
   it('waits for encryption whenever a password was requested', async () => {
     const f = make('save'); f.env.saveEncryptPassword = 'test-password'; const handler = f.render();
     const pending = handler();
-    expect(f.env._alloAwaitModules).toHaveBeenCalledWith([['PhaseKHelpersModule', 'PhaseKHelpers'], ['AlloCrypto', 'AlloCrypto']], 'project save');
+    expect(f.env._alloAwaitModules).toHaveBeenCalledWith([['PhaseKHelpersModule', 'PhaseKHelpers'], ['LessonFileEnvelope', 'LessonFileEnvelope', true], ['AlloCrypto', 'AlloCrypto']], 'project save');
     f.load(); await pending;
   });
   it('blocks duplicate pointer, keyboard or voice saves while waiting', async () => {

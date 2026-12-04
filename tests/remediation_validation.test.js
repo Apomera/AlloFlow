@@ -18,7 +18,7 @@ describe('maintained remediation validation', () => {
     expect(job).toBeTruthy();
     expect(job).toContain('run: npm run verify:remediation');
     expect(job).toContain('run: npx playwright install chromium');
-    const reactSetup = 'run: npm install --no-audit --no-fund --no-save --prefix desktop/web-app react@^18.2.0 react-dom@^18.2.0';
+    const reactSetup = 'run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app';
     expect(job).toContain(reactSetup);
     expect(job.indexOf(reactSetup)).toBeLessThan(job.indexOf('run: npm run verify:remediation'));
     expect(job).not.toMatch(/continue-on-error:\s*true/);

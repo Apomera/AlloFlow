@@ -131,8 +131,8 @@ describe('owned batch intake and readiness', () => {
     // All rows remain visible after completion too, so failed files can be retried.
     expect(view).toContain('{pdfBatchQueue.length > 0 && (');
     expect(view).toContain('id="pdf-workspace-batch"');
-    expect(view).toContain('Resume Pending ({_batchSummaryPending})');
-    expect(view).toContain("_batchSummaryIncomplete ? 'Download Processed (ZIP)' : 'Download All (ZIP)'");
+    expect(view).toContain('{__t("pdf_audit.ui.resume_pending", "Resume Pending (")}{_batchSummaryPending})');
+    expect(view).toContain('_batchSummaryIncomplete ? __t("pdf_audit.ui.download_processed_zip", "Download Processed (ZIP)") : __t("pdf_audit.ui.download_all_zip", "Download All (ZIP)")');
     expect(view).toContain('Pending batch files could not resume:');
 
   });
@@ -162,6 +162,7 @@ describe('owned batch intake and readiness', () => {
       const _modalHasActiveWork = () => false, pdfAuditLoading = false;
       const capturePdfDocumentIntakeEpoch = () => 4, isPdfDocumentIntakeCurrent = () => true;
       const setBatchActionBusy = () => {};
+      const __t = (k, fb) => (typeof fb === 'string' && fb ? fb : k);
       ` + extracted[1],
     );
     const discardedIds = [];
@@ -206,7 +207,7 @@ describe('honest scores, project memory cap, and loop completion', () => {
     expect(view).toContain('const _VIEW_MAX_PROJECT_FILE_BYTES = 64 * 1024 * 1024;');
     bothEntryPointsShareTheLoader();
     expect(view.match(/larger than the 64 MB safety limit/g)?.length).toBe(1);
-    expect(view).toContain("if (file.size > _VIEW_MAX_PROJECT_FILE_BYTES) { addToast('This project file is larger than the 64 MB safety limit.', 'error'); e.target.value = ''; return; }");
+    expect(view).toContain('if (file.size > _VIEW_MAX_PROJECT_FILE_BYTES) { addToast(__t("pdf_audit.ui.this_project_file_is_larger_than", "This project file is larger than the 64 MB safety limit."), \'error\'); e.target.value = \'\'; return; }');
   });
 
   it('does not declare completion solely because axe is clean and catches loop errors', () => {
@@ -224,7 +225,7 @@ describe('score honesty in restored projects and batch reporting', () => {
     expect(view.match(/score: Number\.isFinite\(project\.beforeScore\) \? project\.beforeScore : null/g)?.length).toBe(1);
     expect(view).toContain("const unknown = done.filter(f => !Number.isFinite(f.result?.afterScore));");
     expect(view).toContain("const cls = !afterKnown ? 'unknown'");
-    expect(view).toContain("_afterKnown ? item.result.afterScore : 'Unknown'");
+    expect(view).toContain('_afterKnown ? item.result.afterScore : __t("pdf_audit.ui.unknown_2", "Unknown")');
     expect(view).not.toContain('score: project.beforeScore || 0');
   });
 });
@@ -251,7 +252,7 @@ describe('project loader parity and verification safety', () => {
   it('handles synchronous FileReader start failures in both loaders', () => {
     bothEntryPointsShareTheLoader();
     expect(view.match(/try \{ reader\.readAsText\(file\); \}/g)?.length).toBe(1);
-    expect(view).toContain("'Unable to start reading project file'");
+    expect(view).toContain('__t("pdf_audit.ui.unable_to_start_reading_project_file", "Unable to start reading project file")');
     expect(view.match(/e\.target\.value = '';\n\s+return;/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -96,10 +96,16 @@ function harness({ ready = false, missingHelpers = [], throwing = false, rejecti
     window, api, addToast, warnLog, listeners, setPending, requestReadingSupportTransition, get pending() { return pending; },
     run(item, teacher = false) {
       cleanup?.(); pending = item; pendingRequestRef.current = item ? { resource: item } : null; let callback;
-      restore = new Function('window', '_alloMiscHandlersDeps', 'useRef', 'useEffect', 'pendingQrAssignmentResource', 'isTeacherMode', 'setPendingQrAssignmentResource', 'addToast', 'warnLog',
+      const _toasts = {
+        'toasts.homework_retry_in_notice': 'Homework is still available in History. Use Retry in the loading notice when available, or reload this homework link.',
+        'toasts.homework_unavailable_open': 'Homework is still available in History, but could not be opened. Select it there to retry, or reload this homework link.',
+        'toasts.opening_homework_tools': 'Opening homework tools…',
+      };
+      const tStub = (k, fb) => (typeof fb === 'string' && fb ? fb : (_toasts[k] || k));
+      restore = new Function('window', '_alloMiscHandlersDeps', 'useRef', 'useEffect', 'pendingQrAssignmentResource', 'isTeacherMode', 'setPendingQrAssignmentResource', 'addToast', 'warnLog', 't',
         'supportDraftSessionRef', 'requestReadingSupportTransition', 'historyOpenContextRef', 'bootHistoryHydrationRef', 'receivedDeliveryResources', 'pendingQrAssignmentOpenRequest', 'pendingQrAssignmentOpenRequestRef',
         wrapper + '\n' + effect + '\nreturn handleRestoreView;')(
-        window, () => deps, () => generationRef, fn => { callback = fn; }, item, teacher, setPending, addToast, warnLog,
+        window, () => deps, () => generationRef, fn => { callback = fn; }, item, teacher, setPending, addToast, warnLog, tStub,
         supportDraftSessionRef, requestReadingSupportTransition, historyOpenContextRef, bootHistoryHydrationRef, item ? [item] : [], pendingRequestRef.current, pendingRequestRef,
       );
       cleanup = callback();

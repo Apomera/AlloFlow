@@ -9,10 +9,11 @@ const renderer = 'agent_skills/alloflow-portable-remediation/scripts/render_tagg
 const auditor = 'agent_skills/alloflow-source-remediation/scripts/audit_page.cjs';
 function load(file, env = {}, launch = vi.fn()) {
   const code = readFileSync(file, 'utf8').replace(/\nmain\(\);\s*$/, '');
+  const mod = { exports: {} };
   const context = vm.createContext({
     require: name => ['playwright', 'playwright-core'].includes(name) ? { chromium: { launch } } : require(name),
     process: { env, argv: [], execPath: process.execPath },
-    __dirname: resolve(file, '..'), Buffer,
+    __dirname: resolve(file, '..'), Buffer, module: mod, exports: mod.exports,
   });
   const api = vm.runInContext(code + '\n({ browserLaunchOptions, capabilities: typeof capabilities === "function" ? capabilities : null });', context);
   return { ...api, launch };
