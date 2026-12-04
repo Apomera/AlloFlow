@@ -6,7 +6,7 @@
     "license": "CC-BY-4.0",
     "language": "en",
     "gradeLevel": "8th Grade",
-    "standards": "NGSS MS-LS4-4 (construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals' probability of surviving and reproducing in a specific environment); NGSS MS-LS4-6 (use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time); NGSS MS-LS3-1 (develop and use a model to describe why structural changes to genes may affect proteins and may result in harmful, beneficial, or neutral effects to the structure and function of the organism)",
+    "standards": "NGSS MS-LS4-4 (construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals' probability of surviving and reproducing in a specific environment); NGSS MS-LS4-6 (use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time)",
     "createdAt": "2026-09-06T04:30:00.000Z",
     "imageShotList": "allopacks/media/natural_selection_grade8/manifest.json",
     "sourcePack": "allopacks/natural_selection_grade8.allopack.json",

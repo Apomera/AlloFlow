@@ -50,7 +50,7 @@ const prepareSelectionPack = pack => {
 
 describe('published lesson permalinks', () => {
   it('builds a stable browser-app link while preserving catalog identity', () => {
-    expect(catalog._catalogLessonPermalink('reading_space_grade6')).toBe('https://alloflow-cdn.pages.dev/app/?lesson=reading_space_grade6');
+    expect(catalog._catalogLessonPermalink('reading_space_grade6')).toBe('https://alloflow.dev/app/?lesson=reading_space_grade6');
     for (const slug of ['../private', 'https://evil.test', 'a?file=other', '', 'a'.repeat(129)]) expect(() => catalog._catalogLessonPermalink(slug)).toThrow();
   });
   it('opens the matched completed lesson as scriptless content without importing', async () => {

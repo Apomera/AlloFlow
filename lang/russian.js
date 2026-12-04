@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "Партнёры в штате Мэн (конкретные местные организации)",
-          "desc": "Они названы конкретно, потому что King Middle и Portland Public Schools — пилотные площадки этого инструмента. Если ты в другом месте, воспользуйся справочниками выше, чтобы найти аналоги у себя."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Помощь в школе",
@@ -6356,7 +6356,8 @@
     "workspace_eyebrow": "Выберите рабочее пространство",
     "library_link": "Готовые уроки",
     "more_ways_label": "Другие способы начать",
-    "packets_link": "Быстрые файлы для практики (без аккаунта)"
+    "packets_link": "Быстрые файлы для практики (без аккаунта)",
+    "packets_link_offline": "Быстрые файлы для практики (работает офлайн)"
   },
   "guided": {
     "indicator_title": "Направляемый режим",
@@ -42025,7 +42026,7 @@
     "logo_too_big": "Размер логотипа превышает 512 КБ — выберите изображение поменьше",
     "logo_upload": "Загрузить логотип",
     "name": "Название профиля",
-    "name_ph": "напр., Средняя школа Кинг",
+    "name_ph": "напр., Средняя школа Ривервью",
     "new": "Новый профиль",
     "passes": "Соответствует контрастности WCAG AA",
     "preview": "Предпросмотр",

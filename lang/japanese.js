@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "メイン州のパートナー（地域の機関名つき）",
-          "desc": "King Middle と Portland Public Schools がこのツールの試行の場であるため、具体的な名前を挙げています。ほかの地域にいる場合は、上のディレクトリ検索で、あなたの地域の同じような窓口を探してください。"
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "学校での支援",
@@ -7208,6 +7208,7 @@
     "library_link": "すぐに使えるレッスン",
     "more_ways_label": "その他の始め方",
     "packets_link": "クイック練習ファイル（アカウント不要）",
+    "packets_link_offline": "クイック練習ファイル（オフライン対応）",
     "choice_desc": "ステップごとの案内から始めるか、フル機能の AlloFlow ワークスペースを開いてください。",
     "choice_title": "どのように始めますか？",
     "direct_desc": "フルワークスペースを開かずに、目的に特化したツール集へ直接移動します。",
@@ -38458,7 +38459,7 @@
     "logo_too_big": "ロゴが 512 KB を超えています — より小さい画像を使用してください",
     "logo_upload": "ロゴをアップロード",
     "name": "プロフィール名",
-    "name_ph": "例：キング中学校",
+    "name_ph": "例：リバービュー中学校",
     "new": "新しいプロフィール",
     "passes": "WCAG AA コントラスト基準に適合",
     "preview": "プレビュー",

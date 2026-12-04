@@ -59,7 +59,7 @@ it('bounds prism and packaging claims and records each content refinement',()=>{
 expect(get('simplified').data).toContain('Not every solid');
 expect(get('faq').data[1].answer).toContain('same base area and perpendicular height');
 expect(get('faq').data[5].answer).toContain('Mixed units still have meaning');
-expect(get('concept-sort').data.items[4].content).toBe('The area of one wall to be painted');
+expect(get('concept-sort').data.items[4].content).toBe('How much paint covers one flat bedroom wall');
 expect(get('applied-challenge').data.brief.constraints[0]).toContain('rotations');
 expect(get('applied-challenge').data.brief.constraints[1]).toContain('all six faces');
 const changes=read(folder+'content-refinements.json');

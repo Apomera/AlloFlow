@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-03T03:01:28.337Z",
+  "generated_at": "2026-12-04T03:59:27.374Z",
   "entries": [
     {
       "slug": "area_perimeter_grade4",
@@ -95,15 +95,21 @@
         "illustrated"
       ],
       "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
-      "license": "Not specified",
+      "license": "CC-BY-4.0",
       "submitted_at": "2026-11-01T12:46:50.698Z",
       "path": "allopacks/current/source_media_literacy_grade7_8.allopack.json",
       "standards": [
         {
-          "code": "No formal standards alignment asserted"
+          "code": "CCSS.ELA-LITERACY.RI.7.8",
+          "description": "trace and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is relevant and sufficient"
         },
         {
-          "code": "educator mapping pending."
+          "code": "CCSS.ELA-LITERACY.RI.8.8",
+          "description": "delineate and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is relevant and sufficient"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.W.7.8",
+          "description": "gather relevant information from multiple sources and assess the credibility and accuracy of each source"
         }
       ],
       "review_status": "Illustrated original teaching draft; educator review pending",
@@ -551,7 +557,7 @@
       "path": "allopacks/current/crew_norms_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Respect",
+          "code": "EL Education HOWL Respect",
           "description": "work cooperatively with others"
         },
         {
@@ -563,7 +569,7 @@
           "description": "Crew Launch: norms and expectations"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching expected behaviors in context"
         }
       ],
@@ -640,7 +646,7 @@
       "path": "allopacks/current/crew_repair_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Respect",
+          "code": "EL Education HOWL Respect",
           "description": "steward community resources and materials"
         },
         {
@@ -656,7 +662,7 @@
           "description": "Crew Launch: community and belonging"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "restorative practices integrated with PBIS"
         }
       ],
@@ -733,7 +739,7 @@
       "path": "allopacks/current/crew_zones_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Responsibility",
+          "code": "EL Education HOWL Responsibility",
           "description": "participate fully and mindfully"
         },
         {
@@ -749,7 +755,7 @@
           "description": "Crew Launch: check-ins and Crew culture"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "self-regulation as an expected behavior taught in context"
         }
       ],
@@ -826,7 +832,7 @@
       "path": "allopacks/current/crew_system_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Responsibility",
+          "code": "EL Education HOWL Responsibility",
           "description": "arrive prepared for class; complete assignments thoughtfully and timely"
         },
         {
@@ -838,7 +844,7 @@
           "description": "Crew Launch: academic coaching and habits"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching organizational routines as expected behaviors"
         }
       ],
@@ -915,7 +921,7 @@
       "path": "allopacks/current/crew_ask_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Perseverance",
+          "code": "EL Education HOWL Perseverance",
           "description": "advocate for learning through questions"
         },
         {
@@ -931,7 +937,7 @@
           "description": "Crew Launch: academic coaching"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching help-seeking as an expected behavior"
         }
       ],
@@ -1008,7 +1014,7 @@
       "path": "allopacks/current/crew_feedback_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Perseverance",
+          "code": "EL Education HOWL Perseverance",
           "description": "self-assess work using targets and rubrics; learn from feedback and revise"
         },
         {
@@ -1024,7 +1030,7 @@
           "description": "Crew Launch: learning targets and HOWL reflection"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching academic perseverance as an expected behavior"
         }
       ],
@@ -1101,7 +1107,7 @@
       "path": "allopacks/current/crew_perspective_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Respect",
+          "code": "EL Education HOWL Respect",
           "description": "work cooperatively with others"
         },
         {
@@ -1117,7 +1123,7 @@
           "description": "Crew Launch: community and belonging"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching perspective-taking as an expected behavior"
         }
       ],
@@ -1194,8 +1200,8 @@
       "path": "allopacks/current/crew_upstander_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Respect",
-          "description": "respectful member of the King community"
+          "code": "EL Education HOWL Respect",
+          "description": "respectful member of the school community"
         },
         {
           "code": "CASEL Social Awareness",
@@ -1210,7 +1216,7 @@
           "description": "Crew Launch: community and belonging"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching bystander-to-upstander behavior in context"
         }
       ],
@@ -1287,7 +1293,7 @@
       "path": "allopacks/current/crew_attention_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Responsibility",
+          "code": "EL Education HOWL Responsibility",
           "description": "participate fully and mindfully"
         },
         {
@@ -1303,7 +1309,7 @@
           "description": "Crew Launch: academic coaching and habits"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching device boundaries as expected behavior"
         }
       ],
@@ -1380,7 +1386,7 @@
       "path": "allopacks/current/crew_halfway_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Responsibility",
+          "code": "EL Education HOWL Responsibility",
           "description": "arrive prepared for class; complete assignments thoughtfully and timely"
         },
         {
@@ -1396,7 +1402,7 @@
           "description": "Crew Launch: goal review and HOWL reflection"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching self-monitoring as an expected behavior"
         }
       ],
@@ -1473,7 +1479,7 @@
       "path": "allopacks/current/crew_teamwork_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Perseverance",
+          "code": "EL Education HOWL Perseverance",
           "description": "produce high quality work; advocate for learning through questions"
         },
         {
@@ -1489,7 +1495,7 @@
           "description": "Crew Launch: expedition products and learning targets"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching cooperative work as an expected behavior"
         }
       ],
@@ -1548,7 +1554,7 @@
     },
     {
       "slug": "crew_story_grade6_8",
-      "title": "Crew Launch Week 12: The Story of Your Trimester — Illustrated Edition",
+      "title": "Crew Launch Week 12: The Story of Your Term — Illustrated Edition",
       "subject": "SEL / Character",
       "grade_level": "6-8",
       "tags": [
@@ -1566,7 +1572,7 @@
       "path": "allopacks/current/crew_story_grade6_8.allopack.json",
       "standards": [
         {
-          "code": "King Middle School HOWL Perseverance",
+          "code": "EL Education HOWL Perseverance",
           "description": "self-assess work using targets and rubrics; learn from feedback and revise"
         },
         {
@@ -1582,7 +1588,7 @@
           "description": "Crew Launch: student-led conferences and HOWL reflection"
         },
         {
-          "code": "Maine DOE PBIS Tier 1",
+          "code": "PBIS Tier 1",
           "description": "teaching self-assessment as an expected behavior"
         }
       ],
@@ -2600,12 +2606,12 @@
       "path": "allopacks/current/word_families_grade1.allopack.json",
       "standards": [
         {
-          "code": "CCSS.ELA-LITERACY.RF.1.2.A",
-          "description": "distinguish long from short vowel sounds in spoken single-syllable words"
-        },
-        {
           "code": "CCSS.ELA-LITERACY.RF.1.2.C",
           "description": "isolate and pronounce initial, medial vowel, and final sounds in spoken single-syllable words"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RF.1.3.A",
+          "description": "know the spelling-sound correspondences for common consonant digraphs"
         },
         {
           "code": "CCSS.ELA-LITERACY.RF.1.3.B",
@@ -3107,10 +3113,6 @@
         {
           "code": "NGSS MS-LS4-6",
           "description": "use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time"
-        },
-        {
-          "code": "NGSS MS-LS3-1",
-          "description": "develop and use a model to describe why structural changes to genes may affect proteins and may result in harmful, beneficial, or neutral effects to the structure and function of the organism"
         }
       ],
       "review_status": null,
@@ -3457,10 +3459,6 @@
         {
           "code": "CCSS.MATH.CONTENT.7.RP.A.2.B",
           "description": "identify the constant of proportionality in tables, graphs, equations, and verbal descriptions"
-        },
-        {
-          "code": "CCSS.MATH.CONTENT.7.RP.A.3",
-          "description": "use proportional relationships to solve multistep ratio and percent problems"
         }
       ],
       "review_status": null,
@@ -4053,7 +4051,7 @@
         },
         {
           "code": "CCSS.ELA-LITERACY.RL.2.2",
-          "description": "recount stories and determine their central message"
+          "description": "recount stories in sequence using key details"
         },
         {
           "code": "CCSS.ELA-LITERACY.SL.2.4",
@@ -4749,10 +4747,6 @@
           "description": "obtain and combine information to describe climates in different world regions"
         },
         {
-          "code": "NGSS MS-ESS2-5",
-          "description": "collect data to provide evidence for how the motions and interactions of air masses result in changes in weather conditions"
-        },
-        {
           "code": "CCSS.ELA-LITERACY.RI.5.9 (integrate information from several texts on the same topic in order to write or speak about th"
         }
       ],
@@ -4932,8 +4926,8 @@
           "description": "plan and conduct an investigation to determine if plants need sunlight and water to grow"
         },
         {
-          "code": "NGSS 3-LS1-1",
-          "description": "develop models to describe that organisms have unique and diverse life cycles"
+          "code": "NGSS 5-LS1-1",
+          "description": "support an argument that plants get the materials they need for growth chiefly from air and water"
         },
         {
           "code": "CCSS.ELA-LITERACY.RI.3.1",
@@ -5107,15 +5101,21 @@
         "illustrated"
       ],
       "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
-      "license": "Not specified",
+      "license": "CC-BY-4.0",
       "submitted_at": "2026-11-02T01:08:18.382Z",
       "path": "allopacks/current/paper_bridge_fair_test_grade5_6.allopack.json",
       "standards": [
         {
-          "code": "No formal standards alignment asserted"
+          "code": "NGSS 3-5-ETS1-3",
+          "description": "plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype that can be improved"
         },
         {
-          "code": "educator mapping pending."
+          "code": "NGSS MS-ETS1-3",
+          "description": "analyze data from tests to determine similarities and differences among several design solutions"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RST.6-8.3",
+          "description": "follow precisely a multistep procedure when carrying out experiments or performing technical tasks"
         }
       ],
       "review_status": "Original illustrated teaching draft; educator review pending",

@@ -18,7 +18,7 @@
         "Red badges and buzzes",
         "Streaks that break",
         "Autoplay",
-        "Tested on millions, kept because they work"
+        "Designed to grab attention quickly"
       ],
       "iconPrompt": "a phone with a small magnet shape above it",
       "iconDecorative": false
@@ -42,7 +42,7 @@
       "bullets": [
         "Not only the time looking",
         "The attention spent not looking",
-        "A buzz you ignore still pulls"
+        "Even an ignored alert can interrupt focus for some learners"
       ],
       "iconPrompt": "a phone in a hoodie pocket with a small buzz mark and a faint dotted line to a student's head",
       "iconDecorative": false
@@ -66,8 +66,8 @@
       "label": "BOUNDARY, NOT BAN",
       "bullets": [
         "Chosen ahead of time",
-        "Phone in the bag, not the pocket",
-        "Notifications off 8 to 3",
+        "Choose a task-specific option; putting a nonessential device away is optional",
+        "Silence only nonessential notifications; preserve communication, learning, health and safety access",
         "One set time to check"
       ],
       "iconPrompt": "a closed backpack with a small zipper",

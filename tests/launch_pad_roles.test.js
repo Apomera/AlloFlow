@@ -198,17 +198,36 @@ describe('role-first launch pathways', () => {
     expect(b.props.setGuidedMode).toHaveBeenCalledWith(true);
   });
 
-  it('offers compact links to Packets and the Lesson Library in a new tab without adding extra cards', () => {
+  it('offers compact links to Packets and the Lesson Library, opening the catalog in-app when wired', () => {
     for (const opts of [{}, { onChooseRole: undefined }]) {
       const b = mount(opts);
       const nav = b.query('nav.lp-extra-links');
       expect(nav).not.toBeNull();
       const links = [...nav.querySelectorAll('a.lp-extra-link')];
       expect(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])).toEqual([
-        ['Quick practice files (no account)', 'https://alloflow.dev/packets.html', '_blank', 'noopener noreferrer'],
+        ['Quick practice files (works offline)', 'https://alloflow.dev/packets.html', '_blank', 'noopener noreferrer'],
         ['Ready-made lessons', 'https://alloflow.dev/packs', '_blank', 'noopener noreferrer'],
       ]);
       expect(b.host.querySelectorAll('.lp-card')).toHaveLength(4);
     }
+    const onOpenCommunityCatalog = vi.fn();
+    const wired = mount({ onOpenCommunityCatalog });
+    const catalogBtn = wired.query('button.lp-extra-link[data-launch-pad-catalog="true"]');
+    expect(catalogBtn).not.toBeNull();
+    expect(catalogBtn.textContent).toBe('Ready-made lessons');
+    click(catalogBtn);
+    expect(onOpenCommunityCatalog).toHaveBeenCalledOnce();
+    expect(wired.query('nav.lp-extra-links a[href="https://alloflow.dev/packs"]')).toBeNull();
+  });
+
+  it('keeps Lesson Map visible and re-enables it on click even after a previous off preference', () => {
+    localStorage.setItem('alloflow_teacher_workspace', 'full');
+    localStorage.setItem('alloflow_lesson_map_mode', 'off');
+    const b = mount();
+    const mapLink = b.query('.lp-role-cell .lp-role-link');
+    expect(mapLink.textContent).toBe('Open Lesson Map instead');
+    click(mapLink);
+    expect(localStorage.getItem('alloflow_lesson_map_mode')).toBe('on');
+    expect(b.props.onChooseRole).toHaveBeenCalledExactlyOnceWith('teacher', {});
   });
 });

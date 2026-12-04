@@ -1,6 +1,6 @@
-# Crew Launch: a teacher guide for the trimester
+# Crew Launch: a teacher guide for the term
 
-Twelve 40-minute Crew slots, one per week, built for King Middle School's three HOWLs. Each week is
+Twelve 40-minute Crew or advisory slots, one per week, built around three common middle-school Habits of Work and Learning (HOWLs): Respect, Responsibility, and Perseverance. Each week is
 one AlloFlow pack (a reading, words, a chart, a sort, a quiz, an SEL Hub tool, sentence frames, a
 memory aid, and a challenge) plus one commitment the student carries into other classes and marks
 off later in the week. This guide is one page per week: the shape of the 40 minutes, what students
@@ -25,11 +25,11 @@ Crew, HOWL, or EL Education, read `docs/EL_CREW_PRIMER.md` first; it is one page
 | 9 | Where Your Attention Goes | Responsibility | Digital Wellbeing Studio, Executive Function | Phone in the bag for one class every day; notice the first reach |
 | 10 | The Six-Week Check | Responsibility | Goal Setter, HOWL Tracker, Executive Function | Make the one change from your review and run it five days with a count |
 | 11 | Your Part of the Whole | Perseverance | Teamwork Builder, DEAR MAN | Name your part of the whole out loud and finish it before the deadline |
-| 12 | The Story of Your Trimester | Perseverance | HOWL Tracker, Strengths Finder | Rehearse your two-minute trimester story with a partner and change one thing |
+| 12 | The Story of Your Term | Perseverance | HOWL Tracker, Strengths Finder | Rehearse your two-minute term story with a partner and change one thing |
 
-The HOWL statements, from King's grading guide: Respect, "I am a respectful member of the King
-community." Responsibility, "I take responsibility for my success as a learner." Perseverance, "I
-persevere to produce high quality work."
+Sample student-voiced HOWL statements (adapt to your school's rubric): Respect, "I am a respectful
+member of my school community." Responsibility, "I take responsibility for my success as a learner."
+Perseverance, "I persevere to produce high quality work."
 
 ## Before week 1: how the packs work
 
@@ -41,7 +41,7 @@ FAQ, memory aid, and challenge), five picture companions beside them (illustrati
 chart and FAQ, and visual references for the memory aid and challenge), and one Crew station under
 SEL Stations.
 
-**Students do not need AI.** Portland students use AlloFlow without a Gemini key. Every resource in
+**Students do not need AI.** Students can use AlloFlow without a Gemini key. Every resource in
 these packs and every linked Hub tool works without one. Where a tool has an AI feature (Growth
 Mindset's coach), it says so and points to the by-hand version.
 
@@ -66,7 +66,7 @@ from a saved project, and the pack survives a browser reload. One remains:
   the counter to go away, and click the link again.
 
 **What "HOWL evidence" means here.** Each week's commitment is one observable behavior from the
-HOWL's own language on the grading guide. The evidence is the student's account of a specific
+HOWL's own language. The evidence is the student's account of a specific
 moment: which norm, which shared thing, which class, what happened next. In week 6 the HOWL
 Tracker's weekly check-in offers the recorded station steps as starting points for the evidence
 box, and the student writes what it looked like. A recorded step is not a rating.
@@ -82,7 +82,7 @@ challenge and name the commitment. If your slot is shorter, see the trim note on
 
 ## Week 1: Norms We Can Name and Keep
 
-**HOWL: Respect.** "I am a respectful member of the King community." The behavior this week is
+**HOWL: Respect.** "I am a respectful member of my school community." The behavior this week is
 working cooperatively with others. The Crew decides how it wants to treat each other and writes it
 in words it can check.
 
@@ -295,8 +295,9 @@ the HOWL Tracker with evidence.
 | 38 to 40 | Launch the challenge; say the commitment. | Explore Challenge: Rate It Before They Do |
 
 **In the Hub.** Growth Mindset opens on Reframe It; the AI Coach tab says it is off and points
-here. HOWL Tracker: on Home, switch the set to King's three HOWLs (the picker under the title) so
-the grading-guide statements show. Then Weekly check-in: rate 1 to 4, add a specific example. The
+here. HOWL Tracker: on Home, switch the set to Respect, Responsibility, Perseverance (the picker
+under the title) so the three habit statements show. Then Weekly check-in: rate 1 to 4, add a
+specific example. The
 check-in offers the student's recorded Crew station steps from the last three weeks as starting
 points; one click drops a step into the evidence box and the student writes what it looked like.
 The Home and Library tabs carry the "New to Crew or HOWLs?" primer.
@@ -332,7 +333,7 @@ and week 12 turns the whole trail into the student-led conference story.
 
 ## Week 7: Two Sides of One Story
 
-**HOWL: Respect.** "I am a respectful member of the King community." The behavior is working
+**HOWL: Respect.** "I am a respectful member of my school community." The behavior is working
 cooperatively with others. Most Crew conflicts start with a story one person wrote about another
 in half a second; this week the Crew practices asking before deciding.
 
@@ -462,7 +463,7 @@ only the counts are shared.
 ## Week 10: The Six-Week Check
 
 **HOWL: Responsibility.** The behaviors are arriving prepared and completing assignments
-thoughtfully and on time, in November as well as September. The week reopens the week-4 system
+thoughtfully and on time, six weeks into the term as well as week 1. The week reopens the week-4 system
 and the goal set with it, keeps what worked, and changes one part.
 
 **The 40 minutes**
@@ -471,7 +472,7 @@ and the goal set with it, keeps what worked, and changes one part.
 | --- | --- | --- |
 | 0 to 10 | Read. Why a checkpoint matters, Marcus and the puppy, and the three review questions: what did I say I would do, what happened by the count, and what is the one change. | The Six-Week Check |
 | 10 to 17 | Twelve words, then Matching. | Glossary, Matching |
-| 17 to 25 | Chart, sort (keep, fix, or wish), quiz. Question 3 is why Marcus's launch check stopped. | Three Review Questions, Keep, Fix, or Wish?, Count, Not Feeling (quiz) |
+| 17 to 25 | Chart, sort (keep, adjust, or revisit), quiz. Question 3 is why Marcus's launch check stopped. | Three Review Questions, Keep, Adjust, or Revisit?, Check Your System (quiz) |
 | 25 to 33 | Hub: Goal Setter, open the week-4 goal and answer the three questions against it. HOWL Tracker's History for the Responsibility trend. Executive Function if one part of the system needs rebuilding. | Goal Setter (station starts), HOWL Tracker, Executive Function |
 | 33 to 38 | Frames: the review in three answers and one change. Memory aid. | Sentence Frames, Remember Said, Happened, Change |
 | 38 to 40 | Launch the challenge; say the commitment. | Decide Challenge: One Thing, Not Everything |
@@ -479,11 +480,9 @@ and the goal set with it, keeps what worked, and changes one part.
 **In the Hub.** Goal Setter opens on Goals, with the week-4 goal if the student saved the project
 after setting it; "No goals yet" means that save did not happen, so work from the goal as the
 student remembers it. Answer the three questions against the goal as written. HOWL Tracker's History
-tab is a trend chart of the weekly check-in ratings with the past check-ins under it. The Tracker
-counts time in quarters, not trimesters, and files a student's work under the quarter the Tracker
-was started in. A Tracker started fresh in November reads "Q2 (Nov-Jan)" and its History says "No
-check-ins yet this quarter". Read "quarter" as "this stretch of the trimester". Executive
-Function's Start, Hold and Plan tabs rebuild a launch check or a capture spot.
+tab is a trend chart of the weekly check-in ratings with the past check-ins under it. If your school
+uses trimesters or semesters instead of quarters, read the Tracker's "quarter" label as "this term".
+Executive Function's Start, Hold and Plan tabs rebuild a launch check or a capture spot.
 
 **The commitment.** This week it is a practice: review the evidence and context you have, choose a
 support or one check to try next, and label any missing records as not recorded rather than
@@ -498,8 +497,8 @@ again."
 
 **Watch for.** "My whole system fell apart. Is one change enough?" The FAQ: find the part that fell
 first and fix that one. "I did not keep a count." Then start one today; "not enough to know" is an
-honest finding. "Is it embarrassing that my goal was a wish?" Almost everyone's September goal is a
-wish by November; opening it makes it a goal again. Watch for students who rebuild everything; the
+honest finding. "Is it embarrassing that my goal was a wish?" Many early-term goals turn into
+wishes six weeks later; opening it makes it a goal again. Watch for students who rebuild everything; the
 rubric's top row is one change and a line on what stays. Goal Setter shows a streak badge. A
 student fresh from week 9 may point out that a streak is a pull; that is the week-9 lesson working.
 
@@ -520,7 +519,7 @@ someone else. A part with no name on it is a hope.
 | 0 to 10 | Read. The group-work trap, social loafing, the what, where, and by when sentence, and Lena asking early for Omar's data. | Your Part of the Whole |
 | 10 to 17 | Twelve words, then the Word Scramble. | Glossary, Word Scramble |
 | 17 to 25 | Chart, sort (named part, hope, or ask early), quiz. Question 3 is Lena and Omar's notebook. | What, Where, By When, Named Part or Hope?, Parts and Wholes (quiz) |
-| 25 to 33 | Hub: Teamwork Builder, look at Roles, then write a Communication Plan for a real group this trimester. Then DEAR MAN for the ask to a teammate whose part you are waiting on. | Teamwork Builder (station starts), DEAR MAN |
+| 25 to 33 | Hub: Teamwork Builder, look at Roles, then write a Communication Plan for a real group this term. Then DEAR MAN for the ask to a teammate whose part you are waiting on. | Teamwork Builder (station starts), DEAR MAN |
 | 33 to 38 | Frames: your part of the whole for one real group. Memory aid. | Sentence Frames, Remember What, Where, By When |
 | 38 to 40 | Launch the challenge; say the commitment. | Propose Challenge: A Parts List for Our Group |
 
@@ -550,17 +549,17 @@ any partner assignment. Tell colleagues to expect named parts and early asks.
 
 ---
 
-## Week 12: The Story of Your Trimester
+## Week 12: The Story of Your Term
 
 **HOWL: Perseverance.** The behaviors are self-assessing with targets and rubrics, and learning from
-feedback. The week closes the trimester: each student builds a two-minute story (one level and one
+feedback. The week closes the term: each student builds a two-minute story (one level and one
 piece of evidence for each HOWL, then one gap) and rehearses it for the student-led conference.
 
 **The 40 minutes**
 
 | Minutes | What happens | Resource |
 | --- | --- | --- |
-| 0 to 10 | Read. Twelve weeks as evidence, the student-led conference, Zoe and Malik both claiming a 3, and why adjectives are claims. | The Story of Your Trimester |
+| 0 to 10 | Read. Twelve weeks as evidence, the student-led conference, Zoe and Malik both claiming a 3, and why adjectives are claims. | The Story of Your Term |
 | 10 to 17 | Twelve words, then Matching. | Glossary, Matching |
 | 17 to 25 | Chart, sort (claim, evidence, or gap), quiz. Question 3 asks why Malik's example gives a listener more to check than Zoe's. | Claim or Evidence?, Adjective or Evidence?, What Makes It Believable? (quiz) |
 | 25 to 33 | Hub: HOWL Tracker, History and SLC rehearsal: one piece of evidence per HOWL from the check-ins and station records. Strengths Finder for words more specific than "good." | HOWL Tracker (station starts), Strengths Finder |
@@ -570,10 +569,10 @@ piece of evidence for each HOWL, then one gap) and rehearses it for the student-
 **In the Hub.** HOWL Tracker's SLC rehearsal tab is a seven-step practice for presenting HOWL growth
 at a student-led conference, starting with an opening line to whoever is there; each step is a box
 to fill, and the print view puts them together as a script. History has the check-ins to pull
-evidence from. On Home, check the HOWL set is King's three (Respect, Responsibility, Perseverance),
+evidence from. On Home, check the HOWL set is the three-habit preset (Respect, Responsibility, Perseverance),
 not the four-HOWL EL default, so the steps name the right habits. Strengths Finder opens on Discover:
 students pick the character strengths that feel like theirs, and its next step asks for one real
-moment from this trimester for each.
+moment from this term for each.
 
 **The commitment.** This week it is a practice: rehearse an evidence-based account through an
 accessible mode with an educator or chosen partner, and consider their feedback with reasons.
@@ -589,7 +588,7 @@ each choice. Not evidence: "I practiced my story."
 **Watch for.** "What if I do not have evidence for a HOWL?" The FAQ: "I do not have a moment I can
 point to for this one, and that is my gap" is itself evidence of self-assessment. "Do I have to talk
 about the gap in front of my family?" Yes; a gap with a plan attached is not a confession, it is next
-trimester. Students who missed weeks have fewer records; one real moment per HOWL is enough, and the
+term. Students who missed weeks have fewer records; one real moment per HOWL is enough, and the
 sort cards show what one looks like. A student who rates lower than you would: the FAQ calls a 2
 with a real story that the teacher answers with "I saw a 3, here is why" the best kind of conference.
 
@@ -601,13 +600,13 @@ with a real story that the teacher answers with "I saw a 3, here is why" the bes
 
 What a student brings to the conference is the trail from twelve weeks: the HOWL Tracker check-ins,
 the Crew station records, and the story card from the week-12 challenge. Each is a practice record
-the student owns, kept on the device and in the project file. Before the trimester's HOWL grades, a
+the student owns, kept on the device and in the project file. Before end-of-term habits-of-work reviews, a
 Crew leader can ask each student to open the HOWL Tracker's History and read one check-in aloud with
-its evidence. That is the conversation the grading guide's statements were written for.
+its evidence. That is the conversation the habit statements were written for.
 
 ## Sources
 
-- King Middle School, Student and Family Handbook, "Grading Guide" (the three HOWL statements and behaviors): <https://king.portlandschools.org/families/handbook/handbook-interior/~board/king-student-family-handbook/post/grading-guide>
-- King Middle School, "Expeditionary Learning Model": <https://king.portlandschools.org/about/learning-models>
+- EL Education, Core Practice "Building the Culture and Structure of Crew": <https://www.eleducation.org/core-practices/culture-and-character/building-the-culture-and-structure-of-crew/>
+- EL Education, Core Practice "Fostering Habits of Character": <https://www.eleducation.org/core-practices/culture-and-character/fostering-habits-of-character/>
 - EL Education, Crew: <https://www.eleducation.org/crew>
 - The twelve packs: `allopacks/current/crew_norms_grade6_8`, `crew_repair`, `crew_zones`, `crew_system`, `crew_ask`, `crew_feedback`, `crew_perspective`, `crew_upstander`, `crew_attention`, `crew_halfway`, `crew_teamwork`, `crew_story` (all `_grade6_8.allopack.json`), and the primer `docs/EL_CREW_PRIMER.md`.

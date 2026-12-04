@@ -7960,7 +7960,7 @@
                 ),
                 h('div', { style: { marginTop: 12, padding: 10, borderRadius: 8, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', fontSize: 11.5, color: microAccentText('#c7d2fe'), lineHeight: 1.65 } },
                   h('strong', null, __alloT('stem.microbiology.for_aspiring_students', 'For aspiring students: ')),
-                  __alloT('stem.microbiology.igem_igem_org_is_the_entry_point_for_h', 'iGEM (igem.org) is the entry point for high-school + college students into synthetic biology. Teams design + execute a research project each summer, present at a Giant Jamboree, + win medals based on documentation quality + lab achievement. King Middle students could start with a Maine-based summer program (the Bigelow Laboratory, MDI Biological Lab Junior Investigators, Jackson Lab Maine Summer Student Program) + work toward iGEM in high school + college. The field is unusually welcoming to undergraduates + has clear paths from teen interest to research career.')
+                  __alloT('stem.microbiology.igem_igem_org_is_the_entry_point_for_h', 'iGEM (igem.org) is the entry point for high-school + college students into synthetic biology. Teams design + execute a research project each summer, present at a Giant Jamboree, + win medals based on documentation quality + lab achievement. Interested students can start with regional summer biology programs (for example, Bigelow Laboratory, MDI Biological Lab Junior Investigators, or Jackson Lab Summer Student Programs) and work toward iGEM in high school and college. The field is unusually welcoming to undergraduates + has clear paths from teen interest to research career.')
                 )
               );
             })(),
@@ -8219,7 +8219,7 @@
                 ),
                 h('div', { style: { marginTop: 12, padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', fontSize: 11.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.65 } },
                   h('strong', null, __alloT('stem.microbiology.cross_tool_connection', 'Cross-tool connection: ')),
-                  __alloT('stem.microbiology.for_king_middle_s_el_education_place_b', 'For King Middle\'s EL Education place-based pedagogy: Maine\'s salt marshes, bogs, forests, and Gulf of Maine waters all participate in these microbial-climate cycles. The Wells Reserve, the Schoodic Institute at Acadia, and the University of Maine Climate Change Institute run citizen-science programs that students can join. This section pairs with ClimateExplorer + Stewardship Studio in the broader AlloFlow curriculum.')
+                  __alloT('stem.microbiology.for_king_middle_s_el_education_place_b', 'For place-based inquiry (such as coastal Maine\'s salt marshes, bogs, forests, and Gulf of Maine waters), local ecosystems participate directly in these microbial-climate cycles. The Wells Reserve, the Schoodic Institute at Acadia, and the University of Maine Climate Change Institute run citizen-science programs that students can join. This section pairs with ClimateExplorer + Stewardship Studio in the broader AlloFlow curriculum.')
                 )
               );
             })(),

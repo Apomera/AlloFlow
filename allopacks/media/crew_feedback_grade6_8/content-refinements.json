@@ -64,7 +64,7 @@
       "bullets": [
         "Open the rubric before you turn it in",
         "Rate each row with evidence",
-        "Feedback becomes confirmation, not surprise"
+        "Compare feedback with your own evidence; ask about differences"
       ],
       "iconPrompt": "a checklist with a pencil resting on it",
       "iconDecorative": false
@@ -88,7 +88,7 @@
       "bullets": [
         "Keep what works",
         "Change what the target says",
-        "Most revisions are small"
+        "Focus on the specific part that needs work"
       ],
       "iconPrompt": "a page with one paragraph highlighted and the rest untouched",
       "iconDecorative": false

@@ -163,11 +163,31 @@ function renderVersion(entry, single = false) {
   </div>`;
 }
 
+function gradeOptionsFor(groups) {
+  let hasK = false;
+  const nums = new Set();
+  for (const g of groups) {
+    const raw = String(g.grade || '').trim();
+    if (/\b(?:pre-?k|kindergarten|k)\b/i.test(raw)) hasK = true;
+    for (const m of raw.matchAll(/(\d+)\s*(?:-|–|—|to)\s*(\d+)/gi)) {
+      const lo = Math.min(Number(m[1]), Number(m[2])), hi = Math.max(Number(m[1]), Number(m[2]));
+      for (let n = lo; n <= hi && n <= 12; n++) if (n >= 1) nums.add(n);
+    }
+    for (const m of raw.matchAll(/\d+/g)) {
+      const n = Number(m[0]);
+      if (n >= 1 && n <= 12) nums.add(n);
+    }
+  }
+  const sorted = [...nums].sort((a, b) => a - b).map(String);
+  return hasK ? ['K', ...sorted] : sorted;
+}
+
 function renderDirectory(manifest, previewAssets = new Map()) {
   const entries = packEntries(manifest), groups = groupsFor(entries);
   const unified = groups.every(group => group.entries.length === 1);
   const countLabel = entries.length + (unified ? ' packs' : ' pack versions');
   const subjects = [...new Set(groups.map(g => g.subject))].sort();
+  const grades = gradeOptionsFor(groups);
   const cards = groups.map(g => {
     const hay = [g.title, g.subject, ...g.entries.flatMap(e => [...e.tags, e.audience || '', e.learning_purpose || '', ...(e.resource_types || []).map(r => resourceLabel(r.type)), ...(e.source_links || []).flatMap(s => [s.title,s.author || '']), ...(e.standards || []).flatMap(s => [s.code, shortStandardCode(s.code)])])].join(' ');
     const preview = previewForPack(readPack(ROOT, g.entries[0].path));
@@ -189,7 +209,7 @@ ${g.entries.length > 1 ? `      <details class="pack-other-versions"><summary>Ot
   <form class="pack-filters" id="pack-filters" role="search" hidden>
    <label>Search topics or activities<input id="pack-search" type="search" placeholder="Water cycle, collaboration, memory aid…"></label>
    <label>Subject<select id="pack-subject"><option value="">All subjects</option>${subjects.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
-   <label>Grade<select id="pack-grade"><option value="">All grades</option>${Array.from({length:12}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}</select></label>
+   <label>Grade<select id="pack-grade"><option value="">All grades</option>${grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></label>
    <button type="reset">Clear filters</button>
   </form>
   <p id="pack-results" role="status" aria-live="polite" aria-atomic="true" data-pack-count-label="${unified ? 'packs' : 'pack versions'}">${groups.length} topics · ${countLabel}</p>

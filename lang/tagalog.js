@@ -2493,7 +2493,7 @@
           "label": "Hanapin ang lokal mong tulong (U.S.)"
         },
         "maine": {
-          "desc": "Partikular na pinangalanan dahil ang King Middle at Portland Public Schools ang pilot na konteksto ng tool na ito. Kung nasa ibang lugar ka, gamitin ang mga direktoryo sa itaas upang mahanap ang katumbas sa iyong lugar.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Mga katuwang sa Maine (pinangalanang lokal na ahensya)"
         },
         "national": {
@@ -6296,6 +6296,7 @@
     "library_link": "Mga handang aralin",
     "more_ways_label": "Higit pang paraan para magsimula",
     "packets_link": "Mabilisang file ng pagsasanay (walang account)",
+    "packets_link_offline": "Mabilisang file ng pagsasanay (gumagana nang offline)",
     "choice_desc": "Magsimula sa hakbang-hakbang na gabay o buksan ang kumpletong workspace ng AlloFlow.",
     "choice_title": "Paano mo gustong magsimula?",
     "direct_desc": "Tumalon agad sa isang nakatuong koleksyon nang hindi muna binubuksan ang buong workspace.",
@@ -42183,7 +42184,7 @@
     "logo_too_big": "Lampas sa 512 KB ang logo — mangyaring gumamit ng mas maliit na larawan",
     "logo_upload": "Mag-upload ng logo",
     "name": "Pangalan ng profile",
-    "name_ph": "hal. Paaralang Pansekundarya ng King",
+    "name_ph": "hal. Paaralang Pansekundarya ng Riverview",
     "new": "Bagong profile",
     "passes": "Pasado sa kontrast ng WCAG AA",
     "preview": "Silipin",

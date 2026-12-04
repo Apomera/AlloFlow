@@ -18,7 +18,7 @@
         "Who was affected and what do they need?",
         "What will you do to make it right?"
       ],
-      "iconPrompt": "two hands holding a mended cup",
+      "iconPrompt": "A speaker, unplugged coiled cable, paintbrush and blank cards sit together on a shared shelf.",
       "iconDecorative": false
     },
     "stripArtwork": true
@@ -39,7 +39,7 @@
       "label": "STEWARDSHIP",
       "bullets": [
         "Put it back",
-        "Plug it in",
+        "Follow the adult-approved charging routine and report damage",
         "Check the cart before Crew ends"
       ],
       "iconPrompt": "a laptop cart with every slot filled",

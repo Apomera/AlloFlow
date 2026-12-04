@@ -141,7 +141,8 @@
     "teacher_return_full": "Na rianṭuannak hmun pumhlum ah cawnnak ser le remh.",
     "library_link": "Timhcia cawnnak pawl",
     "more_ways_label": "Thoknak lam dang pawl",
-    "packets_link": "Rannak cawnnak file pawl (account lo in)"
+    "packets_link": "Rannak cawnnak file pawl (account lo in)",
+    "packets_link_offline": "Rannak cawnnak file pawl (offline in a rianṭuan)"
   },
   "guided": {
     "indicator_title": "Guided Mode",
@@ -20798,7 +20799,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

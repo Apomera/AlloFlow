@@ -13,7 +13,7 @@
     "to": {
       "label": "A FACT",
       "bullets": [
-        "Anyone in the room would agree it happened",
+        "Can be checked against observations or other evidence; agreement alone is not proof",
         "Example: She walked past without saying hi"
       ],
       "iconPrompt": "a plain camera",

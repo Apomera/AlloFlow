@@ -2022,7 +2022,7 @@
           "label": "Tìm hỗ trợ địa phương của bạn (Hoa Kỳ)"
         },
         "maine": {
-          "desc": "Được nêu tên cụ thể vì Trường THCS King (King Middle) và Hệ thống Trường Công lập Portland (Portland Public Schools) là bối cảnh thí điểm của công cụ này. Nếu bạn ở nơi khác, hãy dùng các danh bạ tra cứu ở trên để tìm đơn vị tương đương.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Đối tác tại Maine (các cơ quan địa phương)"
         },
         "national": {
@@ -6360,7 +6360,8 @@
     "workspace_eyebrow": "Chọn không gian làm việc",
     "library_link": "Bài học có sẵn",
     "more_ways_label": "Thêm cách để bắt đầu",
-    "packets_link": "Tệp luyện tập nhanh (không cần tài khoản)"
+    "packets_link": "Tệp luyện tập nhanh (không cần tài khoản)",
+    "packets_link_offline": "Tệp luyện tập nhanh (hoạt động ngoại tuyến)"
   },
   "guided": {
     "indicator_title": "Chế độ Hướng dẫn",
@@ -42006,7 +42007,7 @@
     "logo_too_big": "Logo vượt quá 512 KB — vui lòng dùng ảnh nhỏ hơn",
     "logo_upload": "Tải lên logo",
     "name": "Tên hồ sơ",
-    "name_ph": "vd: Trường THCS King",
+    "name_ph": "vd: Trường THCS Riverview",
     "new": "Hồ sơ mới",
     "passes": "Đạt độ tương phản WCAG AA",
     "preview": "Xem trước",

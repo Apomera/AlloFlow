@@ -124,13 +124,13 @@
                   "text": "War costs",
                   "position": "top-left",
                   "anchorX": 25,
-                  "anchorY": 7
+                  "anchorY": 48
                 },
                 {
                   "text": "Representation",
                   "position": "top-right",
                   "anchorX": 75,
-                  "anchorY": 7
+                  "anchorY": 48
                 }
               ]
             }

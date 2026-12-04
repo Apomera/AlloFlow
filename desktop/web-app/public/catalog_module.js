@@ -154,7 +154,7 @@ function _alloE2T(key, fallback, params) {
   var WORKER_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/v2/submit';
   var MANIFEST_URL = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/catalog/index.json';
   var ENTRY_BASE_URL = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/';
-  var LESSON_APP_URL = 'https://alloflow-cdn.pages.dev/app/';
+  var LESSON_APP_URL = 'https://alloflow.dev/app/';
   var SCHEMA_VERSION = '1.0';
   var PENDING_SUBMISSION_KEY = 'alloflow_pending_submission';
 
@@ -283,6 +283,29 @@ function _alloE2T(key, fallback, params) {
       setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
     }
     return { format: 'html' };
+  }
+
+  async function extractSubmittedLessonText(raw) {
+    var text = String(raw || '');
+    var trimmed = text.trim();
+    if (!trimmed) return { ok: true, text: '' };
+    if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') return { ok: true, text: text };
+    var env = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope) || null;
+    if (!env && typeof window !== 'undefined' && typeof window.__alloEnsureLazyModule === 'function') {
+      try { env = await window.__alloEnsureLazyModule('LessonFileEnvelope'); } catch (_) { env = null; }
+      if (!env && window.AlloModules && window.AlloModules.LessonFileEnvelope) env = window.AlloModules.LessonFileEnvelope;
+    }
+    if (env && typeof env.isHtmlText === 'function' && env.isHtmlText(text) && typeof env.read === 'function') {
+      var unpacked = env.read(text);
+      if (unpacked && unpacked.ok && typeof unpacked.text === 'string') return { ok: true, text: unpacked.text, fromHtml: true };
+      return { ok: false, error: (unpacked && unpacked.error) || 'This HTML file does not contain a valid AlloFlow lesson.' };
+    }
+    var match = text.match(/<script\b[^>]*\bid=["']alloflow-lesson-data["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (match && match[1]) {
+      var unescaped = match[1].replace(/\\u003c/gi, '<').replace(/\\u003e/gi, '>').replace(/\\u0026/gi, '&');
+      return { ok: true, text: unescaped.trim(), fromHtml: true };
+    }
+    return { ok: true, text: text };
   }
 
   // Single-shot deep-link flag: the Educator-Hub "Professional Development" card
@@ -640,10 +663,16 @@ function _alloE2T(key, fallback, params) {
     return values;
   }
 
+  function normalizeCatalogSubject(subject) {
+    var s = String(subject || '').trim().toLowerCase();
+    if (s === 'ela / literacy' || s === 'english language arts' || s === 'ela') return 'ela';
+    return s;
+  }
+
   function catalogEntryMatches(entry, filters) {
     if (!entry || typeof entry !== 'object') return false;
     filters = filters || {};
-    if (filters.subject && entry.subject !== filters.subject) return false;
+    if (filters.subject && normalizeCatalogSubject(entry.subject) !== normalizeCatalogSubject(filters.subject)) return false;
     var gradeQuery = String(filters.grade || '').trim();
     if (gradeQuery) {
       var wanted = catalogGradeSet(gradeQuery), offered = catalogGradeSet(entry.grade_level);
@@ -1193,7 +1222,7 @@ function _alloE2T(key, fallback, params) {
               : preview.selection && preview.selection.indexOf('resource:') === 0
                 ? 'Previewing and printing one resource. Keep any named companion case or activity with it.'
                 : 'Previewing and printing all ' + printOptions.history.length + ' student resources.'),
-            e('p', { className: 'text-xs text-slate-600' }, 'Load in AlloFlow and Download JSON always use the complete pack.')
+            e('p', { className: 'text-xs text-slate-600' }, 'Load in AlloFlow and Download HTML always use the complete pack.')
           ),
           e('div', { className: 'flex flex-wrap gap-3 items-start' },
             e(LessonLinkButton, { entry: preview.entry, addToast: addToast }),
@@ -1326,12 +1355,31 @@ function _alloE2T(key, fallback, params) {
     function handleFileUpload(ev) {
       var f = ev.target.files && ev.target.files[0];
       if (!f) return;
-      if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
-        setStatus({ stage: 'error', message: 'Submission JSON file exceeds the 2 MB limit.' });
+      var isHtmlFile = /\.html?$/i.test(String(f.name || '')) || String(f.type || '').toLowerCase() === 'text/html';
+      var maxRawBytes = isHtmlFile ? 3 * 1024 * 1024 : 2 * 1024 * 1024;
+      if (typeof f.size === 'number' && f.size > maxRawBytes) {
+        setStatus({ stage: 'error', message: 'Submission lesson file exceeds the 2 MB JSON limit.' });
         return;
       }
       var reader = new FileReader();
-      reader.onload = function () { setJsonText(String(reader.result || '')); setScan({ ran: false, findings: [] }); };
+      reader.onload = function () {
+        var rawText = String(reader.result || '');
+        extractSubmittedLessonText(rawText).then(function (extracted) {
+          if (!extracted || !extracted.ok) {
+            setStatus({ stage: 'error', message: (extracted && extracted.error) || 'Could not read the embedded lesson from that HTML file.' });
+            return;
+          }
+          if (extracted.text.length > 2 * 1024 * 1024) {
+            setStatus({ stage: 'error', message: 'Extracted lesson JSON exceeds the 2 MB limit.' });
+            return;
+          }
+          setJsonText(extracted.text);
+          setScan({ ran: false, findings: [] });
+          setStatus({ stage: 'idle', message: '' });
+        }).catch(function () {
+          setStatus({ stage: 'error', message: tr('catalog_could_not_read_that_file', 'Could not read that file.') });
+        });
+      };
       reader.onerror = function () { setStatus({ stage: 'error', message: tr('catalog_could_not_read_that_file', 'Could not read that file.') }); };
       reader.onabort = function () { setStatus({ stage: 'error', message: tr('catalog_could_not_read_that_file', 'Could not read that file.') }); };
       reader.readAsText(f);
@@ -1385,12 +1433,12 @@ function _alloE2T(key, fallback, params) {
       e('p', { className: 'text-sm text-slate-700' },
         'Lessons are stored privately for up to 30 days while a maintainer reviews them. Only a reviewed, approved copy may be published in the public catalog. Do not include personal student details. By submitting you agree to the open-license terms below.'
       ),
-      // JSON input row
+      // Lesson file / JSON input row
       e('div', null,
-        e('label', { className: labelClass, htmlFor: 'cat-json' }, 'Lesson JSON ',
-          e('span', { className: 'font-normal text-slate-500' }, '(paste or upload)')),
+        e('label', { className: labelClass, htmlFor: 'cat-json' }, 'Lesson file ',
+          e('span', { className: 'font-normal text-slate-500' }, '(upload a clickable .html or .json lesson file, or paste JSON)')),
         e('div', { className: 'flex gap-2 mb-2' },
-          e('input', { type: 'file', accept: 'application/json,.json', 'aria-label': tr('catalog_upload_lesson_json', 'Upload lesson JSON file'), onChange: handleFileUpload, className: 'text-xs' })
+          e('input', { type: 'file', accept: '.html,text/html,application/json,.json', 'aria-label': tr('catalog_upload_lesson_json', 'Upload lesson HTML or JSON file'), onChange: handleFileUpload, className: 'text-xs' })
         ),
         e('textarea', {
           id: 'cat-json',
@@ -4714,9 +4762,17 @@ function _alloE2T(key, fallback, params) {
 
     var pdIntent$ = useState(function () { return !props.isOpen ? false : (prefill ? false : readPdIntent()); });
     var pdIntent = pdIntent$[0];
-    var tab$ = useState(props.selectedSlug ? 'browse' : (prefill ? 'submit' : (pdIntent ? 'pd' : 'browse')));
+    var requestedTab = (props.initialTab === 'submit' || props.initialTab === 'pd' || props.initialTab === 'browse') ? props.initialTab : null;
+    var tab$ = useState(props.selectedSlug ? 'browse' : (requestedTab || (prefill ? 'submit' : (pdIntent ? 'pd' : 'browse'))));
     var tab = tab$[0], setTab = tab$[1];
     var dialogRef = React.useRef ? React.useRef(null) : { current: null };
+    useEffect(function () {
+      if (!props.isOpen) return;
+      if (props.selectedSlug) { setTab('browse'); return; }
+      if (props.initialTab === 'submit' || props.initialTab === 'pd' || props.initialTab === 'browse') {
+        setTab(props.initialTab);
+      }
+    }, [props.isOpen, props.selectedSlug, props.initialTab]);
     useEffect(function () {
       if (!props.isOpen) return undefined;
       if (!prefill) {

@@ -2419,7 +2419,7 @@
           "label": "מצאו עזרה מקומית (ארה\"ב)"
         },
         "maine": {
-          "desc": "מצוינים בשמם משום שחטיבת קינג ובתי הספר הציבוריים של פורטלנד הם אתר הפיילוט של כלי זה. אם אתם במקום אחר, השתמשו במדריכים למעלה כדי למצוא את השירותים המקבילים אצלכם.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "שותפים במיין (גופים מקומיים)"
         },
         "national": {
@@ -7165,7 +7165,8 @@
     "teacher_return_full": "צור והתאם שיעורים בסביבת העבודה המלאה שלך.",
     "library_link": "שיעורים מוכנים",
     "more_ways_label": "דרכים נוספות להתחיל",
-    "packets_link": "קובצי תרגול מהירים (ללא חשבון)"
+    "packets_link": "קובצי תרגול מהירים (ללא חשבון)",
+    "packets_link_offline": "קובצי תרגול מהירים (עובד ללא חיבור)"
   },
   "welcome": {
     "load": "טען קובץ שיעור",

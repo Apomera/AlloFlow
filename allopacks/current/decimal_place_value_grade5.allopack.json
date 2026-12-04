@@ -264,7 +264,7 @@
               "altHash": "img-cjj-486867d4",
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Two equal ten-by-ten grids both half shaded",
-              "caption": "0.50 and 0.500 name the same half; adding a trailing fractional zero preserves value.",
+              "caption": "Both hundred-grids show 0.50 (five-tenths, or fifty hundredths). Subdividing each hundredth into ten thousandths would name the same half as 0.500: adding a trailing fractional zero preserves value.",
               "labels": []
             },
             {

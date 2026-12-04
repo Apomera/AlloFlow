@@ -6,7 +6,7 @@
     "license": "CC-BY-4.0",
     "language": "en",
     "gradeLevel": "2nd Grade",
-    "standards": "CCSS.ELA-LITERACY.RL.2.5 (describe the overall structure of a story, including how the beginning introduces it and the ending concludes the action); CCSS.ELA-LITERACY.RL.2.2 (recount stories and determine their central message); CCSS.ELA-LITERACY.SL.2.4 (tell a story with relevant descriptive details, speaking audibly in coherent sentences)",
+    "standards": "CCSS.ELA-LITERACY.RL.2.5 (describe the overall structure of a story, including how the beginning introduces it and the ending concludes the action); CCSS.ELA-LITERACY.RL.2.2 (recount stories in sequence using key details); CCSS.ELA-LITERACY.SL.2.4 (tell a story with relevant descriptive details, speaking audibly in coherent sentences)",
     "createdAt": "2026-09-05T21:20:00.000Z",
     "imageShotList": "allopacks/media/story_retell_grade2/manifest.json",
     "sourcePack": "allopacks/story_retell_grade2.allopack.json",
@@ -696,7 +696,7 @@
           },
           {
             "type": "mcq",
-            "question": "Which wording can be a clue that events are changing, even though it is not a rule?",
+            "question": "Where in a story can a clue word like \"but\" show that events are changing (even though it is not a strict rule)?",
             "options": [
               "Right at the very first sentence you read",
               "Right after the last sentence has ended",

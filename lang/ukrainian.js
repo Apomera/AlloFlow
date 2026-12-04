@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "Партнери в штаті Мен (конкретні місцеві організації)",
-          "desc": "Їх названо конкретно, бо King Middle і Portland Public Schools — пілотні майданчики цього інструмента. Якщо ти в іншому місці, скористайся довідниками вище, щоб знайти відповідники у себе."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Допомога в школі",
@@ -6296,6 +6296,7 @@
     "library_link": "Готові уроки",
     "more_ways_label": "Інші способи почати",
     "packets_link": "Швидкі файли для практики (без акаунта)",
+    "packets_link_offline": "Швидкі файли для практики (працює офлайн)",
     "choice_desc": "Почніть із покрокового супроводу або відкрийте повний робочий простір AlloFlow.",
     "choice_title": "Як би ви хотіли розпочати?",
     "direct_desc": "Перейдіть одразу до потрібної добірки інструментів, не відкриваючи спочатку весь робочий простір.",

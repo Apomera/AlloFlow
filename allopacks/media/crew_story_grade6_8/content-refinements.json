@@ -65,8 +65,8 @@
       "bullets": [
         "One level per HOWL",
         "One piece of evidence per HOWL",
-        "One gap",
-        "Two minutes"
+        "One gap, uncertainty or next check; do not invent a failure",
+        "Use the preparation and communication time needed"
       ],
       "iconPrompt": "three cards in a row with a small clock",
       "iconDecorative": false
@@ -87,8 +87,8 @@
     "to": {
       "label": "WHY THE GAP",
       "bullets": [
-        "A story with no gap is not believed",
-        "The gap is where next trimester starts"
+        "No identified gap can be an honest finding",
+        "Use available evidence to choose a next check or support"
       ],
       "iconPrompt": "a path with one visible step missing and a footprint beyond it",
       "iconDecorative": false

@@ -2022,7 +2022,7 @@
           "label": "ابحث عن المساعدة المحلية (الولايات المتحدة)"
         },
         "maine": {
-          "desc": "ذُكرت تحديدًا لأن King Middle وPortland Public Schools هما السياق التجريبي لهذه الأداة. وإذا كنت في مكان آخر، استخدم الأدلة أعلاه لإيجاد نظائرها المحلية.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "شركاء Maine (الجهات المحلية المسمّاة)"
         },
         "national": {
@@ -7396,7 +7396,8 @@
     "workspace_eyebrow": "اختر مساحة عملك",
     "library_link": "دروس جاهزة",
     "more_ways_label": "طرق أخرى للبدء",
-    "packets_link": "ملفات تدريب سريعة (بدون حساب)"
+    "packets_link": "ملفات تدريب سريعة (بدون حساب)",
+    "packets_link_offline": "ملفات تدريب سريعة (يعمل دون اتصال)"
   },
   "welcome": {
     "load": "تحميل ملف الدرس",
@@ -42003,7 +42004,7 @@
     "logo_too_big": "حجم الشعار أكبر من 512 KB — يرجى استخدام صورة أصغر",
     "logo_upload": "رفع الشعار",
     "name": "اسم الملف",
-    "name_ph": "مثلًا: مدرسة King الإعدادية",
+    "name_ph": "مثلًا: مدرسة Riverview الإعدادية",
     "new": "ملف جديد",
     "passes": "يستوفي تباين WCAG AA",
     "preview": "معاينة",

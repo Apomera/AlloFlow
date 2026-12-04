@@ -463,7 +463,7 @@
           }
         ]
       },
-      "meta": "4 parts • the disagreement test is the fast one"
+      "meta": "4 parts • move from a topic to a text-supported theme"
     },
     {
       "id": "thx-visual-3",
@@ -536,7 +536,7 @@
       "type": "memory-aid",
       "title": "Remember the Theme Test",
       "timestamp": "2026-09-06T03:40:05.000Z",
-      "meta": "8th Grade • 2 memory aids • the disagreement test, and the four places",
+      "meta": "8th Grade • 2 memory aids • topic to theme, and four places to look",
       "data": {
         "schemaVersion": 2,
         "title": "Remember the Theme Test",
@@ -1120,7 +1120,7 @@
                 },
                 {
                   "text": "Complication",
-                  "position": "center-right",
+                  "position": "bottom-right",
                   "anchorX": 72,
                   "anchorY": 65
                 }

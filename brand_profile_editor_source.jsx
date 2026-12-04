@@ -773,7 +773,7 @@ function BrandProfileEditor(props) {
           <div className="flex-1 overflow-y-auto p-5 min-w-0">
             <label className="block mb-4">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.name', 'Profile name')}</span>
-              <input value={draft.name} aria-label={t('brand.name', 'Profile name')} onChange={function (e) { setField('name', e.target.value); }} maxLength={80} placeholder={t('brand.name_ph', 'e.g. King Middle School')} className="mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
+              <input value={draft.name} aria-label={t('brand.name', 'Profile name')} onChange={function (e) { setField('name', e.target.value); }} maxLength={80} placeholder={t('brand.name_ph', 'e.g. Riverview Middle School')} className="mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600" />
             </label>
 
             <div className="mb-4">

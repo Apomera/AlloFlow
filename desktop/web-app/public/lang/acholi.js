@@ -141,7 +141,8 @@
     "teacher_return_full": "Cwe ci iyub pwony i kabedo tic ducu mamegi.",
     "library_link": "Pwony ma oyubbe",
     "more_ways_label": "Yo mukene me cako",
-    "packets_link": "Fail me temo oyotoyot (labongo akaunt)"
+    "packets_link": "Fail me temo oyotoyot (labongo akaunt)",
+    "packets_link_offline": "Fail me temo oyotoyot (tiyo labongo intanet)"
   },
   "guided": {
     "indicator_title": "Kit ma Kitel",
@@ -27782,7 +27783,7 @@
     "logo_too_big": "Cal alama kato 512 KB — tim ber itii ki cal matidi",
     "logo_upload": "Ket cal alama",
     "name": "Nying karatac alama",
-    "name_ph": "labol King Middle School",
+    "name_ph": "labol Riverview Middle School",
     "new": "Karatac manyen",
     "passes": "Rwate ki apokapoka WCAG AA",
     "preview": "Nen con",
@@ -36545,7 +36546,7 @@
           "label": "Nong kony i kabedo-ni (U.S.)"
         },
         "maine": {
-          "desc": "Kicoyo nyinggi tutwalle pien King Middle ki Portland Public Schools aye kabedo mukwongo me tic ki gin-ni. Ka itye ka mukene, ti ki yeny ma malo-ni me nongo ma rom ki magi.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Lupok tic i Maine (dul me kabedo ma nyinggi tye)"
         },
         "national": {

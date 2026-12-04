@@ -1948,7 +1948,7 @@
           "label": "તમારી સ્થાનિક મદદ શોધો (યુ.એસ.)"
         },
         "maine": {
-          "desc": "ખાસ નામ આપવામાં આવ્યું છે કારણ કે કિંગ મિડલ અને પોર્ટલેન્ડ પબ્લિક સ્કૂલ્સ આ સાધનનું પાયલોટ સંદર્ભ છે. જો તમે બીજે ક્યાંય છો, તો તમારા વિસ્તારના સમકક્ષ શોધવા ઉપરની નિર્દેશિકા શોધનો ઉપયોગ કરો.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "મેઇન ભાગીદારો (નામાંકિત સ્થાનિક સંસ્થાઓ)"
         },
         "national": {
@@ -6218,7 +6218,8 @@
     "teacher_return_full": "તમારા સંપૂર્ણ કાર્યક્ષેત્રમાં પાઠ બનાવો અને અનુકૂળ કરો.",
     "library_link": "તૈયાર પાઠ",
     "more_ways_label": "શરૂ કરવાની વધુ રીતો",
-    "packets_link": "ઝડપી મહાવરા ફાઇલો (ખાતા વિના)"
+    "packets_link": "ઝડપી મહાવરા ફાઇલો (ખાતા વિના)",
+    "packets_link_offline": "ઝડપી મહાવરા ફાઇલો (ઓફલાઇન ચાલે છે)"
   },
   "guided": {
     "indicator_title": "ગાઇડેડ મોડ",
@@ -34074,7 +34075,7 @@
     "logo_too_big": "લોગો 512 KB થી મોટો છે — કૃપા કરીને નાનું ચિત્ર વાપરો",
     "logo_upload": "લોગો અપલોડ કરો",
     "name": "પ્રોફાઇલ નામ",
-    "name_ph": "દા.ત. કિંગ મિડલ સ્કૂલ",
+    "name_ph": "દા.ત. રિવરવ્યૂ મિડલ સ્કૂલ",
     "new": "નવી પ્રોફાઇલ",
     "passes": "WCAG AA કોન્ટ્રાસ્ટ પૂર્ણ કરે છે",
     "preview": "પૂર્વાવલોકન",

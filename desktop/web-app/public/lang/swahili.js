@@ -2493,7 +2493,7 @@
           "label": "Tafuta msaada wa eneo lako (Marekani)"
         },
         "maine": {
-          "desc": "Zimetajwa mahususi kwa sababu King Middle na Portland Public Schools ndio muktadha wa majaribio wa zana hii. Kama uko kwingine, tumia orodha za utafutaji hapo juu kupata huduma zinazolingana za eneo lako.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Washirika wa Maine (mashirika ya eneo yaliyotajwa)"
         },
         "national": {
@@ -6296,6 +6296,7 @@
     "library_link": "Masomo yaliyo tayari",
     "more_ways_label": "Njia zaidi za kuanza",
     "packets_link": "Faili za mazoezi ya haraka (bila akaunti)",
+    "packets_link_offline": "Faili za mazoezi ya haraka (hufanya kazi bila intaneti)",
     "choice_desc": "Anza na mwongozo wa hatua kwa hatua au fungua eneo kamili la kazi la AlloFlow.",
     "choice_title": "Ungependa kuanzaje?",
     "direct_desc": "Ruka moja kwa moja kwenye mkusanyiko mahususi bila kufungua eneo kamili la kazi kwanza.",

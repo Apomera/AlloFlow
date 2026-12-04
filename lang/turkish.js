@@ -2419,7 +2419,7 @@
           "label": "Yerel yardım bul (ABD)"
         },
         "maine": {
-          "desc": "King Middle ve Portland Public Schools bu aracın pilot bağlamı olduğu için özel olarak listelenmiştir. Başka bir yerdeysen yerel karşılıklarını bulmak için yukarıdaki rehberleri kullan.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Maine ortakları (yerel kurumlar)"
         },
         "national": {
@@ -6218,7 +6218,8 @@
     "teacher_return_full": "Tam çalışma alanınızda dersler oluşturun ve uyarlayın.",
     "library_link": "Hazır dersler",
     "more_ways_label": "Başlamanın diğer yolları",
-    "packets_link": "Hızlı alıştırma dosyaları (hesapsız)"
+    "packets_link": "Hızlı alıştırma dosyaları (hesapsız)",
+    "packets_link_offline": "Hızlı alıştırma dosyaları (çevrimdışı çalışır)"
   },
   "guided": {
     "indicator_title": "Rehberli Mod",

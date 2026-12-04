@@ -10,7 +10,8 @@ describe('Brand Settings editor accessibility', () => {
     expect(source).toContain('(closeButtonRef.current || dialog).focus()');
     expect(source).toContain("if (event.key === 'Escape')");
     expect(source).toContain("if (event.key !== 'Tab') return");
-    expect(source).toContain("if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus()");
+    expect(source).toContain('if (wasTop && previousFocus && previousFocus.isConnected && previousFocus !== document.body && previousFocus !== document.documentElement)');
+    expect(source).toContain("if (typeof previousFocus.focus === 'function') previousFocus.focus();");
   });
 
   it('reflows the three editor regions into a narrow-width stack', () => {

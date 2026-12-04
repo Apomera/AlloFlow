@@ -2493,7 +2493,7 @@
           "label": "지역 도움 찾기 (미국)"
         },
         "maine": {
-          "desc": "킹 중학교와 포틀랜드 공립학교가 이 도구의 시범 적용 환경이어서 구체적으로 수록했습니다. 다른 지역에 계시다면 위 디렉터리 검색으로 해당 지역의 기관을 찾아보세요.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "메인주 협력 기관 (지역 지정 기관)"
         },
         "national": {
@@ -6296,6 +6296,7 @@
     "library_link": "바로 쓰는 수업 자료",
     "more_ways_label": "다른 시작 방법",
     "packets_link": "빠른 연습 파일(계정 불필요)",
+    "packets_link_offline": "빠른 연습 파일(오프라인 작동)",
     "choice_desc": "단계별 안내로 시작하거나 전체 AlloFlow 작업 공간을 바로 여세요.",
     "choice_title": "어떻게 시작할까요?",
     "direct_desc": "전체 작업 공간을 먼저 열지 않고 원하는 도구 모음으로 바로 이동하세요.",
@@ -41975,7 +41976,7 @@
     "logo_too_big": "로고 크기가 512 KB를 넘어요 — 더 작은 이미지를 사용해 주세요",
     "logo_upload": "로고 업로드",
     "name": "프로필 이름",
-    "name_ph": "예: 킹 중학교",
+    "name_ph": "예: 리버뷰 중학교",
     "new": "새 프로필",
     "passes": "WCAG AA 대비 기준 충족",
     "preview": "미리 보기",

@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "شریک‌های مین (نهادهای محلی با نام مشخص)",
-          "desc": "این‌ها به‌طور مشخص نام برده شده‌اند چون King Middle و مدارس دولتی پورتلند (Portland Public Schools) محل آزمایشی این ابزار هستند. اگر جای دیگری هستی، از فهرست‌های بالا برای پیدا کردن معادل‌های محلی‌ات استفاده کن."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "کمک در مدرسه",
@@ -7353,6 +7353,7 @@
     "library_link": "درس‌های آماده",
     "more_ways_label": "راه‌های بیشتر برای شروع",
     "packets_link": "فایل‌های تمرین سریع (بدون حساب)",
+    "packets_link_offline": "فایل‌های تمرین سریع (آفلاین کار می‌کند)",
     "choice_desc": "با راهنمایی گام‌به‌گام شروع کنید یا فضای کاری کامل AlloFlow را باز کنید.",
     "choice_title": "چگونه مایلید شروع کنید؟",
     "direct_desc": "بدون باز کردن فضای کاری کامل، مستقیماً به یک مجموعهٔ متمرکز بروید.",

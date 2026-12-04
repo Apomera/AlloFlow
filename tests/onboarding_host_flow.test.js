@@ -23,7 +23,7 @@ const quickRosterPersistenceSource = between('  const persistQuickRosterDraft ='
 const quickGroupSource = between('  const quickGroupGradeOptions =', '  const handleBatchGenerateForRoster =');
 const fixedNow = Date.parse('2026-10-14T20:00:00Z');
 const setterNames = [
-  'IsSpecialistMode', 'GuidedMode', 'ShowEducatorHub', 'ShowLearningHub', 'ShowBehaviorLens',
+  'IsSpecialistMode', 'GuidedMode', 'LessonMapMode', 'LessonMapSurface', 'ShowEducatorHub', 'ShowLearningHub', 'ShowBehaviorLens',
   'ShowStudentEntry', 'PendingJoinCode', 'ShowWizard', 'WorkspacePane', 'ActiveSidebarTab',
   'ExpandedTools', 'IsTeacherMode', 'IsParentMode', 'IsIndependentMode', 'IsStudentLinkMode',
   'IsAdventureStoryMode', 'GradeLevel', 'SourceLevel', 'HasSelectedRole', 'HasSelectedMode', 'PendingRole',
@@ -35,7 +35,7 @@ function fixture(extra = {}) {
   const roster = { className: 'Science', groups: {}, students: { 'Learner A': { learnerId: 'learner-a' } }, learnerIds: { 'Learner A': 'learner-a' } };
   const target = { scrollIntoView: vi.fn(), querySelector: vi.fn(() => ({ focus: vi.fn() })) };
   const ctx = {
-    guidedMode: false, isTeacherMode: true, isParentMode: false, isIndependentMode: false,
+    guidedMode: false, lessonMapMode: false, lessonMapSurface: 'map', isTeacherMode: true, isParentMode: false, isIndependentMode: false,
     isSpecialistMode: false, isStudentLinkMode: false, pendingRole: null,
     hasSelectedMode: false, hasSelectedRole: false, isGateOpen: false,
     expandedTools: ['analysis'], gradeLevel: '5th Grade', sourceLevel: '5th Grade',
@@ -75,25 +75,31 @@ function fixture(extra = {}) {
   return { ctx, api: ctx.api, storage, target };
 }
 function expectRole(ctx, expected) {
-  expect({ teacher: ctx.isTeacherMode, parent: ctx.isParentMode, independent: ctx.isIndependentMode, specialist: ctx.isSpecialistMode, guided: ctx.guidedMode, studentLink: ctx.isStudentLinkMode }).toEqual(expected);
+  expect({ teacher: ctx.isTeacherMode, parent: ctx.isParentMode, independent: ctx.isIndependentMode, specialist: ctx.isSpecialistMode, guided: ctx.guidedMode, lessonMap: ctx.lessonMapMode, studentLink: ctx.isStudentLinkMode }).toEqual(expected);
 }
 
 describe('launch role transitions normalize incompatible state', () => {
   it.each([
-    ['teacher', 'guided', { teacher: true, parent: false, independent: false, specialist: false, guided: true, studentLink: false }],
-    ['teacher', 'full', { teacher: true, parent: false, independent: false, specialist: false, guided: false, studentLink: false }],
-    ['parent', 'full', { teacher: true, parent: true, independent: false, specialist: false, guided: false, studentLink: false }],
-    ['independent', 'full', { teacher: true, parent: false, independent: true, specialist: false, guided: false, studentLink: false }],
-    ['student', 'full', { teacher: false, parent: false, independent: false, specialist: false, guided: false, studentLink: true }],
-    ['specialist', 'full', { teacher: true, parent: false, independent: false, specialist: true, guided: false, studentLink: false }],
+    ['teacher', 'guided', { teacher: true, parent: false, independent: false, specialist: false, guided: false, lessonMap: true, studentLink: false }],
+    ['teacher', 'full', { teacher: true, parent: false, independent: false, specialist: false, guided: false, lessonMap: false, studentLink: false }],
+    ['parent', 'full', { teacher: true, parent: true, independent: false, specialist: false, guided: false, lessonMap: true, studentLink: false }],
+    ['independent', 'full', { teacher: true, parent: false, independent: true, specialist: false, guided: false, lessonMap: true, studentLink: false }],
+    ['student', 'full', { teacher: false, parent: false, independent: false, specialist: false, guided: false, lessonMap: false, studentLink: true }],
+    ['specialist', 'full', { teacher: true, parent: false, independent: false, specialist: true, guided: false, lessonMap: false, studentLink: false }],
   ])('normalizes all role flags for %s/%s', (role, workspace, expected) => {
-    const { ctx, api } = fixture({ isParentMode: true, isIndependentMode: true, isSpecialistMode: true, guidedMode: true, isStudentLinkMode: true });
+    const { ctx, api } = fixture({ isParentMode: true, isIndependentMode: true, isSpecialistMode: true, guidedMode: true, lessonMapMode: true, isStudentLinkMode: true });
     api.executeRoleSelect(role, { workspace, fromLaunch: true });
     expectRole(ctx, expected);
     expect(ctx.showEducatorHub).toBe(role === 'specialist');
     expect(ctx.showLearningHub).toBe(false);
     expect(ctx.showBehaviorLens).toBe(false);
     expect(ctx.hasSelectedRole).toBe(true);
+  });
+  it('falls back to Guided Mode for teacher/guided when Lesson Map is explicitly turned off', () => {
+    const { ctx, api, storage } = fixture();
+    storage.set('alloflow_lesson_map_mode', 'off');
+    api.executeRoleSelect('teacher', { workspace: 'guided', fromLaunch: true });
+    expectRole(ctx, { teacher: true, parent: false, independent: false, specialist: false, guided: true, lessonMap: false, studentLink: false });
   });
   it('requests the starter only for a genuinely fresh Guided run', () => {
     const fresh = fixture(); fresh.api.executeRoleSelect('teacher', { workspace: 'guided', fromLaunch: true });
@@ -106,13 +112,15 @@ describe('launch role transitions normalize incompatible state', () => {
     expect(resumed.ctx.guidedStarterRequestedRef.current).toBe(false);
   });
   it.each([['teacher', 'guided'], ['teacher_full', 'full']])('retains the requested %s workspace through the access gate', async (key, workspace) => {
-    const { ctx, api } = fixture({ _alloEducatorAccessCodeRequired: () => true, guidedMode: workspace !== 'guided' });
+    const { ctx, api } = fixture({ _alloEducatorAccessCodeRequired: () => true, guidedMode: workspace !== 'guided', lessonMapMode: workspace !== 'guided' });
     await api.chooseLaunchRole(key);
     expect(ctx.pendingRole).toBe('teacher'); expect(ctx.isGateOpen).toBe(true);
     expect(ctx.pendingRoleOptionsRef.current).toEqual({ fromLaunch: true, resume: false, workspace });
     expect(ctx.setGuidedMode).not.toHaveBeenCalled();
+    expect(ctx.setLessonMapMode).not.toHaveBeenCalled();
     api.onGateUnlock();
-    expect(ctx.guidedMode).toBe(workspace === 'guided');
+    expect(ctx.lessonMapMode).toBe(workspace === 'guided');
+    expect(ctx.guidedMode).toBe(false);
     expect(ctx.pendingRoleOptionsRef.current).toBeNull(); expect(ctx.pendingRole).toBeNull();
   });
   it('cancels the pending gated role and returns to Start without applying it', async () => {
@@ -165,12 +173,12 @@ describe('resume is validated and explicit on shared devices', () => {
     const { api, storage } = fixture(); storage.set('alloflow_session_resume', '{not json');
     expect(api.readLaunchResume()).toBeNull();
   });
-  it.each([['teacher', 'guided', true], ['teacher', 'full', false], ['parent', null, false], ['independent', null, false], ['specialist', null, false]])('resumes %s/%s only after the explicit action', async (role, workspace, guided) => {
+  it.each([['teacher', 'guided', false, true], ['teacher', 'full', false, false], ['parent', null, false, true], ['independent', null, false, true], ['specialist', null, false, false]])('resumes %s/%s only after the explicit action', async (role, workspace, guided, lessonMap) => {
     const { ctx, api, storage } = fixture(); storage.set('alloflow_session_resume', JSON.stringify({ role, workspace, at: fixedNow - 1000 }));
     expect(api.readLaunchResume().role).toBe(role);
     expect(ctx.setHasSelectedRole).not.toHaveBeenCalled();
     api.resumeLaunchWorkspace(); await vi.waitFor(() => expect(ctx.hasSelectedRole).toBe(true));
-    expect(ctx.hasSelectedRole).toBe(true); expect(ctx.guidedMode).toBe(guided);
+    expect(ctx.hasSelectedRole).toBe(true); expect(ctx.guidedMode).toBe(guided); expect(ctx.lessonMapMode).toBe(lessonMap);
     expect(ctx.isParentMode).toBe(role === 'parent'); expect(ctx.isIndependentMode).toBe(role === 'independent'); expect(ctx.isSpecialistMode).toBe(role === 'specialist');
     expect(ctx.guidedStarterRequestedRef.current).toBe(false);
   });

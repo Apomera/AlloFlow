@@ -6515,7 +6515,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       body: 'Multi-tribal + state + federal partnership 2004-2016. Removed Great Works + Veazie dams; bypassed Howland Dam; opened 1,000+ miles of river habitat for shad, alewife, salmon, sturgeon. Penobscot Nation co-led design. One of the largest river restoration projects in N. America.',
       cite: 'Penobscot River Restoration Trust' },
     { id: 'sea-run-fish', title: 'Sea-run Fish Cultural Importance',
-      body: 'Alewives return up Maine rivers in massive spring runs. Historically these runs sustained tribal villages + brought nutrients inland. Damariscotta Mills fishladder + Maine alewife festivals continue this connection. Schools at King Middle have toured alewife fishways.',
+      body: 'Alewives return up Maine rivers in massive spring runs. Historically these runs sustained tribal villages + brought nutrients inland. Damariscotta Mills fishladder + Maine alewife festivals continue this connection. Middle-school classes regularly tour local alewife fishways.',
       cite: 'Maine DMR sea-run + Maine Rivers' },
     { id: 'modern-rights', title: 'Modern Tribal Fishing Rights',
       body: 'The 1980 Maine Indian Claims Settlement Act + subsequent Maine Implementing Act define ongoing tribal fishing rights — including subsistence + ceremonial harvest of species like alewife + eel. Tensions over sovereignty + jurisdiction continue.',
@@ -9523,7 +9523,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ───────────────────────────────────────────────────────────
   var WORKFORCE_PIPELINE = [
     { stage: 'High School (Grades 9-12)',
-      activities: 'Introduction to marine science + boating safety + Maine fisheries history + Wabanaki heritage. EL Education partnerships (King Middle School). Boat-handling experience.',
+      activities: 'Introduction to marine science + boating safety + Maine fisheries history + Wabanaki heritage. EL Education and middle-school classroom partnerships. Boat-handling experience.',
       partnerships: 'Maine Sea Grant + Maine Aquaculture Association + Wabanaki REACH + local fishermen + tribal nations.',
       outcomes: 'Maine boater education certification; informed students choosing careers; pipeline to apprenticeship + post-secondary.' },
     { stage: 'Community College / 2-Year Certificate',
@@ -20914,7 +20914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { style: { fontSize: 13, lineHeight: 1.6, margin: '0 0 10px' } },
             'Work the ' + activeRegion.label + ' practice profile from ' + activeRegion.portName + ' toward ' + activeMission.destination + '. Rehearse ' + activeRegion.buoyage + ' buoyage, make a ' + activeEncounter.rule + ' decision around ' + activeEncounter.vessel + ', classify ' + activeMission.targetFish + ', inspect ' + activeMission.trapCatch + ', and return safely.'),
           h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '0 0 10px', fontStyle: 'italic' } },
-            isMaineCurriculum ? 'Built for King Middle School EL Education place-based learning expeditions. The regulation activities use instructional practice profiles rather than live legal advice; always verify current rules with the named authority.' :
+            isMaineCurriculum ? 'Built for place-based EL Education and middle-school learning expeditions. The regulation activities use instructional practice profiles rather than live legal advice; always verify current rules with the named authority.' :
               'This regional simulator, species guide, and regulation profile are instructional. The deeper expedition curriculum remains Maine-centered; always verify current navigation and harvest rules with ' + activeRegion.dmrAuthority + '.'),
           h('div', { style: { display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(56,189,248,0.18)' } },
             h('div', null,

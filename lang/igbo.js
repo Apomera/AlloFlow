@@ -1948,7 +1948,7 @@
           "label": "Chọta enyemaka mpaghara gị (U.S.)"
         },
         "maine": {
-          "desc": "A kpọrọ aha kpọmkwem n'ihi na King Middle na Portland Public Schools bụ ebe nnwale mbụ nke ngwaọrụ a. Ọ bụrụ na ị nọ ebe ọzọ, jiri nchọta ndepụta dị n'elu iji chọta ndị yiri ya na mpaghara gị.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Ndị mmekọ Maine (ụlọ ọrụ mpaghara a kpọrọ aha)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Mepụta ma megharịa nkuzi n'ebe ọrụ gị zuru ezu.",
     "library_link": "Nkuzi dị njikere",
     "more_ways_label": "Ụzọ ndị ọzọ iji malite",
-    "packets_link": "Faịlụ mmụta ngwa ngwa (enweghị akaụntụ)"
+    "packets_link": "Faịlụ mmụta ngwa ngwa (enweghị akaụntụ)",
+    "packets_link_offline": "Faịlụ mmụta ngwa ngwa (na-arụ ọrụ na-enweghị ịntanetị)"
   },
   "guided": {
     "indicator_title": "Guided ọnọdụ",
@@ -34324,7 +34325,7 @@
     "logo_too_big": "Akara ngosi karịrị 512 KB — biko jiri foto dị nta karịa",
     "logo_upload": "Bulite akara ngosi",
     "name": "Aha profaịlụ",
-    "name_ph": "dị ka King Middle School",
+    "name_ph": "dị ka Riverview Middle School",
     "new": "Profaịlụ ọhụrụ",
     "passes": "Zuru ụkpụrụ ọdịiche WCAG AA",
     "preview": "Nlele mbụ",

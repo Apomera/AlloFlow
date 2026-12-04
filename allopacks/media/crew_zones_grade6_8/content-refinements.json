@@ -14,9 +14,9 @@
     "to": {
       "label": "YELLOW",
       "bullets": [
-        "Excited, nervous, frustrated, silly",
-        "Near the top of the window",
-        "Move: slow breaths, drop shoulders"
+        "May describe excitement, nervousness or frustration",
+        "More energy can be useful or uncomfortable depending on the task",
+        "Choice: ask what support would help; disclosure is optional"
       ],
       "iconPrompt": "a yellow circle with a wavy line",
       "iconDecorative": false
@@ -38,11 +38,11 @@
     "to": {
       "label": "BLUE",
       "bullets": [
-        "Tired, sad, bored, foggy",
-        "Below the window",
-        "Move: stand, stretch, cold water, light"
+        "May describe tiredness, sadness or lower energy",
+        "Rest, comfort or another support may fit the context",
+        "Choice: notice what is needed without treating this zone as bad"
       ],
-      "iconPrompt": "a blue circle with a low flat line",
+      "iconPrompt": "Equally sized blue, green, yellow and red patterned circles form a two-by-two grid with equal visual weight.",
       "iconDecorative": false
     },
     "stripArtwork": true

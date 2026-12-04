@@ -417,8 +417,8 @@
                 {
                   "text": "Gaps appear",
                   "position": "bottom-right",
-                  "anchorX": 70,
-                  "anchorY": 50
+                  "anchorX": 77,
+                  "anchorY": 74
                 }
               ]
             }
@@ -451,14 +451,14 @@
                 {
                   "text": "Mercator",
                   "position": "top-left",
-                  "anchorX": 25,
+                  "anchorX": 37,
                   "anchorY": 45
                 },
                 {
                   "text": "Equal-area",
                   "position": "top-right",
-                  "anchorX": 75,
-                  "anchorY": 45
+                  "anchorX": 80,
+                  "anchorY": 44
                 }
               ]
             }

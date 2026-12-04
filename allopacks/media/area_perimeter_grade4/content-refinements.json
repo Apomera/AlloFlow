@@ -259,13 +259,13 @@
       "context": "The school garden club has been given 24 feet of fencing and a patch of ground along a wall. They want as much growing space as they can get. The garden also has to fit against the wall and leave a path for a wheelbarrow.",
       "role": "Student garden designers",
       "audience": "The garden club and the teacher who will approve the build",
-      "drivingQuestion": "Which rectangle made from exactly 24 feet of fence gives the most area? And does that shape still work for what the club needs?",
-      "seedDirection": "First list every whole-number rectangle with a perimeter of 24. There are only a few. Work out each area before you argue.",
+      "drivingQuestion": "Which rectangular design gives the most area under your stated fence and wall assumptions, and does it meet the garden club's access needs?",
+      "seedDirection": "First list every whole-number rectangle with total perimeter 24 for four fenced sides. If the wall replaces one fenced side, make a separate table in which only the three fenced side lengths add to 24. State which case your recommendation uses and check the available wall length and path.",
       "lockedLessonFacts": [
-        "Perimeter is the distance around the outside: add all four sides.",
+        "Perimeter is the distance around all four sides, including any side formed by a wall. The amount of fencing equals that perimeter only when all four sides use fence.",
         "Area is the space covered inside: length times width, in square units.",
         "Two rectangles can have the same perimeter and different areas; 6 by 6 gives 36 square feet and 2 by 10 gives 20 from the same 24 feet.",
-        "The more square-like the rectangle, the more area from the same perimeter."
+        "Among rectangles with the same total perimeter, a square has the greatest area. Replacing one fenced side with a wall changes the fence constraint, so check that case separately."
       ],
       "openQuestions": [
         "Does the wall count as one side, so the fence only has to cover three sides?",
@@ -279,25 +279,26 @@
         "Whoever mows around it"
       ],
       "criteria": [
-        "A table of every whole-number rectangle with perimeter 24 and its area",
+        "A labeled table for the chosen case, distinguishing total perimeter from length of fencing; if using the wall, state the available wall length assumption",
         "The chosen design is drawn with labeled sides, and both measurements use the right units",
         "The explanation says why you picked that shape, and names any tradeoff",
         "Uses at least three glossary words correctly"
       ],
       "constraints": [
-        "Exactly 24 feet of fence, whole-number sides",
+        "Exactly 24 feet of fence and whole-number side lengths. State whether all four sides are fenced or one wall replaces a fenced side.",
         "Must leave a path at least 3 feet wide beside the garden",
         "One page plus the drawing"
       ],
-      "deliverable": "A labeled drawing of the garden with its perimeter and area. The table of all the options. And a short note to the club that explains your choice.",
+      "deliverable": "A labeled drawing, total perimeter, amount of fencing and area; a table of options for the chosen fence/wall case; and a short recommendation explaining assumptions, path clearance and any tradeoff.",
       "factLocked": true,
-      "factVerified": true,
+      "factVerified": false,
       "factReview": {
-        "status": "inherited-review-attribution",
-        "sourcePack": "allopacks/area_perimeter_grade4.allopack.json",
+        "status": "pending-educator-review",
+        "sourcePack": "allopacks/illustrated/area_perimeter_grade4.allopack.json",
         "sourceResourceId": "ap-challenge",
-        "sourceAttribution": "AlloFlow community catalog (authored by Claude, reviewed by A. Pomeranz)",
-        "factsHash": "e216ee8b4b3936740014017e14caadfa3150e033b0d963bdc62251c249a7604a"
+        "revisionDate": "2026-11-02",
+        "factsHash": "581ba88556679fc89c2817795b0210ebaa02c44853f11fddc4c42973d638764b",
+        "note": "AI-assisted content correction; no educator approval asserted."
       }
     }
   }

@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "Partner in Maine (namentlich genannte Stellen vor Ort)",
-          "desc": "Namentlich genannt, weil die King Middle School und die Portland Public Schools der Pilotkontext dieses Tools sind. Wenn du woanders bist, nutze die Verzeichnisse oben, um die entsprechenden Stellen bei dir zu finden."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Hilfe in der Schule",
@@ -6218,7 +6218,8 @@
     "teacher_return_full": "Unterrichtseinheiten in Ihrem vollständigen Arbeitsbereich erstellen und anpassen.",
     "library_link": "Fertige Unterrichtseinheiten",
     "more_ways_label": "Weitere Startmöglichkeiten",
-    "packets_link": "Schnelle Übungsdateien (ohne Konto)"
+    "packets_link": "Schnelle Übungsdateien (ohne Konto)",
+    "packets_link_offline": "Schnelle Übungsdateien (funktioniert offline)"
   },
   "guided": {
     "indicator_title": "Geführter Modus",

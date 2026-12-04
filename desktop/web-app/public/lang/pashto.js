@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "د مېن شریکان (په نوم یاد شوي سیمه‌ییز ادارې)",
-          "desc": "په ځانګړي ډول یاد شوي ځکه چې King Middle او د پورټلینډ دولتي ښوونځي (Portland Public Schools) د دې وسیلې ازمایښتي ځای دی. که بل ځای یې، پورته لړلیکونه وکاروه ترڅو خپل ورته خدمات ومومې."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "په ښوونځي کې مرسته",
@@ -7345,6 +7345,7 @@
     "library_link": "چمتو شوي درسونه",
     "more_ways_label": "د پیل نورې لارې",
     "packets_link": "د چټک تمرین فایلونه (بې له حساب)",
+    "packets_link_offline": "د چټک تمرین فایلونه (آفلاین کار کوي)",
     "choice_desc": "له ګام په ګام لارښوونې پیل وکړئ یا د AlloFlow بشپړ کاري چاپېریال پرانیزئ.",
     "choice_title": "څنګه غواړئ پیل وکړئ؟",
     "direct_desc": "له بشپړ کاري چاپېریال پرانیستلو پرته نېغ په نېغه یوې متمرکزې ټولګې ته ولاړ شئ.",
@@ -42195,7 +42196,7 @@
     "logo_too_big": "لوګو له 512 KB لویه ده — مهرباني وکړئ کوچنی انځور وکاروئ",
     "logo_upload": "لوګو پورته کړئ",
     "name": "د پروفایل نوم",
-    "name_ph": "لکه د کینګ منځنی ښوونځی",
+    "name_ph": "لکه د ریورویو منځنی ښوونځی",
     "new": "نوی پروفایل",
     "passes": "د WCAG AA تضاد معیار پوره کوي",
     "preview": "مخکتنه",

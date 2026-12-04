@@ -555,55 +555,55 @@
     "resourceId": "sc-sort",
     "path": "data.items.0.content",
     "from": "Hours in a school day",
-    "to": "Hours: the planned activities need eight hours, but this school day provides six."
+    "to": "The planned activities take eight hours, but this school day has six."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.1.content",
     "from": "Space in the school car park",
-    "to": "Parking space: 30 cars need spaces at once and this lot has 20."
+    "to": "Thirty cars need parking spaces at the same time in a 20-space lot."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.2.content",
     "from": "Construction sand in a fast-growing city",
-    "to": "Suitable sand: a fictional project needs ten loads now, but its supplier can provide only six."
+    "to": "A fictional building project needs ten loads of sand today, but the quarry can deliver only six."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.3.content",
     "from": "Air to breathe on a hillside",
-    "to": "Clean ambient air: at this hillside now, there is ample freely accessible air for the small group’s breathing."
+    "to": "Breathing air on an open hillside where a small group is hiking."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.4.content",
     "from": "Seawater at the coast",
-    "to": "Seawater: at this accessible shore now, an authorized tiny sample is negligible beside the available amount."
+    "to": "Collecting a single cup of seawater along an open public coastline."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.5.content",
     "from": "Sunlight falling on an open field",
-    "to": "Sunlight: at noon in this scenario, ample sunlight reaches the whole uncovered patch needed for the activity."
+    "to": "Noon sunlight falling across an uncovered school courtyard during an activity."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.6.content",
     "from": "A concert ticket you already bought",
-    "to": "Past ticket payment: it cannot be refunded, resold or transferred, regardless of whether you attend."
+    "to": "A concert ticket you already bought for tonight that cannot be refunded, whether you go or stay home."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.7.content",
     "from": "Six months of training already done",
-    "to": "Past training time: the six months already spent cannot be recovered; the skills gained remain useful."
+    "to": "Six months of training you already completed before deciding whether to switch teams."
   },
   {
     "resourceId": "sc-sort",
     "path": "data.items.8.content",
     "from": "The non-refundable deposit you paid",
-    "to": "Past deposit payment: no refund, credit, resale or other recovery is possible, whichever option is chosen now."
+    "to": "A nonrefundable deposit already paid to a venue before choosing between two event plans."
   },
   {
     "resourceId": "sc-quiz",

@@ -3506,7 +3506,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
   // ───────────────────────────────────────────────────────────
   var WORKFORCE_PIPELINE = [
     { stage: 'High School (Grades 9-12)',
-      activities: 'Introduction to aquaculture + marine science + Maine industry. Field trips to working farms + hatcheries. EL Education partnerships with King Middle School. Boat handling.',
+      activities: 'Introduction to aquaculture + marine science + Maine industry. Field trips to working farms + hatcheries. EL Education and middle-school classroom partnerships. Boat handling.',
       partnerships: 'Maine Sea Grant + Maine Aquaculture Association + commercial farms.',
       outcomes: 'Maine boater education certification; pipeline to community college + apprenticeship.' },
     { stage: 'Community College / 2-Year Certificate',
@@ -15956,7 +15956,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       { topic: 'Kelp in School Lunch', detail: 'Atlantic Sea Farms kelp cubes added to soup; kelp salad. Tested in Portland Public Schools + other districts.' },
       { topic: 'Smoked Mussel Snack', detail: 'Shelf-stable snack-pack mussels — appearing in school vending + lunch carts.' },
       { topic: 'Educational Integration', detail: 'Farm-to-school is paired with curriculum: students learn aquaculture life cycle, visit farms, sometimes raise small oyster gardens. Closing curricular + economic loop.' },
-      { topic: 'King Middle School Pilot', detail: 'Portland\'s King Middle (EL Education flagship) has piloted aquaculture units. Possible pilot site for full STEM + culinary integration.' },
+      { topic: 'Middle School Aquaculture Pilots', detail: 'EL Education and coastal middle schools have piloted hands-on aquaculture units integrating STEM, ecology, and culinary learning.' },
       { topic: 'School Lunch Pricing Realities', detail: 'School lunch budget is $3-4/meal. Aquaculture must hit price point or be subsidized.' },
       { topic: 'USDA School Lunch Reimbursement', detail: 'Schools receive USDA reimbursement based on participation + free/reduced eligibility. Local sourcing may earn bonus.' },
       { topic: 'Allergen Considerations', detail: 'Shellfish is a top-8 allergen. Schools require allergen labeling + alternate menus.' }
@@ -20926,7 +20926,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         partnership: 'Aquaculture + Public Schools',
         challenge: 'STEM education opportunities; workforce pipeline',
         approach: 'Farm-to-school programs; classroom curricula; field trips; high school + community college pathways',
-        successes: 'King Middle School + others pilot aquaculture units; EMCC + SMCC offer certificates',
+        successes: 'Middle schools pilot aquaculture units; EMCC + SMCC offer certificates',
         challenges: 'Funding for school visits; teacher training; lab equipment'
       },
       {
@@ -23503,7 +23503,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       },
       {
         title: 'Appendix J: Aquaculture in K-12 Curriculum',
-        content: 'Maine has integrated aquaculture into K-12 in multiple ways: high school CTE programs (marine trades in some districts), STEM camps + field trips through GMRI + Hurricane Island, classroom curricula + lesson plans, university partnerships for advanced placement courses, teacher training. King Middle School + others have piloted aquaculture units.',
+        content: 'Maine has integrated aquaculture into K-12 in multiple ways: high school CTE programs (marine trades in some districts), STEM camps + field trips through GMRI + Hurricane Island, classroom curricula + lesson plans, university partnerships for advanced placement courses, teacher training. Several Maine middle schools have piloted aquaculture units.',
         details: 'Integration opportunities: science (biology, chemistry, physics), social studies, business + economics, civics, environmental science, language arts (technical + creative writing), health + nutrition.'
       }
     ];

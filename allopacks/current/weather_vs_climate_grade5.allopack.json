@@ -6,7 +6,7 @@
     "license": "CC-BY-4.0",
     "language": "en",
     "gradeLevel": "5th-6th Grade",
-    "standards": "NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); NGSS MS-ESS2-5 (collect data to provide evidence for how the motions and interactions of air masses result in changes in weather conditions); CCSS.ELA-LITERACY.RI.5.9 (integrate information from several texts on the same topic in order to write or speak about the subject knowledgeably). NOTE: NGSS places no weather or climate performance expectation at grade 5, so this pack bridges the grade-3 and middle-school expectations rather than claiming a grade-5 alignment that does not exist.",
+    "standards": "NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); CCSS.ELA-LITERACY.RI.5.9 (integrate information from several texts on the same topic in order to write or speak about the subject knowledgeably). NOTE: NGSS places no weather or climate performance expectation at grade 5, so this pack builds from the grade-3 climate expectation.",
     "createdAt": "2026-07-20T02:00:00.000Z",
     "imageShotList": "allopacks/weather_vs_climate_grade5.IMAGES.md",
     "sourcePack": "allopacks/weather_vs_climate_grade5.allopack.json",
@@ -70,7 +70,7 @@
       "title": "Two Words People Mix Up Every Day",
       "timestamp": "2026-07-20T02:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nAdults on TV mix these two words up constantly. By the end of today, you will catch the mistake faster than they make it.\n\n1. Read **Mood and Personality** — it gives you the one comparison that makes this stick.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Try **Weather or Climate?** — sort each headline into the right bucket. Some are sneaky.\n4. Take the quiz. Question 4 fools most people; slow down there.\n5. Fill in the **Cornell Notes** page in your own words — that becomes your study sheet.\n6. Answer the two reflection questions.\n7. Lock the ideas in with **Remember Mood and Personality** — study the example aid, then make one your own.\n8. Finish with **Decision: Weather or Climate? Judge the Headline** — use what you learned on a real problem, and mark every guess as a guess.\n9. Put the **Mood or Personality?** chart where you can see it — the sorting question on it settles most arguments.\n\nBonus challenge: catch a real adult using the wrong word this week and (politely!) explain the difference. 🌦️📊\n\nPicture panels: Daily weather and longer patterns; Comparing conditions and places; Clues and measurements; Observing, forecasting, and investigating. Use these alongside the activities.",
+        "body": "**Due:** (your teacher will tell you)\n\nAdults on TV mix these two words up constantly. By the end of today, you will catch the mistake faster than they make it.\n\n1. Read **Mood and Personality** — it gives you the one comparison that makes this stick.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Keep the **Mood or Personality?** chart open where you can see it — the sorting question on it settles most arguments.\n4. Try **Weather or Climate?** — sort each headline into the right bucket. Some are sneaky.\n5. Take the quiz (including the two reflection questions at the end). Question 4 fools most people; slow down there.\n6. Fill in the **Cornell Notes** page in your own words — that becomes your study sheet.\n7. Lock the ideas in with **Remember Mood and Personality** — study the example aid, then make one your own.\n8. Finish with **Decision: Weather or Climate? Judge the Headline** — use what you learned on a real problem, and mark every guess as a guess.\n\nBonus challenge: catch a real adult using the wrong word this week and (politely!) explain the difference. 🌦️📊\n\nPicture panels: Daily weather and longer patterns; Comparing conditions and places; Clues and measurements; Observing, forecasting, and investigating. Use these alongside the activities.",
         "objectives": [
           {
             "id": "wx-goal-matching",
@@ -1016,7 +1016,7 @@
           },
           {
             "id": "cue-wx-5",
-            "text": "Why only 7-day forecasts?"
+            "text": "Why do forecasts lose precision further out?"
           },
           {
             "id": "cue-wx-6",

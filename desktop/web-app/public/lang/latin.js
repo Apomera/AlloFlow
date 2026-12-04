@@ -1948,7 +1948,7 @@
           "label": "Auxilium tuum locale inveni (US)"
         },
         "maine": {
-          "desc": "Proprie nominatae quia King Middle et Portland Public Schools contextus experimentalis huius instrumenti sunt. Si alibi es, inquisitionibus indicum supra utere ut pares tuas invenias.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Socii Cenomannicae (officia localia nominata)"
         },
         "national": {
@@ -3060,7 +3060,8 @@
     "teacher_return_full": "Lectiones crea et accommoda in toto spatio operis tuo.",
     "library_link": "Lectiones paratae",
     "more_ways_label": "Plures modi incipiendi",
-    "packets_link": "Fasciculi exercitationis celeris (sine ratione)"
+    "packets_link": "Fasciculi exercitationis celeris (sine ratione)",
+    "packets_link_offline": "Fasciculi exercitationis celeris (sine conexu operantur)"
   },
   "guided": {
     "indicator_title": "Guided modus",
@@ -27519,7 +27520,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

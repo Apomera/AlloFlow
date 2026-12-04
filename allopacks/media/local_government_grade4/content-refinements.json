@@ -38,7 +38,7 @@
     "to": {
       "label": "STATE",
       "bullets": [
-        "Driver's licences, most school rules",
+        "Driver's licenses, most school rules",
         "Highways between cities",
         "In the middle, in every sense"
       ],
@@ -62,7 +62,7 @@
     "to": {
       "label": "LOCAL",
       "bullets": [
-        "Parks, libraries, rubbish, crosswalks",
+        "Parks, libraries, trash, crosswalks",
         "Closest to your street",
         "The one you can actually walk into"
       ],
@@ -86,9 +86,9 @@
     "to": {
       "label": "HOW THINGS CHANGE",
       "bullets": [
-        "Speak at a meeting — they are open to the public",
+        "Check the public agenda and rules for observing, commenting or submitting a message",
         "Sign or start a petition",
-        "Vote: slowest tool, strongest tool"
+        "Vote when eligible; choose participation tools that fit the issue and timing"
       ],
       "iconPrompt": "a microphone on a stand facing a row of chairs",
       "iconDecorative": false

@@ -65,7 +65,7 @@
       "title": "Then and Now Week",
       "timestamp": "2026-09-06T03:20:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nThings around you have not always been this way. This week you find out what changed.\n\n1. Read **Life Was Different Then** with a partner.\n2. Learn the words in **Time Words**, then win the **Matching** game and the **Memory** game.\n3. Walk through **A Hundred and Fifty Years** and look at the order.\n4. Look at the **Then and Now** chart.\n5. Sort the cards in **Long Ago or Today?**\n6. Take **Time Check**.\n7. Lock it in with **Remember the Order**.\n8. Read **Time Questions Kids Ask**.\n9. Finish with **Investigation: Explore Then and Now**.\n\nYour job this week: use a teacher-provided source, or choose a trusted-adult interview with permission, to find one change and one thing that continued.",
+        "body": "**Due:** (your teacher will tell you)\n\nThings around you have not always been this way. This week you find out what changed.\n\n1. Read **Life Was Different Then** with a partner.\n2. Learn the words in **Time Words**, then win the **Matching** game and the **Memory** game.\n3. Walk through **A Hundred and Fifty Years** and look at the order.\n4. Look at the **Then and Now** chart.\n5. Sort the cards in **Changed a Lot or Stayed Mostly the Same?**\n6. Take **Time Check**.\n7. Lock it in with **Remember the Order**.\n8. Read **Time Questions Kids Ask**.\n9. Finish with **Investigation: Explore Then and Now**.\n\nYour job this week: use a teacher-provided source, or choose a trusted-adult interview with permission, to find one change and one thing that continued.",
         "objectives": [
           {
             "id": "tw-goal-matching",
@@ -305,7 +305,7 @@
           },
           {
             "date": "2007",
-            "event": "Touch-screen smartphones go on sale. A phone, a camera, a map and the web all fit in one pocket.",
+            "event": "Modern multi-touch smartphones go on sale and quickly spread. A phone, a camera, a map and the web all fit in one pocket.",
             "alt": "One hand holds a flat rectangular phone whose screen shows a grid of nine colored squares.",
             "altSource": "vision",
             "altHash": "img-aov-a47c37ef",
@@ -433,7 +433,7 @@
               "Could someone use the older and newer tools during the same time? What does your source show?"
             ],
             "studentPrompt": "Draw or describe older and newer tools that can serve a similar purpose.",
-            "reasoningPrompt": "Why can't a step be skipped?",
+            "reasoningPrompt": "How does your picture show that an older tool and a newer tool can both be used at the same time?",
             "hookFact": {
               "text": "The first flight at Kitty Hawk lasts about twelve seconds.",
               "sourceTitle": "A Hundred and Fifty Years (this lesson)"
@@ -562,7 +562,7 @@
     {
       "id": "tw-sort",
       "type": "concept-sort",
-      "title": "Long Ago or Today?",
+      "title": "Changed a Lot or Stayed Mostly the Same?",
       "timestamp": "2026-09-06T03:20:06.000Z",
       "data": {
         "categories": [
@@ -846,7 +846,7 @@
           "context": "Your teacher can provide an older photo, object description or recorded account to compare with today. You may instead choose a trusted-adult interview arranged with permission. An interview is optional; you do not need to share family information.",
           "role": "History source explorers",
           "audience": "The class, who will put every answer together into one big then-and-now wall",
-          "drivingQuestion": "What was different when this person was my age, and what was just the same?",
+          "drivingQuestion": "What was different in the older source compared with today, and what stayed much the same?",
           "seedDirection": "Choose one ordinary activity, such as school, meals, play or music. Study the teacher-provided source, or prepare up to three optional interview questions with a trusted adult. Compare what the source shows with an example from today.",
           "lockedLessonFacts": [
             "History is the story of how things got to be the way they are.",
@@ -855,9 +855,9 @@
             "Some changes are slow and others are quick; older and newer ways can exist together."
           ],
           "openQuestions": [
-            "What surprised you most in their answer?",
-            "Was the change good, bad, or a bit of both?",
-            "What would you want to still be the same when you are old?"
+            "What surprised you most in the source or interview?",
+            "Was the change helpful, tricky, or a bit of both?",
+            "What would you want to still be the same when you are older?"
           ],
           "stakeholders": [
             "The person you interview, who is trusting you with a memory",

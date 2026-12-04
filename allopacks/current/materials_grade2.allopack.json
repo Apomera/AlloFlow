@@ -478,9 +478,9 @@
               "labels": [
                 {
                   "text": "Water",
-                  "position": "center-left",
-                  "anchorX": 34,
-                  "anchorY": 74
+                  "position": "bottom-left",
+                  "anchorX": 47,
+                  "anchorY": 76
                 },
                 {
                   "text": "Time",

@@ -1733,7 +1733,7 @@
           "label": "Rondera infashanyo yo hafi yawe (U.S.)"
         },
         "maine": {
-          "desc": "Vyavuzwe n'amazina kubera King Middle na Portland Public Schools ari ho iki gikoresho catanguriye kugeragerezwa. Nimba uri ahandi, koresha intonde z'ukurondera ziri haruguru kugira uronke ivyo bingana.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Abafashanya bo muri Maine (ibigo vyo hafi vyitiriwe amazina)"
         },
         "national": {
@@ -6107,6 +6107,7 @@
     "library_link": "Ivyigwa vyateguwe",
     "more_ways_label": "Ubundi buryo bwo gutangura",
     "packets_link": "Amadosiye y'imyimenyerezo yihuta (ata konti)",
+    "packets_link_offline": "Amadosiye y'imyimenyerezo yihuta (bikora ata internet)",
     "choice_desc": "Tangura hamwe n'ubuyobozi intambwe ku ntambwe canke ufungure ikibanza cuzuye ca AlloFlow.",
     "choice_title": "Ushaka gutangura gute?",
     "direct_desc": "Simbukira ako kanya ku murwi utumbereye utarinze kubanza gufungura ikibanza cuzuye.",
@@ -41994,7 +41995,7 @@
     "logo_too_big": "Ikirango kirengeje 512 KB — turakwinginze ukoreshe ishusho rito",
     "logo_upload": "Shira ikirango",
     "name": "Izina ry'umwirondoro",
-    "name_ph": "nk'akarorero King Middle School",
+    "name_ph": "nk'akarorero Riverview Middle School",
     "new": "Umwirondoro mushasha",
     "passes": "Yubahiriza itandukaniro rya WCAG AA",
     "preview": "Raba imbere",

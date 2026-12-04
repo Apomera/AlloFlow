@@ -625,10 +625,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
       fields: [
         { id: 'date', label: 'Date', placeholder: 'April 28, 2026' },
         { id: 'recipient', label: 'Recipient (title + name)', placeholder: 'Dr. Jane Smith, Director of Special Education' },
-        { id: 'school', label: 'School or district', placeholder: 'Portland Public Schools' },
+        { id: 'school', label: 'School or district', placeholder: 'e.g., Oakridge School District' },
         { id: 'studentName', label: 'Student full name', placeholder: 'Alex Rivera' },
         { id: 'studentDOB', label: 'Student date of birth', placeholder: '2013-06-15' },
-        { id: 'gradeSchool', label: 'Current grade and school', placeholder: '6th grade, King Middle School' },
+        { id: 'gradeSchool', label: 'Current grade and school', placeholder: '6th grade, Riverview Middle School' },
         { id: 'concerns', label: 'Specific concerns prompting the request', placeholder: 'Alex has been falling behind in reading for the past year. We\'ve tried Tier 2 interventions but progress is slower than expected. We are concerned about a possible specific learning disability.' },
         { id: 'senderName', label: 'Your name', placeholder: 'Pat Rivera' },
         { id: 'senderContact', label: 'Your email and/or phone', placeholder: 'pat.rivera@example.com / (207) 555-0123' }
@@ -2508,7 +2508,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 id: 'lp-grade',
                 type: 'text', value: lp.grade || '',
                 onChange: function(e) { updLP({ grade: e.target.value }); },
-                placeholder: 'e.g., "7th grade" or "14, King Middle"',
+                placeholder: 'e.g., "7th grade" or "14, middle school"',
                 className: 'w-full p-2 rounded bg-slate-900/60 border border-slate-600 text-xs text-slate-100'
               })
             )
@@ -4252,7 +4252,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 id: 'card-school',
                 type: 'text', value: c.school || '',
                 onChange: function(e) { updC({ school: e.target.value }); },
-                placeholder: 'King Middle',
+                placeholder: 'e.g., Riverview Middle School',
                 autoComplete: 'organization',
                 className: 'w-full p-2 rounded bg-slate-900/60 border border-slate-600 text-xs text-slate-100'
               })
@@ -4721,7 +4721,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           h('section', { className: 'p-4 rounded-xl bg-gradient-to-br from-blue-900/40 to-indigo-900/40 border border-blue-500/30' },
             h('h3', { className: 'text-sm font-black text-blue-200 mb-3' }, 'Mapping to EL Education HOWLs'),
-            h('p', { className: 'text-xs text-slate-300 mb-3' }, 'For schools using Habits of Work and Learning (King Middle and other EL schools), here\'s which modules fit which HOWL categories. Useful for justifying time spent and for tying student work to existing rubrics.'),
+            h('p', { className: 'text-xs text-slate-300 mb-3' }, 'For schools using Habits of Work and Learning (EL Education and other schools using HOWLs), here\'s which modules fit which HOWL categories. Useful for justifying time spent and for tying student work to existing rubrics.'),
             h('div', { className: 'space-y-2' },
               HOWL_MAPPING.map(function(m, i) {
                 return h('div', { key: i, className: 'p-3 rounded bg-slate-900/60' },

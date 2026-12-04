@@ -38,6 +38,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   var onChooseRole = props.onChooseRole;
   var resumeWorkspace = props.resumeWorkspace;
   var onResumeWorkspace = props.onResumeWorkspace;
+  var onOpenCommunityCatalog = props.onOpenCommunityCatalog;
   var companion = props.companion || null;
   var _studentOpen = useState(false);
   var studentOpen = _studentOpen[0];
@@ -517,12 +518,17 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   var legacyHost = typeof onChooseRole !== 'function';
   var lastRole = null;
   var teacherPrefersFull = false;
-  var lessonMapPrefOff = false;
   try {
     lastRole = localStorage.getItem('alloflow_last_role');
     teacherPrefersFull = localStorage.getItem('alloflow_teacher_workspace') === 'full';
-    lessonMapPrefOff = localStorage.getItem('alloflow_lesson_map_mode') === 'off';
   } catch (_) {}
+  function ensureLessonMapEnabled() {
+    try {
+      if (localStorage.getItem('alloflow_lesson_map_mode') === 'off') {
+        localStorage.setItem('alloflow_lesson_map_mode', 'on');
+      }
+    } catch (_) {}
+  }
   var lastDoorMap = { teacher: 'teacher', parent: 'family', independent: 'adult', specialist: 'specialist' };
   var lastDoor = (lastRole && Object.prototype.hasOwnProperty.call(lastDoorMap, lastRole)) ? lastDoorMap[lastRole] : null;
   var cleanClassCode = String(classCode || '').toUpperCase().replace(/[\s-]/g, '');
@@ -1032,7 +1038,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             .lp-lang-trigger:focus-visible, .lp-lang-item:focus-visible, .lp-mic-actions button:focus-visible, .lp-download-button:focus-visible, .lp-ai-settings:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-voice-disclosure > summary:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-extra-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: -8px; }
-            .lp-extra-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(148,163,184,.24); border-radius: 999px; background: rgba(15,23,42,.55); color: #dbe4f3; font-size: 0.8125rem; font-weight: 700; text-decoration: none; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+            .lp-extra-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(148,163,184,.24); border-radius: 999px; background: rgba(15,23,42,.55); color: #dbe4f3; font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
             .lp-extra-link:hover { background: rgba(30,41,67,.92); border-color: rgba(165,180,252,.48); color: #ffffff; text-decoration: underline; }
             .lp-extra-link:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-lang-trigger, .lp-lang-item, .lp-mic-actions button, .lp-download-button, .lp-ai-settings { min-height: 44px; }
@@ -1259,15 +1265,17 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                 {renderRoleDoor({ key: 'teacher', icon: 'GraduationCap', title: copy('roles.teacher', 'Teacher'),
                   description: teacherPrefersFull
                     ? copy('launch_pad.teacher_return_full', 'Create and adapt lessons in your full workspace.')
-                    : (!lessonMapPrefOff
-                      ? copy('launch_pad.teacher_map_desc', 'Start in the visual Lesson Map — build a connected lesson, grab a single tool, or open offline packets.')
-                      : copy('launch_pad.teacher_guided_desc', 'Create and adapt lessons with step-by-step guidance.')),
-                  onClick: function(event) { chooseRole(teacherPrefersFull ? 'teacher_full' : 'teacher', event); } })}
-                <button type="button" className="lp-role-link" onClick={function(event) { chooseRole(teacherPrefersFull ? 'teacher' : 'teacher_full', event); }}>
+                    : copy('launch_pad.teacher_map_desc', 'Start in the visual Lesson Map — build a connected lesson, grab a single tool, or open offline packets.'),
+                  onClick: function(event) {
+                    if (!teacherPrefersFull) ensureLessonMapEnabled();
+                    chooseRole(teacherPrefersFull ? 'teacher_full' : 'teacher', event);
+                  } })}
+                <button type="button" className="lp-role-link" onClick={function(event) {
+                  if (teacherPrefersFull) ensureLessonMapEnabled();
+                  chooseRole(teacherPrefersFull ? 'teacher' : 'teacher_full', event);
+                }}>
                   {teacherPrefersFull
-                    ? (!lessonMapPrefOff
-                      ? copy('launch_pad.teacher_map_link', 'Open Lesson Map instead')
-                      : copy('launch_pad.teacher_guided_link', 'Start Guided Mode instead'))
+                    ? copy('launch_pad.teacher_map_link', 'Open Lesson Map instead')
                     : copy('launch_pad.teacher_full_link', 'Open the full workspace instead')}
                 </button>
               </div>
@@ -1305,10 +1313,8 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               )}
               <div className="lp-role-cell">
                 {renderRoleDoor({ key: 'family', icon: 'Heart', title: copy('launch_pad.door_family', 'Family'),
-                  description: !lessonMapPrefOff
-                    ? copy('launch_pad.door_family_map_desc', 'Support reading at home with a simple visual Lesson Map for stories, word lists, and practice.')
-                    : copy('launch_pad.door_family_desc', 'Support reading at home with stories, word lists, and simpler versions.'),
-                  onClick: function(event) { chooseRole('family', event); } })}
+                  description: copy('launch_pad.door_family_map_desc', 'Support reading at home with a simple visual Lesson Map for stories, word lists, and practice.'),
+                  onClick: function(event) { ensureLessonMapEnabled(); chooseRole('family', event); } })}
               </div>
               <div className="lp-role-cell">
                 {renderRoleDoor({ key: 'specialist', icon: 'ClipboardList', title: copy('launch_pad.professional_tools', 'Professional tools'),
@@ -1319,15 +1325,19 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             <div className="lp-independent-entry">
               <button type="button" className="lp-role-link" data-pathway="adult" data-lp-initial-focus={lastDoor === 'adult' ? 'true' : undefined}
                 aria-describedby={lastDoor === 'adult' ? 'launch-pad-adult-last' : undefined}
-                onClick={function(event) { chooseRole('adult', event); }}>{copy('launch_pad.learn_independently', 'Learn independently')}</button>
-              {!lessonMapPrefOff && <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>· {copy('launch_pad.learn_independently_map_hint', 'Opens your self-study Lesson Map')}</span>}
+                onClick={function(event) { ensureLessonMapEnabled(); chooseRole('adult', event); }}>{copy('launch_pad.learn_independently', 'Learn independently')}</button>
+              <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>· {copy('launch_pad.learn_independently_map_hint', 'Opens your self-study Lesson Map')}</span>
               {lastDoor === 'adult' && <span id="launch-pad-adult-last" className="lp-role-last">{copy('roles.last_time', 'Last time')}</span>}
             </div>
           </section>
           )}
           <nav className="lp-extra-links" aria-label={copy('launch_pad.more_ways_label', 'More ways to start')}>
-            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link', 'Quick practice files (no account)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
-            <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            {typeof onOpenCommunityCatalog === 'function' ? (
+              <button type="button" className="lp-extra-link" data-launch-pad-catalog="true" onClick={function(event) { runLaunchTransition(function() { onOpenCommunityCatalog(); }, event); }}>{copy('launch_pad.library_link', 'Ready-made lessons')}</button>
+            ) : (
+              <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            )}
           </nav>
           <section className="lp-voice-setup" data-help-key="launch_pad_voice_setup" aria-labelledby="launch-pad-offline-voice-title">
             <details className="lp-voice-disclosure">

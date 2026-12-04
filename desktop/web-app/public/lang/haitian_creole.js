@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "Patnè nan Maine (ajans lokal nou nonmen)",
-          "desc": "Nou nonmen yo espesyalman paske King Middle ak Portland Public Schools se kontèks pilòt zouti sa a. Si ou yon lòt kote, sèvi ak anyè ki anlè yo pou jwenn ekivalan pa ou."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Èd nan lekòl",
@@ -7396,7 +7396,8 @@
     "workspace_eyebrow": "Chwazi espas travay ou",
     "library_link": "Leson tou pare",
     "more_ways_label": "Plis fason pou kòmanse",
-    "packets_link": "Fichye pratik rapid (san kont)"
+    "packets_link": "Fichye pratik rapid (san kont)",
+    "packets_link_offline": "Fichye pratik rapid (mache san koneksyon)"
   },
   "welcome": {
     "load": "Chaje Fichye Leson",
@@ -42214,7 +42215,7 @@
     "logo_too_big": "Logo a depase 512 KB — tanpri itilize yon imaj ki pi piti",
     "logo_upload": "Chaje logo",
     "name": "Non pwofil la",
-    "name_ph": "egz. Lekòl Mwayen King",
+    "name_ph": "egz. Lekòl Mwayen Riverview",
     "new": "Nouvo pwofil",
     "passes": "Respekte kontras WCAG AA",
     "preview": "Apèsi",

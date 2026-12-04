@@ -30,7 +30,7 @@ const KEEP = [
   /^(De |Der |Das |Les |Le |L'|Index Librorum|Société|Relation aller|Histoire Naturelle|Romain du Roi|Atelier du|Grand dictionnaire|Boulevard du|Très Riches|Au clair|Ex libris|ex libris)/,
   /^(Labore et|Veritas vincit|Per aspera|Lux ex tenebris|Vincit qui|Sapere aude|Tolle lege|Carpe diem|Sermo|de indulgentiis|et gratia)/,
   /^(Georgia|Times New Roman|Courier New|Helvetica Neue|Helvetica|Verdana|48px|\d+px)$/,
-  /^(BAKE|AKE|SALE|Friday, May 14|King Middle Cafeteria|Proceeds support|the 7th-grade Crew)/,
+  /^(BAKE|AKE|SALE|Friday, May 14|School Cafeteria|Proceeds support|the 7th-grade Crew)/,
   /^(congregation|church|elder|priest|love|charity|repent|mystery)$/,
   /^(The Hobbit|Newspaper Days|Black Beauty|A Wrinkle in Time|Holes|New Moon|Charlotte's Web)$/,
   /^(The quick brown fox|The printing press made books much cheaper|Room available for rent|IMAGINARIA)/,

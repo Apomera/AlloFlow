@@ -1948,7 +1948,7 @@
           "label": "ਆਪਣੀ ਸਥਾਨਕ ਮਦਦ ਲੱਭੋ (ਅਮਰੀਕਾ)"
         },
         "maine": {
-          "desc": "ਖਾਸ ਨਾਮ ਦਿੱਤਾ ਗਿਆ ਹੈ ਕਿਉਂਕਿ ਕਿੰਗ ਮਿਡਲ ਅਤੇ ਪੋਰਟਲੈਂਡ ਪਬਲਿਕ ਸਕੂਲ ਇਸ ਸਾਧਨ ਦਾ ਪਾਇਲਟ ਸੰਦਰਭ ਹਨ। ਜੇ ਤੁਸੀਂ ਕਿਤੇ ਹੋਰ ਹੋ, ਤਾਂ ਆਪਣੇ ਬਰਾਬਰ ਦੇ ਸਰੋਤ ਲੱਭਣ ਲਈ ਉੱਪਰਲੀਆਂ ਡਾਇਰੈਕਟਰੀ ਖੋਜਾਂ ਵਰਤੋ।",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "ਮੇਨ ਭਾਈਵਾਲ (ਨਾਮਜ਼ਦ ਸਥਾਨਕ ਏਜੰਸੀਆਂ)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "ਆਪਣੀ ਪੂਰੀ ਕੰਮ ਵਾਲੀ ਥਾਂ ਵਿੱਚ ਪਾਠ ਬਣਾਓ ਅਤੇ ਢਾਲੋ।",
     "library_link": "ਤਿਆਰ ਪਾਠ",
     "more_ways_label": "ਸ਼ੁਰੂ ਕਰਨ ਦੇ ਹੋਰ ਤਰੀਕੇ",
-    "packets_link": "ਤੇਜ਼ ਅਭਿਆਸ ਫ਼ਾਈਲਾਂ (ਖਾਤੇ ਤੋਂ ਬਿਨਾਂ)"
+    "packets_link": "ਤੇਜ਼ ਅਭਿਆਸ ਫ਼ਾਈਲਾਂ (ਖਾਤੇ ਤੋਂ ਬਿਨਾਂ)",
+    "packets_link_offline": "ਤੇਜ਼ ਅਭਿਆਸ ਫ਼ਾਈਲਾਂ (ਆਫ਼ਲਾਈਨ ਕੰਮ ਕਰਦਾ ਹੈ)"
   },
   "guided": {
     "indicator_title": "Guided ਮੋਡ",
@@ -34275,7 +34276,7 @@
     "logo_too_big": "ਲੋਗੋ 512 KB ਤੋਂ ਵੱਡਾ ਹੈ — ਕਿਰਪਾ ਕਰਕੇ ਛੋਟੀ ਤਸਵੀਰ ਵਰਤੋ",
     "logo_upload": "ਲੋਗੋ ਅੱਪਲੋਡ ਕਰੋ",
     "name": "ਪ੍ਰੋਫਾਈਲ ਨਾਮ",
-    "name_ph": "ਜਿਵੇਂ ਕਿੰਗ ਮਿਡਲ ਸਕੂਲ",
+    "name_ph": "ਜਿਵੇਂ ਰਿਵਰਵਿਊ ਮਿਡਲ ਸਕੂਲ",
     "new": "ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ",
     "passes": "WCAG AA ਕੰਟ੍ਰਾਸਟ ਪੂਰਾ ਕਰਦਾ ਹੈ",
     "preview": "ਝਲਕ",

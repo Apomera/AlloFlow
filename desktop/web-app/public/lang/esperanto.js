@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "Majnaj partneroj (nomitaj lokaj agentejoj)",
-          "desc": "Specife nomitaj ĉar King Middle kaj Portland Public Schools estas la pilota kunteksto de ĉi tiu ilo. Se vi estas aliloke, uzu la suprajn adresarajn serĉojn por trovi viajn ekvivalentojn."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Lerneja helpo",
@@ -3059,7 +3059,8 @@
     "teacher_return_full": "Kreu kaj adaptu lecionojn en via plena laborspaco.",
     "library_link": "Pretaj lecionoj",
     "more_ways_label": "Pliaj manieroj komenci",
-    "packets_link": "Rapidaj ekzercdosieroj (sen konto)"
+    "packets_link": "Rapidaj ekzercdosieroj (sen konto)",
+    "packets_link_offline": "Rapidaj ekzercdosieroj (funkcias eksterrete)"
   },
   "guided": {
     "indicator_title": "Gvidata Reĝimo",
@@ -27517,7 +27518,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

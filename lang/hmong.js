@@ -1948,7 +1948,7 @@
           "label": "Nrhiav kev pab hauv koj zos (US)"
         },
         "maine": {
-          "desc": "Teem npe tshwj xeeb vim King Middle thiab Portland Public Schools yog qhov chaw sim ua ntej ntawm lub cuab yeej no. Yog koj nyob lwm qhov, siv cov chaw nrhiav saum toj no nrhiav cov chaw pab hauv koj cheeb tsam.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Cov koom haum hauv Maine (cov chaw pab hauv zos)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Tsim thiab kho cov zaj lus qhia kom haum hauv koj lub chaw ua haujlwm tag nrho.",
     "library_link": "Cov zaj lus qhia npaj txhij",
     "more_ways_label": "Lwm txoj kev pib",
-    "packets_link": "Cov ntaub ntawv xyaum ceev (tsis tas muaj account)"
+    "packets_link": "Cov ntaub ntawv xyaum ceev (tsis tas muaj account)",
+    "packets_link_offline": "Cov ntaub ntawv xyaum ceev (ua haujlwm tsis muaj is taws nem)"
   },
   "guided": {
     "indicator_title": "Guided hom",
@@ -34269,7 +34270,7 @@
     "logo_too_big": "Lub cim loj tshaj 512 KB — thov siv ib daim duab me dua",
     "logo_upload": "Xa lub cim mus",
     "name": "Npe profile",
-    "name_ph": "xws li King Middle School",
+    "name_ph": "xws li Riverview Middle School",
     "new": "Profile tshiab",
     "passes": "Dhau qib xim sib txawv WCAG AA",
     "preview": "Saib ua ntej",

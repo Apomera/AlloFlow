@@ -360,6 +360,7 @@
     "optional_label": "Optional",
     "more_ways_label": "More ways to start",
     "packets_link": "Quick practice files (no account)",
+    "packets_link_offline": "Quick practice files (works offline)",
     "library_link": "Ready-made lessons",
     "report_error": "The report form could not open. Try again when your connection is ready.",
     "report_loading": "Opening report…",
@@ -36845,7 +36846,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",
@@ -46292,7 +46293,7 @@
         },
         "maine": {
           "label": "Maine partners (named local agencies)",
-          "desc": "Specifically named because King Middle and Portland Public Schools are this tool's pilot context. If you're elsewhere, use the directory lookups above to find your equivalents."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "School-based help",

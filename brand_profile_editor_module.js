@@ -1109,7 +1109,7 @@ function BrandProfileEditor(props) {
       setField('name', e.target.value);
     },
     maxLength: 80,
-    placeholder: t('brand.name_ph', 'e.g. King Middle School'),
+    placeholder: t('brand.name_ph', 'e.g. Riverview Middle School'),
     className: "mt-1 w-full min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
   })), /*#__PURE__*/React.createElement("div", {
     className: "mb-4"

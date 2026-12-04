@@ -1948,7 +1948,7 @@
           "label": "Wá ìrànlọ́wọ́ agbègbè rẹ (U.S.)"
         },
         "maine": {
-          "desc": "A dárúkọ ní pàtàkì nítorí King Middle àti Portland Public Schools ni àyíká ìdánwò àkọ́kọ́ irinṣẹ́ yìí. Bí o bá wà níbòmíràn, lo àwọn ìwádìí àtòjọ lókè láti rí àwọn ẹlẹgbẹ́ rẹ̀.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Àwọn alábàáṣiṣẹ́pọ̀ Maine (àwọn ilé-iṣẹ́ agbègbè tí a dárúkọ)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Ṣẹ̀dá àwọn ẹ̀kọ́ kí o sì ṣàtúnṣe wọn nínú ibi iṣẹ́ rẹ tó kún.",
     "library_link": "Àwọn ẹ̀kọ́ tí ó ṣetán",
     "more_ways_label": "Àwọn ọ̀nà mìíràn láti bẹ̀rẹ̀",
-    "packets_link": "Àwọn fáìlì ìdánrawò kíákíá (kò sí àkáǹtì)"
+    "packets_link": "Àwọn fáìlì ìdánrawò kíákíá (kò sí àkáǹtì)",
+    "packets_link_offline": "Àwọn fáìlì ìdánrawò kíákíá (ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì)"
   },
   "guided": {
     "indicator_title": "Guided ọna",
@@ -34324,7 +34325,7 @@
     "logo_too_big": "Àmì-ìdánimọ̀ ju 512 KB lọ — jọ̀wọ́ lo àwòrán tó kéré jù",
     "logo_upload": "Gbé àmì-ìdánimọ̀ sókè",
     "name": "Orúkọ profaìlì",
-    "name_ph": "àpẹẹrẹ King Middle School",
+    "name_ph": "àpẹẹrẹ Riverview Middle School",
     "new": "Profaìlì tuntun",
     "passes": "Bá ìyàtọ̀ WCAG AA mu",
     "preview": "Àwòkọ",

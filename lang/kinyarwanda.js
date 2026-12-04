@@ -2493,7 +2493,7 @@
           "label": "Shaka ubufasha bwo hafi yawe (U.S.)"
         },
         "maine": {
-          "desc": "Yavuzwe mu izina kuko King Middle na Portland Public Schools ari ho iki gikoresho cyatangirijwe. Niba uri ahandi, koresha amashakisha y’intonde ari hejuru kugira ngo ubone ibihwanye nabyo.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Abafatanyabikorwa ba Maine (ibigo byo hafi byavuzwe)"
         },
         "national": {
@@ -6296,6 +6296,7 @@
     "library_link": "Amasomo yateguwe",
     "more_ways_label": "Ubundi buryo bwo gutangira",
     "packets_link": "Amadosiye y'imyitozo yihuse (nta konti)",
+    "packets_link_offline": "Amadosiye y'imyitozo yihuse (bikora nta murandasi)",
     "choice_desc": "Tangira hamwe n'ubuyobozi ntambwe ku ntambwe cyangwa ufungure umwanya w'akazi wuzuye wa AlloFlow.",
     "choice_title": "Wifuza gutangira ute?",
     "direct_desc": "Simbukira ako kanya ku cyegeranyo cyihariye utabanje gufungura umwanya w'akazi wuzuye.",
@@ -42183,7 +42184,7 @@
     "logo_too_big": "Ikirango kirenze 512 KB — nyabuneka koresha ifoto nto",
     "logo_upload": "Ohereza ikirango",
     "name": "Izina ry'umwirondoro",
-    "name_ph": "urugero Ishuri rya King",
+    "name_ph": "urugero Ishuri rya Riverview",
     "new": "Umwirondoro mushya",
     "passes": "Byujuje itandukaniro rya WCAG AA",
     "preview": "Reba mbere",

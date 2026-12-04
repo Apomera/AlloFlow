@@ -904,9 +904,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       programs: 'Professional organization. Advocacy, collective bargaining, professional development.',
       strength: 'Major teacher union + professional resource in Maine.',
       url: 'https://maineea.org/' },
-    { name: 'EL Education (Expeditionary Learning)', loc: 'King Middle School Portland + 150 schools',
+    { name: 'EL Education (Expeditionary Learning)', loc: '150+ U.S. public schools',
       programs: 'Whole-school + curriculum model centered on Crew (advisory + character education) + HOWLs (Habits of Work and Learning) + Expeditions (long-term project-based learning units).',
-      strength: 'Strong tradition in Maine schools. King Middle is a flagship EL school. Pairs naturally with UDL — many of the moves are convergent.',
+      strength: 'Strong tradition across EL Education network schools nationwide. Pairs naturally with UDL — many of the moves are convergent.',
       url: 'https://eleducation.org/' }
   ];
 
@@ -2494,7 +2494,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     { id: 'q22', icon: '🏫',
       stem: 'EL Education is a curriculum + school model with strong tradition in Maine. What does it center?',
       choices: ['Standardized testing', 'Crew (advisory + character) + HOWLs (Habits of Work and Learning) + Expeditions (long-term project-based learning)', 'Lecture-only instruction with a strong college-prep emphasis, weekly standardized benchmark tests, and an advisory period focused on test preparation', 'Online learning'],
-      correct: 1, why: 'EL Education = Crew + HOWLs + Expeditions. King Middle School in Portland is a flagship EL school. Pairs naturally with UDL — many moves converge (multimodal expression, choice, character development).' },
+      correct: 1, why: 'EL Education = Crew + HOWLs + Expeditions. Pairs naturally with UDL — many moves converge (multimodal expression, choice, character development).' },
     { id: 'q23', icon: '📊',
       stem: 'A teacher gives every Friday quiz returning the next Monday with feedback. Why is this effective?',
       choices: ['Punishment', 'Combines retrieval practice + feedback + spaced repetition. Three of the most-evidence-backed practices working together.', 'Wastes class time: a weekly quiz costs a full period of instruction, and the delayed feedback arrives after students have already moved on to new material', 'Stressful only'],
@@ -22750,7 +22750,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           }),
           h('div', { style: { marginTop: 16, padding: 12, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 12, color: T.muted, lineHeight: 1.55 } },
             h('strong', { style: { color: T.accentHi } }, __alloT('stem.learning_lab.maine_el_education_context', '🌲 Maine + EL Education context: ')),
-            __alloT('stem.learning_lab.king_middle_school_portland_is_a_flags', 'King Middle School (Portland) is a flagship EL Education school. Crew + HOWLs + Expeditions naturally implement UDL principles. AlloFlow built with these traditions in mind — the platform itself exemplifies "multiple means of representation + expression."')),
+            __alloT('stem.learning_lab.king_middle_school_portland_is_a_flags', 'EL Education schools build around Crew, HOWLs, and Learning Expeditions, which naturally implement UDL principles. AlloFlow is built with these traditions in mind — the platform itself exemplifies "multiple means of representation + expression."')),
           disclaimerFooter()
         );
       }
@@ -25608,7 +25608,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           ),
           h('div', { style: { padding: 12, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 12, color: T.muted, lineHeight: 1.55 } },
             h('strong', { style: { color: T.accentHi } }, __alloT('stem.learning_lab.el_education_context', '🌲 EL Education context: ')),
-            __alloT('stem.learning_lab.el_s_crew_structure_naturally_implemen', 'EL\'s Crew structure naturally implements collaborative-learning principles — daily 20-min Crew with consistent membership builds the relational trust + norms that turn "groups" into "communities of practice." That\'s why Crew + Expedition design at King Middle is more than scheduling — it\'s the load-bearing architecture for collaborative learning.')),
+            __alloT('stem.learning_lab.el_s_crew_structure_naturally_implemen', 'EL\'s Crew structure naturally implements collaborative-learning principles — daily 20-min Crew with consistent membership builds the relational trust + norms that turn "groups" into "communities of practice." That\'s why Crew + Expedition design is more than scheduling — it\'s the load-bearing architecture for collaborative learning.')),
           disclaimerFooter()
         );
       }

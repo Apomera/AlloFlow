@@ -1948,7 +1948,7 @@
           "label": "Nemo taimakon gidanka (U.S.)"
         },
         "maine": {
-          "desc": "An ambace su da suna musamman saboda King Middle da Portland Public Schools su ne wurin gwajin farko na wannan kayan aikin. Idan kana wani wuri daban, yi amfani da kundin binciken da ke sama don nemo kwatankwacinsu.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Abokan haɗin gwiwa na Maine (hukumomin gida da aka ambata)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Ƙirƙiri kuma ku daidaita darussa a cikin cikakken filin aikinku.",
     "library_link": "Darussa masu shiri",
     "more_ways_label": "Ƙarin hanyoyin farawa",
-    "packets_link": "Fayilolin gwaji masu sauri (babu asusu)"
+    "packets_link": "Fayilolin gwaji masu sauri (babu asusu)",
+    "packets_link_offline": "Fayilolin gwaji masu sauri (yana aiki ba tare da intanet ba)"
   },
   "guided": {
     "indicator_title": "Guided yanayi",
@@ -34324,7 +34325,7 @@
     "logo_too_big": "Tambarin ya wuce 512 KB — don Allah yi amfani da ƙaramin hoto",
     "logo_upload": "Ɗora tambari",
     "name": "Sunan bayani",
-    "name_ph": "misali King Middle School",
+    "name_ph": "misali Riverview Middle School",
     "new": "Sabon bayani",
     "passes": "Ya cika ƙaʼidar bambanci ta WCAG AA",
     "preview": "Samfoti",

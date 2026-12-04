@@ -2419,7 +2419,7 @@
           "label": "Găsește ajutor local (S.U.A.)"
         },
         "maine": {
-          "desc": "Numite specific deoarece King Middle și Portland Public Schools sunt contextul pilot al acestui instrument. Dacă ești în altă parte, folosește directoarele de mai sus pentru a găsi echivalentele locale.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Parteneri din Maine (instituții locale)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Creează și adaptează lecții în spațiul tău de lucru complet.",
     "library_link": "Lecții gata pregătite",
     "more_ways_label": "Mai multe moduri de a începe",
-    "packets_link": "Fișiere rapide de exersare (fără cont)"
+    "packets_link": "Fișiere rapide de exersare (fără cont)",
+    "packets_link_offline": "Fișiere rapide de exersare (funcționează offline)"
   },
   "guided": {
     "indicator_title": "Guided mod",
@@ -34275,7 +34276,7 @@
     "logo_too_big": "Sigla depășește 512 KB — folosește o imagine mai mică",
     "logo_upload": "Încarcă siglă",
     "name": "Numele profilului",
-    "name_ph": "ex. Școala Gimnazială King",
+    "name_ph": "ex. Școala Gimnazială Riverview",
     "new": "Profil nou",
     "passes": "Respectă contrastul WCAG AA",
     "preview": "Previzualizare",

@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "緬因州合作夥伴（具名的當地機構）",
-          "desc": "之所以列出具體名稱，是因為 King Middle 和 Portland Public Schools 是這個工具的試行環境。如果你在其他地方，請用上面的目錄查詢找到你那裡的對應機構。"
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "學校裡的協助",
@@ -7335,6 +7335,7 @@
     "library_link": "現成課程",
     "more_ways_label": "更多開始方式",
     "packets_link": "快速練習檔（免帳號）",
+    "packets_link_offline": "快速練習檔（可離線使用）",
     "choice_desc": "從逐步引導開始，或直接開啟完整的 AlloFlow 工作區。",
     "choice_title": "您想如何開始？",
     "direct_desc": "直接前往特定工具組，無須先開啟完整工作區。",
@@ -41975,7 +41976,7 @@
     "logo_too_big": "標誌檔案超過 512 KB——請改用較小的圖片",
     "logo_upload": "上傳標誌",
     "name": "設定檔名稱",
-    "name_ph": "例如：King 國中",
+    "name_ph": "例如：Riverview 國中",
     "new": "新增設定檔",
     "passes": "符合 WCAG AA 對比度標準",
     "preview": "預覽",

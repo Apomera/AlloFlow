@@ -6,7 +6,7 @@
     "license": "CC-BY-4.0",
     "language": "en",
     "gradeLevel": "3rd Grade",
-    "standards": "NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 3-LS1-1 (develop models to describe that organisms have unique and diverse life cycles); CCSS.ELA-LITERACY.RI.3.1 (ask and answer questions to demonstrate understanding of a text)",
+    "standards": "NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 5-LS1-1 (support an argument that plants get the materials they need for growth chiefly from air and water); CCSS.ELA-LITERACY.RI.3.1 (ask and answer questions to demonstrate understanding of a text)",
     "createdAt": "2026-07-21T18:00:00.000Z",
     "sourcePack": "allopacks/plant_needs_grade3.allopack.json",
     "sourceAuthor": "AlloFlow community catalog (authored by Claude, reviewed by A. Pomeranz)",

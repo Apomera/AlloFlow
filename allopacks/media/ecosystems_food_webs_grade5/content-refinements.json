@@ -36,21 +36,21 @@
       "id": "ec-ma-roles",
       "target": "The three roles: producer, consumer, decomposer",
       "essentialFacts": [
-        "Producers (plants, algae, some bacteria) make their own food from sunlight.",
+        "In this meadow, plants and other photosynthetic producers make food using sunlight; some producers elsewhere use chemical energy.",
         "Consumers eat other living things: herbivores eat plants, carnivores eat animals, omnivores eat both.",
         "Decomposers (fungi, bacteria, worms) break down dead material and return nutrients to the soil."
       ],
       "factLocked": true,
-      "factVerified": true,
+      "factVerified": false,
       "type": "acronym-acrostic",
       "mode": "scaffolded",
-      "aiExample": "P-C-D: Plants Cook Dinner. Producers cook it from sunlight, Consumers eat it, Decomposers clean up.",
-      "mapping": "The three letters follow the order energy travels: it is made (P), eaten (C), and finally recycled (D). The kitchen picture keeps each job separate.",
+      "aiExample": "For this meadow, P-C-D can cue Plants Cook Dinner: photosynthetic Producers make food, Consumers eat, and Decomposers help recycle nutrients. Energy flows through the web and disperses as heat; it is not cooked up from nothing or recycled.",
+      "mapping": "The three letters cue roles in the meadow food web. The kitchen is a metaphor for making and eating food and returning nutrients; it does not mean energy is created or recycled.",
       "scaffoldStarter": "P ____, C ____, D ____.",
       "scaffoldSteps": [
         "Write the three roles and circle P, C, D.",
         "Pick a verb for each letter that matches the job: make, eat, break down.",
-        "Check that your sentence keeps the order energy moves."
+        "Check that the cue distinguishes making food, eating and recycling nutrients without claiming that energy is created or recycled."
       ],
       "coachPrompts": [
         "Which of your words shows that decomposers give nutrients BACK to producers?"
@@ -62,12 +62,14 @@
         "sourceTitle": "Pull One Thread (this lesson)"
       },
       "factReview": {
-        "status": "inherited-review-attribution",
-        "sourcePack": "allopacks/ecosystems_food_webs_grade5.allopack.json",
+        "status": "pending-educator-review",
+        "sourcePack": "allopacks/illustrated/ecosystems_food_webs_grade5.allopack.json",
         "sourceResourceId": "ec-memory",
-        "sourceAttribution": "AlloFlow community catalog (authored by Claude, reviewed by A. Pomeranz)",
-        "factsHash": "9a4cc231226b31599e608956d7a9a627ebfae667f97a0480f5909909983b81e0"
-      }
+        "revisionDate": "2026-11-02",
+        "factsHash": "f19ac34a4efb54b186fb62e5617a2716847220bae01fd2c31b9ddffe0908148f",
+        "note": "AI-assisted content correction; no educator approval asserted."
+      },
+      "factReviewHold": true
     }
   },
   {
@@ -105,26 +107,26 @@
     },
     "to": {
       "id": "ec-ma-ten",
-      "target": "The 10% rule: only about a tenth of the energy moves up each level",
+      "target": "The approximate 10% model: only part of energy transfers to the next trophic level",
       "essentialFacts": [
-        "Only about 10% of the energy at one level reaches the next level.",
-        "The rest is spent on moving, breathing, and staying warm, and much escapes as heat.",
+        "Ten percent transfer is a useful simplified model, not a fixed efficiency for every food web.",
+        "Some energy disperses as heat during life processes; some remains in uneaten matter or waste and can supply decomposers.",
         "That is why a meadow supports thousands of grasshoppers, hundreds of mice, and only a few hawks."
       ],
       "factLocked": true,
-      "factVerified": true,
+      "factVerified": false,
       "type": "chunking",
       "mode": "scaffolded",
       "aiExample": "Chunk it as a shrinking stack: 1,000 grass units, 100 grasshopper units, 10 mouse units, 1 hawk unit. Each floor of the stack is one tenth of the floor below.",
-      "mapping": "Grouping the numbers into a stack of tens turns 'energy leaks' into a shape you can see: wide at the bottom, one hawk at the top.",
+      "mapping": "The shrinking stack represents relative energy amounts in this chosen 10% model, not an exact count of organisms in a real food web.",
       "scaffoldStarter": "1,000 ____, 100 ____, 10 ____, 1 ____.",
       "scaffoldSteps": [
         "Choose four organisms from one food chain, producer first.",
-        "Give the producer 1,000 units and divide by ten at each step.",
+        "For a clearly labeled simplified 10% model, give the producer 1,000 energy units and divide by ten at each next level.",
         "Say why the top number is so small."
       ],
       "coachPrompts": [
-        "Where did the other 900 units go at each step?"
+        "In this 10% model, where did the other 90% of the energy go at each step (900, 90, and 9 units)?"
       ],
       "studentPrompt": "Build your own shrinking stack with organisms from a place you know.",
       "reasoningPrompt": "How does your stack explain why big predators are rare?",
@@ -133,12 +135,14 @@
         "sourceTitle": "Pull One Thread (this lesson)"
       },
       "factReview": {
-        "status": "inherited-review-attribution",
-        "sourcePack": "allopacks/ecosystems_food_webs_grade5.allopack.json",
+        "status": "pending-educator-review",
+        "sourcePack": "allopacks/illustrated/ecosystems_food_webs_grade5.allopack.json",
         "sourceResourceId": "ec-memory",
-        "sourceAttribution": "AlloFlow community catalog (authored by Claude, reviewed by A. Pomeranz)",
-        "factsHash": "c78b5909e94fc0136e69ed8aa4c78c4681b0866e0a6d1ccf6d6902e35376967d"
-      }
+        "revisionDate": "2026-11-02",
+        "factsHash": "f09ae13886bdd300a31c268ad289eb9dc51d359662f6de281344e15bf807e872",
+        "note": "AI-assisted content correction; no educator approval asserted."
+      },
+      "factReviewHold": true
     }
   },
   {
@@ -262,9 +266,9 @@
       "drivingQuestion": "If this one species were removed from the park's food web, what would happen to at least three other living things there? And how sure can we be about each guess?",
       "seedDirection": "Draw the web first. Every arrow that touches your species is a place something could change.",
       "lockedLessonFacts": [
-        "Producers make their own food from sunlight; consumers eat other living things; decomposers return nutrients to the soil.",
+        "In this park food web, photosynthetic producers use sunlight to make food. Consumers eat other living things and decomposers recycle nutrients. Some producers elsewhere use chemical energy.",
         "A food web shows all the feeding connections at once, and most animals eat more than one thing.",
-        "Only about 10% of energy passes from one level to the next, so predators are rare and depend on many prey.",
+        "Only part of the energy at one trophic level becomes new living tissue at the next; the ten-percent model is approximate. This limits energy available to higher consumers.",
         "Removing wolves from Yellowstone changed elk, willows, beavers, songbirds, and riverbanks; scientists still debate how much each change was due to wolves alone."
       ],
       "openQuestions": [
@@ -279,7 +283,7 @@
         "Park staff who would do the removing"
       ],
       "criteria": [
-        "The web diagram shows at least six living things. Every arrow is labeled eats or is eaten by.",
+        "The web diagram shows at least six living things. Every arrow points from food to eater (showing energy transfer).",
         "At least three predicted changes, each traced back through the web with a chain of arrows",
         "Each prediction is marked strong, likely, or unsure, with a reason",
         "At least four glossary words are used correctly"
@@ -291,13 +295,14 @@
       ],
       "deliverable": "A labeled food-web diagram of the park with your species highlighted. Plus three predicted changes, each rated for confidence and each explained through the web.",
       "factLocked": true,
-      "factVerified": true,
+      "factVerified": false,
       "factReview": {
-        "status": "inherited-review-attribution",
-        "sourcePack": "allopacks/ecosystems_food_webs_grade5.allopack.json",
+        "status": "pending-educator-review",
+        "sourcePack": "allopacks/illustrated/ecosystems_food_webs_grade5.allopack.json",
         "sourceResourceId": "ec-challenge",
-        "sourceAttribution": "AlloFlow community catalog (authored by Claude, reviewed by A. Pomeranz)",
-        "factsHash": "12e996cf1a01fe3eae8e9d8b65c50309b180dda9c03bb1848570f19ffe656b77"
+        "revisionDate": "2026-11-02",
+        "factsHash": "6c0d9f48e7cf7fe414e45255a05dbba8ac1940aaf2ef4d4ce72243bc97e3e5c9",
+        "note": "AI-assisted content correction; no educator approval asserted."
       }
     }
   }

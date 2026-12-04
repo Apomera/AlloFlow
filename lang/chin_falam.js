@@ -6848,7 +6848,8 @@
     "teacher_return_full": "Na hnaṭuan hmun pumhlum ah zirhnak ser le remh aw.",
     "library_link": "Timhcia zirnak pawl",
     "more_ways_label": "Thoknak lam dang pawl",
-    "packets_link": "Zirnak file cak pawl (account lo in)"
+    "packets_link": "Zirnak file cak pawl (account lo in)",
+    "packets_link_offline": "Zirnak file cak pawl (offline in a rianṭuan)"
   },
   "word_sounds": {
     "voice_pack_ai_make": "{label} kha AI aw in tuah",
@@ -20811,7 +20812,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

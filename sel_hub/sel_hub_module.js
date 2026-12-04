@@ -2072,18 +2072,16 @@
       window.SelHub.elPrimer = {
         summary: 'New to Crew or HOWLs? Start here',
         terms: [
-          { term: 'EL Education', text: 'A national school model (formerly Expeditionary Learning) that grew out of Outward Bound and Harvard in the early 1990s: long project-based expeditions, character assessed alongside academics, and a daily community structure called Crew. King Middle School was one of the first ten EL schools.' },
+          { term: 'EL Education', text: 'A national school model (formerly Expeditionary Learning) that grew out of Outward Bound and Harvard in the early 1990s: long project-based expeditions, character assessed alongside academics, and a regular community structure called Crew.' },
           { term: 'Crew', text: 'EL\u2019s word for advisory: a small group of students and one adult who meet regularly to check in, set and review goals, build community, and work through what is hard. Behind it is Kurt Hahn\u2019s line, \u201cWe are crew, not passengers.\u201d' },
-          { term: 'HOWLs', text: 'Habits of Work and Learning: the character habits an EL school teaches and scores separately from academic grades. King names three, each with a student-voiced statement: Respect (\u201cI am a respectful member of the King community\u201d), Responsibility (\u201cI take responsibility for my success as a learner\u201d), Perseverance (\u201cI persevere to produce high quality work\u201d). Other EL schools name four.' },
+          { term: 'HOWLs', text: 'Habits of Work and Learning: character and learning habits many schools teach and reflect on separately from academic grades. A common three-habit set uses student-voiced statements: Respect (\u201cI am a respectful member of my school community\u201d), Responsibility (\u201cI take responsibility for my success as a learner\u201d), and Perseverance (\u201cI persevere to produce high quality work\u201d). Other EL schools name four habits.' },
           { term: 'Protocols and learning targets', text: 'Protocols are the structured formats Crew and classes use to talk, reflect and repair (circles, fishbowls, tuning). Learning targets are EL\u2019s \u201cI can\u201d goal statements.' }
         ],
         links: [
-          { label: 'King Middle School: Expeditionary Learning model', url: 'https://king.portlandschools.org/about/learning-models' },
-          { label: 'King grading guide: the three HOWLs and how they are scored', url: 'https://king.portlandschools.org/families/handbook/handbook-interior/~board/king-student-family-handbook/post/grading-guide' },
           { label: 'EL Education: Crew', url: 'https://www.eleducation.org/crew' },
           { label: 'EL Education Core Practice: Building the Culture and Structure of Crew', url: 'https://www.eleducation.org/core-practices/culture-and-character/building-the-culture-and-structure-of-crew/' },
-          { label: 'EL Education Core Practices, complete list', url: 'https://www.eleducation.org/resources/core-practices-a-complete-list-with-links-to-each-practice/' },
-          { label: 'The Hechinger Report on Crew at King (2018)', url: 'https://hechingerreport.org/what-if-personalized-learning-was-less-about-me-and-more-about-us/' }
+          { label: 'EL Education Core Practice: Fostering Habits of Character', url: 'https://www.eleducation.org/core-practices/culture-and-character/fostering-habits-of-character/' },
+          { label: 'EL Education Core Practices, complete list', url: 'https://www.eleducation.org/resources/core-practices-a-complete-list-with-links-to-each-practice/' }
         ]
       };
       // renderElPrimer(h, { fg, bg, bd, open }) -> a collapsed <details>. fg/bg/bd are the
@@ -2105,7 +2103,7 @@
           h('ul', { style: { margin: '0 0 8px', paddingLeft: 18, fontSize: 13, lineHeight: 1.6 } }, p.links.map(function (l) {
             return h('li', { key: l.url }, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', style: { color: fg('#7dd3fc'), display: 'inline-block', minHeight: 24 } }, l.label, h('span', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } }, ' (opens in a new tab)')));
           })),
-          h('p', { style: { margin: '0 0 8px', fontSize: 11, color: fg('#94a3b8') } }, 'The King pages say what is quoted here; the EL Education pages are linked as the organisation\u2019s own pages on each topic.')
+          h('p', { style: { margin: '0 0 8px', fontSize: 11, color: fg('#94a3b8') } }, 'The EL Education pages are linked as the organisation\u2019s own pages on each topic. Schools adapt Crew and habit names to fit their own community.')
         );
       };
     }

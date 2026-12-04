@@ -489,61 +489,61 @@
     "resourceId": "ci-sort",
     "path": "data.items.0.content",
     "from": "Our town should build more bike lanes",
-    "to": "Bike-route proposal: our town should add more bike routes."
+    "to": "Our town should add more bike routes."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.1.content",
     "from": "A study found bike-lane streets had 40% fewer injuries",
-    "to": "Fictional route-use record offered as support: 40 of 60 surveyed riders reported using the existing route weekly."
+    "to": "In a fictional survey of 60 riders, 40 reported using the existing bike route every week."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.2.content",
     "from": "The town was founded in 1847",
-    "to": "Fictional detail unrelated to route demand: the town was founded in 1847."
+    "to": "In the bike-route example, the town was founded in 1847."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.3.content",
     "from": "Recycling programs are worth the cost",
-    "to": "Recycling proposal: the trial collection program is worth continuing within its current budget."
+    "to": "The trial recycling collection program is worth continuing within its current budget."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.4.content",
     "from": "The city recovered $2 for every $1 spent on recycling last year",
-    "to": "Fictional accounts offered as support: the program received $200 from materials and spent $100 on all recorded collection costs last month."
+    "to": "In the fictional recycling accounts, the program brought in $200 from materials and spent $100 on recorded collection costs last month."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.5.content",
     "from": "The recycling trucks are painted green",
-    "to": "Fictional detail unrelated to the stated budget claim: the collection tubs are green."
+    "to": "In the recycling example, the collection tubs are green."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.6.content",
     "from": "Later school start times improve teen health",
-    "to": "Library claim: the added afternoon session attracted additional visits during the trial."
+    "to": "The added afternoon library session attracted additional visits during the trial."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.7.content",
     "from": "In the trial schools, average sleep rose by 34 minutes a night",
-    "to": "Fictional log offered as support: the added session recorded 24 visits in its first week."
+    "to": "In the fictional library log, the added session recorded 24 visits in its first week."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.8.content",
     "from": "The school building has three floors",
-    "to": "Fictional detail unrelated to the added-session attendance claim: the building has three floors."
+    "to": "In the library example, the building has three floors."
   },
   {
     "resourceId": "ci-sort",
     "path": "data.items.9.content",
     "from": "Doctors surveyed reported fewer sick days after the change",
-    "to": "Fictional log offered as support: 18 of those visits occurred after the former closing time."
+    "to": "In the fictional library log, 18 of those visits occurred after the former closing time."
   },
   {
     "resourceId": "ci-quiz",

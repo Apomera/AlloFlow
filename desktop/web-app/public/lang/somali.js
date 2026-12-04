@@ -2022,7 +2022,7 @@
           "label": "Hel caawimadaada deegaanka (Maraykanka)"
         },
         "maine": {
-          "desc": "Si gaar ah ayaa loo magacaabay sababtoo ah King Middle iyo Portland Public Schools waa goobta tijaabada ee qalabkan. Haddii aad meel kale joogto, isticmaal liisaska kor ku yaal si aad u hesho dhiggooda deegaankaaga.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Shuraakada Maine (hay'adaha deegaanka ee la magacaabay)"
         },
         "national": {
@@ -9594,7 +9594,8 @@
     "workspace_eyebrow": "Dooro goobtaada shaqada",
     "library_link": "Casharro diyaar ah",
     "more_ways_label": "Habab kale oo lagu bilaabo",
-    "packets_link": "Faylal tababar degdeg ah (akoon la'aan)"
+    "packets_link": "Faylal tababar degdeg ah (akoon la'aan)",
+    "packets_link_offline": "Faylal tababar degdeg ah (wuxuu shaqeeyaa offline)"
   },
   "settings": {
     "immersive_options": "Doorashooyinka Daboolaalka",
@@ -42212,7 +42213,7 @@
     "logo_too_big": "Astaantu way ka weyn tahay 512 KB — fadlan isticmaal sawir ka yar",
     "logo_upload": "Soo geli astaanta",
     "name": "Magaca astaanta",
-    "name_ph": "tus. Dugsiga Dhexe ee King",
+    "name_ph": "tus. Dugsiga Dhexe ee Riverview",
     "new": "Astaan cusub",
     "passes": "Waxay buuxisaa kala-duwanaanshaha WCAG AA",
     "preview": "Horu-eegid",

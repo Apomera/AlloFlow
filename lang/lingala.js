@@ -2316,7 +2316,7 @@
           "label": "Luká lisungi ya mboka na yo (U.S.)"
         },
         "maine": {
-          "desc": "Etangami na nkombo mpo King Middle mpe Portland Public Schools ezali esika ya komeka ya esaleli oyo. Soki ozali esika mosusu, salelá bolukiluki ya molɔngɔ awa likolo mpo na kozwa oyo ekokani na etuka na yo.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Baninga ya mosala ya Maine (masanga ya mboka oyo etangami)"
         },
         "national": {
@@ -6233,6 +6233,7 @@
     "library_link": "Mateya oyo ebongisami",
     "more_ways_label": "Banzela mosusu ya kobanda",
     "packets_link": "Badosiye ya komeka mbangu (kozanga kɔnti)",
+    "packets_link_offline": "Badosiye ya komeka mbangu (esalaka kozanga Internet)",
     "choice_desc": "Bandá na botambwisi litambe na litambe to fungolá esika mobimba ya mosala ya AlloFlow.",
     "choice_title": "Olingi kobanda ndenge nini?",
     "direct_desc": "Pumbwá mbala moko na liboke ya sikisiki kozanga kofungola liboso esika mobimba ya mosala.",
@@ -42095,7 +42096,7 @@
     "logo_too_big": "Logo eleki 512 KB — svp salelá elili ya moke koleka",
     "logo_upload": "Tindá logo",
     "name": "Nkombo ya profil",
-    "name_ph": "ndakisa Eteyelo ya King",
+    "name_ph": "ndakisa Eteyelo ya Riverview",
     "new": "Profil ya sika",
     "passes": "Ekokisi bokokani ya WCAG AA",
     "preview": "Talá liboso",

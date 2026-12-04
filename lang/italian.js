@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "Partner nel Maine (enti locali indicati per nome)",
-          "desc": "Indicati per nome perché la King Middle e le Portland Public Schools sono il contesto pilota di questo strumento. Se ti trovi altrove, usa gli elenchi qui sopra per trovare gli equivalenti."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Aiuto a scuola",
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Crea e adatta lezioni nella tua area di lavoro completa.",
     "library_link": "Lezioni pronte",
     "more_ways_label": "Altri modi per iniziare",
-    "packets_link": "File rapidi di pratica (senza account)"
+    "packets_link": "File rapidi di pratica (senza account)",
+    "packets_link_offline": "File rapidi di pratica (funziona offline)"
   },
   "guided": {
     "indicator_title": "Guided modalità",
@@ -34065,7 +34066,7 @@
     "logo_too_big": "Il logo supera i 512 KB — usa un'immagine più piccola",
     "logo_upload": "Carica logo",
     "name": "Nome profilo",
-    "name_ph": "es. Scuola Media King",
+    "name_ph": "es. Scuola Media Riverview",
     "new": "Nuovo profilo",
     "passes": "Rispetta il contrasto WCAG AA",
     "preview": "Anteprima",

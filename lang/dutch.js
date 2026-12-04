@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "Partners in Maine (lokale organisaties bij naam)",
-          "desc": "Bij naam genoemd omdat King Middle en Portland Public Schools de pilotomgeving van deze tool zijn. Ben je ergens anders, gebruik dan de gidsen hierboven om vergelijkbare hulp bij jou te vinden."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Hulp op school",
@@ -6218,7 +6218,8 @@
     "teacher_return_full": "Maak en bewerk lessen in je volledige werkruimte.",
     "library_link": "Kant-en-klare lessen",
     "more_ways_label": "Meer manieren om te starten",
-    "packets_link": "Snelle oefenbestanden (geen account)"
+    "packets_link": "Snelle oefenbestanden (geen account)",
+    "packets_link_offline": "Snelle oefenbestanden (werkt offline)"
   },
   "guided": {
     "indicator_title": "Begeleide Modus",

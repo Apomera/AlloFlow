@@ -387,13 +387,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       ]
     },
     {
-      group: 'Portland Public Schools / King Middle context',
+      group: 'EL Education / Crew & PBIS context',
       icon: '🦞', color: '#0ea5e9',
       bullets: [
-        'PPS uses the EL Education framework at King Middle and several other PPS schools. Crew (the daily 30-min advisory) is the natural Tier 1 / Tier 2 surface for behavior-support work in this model — small, relational, predictable. Most PBIS Tier 2 interventions can fold into Crew without adding pull-out time.',
+        'Many public schools use the EL Education framework alongside PBIS. Crew (the daily advisory) is a natural Tier 1 / Tier 2 surface for behavior-support work in this model — small, relational, and predictable. Most PBIS Tier 2 interventions can fold into Crew without adding pull-out time.',
         'PPS special services central office is at 353 Cumberland Ave. School-level special-ed coordinators handle most IEP-team logistics; central office handles compliance, due process, and dispute resolution.',
         'PPS multilingual learner population is substantial (English not the first language at home for ~30% of PPS students by recent counts). Coordinate with PPS Multilingual & Multicultural Center for interpreter services for IEP meetings — required by IDEA when needed and a non-default that gets missed.',
-        'King Middle\'s flagship status as an EL Education school means visiting practitioners + researchers come through. Useful when the school psych can name the framework explicitly in IEP documentation; it also raises the bar for fidelity of EL practices.',
+        'In EL Education schools, naming the school\'s Crew and HOWLs framework explicitly in IEP and intervention documentation aligns behavior plans with daily classroom routines and raises implementation fidelity.',
         'Portland Adult Education has resources for parents pursuing GED or English-language learning who want to support their student\'s IEP process. Worth knowing about for IEP-team conversations with families navigating multiple systems at once.'
       ]
     }
@@ -7030,7 +7030,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       function renderMaine() {
         return h('div', null,
           panelHeader('🦞 Maine Resources — local-specific compliance + contacts',
-            'Maine-specific Chapter 33 detail beyond the summary, the state-level compliance map, Wabanaki considerations for IEP teams, the crisis-resource list Maine school psychs actually use, and Portland Public Schools / King Middle context. National content lives elsewhere; this is the local layer.'),
+            'Maine-specific Chapter 33 detail beyond the summary, the state-level compliance map, Wabanaki considerations for IEP teams, the crisis-resource list Maine school psychs actually use, and an example Maine / EL Education school context. National content lives elsewhere; this is an example state-and-local layer.'),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
             MAINE_RESOURCES.map(function(group, gi) {
               var groupSpeech = group.group + '. ' + group.bullets.join(' ');
@@ -7055,7 +7055,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
               );
             })
           ),
-          sourceFooter('🎯 The local-content rule of thumb: federal IDEA + national PBIS + ABA practice standards apply everywhere, but the actual operational reality for a Maine student in a Portland classroom is shaped by Maine state ed code (MUSER), Maine Chapter 33, the four Wabanaki Nations\' presence in Maine, the Maine crisis system, and Aaron\'s specific PPS / King Middle context. Generic national resources are insufficient; this layer is required.')
+          sourceFooter('🎯 The local-content rule of thumb: federal IDEA + national PBIS + ABA practice standards apply everywhere, but the actual operational reality for a Maine student in a Portland classroom is shaped by Maine state ed code (MUSER), Maine Chapter 33, the four Wabanaki Nations\' presence in Maine, the Maine crisis system, and local district / EL Education policies. Generic national resources are insufficient; adapting to your state and district layer is essential.')
         );
       }
 

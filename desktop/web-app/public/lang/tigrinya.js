@@ -2419,7 +2419,7 @@
           "label": "ናይ ከባቢኻ ሓገዝ ርኸብ (ኣመሪካ)"
         },
         "maine": {
-          "desc": "ብፍላይ ዝተሰምዩ ኪንግ ሚድልን ህዝባዊ ኣብያተ ትምህርቲ ፖርትላንድን ናይዚ መሳርሒ ፈተነ ዓውዲ ስለ ዝኾኑ እዩ። ኣብ ካልእ ቦታ እንተ ሃሊኻ መዳርግትኻ ንምርካብ ነቶም ኣብ ላዕሊ ዘለዉ ምድላያት መዝገብ ተጠቐም።",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "መሻርኽቲ ሜይን (ዝተሰምዩ ናይ ከባቢ ትካላት)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "ኣብቲ ምሉእ ቦታ ስራሕካ ትምህርትታት ፍጠርን ኣመዓራርን።",
     "library_link": "ድሉዋት ትምህርትታት",
     "more_ways_label": "ንምጅማር ተወሰኽቲ መንገድታት",
-    "packets_link": "ቅልጡፋት ፋይላት ልምምድ (ብዘይ ኣካውንት)"
+    "packets_link": "ቅልጡፋት ፋይላት ልምምድ (ብዘይ ኣካውንት)",
+    "packets_link_offline": "ቅልጡፋት ፋይላት ልምምድ (ብዘይ መርበብ ዝሰርሕ)"
   },
   "guided": {
     "indicator_title": "Guided ኣገባብ",
@@ -34275,7 +34276,7 @@
     "logo_too_big": "ሎጎ ልዕሊ 512 KB እዩ — በጃኻ ዝነኣሰ ስእሊ ተጠቐም",
     "logo_upload": "ሎጎ ጽዓን",
     "name": "ስም ፕሮፋይል",
-    "name_ph": "ንኣብነት ማእከላይ ቤት ትምህርቲ ኪንግ",
+    "name_ph": "ንኣብነት ማእከላይ ቤት ትምህርቲ ሪቨርቭዩ",
     "new": "ሓድሽ ፕሮፋይል",
     "passes": "መዐቀኒ ፍልልይ WCAG AA የማልእ",
     "preview": "ቅድመ-ርእይቶ",

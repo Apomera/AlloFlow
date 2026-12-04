@@ -152,19 +152,19 @@
     "resourceId": "vl-sort",
     "path": "data.items.4.content",
     "from": "How much paint covers one wall",
-    "to": "The area of one wall to be painted"
+    "to": "How much paint covers one flat bedroom wall"
   },
   {
     "resourceId": "vl-sort",
     "path": "data.items.5.content",
     "from": "How much glass covers the window pane",
-    "to": "The area of glass needed for one window pane"
+    "to": "How much glass covers one rectangular window pane"
   },
   {
     "resourceId": "vl-sort",
     "path": "data.items.7.content",
     "from": "How much ribbon goes around the box",
-    "to": "The length of one ribbon loop around the four sides of a box, without a bow"
+    "to": "How much ribbon goes around the four sides of a box, without a bow"
   },
   {
     "resourceId": "vl-math",

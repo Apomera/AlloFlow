@@ -10715,7 +10715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       mainStatus: 'year-round', iconicStatus: 'Maine state bird (since 1927)',
       habitat: 'Forests, woodland edges, backyards, almost anywhere with trees',
       bestSeason: 'Year-round; winter feeders are the easiest reliable views',
-      seeWhere: 'Anywhere with trees. Backyard feeders work all winter. King Middle\'s playground edge has them.',
+      seeWhere: 'Anywhere with trees. Backyard feeders work all winter, and school playground edges and parks often have them.',
       funFact: 'Stores seeds in thousands of separate spots and remembers them for weeks. Brain neurons regenerate seasonally to hold the spatial maps.',
       citizen: 'One of the most-reported species on Maine eBird; reliable Project FeederWatch participant.'
     },

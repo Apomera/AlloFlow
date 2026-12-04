@@ -5220,16 +5220,15 @@ var EXPEDITION_CONNECTIONS = [
   ];
 
   // ─── Three-HOWL preset: Respect, Responsibility, Perseverance ─────────────
-  // The set King Middle School (Portland, ME) grades on a 1-4 scale each
-  // trimester, alongside academic standards. The "I" statements and the
-  // behaviors are quoted from the school's grading guide. `elBase` maps each
-  // habit onto the EL Education habit whose evidence bank, exemplars and
-  // reflection prompts it borrows, so the Library, Evidence and Prompt views
-  // stay populated when this set is active. Tool ids stay stable across sets.
+  // A common three-habit set schools use on a 1-4 scale each term alongside
+  // academic standards. `elBase` maps each habit onto the EL Education habit
+  // whose evidence bank, exemplars and reflection prompts it borrows, so the
+  // Library, Evidence and Prompt views stay populated when this set is active.
+  // Tool ids stay stable across sets.
   var RRP_HOWLS = [
     {
       id: 'respect', name: 'Respect', icon: '🤝', color: '#0ea5e9', elBase: 'crewMembership',
-      statement: 'I am a respectful member of the King community.',
+      statement: 'I am a respectful member of my school community.',
       tagline: 'Work cooperatively with others; steward community resources and materials',
       rubric: {
         1: 'Beginning: often works against the group or leaves shared things worse than I found them.',
@@ -5247,7 +5246,7 @@ var EXPEDITION_CONNECTIONS = [
       goalExamples: {
         weak: ['Be more respectful.', 'Be nicer to people.', 'Take care of stuff.'],
         strong: [
-          'In science lab groups, I will do one job I did not pick, without complaining, every week this trimester.',
+          'In science lab groups, I will do one job I did not pick, without complaining, every week this term.',
           'I will check the laptop cart before I leave Crew on Mon/Tue/Thu and plug in anything that is unplugged.',
           'When I break or lose something shared, I will name it to the owner the same day and offer a fix.'
         ]
@@ -5280,7 +5279,7 @@ var EXPEDITION_CONNECTIONS = [
       goalExamples: {
         weak: ['Be more organized.', 'Try harder.', 'Remember my stuff.'],
         strong: [
-          'Every assignment goes in my notes app the moment I hear it, and nowhere else, for the whole trimester.',
+          'Every assignment goes in my notes app the moment I hear it, and nowhere else, for the whole term.',
           'In the last two minutes of the day I will open tomorrow and pack the bag, and I will count the mornings I had everything.',
           'At the start of math I will name my zone in one word and make one reset move if I am not green.'
         ]
@@ -5333,7 +5332,7 @@ var EXPEDITION_CONNECTIONS = [
   // respect, responsibility and perseverance needs. Ratings are 1-4 in both.
   var HOWL_PRESETS = {
     el4: { label: 'EL Education default (4 HOWLs)', howls: DEFAULT_HOWLS },
-    rrp3: { label: 'Respect, Responsibility, Perseverance (3 HOWLs, King Middle School)', howls: RRP_HOWLS }
+    rrp3: { label: 'Respect, Responsibility, Perseverance (3 HOWLs)', howls: RRP_HOWLS }
   };
   // Content banks (evidence, exemplars, reflection prompts) are keyed by the EL
   // ids; a preset habit borrows its elBase bank so those views stay populated.

@@ -2419,7 +2419,7 @@
           "label": "Temukan bantuan lokalmu (AS)"
         },
         "maine": {
-          "desc": "Disebutkan secara khusus karena King Middle dan Portland Public Schools adalah konteks uji coba alat ini. Jika kamu berada di tempat lain, gunakan direktori pencarian di atas untuk menemukan layanan serupa di daerahmu.",
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents.",
           "label": "Mitra Maine (lembaga lokal)"
         },
         "national": {
@@ -6219,7 +6219,8 @@
     "teacher_return_full": "Buat dan sesuaikan pelajaran di ruang kerja lengkap Anda.",
     "library_link": "Pelajaran siap pakai",
     "more_ways_label": "Cara lain untuk memulai",
-    "packets_link": "Berkas latihan cepat (tanpa akun)"
+    "packets_link": "Berkas latihan cepat (tanpa akun)",
+    "packets_link_offline": "Berkas latihan cepat (berfungsi luring)"
   },
   "guided": {
     "indicator_title": "Guided mode",

@@ -141,7 +141,8 @@
     "teacher_return_full": "တ့ထီၣ်ဒီးဘှီဘၣ်တၢ်မၤလိတဖၣ်လၢနတၢ်မၤလီၢ်လၢပှဲၤပူၤ.",
     "library_link": "တၢ်မၤလိလၢအိၣ်ကတဲာ်ကတီၤလံ",
     "more_ways_label": "ကျဲအဂၤလၢကစးထီၣ်",
-    "packets_link": "ဖဲလ်မၤလိချ့ (တလိၣ်အကီၣ်ဘၣ်)"
+    "packets_link": "ဖဲလ်မၤလိချ့ (တလိၣ်အကီၣ်ဘၣ်)",
+    "packets_link_offline": "ဖဲလ်မၤလိချ့ (မၤတၢ်လၢ offline)"
   },
   "guided": {
     "indicator_title": "Guided Mode",
@@ -20736,7 +20737,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

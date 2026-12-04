@@ -3987,7 +3987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // help can roll even if the call drops. Source: AHA / NENA dispatcher guidance.
   var DISPATCHER_SCRIPT = [
     { step: 1, label: 'Where',
-      example: '"I’m at King Middle School, 92 Deering Avenue, Portland. We’re in the cafeteria on the first floor."',
+      example: '"I’m at Oakridge Middle School, 120 Maple Street. We’re in the cafeteria on the first floor."',
       tip: 'Give address first. If you don’t know it: nearest cross streets, building name, what you can see (school, gas station, mile marker on a road).' },
     { step: 2, label: 'What',
       example: '"A student collapsed. He’s not breathing. He’s about 14, wearing a red hoodie."',
@@ -4007,7 +4007,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // + unsafe-to-speak accommodation that few teens know about).
   var TEXT_911_SCRIPT = [
     { step: 1, label: 'First text: location',
-      example: 'King Middle School cafeteria, 92 Deering Ave Portland',
+      example: 'Oakridge Middle School cafeteria, 120 Maple Street',
       tip: 'Location FIRST. Texts can be slow or out-of-order — make sure the most important info goes first.' },
     { step: 2, label: 'Second text: what + who',
       example: 'Student collapsed not breathing 14yo red hoodie',

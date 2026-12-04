@@ -573,7 +573,7 @@
         },
         "maine": {
           "label": "Partnerzy w Maine (konkretne lokalne instytucje)",
-          "desc": "Wymienione z nazwy, bo King Middle i Portland Public Schools to miejsca pilotażu tego narzędzia. Jeśli jesteś gdzie indziej, skorzystaj z katalogów powyżej, żeby znaleźć odpowiedniki u siebie."
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "Pomoc w szkole",
@@ -6218,7 +6218,8 @@
     "teacher_return_full": "Twórz i dostosowuj lekcje w pełnym obszarze roboczym.",
     "library_link": "Gotowe lekcje",
     "more_ways_label": "Więcej sposobów na start",
-    "packets_link": "Szybkie pliki ćwiczeń (bez konta)"
+    "packets_link": "Szybkie pliki ćwiczeń (bez konta)",
+    "packets_link_offline": "Szybkie pliki ćwiczeń (działa offline)"
   },
   "guided": {
     "indicator_title": "Tryb prowadzony",

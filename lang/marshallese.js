@@ -141,7 +141,8 @@
     "teacher_return_full": "Kōṃṃan im ukōt katak ko ilo jikin jerbal eo am eḷap.",
     "library_link": "Kūlaaj ko epojak",
     "more_ways_label": "Bar wāween ko n̄an jino",
-    "packets_link": "Pail in kōmmālmel m̧ōkaj (ejjeļo̧k account)"
+    "packets_link": "Pail in kōmmālmel m̧ōkaj (ejjeļo̧k account)",
+    "packets_link_offline": "Pail in kōmmālmel m̧ōkaj (ej jerbal offline)"
   },
   "guided": {
     "indicator_title": "Guided Mode",
@@ -20811,7 +20812,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",

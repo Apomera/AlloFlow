@@ -599,8 +599,8 @@
             "type": "rhyme-rhythm",
             "mode": "scaffolded",
             "aiExample": "Keep all the matter, let ice rearrange; measure the mass through a change.",
-            "mapping": "The rhyme pairs the three changes with the one fact that never changes, so saying the changes out loud pulls the rule along with them.",
-            "scaffoldStarter": "____ it, ____ it, ____ it too — ____.",
+            "mapping": "The two-line rhyme pairs rearranging during a state change with measuring the same mass, so saying it out loud pulls the conservation rule along with the change.",
+            "scaffoldStarter": "Keep all the ____, let it ____; measure the ____ through every ____.",
             "scaffoldSteps": [
               "List two or three change words that fit a beat.",
               "End the line with what stays the same: the amount, the mass, the stuff.",

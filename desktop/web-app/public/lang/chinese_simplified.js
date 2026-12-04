@@ -647,7 +647,7 @@
         },
         "maine": {
           "label": "缅因州合作机构（具名的当地机构）",
-          "desc": "之所以列出具体名称，是因为 King Middle 和 Portland Public Schools 是这个工具的试点环境。如果你在其他地方，请用上面的目录查询找到你那里的对应机构。"
+          "desc": "Example regional directory showing named local agencies in Maine. If you are elsewhere, use the directory lookups above to find your local equivalents."
         },
         "school": {
           "label": "学校里的帮助",
@@ -7396,7 +7396,8 @@
     "workspace_eyebrow": "选择你的工作区",
     "library_link": "现成课程",
     "more_ways_label": "更多开始方式",
-    "packets_link": "快速练习包（免登录）"
+    "packets_link": "快速练习包（免登录）",
+    "packets_link_offline": "快速练习包（可离线使用）"
   },
   "welcome": {
     "load": "加载教案文件",
@@ -42003,7 +42004,7 @@
     "logo_too_big": "徽标文件超过 512 KB——请使用更小的图片",
     "logo_upload": "上传徽标",
     "name": "配置名称",
-    "name_ph": "例如：King 中学",
+    "name_ph": "例如：Riverview 中学",
     "new": "新建配置",
     "passes": "符合 WCAG AA 对比度标准",
     "preview": "预览",

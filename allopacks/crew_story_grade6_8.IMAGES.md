@@ -1,4 +1,4 @@
-# Crew Launch Week 12: The Story of Your Trimester - image shot list (text-free policy)
+# Crew Launch Week 12: The Story of Your Term - image shot list (text-free policy)
 
 Companion to `crew_story_grade6_8.allopack.json`. The pack ships text-only and renders fully without images. Illustrations, when generated, go into a separate `allopacks/illustrated/` edition with WebP assets under `allopacks/media/crew_story_grade6_8/`.
 

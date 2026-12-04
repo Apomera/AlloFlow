@@ -8636,7 +8636,8 @@
     "teacher_return_full": "ສ້າງ ແລະ ປັບບົດຮຽນໃນພື້ນທີ່ເຮັດວຽກເຕັມຮູບແບບຂອງທ່ານ.",
     "library_link": "ບົດຮຽນພ້ອມໃຊ້",
     "more_ways_label": "ວິທີເລີ່ມຕົ້ນເພີ່ມເຕີມ",
-    "packets_link": "ໄຟລ໌ຝຶກຫັດດ່ວນ (ບໍ່ຕ້ອງມີບັນຊີ)"
+    "packets_link": "ໄຟລ໌ຝຶກຫັດດ່ວນ (ບໍ່ຕ້ອງມີບັນຊີ)",
+    "packets_link_offline": "ໄຟລ໌ຝຶກຫັດດ່ວນ (ໃຊ້ງານແບບອອບລາຍ)"
   },
   "word_sounds": {
     "voice_pack_ai_make": "ສ້າງ {label} ດ້ວຍສຽງ AI",
@@ -25688,7 +25689,7 @@
     "logo_too_big": "Logo is over 512 KB — please use a smaller image",
     "logo_upload": "Upload logo",
     "name": "Profile name",
-    "name_ph": "e.g. King Middle School",
+    "name_ph": "e.g. Riverview Middle School",
     "new": "New profile",
     "passes": "Meets WCAG AA contrast",
     "preview": "Preview",
