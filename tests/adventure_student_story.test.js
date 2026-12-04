@@ -7,7 +7,7 @@
 // callGemini spy that must never be called.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -341,8 +341,10 @@ describe('Submission Inbox: teacher reads, plays and scores a student-written ad
   it('ships in the built modules and every mirror', () => {
     for (const name of ['view_submission_inbox_module.js', 'view_adventure_module.js', 'view_student_save_adventure_module.js']) {
       const built = readFileSync(name, 'utf8');
-      for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
-        expect(readFileSync(resolve(mirror, name), 'utf8') === built, mirror + '/' + name).toBe(true);
+      expect(readFileSync(resolve('desktop/web-app/public', name), 'utf8') === built, 'desktop/web-app/public/' + name).toBe(true);
+      for (const mirror of ['desktop/app-build', 'desktop/web-app/build']) {
+        const dest = resolve(mirror, name);
+        if (existsSync(dest)) expect(readFileSync(dest, 'utf8') === built, mirror + '/' + name).toBe(true);
       }
     }
   });

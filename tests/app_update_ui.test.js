@@ -20,7 +20,7 @@ beforeAll(() => {
   ({ createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client')));
   act = React.act;
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  const source = 'function Component({ addToast, _alloHostHandlers, _isCanvasEnv = false }) { const { useState, useRef } = React; const addToastRef = { current: addToast };\n' + updateHooks + '\nreturn <>' + banner + '</>; }';
+  const source = 'function Component({ addToast, _alloHostHandlers, _isCanvasEnv = false }) { const { useState, useRef } = React; const t = () => ""; const addToastRef = { current: addToast };\n' + updateHooks + '\nreturn <>' + banner + '</>; }';
   const compiled = transformSync(source, { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
   Component = new Function('React', compiled + '\nreturn Component;')(React);
 });
@@ -54,7 +54,7 @@ function mount(manager, { canvas = false, strict = false } = {}) {
   document.body.append(element);
   const root = createRoot(element);
   const addToast = vi.fn();
-  const deps = { addToastRef: { current: addToast } };
+  const deps = { addToastRef: { current: addToast }, t: () => '' };
   const applyAppUpdate = new Function('__d', handler + '\nreturn applyAppUpdate;')(deps);
   act(() => root.render(React.createElement(strict ? React.StrictMode : React.Fragment, null,
     React.createElement(Component, { addToast, _isCanvasEnv: canvas, _alloHostHandlers: () => { throw new Error('A cached host-handler module must not be used for updates'); } }))));
