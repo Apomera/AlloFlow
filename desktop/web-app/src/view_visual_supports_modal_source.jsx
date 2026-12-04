@@ -183,11 +183,11 @@ function readVisualSupportSnapshot() {
       : null;
     let profiles = [];
     try {
-      const parsedProfiles = JSON.parse(localStorage.getItem('alloStudentProfiles') || '[]');
+      const parsedProfiles = JSON.parse(localStorage.getItem('alloStudentProfiles') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       profiles = Array.isArray(parsedProfiles) ? parsedProfiles : [];
     } catch (e) {}
     let savedProfileId = null;
-    try { savedProfileId = JSON.parse(localStorage.getItem('alloActiveProfileId') || 'null'); } catch (e) {}
+    try { savedProfileId = JSON.parse(localStorage.getItem('alloActiveProfileId') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
     const profileId = explicitProfileId
       || ((savedProfileId && profiles.some((profile) => profile && profile.id === savedProfileId))
         ? savedProfileId
@@ -195,7 +195,7 @@ function readVisualSupportSnapshot() {
     const readCollection = function (base) {
       try {
         const scoped = localStorage.getItem(base + '__' + profileId);
-        const parsed = JSON.parse((scoped != null ? scoped : localStorage.getItem(base)) || '[]');
+        const parsed = JSON.parse((scoped != null ? scoped : localStorage.getItem(base)) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) { return []; }
     };
@@ -249,7 +249,7 @@ function persistVisualScheduleProgress(profileId, scheduleId, nextNowId, nextCom
     const scopedKey = 'alloSchedules__' + (profileId || 'default');
     const scopedRaw = storage.getItem(scopedKey);
     const fallbackRaw = scopedRaw != null ? scopedRaw : storage.getItem('alloSchedules');
-    const parsed = JSON.parse(fallbackRaw || '[]');
+    const parsed = JSON.parse(fallbackRaw || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!Array.isArray(parsed)) return false;
     let changed = false;
     const updated = parsed.map(function (sched) {

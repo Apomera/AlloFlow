@@ -2057,5 +2057,9 @@
   "sym_navigation_keyboard": "Pan mode: drag to move the paper. Arrow keys pan; Shift moves farther. Home and End reach the viewport edges. Enter and Space do not draw. Escape ends an active pan. Ctrl or Command+Z undoes artwork; Shift+Ctrl or Command+Z redoes.",
   "watercolor_precision_keyboard": "Paint mode: Arrow keys move the brush; Alt makes fine moves and Shift moves farther. Home and End reach opposite paper corners. The view follows the brush. Enter or Space places one dab. Escape ends an active stroke. P pauses or resumes drying. Ctrl or Command+Z undoes; Shift+Ctrl or Command+Z redoes.",
   "watercolor_pan_keyboard": "Pan mode: drag to move the paper. Arrow keys pan; Shift moves farther. Home and End reach the viewport edges. Enter and Space do not paint. Escape ends an active pan. P pauses or resumes drying. Ctrl or Command+Z undoes artwork; Shift+Ctrl or Command+Z redoes.",
-  "watercolor_cursor_position": "Keyboard brush at column {column}, row {row}."
+  "watercolor_cursor_position": "Keyboard brush at column {column}, row {row}.",
+  "toast_safety_blocked_sculpt": "Please reach out to a trusted adult or counselor for support. AI sculpting paused for safety.",
+  "toast_safety_blocked": "Please reach out to a trusted adult or counselor for support. AI generation paused for safety.",
+  "toast_depth_map_svg_unsupported": "SVG images are not supported for depth maps. Choose PNG, JPEG, or WebP.",
+  "toast_safety_blocked_motion": "Please reach out to a trusted adult or counselor for support. AI motion paused for safety."
 }

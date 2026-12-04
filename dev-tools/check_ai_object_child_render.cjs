@@ -155,8 +155,9 @@ function scanFile(rel) {
     // A `.map(` and the `<li>` it returns are routinely on DIFFERENT lines, so a
     // per-line view misses the very site that crashed the audit. Judge each line
     // together with the one above it (where the map and its array live).
+    const prev2 = i > 1 ? lines[i - 2] : '';
     const prev = i > 0 ? lines[i - 1] : '';
-    const line2 = prev + '\n' + line;
+    const line2 = prev2 + '\n' + prev + '\n' + line;
     // NOTE: there is deliberately no line-level "is this guarded" flag any more.
     // Both detectors below scope the question to the actual render site; see the
     // comments on each. A line-level flag is what made this gate blind on
@@ -220,13 +221,20 @@ function scanFile(rel) {
     const childRe = /<(li|span|p|code|strong|em)\b[^>]*>\{\s*([A-Za-z_]\w*)\s*\}<\/\1>/g;
     while ((m = childRe.exec(line))) {
       const ident = m[2];
-      // Look for the enclosing `.map(` on this line, then on the line above.
+      // Look for the enclosing `.map(` on this line, then up to two lines above.
       const beforeOnLine = line.slice(0, m.index);
-      const before = beforeOnLine.includes('.map(') ? beforeOnLine : prev + '\n' + beforeOnLine;
+      const before = beforeOnLine.includes('.map(')
+        ? beforeOnLine
+        : (prev.includes('.map(') ? prev + '\n' + beforeOnLine : prev2 + '\n' + prev + '\n' + beforeOnLine);
       const mapAt = before.lastIndexOf('.map(');
       if (mapAt < 0) continue;
+      // Only treat the `.map(` as enclosing this bare `{ident}` if its callback actually binds `ident`
+      // (avoids false positives from an unrelated closed `.map(...).join(...)` two lines above).
+      const mapHead = before.slice(mapAt, mapAt + 60);
+      const bindsIdent = new RegExp('^\\.map\\(\\s*(?:function\\s*\\(\\s*|\\(\\s*)?' + ident + '\\b').test(mapHead);
+      if (!bindsIdent) continue;
       const arrayExpr = before.slice(Math.max(0, mapAt - 80), mapAt);
-      const aiRooted = AI_ROOTS.some((r) => arrayExpr.includes(r + '.')) || /\b(questions|impacts|fixes|items|gaps|additions|corrections|recommendations)\b/.test(arrayExpr);
+      const aiRooted = AI_ROOTS.some((r) => arrayExpr.includes(r + '.')) || /\b(questions|impacts|fixes|items|gaps|additions|corrections|recommendations|syllables)\b/.test(arrayExpr);
       if (!aiRooted) continue;
       // Same trap as the scalar path: `guardedLine` asked whether ANY coercion
       // appears on the line, and one long JSX line holds many render sites. Line
