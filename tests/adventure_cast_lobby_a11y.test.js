@@ -133,7 +133,7 @@ describe('adventure cast lobby modal accessibility', () => {
     expect(source).toContain('role="status" aria-live="polite">');
     expect(source).toContain('Creating portrait…');
     expect(source).toContain('Waiting its turn…');
-    expect(source).toContain('aria-label="Cast portraits ready"');
+    expect(source).toMatch(/aria-label=(?:"Cast portraits ready"|\{[^}]*"Cast portraits ready"[^}]*\})/);
     expect(source).toContain('rounded-full" aria-hidden="true"');
   });
 
@@ -153,7 +153,7 @@ describe('adventure cast lobby modal accessibility', () => {
     expect(source).toContain('border-2 border-dashed border-violet-600');
     expect(source).toContain('min-h-11 px-6 py-2.5 bg-violet-700 text-white');
     expect(source.match(/<span aria-hidden="true">/g).length).toBeGreaterThanOrEqual(2);
-    expect(source).toContain('group-hover:scale-110 transition-transform" aria-hidden="true"');
+    expect(source).toMatch(/group-hover:scale-110 transition-transform(?:\s+motion-reduce:[^\s"]+)*" aria-hidden="true"/);
   });
 
   it('keeps Cast Lobby source and deploy modules synchronized', () => {

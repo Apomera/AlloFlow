@@ -434,7 +434,7 @@ describe('kind-aware ladder prompts and export (2026-08-16 follow-up)', () => {
   ])('%s routes discussion/jigsaw items through describeActivityItem', (relPath) => {
     const src = read(relPath);
     expect(src).toMatch(/describeActivityItem/);
-    expect(src).toMatch(/kind === ["']discussion["']/);
+    expect(src).toMatch(/kind\s*===\s*["']discussion["']/);
   });
 });
 
