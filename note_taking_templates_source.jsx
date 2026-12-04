@@ -40,13 +40,51 @@ function _ensureNoteTakingA11yCss() {
   const touchSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c)).join(',');
   const focusSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c + ':focus-visible')).join(',');
   const motionSel = scopes.flatMap((s) => [s, s + ' *', s + ' *::before', s + ' *::after']).join(',');
+  const scopeWhere = ':where(' + scopes.join(',') + ')';
+  const rtPref = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) ';
+  const darkPref = ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) ';
+  const hcPref = ':is(.theme-contrast,[data-reading-theme="highContrast"]) ';
   st.textContent =
     touchSel + '{touch-action:manipulation;}' +
     focusSel + '{outline:2px solid #4f46e5;outline-offset:2px;}' +
+    '@media screen {' +
+    /* Wave 27B: Note-Taking Templates & Notebook Overlay full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
+    rtPref + scopeWhere + ',' + rtPref + scopeWhere + ' :where(div,section,article,header,footer,aside,details,table,tr,th,td,p)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;background-image:none !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
+    rtPref + scopeWhere + ' :where(thead tr,th,[data-cornell-study-bar],[data-qanda-quiz-bar]){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
+    rtPref + scopeWhere + ' :where(h1,h2,h3,h4,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' +
+    rtPref + scopeWhere + ' :where(button,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
+    rtPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' +
+    rtPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled) :where(span,svg){color:#ffffff !important;}' +
+    darkPref + scopeWhere + '{color-scheme:dark;background-color:#1e293b !important;background-image:none !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
+    darkPref + scopeWhere + ' :where(div,section,article,header,footer,aside,details,table,tr,th,td,p)[class*="bg-"]{background-color:#1e293b !important;background-image:none !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
+    darkPref + scopeWhere + ' :where(thead tr,th,[class*="bg-slate-50"],[class*="bg-slate-100"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
+    darkPref + scopeWhere + ' :where(div,section,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-sky-50"],[class*="bg-violet-50"],[class*="bg-blue-50"]){background-color:#1e1b4b !important;background-image:none !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' +
+    darkPref + scopeWhere + ' :where(div,section,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-teal-50"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' +
+    darkPref + scopeWhere + ' :where(div,section,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' +
+    darkPref + scopeWhere + ' :where(div,section,p,span):is([class*="bg-rose-50"],[class*="bg-red-50"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' +
+    darkPref + scopeWhere + ' :where(h1,h2,h3,h4,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' +
+    darkPref + scopeWhere + ' :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' +
+    darkPref + scopeWhere + ' :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-violet-700,.text-sky-700){color:#c7d2fe !important;}' +
+    darkPref + scopeWhere + ' :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-teal-700,.text-green-700,.text-green-800){color:#86efac !important;}' +
+    darkPref + scopeWhere + ' :where(.text-amber-800,.text-amber-900,.text-yellow-900){color:#fde68a !important;}' +
+    darkPref + scopeWhere + ' :where(.text-rose-700,.text-rose-800,.text-red-700){color:#fecaca !important;}' +
+    darkPref + scopeWhere + ' :where(button,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' +
+    darkPref + scopeWhere + ' :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' +
+    darkPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' +
+    darkPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled) :where(span,svg){color:#ffffff !important;}' +
+    hcPref + scopeWhere + ',' + hcPref + scopeWhere + ' :where(div,section,article,header,footer,aside,details,table,tr,th,td,p)[class*="bg-"]{color-scheme:dark;background-color:#000000 !important;background-image:none !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' +
+    hcPref + scopeWhere + ' :where(h1,h2,h3,h4,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' +
+    hcPref + scopeWhere + ' :where(button,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' +
+    hcPref + scopeWhere + ' :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' +
+    hcPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' +
+    hcPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled) :where(span,svg){color:#000000 !important;}' +
+    hcPref + scopeWhere + ' button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' +
+    '}' +
     '@media (forced-colors: active){' + focusSel + '{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
+_ensureNoteTakingA11yCss();
 const _genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 function _useNoteBionic(lang) {
   const hookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
@@ -1019,7 +1057,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                 ) : null}
                 <button type="button"
                   onClick={() => handleRemoveRow(idx)}
-                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-500 text-xs px-1"
+                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
                   aria-label={_noteText(t, 'note_taking.remove_row_n', "Remove row {n}").replace('{n}', () => idx + 1)}
                   title={_noteText(t, 'note_taking.remove_row', "Remove row")}
                 >✕</button>
@@ -1162,7 +1200,7 @@ const LabReportView = React.memo((props) => { if (props && typeof props.t === 'f
                 className="flex-1 text-sm bg-white border border-slate-200 rounded px-2 py-1 focus:ring-2 focus:ring-amber-300"
                 aria-label={_noteText(t, 'note_taking.material_n', "Material {n}").replace('{n}', () => idx + 1)}
               />
-              <button type="button" onClick={() => removeMaterialAt(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-500 text-xs" aria-label={t("a11y.remove_material")}>✕</button>
+              <button type="button" onClick={() => removeMaterialAt(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs" aria-label={t("a11y.remove_material")}>✕</button>
             </li>
           ))}
         </ul>
@@ -1182,7 +1220,7 @@ const LabReportView = React.memo((props) => { if (props && typeof props.t === 'f
                 rows={1}
                 aria-label={_noteText(t, 'note_taking.procedure_step_n', "Procedure step {n}").replace('{n}', () => idx + 1)}
               />
-              <button type="button" onClick={() => removeProcedureStepAt(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-500 text-xs mt-2" aria-label={t("a11y.remove_step")}>✕</button>
+              <button type="button" onClick={() => removeProcedureStepAt(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-2" aria-label={t("a11y.remove_step")}>✕</button>
             </li>
           ))}
         </ol>
@@ -1444,7 +1482,7 @@ const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 
                 <button type="button"
                   onClick={() => removeRow(idx)}
                   style={{ minWidth: '44px', minHeight: '44px' }}
-                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-500 text-xs px-1"
+                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
                   aria-label={_noteText(t, 'note_taking.remove_row_n', "Remove row {n}").replace('{n}', () => idx + 1)}
                   title={_noteText(t, 'note_taking.remove_row', "Remove row")}
                 >✕</button>
@@ -1772,7 +1810,7 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
                       aria-label={_noteText(t, 'note_taking.answer_n', "Answer {n}").replace('{n}', () => idx + 1)}
                     />
                   </div>
-                  <button type="button" onClick={() => removePair(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-500 text-xs mt-2" aria-label={_noteText(t, 'note_taking.remove_pair_n', "Remove pair {n}").replace('{n}', () => idx + 1)} title={_noteText(t, 'note_taking.remove', "Remove")}>✕</button>
+                  <button type="button" onClick={() => removePair(idx)} className="opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs mt-2" aria-label={_noteText(t, 'note_taking.remove_pair_n', "Remove pair {n}").replace('{n}', () => idx + 1)} title={_noteText(t, 'note_taking.remove', "Remove")}>✕</button>
                 </div>
               </div>
             );
@@ -2009,9 +2047,9 @@ function _notebookPrintDocument(entries, t) {
   const lang = (typeof document !== 'undefined' && String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')) || 'en';
   const dir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '';
   return '<!doctype html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title>'
-    + '<style>body{font:14px/1.5 system-ui,sans-serif;color:#111;margin:24px}h1{font-size:22px}h2{font-size:18px;margin:4px 0 8px}h3{font-size:14px;margin:12px 0 4px}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#444}.meta{color:#444}.txt{white-space:pre-wrap;margin:0}.empty{color:#666;margin:0}.guide{color:#444;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;vertical-align:top;text-align:start;white-space:pre-wrap}.entry{border-top:2px solid #333;padding-top:12px;margin-top:20px;break-inside:auto}.entry+.entry{break-before:page}</style>'
-    + '</head><body><h1>' + title + '</h1>' + entries.map((e) => _notebookEntryPrintHtml(e, t)).join('')
-    + '</body></html>';
+    + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.5 system-ui,sans-serif;color:#111;background:#fff;margin:24px}h1{font-size:22px}h2{font-size:18px;margin:4px 0 8px}h3{font-size:14px;margin:12px 0 4px}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#334155}.meta{color:#334155}.txt{white-space:pre-wrap;margin:0}.empty{color:#475569;margin:0}.guide{color:#334155;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%}th,td{border:1px solid #64748b;padding:6px;vertical-align:top;text-align:start;white-space:pre-wrap}.entry{border-top:2px solid #333;padding-top:12px;margin-top:20px;break-inside:auto}.entry+.entry{break-before:page}</style>'
+    + '</head><body><main><h1>' + title + '</h1>' + entries.map((e) => _notebookEntryPrintHtml(e, t)).join('')
+    + '</main></body></html>';
 }
 
 // Offline-safe, CSP-hardened standalone HTML study packet (zero inline scripts,
@@ -2046,18 +2084,33 @@ function _notebookStudyPacketHtml(entries, opts) {
     return baseHtml.replace(/<\/section>$/, fbHtml + commentsHtml + '</section>');
   };
 
+  const readingTheme = String(o.readingTheme || 'default');
+  const palettes = {
+    warm:         { bg: '#fff1e6', fg: '#432714', cardBg: '#fffaf5', thBg: '#f6dcc9', border: '#a85b2f', accent: '#9a3412', title: '#432714', h3: '#5c3318', muted: '#5c3318', coachBg: '#eef7ec', coachBorder: '#15803d', coachFg: '#123f21', ground: '#14532d', noteBg: '#fef3c7', noteBorder: '#b45309', noteFg: '#451a03', scheme: 'light' },
+    sepia:        { bg: '#f3eadb', fg: '#2a1f13', cardBg: '#fbf6ec', thBg: '#ede0ca', border: '#8c6d46', accent: '#92400e', title: '#2a1f13', h3: '#4a351e', muted: '#574229', coachBg: '#eef7ec', coachBorder: '#15803d', coachFg: '#123f21', ground: '#14532d', noteBg: '#fef3c7', noteBorder: '#b45309', noteFg: '#451a03', scheme: 'light' },
+    blue:         { bg: '#eef5fc', fg: '#16304b', cardBg: '#f8fbff', thBg: '#dcebfa', border: '#3b82f6', accent: '#1d4ed8', title: '#16304b', h3: '#1e3a8a', muted: '#2c4c6e', coachBg: '#ecfdf5', coachBorder: '#059669', coachFg: '#065f46', ground: '#0f766e', noteBg: '#fffbeb', noteBorder: '#d97706', noteFg: '#78350f', scheme: 'light' },
+    green:        { bg: '#eef7ec', fg: '#123f21', cardBg: '#f7fcf6', thBg: '#d9eed6', border: '#15803d', accent: '#15803d', title: '#123f21', h3: '#14532d', muted: '#215732', coachBg: '#e6f5e3', coachBorder: '#15803d', coachFg: '#123f21', ground: '#14532d', noteBg: '#fef3c7', noteBorder: '#b45309', noteFg: '#451a03', scheme: 'light' },
+    rose:         { bg: '#fdf0f4', fg: '#561530', cardBg: '#fff8fa', thBg: '#f9dce5', border: '#be185d', accent: '#be123c', title: '#561530', h3: '#752344', muted: '#752344', coachBg: '#ecfdf5', coachBorder: '#059669', coachFg: '#065f46', ground: '#0f766e', noteBg: '#fffbeb', noteBorder: '#d97706', noteFg: '#78350f', scheme: 'light' },
+    dyslexia:     { bg: '#faf6e8', fg: '#1c1917', cardBg: '#fffdf5', thBg: '#f2ead2', border: '#a16207', accent: '#92400e', title: '#1c1917', h3: '#44403c', muted: '#44403c', coachBg: '#ecfdf5', coachBorder: '#15803d', coachFg: '#065f46', ground: '#0f766e', noteBg: '#fef3c7', noteBorder: '#b45309', noteFg: '#451a03', scheme: 'light' },
+    dim:          { bg: '#b7bec6', fg: '#0b0e14', cardBg: '#c9cfd6', thBg: '#d7dbe0', border: '#475569', accent: '#1e3a8a', title: '#0b0e14', h3: '#1e293b', muted: '#1e293b', coachBg: '#c8dfcf', coachBorder: '#15803d', coachFg: '#0b2919', ground: '#0b2919', noteBg: '#e4d6b5', noteBorder: '#92400e', noteFg: '#3b2004', scheme: 'light' },
+    dark:         { bg: '#0f172a', fg: '#f1f5f9', cardBg: '#1e293b', thBg: '#0f172a', border: '#475569', accent: '#818cf8', title: '#e0e7ff', h3: '#cbd5e1', muted: '#cbd5e1', coachBg: '#064e3b', coachBorder: '#34d399', coachFg: '#d1fae5', ground: '#6ee7b7', noteBg: '#451a03', noteBorder: '#fbbf24', noteFg: '#fef3c7', scheme: 'dark' },
+    highContrast: { bg: '#000000', fg: '#ffff00', cardBg: '#000000', thBg: '#000000', border: '#ffff00', accent: '#ffff00', title: '#ffff00', h3: '#ffff00', muted: '#ffff00', coachBg: '#000000', coachBorder: '#00ff00', coachFg: '#00ff00', ground: '#00ff00', noteBg: '#000000', noteBorder: '#ffff00', noteFg: '#ffff00', scheme: 'dark' }
+  };
+  const pal = palettes[readingTheme] || { bg: '#ffffff', fg: '#0f172a', cardBg: '#ffffff', thBg: '#f1f5f9', border: '#cbd5e1', accent: '#4338ca', title: '#1e1b4b', h3: '#334155', muted: '#475569', coachBg: '#ecfdf5', coachBorder: '#a7f3d0', coachFg: '#065f46', ground: '#0f766e', noteBg: '#fffbeb', noteBorder: '#fde68a', noteFg: '#78350f', scheme: 'light' };
+  const bw = readingTheme === 'highContrast' ? '2px' : '1px';
+
   return '<!DOCTYPE html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8">'
     + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
     + '<meta name="referrer" content="no-referrer">'
     + '<title>' + title + '</title>'
-    + '<style>body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:#0f172a;max-width:840px;margin:0 auto;padding:24px;background:#ffffff}header{border-bottom:3px solid #4f46e5;padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:#1e1b4b}.sub{font-size:12px;color:#475569;margin:0}h2{font-size:17px;margin:4px 0 8px;color:#0f172a}h3{font-size:13px;margin:12px 0 4px;color:#334155}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#4f46e5;font-weight:700}.meta{color:#475569;font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:#64748b;margin:0}.guide{color:#475569;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:#f1f5f9}.entry{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.coach p{margin:3px 0}.ground{color:#0f766e;font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-left:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>'
+    + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:' + pal.fg + ';max-width:840px;margin:0 auto;padding:24px;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:' + pal.title + '}.sub{font-size:12px;color:' + pal.muted + ';margin:0}h2{font-size:17px;margin:4px 0 8px;color:' + pal.fg + '}h3{font-size:13px;margin:12px 0 4px;color:' + pal.h3 + '}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.accent + ';font-weight:700}.meta{color:' + pal.muted + ';font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:' + pal.muted + ';margin:0}.guide{color:' + pal.muted + ';font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid ' + pal.fg + ';padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:' + pal.thBg + ';color:' + pal.fg + '}.entry{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:' + pal.coachBg + ';border:' + bw + ' solid ' + pal.coachBorder + ';font-size:12px;color:' + pal.coachFg + '}.coach p{margin:3px 0}.ground{color:' + pal.ground + ';font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:' + pal.noteBg + ';border:' + bw + ' solid ' + pal.noteBorder + ';font-size:12px;color:' + pal.noteFg + '}.tnotes ul{margin:4px 0 0;padding-left:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff;color:#0f172a}header{border-bottom-color:#4338ca}h1{color:#1e1b4b}h2{color:#0f172a}h3{color:#334155}.kind{color:#4338ca}.entry{background:#fff;border:1px solid #cbd5e1}thead th{background:#f1f5f9;color:#0f172a}.coach{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}.tnotes{background:#fffbeb;border:1px solid #fde68a;color:#78350f}.sub,.meta,.empty,.guide,footer{color:#475569}}</style>'
     + '</head><body><header><h1>&#128211; ' + title + '</h1><p class="sub">'
     + (studentName ? '<strong>Student:</strong> ' + _ntEsc(studentName) + ' &bull; ' : '')
     + list.length + ' ' + (list.length === 1 ? 'entry' : 'entries')
     + (dateLabel ? ' &bull; ' + _ntEsc(dateLabel) : '')
-    + ' &bull; UDL 0% conventions penalty</p></header>'
+    + ' &bull; UDL 0% conventions penalty</p></header><main>'
     + (list.length ? list.map(renderEntryWithCoaching).join('') : '<p class="empty">No notebook entries included.</p>')
-    + '<footer>Generated by AlloFlow Notebook &bull; Offline-safe CSP Export</footer></body></html>';
+    + '</main><footer>Generated by AlloFlow Notebook &bull; Offline-safe CSP Export</footer></body></html>';
 }
 
 if (typeof window !== 'undefined') {
@@ -2393,7 +2446,8 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       return;
     }
     try {
-      const html = _notebookStudyPacketHtml(filtered, { title: _noteText(t, 'notebook.study_pack_title', 'My Study Notebook'), t });
+      const activeTheme = (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-reading-theme')) || (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : (typeof document !== 'undefined' && document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default'));
+      const html = _notebookStudyPacketHtml(filtered, { title: _noteText(t, 'notebook.study_pack_title', 'My Study Notebook'), t, readingTheme: activeTheme });
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2461,7 +2515,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
                 className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none ${isActive ? _accentClasses(f.accent, 'chip') : _accentClasses(f.accent, 'chipOff')}`}
                 aria-pressed={isActive}
               >
-                {f.label} <span className="opacity-75 ml-1">({count})</span>
+                {f.label} <span className="ml-1">({count})</span>
               </button>
             );
           })}

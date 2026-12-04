@@ -601,7 +601,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             var a = document.createElement('a');
             a.href = url;
             a.download = 'swim-lab-summary.txt';
-            a.rel = 'noopener';
+            a.rel = 'noopener noreferrer';
             if (document.body) document.body.appendChild(a);
             a.click();
             if (a.parentNode) a.parentNode.removeChild(a);
@@ -815,7 +815,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         return h('div', { role: 'note', 'aria-label': __alloT('stem.swimlab.educational_disclaimer', 'Educational disclaimer'),
           style: { marginTop: 18, padding: '10px 14px', borderRadius: 8, background: T.cardAlt, border: '1px dashed ' + T.border, color: T.dim, fontSize: 12, textAlign: 'center', lineHeight: 1.55 } },
           __alloT('stem.swimlab.educational_only_to_learn_to_swim_find', 'Educational only. To learn to swim, find a certified Water Safety Instructor at '),
-          h('a', { href: 'https://www.redcross.org/take-a-class/swimming', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.swimlab.red_cross', 'Red Cross')),
+          h('a', { href: 'https://www.redcross.org/take-a-class/swimming', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.swimlab.red_cross', 'Red Cross')),
           __alloT('stem.swimlab.or_your_local_ymca_real_emergencies', ' or your local YMCA. Real emergencies → '),
           h('strong', { style: { color: T.accentHi } }, '911'),
           '.'
@@ -841,11 +841,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               __alloT('stem.swimlab.a_way_to_learn_how_to_swim_watching_a_', ' a way to learn how to swim. Watching a screen cannot teach you to float, breathe, or move through water. Those skills only come from time in the water with a qualified instructor.')),
             h('p', { style: { margin: '0 0 12px', lineHeight: 1.55 } },
               __alloT('stem.swimlab.to_learn_to_swim_or_get_certified_find', 'To learn to swim or get certified, find a Water Safety Instructor (WSI) at the '),
-              h('a', { href: 'https://www.redcross.org/take-a-class/swimming', target: '_blank', rel: 'noopener', style: { color: T.accentHi, fontWeight: 700 } }, __alloT('stem.swimlab.american_red_cross', 'American Red Cross')),
+              h('a', { href: 'https://www.redcross.org/take-a-class/swimming', target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, fontWeight: 700 } }, __alloT('stem.swimlab.american_red_cross', 'American Red Cross')),
               __alloT('stem.swimlab.your_local', ', your local '),
-              h('a', { href: 'https://www.ymca.org/what-we-do/healthy-living/swimming-aquatics', target: '_blank', rel: 'noopener', style: { color: T.accentHi, fontWeight: 700 } }, 'YMCA'),
+              h('a', { href: 'https://www.ymca.org/what-we-do/healthy-living/swimming-aquatics', target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, fontWeight: 700 } }, 'YMCA'),
               __alloT('stem.swimlab.or_community_pool_the', ', or community pool. The '),
-              h('a', { href: 'https://www.usaswimming.org/foundation', target: '_blank', rel: 'noopener', style: { color: T.accentHi, fontWeight: 700 } }, __alloT('stem.swimlab.usa_swimming_foundation', 'USA Swimming Foundation')),
+              h('a', { href: 'https://www.usaswimming.org/foundation', target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, fontWeight: 700 } }, __alloT('stem.swimlab.usa_swimming_foundation', 'USA Swimming Foundation')),
               __alloT('stem.swimlab.offers_scholarships_for_families_who_c', ' offers scholarships for families who cannot afford lessons.')),
             h('div', { style: { background: '#7c2d12', border: '1px solid #c2410c', borderRadius: 8, padding: 12, margin: '14px 0', color: '#fed7aa' } },
               h('strong', null, __alloT('stem.swimlab.content_note', '⚠️ Content note: ')),
@@ -1417,7 +1417,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
           h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12, color: T.muted, lineHeight: 1.6 } },
             sources.map(function(src, i) {
               return h('li', { key: i },
-                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener', style: { color: T.link } }, src.label) : src.label,
+                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, src.label) : src.label,
                 src.note ? ' — ' + src.note : ''
               );
             })
@@ -3456,7 +3456,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 } },
                 g.items.map(function(it, ii) {
                   return h('li', { key: ii },
-                    h('a', { href: it.url, target: '_blank', rel: 'noopener', style: { color: T.link } }, it.label)
+                    h('a', { href: it.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, it.label)
                   );
                 })
               )

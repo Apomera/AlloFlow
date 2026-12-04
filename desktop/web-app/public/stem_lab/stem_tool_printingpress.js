@@ -1018,7 +1018,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 11, color: T.muted, lineHeight: 1.6 } },
             sources.map(function(src, i) {
               return h('li', { key: i },
-                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline', display: 'inline-block', minHeight: 24, lineHeight: '24px' } }, src.label) : src.label,
+                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline', display: 'inline-block', minHeight: 24, lineHeight: '24px' } }, src.label) : src.label,
                 src.note ? ' — ' + src.note : ''
               );
             })
@@ -1078,7 +1078,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Original disclaimer text
           h('div', null,
             __alloT('stem.printingpress.this_tool_models_the_press_historicall', 'This tool models the press historically and pedagogically. For hands-on letterpress, visit the '),
-            h('a', { href: 'https://www.printingmuseum.org/', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.printingpress.international_printing_museum', 'International Printing Museum')),
+            h('a', { href: 'https://www.printingmuseum.org/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.printingpress.international_printing_museum', 'International Printing Museum')),
             __alloT('stem.printingpress.or_a_local_letterpress_studio_letterpr', ' or a local letterpress studio. Letterpress is alive in 2026.')
           )
         );
@@ -8996,7 +8996,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { style: { fontSize: 12, color: '#5c4630', fontStyle: 'italic', marginBottom: 8 } }, ev.who),
                 h('p', { style: { margin: 0, fontSize: 13, color: T.ink, lineHeight: 1.6 } }, ev.why),
                 ev.url && h('div', { style: { marginTop: 8, fontSize: 11 } },
-                  h('a', { href: ev.url, target: '_blank', rel: 'noopener', style: { color: '#7c2d12', fontWeight: 600 } },
+                  h('a', { href: ev.url, target: '_blank', rel: 'noopener noreferrer', style: { color: '#7c2d12', fontWeight: 600 } },
                     __alloT('stem.printingpress.primary_source_digital_facsimile', '→ Primary source / digital facsimile')))
               );
             })(),
@@ -13432,7 +13432,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   return h('li', { key: ii, style: { display: 'flex', alignItems: 'flex-start', fontSize: 13, lineHeight: 1.55 } },
                     rIcon(it.kind || 'website'),
                     h('span', null,
-                      it.url ? h('a', { href: it.url, target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, it.label) : it.label
+                      it.url ? h('a', { href: it.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, it.label) : it.label
                     )
                   );
                 })

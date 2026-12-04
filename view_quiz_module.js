@@ -2989,7 +2989,7 @@ function AssessmentReviewDialog(p) {
       className: "block text-sm text-slate-800 break-words"
     }, item.label)), item.flagged && /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "text-amber-700 font-black"
+      className: "text-amber-800 font-black"
     }, "⚑")));
   })), visibleItems.length === 0 && /*#__PURE__*/React.createElement("p", {
     className: "rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600"
@@ -3740,7 +3740,7 @@ function SequenceSenseCard(p) {
     return /*#__PURE__*/React.createElement(React.Fragment, {
       key: st.id
     }, stIdx > 0 && /*#__PURE__*/React.createElement("span", {
-      className: "text-slate-400",
+      className: "text-slate-600",
       "aria-hidden": "true"
     }, "→"), /*#__PURE__*/React.createElement("span", {
       className: 'px-2 py-0.5 rounded-full font-semibold ' + (active ? 'bg-indigo-600 text-white' : done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600')
@@ -3779,7 +3779,7 @@ function SequenceSenseCard(p) {
       index: canonicalIdx,
       text: item
     }), showCorrectness && thisIsActuallyMisplaced && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs font-bold text-amber-700"
+      className: "text-xs font-bold text-amber-900"
     }, _quizGradedCopy("quiz.ui.misplaced", "↔ misplaced")), showCorrectness && isClicked && !thisIsActuallyMisplaced && /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-rose-700"
     }, "✗")) : /*#__PURE__*/React.createElement("div", {
@@ -3792,7 +3792,7 @@ function SequenceSenseCard(p) {
       index: canonicalIdx,
       text: item
     }), showCorrectness && thisIsActuallyMisplaced && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs font-bold text-amber-700"
+      className: "text-xs font-bold text-amber-900"
     }, _quizGradedCopy("quiz.ui.misplaced", "↔ misplaced")), showCorrectness && isClicked && !thisIsActuallyMisplaced && /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-rose-700"
     }, "✗")));
@@ -4359,7 +4359,7 @@ function RelationMismatchCard(p) {
     })), isClicked && !showCorrectness && /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-indigo-800 flex-shrink-0"
     }, _quizGradedCopy("quiz.ui.selected", "selected")), showCorrectness && thisIsActuallyWrong && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs font-bold text-amber-700 flex-shrink-0"
+      className: "text-xs font-bold text-amber-900 flex-shrink-0"
     }, _quizGradedCopy("quiz.ui.wrong", "wrong")), showCorrectness && isClicked && !thisIsActuallyWrong && /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-rose-700 flex-shrink-0"
     }, "✗")));
@@ -5830,19 +5830,19 @@ function LiveResultsDashboard(p) {
         title: _quizGradedCopy("quiz.ui.no_answer", "No answer")
       }, "—");
       if (cell.status === 'correct') return /*#__PURE__*/React.createElement("span", {
-        className: "text-emerald-600",
+        className: "text-emerald-700",
         title: cell.aiGraded ? _quizGradedCopy("quiz.ui.ai_graded_correct", "AI-graded correct") : _quizGradedCopy("quiz.ui.correct", "Correct")
       }, "✓");
       if (cell.status === 'incorrect') return /*#__PURE__*/React.createElement("span", {
-        className: "text-rose-600",
+        className: "text-rose-700",
         title: cell.aiGraded ? _quizGradedCopy("quiz.ui.ai_graded_incorrect", "AI-graded incorrect") : _quizGradedCopy("quiz.ui.incorrect", "Incorrect")
       }, "✗");
       if (cell.status === 'idk') return /*#__PURE__*/React.createElement("span", {
-        className: "text-sky-600",
+        className: "text-sky-700",
         title: t("tooltips.marked_unknown")
       }, "🤔");
       if (cell.status === 'partially-correct') return /*#__PURE__*/React.createElement("span", {
-        className: "text-amber-600",
+        className: "text-amber-800",
         title: t("tooltips.partially_correct")
       }, "◐");
       return /*#__PURE__*/React.createElement("span", {
@@ -10284,7 +10284,7 @@ function AssessmentDiagnosticFields(p) {
         key: canonicalIdx + '-' + pos,
         className: "flex items-center gap-2 rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
       }, /*#__PURE__*/React.createElement("span", {
-        className: "font-bold text-slate-500 w-4"
+        className: "font-bold text-slate-700 w-4"
       }, pos + 1, "."), /*#__PURE__*/React.createElement("span", {
         className: "flex-1 truncate"
       }, items[canonicalIdx] || _quizGradedCopy("quiz.ui.step", "Step") + " " + (canonicalIdx + 1)), canonicalIdx !== pos && /*#__PURE__*/React.createElement("span", {
@@ -13605,7 +13605,8 @@ function _ensureQuizViewA11yCss() {
   if (document.getElementById('allo-quiz-view-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-quiz-view-a11y-css';
-  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span)[class*="bg-white"],' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,details,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(thead tr,th){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] [class*="bg-indigo-900"][class*="bg-indigo-900"] :is(h1,h2,h3,h4,p,span,div){color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]{color-scheme:dark;color:#f1f5f9;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span)[class*="bg-white"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,aside,details,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-purple-50"],[class*="bg-purple-100"]){background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-teal-50"],[class*="bg-teal-100"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,p,span):is([class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-indigo-950,.text-sky-700,.text-blue-700,.text-blue-800){color:#c7d2fe !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800,.text-green-900,.text-teal-700,.text-teal-800){color:#86efac !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900,.text-orange-800,.text-orange-900){color:#fde68a !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900){color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-green-100"]):not(:disabled){background-color:#065f46 !important;border-color:#34d399 !important;color:#ecfdf5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([class*="bg-rose-700"],[class*="bg-red-100"]):not(:disabled){background-color:#991b1b !important;border-color:#fca5a5 !important;color:#fef2f2 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]{color-scheme:dark;color:#ffff00;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span):is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-indigo-800"],[class*="bg-indigo-900"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"],[role=dialog]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where([data-quiz-key-check="confirmed"],[class*="bg-green-100"],[class*="bg-emerald-100"]){border-color:#00ff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where([data-quiz-key-check="disputed"],[class*="bg-red-100"],[class*="bg-rose-100"]){border-color:#ff8080 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"] button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' + '}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
 function QuizView(props) {
@@ -15327,6 +15328,8 @@ function QuizViewContent(props) {
           } catch (_) {}
           if (!copied && typeof document !== 'undefined' && document.body) {
             var ta = document.createElement('textarea');
+            ta.setAttribute('aria-hidden', 'true');
+            ta.setAttribute('aria-label', 'Clipboard copy helper');
             ta.value = text;
             ta.setAttribute('readonly', '');
             ta.style.cssText = 'position:fixed;left:-9999px;top:0';
@@ -15786,7 +15789,7 @@ function QuizViewContent(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs uppercase font-bold tracking-wider text-amber-800 mb-1"
   }, _quizGradedCopy("quiz.ui.from_your_teacher_pause_and_read", "From your teacher · pause and read")), _pushedExplainer.conceptText && /*#__PURE__*/React.createElement("p", {
-    className: "text-xs italic text-amber-700 mb-1"
+    className: "text-xs italic text-amber-900 mb-1"
   }, '"' + _pushedExplainer.conceptText + '"'), /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-800 leading-relaxed"
   }, _quizRichBlock(_pushedExplainer.text)), /*#__PURE__*/React.createElement("div", {
@@ -18615,20 +18618,20 @@ function QuizViewContent(props) {
           btnClass = "bg-green-100 border-2 border-green-500 text-green-900 shadow-md transform scale-[1.02]";
           icon = /*#__PURE__*/React.createElement(CheckCircle2, {
             size: 24,
-            className: "text-green-600"
+            className: "text-green-700"
           });
         } else {
           btnClass = "bg-red-100 border-2 border-red-400 text-red-900 animate-shake motion-reduce:animate-none";
           icon = /*#__PURE__*/React.createElement(XCircle, {
             size: 24,
-            className: "text-red-500"
+            className: "text-red-700"
           });
         }
       } else if (showAnswer && isCorrectOption) {
         btnClass = "bg-green-50 border-2 border-green-400 text-green-800 ring-2 ring-green-200 ring-offset-2";
         icon = /*#__PURE__*/React.createElement(CheckCircle2, {
           size: 24,
-          className: "text-green-500"
+          className: "text-green-700"
         });
       } else if (showAnswer) {
         btnClass = "opacity-50 bg-slate-50 border-slate-100 text-slate-600 cursor-not-allowed";
@@ -18677,7 +18680,7 @@ function QuizViewContent(props) {
       "aria-expanded": !!showExplanation,
       "aria-label": showExplanation ? t('quiz.hide_explanation') : t('quiz.show_explanation'),
       onClick: () => togglePresentationExplanation(i),
-      className: `text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showExplanation ? 'bg-yellow-100 text-yellow-700' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'}`
+      className: `text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showExplanation ? 'bg-yellow-100 text-yellow-900' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'}`
     }, showExplanation ? /*#__PURE__*/React.createElement(ChevronUp, {
       size: 14
     }) : /*#__PURE__*/React.createElement(Info, {
@@ -18687,7 +18690,7 @@ function QuizViewContent(props) {
       "aria-label": showAnswer ? t('quiz.hide_answer') : t('quiz.reveal_answer'),
       onClick: () => togglePresentationAnswer(i),
       "aria-expanded": !!showAnswer,
-      className: `text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showAnswer ? 'bg-slate-200 text-slate-600' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'}`
+      className: `text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showAnswer ? 'bg-slate-200 text-slate-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`
     }, showAnswer ? /*#__PURE__*/React.createElement(Eye, {
       size: 14
     }) : /*#__PURE__*/React.createElement(MousePointerClick, {
@@ -18951,7 +18954,7 @@ function QuizViewContent(props) {
     title: _quizGradedCopy("quiz.ui.remove_option_2", "Remove option"),
     className: "shrink-0 inline-flex min-h-8 min-w-8 items-center justify-center rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold"
   }, "×")), showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && /*#__PURE__*/React.createElement("div", {
-    className: "absolute top-2 right-2 text-green-600"
+    className: "absolute top-2 right-2 text-green-700"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 14
   })), isEditingQuiz && !_quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && Array.isArray(q.distractorQuality) && function () {
@@ -19073,7 +19076,7 @@ function QuizViewContent(props) {
       className: isFactChecking[i] ? "animate-spin " + quizreducedMotionClass : ""
     })), /*#__PURE__*/React.createElement(Sparkles, {
       size: 14,
-      className: 'mt-0.5 shrink-0 ' + (disputed ? 'text-rose-700' : 'text-yellow-600')
+      className: 'mt-0.5 shrink-0 ' + (disputed ? 'text-rose-700' : 'text-amber-800')
     }), /*#__PURE__*/React.createElement("div", {
       className: "flex-grow"
     }, !confirmed && /*#__PURE__*/React.createElement("p", {
@@ -19499,7 +19502,211 @@ function _quizBuildPortfolioHtml(opts) {
     return '<div class="ref"><p><strong>' + (idx + 1) + '. ' + esc(r.prompt) + '</strong></p><div class="ans-body">' + (r.response ? esc(r.response) : '<em>(No reflection written.)</em>') + '</div></div>';
   }).join('') + '</section>' : '';
   var showScoreSummary = (includeAnswerKey || allowStudentFeedback) && audit.scorePct !== null;
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Quiz Portfolio: ' + esc(title) + '</title>' + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#134e4a}h2{font-size:15px;margin:0;color:#1e293b}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;white-space:nowrap}.badge.correct{background:#dcfce7;color:#166534;border-color:#86efac}.badge.incorrect{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.badge.recorded{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.ans{background:#f8fafc;border-left:3px solid #0d9488;padding:9px 12px;border-radius:6px;font-size:13px}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;color:#065f46}.key p{margin:2px 0}.ref{border-top:1px solid #e2e8f0;padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:#64748b;font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>' + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '') + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>' + '</div></header>' + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml + '<footer>Generated by AlloFlow Quiz &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  var readingTheme = String(cfg.readingTheme || 'default');
+  var themePalettes = {
+    warm: {
+      bg: '#fff1e6',
+      fg: '#432714',
+      cardBg: '#fffaf5',
+      subBg: '#f6dcc9',
+      border: '#a85b2f',
+      accent: '#9a3412',
+      title: '#432714',
+      muted: '#5c3318',
+      keyBg: '#eef7ec',
+      keyFg: '#14532d',
+      keyBorder: '#15803d',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#e0e7ff',
+      recFg: '#312e81',
+      scheme: 'light'
+    },
+    sepia: {
+      bg: '#f3eadb',
+      fg: '#2a1f13',
+      cardBg: '#fbf6ec',
+      subBg: '#ede0ca',
+      border: '#8c6d46',
+      accent: '#92400e',
+      title: '#2a1f13',
+      muted: '#574229',
+      keyBg: '#eef7ec',
+      keyFg: '#14532d',
+      keyBorder: '#15803d',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#e0e7ff',
+      recFg: '#312e81',
+      scheme: 'light'
+    },
+    blue: {
+      bg: '#eef5fc',
+      fg: '#16304b',
+      cardBg: '#f8fbff',
+      subBg: '#dcebfa',
+      border: '#3b82f6',
+      accent: '#1d4ed8',
+      title: '#16304b',
+      muted: '#2c4c6e',
+      keyBg: '#ecfdf5',
+      keyFg: '#065f46',
+      keyBorder: '#10b981',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#dbeafe',
+      recFg: '#1e3a8a',
+      scheme: 'light'
+    },
+    green: {
+      bg: '#eef7ec',
+      fg: '#123f21',
+      cardBg: '#f7fcf6',
+      subBg: '#d9eed6',
+      border: '#15803d',
+      accent: '#15803d',
+      title: '#123f21',
+      muted: '#215732',
+      keyBg: '#e6f5e3',
+      keyFg: '#123f21',
+      keyBorder: '#15803d',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#e0e7ff',
+      recFg: '#312e81',
+      scheme: 'light'
+    },
+    rose: {
+      bg: '#fdf0f4',
+      fg: '#561530',
+      cardBg: '#fff8fa',
+      subBg: '#f9dce5',
+      border: '#be185d',
+      accent: '#be123c',
+      title: '#561530',
+      muted: '#752344',
+      keyBg: '#ecfdf5',
+      keyFg: '#065f46',
+      keyBorder: '#10b981',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#e0e7ff',
+      recFg: '#312e81',
+      scheme: 'light'
+    },
+    dyslexia: {
+      bg: '#faf6e8',
+      fg: '#1c1917',
+      cardBg: '#fffdf5',
+      subBg: '#f2ead2',
+      border: '#a16207',
+      accent: '#92400e',
+      title: '#1c1917',
+      muted: '#44403c',
+      keyBg: '#ecfdf5',
+      keyFg: '#065f46',
+      keyBorder: '#15803d',
+      okBg: '#dcfce7',
+      okFg: '#14532d',
+      errBg: '#fee2e2',
+      errFg: '#991b1b',
+      recBg: '#e0e7ff',
+      recFg: '#312e81',
+      scheme: 'light'
+    },
+    dim: {
+      bg: '#b7bec6',
+      fg: '#0b0e14',
+      cardBg: '#c9cfd6',
+      subBg: '#d7dbe0',
+      border: '#475569',
+      accent: '#1e3a8a',
+      title: '#0b0e14',
+      muted: '#1e293b',
+      keyBg: '#c8dfcf',
+      keyFg: '#0b2919',
+      keyBorder: '#15803d',
+      okBg: '#c8dfcf',
+      okFg: '#0b2919',
+      errBg: '#e8c4c4',
+      errFg: '#5c0c0c',
+      recBg: '#c6d1ec',
+      recFg: '#152558',
+      scheme: 'light'
+    },
+    dark: {
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      cardBg: '#1e293b',
+      subBg: '#0f172a',
+      border: '#475569',
+      accent: '#2dd4bf',
+      title: '#5eead4',
+      muted: '#cbd5e1',
+      keyBg: '#064e3b',
+      keyFg: '#d1fae5',
+      keyBorder: '#34d399',
+      okBg: '#064e3b',
+      okFg: '#d1fae5',
+      errBg: '#450a0a',
+      errFg: '#fecaca',
+      recBg: '#1e1b4b',
+      recFg: '#e0e7ff',
+      scheme: 'dark'
+    },
+    highContrast: {
+      bg: '#000000',
+      fg: '#ffff00',
+      cardBg: '#000000',
+      subBg: '#000000',
+      border: '#ffff00',
+      accent: '#ffff00',
+      title: '#ffff00',
+      muted: '#ffff00',
+      keyBg: '#000000',
+      keyFg: '#00ff00',
+      keyBorder: '#00ff00',
+      okBg: '#000000',
+      okFg: '#00ff00',
+      errBg: '#000000',
+      errFg: '#ff8080',
+      recBg: '#000000',
+      recFg: '#ffff00',
+      scheme: 'dark'
+    }
+  };
+  var pal = themePalettes[readingTheme] || {
+    bg: '#ffffff',
+    fg: '#0f172a',
+    cardBg: '#ffffff',
+    subBg: '#f8fafc',
+    border: '#cbd5e1',
+    accent: '#0f766e',
+    title: '#134e4a',
+    muted: '#475569',
+    keyBg: '#f0fdf4',
+    keyFg: '#065f46',
+    keyBorder: '#bbf7d0',
+    okBg: '#dcfce7',
+    okFg: '#166534',
+    errBg: '#fee2e2',
+    errFg: '#991b1b',
+    recBg: '#eef2ff',
+    recFg: '#3730a3',
+    scheme: 'light'
+  };
+  var bw = readingTheme === 'highContrast' ? '2px' : '1px';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Quiz Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0;color:' + pal.fg + '}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + pal.keyBg + ';border:2px solid ' + pal.keyBorder + ';color:' + pal.keyFg + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + pal.subBg + ';color:' + pal.fg + ';border:' + bw + ' solid ' + pal.border + ';white-space:nowrap}.badge.correct{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.keyBorder + '}.badge.incorrect{background:' + pal.errBg + ';color:' + pal.errFg + ';border-color:' + pal.errFg + '}.badge.recorded{background:' + pal.recBg + ';color:' + pal.recFg + ';border-color:' + pal.accent + '}.ans{background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';padding:9px 12px;border-radius:6px;font-size:13px;color:' + pal.fg + '}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:' + pal.keyBg + ';border:' + bw + ' solid ' + pal.keyBorder + ';font-size:12px;color:' + pal.keyFg + '}.key p{margin:2px 0}.ref{border-top:1px solid ' + pal.border + ';padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:' + pal.muted + ';font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff;color:#0f172a}header{border-bottom-color:#0f766e}h1{color:#134e4a}h2,.ans{color:#0f172a}.card{background:#fff;border:1px solid #cbd5e1}.ans{background:#f8fafc}.key{background:#f0fdf4;color:#065f46;border:1px solid #bbf7d0}.meta,.muted,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>' + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '') + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>' + '</div></header><main>' + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml + '</main><footer>Generated by AlloFlow Quiz &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 QuizView.helpers = Object.freeze({
   quizAuditResponses: _quizAuditResponses,

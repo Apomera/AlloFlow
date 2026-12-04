@@ -2324,6 +2324,7 @@
     "mapping_unscored_review": "Sound Mapping needs a teacher to check how the letters match these sounds. This item will not be scored.",
     "phoneme_language_audio_required": "This sound needs a checked recording for the lesson language. Ask your teacher to review the prepared audio.",
     "skip_unscored_continue": "Skip unscored item and continue",
+    "check_results": "Word Sounds Check Results",
     "choose_another_activity": "Choose another activity",
     "sentence_review_required": "A teacher needs to provide and review a sentence for this word. Choose another activity.",
     "story_review_required": "A teacher needs to provide and review a story for this word. Choose another activity.",

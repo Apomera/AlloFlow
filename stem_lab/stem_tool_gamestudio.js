@@ -3465,6 +3465,7 @@ window.StemLab = window.StemLab || {
                         if (addToast) addToast('\uD83D\uDCE5 Game imported!', 'success');
                       } catch(err) { if (addToast) addToast('\u274C Invalid file', 'error'); }
                     };
+                    reader.onerror = function() { if (addToast) addToast('\u274C Could not read file', 'error'); };
                     reader.readAsText(file);
                   };
                   inp.click();

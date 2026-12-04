@@ -22191,8 +22191,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var esc = function(v) {
       if (v === null || v === undefined) return '';
       var s = String(v);
+      if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s;
       // Escape double-quotes and wrap in quotes if value contains comma/quote/newline
-      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
       return s;
     };
     var headers = ['date', 'drill_id', 'drill_name', 'wpm', 'metric_value', 'metric_unit', 'accuracy_pct', 'duration_sec', 'paused_sec', 'errors', 'practice_mode', 'mistake_events_json', 'mistake_events_omitted', 'chars_typed', 'accommodations_used', 'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note', 'tag', 'is_new_best', 'is_baseline', 'mastery_advanced', 'new_mastery_level', 'reflection', 'error_chars', 'note', 'input_event_counts', 'input_grapheme_counts', 'measurement_exclusion_reasons'];

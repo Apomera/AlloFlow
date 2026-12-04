@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.web.app; frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AlloFlow Community Catalog</title>
 <meta name="description" content="Browse community-submitted lessons and STEM Lab tools for AlloFlow. All entries are open-license and free to download." />
@@ -44,6 +46,9 @@
   @media (max-width: 640px) {
     .filters { grid-template-columns: 1fr; }
   }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { .card, .filters, .chip, button, select, input { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -54,7 +59,7 @@
   <div class="links">
     <a href="/">AlloFlow main app</a>
     <a href="/contribute">Contribute a lesson</a>
-    <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
   </div>
 </header>
 
@@ -91,7 +96,7 @@
 </main>
 
 <footer>
-  AlloFlow is a free, open-source UDL platform. All catalog entries are user-submitted and open-licensed. To submit your own work, visit <a href="/contribute">/contribute</a>. Source: <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener">github.com/Apomera/AlloFlow</a>.
+  AlloFlow is a free, open-source UDL platform. All catalog entries are user-submitted and open-licensed. To submit your own work, visit <a href="/contribute">/contribute</a>. Source: <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">github.com/Apomera/AlloFlow</a>.
 </footer>
 
 <script type="module">

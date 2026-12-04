@@ -3987,7 +3987,8 @@
 
     function cell(v) {
       var t = String(v == null ? '' : v);
-      return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(t) && !(t.trim() !== '' && isFinite(Number(t)) && /^[+-]?\d+(?:\.\d+)?$/.test(t.trim()))) t = "'" + t;
+      return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
     }
 
     var lines = [header.join(',')];

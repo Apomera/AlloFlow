@@ -23380,7 +23380,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   h('strong', null, 'Programs: '), p.programs),
                 h('p', { style: { margin: '0 0 6px', fontSize: 12, color: T.muted, lineHeight: 1.55 } },
                   h('strong', { style: { color: T.accentHi } }, 'Strength: '), p.strength),
-                p.url && h('a', { href: p.url, target: '_blank', rel: 'noopener',
+                p.url && h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { fontSize: 12, color: T.link, textDecoration: 'underline' } }, '🔗 ' + p.url.replace(/^https?:\/\//, ''))
               );
             })
@@ -23666,7 +23666,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 h('strong', { style: { fontSize: 13, color: T.text, display: 'block', marginBottom: 2 } }, r.name),
                 h('div', { style: { fontSize: 13, color: T.accentHi, fontWeight: 600, marginBottom: 2 } },
                   r.url
-                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — opens in new tab' }, r.contact)
+                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — opens in new tab' }, r.contact)
                     : r.contact),
                 h('div', { style: { fontSize: 12, color: T.dim, lineHeight: 1.5 } }, r.desc)
               );
@@ -24525,7 +24525,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 return h('div', { key: i, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border } },
                   h('strong', { style: { fontSize: 13, color: T.accentHi, display: 'block', marginBottom: 2 } }, r.name),
                   h('p', { style: { margin: '0 0 4px', fontSize: 12, color: T.muted, lineHeight: 1.5 } }, r.desc),
-                  r.url && h('a', { href: r.url, target: '_blank', rel: 'noopener',
+                  r.url && h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer',
                     style: { fontSize: 12, color: T.link, textDecoration: 'underline' } }, '🔗 ' + r.url.replace(/^https?:\/\//, '')));
               })
             )

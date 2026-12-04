@@ -3790,7 +3790,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               var journal = journalEntries.filter(function(j) { return j.planet === p.name; }).length;
               rows.push([p.name, visited ? 'Visited' : 'Not visited', 'Samples: ' + samples + ', Journal: ' + journal]);
             });
-            var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+            var csv = rows.map(function(r) { return r.map(function(c) { var s = String(c == null ? '' : c); if (typeof c !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
             var blob = new Blob([csv], { type: 'text/csv' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');

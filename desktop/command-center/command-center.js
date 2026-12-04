@@ -1878,8 +1878,10 @@
 
   async function writeClipboard(text) {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (_) {}
     }
     const area = document.createElement('textarea');
     area.value = text;
@@ -1887,9 +1889,14 @@
     area.style.position = 'fixed';
     area.style.opacity = '0';
     document.body.appendChild(area);
-    area.select();
-    document.execCommand('copy');
-    area.remove();
+    let copied = false;
+    try {
+      area.select();
+      copied = typeof document.execCommand === 'function' && !!document.execCommand('copy');
+    } finally {
+      area.remove();
+    }
+    if (!copied) throw new Error('Clipboard access was denied.');
   }
 
   async function copyDiagnostics() {

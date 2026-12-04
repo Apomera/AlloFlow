@@ -107,6 +107,53 @@ describe('packets_l1_phonology.js: deterministic contrastive phonology core', ()
     expect(rep.split.transferResolvedOnRetry).toBe(1);
     expect(rep.directSubstitutionCount).toBe(2);
   });
+
+  it('sorts Spanish whole-word items by phonemes (not spelling), keeping cat/cup/fast out of Shared sounds', () => {
+    const items = [
+      // Typical Spanish-transfer whole words: /a/ ("cat"), /u/ ("cup"), /a/ + final cluster ("fast"), voiced /z/ spelled s ("dogs")
+      { activity: 'blending', word: 'cat', target: 'cat', responses: ['cot'], firstTry: false, correct: false },
+      { activity: 'decoding', word: 'cup', target: 'cup', responses: ['cop'], firstTry: false, correct: false },
+      { activity: 'spelling_bee', word: 'fast', target: 'fast', responses: ['fas'], firstTry: false, correct: false },
+      { activity: 'decoding', word: 'dogs', target: 'dogs', responses: ['doks'], firstTry: false, correct: false },
+      // Shared-sound whole words: "bike" (/b ie k/ must NOT trigger spelling regex for es-ee-i!), "pot" (/p o t/), "moon" (/m oo n/)
+      { activity: 'decoding', word: 'bike', target: 'bike', responses: ['bike'], firstTry: true, correct: true },
+      { activity: 'decoding', word: 'pot', target: 'pot', responses: ['pot'], firstTry: true, correct: true },
+      { activity: 'decoding', word: 'moon', target: 'moon', responses: ['moon'], firstTry: true, correct: true },
+      // Single-sound isolation on /k/ in "cat" still classifies by target phoneme /k/ (shared), not vowel /a/
+      { activity: 'isolation', word: 'cat', target: 'k', responses: ['k'], firstTry: true, correct: true },
+    ];
+    const rep = L1.analyzeItems('es', items, { lookupPhonemes: (w) => Phonemes.lookup(w) });
+    expect(rep.classificationMode).toBe('phonemes');
+    // Shared sounds = bike, pot, moon, isolation(cat->k) -> 4 of 4 (100%), zero Spanish-contrast leakage!
+    expect(rep.split.sharedTotal).toBe(4);
+    expect(rep.split.sharedFirstTry).toBe(4);
+    expect(rep.split.sharedPct).toBe(100);
+    // Spanish contrast sounds = cat, cup, fast, dogs -> 0 of 4
+    expect(rep.split.transferTotal).toBe(4);
+    expect(rep.split.transferMissed).toBe(4);
+    const patIds = rep.byPattern.map((p) => p.id);
+    expect(patIds).toEqual(expect.arrayContaining(['es-short-a', 'es-short-u', 'es-final-clusters', 'es-z-s']));
+    expect(patIds).not.toContain('es-ee-i');
+    // Direct substitutions recognized on cat->cot, cup->cop, fast->fas
+    expect(rep.directSubstitutionCount).toBe(3);
+
+    // Cluster & digraph precision: "sun" is NOT an initial s-cluster; "fish" is NOT a final cluster.
+    const edgeRep = L1.analyzeItems('es', [
+      { activity: 'decoding', word: 'sun', target: 'sun', responses: ['son'], firstTry: false, correct: false },
+      { activity: 'decoding', word: 'fish', target: 'fish', responses: ['feesh'], firstTry: false, correct: false },
+    ], { lookupPhonemes: (w) => Phonemes.lookup(w) });
+    const edgeIds = edgeRep.byPattern.map((p) => p.id);
+    expect(edgeIds).toContain('es-short-u');
+    expect(edgeIds).not.toContain('es-s-clusters');
+    expect(edgeIds).not.toContain('es-final-clusters');
+
+    // Followup.analyzeL1Transfer matches the same phoneme-based classification automatically.
+    const fRep = Followup.analyzeL1Transfer('es', [{ items }]);
+    expect(fRep.classificationMode).toBe('phonemes');
+    expect(fRep.split.sharedTotal).toBe(4);
+    expect(fRep.split.sharedPct).toBe(100);
+    expect(fRep.split.transferTotal).toBe(4);
+  });
 });
 
 describe('Add up results: optional Home language sound lens card', () => {
@@ -173,4 +220,16 @@ describe('Word Sounds Maker: Home language sound focus + minimal-pair loader', (
     expect(d.getElementById('f-own').value).toContain('ship, sheep');
     expect(d.getElementById('l1-sound-status').textContent).toMatch(/Loaded \d+ minimal pairs/);
   }, 60000);
+
+  it('keeps final-e pattern detection honest and avoids Benchmark Probe Results in Word Sounds', () => {
+    const fs = require('node:fs');
+    expect(Followup.detectWordSoundsPattern(['girl', 'house', 'make', 'came'])).toBe('');
+    expect(Followup.detectWordSoundsPattern(['come', 'have', 'give', 'love'])).toBe('');
+    expect(Followup.detectWordSoundsPattern(['make', 'cake', 'bike'])).toBe('final e');
+    const ws = fs.readFileSync('word_sounds_module.js', 'utf8');
+    expect(ws).toContain('ts("word_sounds.check_results") || "Word Sounds Check Results"');
+    expect(ws).not.toContain('t("common.benchmark_probe_results")');
+    const ui = JSON.parse(fs.readFileSync('ui_strings.js', 'utf8'));
+    expect(ui.word_sounds.check_results).toBe('Word Sounds Check Results');
+  });
 });

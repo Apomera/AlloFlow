@@ -800,6 +800,7 @@
           });
           if (state.learner) lines.push('Code name: ' + state.learner);
           if (built.name) lines.push('File: ' + built.name);
+          lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during Check mode.');
           lines.push('Home languages: ' + langTxt + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');
           return lines.join('\n');
@@ -1432,6 +1433,7 @@
       var pOpts = paperPrintOpts();
       var result = docxMod.buildMathWorksheetDocx({
         title: paper.title,
+        mode: 'probe',
         directions: currentPaperHow,
         timeLimitSeconds: paper.limit || 0,
         facts: docxFactsFromPaper(paper),
@@ -1647,6 +1649,7 @@
       var keyHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: true }));
       var docxRes = docxMod.buildMathWorksheetDocx({
         title: paper.title,
+        mode: 'probe',
         directions: currentPaperHow,
         timeLimitSeconds: paper.limit || 0,
         facts: docxFactsFromPaper(paper),

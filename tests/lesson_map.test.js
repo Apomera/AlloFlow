@@ -3056,4 +3056,172 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(host.querySelector('[data-lesson-map-bot-box-toggle="glossary"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('[data-lesson-map-bot-box-toggle="alignment-report"]')?.getAttribute('aria-pressed')).toBe('true');
   });
+
+  it('aligns Step 1 Write with AI Tone, custom Length (+ 5 main-workflow presets), and Research label with the main workflow, and supports custom word count in Step 3 Leveled Reading', async () => {
+    const setSourceLength = vi.fn();
+    const setSourceTone = vi.fn();
+    const setIncludeSourceCitations = vi.fn();
+    const handleGenerateSource = vi.fn(async () => {});
+    const setLeveledTextLength = vi.fn();
+
+    mount(Mod.LessonMapView, {
+      inputText: '',
+      sourceTopic: 'Masterpieces of Renaissance Art',
+      sourceTone: 'Informative',
+      setSourceTone,
+      sourceLength: '750',
+      setSourceLength,
+      includeSourceCitations: false,
+      setIncludeSourceCitations,
+      gradeLevel: '5th Grade',
+      leveledTextLength: 'Same as Source',
+      setLeveledTextLength,
+      aiTextAvailable: true,
+      handleGenerateSource,
+    });
+
+    // Enter Connected Lesson branch from 3-door chooser, then open Step 1 Write with AI
+    const lessonDoor = host.querySelector('[data-lesson-map-branch="lesson"]');
+    if (lessonDoor) act(() => lessonDoor.click());
+    act(() => host.querySelector('[data-lesson-map-source="write_ai"]').click());
+
+    // 1. Tone dropdown matches the main workflow's exact 6 options
+    const toneSel = host.querySelector('[data-lesson-map-source-tone]');
+    expect(toneSel).toBeTruthy();
+    const toneValues = Array.from(toneSel.options).map(o => o.value);
+    expect(toneValues).toEqual(['Informative', 'Narrative', 'Dialogue', 'Persuasive', 'Humorous', 'Step-by-Step']);
+
+    // 2. Numeric Length input accepts custom values (750) + renders all 5 main-workflow preset chips (200, 500, 800, 1200, 2000)
+    const lenInput = host.querySelector('[data-lesson-map-source-length-input]');
+    expect(lenInput).toBeTruthy();
+    expect(lenInput.type).toBe('number');
+    expect(lenInput.value).toBe('750');
+    const presets = Array.from(host.querySelectorAll('[data-lesson-map-source-length-preset]')).map(b => b.getAttribute('data-lesson-map-source-length-preset'));
+    expect(presets).toEqual(['200', '500', '800', '1200', '2000']);
+
+    // Clicking a preset chip calls setSourceLength
+    act(() => host.querySelector('[data-lesson-map-source-length-preset="1200"]').click());
+    expect(setSourceLength).toHaveBeenCalledWith('1200');
+
+    // Typing a custom value calls setSourceLength
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(lenInput, '625');
+      lenInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(setSourceLength).toHaveBeenCalledWith('625');
+
+    // 3. Research toggle matches main workflow terminology ("Research" + "Off" / "Web search")
+    const researchLabel = host.querySelector('[data-lesson-map-research-toggle]');
+    expect(researchLabel).toBeTruthy();
+    expect(researchLabel.textContent).toContain('Research');
+    expect(researchLabel.textContent).toContain('Off');
+    expect(researchLabel.textContent).not.toContain('Include citations');
+
+    // 4. Write passage submits the custom normalized length
+    await act(async () => { host.querySelector('[data-lesson-map-write-ai-go]').click(); });
+    expect(handleGenerateSource).toHaveBeenCalledWith(expect.objectContaining({
+      topic: 'Masterpieces of Renaissance Art',
+      tone: 'Informative',
+      length: '750',
+      includeCitations: false,
+    }), false);
+
+    // 5. Step 3 Leveled Reading drawer supports Custom word count
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapView, {
+      inputText: 'Renaissance artists invented linear perspective to create realistic depth in paintings.',
+      sourceTopic: 'Masterpieces',
+      gradeLevel: '5th Grade',
+      toolOptions: { leveledTextLength: 'Same as Source', setLeveledTextLength },
+      aiTextAvailable: true,
+    });
+    act(() => host.querySelector('[data-lesson-map-options-toggle="simplified"]').click());
+    const readLenSel = host.querySelector('[data-lesson-map-opt-input="simplified-length"]');
+    expect(Array.from(readLenSel.options).map(o => o.value)).toContain('__custom__');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(readLenSel, '__custom__');
+      readLenSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setLeveledTextLength).toHaveBeenCalledWith('300 words');
+
+    // When custom word count is active, custom numeric input + 5 preset chips appear
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapView, {
+      inputText: 'Renaissance artists invented linear perspective to create realistic depth in paintings.',
+      sourceTopic: 'Masterpieces',
+      gradeLevel: '5th Grade',
+      toolOptions: { leveledTextLength: '650 words', setLeveledTextLength },
+      aiTextAvailable: true,
+    });
+    act(() => host.querySelector('[data-lesson-map-options-toggle="simplified"]').click());
+    const customReadInput = host.querySelector('[data-lesson-map-opt-input="simplified-length-custom"]');
+    expect(customReadInput).toBeTruthy();
+    expect(customReadInput.value).toBe('650');
+    act(() => host.querySelector('[data-lesson-map-simplified-length-preset="800"]').click());
+    expect(setLeveledTextLength).toHaveBeenCalledWith('800 words');
+
+    // 6. AlloBot plan parser accepts custom sourceLength and sourceTone
+    const parsed = Mod.parseLessonMapIntent(JSON.stringify({
+      branch: 'lesson',
+      sourceMode: 'write_ai',
+      topic: 'Volcanoes',
+      sourceLength: '900',
+      sourceTone: 'Dialogue',
+      boxes: ['simplified'],
+      summary: 'Writing a 900-word Dialogue passage about Volcanoes.',
+    }));
+    expect(parsed.sourceLength).toBe('900');
+    expect(parsed.sourceTone).toBe('Dialogue');
+  });
+
+  it('surfaces direct Read original with supports in Step 1, Step 3 Reading card, Tool Finder, and AlloBot follow-ups', () => {
+    const onReadOriginal = vi.fn();
+    mount(Mod.LessonMapView, {
+      inputText: 'Renaissance masters studied anatomy and linear perspective to create lifelike paintings.',
+      sourceTopic: 'Masterpieces',
+      gradeLevel: '5th Grade',
+      aiTextAvailable: false, // works even without AI!
+      onReadOriginal,
+    });
+
+    // 1. Step 1 material-ready strip button
+    const step1Btn = host.querySelector('[data-lesson-map-read-original]');
+    expect(step1Btn).toBeTruthy();
+    expect(step1Btn.textContent).toContain('Read original with supports');
+    act(() => step1Btn.click());
+    expect(onReadOriginal).toHaveBeenCalledTimes(1);
+
+    // 2. Step 3 Leveled Reading card secondary action
+    const cardBtn = host.querySelector('[data-lesson-map-card-read-original]');
+    expect(cardBtn).toBeTruthy();
+    expect(cardBtn.textContent).toContain('Read original with supports');
+    act(() => cardBtn.click());
+    expect(onReadOriginal).toHaveBeenCalledTimes(2);
+
+    // 3. Tool Finder finds Read original with supports
+    const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(finder, 'read original');
+      finder.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const hit = host.querySelector('[data-lesson-map-finder-pick="act:read-original"]');
+    expect(hit).toBeTruthy();
+    act(() => hit.click());
+    expect(onReadOriginal).toHaveBeenCalledTimes(3);
+
+    // 4. AlloBot followUpAction recognizes read-original
+    const parsed = Mod.parseLessonMapIntent(JSON.stringify({
+      branch: 'lesson',
+      sourceMode: 'keep',
+      boxes: [],
+      followUpAction: 'read-original',
+      summary: 'Opening original passage with reading supports.',
+    }));
+    expect(parsed.followUpAction).toBe('read-original');
+  });
 });

@@ -2505,7 +2505,7 @@
 
     var vocGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (vocGlossXml) body.push(vocGlossXml);
-    var isVocProbe = m.mode === 'probe' || m.mode === 'check' || o.mode === 'probe' || o.mode === 'check';
+    var isVocProbe = isCheckModeDocx(m, o);
     var rawVocEx = !isVocProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
     var vocExamples = rawVocEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
@@ -4443,9 +4443,11 @@
     var choiceGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (choiceGlossXml) body.push(choiceGlossXml);
 
-    if (!isCheckModeDocx(m, o) && Array.isArray(m.workedExamples) && m.workedExamples.length) {
+    var rawChoiceEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+      ? (o.workedExamples || m.workedExamples) : [];
+    if (rawChoiceEx.length) {
       var exParas = [pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40 })];
-      m.workedExamples.slice(0, 3).forEach(function (ex) {
+      rawChoiceEx.slice(0, 3).forEach(function (ex) {
         if (!ex) return;
         var lbl = typeof ex === 'object' ? String(ex.label || '').trim() : '';
         var txt = typeof ex === 'object' ? String(ex.text || ex.workedExample || '').trim() : String(ex).trim();
@@ -6320,9 +6322,10 @@
 
     sections.forEach(function (sec, sIdx) {
       if (!sec || typeof sec !== 'object' || sec.hidden) return;
+      var heading = String(sec.heading || sec.title || sec.label || '').trim();
+      if (/^Worked Example Reference/i.test(heading) && (isCheckModeDocx(m, o) || genExamples.length > 0)) return;
       renderedAny = true;
       var sType = inferGeneralSectionType(sec);
-      var heading = String(sec.heading || sec.title || sec.label || '').trim();
       var secDir = String(sec.directions || '').trim();
       if (heading) {
         body.push(sectionHeadXml(heading, secDir, d, false));
@@ -6926,7 +6929,7 @@
       ], { before: 80, after: 100, keepNext: true }));
       var srGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
       if (srGlossXml) body.push(srGlossXml);
-      var srIsCheckDocx = o.mode === 'check' || o.mode === 'probe' || m.packetMode === 'check' || m.packetMode === 'probe';
+      var srIsCheckDocx = isCheckModeDocx(m, o);
       var rawSrEx = !srIsCheckDocx && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
       var srExamples = rawSrEx.map(function (ex) {
         if (typeof ex === 'string') return { label: 'Worked example', text: ex.replace(/\s+/g, ' ').trim() };
@@ -7184,8 +7187,9 @@
     var stages = (Array.isArray(m.stages) ? m.stages : []).filter(function (st) {
       return st && typeof st === 'object';
     });
+    var isCheckPlaylist = isCheckModeDocx(m, o);
     var homeLanguages = Array.isArray(m.homeLanguages) ? m.homeLanguages.filter(Boolean) : [];
-    var adaptiveScaffold = !!m.adaptiveScaffold;
+    var adaptiveScaffold = !isCheckPlaylist && !!m.adaptiveScaffold;
     var stationMode = !!m.stationMode;
 
     var body = [];
@@ -7197,7 +7201,9 @@
     if (homeLanguages.length) {
       introParts.push('Home-language directions available in file: ' + homeLanguages.join(', ') + '.');
     }
-    if (adaptiveScaffold) {
+    if (isCheckPlaylist) {
+      introParts.push('Check mode: hints, worked examples, and bilingual glossary are omitted.');
+    } else if (adaptiveScaffold) {
       introParts.push('Step-by-step hints and stretch challenges are turned on.');
     }
     if (stationMode) {
@@ -7775,7 +7781,7 @@
       });
     };
 
-    var isFrayerProbe = m.mode === 'probe' || m.mode === 'check' || o.mode === 'probe' || o.mode === 'check';
+    var isFrayerProbe = isCheckModeDocx(m, o);
     var rawFrEx = !isFrayerProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
     var frExamples = rawFrEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Frayer Model Example', text: ex.replace(/\s+/g, ' ').trim() };

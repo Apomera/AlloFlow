@@ -52,7 +52,7 @@ describe('Word Reading Check: never reported at a tier where every word was miss
             expect(s.estimatedTierInfo.tier, at).toBe(s.estimatedTier);
             expect(s.tierLow, at).toBeLessThanOrEqual(s.estimatedTier);
             expect(s.tierHigh, at).toBeGreaterThanOrEqual(s.estimatedTier);
-            expect(cat.tierLine(s).startsWith(`About Tier ${Math.max(1, k)}: `), at).toBe(true);
+            expect(cat.tierLine(s).startsWith(`About Step ${Math.max(1, k)}: `), at).toBe(true);
             if (k >= 1 && k <= 7) expect(s.teachNext && s.teachNext.tier, at).toBe(k + 1);
             if (k === 8) expect(s.teachNext, at).toBeNull();
           }
@@ -140,8 +140,8 @@ describe('Word Reading Check: never reported at a tier where every word was miss
       expect(s.estimatedTier).toBe(k);
       expect($('s-done').hidden).toBe(false);
       expect($('d-lead').textContent).toContain(cat.tierLine(s) + '.');
-      expect($('d-lead').textContent).toContain(`About Tier ${k}: `);
-      expect($('d-next').textContent).toContain(`Suggested next step: Tier ${k + 1} `);
+      expect($('d-lead').textContent).toContain(`About Step ${k}: `);
+      expect($('d-next').textContent).toContain(`Suggested next step: Step ${k + 1} `);
       $('b-json').click();
       const sc = JSON.parse(saved[0]).score;
       expect(sc.estimatedTier).toBe(k);

@@ -51,7 +51,7 @@
       code: 'es',
       name: 'Spanish',
       nativeName: 'Espa\u00f1ol',
-      summary: 'Spanish has a five-vowel system without English tense/lax pairs like /ee/ vs. /i/, and several English consonants (/v/, /z/, /sh/, /th/, /dh/) or word-initial s-clusters behave differently or do not contrast in Spanish.',
+      summary: 'Spanish has a five-vowel system without English lax vowels (/a/ as in "cat", /i/ vs. /ee/, /u/ as in "cup", lax /oo/ as in "book"), several English consonants (/v/, /z/, /sh/, /th/, /dh/) do not contrast in Spanish, and Spanish syllables restrict initial s-clusters and final consonant clusters.',
       sources: [
         'ASHA Phonemic Inventories: Spanish',
         'Helman (2004), The Reading Teacher, 57(5)',
@@ -67,9 +67,48 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i'], ['i', 'e']],
           note: 'Spanish has /i/ (like English "ee") without a separate lax short /i/ (as in "ship"), so these vowels frequently overlap.',
+        },
+        {
+          id: 'es-short-a',
+          label: 'Short /a/ (as in cat)',
+          examplePair: 'cat / cot',
+          makerSound: 'a',
+          makerPosition: 'middle',
+          contrastPair: ['a', 'o'],
+          sounds: ['a'],
+          targetTokens: ['a'],
+          wordRegex: /^[bcdfghjklmnpqrstvwxz]*a(?![rwuiy]|ll?\b)[bcdfghjklmnpqrstvwxz]+$/i,
+          confusionPairs: [['a', 'o'], ['a', 'e']],
+          note: 'Spanish has low central /a/ (closer to English "o" in "cot") without English front /a/ (as in "cat" or "fast"), so pairs like "cat/cot" or "bat/bet" often overlap.',
+        },
+        {
+          id: 'es-short-u',
+          label: 'Short /u/ (as in cup)',
+          examplePair: 'cup / cop',
+          makerSound: 'u',
+          makerPosition: 'middle',
+          contrastPair: ['u', 'o'],
+          sounds: ['u'],
+          targetTokens: ['u'],
+          wordRegex: /^[bcdfghjklmnpqrstvwxz]*u(?![rie])[bcdfghjklmnpqrstvwxz]+$/i,
+          confusionPairs: [['u', 'o'], ['u', 'a'], ['u', 'oo']],
+          note: 'Spanish has no central short /u/ (as in "cup" or "sun"), so English short /u/ is often heard or spelled like /o/ or /a/.',
+        },
+        {
+          id: 'es-oo-short',
+          label: 'Short /oo/ vs. long /oo/',
+          examplePair: 'pull / pool',
+          makerSound: 'oo_short',
+          makerPosition: 'middle',
+          contrastPair: ['oo_short', 'oo'],
+          sounds: ['oo_short'],
+          targetTokens: ['oo_short'],
+          wordRegex: /(?:ook|ood|oot|ull|ush)$/i,
+          confusionPairs: [['oo_short', 'oo'], ['oo', 'oo_short']],
+          note: 'Spanish has tense /oo/ without English lax short /oo/ (as in "book" or "pull"), so pairs like "pull/pool" or "full/fool" often overlap.',
         },
         {
           id: 'es-v-b',
@@ -130,11 +169,26 @@
           makerSound: 's',
           makerPosition: 'first',
           makerShape: 'CCVC',
-          sounds: ['s'],
-          targetTokens: ['s', 'sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw'],
+          phonemeCluster: 'initial-s',
+          sounds: [],
+          targetTokens: ['sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'str', 'spr', 'spl', 'scr'],
           wordRegex: /^s[ptkmnlw]/i,
           confusionPairs: [['st', 'est'], ['sp', 'esp'], ['sk', 'esk']],
           note: 'Spanish words do not begin with s + consonant clusters (compare "escuela" / "school"), so students may add a leading vowel or simplify the blend.',
+        },
+        {
+          id: 'es-final-clusters',
+          label: 'Final consonant clusters (CVCC)',
+          examplePair: 'fast / hand',
+          makerSound: '',
+          makerPosition: 'last',
+          makerShape: 'CVCC',
+          phonemeCluster: 'final',
+          sounds: [],
+          targetTokens: ['st', 'nd', 'nt', 'mp', 'nk', 'sk', 'ft', 'lt', 'lk', 'ld', 'pt', 'kt'],
+          wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i,
+          confusionPairs: [],
+          note: 'Spanish syllables rarely end in consonant clusters, so English endings like -st, -nd, or -mp (as in "fast" or "hand") are often simplified by dropping the final consonant.',
         },
       ],
     },
@@ -207,6 +261,7 @@
           makerSound: '',
           makerPosition: 'any',
           makerShape: 'CVCC',
+          phonemeCluster: 'either',
           sounds: [],
           targetTokens: [],
           wordRegex: /(?:^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]|[aeiou][bcdfghjklmnpqrstvwxz]{2,}$)/i,
@@ -310,6 +365,7 @@
           makerSound: '',
           makerPosition: 'last',
           makerShape: 'CVCC',
+          phonemeCluster: 'final',
           sounds: [],
           targetTokens: [],
           wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i,
@@ -349,6 +405,7 @@
           makerSound: '',
           makerPosition: 'first',
           makerShape: 'CCVC',
+          phonemeCluster: 'initial',
           sounds: [],
           targetTokens: [],
           wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i,
@@ -402,7 +459,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'Haitian Creole has tense /i/ (like English "ee") without a separate lax short /i/.',
         },
@@ -415,7 +472,7 @@
           contrastPair: ['a', 'o'],
           sounds: ['a'],
           targetTokens: ['a'],
-          wordRegex: /^[bcdfghjklmnpqrstvwxz]+a[bcdfghjklmnpqrstvwxz]+$/i,
+          wordRegex: /^[bcdfghjklmnpqrstvwxz]*a(?![rwuiy]|ll?\b)[bcdfghjklmnpqrstvwxz]+$/i,
           confusionPairs: [['a', 'o'], ['a', 'e']],
           note: 'English low-front /a/ ("cat") sits between Haitian Creole /a/ and /e/, so minimal pairs like "cat/cot" or "bat/bet" can overlap.',
         },
@@ -425,8 +482,9 @@
           examplePair: 'car / her / fork',
           makerSound: 'ar',
           makerPosition: 'any',
-          sounds: ['ar', 'er', 'ir', 'ur', 'or', 'r'],
-          targetTokens: ['ar', 'er', 'ir', 'ur', 'or', 'r'],
+          sounds: ['ar', 'er', 'ir', 'ur', 'or', 'air', 'ear'],
+          finalSounds: ['r'],
+          targetTokens: ['ar', 'er', 'ir', 'ur', 'or', 'air', 'ear', 'r'],
           wordRegex: /[aeiou]r(?:[bcdfghjklmnpqrstvwxz]|$)/i,
           confusionPairs: [['r', 'w'], ['ar', 'a']],
           note: 'In Haitian Creole, /r/ does not typically appear at the end of a syllable, so English r-controlled vowels and final /r/ can be challenging.',
@@ -438,6 +496,7 @@
           makerSound: '',
           makerPosition: 'last',
           makerShape: 'CVCC',
+          phonemeCluster: 'final',
           sounds: [],
           targetTokens: [],
           wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i,
@@ -491,7 +550,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'Portuguese has tense /i/ without a separate lax short /i/, so pairs like "ship" and "sheep" frequently overlap.',
         },
@@ -565,7 +624,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'French has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" often overlap.',
         },
@@ -615,7 +674,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'Swahili has five pure vowels without English tense/lax pairs like /ee/ vs. /i/.',
         },
@@ -641,7 +700,7 @@
           contrastPair: ['a', 'u'],
           sounds: ['a', 'u'],
           targetTokens: ['a', 'u'],
-          wordRegex: /^[bcdfghjklmnpqrstvwxz]+[au][bcdfghjklmnpqrstvwxz]+$/i,
+          wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i,
           confusionPairs: [['a', 'u'], ['u', 'a']],
           note: 'English short /a/ ("cat") and short /u/ ("cut") both sit near Swahili /a/, so they frequently overlap.',
         },
@@ -652,6 +711,7 @@
           makerSound: '',
           makerPosition: 'last',
           makerShape: 'CVCC',
+          phonemeCluster: 'final',
           sounds: [],
           targetTokens: [],
           wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i,
@@ -731,7 +791,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'Mandarin has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" frequently overlap.',
         },
@@ -742,6 +802,7 @@
           makerSound: '',
           makerPosition: 'last',
           makerShape: 'CVCC',
+          phonemeCluster: 'final',
           sounds: [],
           targetTokens: [],
           wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i,
@@ -795,7 +856,7 @@
           contrastPair: ['i', 'ee'],
           sounds: ['i', 'ee'],
           targetTokens: ['i', 'ee'],
-          wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i,
+          wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i,
           confusionPairs: [['i', 'ee'], ['ee', 'i']],
           note: 'Dari/Farsi has /ee/ without a separate lax short /i/, so "ship" and "sheep" frequently overlap.',
         },
@@ -806,6 +867,7 @@
           makerSound: '',
           makerPosition: 'first',
           makerShape: 'CCVC',
+          phonemeCluster: 'initial',
           sounds: [],
           targetTokens: [],
           wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i,
@@ -868,52 +930,182 @@
     return !!WORD_SOUNDS_ACTS[act];
   }
 
+  var CONSONANT_PHONEMES = {
+    b: true, ch: true, d: true, dh: true, f: true, g: true, h: true, j: true,
+    k: true, l: true, m: true, n: true, ng: true, p: true, r: true, s: true,
+    sh: true, t: true, th: true, v: true, w: true, y: true, z: true, zh: true,
+  };
+  var PHONEME_LABELS = {
+    a: true, e: true, i: true, o: true, u: true, ay: true, ee: true, ie: true,
+    oa: true, oo: true, oo_short: true, oy: true, ow: true, aw: true, ar: true,
+    or: true, er: true, ir: true, ur: true, air: true, ear: true, schwa: true,
+    b: true, ch: true, d: true, dh: true, f: true, g: true, h: true, j: true,
+    k: true, l: true, m: true, n: true, ng: true, p: true, r: true, s: true,
+    sh: true, t: true, th: true, v: true, w: true, y: true, z: true, zh: true,
+  };
+  var SINGLE_SOUND_ACTS = { isolation: true, sound_sort: true, sound_check: true };
+  var CLUSTER_TARGET_TOKENS = {
+    sp: true, st: true, sk: true, sm: true, sn: true, sl: true, sw: true,
+    str: true, spr: true, spl: true, scr: true,
+    nd: true, nt: true, mp: true, nk: true, ft: true, lt: true, lk: true, ld: true, pt: true, kt: true,
+  };
+  var cachedGlobalLookup = null;
+
+  function resolveLookupPhonemes(opts) {
+    if (opts && typeof opts.lookupPhonemes === 'function') return opts.lookupPhonemes;
+    if (opts && opts.lookupPhonemes === null) return null;
+    if (cachedGlobalLookup) return cachedGlobalLookup;
+    try {
+      if (root && typeof root.createWordSoundsPhonemeData === 'function') {
+        var data = root.createWordSoundsPhonemeData();
+        if (data && typeof data.lookup === 'function') {
+          cachedGlobalLookup = function (w) { return data.lookup(w); };
+          return cachedGlobalLookup;
+        }
+      }
+      if (root && root.WordSoundsPhonemes && typeof root.WordSoundsPhonemes.lookup === 'function') {
+        cachedGlobalLookup = function (w) { return root.WordSoundsPhonemes.lookup(w); };
+        return cachedGlobalLookup;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function isConsonantPhoneme(ph) {
+    return !!CONSONANT_PHONEMES[ph];
+  }
+
+  function hasPhonemeCluster(phonemes, kind) {
+    if (!Array.isArray(phonemes) || phonemes.length < 2) return false;
+    if (kind === 'initial-s') {
+      return phonemes[0] === 's' && isConsonantPhoneme(phonemes[1]);
+    }
+    if (kind === 'initial') {
+      return isConsonantPhoneme(phonemes[0]) && isConsonantPhoneme(phonemes[1]);
+    }
+    if (kind === 'final') {
+      return isConsonantPhoneme(phonemes[phonemes.length - 1]) && isConsonantPhoneme(phonemes[phonemes.length - 2]);
+    }
+    if (kind === 'either') {
+      return (isConsonantPhoneme(phonemes[0]) && isConsonantPhoneme(phonemes[1]))
+        || (isConsonantPhoneme(phonemes[phonemes.length - 1]) && isConsonantPhoneme(phonemes[phonemes.length - 2]));
+    }
+    return false;
+  }
+
+  // Digraph- and double-consonant-aware fallback for cluster checks when the phoneme dictionary is absent.
+  // Collapses single-phoneme consonant spellings (sh, ch, th, wh, ck, ng, tch, dge, ll, ss, ff, etc.) so
+  // words like "fish", "back", "bell", "ring", or "thin" are never miscounted as consonant clusters.
+  function hasOrthographicCluster(word, kind) {
+    var w = cleanOrthography(word);
+    if (!w || w.length < 3) return false;
+    var collapsed = w
+      .replace(/tch|dge/g, 'C')
+      .replace(/sh|ch|th|wh|ck|ng|qu/g, 'C')
+      .replace(/([bcdfghjklmnpqrstvwxz])\1/g, '$1');
+    if (kind === 'initial-s') return /^s[bcdfghjklmnpqrstvwxzC]/.test(collapsed);
+    if (kind === 'initial') return /^[bcdfghjklmnpqrstvwxzC]{2,}[aeiouy]/.test(collapsed);
+    if (kind === 'final') return /[aeiouy][bcdfghjklmnpqrstvwxzC]{2,}$/.test(collapsed);
+    if (kind === 'either') {
+      return /^[bcdfghjklmnpqrstvwxzC]{2,}[aeiouy]/.test(collapsed) || /[aeiouy][bcdfghjklmnpqrstvwxzC]{2,}$/.test(collapsed);
+    }
+    return false;
+  }
+
+  function lookupWordPhonemes(lookupPhonemes, word) {
+    if (typeof lookupPhonemes !== 'function' || !word) return null;
+    try {
+      var found = lookupPhonemes(word);
+      if (Array.isArray(found) && found.length) {
+        return Array.isArray(found[0]) ? found[0] : found;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function isSingleSoundItem(item, rawWord, target) {
+    if (!target) return false;
+    var act = String((item && item.activity) || '').trim().toLowerCase();
+    if (PHONEME_LABELS[target]) {
+      return !!SINGLE_SOUND_ACTS[act] || !rawWord || rawWord !== target;
+    }
+    if (CLUSTER_TARGET_TOKENS[target] && SINGLE_SOUND_ACTS[act]) {
+      return true;
+    }
+    return false;
+  }
+
   function matchPattern(pattern, item, lookupPhonemes) {
     var rawWord = normToken(item.word);
     var word = cleanOrthography(rawWord);
     var target = normToken(item.target);
     var cleanTarget = target.length > 1 ? cleanOrthography(target) : target;
     var responses = Array.isArray(item.responses) ? item.responses.map(normToken).filter(Boolean) : [];
-    var phonemes = null;
-    if (typeof lookupPhonemes === 'function' && rawWord) {
-      try {
-        var found = lookupPhonemes(rawWord);
-        if (Array.isArray(found) && found.length) {
-          phonemes = Array.isArray(found[0]) ? found[0] : found;
-        }
-      } catch (_) { phonemes = null; }
+    var singleSound = isSingleSoundItem(item, rawWord, target);
+    var phonemes = lookupWordPhonemes(lookupPhonemes, rawWord);
+    if (!phonemes && !singleSound && target && target !== rawWord) {
+      phonemes = lookupWordPhonemes(lookupPhonemes, target);
     }
 
     var matched = false;
     var directSub = false;
+    var usedPhonemes = !!(phonemes && phonemes.length);
 
-    // 1. Exact phoneme-dictionary match when available.
-    if (phonemes && phonemes.length && pattern.sounds && pattern.sounds.length) {
-      for (var s = 0; s < pattern.sounds.length; s++) {
-        var p = pattern.sounds[s];
-        if (pattern.makerPosition === 'first') {
-          if (phonemes[0] === p) matched = true;
-        } else if (pattern.makerPosition === 'last') {
-          if (phonemes[phonemes.length - 1] === p) matched = true;
+    if (singleSound) {
+      // Single-phoneme task (e.g. Find Sounds / Sound Sort / Sound Check where target is 'k', 'v', 'a', 'th'):
+      // Classify strictly by the target sound being tested, never by unrelated sounds elsewhere in item.word.
+      var tokenMatches = !!(pattern.targetTokens && pattern.targetTokens.indexOf(target) >= 0)
+        || !!(pattern.sounds && pattern.sounds.indexOf(target) >= 0)
+        || !!(pattern.finalSounds && pattern.finalSounds.indexOf(target) >= 0);
+      if (tokenMatches) {
+        if (phonemes && phonemes.length) {
+          if (pattern.finalSounds && pattern.finalSounds.indexOf(target) >= 0 && (!pattern.sounds || pattern.sounds.indexOf(target) < 0)) {
+            matched = phonemes[phonemes.length - 1] === target;
+          } else if (pattern.makerPosition === 'first') {
+            matched = phonemes[0] === target;
+          } else if (pattern.makerPosition === 'last') {
+            matched = phonemes[phonemes.length - 1] === target;
+          } else {
+            matched = true;
+          }
         } else {
-          if (phonemes.indexOf(p) >= 0) matched = true;
+          matched = true;
+        }
+      }
+    } else if (usedPhonemes) {
+      // Whole-word task with phoneme dictionary available: phonemes are authoritative (no spelling-regex bleed).
+      if (pattern.phonemeCluster && hasPhonemeCluster(phonemes, pattern.phonemeCluster)) {
+        matched = true;
+      }
+      if (!matched && pattern.sounds && pattern.sounds.length) {
+        for (var s = 0; s < pattern.sounds.length; s++) {
+          var p = pattern.sounds[s];
+          if (pattern.makerPosition === 'first') {
+            if (phonemes[0] === p) matched = true;
+          } else if (pattern.makerPosition === 'last') {
+            if (phonemes[phonemes.length - 1] === p) matched = true;
+          } else {
+            if (phonemes.indexOf(p) >= 0) matched = true;
+          }
+        }
+      }
+      if (!matched && pattern.finalSounds && pattern.finalSounds.length) {
+        if (pattern.finalSounds.indexOf(phonemes[phonemes.length - 1]) >= 0) matched = true;
+      }
+    } else {
+      // Deterministic orthographic fallback ONLY when phoneme lookup is unavailable or word is not in dictionary.
+      if (pattern.phonemeCluster) {
+        if (hasOrthographicCluster(rawWord, pattern.phonemeCluster) || (target && target.length > 2 && hasOrthographicCluster(target, pattern.phonemeCluster))) {
+          matched = true;
+        }
+      } else if (pattern.wordRegex) {
+        if ((word && pattern.wordRegex.test(word)) || (cleanTarget && cleanTarget.length > 1 && pattern.wordRegex.test(cleanTarget))) {
+          matched = true;
         }
       }
     }
 
-    // 2. Target-sound token match (e.g. Find Sounds / Sound Sort where target is 'v', 'th', 'i', 'p').
-    if (!matched && target && pattern.targetTokens && pattern.targetTokens.length) {
-      if (pattern.targetTokens.indexOf(target) >= 0) matched = true;
-    }
-
-    // 3. Cleaned orthographic word/target match (deterministic fallback when phoneme dictionary is not loaded).
-    if (!matched && pattern.wordRegex) {
-      if ((word && pattern.wordRegex.test(word)) || (cleanTarget && cleanTarget.length > 1 && pattern.wordRegex.test(cleanTarget))) {
-        matched = true;
-      }
-    }
-
-    // 4. Direct confusion-pair match on actual student responses (strongest signal).
+    // Direct confusion-pair match on actual student responses (strongest signal).
     if (pattern.confusionPairs && pattern.confusionPairs.length && responses.length) {
       for (var c = 0; c < pattern.confusionPairs.length; c++) {
         var exp = pattern.confusionPairs[c][0];
@@ -931,8 +1123,17 @@
         }
       }
     }
+    // Direct final-cluster reduction check (e.g., "fast" -> "fas", "hand" -> "han").
+    if (matched && pattern.phonemeCluster === 'final' && !singleSound && target.length >= 3 && responses.length) {
+      for (var fc = 0; fc < responses.length; fc++) {
+        if (responses[fc] === target.slice(0, -1)) {
+          directSub = true;
+          break;
+        }
+      }
+    }
 
-    return matched ? { matched: true, directSub: directSub } : null;
+    return matched ? { matched: true, directSub: directSub, usedPhonemes: usedPhonemes } : null;
   }
 
   // O(N) true minimal-pair finder using WordSoundsPhonemes.
@@ -1007,9 +1208,11 @@
   function analyzeItems(langCode, items, opts) {
     var lang = getLanguage(langCode);
     if (!lang) return null;
-    var lookup = opts && typeof opts.lookupPhonemes === 'function' ? opts.lookupPhonemes : null;
+    var lookup = resolveLookupPhonemes(opts);
     var list = Array.isArray(items) ? items : [];
     var allScored = 0;
+    var phonemeResolvedItems = 0;
+    var fallbackItems = 0;
     var sharedTotal = 0, sharedFirstTry = 0, sharedMissed = 0;
     var transferTotal = 0, transferFirstTry = 0, transferResolvedOnRetry = 0, transferMissed = 0;
     var transferHelpSum = 0, transferHelpCount = 0;
@@ -1022,6 +1225,15 @@
       if (!it || it.practice) return;
       if (!isWordSoundsItem(it)) return;
       allScored++;
+
+      var rawW = normToken(it.word);
+      var rawT = normToken(it.target);
+      var isSingle = isSingleSoundItem(it, rawW, rawT);
+      if (isSingle || lookupWordPhonemes(lookup, rawW) || (!isSingle && rawT && lookupWordPhonemes(lookup, rawT))) {
+        phonemeResolvedItems++;
+      } else {
+        fallbackItems++;
+      }
 
       // Check whether this item involves any documented L1-unfamiliar contrast (even if answered right!).
       var hits = [];
@@ -1089,9 +1301,15 @@
       return (b.directCount - a.directCount) || (b.count - a.count);
     });
 
+    var classificationMode = phonemeResolvedItems > 0 && fallbackItems === 0
+      ? 'phonemes'
+      : (phonemeResolvedItems > 0 && fallbackItems > 0 ? 'mixed' : 'spelling_fallback');
+
     return {
       language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, summary: lang.summary },
       allScoredCount: allScored,
+      classificationMode: classificationMode,
+      phonemeResolvedCount: phonemeResolvedItems,
       split: {
         sharedTotal: sharedTotal,
         sharedFirstTry: sharedFirstTry,

@@ -1391,19 +1391,12 @@
       });
     }
     var manipDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
-    if (manipDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
-      var manipExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples(items.map(function (it, i) {
+    var manipIsCheckDocx = manipDocxMode === 'probe' || manipDocxMode === 'check';
+    var manipExRows = (!manipIsCheckDocx && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function')
+      ? window.AlloPacketHandoff.normalizePaperWorkedExamples(items.map(function (it, i) {
         return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
-      }), { mode: manipDocxMode, max: 3 });
-      if (manipExRows.length) {
-        sections.push({
-          heading: 'Worked Example Reference (Practice)',
-          type: 'boxes',
-          columns: 1,
-          items: manipExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
-        });
-      }
-    }
+      }), { mode: manipDocxMode, max: 3 })
+      : [];
 
     items.forEach(function (it, idx) {
       var pTitle = 'Problem ' + (idx + 1);
@@ -1570,10 +1563,11 @@
       });
     }
 
-    var mnDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var mnDocxMode = manipDocxMode;
     var mnDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
       ? cfg.homeLanguages.slice()
       : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
+    var mnDocxGloss = manipIsCheckDocx ? {} : ((cfg && cfg.bilingualGlossary && typeof cfg.bilingualGlossary === 'object') ? cfg.bilingualGlossary : parseGlossaryText(state && state.glossaryText));
     var subBase = builder.ADAPTERS[prep.activity] ? builder.ADAPTERS[prep.activity].title : 'Visual Math Manipulatives';
     return {
       title: prep.title,
@@ -1584,6 +1578,8 @@
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
       homeLanguages: mnDocxLangs,
+      bilingualGlossary: Object.keys(mnDocxGloss).length ? mnDocxGloss : undefined,
+      workedExamples: manipExRows.length ? manipExRows : undefined,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Problem Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -1710,8 +1706,10 @@
     lines.push('Manipulative: ' + actTitle + ' (' + countText + ') \u00b7 ' + modeLabel);
     if (result.mode === 'probe') {
       lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID));
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
     } else {
       lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
+      lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
     }
     lines.push('File: ' + (result.name || 'manipulatives-packet.html') + ' (' + fileSize(result.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';

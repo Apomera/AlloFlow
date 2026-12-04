@@ -14463,7 +14463,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', { style: { fontSize: 13, color: T.accentHi, fontWeight: 600, marginLeft: 24 } },
                   r.url
-                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
+                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
                     : r.contact),
                 h('div', { style: { fontSize: 11, color: T.dim, marginLeft: 24, lineHeight: 1.5 } }, r.desc)
               );
@@ -14784,7 +14784,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h2', { id: 'autorepair-estimate-rights-title', style: { color: T.accentHi } }, __alloT('stem.autorepair.consumer_rights_in_maine', '🛡️ Consumer rights in Maine')),
             h('p', { style: { color: T.muted } },
               __alloT('stem.autorepair.you_have_the_right_to_a_written_estima', 'You have the right to a written estimate before any work begins, the old parts back if you ask, and an itemized invoice. The shop cannot exceed the estimate by more than 10% without your re-authorization. Maine Attorney General\'s consumer protection: '),
-              h('a', { href: 'https://www.maine.gov/ag/consumer', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/ag/consumer')
+              h('a', { href: 'https://www.maine.gov/ag/consumer', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/ag/consumer')
             )
           ),
           h('section', { className: 'ar-estimate-print-guide', 'data-ar-estimate-print-guide': true, 'aria-labelledby': 'autorepair-estimate-print-title' },
@@ -18281,7 +18281,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h2', { id: 'autorepair-scams-rights-title', style: { color: T.accentHi } }, __alloT('stem.autorepair.maine_consumer_rights', '🛡️ Maine consumer rights')),
             h('p', { style: { color: T.muted } },
               __alloT('stem.autorepair.written_estimate_before_work_old_parts', 'written estimate before work, old parts on request, itemized invoice, can\'t exceed estimate by 10% without re-authorization. Maine AG: '),
-              h('a', { href: 'https://www.maine.gov/ag/consumer', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/ag/consumer')
+              h('a', { href: 'https://www.maine.gov/ag/consumer', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/ag/consumer')
             )
           ),
           h('section', { className: 'ar-scams-print-guide', 'data-ar-scams-print-guide': true, 'aria-labelledby': 'autorepair-scams-print-title' },
@@ -19671,7 +19671,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: 13, fontWeight: 700, color: T.accentHi, marginBottom: 2 } }, t.name),
                   h('div', { style: { fontSize: 11, color: T.dim, marginBottom: 4 } }, '📍 ' + t.loc),
                   h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.5 } }, t.desc),
-                  t.url && h('a', { href: t.url, target: '_blank', rel: 'noopener',
+                  t.url && h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer',
                     style: { display: 'inline-block', marginTop: 6, fontSize: 11, color: T.link, textDecoration: 'underline' } }, '🔗 ' + t.url.replace(/^https?:\/\//, '')))
               })
             ),

@@ -8277,7 +8277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { 'aria-hidden': 'true', style: { fontSize: 34 } }, '🧑‍🍳'),
           h('div', { style: { fontSize: 14, fontWeight: 800, color: '#fde68a' } }, __alloT('stem.kitchenlab.frame_unavailable', 'The 3D view is not loading here')),
           h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6, maxWidth: 520 } }, why),
-          h('a', { href: href, target: '_blank', rel: 'noopener', style: { fontSize: 13, fontWeight: 700, color: '#7dd3fc' } }, label));
+          h('a', { href: href, target: '_blank', rel: 'noopener noreferrer', style: { fontSize: 13, fontWeight: 700, color: '#7dd3fc' } }, label));
       }
       function frameWrap(href, label, why, frame) {
         // the fallback is underneath; a frame that loads covers it completely
@@ -8290,7 +8290,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('button', { type: 'button', onClick: function() { setSection('recipe'); }, 'data-kl-back': 'recipe',
               style: { padding: '8px 14px', background: 'rgba(15,23,42,0.6)', color: '#fde68a', border: '1px solid rgba(251,146,60,0.4)', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' } },
               __alloT('stem.kitchenlab.back_to_recipe_sim', '← Back to the recipe list')),
-            h('a', { href: companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN), target: '_blank', rel: 'noopener', style: { color: '#fde68a', fontSize: 13 } }, __alloT('stem.kitchenlab.open_recipe_kitchen', 'Open the Recipe Kitchen in a full window'))),
+            h('a', { href: companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN), target: '_blank', rel: 'noopener noreferrer', style: { color: '#fde68a', fontSize: 13 } }, __alloT('stem.kitchenlab.open_recipe_kitchen', 'Open the Recipe Kitchen in a full window'))),
           frameWrap(companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN),
             __alloT('stem.kitchenlab.open_recipe_kitchen_tab', 'Open the Recipe Kitchen in a new tab →'),
             __alloT('stem.kitchenlab.frame_why_recipe', 'The two-pot pasta bench is a separate page. Everything it teaches about water, crowding and browning is also in the Recipe Sim, which runs right here.'),
@@ -8298,7 +8298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       function renderStudio() {
         return h('div', null,
-          h('p', { style: { margin: '0 0 12px', fontSize: 13 } }, h('a', { href: companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN), target: '_blank', rel: 'noopener', style: { color: '#fde68a' } }, __alloT('stem.kitchenlab.open_studio', 'Open the skills studio in a full window'))),
+          h('p', { style: { margin: '0 0 12px', fontSize: 13 } }, h('a', { href: companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN), target: '_blank', rel: 'noopener noreferrer', style: { color: '#fde68a' } }, __alloT('stem.kitchenlab.open_studio', 'Open the skills studio in a full window'))),
           frameWrap(companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN),
             __alloT('stem.kitchenlab.open_studio_tab', 'Open the Skills Studio in a new tab →'),
             __alloT('stem.kitchenlab.frame_why_studio', 'The six practice stations are a separate page. If it will not open, the Safety, Knife Lab and Heat tabs here cover the same ground without 3D.'),

@@ -209,8 +209,8 @@ describe('Wave 102 Task 2: Practice-Only Printable Worked-Example Reference Boxe
     expect(manip.w.AlloManipulativesPrint.buildPrintableHtml(manipProbeCfg)).not.toContain('data-paper-examples="1"');
     const manipDocxP = manip.w.AlloManipulativesPrint.buildDocxPayload(manipPracticeCfg);
     const manipDocxC = manip.w.AlloManipulativesPrint.buildDocxPayload(manipProbeCfg);
-    expect(manipDocxP.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(true);
-    expect(manipDocxC.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(false);
+    expect(Array.isArray(manipDocxP.workedExamples) && manipDocxP.workedExamples.length > 0).toBe(true);
+    expect(manipDocxC.workedExamples).toBeUndefined();
 
     // STEM Quick Checks: Practice includes Worked Example Reference in printable HTML & DOCX; Check omits it
     const stem = mountPage('packets-stem-lab.html');
@@ -221,8 +221,8 @@ describe('Wave 102 Task 2: Practice-Only Printable Worked-Example Reference Boxe
     expect(stem.w.AlloStemLabPrint.buildPrintableHtml(stemProbeCfg)).not.toContain('data-paper-examples="1"');
     const stemDocxP = stem.w.AlloStemLabPrint.buildDocxPayload(stemPracticeCfg);
     const stemDocxC = stem.w.AlloStemLabPrint.buildDocxPayload(stemProbeCfg);
-    expect(stemDocxP.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(true);
-    expect(stemDocxC.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(false);
+    expect(Array.isArray(stemDocxP.workedExamples) && stemDocxP.workedExamples.length > 0).toBe(true);
+    expect(stemDocxC.workedExamples).toBeUndefined();
 
     // Life Skills: Practice includes Worked Example Reference in printable HTML & DOCX; Check omits it
     const ls = mountPage('packets-life-skills.html');
@@ -233,8 +233,8 @@ describe('Wave 102 Task 2: Practice-Only Printable Worked-Example Reference Boxe
     expect(ls.w.AlloLifeSkillsPrint.buildPrintableHtml(lsProbeCfg)).not.toContain('data-paper-examples="1"');
     const lsDocxP = ls.w.AlloLifeSkillsPrint.buildDocxPayload(lsPracticeCfg);
     const lsDocxC = ls.w.AlloLifeSkillsPrint.buildDocxPayload(lsProbeCfg);
-    expect(lsDocxP.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(true);
-    expect(lsDocxC.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(false);
+    expect(Array.isArray(lsDocxP.workedExamples) && lsDocxP.workedExamples.length > 0).toBe(true);
+    expect(lsDocxC.workedExamples).toBeUndefined();
 
     // Choice, Sort & Write: Practice includes workedExamples in printable HTML, DOCX payload & document.xml; Check omits it
     const ch = mountPage('packets-choice.html');

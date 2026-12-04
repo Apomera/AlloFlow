@@ -3260,7 +3260,7 @@ window.StemLab = window.StemLab || {
       };
       var csvOf = function (rows) {
         if (GA && GA.csvText) return GA.csvText(rows);
-        return rows.map(function (r) { return r.map(function (v) { var s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\n');
+        return rows.map(function (r) { return r.map(function (v) { var s = String(v == null ? '' : v); if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\n');
       };
       var exportCSV = function() {
         if (n === 0) return;

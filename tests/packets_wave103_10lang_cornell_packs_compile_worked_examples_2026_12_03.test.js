@@ -311,7 +311,7 @@ describe('Wave 103 Task 3: Compile Activity (.allopack.json) Worked Example & Gl
 
     const compPayload = w.AlloCompilePrint.buildDocxPayload();
     expect(compPayload.bilingualGlossary && compPayload.bilingualGlossary.Photosynthesis).toBeTruthy();
-    expect(compPayload.sections.some((s) => /Worked Example Reference/.test(s.heading))).toBe(true);
+    expect(Array.isArray(compPayload.workedExamples) && compPayload.workedExamples.length > 0).toBe(true);
     const compDocx = w.AlloPacketDocx.buildGeneralHandoutDocx(compPayload, w.AlloCompilePrint.buildDocxOptions());
     const compXml = unzipEntryText(compDocx.bytes, 'word/document.xml');
     expect(compXml).toContain('Key Vocabulary / Bilingual Glossary');

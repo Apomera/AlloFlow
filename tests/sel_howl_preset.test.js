@@ -84,7 +84,8 @@ describe.skipIf(!R)('HOWL Tracker · Respect, Responsibility, Perseverance prese
     expect(st.activeHowls).toEqual(['respect', 'responsibility', 'perseverance']);
     h.unmount();
     const h2 = mount({ howlTracker: st }, () => {});
-    expect(h2.container.textContent).toContain('I am a respectful member of the King community.');
+    expect(h2.container.textContent).toContain('I am a respectful member of my school community.');
+    expect(h2.container.textContent).not.toContain('King Middle');
     expect(h2.container.textContent).toContain('I take responsibility for my success as a learner.');
     expect(h2.container.textContent).toContain('I persevere to produce high quality work.');
     expect(h2.container.textContent).toMatch(/Tracking 3 HOWLs/);

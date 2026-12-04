@@ -64,11 +64,11 @@ describe('Adaptive Word Reading Check: honest results (2026-11-29)', () => {
     expect(sum.tierLow).toBeLessThanOrEqual(sum.estimatedTier);
     expect(sum.tierHigh).toBeGreaterThanOrEqual(sum.estimatedTier);
     expect(sum.tierHigh - sum.tierLow).toBeGreaterThanOrEqual(1);
-    expect(cat.tierLine(sum)).toBe(`About Tier ${sum.estimatedTier}: ${sum.estimatedTierInfo.name} (likely Tier ${sum.tierLow} to ${sum.tierHigh})`);
+    expect(cat.tierLine(sum)).toBe(`About Step ${sum.estimatedTier}: ${sum.estimatedTierInfo.name} (likely Step ${sum.tierLow} to ${sum.tierHigh})`);
     expect(cat.tierNote(sum)).toContain('estimate');
-    // One tier only when the range is one tier wide: no "likely 1 to 1".
+    // One step only when the range is one step wide: no "likely 1 to 1".
     const floor = run(pool(1), { startTier: 3, mode: 'adult' }, 0);
-    expect(cat.tierLine(floor)).toBe('About Tier 1: Short vowel CVC words');
+    expect(cat.tierLine(floor)).toBe('About Step 1: Short vowel CVC words');
   });
 
   it('stops after six words when the easiest words are missed, and not for a student who is reading them', () => {
@@ -147,9 +147,9 @@ describe('Adaptive Word Reading Check: honest results (2026-11-29)', () => {
     // The reader's eight difficulties are the builder's.
     const rs = read('packets_results_reader.js');
     expect(rs).toContain(`var CAT_TIER_B = [${cat.TIERS.map((t) => t.b).join(', ')}];`);
-    // The results page never shows a bare tier, and has words for the three notes.
+    // The results page never shows a bare tier, uses Decoding Step to separate from MTSS tiers, and has words for the notes.
     const page = read('packets-results.js');
-    expect(page).toContain("'About Tier ' + s.value + ' of 8'");
+    expect(page).toContain("'About Decoding Step ' + s.value + ' of 8'");
     expect(page).not.toContain("return 'Tier ' + s.value + ' of 8'");
     for (const flag of ['cat_sound_failed', 'cat_slow_audio', 'cat_floor', 'after_review']) expect(page).toContain(flag + ':');
   });

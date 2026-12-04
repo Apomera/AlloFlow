@@ -9830,12 +9830,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
      * @param {number} [o.retries]       extra attempts after a network error or HTTP error (default 1)
      * @param {number} [o.keepPacks]     decoded packs to keep in memory (default 4, each about 640 KB)
      */
-    function createSongPacks({ baseUrl, fetchFn, verify, retries = 1, keepPacks = 4 } = {}) {
+    function createSongPacks({ baseUrl, fetchFn, verify, retries = 1, keepPacks = 4, timeoutMs = 20000 } = {}) {
       if (!baseUrl) throw new Error('createSongPacks needs a baseUrl');
       const base = new URL(baseUrl.endsWith('/') ? baseUrl : baseUrl + '/', globalThis.location ? globalThis.location.href : undefined).href;
       const doFetch = fetchFn || ((...a) => globalThis.fetch(...a));
       const subtle = globalThis.crypto && globalThis.crypto.subtle;
       const checkHash = verify === undefined ? !!subtle : !!verify && !!subtle;
+      const reqTimeoutMs = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) > 0 ? Number(timeoutMs) : 20000;
 
       let indexPromise = null;
       let byId = null;
@@ -9844,8 +9845,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       async function getBuffer(name, wantType) {
         let lastErr;
         for (let attempt = 0; attempt <= retries; attempt++) {
+          const ac = typeof AbortController === 'function' ? new AbortController() : null;
+          const tid = ac ? setTimeout(() => { try { ac.abort(); } catch {} }, reqTimeoutMs) : null;
           try {
-            const res = await doFetch(base + name);
+            const res = ac ? await doFetch(base + name, { signal: ac.signal }) : await doFetch(base + name);
             if (!res.ok) throw fail('HTTP', `${name}: HTTP ${res.status}`);
             const type = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
             // A missing path on the CDN is the app's HTML page with a 200; never mistake it for data.
@@ -9853,7 +9856,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             return await res.arrayBuffer();
           } catch (e) {
             lastErr = e;
-            if (e.code === 'BAD_TYPE') break; // retrying a page that is not there will not help
+            if (e && e.code === 'BAD_TYPE') break; // retrying a page that is not there will not help
+          } finally {
+            if (tid) clearTimeout(tid);
           }
         }
         throw lastErr;

@@ -38498,6 +38498,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Invalid save file.');
                       }
                     };
+                    reader.onerror = function() {
+                      addToast('Could not read the selected save file.');
+                    };
                     reader.readAsText(file);
                     e.target.value = ''; // allow re-loading the same file
                   }

@@ -3332,6 +3332,110 @@
       "nativeQaUrl": "./test_prep/comptia_data_plus_foundation_pilot_qa.json",
       "learningLibrarySha256": "b29d279701ab7621e4bcc29fc242dc667dbe72564356450c1e45d9aab6d61d63",
       "nativeQaSha256": "b5e24aca42ef18ad88250885fa5dd08241079279522ff62b5ce6dcdd51ae7b45"
+    },
+    {
+      "id": "cdl-general-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CDL Class A & B: General Knowledge, Air Brakes & Combination Vehicles Pilot",
+      "shortTitle": "CDL Class A & B",
+      "description": "An independently authored, 100% text-accessible 300-question Commercial Driver's License (CDL Class A & B: General Knowledge, Air Brakes & Combination Vehicles) foundation pilot balanced across 4 official FMCSA domains (75 Inspection & Control, 75 Mountain/Hazard/Cargo, 75 Air Brakes, 75 Combination/HOS/HazMat; 20/20 topics; 150 Node-verified commercial-driving & FMCSR routines), paired with a 4-chapter native learning library and 4 unscored CDL Scenario Labs.",
+      "disclaimer": "Independent, unofficial Commercial Driver's License (CDL Class A & B: General Knowledge, Air Brakes & Combination Vehicles) preparation material for internal foundation-pilot development only. This resource is not affiliated with or endorsed by FMCSA, AAMVA, or any state DMV (the Federal Motor Carrier Safety Administration, the American Association of Motor Vehicle Administrators, or any state motor vehicle agency). Zero proprietary exam questions were used or reproduced, and practice results never substitute for federally mandated Entry-Level Driver Training (ELDT) or predict official 80% state CDL knowledge-test scores.",
+      "credentialOwner": "FMCSA / State Licensing Agencies (Independent Unofficial Practice — Not Affiliated or Endorsed)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "FMCSA 49 CFR Part 383 CDL Knowledge Domains (General Knowledge, Air Brakes & Combination)",
+      "blueprintEffective": "Public FMCSA 49 CFR Parts 383 & 390–399 commercial licensing and safety standards reviewed 2026-12-03.",
+      "officialBlueprintUrl": "https://www.fmcsa.dot.gov/registration/commercial-drivers-license",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/cdl_general_foundation_pilot.json",
+      "sha256": "2eb5aa2a19e860c1489cf7098bf88de0f0e6fac3b502ca7a3883bf59a85bd7dd",
+      "learningLibraryUrl": "./test_prep/cdl_general_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cdl_general_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cbadbfde309b1c2738087fe0fc5ac16bb702f76dfac228b57250834756d96f39",
+      "nativeQaSha256": "7d347475c8bb4a7f8dcb3f534d8548121435a9e15f199fd8138b864985d06c29"
+    },
+    {
+      "id": "servsafe-manager-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ServSafe Food Protection Manager — FDA Food Code Practice & Study Suite",
+      "shortTitle": "ServSafe Manager",
+      "description": "Independent 300-item Food Protection Manager practice bank and native study library covering FDA Food Code pathogens (Big 6), allergens (Big 9), cold-chain receiving/storage, cooking/cooling/reheating/TPHC controls, chemical/high-temp sanitizing, IPM, and HACCP.",
+      "disclaimer": "Independent, unofficial Food Protection Manager exam preparation. Not affiliated with or endorsed by the National Restaurant Association or ServSafe. Practice results are not official certification scores or regulatory health-inspection determinations.",
+      "credentialOwner": "National Restaurant Association / ServSafe (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ANSI-CFP / FDA Food Code Food Protection Manager Foundations",
+      "blueprintEffective": "2022 FDA Food Code & ANSI-CFP CFP Standards",
+      "officialBlueprintUrl": "https://www.fda.gov/food/retail-food-protection/fda-food-code",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "food-safety-scenario"
+      ],
+      "packUrl": "./test_prep/servsafe_manager_foundation_pilot.json",
+      "sha256": "2e6c4a4c98da9a284fed91e926b42143a8852bfddb106903723f4f7c39f4bb17",
+      "learningLibraryUrl": "./test_prep/servsafe_manager_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/servsafe_manager_foundation_pilot_qa.json",
+      "learningLibrarySha256": "9527def98dba3fa137de82c59eec572c2e0329c87ade98b613133f68582b8642",
+      "nativeQaSha256": "770c9f0614e8a543f71a513b3e85e9164466a558996b8315f33651f4e6948255"
+    },
+    {
+      "id": "comptia-linux-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Linux+ (XK0-005) — Enterprise Linux SysAdmin Practice & Study Suite",
+      "shortTitle": "CompTIA Linux+",
+      "description": "Independent 300-item CompTIA Linux+ (XK0-005) practice bank and native study library weighted to the 4 official domains: System Management (32%), Security (21%), Scripting/Containers/Automation (19%), and Troubleshooting (28%).",
+      "disclaimer": "Independent, unofficial CompTIA Linux+ (XK0-005) exam preparation. Not affiliated with or endorsed by CompTIA, Inc. Practice results are not official certification exam scores or vendor credentials.",
+      "credentialOwner": "CompTIA, Inc. (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Linux+ (XK0-005) 4-Domain Weighted Blueprint",
+      "blueprintEffective": "CompTIA Linux+ XK0-005 Objectives (32% / 21% / 19% / 28%)",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/linux",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "linux-sysadmin-scenario"
+      ],
+      "packUrl": "./test_prep/comptia_linux_plus_foundation_pilot.json",
+      "sha256": "036afb4650455d117ade3e32752cd23dc96db8ac08ef46d33e503fda7f86b620",
+      "learningLibraryUrl": "./test_prep/comptia_linux_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_linux_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "2eaa132da6f327bd518a420cdcef8eeca33303def7ffada4bf2b329b6ef04457",
+      "nativeQaSha256": "03c2f9005c8adca70ea5b7ad728c360f9dba5e9017ae45384c8ee8a8bbafe1ab"
     }
   ]
 }

@@ -896,8 +896,14 @@
       return { pages: items.length, read: read, played: played, answers: answers };
     }
 
+    function isQrCheckResult(res) {
+      if (!res || typeof res !== 'object') return false;
+      var pm = res.packet && res.packet.mode;
+      return pm === 'check' || pm === 'probe' || res.mode === 'check' || res.mode === 'probe';
+    }
+
     function summarizeResult(res) {
-      var isCheck = res.packet && res.packet.mode === 'check';
+      var isCheck = isQrCheckResult(res);
       if (isCheck && res.score) {
         var sc = res.score;
         if (sc.score != null) {
@@ -930,7 +936,7 @@
       var items = Array.isArray(res.items) ? res.items : [];
       return items.filter(function (it) {
         if (!it || it.practice) return false;
-        if (res.packet && res.packet.mode === 'check') return it.attempts > 0 && (!it.correct || it.flag === 'skipped');
+        if (isQrCheckResult(res)) return it.attempts > 0 && (!it.correct || it.flag === 'skipped');
         return it.done && (!it.correct || !it.firstTry);
       });
     }
@@ -1138,13 +1144,15 @@
       collected.forEach(function (row, idx) {
         var res = row && row.result ? row.result : {};
         var who = String(res.learnerName || res.learner || '(No name)').replace(/\s+/g, ' ').trim();
-        var isCheck = !!(res.packet && res.packet.mode === 'check');
+        var isCheck = isQrCheckResult(res);
         var fileLabel = res.lessonTitle || res.lessonId || 'File';
         var focus = focusSummary(res);
         var supList = qrSupportSummaryItems(res);
+        var flagList = (res.score && Array.isArray(res.score.flags) && res.score.flags.length) ? res.score.flags : [];
         lines.push((idx + 1) + '. ' + who + ' \u2014 ' + fileLabel + ' (' + (isCheck ? 'Check' : 'Practice') + '): ' + summarizeResult(res)
           + (focus && focus !== 'None' ? (' | Review: ' + focus) : '')
-          + (supList.length ? (' | Supports: ' + supList.join(', ')) : ''));
+          + (supList.length ? (' | Supports: ' + supList.join(', ')) : '')
+          + (flagList.length ? (' | Check flags: ' + flagList.join(', ')) : ''));
       });
       lines.push('Code names only. Unlocked locally in this browser tab without AI.');
       return lines.join('\n');
@@ -1205,7 +1213,7 @@
         return;
       }
       collectedWrap.hidden = false;
-      var checks = collected.filter(function (c) { return c.result.packet && c.result.packet.mode === 'check'; }).length;
+      var checks = collected.filter(function (c) { return isQrCheckResult(c && c.result); }).length;
       var practices = collected.length - checks;
       var mix = [];
       if (practices) mix.push(practices + ' Practice');
@@ -1215,7 +1223,7 @@
 
       collected.forEach(function (row, idx) {
         var res = row.result;
-        var isCheck = res.packet && res.packet.mode === 'check';
+        var isCheck = isQrCheckResult(res);
         var packetCell = makeEl('td', {}, [
           makeEl('span', { text: res.lessonTitle || res.lessonId || 'File' }),
           row.truncated ? makeEl('div', {}, [makeEl('span', { class: 'qr-trim-tag', text: 'Some details did not fit' })]) : null,

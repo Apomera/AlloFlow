@@ -73,6 +73,38 @@ const LESSON_MAP_FORMATS = [
   { value: 'Social Media Thread', label: 'Social Media Thread', labelKey: 'simplified.formats.social' }
 ];
 
+const LESSON_MAP_SOURCE_TONES = [
+  { value: 'Informative', label: 'Informative / Textbook', labelKey: 'input.tone_options.informative' },
+  { value: 'Narrative', label: 'Engaging Narrative', labelKey: 'input.tone_options.narrative' },
+  { value: 'Dialogue', label: 'Dialogue / Conversation', labelKey: 'input.tone_options.dialogue' },
+  { value: 'Persuasive', label: 'Persuasive / Opinion', labelKey: 'input.tone_options.persuasive' },
+  { value: 'Humorous', label: 'Humorous', labelKey: 'input.tone_options.humorous' },
+  { value: 'Step-by-Step', label: 'Step-by-Step / Procedural', labelKey: 'input.tone_options.procedural' }
+];
+
+const LESSON_MAP_SOURCE_LENGTH_PRESETS = [
+  { value: '200', label: 'Short (~200 words)', labelKey: 'wizard.lengths.short' },
+  { value: '500', label: 'Medium (~500 words)', labelKey: 'wizard.lengths.medium' },
+  { value: '800', label: 'Long (~800 words)', labelKey: 'wizard.lengths.long' },
+  { value: '1200', label: 'Extended (~1200 words)', labelKey: 'wizard.lengths.extended' },
+  { value: '2000', label: 'Deep Dive (~2000 words)', labelKey: 'wizard.lengths.deep' }
+];
+
+function _lmNormalizeSourceLength(raw, fallback = '250') {
+  const n = parseInt(String(raw ?? '').replace(/[^\d]/g, ''), 10);
+  if (!Number.isFinite(n) || n <= 0) return String(fallback);
+  return String(Math.min(5000, Math.max(50, n)));
+}
+
+function _lmNormalizeSourceTone(raw) {
+  const s = String(raw || '').trim();
+  const exact = LESSON_MAP_SOURCE_TONES.find(o => o.value.toLowerCase() === s.toLowerCase());
+  if (exact) return exact.value;
+  if (/^engaging$/i.test(s)) return 'Narrative';
+  if (/^academic$/i.test(s)) return 'Informative';
+  return 'Informative';
+}
+
 const LESSON_MAP_READING_LENGTHS = [
   { value: 'Same as Source', label: 'Same length', labelKey: 'simplified.length_options.same' },
   { value: 'Condense (50%)', label: 'Condense (50%)', labelKey: 'simplified.length_options.condense' },
@@ -544,12 +576,15 @@ function parseLessonMapIntent(raw) {
   const rawPackAction = String(obj.packAction || '').trim().toLowerCase();
   const packAction = (rawPackAction === 'tiered-reading' || rawPackAction === 'bilingual-pair') ? rawPackAction : null;
   const _VALID_FOLLOW_UPS = new Set([
-    'open-directions', 'save-lesson-file', 'offline-packet', 'print-export', 'teach-live',
+    'read-original', 'open-directions', 'save-lesson-file', 'offline-packet', 'print-export', 'teach-live',
     'open-catalog', 'open-reading-library', 'open-saved-lesson',
     'studio:stemLab', 'studio:litLab', 'studio:educatorHub', 'studio:classAnalytics', 'studio:learningHub'
   ]);
   const rawFollowUp = String(obj.followUpAction || '').trim();
   const followUpAction = _VALID_FOLLOW_UPS.has(rawFollowUp) ? rawFollowUp : null;
+  const rawSrcLen = obj.sourceLength != null ? parseInt(String(obj.sourceLength).replace(/[^\d]/g, ''), 10) : NaN;
+  const sourceLength = Number.isFinite(rawSrcLen) && rawSrcLen >= 50 ? String(Math.min(5000, rawSrcLen)) : null;
+  const sourceTone = obj.sourceTone ? _lmMatchOpt(LESSON_MAP_SOURCE_TONES, obj.sourceTone) : null;
   const summary = _lmSafeText(obj.summary || '', 260) || 'Plan ready to review below.';
 
   const result = {
@@ -570,6 +605,8 @@ function parseLessonMapIntent(raw) {
   if (standardsInput) result.standardsInput = standardsInput;
   if (packAction) result.packAction = packAction;
   if (followUpAction) result.followUpAction = followUpAction;
+  if (sourceLength) result.sourceLength = sourceLength;
+  if (sourceTone) result.sourceTone = sourceTone;
   return result;
 }
 
@@ -1332,6 +1369,7 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx, allActivitie
   );
   if (roleKey === 'teacher') {
     items.push(
+      { id: 'act:read-original', icon: '📖', title: tr('sidebar.read_original_with_supports', 'Read original with supports'), badge: tr('lesson_map.finder_reading', 'Reading'), keywords: 'read original with supports audio read along click define bilingual no ai unaltered source passage'.toLowerCase(), action: 'read-original', target: '' },
       { id: 'act:directions', icon: '🧭', title: tr('lesson_map.finder_directions', 'Student Directions / Choice Board'), badge: tr('lesson_map.finder_deliver', 'Deliver'), keywords: 'directions choice board stations student guide instructions path sequence'.toLowerCase(), action: 'directions', target: 'directions' },
       { id: 'act:open-saved-lesson', icon: '📂', title: tr('lesson_map.finder_open_saved', 'Open Saved Lesson File (.html / .json)'), badge: tr('lesson_map.finder_file', 'File'), keywords: 'open load resume saved lesson file html json project import'.toLowerCase(), action: 'open-saved-lesson', target: '' },
       { id: 'act:open-catalog', icon: '📚', title: tr('lesson_map.finder_catalog', 'Browse Ready-Made Lessons (Community Catalog)'), badge: tr('lesson_map.finder_library', 'Library'), keywords: 'community catalog ready made lessons allopack browse templates'.toLowerCase(), action: 'open-catalog', target: '' },
@@ -2777,20 +2815,74 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx }) {
         {LESSON_MAP_FORMATS.map(o => <option key={o.value} value={o.value}>{optLabel(o)}</option>)}
       </LmMiniSelect>
     );
+    const isCustomReadingLen = !!state.leveledTextLength && !LESSON_MAP_READING_LENGTHS.some(o => o.value === state.leveledTextLength);
+    const customReadingWordsMatch = String(state.leveledTextLength || '').match(/\d+/);
+    const customReadingWordsVal = customReadingWordsMatch ? customReadingWordsMatch[0] : '300';
     hasActiveExtra = state.leveledTextLength !== 'Same as Source' || state.keepCitations === false || !!state.includeCharts || !!String(state.leveledTextCustomInstructions || '').trim();
     drawerBody = (
       <div className="space-y-2">
         <label className={lblCls}>
-          {tx('input.length', 'Target length')}
+          {tx('input.length', 'Length')}
           <LmMiniSelect
             data-lesson-map-opt-input="simplified-length"
-            aria-label={tx('input.length', 'Target length')}
-            value={state.leveledTextLength}
-            onChange={(e) => state.setLeveledTextLength(e.target.value)}
+            aria-label={tx('input.length', 'Length')}
+            value={isCustomReadingLen ? '__custom__' : state.leveledTextLength}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === '__custom__') {
+                state.setLeveledTextLength(`${customReadingWordsVal} words`);
+              } else {
+                state.setLeveledTextLength(v);
+              }
+            }}
           >
             {LESSON_MAP_READING_LENGTHS.map(o => <option key={o.value} value={o.value}>{optLabel(o)}</option>)}
+            <option value="__custom__">{tx('lesson_map.length_custom_option', 'Custom word count…')}</option>
           </LmMiniSelect>
         </label>
+        {isCustomReadingLen && (
+          <div className="space-y-1.5" data-lesson-map-simplified-custom-length>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                data-lesson-map-opt-input="simplified-length-custom"
+                aria-label={tx('wizard.aria_length_label', 'Length (approx. words)')}
+                min="50"
+                max="5000"
+                step="50"
+                value={customReadingWordsVal}
+                onChange={(e) => {
+                  const raw = String(e.target.value || '').replace(/[^\d]/g, '');
+                  state.setLeveledTextLength(raw ? `${raw} words` : ' words');
+                }}
+                onBlur={() => {
+                  const norm = _lmNormalizeSourceLength(customReadingWordsVal, '300');
+                  state.setLeveledTextLength(`${norm} words`);
+                }}
+                className={`${inputCls} w-28`}
+              />
+              <span className="lm-muted text-[11px] font-semibold text-slate-600">{tx('input.approx_words', '(Approx. Words)')}</span>
+            </div>
+            <div className="flex flex-wrap gap-1" role="group" aria-label={tx('input.length_presets', 'Length presets')}>
+              {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
+                const active = customReadingWordsVal === p.value;
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    data-lesson-map-simplified-length-preset={p.value}
+                    title={optLabel(p)}
+                    aria-pressed={active}
+                    onClick={() => state.setLeveledTextLength(`${p.value} words`)}
+                    className={`min-h-7 rounded-md border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                  >
+                    {p.value}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3 pt-0.5">
           <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.keepCitations} onChange={(e) => state.setKeepCitations(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
@@ -3374,7 +3466,7 @@ function LessonMapView(props) {
     setInputText = () => {},
     sourceTopic = '',
     setSourceTopic = () => {},
-    sourceTone = 'Engaging',
+    sourceTone = 'Informative',
     setSourceTone = () => {},
     sourceLength = '250',
     setSourceLength = () => {},
@@ -3410,6 +3502,7 @@ function LessonMapView(props) {
     setIsTranslateModalOpen = null,
     onExitToFullWorkspace = () => {},
     onOpenViewer = () => {},
+    onReadOriginal = null,
     onLaunchMathFluency = null,
     onLaunchFluencyMaze = null,
     onOpenWordSounds = null,
@@ -4060,6 +4153,16 @@ function LessonMapView(props) {
       else if (match.target === 'collect-qr') openPacketPage('packets-results.html');
       return;
     }
+    if (match.action === 'read-original') {
+      if (hasMaterial && typeof onReadOriginal === 'function') {
+        onReadOriginal();
+      } else {
+        setBranch('lesson');
+        setEditingSource(true);
+        addToast(tx('lesson_map.finder_need_material', 'Add your starting text in Step 1 first — then open Read original with supports.'), 'info');
+      }
+      return;
+    }
     if (match.action === 'directions') {
       if (typeof onOpenDirectionsComposer === 'function') onOpenDirectionsComposer();
       else if (typeof onExitToFullWorkspace === 'function') onExitToFullWorkspace();
@@ -4525,7 +4628,7 @@ function LessonMapView(props) {
         '- packAction: "tiered-reading" (3-level differentiated reading set) or "bilingual-pair" (side-by-side EN + language reading pair)',
         '- followUpAction: one of "open-directions"|"save-lesson-file"|"offline-packet"|"print-export"|"teach-live"|"open-catalog"|"open-reading-library"|"open-saved-lesson"|"studio:stemLab"|"studio:litLab"|"studio:educatorHub"|"studio:classAnalytics"|"studio:learningHub"',
         'Return ONLY valid JSON with these keys:',
-        '{"branch":"lesson|grab|packets","sourceMode":"write_ai|paste|upload|url|keep","topic":string|null,"gradeLevel":"Kindergarten|1st Grade..12th Grade|College|Graduate Level"|null,"language":string|null,"standardsInput":string|null,"interests":[string],"textFormat":"Keep Source Format and Tone|Standard Text|Narrative Story|Poetry|News Report|Dialogue Script|Mock Advertisement|Podcast Script|Social Media Thread"|null,"buildMode":"step|pack","boxes":["simplified","glossary","quiz","sentence-frames","faq","lesson-plan","outline","note-taking","anchor-chart","memory-aid","image","brainstorm","applied-challenge","persona","timeline","concept-sort","math","adventure","dbq","analysis","alignment-report"],"subtypes":{"outlineType"?:string,"noteTakingTemplateType"?:string,"anchorChartType"?:string,"activityMode"?:string,"discussionProtocol"?:string,"quizMode"?:string,"frameType"?:string,"mathMode"?:string,"timelineMode"?:string,"dbqMode"?:string,"adventureStyle"?:string}|null,"packAction":"tiered-reading|bilingual-pair"|null,"followUpAction":string|null,"grabTool":"glossary|quiz|sentence-frames|faq|lesson-plan|math-fluency-probe"|null,"grabPrompt":string|null,"summary":"one clear sentence describing what will be set or done"}',
+        '{"branch":"lesson|grab|packets","sourceMode":"write_ai|paste|upload|url|keep","topic":string|null,"sourceLength":string|null,"sourceTone":"Informative|Narrative|Dialogue|Persuasive|Humorous|Step-by-Step"|null,"gradeLevel":"Kindergarten|1st Grade..12th Grade|College|Graduate Level"|null,"language":string|null,"standardsInput":string|null,"interests":[string],"textFormat":"Keep Source Format and Tone|Standard Text|Narrative Story|Poetry|News Report|Dialogue Script|Mock Advertisement|Podcast Script|Social Media Thread"|null,"buildMode":"step|pack","boxes":["simplified","glossary","quiz","sentence-frames","faq","lesson-plan","outline","note-taking","anchor-chart","memory-aid","image","brainstorm","applied-challenge","persona","timeline","concept-sort","math","adventure","dbq","analysis","alignment-report"],"subtypes":{"outlineType"?:string,"noteTakingTemplateType"?:string,"anchorChartType"?:string,"activityMode"?:string,"discussionProtocol"?:string,"quizMode"?:string,"frameType"?:string,"mathMode"?:string,"timelineMode"?:string,"dbqMode"?:string,"adventureStyle"?:string}|null,"packAction":"tiered-reading|bilingual-pair"|null,"followUpAction":string|null,"grabTool":"glossary|quiz|sentence-frames|faq|lesson-plan|math-fluency-probe"|null,"grabPrompt":string|null,"summary":"one clear sentence describing what will be set or done"}',
         `<WORKSPACE_STATE>\n${JSON.stringify(ctxPayload)}\n</WORKSPACE_STATE>`,
         `<UNTRUSTED_TEACHER_REQUEST>\n${query.slice(0, 800)}\n</UNTRUSTED_TEACHER_REQUEST>`
       ].join('\n');
@@ -4559,6 +4662,7 @@ function LessonMapView(props) {
 
   const _runBotFollowUpAction = (actionKey) => {
     if (!actionKey) return false;
+    if (actionKey === 'read-original' && hasMaterial && typeof onReadOriginal === 'function') { onReadOriginal(); return true; }
     if (actionKey === 'open-directions' && typeof onOpenDirectionsComposer === 'function') { onOpenDirectionsComposer(); return true; }
     if (actionKey === 'save-lesson-file' && typeof onSaveLessonFile === 'function') { onSaveLessonFile(); return true; }
     if (actionKey === 'offline-packet') { openLessonOfflinePacket(); return true; }
@@ -4592,6 +4696,8 @@ function LessonMapView(props) {
       });
     }
     if (plan.topic) setSourceTopic(plan.topic);
+    if (plan.sourceLength) setSourceLength(plan.sourceLength);
+    if (plan.sourceTone) setSourceTone(plan.sourceTone);
     if (plan.standardsInput) {
       cardOptState.setStandardsInput(plan.standardsInput);
       setShowMoreTune(true);
@@ -4672,8 +4778,8 @@ function LessonMapView(props) {
         await handleGenerateSource({
           topic: plan.topic,
           grade: plan.gradeLevel || gradeLevel,
-          tone: sourceTone,
-          length: sourceLength,
+          tone: plan.sourceTone || _lmNormalizeSourceTone(sourceTone),
+          length: plan.sourceLength || _lmNormalizeSourceLength(sourceLength),
           includeCitations: includeSourceCitations,
           replaceConfirmed: true,
         }, false);
@@ -6174,8 +6280,8 @@ function LessonMapView(props) {
                         onClick={() => handleGenerateSource({
                           topic: seedSubject || 'Lesson reading passage',
                           grade: gradeLevel,
-                          tone: sourceTone,
-                          length: sourceLength,
+                          tone: _lmNormalizeSourceTone(sourceTone),
+                          length: _lmNormalizeSourceLength(sourceLength),
                           replaceConfirmed: true
                         }, false)}
                         className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
@@ -6194,6 +6300,18 @@ function LessonMapView(props) {
                         className="min-h-9 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
+                      </button>
+                    )}
+                    {!isGrabSeed && typeof onReadOriginal === 'function' && (
+                      <button
+                        type="button"
+                        data-lesson-map-read-original
+                        disabled={isProcessing}
+                        onClick={() => onReadOriginal()}
+                        title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
+                        className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                      >
+                        📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
                       </button>
                     )}
                     <button
@@ -6569,8 +6687,8 @@ function LessonMapView(props) {
                               await handleGenerateSource({
                                 topic: sourceTopic,
                                 grade: gradeLevel,
-                                tone: sourceTone,
-                                length: sourceLength,
+                                tone: _lmNormalizeSourceTone(sourceTone),
+                                length: _lmNormalizeSourceLength(sourceLength),
                                 includeCitations: includeSourceCitations,
                                 replaceConfirmed: true,
                               }, false);
@@ -6591,28 +6709,89 @@ function LessonMapView(props) {
                         })
                       )}
                     </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-3">
                       <label className="lm-muted text-xs font-bold text-slate-700">
-                        {tx('lesson_map.tone_label', 'Tone')}
-                        <LmSelect value={sourceTone} onChange={(e) => setSourceTone(e.target.value)} className="text-xs">
-                          <option value="Engaging">{tx('lesson_map.tone_engaging', 'Engaging')}</option>
-                          <option value="Informative">{tx('lesson_map.tone_informative', 'Informative')}</option>
-                          <option value="Narrative">{tx('lesson_map.tone_narrative', 'Story / Narrative')}</option>
-                          <option value="Academic">{tx('lesson_map.tone_academic', 'Academic')}</option>
+                        {tx('input.tone', 'Tone')}
+                        <LmSelect
+                          data-lesson-map-source-tone
+                          aria-label={tx('input.tone', 'Tone')}
+                          value={_lmNormalizeSourceTone(sourceTone)}
+                          onChange={(e) => setSourceTone(e.target.value)}
+                          className="text-xs"
+                        >
+                          {LESSON_MAP_SOURCE_TONES.map(o => (
+                            <option key={o.value} value={o.value}>{tx(o.labelKey, o.label)}</option>
+                          ))}
                         </LmSelect>
                       </label>
-                      <label className="lm-muted text-xs font-bold text-slate-700">
-                        {tx('lesson_map.length_label', 'Length')}
-                        <LmSelect value={sourceLength} onChange={(e) => setSourceLength(e.target.value)} className="text-xs">
-                          <option value="150">{tx('lesson_map.length_short', 'Short (~150 words)')}</option>
-                          <option value="250">{tx('lesson_map.length_standard', 'Standard (~250 words)')}</option>
-                          <option value="500">{tx('lesson_map.length_detailed', 'Detailed (~500 words)')}</option>
-                        </LmSelect>
-                      </label>
-                      <label className="lm-soft-btn flex min-h-11 items-center gap-2 self-end rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700">
-                        <input type="checkbox" checked={!!includeSourceCitations} onChange={(e) => setIncludeSourceCitations(e.target.checked)} />
-                        {tx('lesson_map.include_citations', 'Include citations')}
-                      </label>
+                      <div className="lm-muted text-xs font-bold text-slate-700">
+                        <label htmlFor="lm-source-length-input" className="block">
+                          {tx('input.length', 'Length')}{' '}
+                          <span className="font-normal opacity-80">{tx('input.approx_words', '(Approx. Words)')}</span>
+                        </label>
+                        <input
+                          id="lm-source-length-input"
+                          type="number"
+                          data-lesson-map-source-length-input
+                          aria-label={tx('wizard.aria_length_label', 'Length (approx. words)')}
+                          value={sourceLength}
+                          onChange={(e) => setSourceLength(e.target.value)}
+                          onBlur={() => {
+                            if (String(sourceLength || '').trim()) {
+                              setSourceLength(_lmNormalizeSourceLength(sourceLength));
+                            }
+                          }}
+                          placeholder="250"
+                          step="50"
+                          min="50"
+                          max="5000"
+                          className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+                        />
+                        <div
+                          data-lesson-map-source-length-presets
+                          role="group"
+                          aria-label={tx('input.length_presets', 'Length presets')}
+                          className="mt-1.5 flex flex-wrap gap-1"
+                        >
+                          {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
+                            const active = String(sourceLength || '').trim() === p.value;
+                            return (
+                              <button
+                                key={p.value}
+                                type="button"
+                                data-lesson-map-source-length-preset={p.value}
+                                title={tx(p.labelKey, p.label)}
+                                aria-pressed={active}
+                                onClick={() => setSourceLength(p.value)}
+                                className={`min-h-8 rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                              >
+                                {p.value}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className="lm-muted text-xs font-bold text-slate-700">
+                        <span className="block">{tx('input.research_toggle', 'Research')}</span>
+                        <label
+                          data-lesson-map-research-toggle
+                          className="lm-soft-btn mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              aria-label={tx('input.research_toggle', 'Research')}
+                              checked={!!includeSourceCitations}
+                              onChange={(e) => setIncludeSourceCitations(e.target.checked)}
+                              className="h-4 w-4 accent-indigo-600"
+                            />
+                            <span>{tx('input.research_toggle', 'Research')}</span>
+                          </span>
+                          <span className="text-[11px] font-medium opacity-75">
+                            {includeSourceCitations ? tx('input.research_web', 'Web search') : tx('input.research_off', 'Off')}
+                          </span>
+                        </label>
+                      </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div data-lesson-map-write-ai-grade className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-900/80 lm-muted">
@@ -6636,8 +6815,8 @@ function LessonMapView(props) {
                             await handleGenerateSource({
                               topic: sourceTopic,
                               grade: gradeLevel,
-                              tone: sourceTone,
-                              length: sourceLength,
+                              tone: _lmNormalizeSourceTone(sourceTone),
+                              length: _lmNormalizeSourceLength(sourceLength),
                               includeCitations: includeSourceCitations,
                               replaceConfirmed: true,
                             }, false);
@@ -7814,6 +7993,18 @@ function LessonMapView(props) {
                             );
                           })()}
                         </div>
+                        {box.id === 'simplified' && hasMaterial && !/^(?:Vocabulary|Lesson) focus \(/.test(String(inputText || '').trim()) && typeof onReadOriginal === 'function' && (
+                          <button
+                            type="button"
+                            data-lesson-map-card-read-original
+                            disabled={isProcessing}
+                            onClick={() => onReadOriginal()}
+                            title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
+                            className="lm-soft-btn mt-1.5 min-h-9 w-full rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                          >
+                            📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
+                          </button>
+                        )}
                       </div>
                     );
                   })}

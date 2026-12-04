@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.web.app; frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AlloFlow Catalog: Submission Review</title>
 <meta name="robots" content="noindex" />
@@ -53,6 +55,9 @@
   .checkbox-row { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; font-size: 13px; }
   details { margin: 8px 0; }
   summary { cursor: pointer; font-weight: 600; color: var(--navy); padding: 4px 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { button, select, textarea, pre, .actions, .status-badge { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>

@@ -1248,6 +1248,17 @@ const EDUCATOR_EVENT_TIP_KEYS = Object.freeze({
   'udl-advice': 'bot_events.educator_support_ready',
 });
 
+const _alloBotIsSupportedOriginal = (item) => {
+  if (!item || typeof item !== 'object') return false;
+  try {
+    const api = typeof window !== 'undefined' ? window.AlloModules?.InstructionalContext : null;
+    if (typeof api?.isSupportedOriginal === 'function') return !!api.isSupportedOriginal(item);
+  } catch (_) {}
+  const form = item.instructionalText?.form || item.config?.instructionalText?.form || '';
+  if (form === 'original') return true;
+  return typeof item.id === 'string' && item.id.startsWith('original-');
+};
+
 const buildStudentEventTip = (latest, topic, t) => {
   const type = typeof latest?.type === 'string' ? latest.type : '';
   const data = latest?.data;
@@ -1287,6 +1298,7 @@ const buildStudentEventTip = (latest, topic, t) => {
 
   if (type === 'quiz' && questions.length) return localized('bot_events.student_quiz_ready_count', { count: questions.length }, 'bot_events.student_quiz_ready');
   if (type === 'glossary' && firstTerm) return localized('bot_events.student_glossary_ready_term', { count: glossaryTerms.length, term: firstTerm }, 'bot_events.student_glossary_ready');
+  if (type === 'simplified' && _alloBotIsSupportedOriginal(latest)) return localized('bot_events.student_reading_ready');
   if (type === 'simplified' && level) return localized('bot_events.student_simplified_ready_level', { level }, 'bot_events.student_simplified_ready');
   if (type === 'adventure' && topicName) return localized('bot_events.student_adventure_ready_topic', { topic: topicName }, 'bot_events.student_adventure_ready');
   if (type === 'analysis' && concepts.length) return localized('bot_events.student_analysis_ready_count', { count: concepts.length }, 'bot_events.student_analysis_ready');
@@ -1378,6 +1390,12 @@ const buildEducatorEventTip = (latest, topic, t) => {
   const topicName = alloBotTipText(topic || latest?.topic || data?.topic, 90);
   const localized = (key, params, fallbackKey) => t(key, params) || (fallbackKey ? t(fallbackKey) : undefined);
 
+  if (type === 'simplified' && _alloBotIsSupportedOriginal(latest)) {
+    const guidance = t('sidebar.read_original_guidance');
+    return (guidance && guidance !== 'sidebar.read_original_guidance')
+      ? guidance
+      : 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.';
+  }
   if (type === 'quiz' && questions.length) {
     return higherOrderQuestionCount > 0
       ? localized('bot_events.educator_quiz_ready_context', { count: questions.length, higherOrderCount: higherOrderQuestionCount }, EDUCATOR_EVENT_TIP_KEYS[type])

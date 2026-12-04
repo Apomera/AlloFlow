@@ -18,7 +18,7 @@ const read = (file) => readFileSync(file, 'utf8');
 // first level (or makes a file) is not told it is for kindergarten. The default table's rows are numbered; England's are not.
 const LEVEL_NAMES = {
   'K early': 'Level 1: Short vowels', 'K late': 'Level 2: Long vowel at the end', 'G1 early': 'Level 3: sh, ch, th and blends',
-  'G1 late': 'Level 4: Final e and vowel teams', 'G2': 'Level 5: More vowel teams', 'G3+': 'Level 6: Longer words',
+  'G1 late': 'Level 4: Final e, vowel teams and r-controlled vowels', 'G2': 'Level 5: More vowel teams, diphthongs and soft c/g', 'G3+': 'Level 6: Longer words',
   'Reception': 'Letter sounds and first digraphs', 'Year 1': 'Final e, vowel teams and r-controlled vowels', 'Year 2': 'Soft c and g, kn, wr and -tion',
 };
 const PAGES = ['packets.html', 'packets-make.html', 'packets-try.html'];
@@ -462,9 +462,10 @@ describe('the pages as files', () => {
     // 2026-11-14: scripts grew from 2.49 MB to ~2.7 MB after expanding the phoneme/wordlist dictionary with vendored K-8 lexicons and regular inflections.
     // 2026-11-25: scripts grew to ~3.6 MB after adding worksheet preview/customizer, audio companion, scoring sheet, and Step 3 item editor.
     // 2026-11-26: scripts grew to ~4.53 MB (~4.32 MiB) across Waves 51-60 (Frayer, Cornell, CER, Switch scan, print-cards parity).
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 4 MB.');
-    expect(megabytes).toBeGreaterThan(3.0);
-    expect(megabytes).toBeLessThan(5.0);
+    // 2026-12-04: scripts grew to ~5.04 MB across Waves 61-136 + L1 contrastive phonology.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 5 MB.');
+    expect(megabytes).toBeGreaterThan(4.0);
+    expect(megabytes).toBeLessThan(6.0);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {

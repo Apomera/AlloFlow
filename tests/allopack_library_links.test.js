@@ -101,7 +101,7 @@ describe('complete, generated AlloPack library', () => {
       expect(fs.existsSync(link.dataset.packDownload)).toBe(true);
     }
     expect(d.querySelector('[data-pack-id="water_cycle_grade6"] h4').textContent).toBe('Illustrated pack');
-    expect(d.querySelectorAll('#cards-container .lesson-card').length).toBe(3);
+    expect(d.querySelectorAll('#cards-container .lesson-card').length).toBe(0);
     expect(d.querySelector('link[rel="canonical"]').href).toBe('https://alloflow.dev/packs');
     dom.window.close();
   });

@@ -477,7 +477,7 @@ const PersonaSessionArtifact = (() => {
         const anchor = doc.createElement('a');
         anchor.href = blobUrl;
         anchor.download = safeFilename(options.filename || validated.title || validated.artifactId);
-        anchor.rel = 'noopener';
+        anchor.rel = 'noopener noreferrer';
         if (doc.body && typeof doc.body.appendChild === 'function') doc.body.appendChild(anchor);
         try { anchor.click(); }
         finally {
@@ -637,7 +637,7 @@ const PersonaSessionArtifact = (() => {
         const anchor = doc.createElement('a');
         anchor.href = blobUrl;
         anchor.download = filename;
-        anchor.rel = 'noopener';
+        anchor.rel = 'noopener noreferrer';
         if (doc.body && typeof doc.body.appendChild === 'function') doc.body.appendChild(anchor);
         try { anchor.click(); }
         finally {

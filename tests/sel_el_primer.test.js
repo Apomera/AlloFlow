@@ -70,24 +70,25 @@ function primerChecks(el, label) {
   const terms = Array.from(el.querySelectorAll('dt')).map((d) => d.textContent);
   expect(terms).toEqual(['EL Education', 'Crew', 'HOWLs', 'Protocols and learning targets']);
   const links = Array.from(el.querySelectorAll('a[href]'));
-  expect(links.length).toBe(6);
+  expect(links.length).toBe(4);
   for (const a of links) {
-    expect(a.getAttribute('href')).toMatch(/^https:\/\/(king\.portlandschools\.org|www\.eleducation\.org|hechingerreport\.org)\//);
+    expect(a.getAttribute('href')).toMatch(/^https:\/\/www\.eleducation\.org\//);
     expect(a.getAttribute('target')).toBe('_blank');
     expect(a.getAttribute('rel')).toContain('noopener');
     expect(a.textContent).toContain('opens in a new tab');
   }
   expect(el.textContent).toContain('I persevere to produce high quality work');
+  expect(el.textContent).not.toMatch(/King Middle|king\.portlandschools\.org|King community/);
 }
 
 describe('EL primer · the long form exists and carries the same sources', () => {
-  it('docs/EL_CREW_PRIMER.md names the three HOWL statements and links King and EL Education', () => {
+  it('docs/EL_CREW_PRIMER.md names the three HOWL statements and links EL Education without school-specific references', () => {
     const p = resolve(ROOT, 'docs', 'EL_CREW_PRIMER.md');
     expect(existsSync(p)).toBe(true);
     const md = readFileSync(p, 'utf8');
-    for (const s of ['I am a respectful member of the King community.', 'I take responsibility for my success as a learner.', 'I persevere to produce high quality work.']) expect(md).toContain(s);
-    expect(md).toContain('https://king.portlandschools.org/about/learning-models');
+    for (const s of ['I am a respectful member of my school community.', 'I take responsibility for my success as a learner.', 'I persevere to produce high quality work.']) expect(md).toContain(s);
     expect(md).toContain('https://www.eleducation.org/crew');
+    expect(md).not.toMatch(/King Middle|king\.portlandschools\.org|King community/);
   });
 });
 
@@ -103,10 +104,10 @@ describe('EL primer · every Crew Launch pack defines the words and opens its FA
     const faq = pack.history.find((r) => r.type === 'faq').data;
     expect(faq[0].question).toBe('What is Crew, anyway?');
     expect(faq[1].question).toBe('What is a HOWL?');
-    expect(faq[0].answer).toMatch(/\[King.s EL page\]\(https:\/\/king\.portlandschools\.org\/about\/learning-models\)/);
     expect(faq[0].answer).toMatch(/\(https:\/\/www\.eleducation\.org\/crew\)/);
     expect(faq[1].answer).toContain('I persevere to produce high quality work');
-    expect(faq[1].answer).toMatch(/grading-guide\)/);
+    expect(faq[1].answer).toContain('I am a respectful member of my school community');
+    expect(JSON.stringify(pack)).not.toMatch(/King Middle|king\.portlandschools\.org|King community|Maine DOE/);
     // When the reading uses the word, it is bolded like any other glossary word.
     const reading = pack.history.find((r) => r.type === 'simplified').data;
     if (/\bcrew/i.test(reading)) expect(reading).toMatch(/\*\*[Cc]rew\w*\*\*/);
@@ -116,10 +117,10 @@ describe('EL primer · every Crew Launch pack defines the words and opens its FA
 describe.skipIf(!R)('EL primer · on screen', () => {
   beforeAll(setup);
 
-  it('the hub exposes one primer with four terms and six https sources', () => {
+  it('the hub exposes one primer with four terms and four https EL Education sources', () => {
     const p = window.SelHub.elPrimer;
     expect(p.terms.map((t) => t.term)).toEqual(['EL Education', 'Crew', 'HOWLs', 'Protocols and learning targets']);
-    expect(p.links.length).toBe(6);
+    expect(p.links.length).toBe(4);
     for (const l of p.links) expect(l.url).toMatch(/^https:\/\//);
     expect(typeof window.SelHub.renderElPrimer).toBe('function');
   });
@@ -137,10 +138,11 @@ describe.skipIf(!R)('EL primer · on screen', () => {
     l.unmount();
   });
 
-  it('Crew Protocols About shows it with the King source card', () => {
+  it('Crew Protocols About shows it with EL Education sources and no school-specific source card', () => {
     const h = mount('crewProtocols', { view: 'about' });
     primerChecks(h.container.querySelector('[data-el-primer]'), 'about');
-    expect(h.container.textContent).toContain('King Middle School, Portland, Maine');
+    expect(h.container.textContent).toContain('EL Education');
+    expect(h.container.textContent).not.toMatch(/King Middle|king\.portlandschools\.org/);
     h.unmount();
   });
 });

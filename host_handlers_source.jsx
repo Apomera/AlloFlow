@@ -8374,6 +8374,9 @@ const handleImportResearchJSON = (file) => {
         if (__d.addToast) __d.addToast(__d.t('toasts.invalid_research_data_file'), 'error');
       }
     };
+    reader.onerror = () => {
+      if (__d.addToast) __d.addToast(__d.t('toasts.invalid_research_data_file'), 'error');
+    };
     reader.readAsText(file);
   };
 const handleOpenPrincipalEvaluationFromSettings = () => {
@@ -9684,6 +9687,9 @@ const handleImportProfiles = (e) => {
               __d.warnLog("Unhandled error:", err);
               __d.addToast(__d.t('profiles.import_error'), "error");
           }
+      };
+      reader.onerror = () => {
+          __d.addToast(__d.t('profiles.import_error'), "error");
       };
       reader.readAsText(file);
       if (__d.profileInputRef.current) __d.profileInputRef.current.value = '';

@@ -3632,14 +3632,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   if (window.__alloAstroPure) Object.assign(window.__alloAstroPure, { tonightPlan: tonightPlan, skyTurnChallenge: skyTurnChallenge, SKY_TURN_HOURS: SKY_TURN_HOURS, laterTonight: laterTonight, friendlyDay: friendlyDay, nextMoonPhases: nextMoonPhases, nextMeteorShower: nextMeteorShower, eveningInstant: eveningInstant, compassPoint: compassPoint, METEOR_PEAK_DAYS: METEOR_PEAK_DAYS });
   function copyPlainText(text) {
-    return Promise.resolve().then(function() {
-      if (typeof window.alloCopyText === 'function') return window.alloCopyText(text);
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    var fallbackCopy = function() {
       var area = document.createElement('textarea'); area.value = text; area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;left:-9999px;top:0';
       document.body.appendChild(area); area.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-      area.remove();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; } finally { area.remove(); }
       if (!ok) throw new Error('copy unavailable');
+    };
+    return Promise.resolve().then(function() {
+      if (typeof window.alloCopyText === 'function') {
+        return Promise.resolve(window.alloCopyText(text)).then(function(res) {
+          if (res === false) fallbackCopy();
+        }, fallbackCopy);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return Promise.resolve(navigator.clipboard.writeText(text)).catch(fallbackCopy);
+      }
+      fallbackCopy();
     });
   }
   if (window.__alloAstroPure) Object.assign(window.__alloAstroPure, { HIP_TO_PATTERN: HIP_TO_PATTERN, observatoryTour: observatoryTour, deepSkyTourNote: deepSkyTourNote, TOUR_MIN_ALT: TOUR_MIN_ALT });

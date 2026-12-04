@@ -1236,7 +1236,7 @@
   "https://crisp.org.uiowa.edu/volume-5-issue-20-september-26-2000": {
     "title": "Volume 5, Issue 20, September 26, 2000",
     "organization": "crisp.org.uiowa.edu",
-    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:.............................",
+    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:..............................",
     "credibility": "crisp.org.uiowa.edu is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -1807,6 +1807,13 @@
     "organization": "Amazon Web Services (AWS)",
     "summary": "This official AWS architectural guide defines the six cloud pillars—Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability—and their design principles.",
     "credibility": "Published by AWS as the authoritative public reference for cloud architecture best practices and workload reviews.",
+    "metadataSource": "explicit-override"
+  },
+  "https://docs.docker.com/engine/reference/run/": {
+    "title": "Docker Engine CLI Reference — Container Runtime, Volumes, Networking and Port Publishing",
+    "organization": "Docker, Inc. (Official Documentation)",
+    "summary": "This official container runtime reference documents container execution flags, image builds, bind mounts and named volumes, bridge/host networking, environment variables, and resource limits.",
+    "credibility": "Published directly by Docker as the primary technical reference for OCI/Docker container runtime commands and deployment options.",
     "metadataSource": "explicit-override"
   },
   "https://docs.oracle.com/en/java/javase/21/docs/api/": {
@@ -4867,7 +4874,7 @@
   "https://openstax.org/books/biology/pages/35-2-how-neurons-communicate": {
     "title": "35.2 How Neurons Communicate - Biology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu.............................",
+    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4896,7 +4903,7 @@
   "https://openstax.org/books/introduction-behavioral-neuroscience/pages/3-1-general-neurochemistry-principles": {
     "title": "3.1 General Neurochemistry Principles - Introduction to Behavioral Neuroscience | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This .............................",
+    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This ..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4931,7 +4938,7 @@
   "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution": {
     "title": "6.1 The Standard Normal Distribution - Introductory Statistics 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la.............................",
+    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4960,7 +4967,7 @@
   "https://openstax.org/books/lifespan-development/pages/7-2-cognition-in-middle-childhood": {
     "title": "7.2 Cognition in Middle Childhood - Lifespan Development | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information.............................",
+    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4989,7 +4996,7 @@
   "https://openstax.org/books/psychology-2e/pages/1-introduction": {
     "title": "Psychology 2e",
     "organization": "OpenStax, Rice University",
-    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p.............................",
+    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5019,14 +5026,14 @@
   "https://openstax.org/books/psychology-2e/pages/11-8-cultural-understandings-of-personality": {
     "title": "11.8 Cultural Understandings of Personality - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha.............................",
+    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
   "https://openstax.org/books/psychology-2e/pages/11-introduction": {
     "title": "Ch. 11 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen.............................",
+    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5118,7 +5125,7 @@
   "https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research": {
     "title": "2.2 Approaches to Research - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista.............................",
+    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5161,14 +5168,14 @@
   "https://openstax.org/books/psychology-2e/pages/3-introduction": {
     "title": "Ch. 3 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A .............................",
+    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A ..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
   "https://openstax.org/books/psychology-2e/pages/4-3-stages-of-sleep": {
     "title": "4.3 Stages of Sleep - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep .............................",
+    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep ..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5203,7 +5210,7 @@
   "https://openstax.org/books/psychology-2e/pages/6-4-observational-learning-modeling": {
     "title": "6.4 Observational Learning (Modeling) - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l.............................",
+    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5225,7 +5232,7 @@
   "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence": {
     "title": "7.5 Measures of Intelligence - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte.............................",
+    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5263,7 +5270,7 @@
   "https://openstax.org/books/psychology-2e/pages/9-4-death-and-dying": {
     "title": "9.4 Death and Dying - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In .............................",
+    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In ..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5285,7 +5292,7 @@
   "https://openstax.org/books/psychology/pages/6-3-operant-conditioning": {
     "title": "6.3 Operant Conditioning - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add.............................",
+    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5299,7 +5306,7 @@
   "https://openstax.org/books/psychology/pages/9-1-what-is-lifespan-development": {
     "title": "9.1 What Is Lifespan Development? - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f.............................",
+    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5460,7 +5467,7 @@
   "https://openstax.org/books/writing-guide/pages/13-introduction": {
     "title": "Ch. 13 Introduction - Writing Guide with Handbook | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with.............................",
+    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with..............................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5681,6 +5688,13 @@
     "credibility": "OpenStax is a nonprofit educational publisher at Rice University whose textbooks undergo faculty peer review and transparent errata maintenance. It is an independent academic reference rather than an exam vendor blueprint.",
     "metadataSource": "explicit-override"
   },
+  "https://ops.fhwa.dot.gov/freight/publications/brdg_frm_wghts/": {
+    "title": "FHWA Bridge Formula Weights — Federal Axle Limits and Gross Vehicle Weight Standards",
+    "organization": "Federal Highway Administration (FHWA)",
+    "summary": "This official federal freight-engineering guide details the 20,000 lb single-axle, 34,000 lb tandem-axle, 80,000 lb interstate gross weight caps, and the Federal Bridge Gross Weight Formula W = 500[LN/(N-1) + 12N + 36].",
+    "credibility": "Published directly by the U.S. Department of Transportation Federal Highway Administration Office of Freight Management and Operations as the authoritative federal bridge-weight reference.",
+    "metadataSource": "explicit-override"
+  },
   "https://owasp.org/www-project-top-ten/": {
     "title": "OWASP Top Ten Web Application Security Risks",
     "organization": "Open Worldwide Application Security Project (OWASP)",
@@ -5754,7 +5768,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10976622/": {
     "title": "Functional analysis: what have we learned in 85 years? - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA .............................",
+    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -5933,7 +5947,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2846651/": {
     "title": "Temperament-Based Intervention: Re-examining Goodness of Fit - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is .............................",
+    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6127,7 +6141,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4152423/": {
     "title": "The Flynn Effect: A Meta-analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its .............................",
+    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6163,7 +6177,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321742/": {
     "title": "THE EMERGENCE OF THE DISORGANIZED/DISORIENTED (D) ATTACHMENT CLASSIFICATION, 1979–1982 - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), .............................",
+    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6227,7 +6241,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4795959/": {
     "title": "Flashbulb Memories - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require .............................",
+    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6255,7 +6269,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4975285/": {
     "title": "Measures of Diagnostic Accuracy: Basic Definitions - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive .............................",
+    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
@@ -6312,7 +6326,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC5628077/": {
     "title": "Collaborative meta-analysis finds no evidence of a strong interaction between stress and 5-HTTLPR genotype contributing to the development of depression - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy .............................",
+    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6390,7 +6404,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6479931/": {
     "title": "Effectiveness of Structural–Strategic Family Therapy in the Treatment of Adolescents with Mental Health Problems and Their Families - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain .............................",
+    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6489,7 +6503,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314895/": {
     "title": "Procedures and Accuracy of Discontinuous Measurement of Problem Behavior in Common Practice of Applied Behavior Analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; .............................",
+    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6629,7 +6643,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC9461296/": {
     "title": "Paper 1: a systematic synthesis of narrative therapy treatment components for the treatment of eating disorders - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the .............................",
+    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the ..............................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7962,14 +7976,14 @@
   "https://sites.ed.gov/idea/regs/b/a/300.17": {
     "title": "Sec. 300.17 Free appropriate public education - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "300.17 Free appropriate public education. Free appropriate public education or FAPE means special education and related services that— (a) Are provided at public expense, under public supervision and direction, and without charge; (b) Meet the standards of the SEA, including the requirements of this part; (c) Include an appropriate preschool, elementary school, or secondary school.............................",
+    "summary": "300.17 Free appropriate public education. Free appropriate public education or FAPE means special education and related services that— (a) Are provided at public expense, under public supervision and direction, and without charge; (b) Meet the standards of the SEA, including the requirements of this part; (c) Include an appropriate preschool, elementary school, or secondary school..............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
   "https://sites.ed.gov/idea/regs/b/b/300.101/c": {
     "title": "Sec. 300.101 (c) - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination.............................",
+    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination..............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8067,7 +8081,7 @@
   "https://sites.ed.gov/idea/regs/c/f/303.521": {
     "title": "Sec. 303.521 System of payments and fees - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result.............................",
+    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result..............................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -9108,6 +9122,13 @@
     "credibility": "This official epidemiology manual defines confounding and enumerates alternative explanations that must be evaluated before causal interpretation.",
     "metadataSource": "pack-authored"
   },
+  "https://www.cdc.gov/food-safety/about/index.html": {
+    "title": "CDC Food Safety — Foodborne Pathogens, Outbreak Investigation and Prevention",
+    "organization": "Centers for Disease Control and Prevention (CDC)",
+    "summary": "This official federal public-health portal details major foodborne pathogens (Norovirus, Salmonella, STEC, Shigella, Hepatitis A, Listeria, Clostridium perfringens), transmission routes, symptoms, and handwashing controls.",
+    "credibility": "Published directly by the U.S. Centers for Disease Control and Prevention as the authoritative federal epidemiological reference on foodborne illness prevention.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.cdc.gov/hearing-loss-children/about/": {
     "title": "About Hearing Loss in Children",
     "organization": "Centers for Disease Control and Prevention (CDC)",
@@ -9148,6 +9169,13 @@
     "organization": "Centers for Disease Control and Prevention (CDC/NIOSH)",
     "summary": "This federal occupational-safety portal provides verified engineering control, crystalline silica dust prevention, local exhaust ventilation, and respirator PPE standards applicable to 3-D art studios.",
     "credibility": "Published by the National Institute for Occupational Safety and Health (CDC/NIOSH), the primary U.S. federal agency researching and certifying respiratory and studio safety standards.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.cdc.gov/niosh/motorvehicle/": {
+    "title": "NIOSH Center for Motor Vehicle Safety — Occupational Driving and Fatigue Risk Controls",
+    "organization": "National Institute for Occupational Safety and Health (NIOSH / CDC)",
+    "summary": "This official federal occupational-safety portal provides evidence-based guidance on commercial driver fatigue management, winter and mountain driving controls, distraction prevention, and fleet safety.",
+    "credibility": "Published directly by the CDC National Institute for Occupational Safety and Health as a peer-reviewed federal occupational safety reference.",
     "metadataSource": "explicit-override"
   },
   "https://www.cdc.gov/niosh/topics/ems/": {
@@ -9309,6 +9337,13 @@
     "organization": "CompTIA, Inc. (Public Certification Overview)",
     "summary": "This official public certification page outlines the CompTIA Data+ exam domains spanning Data Concepts and Environments, Data Mining, Data Analysis, Visualization, and Data Governance, Quality and Controls.",
     "credibility": "Published directly by CompTIA as the public Data+ certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with CompTIA, Inc.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.comptia.org/certifications/linux": {
+    "title": "CompTIA Linux+ (XK0-005) Certification Overview and Exam Blueprint Domains",
+    "organization": "CompTIA, Inc. (Public Certification Overview)",
+    "summary": "This official public certification page outlines the CompTIA Linux+ (XK0-005) exam domains covering System Management, Security, Scripting, Containers and Automation, and Troubleshooting.",
+    "credibility": "Published directly by CompTIA as the public Linux+ certification overview; AlloFlow study packs are independently authored, unofficial, and unaffiliated with CompTIA, Inc.",
     "metadataSource": "explicit-override"
   },
   "https://www.comptia.org/certifications/network": {
@@ -9619,6 +9654,27 @@
     "credibility": "fda.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
+  "https://www.fda.gov/food/food-labeling-nutrition/food-allergies": {
+    "title": "FDA Food Allergies — Major Food Allergens (Big 9 Including Sesame) and Cross-Contact Prevention",
+    "organization": "U.S. Food and Drug Administration (FDA)",
+    "summary": "This official federal guidance outlines the nine major U.S. food allergens under FALCPA and the FASTER Act (milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, and sesame) and retail cross-contact controls.",
+    "credibility": "Published directly by the U.S. Food and Drug Administration as the primary federal regulatory authority on U.S. food allergen labeling and retail safety.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.fda.gov/food/hazard-analysis-critical-control-point-haccp/haccp-principles-application-guidelines": {
+    "title": "FDA HACCP Principles and Application Guidelines — Seven Principles and Variance Controls",
+    "organization": "U.S. Food and Drug Administration (FDA)",
+    "summary": "This official federal reference details the seven HACCP principles—hazard analysis, critical control points, critical limits, monitoring, corrective actions, verification, and recordkeeping—for specialized foodservice processes.",
+    "credibility": "Published directly by the U.S. Food and Drug Administration based on NACMCF scientific consensus as the primary U.S. HACCP implementation reference.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.fda.gov/food/retail-food-protection/fda-food-code": {
+    "title": "FDA Food Code — Model Retail and Foodservice Food Safety Standards",
+    "organization": "U.S. Food and Drug Administration (FDA)",
+    "summary": "This official federal model food-safety code establishes science-based standards for Time/Temperature Control for Safety (TCS) foods, two-stage cooling, hot/cold holding, employee health exclusions, warewashing sanitizing, and active managerial control.",
+    "credibility": "Published directly by the U.S. Food and Drug Administration as the primary federal model code adopted across U.S. retail food jurisdictions; AlloFlow study packs are independently authored and unaffiliated with ServSafe or the National Restaurant Association.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.fda.gov/medical-devices/digital-health-center-excellence/guidances-digital-health-content": {
     "title": "Guidances with Digital Health Content",
     "organization": "United States Food and Drug Administration",
@@ -9668,12 +9724,54 @@
     "credibility": "Published directly by FINRA, the primary U.S. securities self-regulatory organization overseeing registered broker-dealers and associated persons.",
     "metadataSource": "explicit-override"
   },
+  "https://www.fmcsa.dot.gov/registration/commercial-drivers-license": {
+    "title": "FMCSA Commercial Driver's License (CDL) Program — Classes, Endorsements and Restrictions",
+    "organization": "Federal Motor Carrier Safety Administration (FMCSA)",
+    "summary": "This official federal licensing portal defines CDL Class A, B, and C GVWR thresholds, endorsements (H, N, P, S, T, X), air-brake restrictions, Entry-Level Driver Training (ELDT), and medical qualification rules.",
+    "credibility": "Published directly by the U.S. Department of Transportation FMCSA as the primary federal regulatory authority for commercial driver licensing; AlloFlow study packs are independently authored and unaffiliated with FMCSA.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.fmcsa.dot.gov/regulations": {
+    "title": "Federal Motor Carrier Safety Regulations (FMCSRs — 49 CFR Parts 350–399)",
+    "organization": "Federal Motor Carrier Safety Administration (FMCSA)",
+    "summary": "This official federal regulations portal compiles 49 CFR safety standards governing commercial vehicle inspection, air-brake performance, driver qualifications, disqualifications, and safe operation.",
+    "credibility": "Published directly by the U.S. Department of Transportation FMCSA as the authoritative federal statutory and regulatory reference for interstate commercial motor vehicle operations.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.fmcsa.dot.gov/regulations/cargo-securement/cargo-securement-rules": {
+    "title": "FMCSA Cargo Securement Rules (49 CFR Part 393 Subpart I) — Working Load Limits and Tie-Downs",
+    "organization": "Federal Motor Carrier Safety Administration (FMCSA)",
+    "summary": "This official federal cargo-safety guide details minimum aggregate Working Load Limit (50% cargo weight), tie-down spacing by article length and weight, blocking/bracing, and commodity-specific securement rules.",
+    "credibility": "Published directly by the U.S. Department of Transportation FMCSA as the binding federal standard for commercial motor vehicle cargo securement.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.fmcsa.dot.gov/regulations/hours-service/summary-hours-service-regulations": {
+    "title": "FMCSA Summary of Hours of Service (HOS) Regulations for Property-Carrying Drivers",
+    "organization": "Federal Motor Carrier Safety Administration (FMCSA)",
+    "summary": "This official federal compliance summary details the 11-hour driving limit, 14-hour on-duty window, 30-minute break requirement, 60/70-hour weekly limits, 34-hour restart, and 7/3 or 8/2 sleeper-berth splits.",
+    "credibility": "Published directly by the U.S. Department of Transportation FMCSA as the binding federal reference for commercial driver duty-time and fatigue-prevention compliance.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.freedesktop.org/software/systemd/man/latest/": {
+    "title": "systemd Official Manual Pages — Units, Targets, Timers, journalctl and Boot Management",
+    "organization": "freedesktop.org / systemd Project",
+    "summary": "This authoritative upstream manual reference covers systemd unit files, systemctl service lifecycle management, boot targets, systemd timers, journald logging, and systemd-analyze boot diagnostics.",
+    "credibility": "Maintained directly by the upstream systemd project on freedesktop.org as the definitive technical documentation for modern Linux service and init management.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.freud.org.uk/schools/resources/what-is-psychoanalysis-part-4-the-ego-the-id-and-the-superego/": {
     "title": "What is Psychoanalysis? – The Ego, the Id and the Superego",
     "organization": "Freud Museum London educational resources",
     "summary": "The Freud Museum London preserves and interprets Freud’s historical work. Its educational resource directly distinguishes the topographic and structural models and explains that they do not map one-to-one, making it a strong primary-institution source for faithful historical labeling rather than evidence of modern validity.",
     "credibility": "The Freud Museum London preserves and interprets Freud’s historical work. Its educational resource directly distinguishes the topographic and structural models and explains that they do not map one-to-one, making it a strong primary-institution source for faithful historical labeling rather than evidence of modern validity.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart": {
+    "title": "USDA FSIS Safe Minimum Internal Temperature Chart and Food-Handling Basics",
+    "organization": "USDA Food Safety and Inspection Service (FSIS)",
+    "summary": "This official federal reference specifies safe minimum internal cooking temperatures (165°F poultry/reheating, 155°F ground meats, 145°F whole cuts/seafood), thermometer placement, and temperature danger-zone guidance.",
+    "credibility": "Published directly by the U.S. Department of Agriculture Food Safety and Inspection Service as a primary federal food-temperature safety authority.",
+    "metadataSource": "explicit-override"
   },
   "https://www.ftc.gov/advice-guidance/competition-guidance/guide-antitrust-laws": {
     "title": "Guide to Antitrust Laws and Competition Policy",
@@ -9737,6 +9835,13 @@
     "summary": "This is the current official documentation from the instrument owner, publisher, or originating academic team. It is a primary source for the instrument’s name, edition, purpose, structure, and intended use; it is not treated as independent evidence of comparative superiority.",
     "credibility": "glasgowcomascale.org is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "pack-authored"
+  },
+  "https://www.gnu.org/software/bash/manual/bash.html": {
+    "title": "GNU Bash Reference Manual — Shell Scripting, Redirection, Pipelines and Exit Codes",
+    "organization": "GNU Project / Free Software Foundation",
+    "summary": "This official shell reference documents POSIX and Bash scripting syntax, quoting, parameter expansion, conditionals, loops, exit status handling, pipes, and I/O redirection used in Linux automation.",
+    "credibility": "Published directly by the GNU Project as the authoritative upstream language specification for the Bourne-Again SHell (Bash).",
+    "metadataSource": "explicit-override"
   },
   "https://www.goethe.de/en/index.html": {
     "title": "Goethe-Institut — German Language and Cultural Portal",
@@ -10242,6 +10347,13 @@
     "organization": "U.S. Department of Justice",
     "summary": "Federal prosecutorial reference explaining the Insanity Defense Reform Act of 1984 (18 U.S.C. § 17), which sets a cognitive-prong affirmative defense requiring clear and convincing evidence of inability to appreciate the nature, quality, or wrongfulness of acts.",
     "credibility": "Official archived guidance from the U.S. Department of Justice summarizing federal statutory law. State insanity standards vary and archived manual sections should be cross-checked against current statutes.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.kernel.org/doc/html/latest/": {
+    "title": "The Linux Kernel Official Documentation — Filesystems, Networking, Sysctl and Modules",
+    "organization": "The Linux Kernel Organization",
+    "summary": "This authoritative upstream kernel documentation covers kernel parameters (sysctl/procfs), loadable kernel modules, block storage and LVM/MDADM subsystems, cgroups, namespaces, and network stack tuning.",
+    "credibility": "Published directly by the upstream Linux Kernel Organization as the primary technical reference for Linux kernel internals and administration interfaces.",
     "metadataSource": "explicit-override"
   },
   "https://www.law.cornell.edu/supremecourt/text/362/402": {
@@ -11054,6 +11166,13 @@
     "credibility": "This current NIH resource defines REM and the three NREM stages and summarizes how sleep-stage organization changes with age, supporting developmentally bounded rather than rigid architecture percentages.",
     "metadataSource": "pack-authored"
   },
+  "https://www.nhtsa.gov/road-safety/commercial-vehicles": {
+    "title": "NHTSA Commercial Vehicles Road Safety — Braking, Rollover Prevention and Crash Avoidance",
+    "organization": "National Highway Traffic Safety Administration (NHTSA)",
+    "summary": "This official federal road-safety resource covers heavy-truck stopping distances, air-brake lag, high center-of-gravity rollover dynamics, jackknife mitigation, and visibility around commercial vehicles.",
+    "credibility": "Published directly by the U.S. Department of Transportation NHTSA as an authoritative public federal highway-safety and crash-prevention source.",
+    "metadataSource": "explicit-override"
+  },
   "https://www.nia.nih.gov/10-years-alzheimers-disease-and-related-dementias-research/advanced-understanding-dementia-risk": {
     "title": "NIA Research Report: Advancing Understanding of Dementia Risk Factors",
     "organization": "National Institute on Aging, National Institutes of Health",
@@ -11839,6 +11958,13 @@
     "organization": "Tufts University",
     "summary": "This open digital classics library provides public-domain Latin texts (including Vergil and Pliny), morphological parsers, Lewis and Short lexicon entries, and classical grammar commentaries.",
     "credibility": "Developed and maintained by Tufts University Department of Classical Studies, Perseus is one of the foremost peer-reviewed open digital archives for Greco-Roman philology.",
+    "metadataSource": "explicit-override"
+  },
+  "https://www.phmsa.dot.gov/training/hazmat/hazmat-training-requirements": {
+    "title": "PHMSA Hazardous Materials Training Requirements and Placarding Overview (49 CFR)",
+    "organization": "Pipeline and Hazardous Materials Safety Administration (PHMSA)",
+    "summary": "This official federal hazardous-materials portal outlines DOT hazard classes, shipping-paper descriptions, placarding thresholds, general-awareness and security training, and emergency-response information rules.",
+    "credibility": "Published directly by the U.S. Department of Transportation PHMSA as the primary federal regulatory agency overseeing hazardous materials transportation.",
     "metadataSource": "explicit-override"
   },
   "https://www.pmi.org/certifications/certified-associate-capm": {

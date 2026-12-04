@@ -23,6 +23,6 @@ describe('Cell Atlas Lab CER source context links', () => {
     expect(html).toContain('Open HLCA-v1.0 source context');
     expect(html).toContain('Open Human-Brain-v1.0 source context');
     expect(html).toContain('target="_blank"');
-    expect(html).toContain('rel="noopener"');
+    expect(html).toContain('rel="noopener noreferrer"');
   });
 });

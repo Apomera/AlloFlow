@@ -4723,11 +4723,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.firstresponse.a_substitute_for_hands_on_certificatio', ' a substitute for hands-on certification.')),
             h('p', { style: { margin: '0 0 12px', color: '#fde2e2', lineHeight: 1.55 } },
               __alloT('stem.firstresponse.to_get_certified_take_a_course_with_th', 'To get certified, take a course with the '),
-              h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.american_red_cross', 'American Red Cross')),
+              h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.american_red_cross', 'American Red Cross')),
               __alloT('stem.firstresponse.the', ', the '),
-              h('a', { href: 'https://cpr.heart.org', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.american_heart_association', 'American Heart Association')),
+              h('a', { href: 'https://cpr.heart.org', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.american_heart_association', 'American Heart Association')),
               __alloT('stem.firstresponse.or_your_local', ', or your local '),
-              h('a', { href: 'https://www.maine.gov/ems', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.maine_ems', 'Maine EMS')),
+              h('a', { href: 'https://www.maine.gov/ems', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.maine_ems', 'Maine EMS')),
               ' chapter.'),
             h('p', { style: { margin: '0 0 16px', color: '#fde2e2', lineHeight: 1.55 } },
               h('strong', null, __alloT('stem.firstresponse.in_a_real_emergency_call_911', 'In a real emergency, call 911.')),
@@ -4771,11 +4771,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           __alloT('stem.firstresponse.educational_only_real_emergencies', 'Educational only. Real emergencies → '),
           h('strong', { style: { color: T.accentHi } }, '911'),
           __alloT('stem.firstresponse.get_certified', '. Get certified → '),
-          h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'redcross.org'),
+          h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'redcross.org'),
           ' · ',
-          h('a', { href: 'https://cpr.heart.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'heart.org'),
+          h('a', { href: 'https://cpr.heart.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'heart.org'),
           ' · ',
-          h('a', { href: 'https://www.stopthebleed.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'stopthebleed.org')
+          h('a', { href: 'https://www.stopthebleed.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'stopthebleed.org')
         );
       }
 
@@ -5544,7 +5544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h3', { style: { margin: '0 0 8px', fontSize: 15, color: T.text } }, __alloT('stem.firstresponse.text_to_911_maine', '💬 Text-to-911 (Maine)')),
               h('p', { style: { margin: '0 0 10px', color: T.muted, fontSize: 12, lineHeight: 1.5 } },
                 __alloT('stem.firstresponse.use_text_to_911_if_you_re_deaf_hoh_can', 'Use text-to-911 if you’re deaf/HoH, can’t speak safely, or have a speech disability. Maine supports it statewide; check coverage at '),
-                h('a', { href: 'https://www.maine.gov/dps/911', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/dps/911'),
+                h('a', { href: 'https://www.maine.gov/dps/911', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'maine.gov/dps/911'),
                 '.'),
               h('div', { role: 'list', style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                 TEXT_911_SCRIPT.map(function(s) {
@@ -6142,7 +6142,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
             h('div', { style: { padding: 12, borderRadius: 10, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 11, color: T.dim, lineHeight: 1.55 } },
               __alloT('stem.firstresponse.you_re_practicing_rhythm_and_continuity', 'You’re practicing rhythm and continuity only — depth (about 2 inches on an adult) and full chest recoil also matter, and you can’t practice those on a screen. Get hands-on at '),
-              h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'redcross.org'),
+              h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'redcross.org'),
               '.')
           );
         }
@@ -6433,7 +6433,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onClick: function() { awardBadge('bleed_stopped', 'Stop the Bleed (knows the protocol)'); },
                 style: btnPrimary()
               }, __alloT('stem.firstresponse.i_ve_learned_the_protocol', '✓ I’ve learned the protocol')),
-              h('a', { href: 'https://www.stopthebleed.org', target: '_blank', rel: 'noopener',
+              h('a', { href: 'https://www.stopthebleed.org', target: '_blank', rel: 'noopener noreferrer',
                 'data-fr-focusable': true,
                 style: Object.assign(btn({ marginLeft: 8, display: 'inline-block', textDecoration: 'none' }), { padding: '10px 16px' })
               }, __alloT('stem.firstresponse.take_a_free_course_stopthebleed_org', 'Take a free course → stopthebleed.org'))
@@ -7233,7 +7233,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             source && h('div', { style: { fontSize: 11, color: T.dim, fontStyle: 'italic' } },
               'Source: ',
               sourceUrl
-                ? h('a', { href: sourceUrl, target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, source)
+                ? h('a', { href: sourceUrl, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, source)
                 : source)
           );
         }
@@ -7250,13 +7250,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.firstresponse.you_can_t_shout_instructions_to_a_deaf', ' (you can’t shout instructions to a Deaf patient).')),
               h('p', { style: { margin: 0, fontSize: 13, lineHeight: 1.55 } },
                 __alloT('stem.firstresponse.this_module_pulls_from_community_led_o', 'This module pulls from community-led orgs — '),
-                h('a', { href: 'https://autisticadvocacy.org', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, 'ASAN'),
+                h('a', { href: 'https://autisticadvocacy.org', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, 'ASAN'),
                 ', ',
-                h('a', { href: 'https://www.epilepsy.com', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.epilepsy_foundation', 'Epilepsy Foundation')),
+                h('a', { href: 'https://www.epilepsy.com', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, __alloT('stem.firstresponse.epilepsy_foundation', 'Epilepsy Foundation')),
                 ', ',
-                h('a', { href: 'https://www.hearingloss.org', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, 'HLAA'),
+                h('a', { href: 'https://www.hearingloss.org', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, 'HLAA'),
                 ', ',
-                h('a', { href: 'https://www.diabetes.org', target: '_blank', rel: 'noopener', style: { color: '#fff', fontWeight: 700 } }, 'ADA'),
+                h('a', { href: 'https://www.diabetes.org', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fff', fontWeight: 700 } }, 'ADA'),
                 __alloT('stem.firstresponse.where_community_preference_is_mixed_e_', '. Where community preference is mixed (e.g. person-first vs identity-first language), this module follows the most common preference and notes it.'))
             ),
             h('p', { style: { margin: '0 0 8px', color: T.muted, fontSize: 12, lineHeight: 1.55 } },
@@ -8161,7 +8161,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', { style: { fontSize: 13, color: T.accentHi, fontWeight: 600, marginLeft: 24 } },
                   r.url
-                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
+                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
                     : r.contact),
                 h('div', { style: { fontSize: 11, color: T.dim, marginLeft: 24, lineHeight: 1.5 } }, r.desc)
               );

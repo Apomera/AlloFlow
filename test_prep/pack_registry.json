@@ -1026,6 +1026,36 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "cdl-general-foundation-pilot",
+      "sourcePath": "test_prep/cdl_general_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "servsafe-manager-foundation-pilot",
+      "sourcePath": "test_prep/servsafe_manager_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-linux-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_linux_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

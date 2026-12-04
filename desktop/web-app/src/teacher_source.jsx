@@ -869,7 +869,7 @@ const alloPlanTeacherRosterUpdate = (currentRoster, incomingRoster) => {
   });
   current.byId.forEach(entry => { if (!incoming.byId.has(entry.learnerId)) retainedAbsences.push(entry); });
   if (current.byId.size + additions.length > ALLO_ROSTER_MAX_STUDENTS) conflicts.push({ code: 'CLASS_SIZE_LIMIT', message: 'Keeping all existing learners and adding these learners would exceed 500 codenames.' });
-  const candidate = JSON.parse(baseSnapshot);
+  const candidate = JSON.parse(baseSnapshot, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   additions.forEach(entry => {
     candidate.students[entry.codename] = '';
     candidate.learnerIds[entry.codename] = entry.learnerId;
@@ -890,7 +890,7 @@ const alloApplyTeacherRosterUpdate = (preview, currentRoster) => {
   if (!preview.canApply) throw new Error('Resolve the identity conflicts before updating this roster.');
   // Compare the entire canonical snapshot, rather than a lossy hash or only IDs.
   if (alloTeacherRosterUpdateSnapshot(currentRoster) !== plan.baseSnapshot) throw new Error('The roster changed after this preview. Choose the file again to review the latest roster.');
-  return JSON.parse(plan.candidateSnapshot);
+  return JSON.parse(plan.candidateSnapshot, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 };
 const alloCancelTeacherRosterUpdate = preview => { if (preview) alloTeacherRosterUpdatePlans.delete(preview); };
 const ALLO_TEACHER_CLASSROOM_IMPORT_URL = (() => {
@@ -915,7 +915,7 @@ const alloReadTeacherPrivateLabels = storage => {
   try {
     const raw = storage.getItem(ALLO_TEACHER_PRIVATE_LABELS_KEY);
     if (!raw) return alloEmptyTeacherPrivateLabels();
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const byClass = {};
     if (parsed && typeof parsed === 'object' && parsed.byClass && typeof parsed.byClass === 'object') {
       for (const [classKey, labels] of Object.entries(parsed.byClass)) {
@@ -966,7 +966,7 @@ const alloPurgeRemovedStudentLocalStores = (options = {}) => {
   const safeParse = (key) => {
     try {
       const raw = storage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
     } catch (_) {
       return null;
     }
@@ -1154,7 +1154,7 @@ const alloNewClassroomSyncKey = () => {
 };
 const alloReadClassroomSyncKeys = storage => {
   try {
-    const parsed = JSON.parse(storage.getItem(ALLO_CLASSROOM_SYNC_KEYS_KEY) || 'null');
+    const parsed = JSON.parse(storage.getItem(ALLO_CLASSROOM_SYNC_KEYS_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const byClass = {};
     if (parsed && typeof parsed === 'object' && parsed.byClass && typeof parsed.byClass === 'object') {
       for (const [classId, entry] of Object.entries(parsed.byClass)) {
@@ -1197,7 +1197,7 @@ const alloClassroomReservedCodenames = (roster, existing) => {
 };
 const alloParseClassroomSyncKeyFile = (text, classId) => {
   let data;
-  try { data = JSON.parse(text); } catch (_) { throw new Error('This is not an AlloFlow Classroom sync key file.'); }
+  try { data = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw new Error('This is not an AlloFlow Classroom sync key file.'); }
   if (!data || data.type !== ALLO_CLASSROOM_SYNC_KEY_FILE_TYPE || data.version !== 1 || !ALLO_CLASSROOM_SYNC_KEY_PATTERN.test(data.key || '')) throw new Error('This is not an AlloFlow Classroom sync key file.');
   if (data.classId !== classId) throw new Error('This sync key belongs to a different AlloFlow class.');
   return data.key;
@@ -1782,7 +1782,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
   // Shared by the file picker and the Google Classroom handoff. Returns { ok, message } so the
   // helper tab can show the outcome; every path announces the same message in this panel.
   const prepareImportedRoster = text => {
-    const pendingRoster = alloNormalizeTeacherRosterImport(JSON.parse(text));
+    const pendingRoster = alloNormalizeTeacherRosterImport(JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
     return { pendingRoster, groupsCount: Object.keys(pendingRoster.groups || {}).length, studentsCount: Object.keys(pendingRoster.students || {}).length };
   };
   const replaceRosterMessage = (groupsCount, studentsCount, sourceNote) => `Replace the current roster with ${groupsCount} groups and ${studentsCount} codenames${sourceNote ? ' from ' + sourceNote : ''}? This also replaces roster history, seating, class goals, and offline-submission setup. Digital real-name fields are discarded.`;
@@ -5033,7 +5033,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             const prompt = `Draft one short, classroom-safe teacher GM event for an educational Class-vs-Monsters battle about ${generatedContent?.meta || 'the lesson'}. Teacher direction: "${bossGmPrompt || 'Create a dramatic concept-based event.'}". Return only JSON: {"title":"...","description":"...","effect":"narrative|rally|expose|intensify","amount":1-10}. rally helps class HP; expose lowers monster HP; intensify raises monster HP. Never decide individual student outcomes.`;
             const response = await callGemini(prompt, true);
             const jsonText = String(response || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-            if (bossIdentityRef.current === identity) setBossGmDraft(normalizeBossGmDraft(JSON.parse(jsonText)));
+            if (bossIdentityRef.current === identity) setBossGmDraft(normalizeBossGmDraft(JSON.parse(jsonText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })));
         } catch (error) {
             warnLog('Boss GM draft failed:', error);
             if (bossIdentityRef.current === identity) createBossGmDraft();
@@ -7128,7 +7128,7 @@ Return ONLY JSON:
 }
 `.trim();
       const raw = await callGemini(prompt, true);
-      const parsed = JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw));
+      const parsed = JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       setInsights(parsed);
     } catch (e) {
       console.warn('[ClassNotebookInsights] failed', e);
@@ -7929,7 +7929,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const [teacherComments, setTeacherComments] = useState(() => {
       try {
           const stored = localStorage.getItem('allo_teacher_comments');
-          if (stored) return new Map(JSON.parse(stored));
+          if (stored) return new Map(JSON.parse(stored, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       } catch (_) {}
       return new Map();
   });
@@ -9498,7 +9498,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  {(() => {
                                      const readLocalArray = (key) => {
                                          try {
-                                             const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+                                             const parsed = JSON.parse(localStorage.getItem(key) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                              return Array.isArray(parsed) ? parsed : [];
                                          } catch (_) { return []; }
                                      };
@@ -9678,7 +9678,7 @@ const alloCicoNormalize = (raw) => {
   return out;
 };
 const alloCicoLoad = () => {
-  try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null')); } catch (_) { return alloCicoNormalize(null); }
+  try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return alloCicoNormalize(null); }
 };
 const alloCicoSave = (store) => {
   try { localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
@@ -9700,7 +9700,7 @@ const alloCicoTrend = (student, settings, limit = 10) => Object.keys(student && 
 // Adds one worksheet row per student per day; a second tap is a no-op.
 const alloCicoAddToStoreWorksheet = (classId, learnerId, codename, date, now = Date.now()) => {
   let log;
-  try { log = JSON.parse(localStorage.getItem(ALLO_CICO_RECOGNITION_LOG_KEY) || 'null'); } catch (_) { log = null; }
+  try { log = JSON.parse(localStorage.getItem(ALLO_CICO_RECOGNITION_LOG_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { log = null; }
   if (!log || typeof log !== 'object' || !log.sessions || typeof log.sessions !== 'object') log = { sessions: {} };
   const key = 'daily-goal-' + date, id = 'daily-goal:' + classId + ':' + learnerId + ':' + date, name = String(codename || 'Student').slice(0, 80);
   const session = log.sessions[key] && typeof log.sessions[key] === 'object' && log.sessions[key].rows ? log.sessions[key] : { rows: {}, updatedAt: 0 };

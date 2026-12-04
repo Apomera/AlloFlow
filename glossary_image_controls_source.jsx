@@ -135,7 +135,18 @@ async function ensureOfflineGlossaryPictureAssets() {
   const ext = window.AlloReadingSymbolsExt || (window.AlloModules && window.AlloModules.ReadingSymbolsExt) || null;
   const fetchShards = async bank => {
     if (!bank || !Array.isArray(bank.shards) || (typeof bank.ready === 'function' && bank.ready()) || typeof fetch !== 'function') return;
-    await Promise.all(bank.shards.map(sh => fetch(sh.url).then(r => (r && r.ok ? r.json() : null)).then(data => { if (data) bank.add(data); }).catch(() => {})));
+    await Promise.all(bank.shards.map(async sh => {
+      const ac = typeof AbortController === 'function' ? new AbortController() : null;
+      const tid = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 15000) : null;
+      try {
+        const r = ac ? await fetch(sh.url, { signal: ac.signal }) : await fetch(sh.url);
+        const data = r && r.ok ? await r.json() : null;
+        if (data) bank.add(data);
+      } catch (_) {
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
+    }));
   };
   await Promise.all([
     fetchShards(sym),

@@ -211,7 +211,7 @@
     cls_per_min: 'correct letter sounds per minute',
     lpm: 'letters per minute',
     seconds: 'seconds',
-    tier_1_to_8: 'decoding tier (1–8)',
+    tier_1_to_8: 'decoding step (1–8)',
     levels_solid: 'sound items right',
   };
   var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_orf_wcpm: true };

@@ -15415,7 +15415,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 "data-dialog-initial-focus": "true",
                 className: "text-xl font-black text-slate-800 mb-1",
               },
-              t("common.benchmark_probe_results"),
+              ts("word_sounds.check_results") || "Word Sounds Check Results",
             ),
             /*#__PURE__*/ React.createElement(
               "p",

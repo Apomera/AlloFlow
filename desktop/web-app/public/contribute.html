@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.web.app; frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Contribute a Lesson or Tool to AlloFlow</title>
 <meta name="description" content="Share a student-authored lesson or educator-built STEM Lab tool with the AlloFlow community. Submissions are reviewed before public listing." />
@@ -83,6 +85,9 @@
   .status.error { background: #fef2f2; border-color: var(--error); color: var(--error); }
   .footer { color: var(--slate); font-size: 13px; margin-top: 32px; }
   code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { .panel, .status, button, input, select, textarea { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -225,9 +230,12 @@
     return findings;
   }
 
+  const MAX_CONTRIBUTE_FILE_BYTES = 5 * 1024 * 1024;
+  const _safeJsonReviver = (k, v) => (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v;
+
   function validateSchema(jsonText) {
     try {
-      const obj = JSON.parse(jsonText);
+      const obj = JSON.parse(jsonText, _safeJsonReviver);
       if (typeof obj !== "object" || obj === null) {
         return { ok: false, error: "Top-level value must be an object." };
       }
@@ -246,11 +254,16 @@
   $("fileInput").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (typeof file.size === "number" && file.size > MAX_CONTRIBUTE_FILE_BYTES) {
+      $("schemaPanel").hidden = false;
+      $("schemaResult").innerHTML = '<span class="pii-flag">File too large:</span> Please upload a JSON file under 5 MB.';
+      return;
+    }
     const text = await file.text();
     $("jsonInput").value = text;
     if (!$("metaTitle").value) {
       try {
-        const obj = JSON.parse(text);
+        const obj = JSON.parse(text, _safeJsonReviver);
         if (obj.title) $("metaTitle").value = obj.title;
         else if (obj.payload?.title) $("metaTitle").value = obj.payload.title;
         else if (obj.metadata?.title) $("metaTitle").value = obj.metadata.title;

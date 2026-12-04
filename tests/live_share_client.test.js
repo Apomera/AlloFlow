@@ -1931,4 +1931,106 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(host.querySelector('[data-live-share-student-unread="l2"]')).toBeNull();
     expect(opened[opened.length - 1]).toBe('l2');
   });
+
+  it('blocks students from mutating or deleting shared session docs and never leaks student writes to late joiners', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'S9K2P',
+      secret: 'SecretTokenValue12345678',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      encodePack: async (item) => JSON.stringify(item),
+      splitChunks: (s) => [s],
+    });
+    await hub.start();
+
+    const teacherSessRef = hub.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P']);
+    await hub.sessionAdapter.setDoc(teacherSessRef, {
+      activePoll: { question: 'Authoritative teacher question', options: ['Yes', 'No'] },
+      mode: 'guided'
+    });
+
+    const student1 = LS.createLiveShareStudentClient({
+      code: 'S9K2P',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Curious Fox',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+    });
+    student1.connect();
+    await new Promise(r => setTimeout(r, 40));
+
+    // 1. Malicious student tries to overwrite, merge, and delete the shared root session doc
+    const s1SessRef = student1.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P']);
+    await student1.sessionAdapter.setDoc(s1SessRef, { activePoll: { question: 'TAMPERED BY STUDENT' }, mode: 'hacked' });
+    await student1.sessionAdapter.updateDoc(s1SessRef, { mode: 'tampered_merge' });
+    await student1.sessionAdapter.deleteDoc(s1SessRef);
+    // And tries writing to a wrong room code (both via refFromArgs and by forging a raw DataChannel ref)
+    expect(student1.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'OTHER', 'boardAnswers', 'u1'])).toBeNull();
+    const forgedForeignRef = { __alloLiveShareRef: true, path: 'sessions/OTHER/boardAnswers/u1', id: 'u1' };
+    await student1.sessionAdapter.setDoc(forgedForeignRef, { text: 'wrong room' });
+    // And tries writing to a teacher-only subcollection (boardHost)
+    const forgedHostRef = student1.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardHost', 'attempt-1']);
+    await student1.sessionAdapter.setDoc(forgedHostRef, { secret: 'tampered host doc' });
+
+    // 2. Legitimate student writes to their own allowed subcollection path
+    const s1AnsRef = student1.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardAnswers', 'fox-1']);
+    await student1.sessionAdapter.setDoc(s1AnsRef, { answer: 'My private response' });
+    await new Promise(r => setTimeout(r, 40));
+
+    // Teacher's shared session doc is completely untouched!
+    const teacherSnap = await hub.sessionAdapter.getDoc(teacherSessRef);
+    expect(teacherSnap.exists()).toBe(true);
+    expect(teacherSnap.data().activePoll.question).toBe('Authoritative teacher question');
+    expect(teacherSnap.data().mode).toBe('guided');
+    // Foreign room & teacher-only boardHost writes were rejected
+    const teacherForeignSnap = await hub.sessionAdapter.getDoc({ __alloLiveShareRef: true, path: 'sessions/OTHER/boardAnswers/u1', id: 'u1' });
+    expect(teacherForeignSnap.exists()).toBe(false);
+    const teacherHostSnap = await hub.sessionAdapter.getDoc(hub.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardHost', 'attempt-1']));
+    expect(teacherHostSnap.exists()).toBe(false);
+    // Legitimate student subcollection write landed cleanly on teacher side
+    const teacherAnsSnap = await hub.sessionAdapter.getDoc(hub.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardAnswers', 'fox-1']));
+    expect(teacherAnsSnap.exists()).toBe(true);
+    expect(teacherAnsSnap.data().answer).toBe('My private response');
+
+    // 3. Late-joining student2 receives ONLY the authoritative teacher session doc — never tampered data or student1's private answer!
+    const lateSnaps = [];
+    const student2 = LS.createLiveShareStudentClient({
+      code: 'S9K2P',
+      secret: 'SecretTokenValue12345678',
+      codename: 'Gentle Owl',
+      matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket,
+      RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      decodePack: async (s) => JSON.parse(s),
+    });
+    student2.sessionAdapter.onSnapshot(
+      student2.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P']),
+      (snap) => { if (snap.exists()) lateSnaps.push(snap.data()); }
+    );
+    student2.connect();
+    await new Promise(r => setTimeout(r, 50));
+
+    expect(lateSnaps.length).toBeGreaterThan(0);
+    expect(lateSnaps[lateSnaps.length - 1].activePoll.question).toBe('Authoritative teacher question');
+    expect(lateSnaps[lateSnaps.length - 1].mode).toBe('guided');
+    const s2SeeS1Ans = await student2.sessionAdapter.getDoc(student2.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardAnswers', 'fox-1']));
+    expect(s2SeeS1Ans.exists()).toBe(false);
+
+    // 4. Student2 cannot overwrite Student1's boardAnswers/fox-1 entry either!
+    await student2.sessionAdapter.setDoc(
+      student2.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardAnswers', 'fox-1']),
+      { answer: 'OVERWRITTEN BY STUDENT 2' }
+    );
+    await new Promise(r => setTimeout(r, 40));
+    const afterOverwrite = await hub.sessionAdapter.getDoc(hub.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'S9K2P', 'boardAnswers', 'fox-1']));
+    expect(afterOverwrite.data().answer).toBe('My private response');
+
+    hub.endSession();
+    student1.disconnect();
+    student2.disconnect();
+  });
 });

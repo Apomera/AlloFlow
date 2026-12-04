@@ -6719,7 +6719,11 @@ window.StemLab = window.StemLab || {
                 r.adcSqnrDb != null ? r.adcSqnrDb : '',
                 r.dopplerOffsetAngleDeg != null ? r.dopplerOffsetAngleDeg : '',
                 r.offAxisObsFreq != null ? r.offAxisObsFreq : '',
-                '"' + String(r.note || '').replace(/"/g, '""') + '"'
+                (function(rawNote) {
+                  var s = String(rawNote || '');
+                  if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s;
+                  return '"' + s.replace(/"/g, '""') + '"';
+                })(r.note)
               ].join(','));
             });
             var csvText = lines.join('\n');

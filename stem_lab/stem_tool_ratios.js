@@ -2895,7 +2895,7 @@
             var a = document.createElement('a');
             a.href = url;
             a.download = 'ratios-study-summary.txt';
-            a.rel = 'noopener';
+            a.rel = 'noopener noreferrer';
             if (document.body) document.body.appendChild(a);
             a.click();
             if (a.parentNode) a.parentNode.removeChild(a);

@@ -1040,6 +1040,9 @@ function TimelineView(props) {
             alt: item.alt || `${item.date || ''}: ${item.event || ''}`.trim()
           });
         };
+        reader.onerror = () => {
+          if (typeof addToast === 'function') addToast(t('timeline.visuals.read_error') || 'Could not read image file.', 'error');
+        };
         reader.readAsDataURL(file);
       }
     })), safeImg && /*#__PURE__*/React.createElement("button", {

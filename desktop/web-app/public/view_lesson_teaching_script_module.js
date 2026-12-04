@@ -314,11 +314,38 @@ function LessonSpokenDirections({
     try {
       if (kind === 'copy') {
         let copied = false;
-        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') copied = !!(await window.alloCopyText(content));
-        if (!copied) {
-          if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-          await navigator.clipboard.writeText(content);
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          try {
+            copied = !!(await window.alloCopyText(content));
+          } catch (_) {
+            copied = false;
+          }
         }
+        if (!copied && typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(content);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+        if (!copied && typeof document !== 'undefined' && document.body) {
+          const area = document.createElement('textarea');
+          area.value = content;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          try {
+            area.select();
+            copied = typeof document.execCommand === 'function' && !!document.execCommand('copy');
+          } catch (_) {
+            copied = false;
+          } finally {
+            area.remove();
+          }
+        }
+        if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
         if (alive.current) setStatus(tr('spoken_copied', 'Spoken directions copied.'));
         return;
       }
@@ -1614,11 +1641,38 @@ function LessonTeachingScriptPanel(props) {
       if (typeof text !== 'string' || !text.trim()) throw new Error(tr('export_incomplete', 'This script could not be exported because its saved data or draft is incomplete. Review the script fields and try again.'));
       if (kind === 'copy') {
         let copied = false;
-        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') copied = !!(await window.alloCopyText(text));
-        if (!copied) {
-          if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-          await navigator.clipboard.writeText(text);
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          try {
+            copied = !!(await window.alloCopyText(text));
+          } catch (_) {
+            copied = false;
+          }
         }
+        if (!copied && typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+        if (!copied && typeof document !== 'undefined' && document.body) {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          try {
+            area.select();
+            copied = typeof document.execCommand === 'function' && !!document.execCommand('copy');
+          } catch (_) {
+            copied = false;
+          } finally {
+            area.remove();
+          }
+        }
+        if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
         if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
       } else if (kind === 'print') {
         const popup = window.open('', '_blank', 'width=850,height=800');

@@ -53,9 +53,26 @@ describe('requested project encryption', () => {
     expect(await save(d)).toMatchObject({ reason: 'encryption-failed' }); expect(downloads).toEqual([]);
     expect(d.setStudentProgressLog).not.toHaveBeenCalled(); expect(d.setLastJsonFileSave).not.toHaveBeenCalled();
   });
+  it('rejects encryption passwords shorter than 8 characters or mismatched confirmation before writing a file', async () => {
+    window.AlloModules.AlloCrypto = cryptoApi;
+    const shortDeps = deps({ saveType: 'teacher', saveEncryptPassword: 'short', saveEncryptPasswordConfirm: 'short' });
+    expect(await save(shortDeps)).toMatchObject({ ok: false, reason: 'encryption-password-too-short' });
+    expect(downloads).toEqual([]);
+    expect(shortDeps.addToast).toHaveBeenCalled();
+
+    const mismatchDeps = deps({ saveType: 'teacher', saveEncryptPassword: 'test-password', saveEncryptPasswordConfirm: 'test-pasword' });
+    expect(await save(mismatchDeps)).toMatchObject({ ok: false, reason: 'encryption-password-mismatch' });
+    expect(downloads).toEqual([]);
+    expect(mismatchDeps.addToast).toHaveBeenCalled();
+
+    const hostSrc = readFileSync('AlloFlowANTI.txt', 'utf8');
+    expect(hostSrc).toContain('id="save-project-encrypt-confirm"');
+    expect(hostSrc).toContain('minLength={8}');
+    expect(hostSrc).toContain('disabled={!saveFileName.trim() || isProjectSaving || _saveEncryptInvalid}');
+  });
   it('downloads a real encrypted envelope that decrypts to the original project', async () => {
     window.AlloModules.AlloCrypto = cryptoApi;
-    const d = deps({ saveType: 'teacher', saveEncryptPassword: 'test-password', history: [{ id: 'lesson-A', type: 'lesson-plan', title: 'Private lesson text' }] });
+    const d = deps({ saveType: 'teacher', saveEncryptPassword: 'test-password', saveEncryptPasswordConfirm: 'test-password', history: [{ id: 'lesson-A', type: 'lesson-plan', title: 'Private lesson text' }] });
     expect(await save(d)).toMatchObject({ ok: true }); expect(downloads).toHaveLength(1);
     expect(downloads[0].name).toBe('lesson-A.enc.json');
     const text = await downloads[0].blob.text(), envelope = JSON.parse(text);

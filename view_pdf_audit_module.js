@@ -12974,6 +12974,9 @@ Return ONLY JSON:
             addToast(t("toasts.could_extract_brand_colors"), "error");
           }
         };
+        reader.onerror = () => {
+          addToast(t("toasts.could_extract_brand_colors"), "error");
+        };
         reader.readAsDataURL(file);
         e.target.value = "";
       } })
@@ -18805,6 +18808,9 @@ Return ONLY JSON:
             addToast(t("toasts.could_extract_brand_colors"), "error");
           }
         };
+        reader.onerror = () => {
+          addToast(t("toasts.could_extract_brand_colors"), "error");
+        };
         reader.readAsDataURL(file);
         e.target.value = "";
       } }))), /* @__PURE__ */ React.createElement("details", { className: "group" }, /* @__PURE__ */ React.createElement("summary", { className: "text-[11px] font-bold text-slate-600 uppercase tracking-widest cursor-pointer hover:text-indigo-600 transition-colors flex items-center gap-1" }, __t("pdf_audit.ui.custom_colors_fonts", "\u{1F3A8} Custom Colors & Fonts"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 group-open:hidden" }, "\u25B8")), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 space-y-1.5 bg-slate-50 rounded-lg p-2 border border-slate-400" }, (() => {
@@ -20766,6 +20772,9 @@ Return ONLY JSON:
                 announce(__t("pdf_audit.ui.image_uploaded", "Image uploaded:") + " " + file.name);
                 persist();
               };
+              reader.onerror = () => {
+                addToast && addToast(__t("pdf_audit.ui.could_not_read_image_file", "Could not read the selected image file."), "error");
+              };
               reader.readAsDataURL(file);
             }
             if (t2.classList && t2.classList.contains("allo-audio-file-input")) {
@@ -20792,6 +20801,9 @@ Return ONLY JSON:
                   announce(__t("pdf_audit.ui.audio_uploaded", "Audio uploaded:") + " " + file.name);
                   persist();
                 }
+              };
+              reader.onerror = () => {
+                addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), "error");
               };
               reader.readAsDataURL(file);
             }
@@ -20820,6 +20832,9 @@ Return ONLY JSON:
                   persist();
                 }
               };
+              reader.onerror = () => {
+                addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), "error");
+              };
               reader.readAsDataURL(file);
             }
             if (t2.classList && t2.classList.contains("allo-def-audio-input")) {
@@ -20846,6 +20861,9 @@ Return ONLY JSON:
                   announce(__t("pdf_audit.ui.pronunciation_audio_uploaded", "Pronunciation audio uploaded"));
                   persist();
                 }
+              };
+              reader.onerror = () => {
+                addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), "error");
               };
               reader.readAsDataURL(file);
             }
@@ -20877,6 +20895,9 @@ Return ONLY JSON:
                   announce(__t("pdf_audit.ui.vocab_image_uploaded", "Vocab image uploaded"));
                   persist();
                 }
+              };
+              reader.onerror = () => {
+                addToast && addToast(__t("pdf_audit.ui.could_not_read_image_file", "Could not read the selected image file."), "error");
               };
               reader.readAsDataURL(file);
             }
@@ -21597,6 +21618,9 @@ Return ONLY JSON:
           } catch (err) {
             addToast(t("toasts.failed_load_template") + err.message, "error");
           }
+        };
+        reader.onerror = () => {
+          addToast(t("toasts.failed_load_template") + "read error", "error");
         };
         reader.readAsText(file);
         e.target.value = "";

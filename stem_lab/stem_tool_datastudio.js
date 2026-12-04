@@ -4111,6 +4111,8 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                       reader.onload = function (ev) { handleCSVImport(ev.target.result); };
 
+                      reader.onerror = function () { if (addToast) addToast(t('stem.datastudio.toast_csv_read_error', 'Could not read the selected CSV file.'), 'error'); };
+
                       reader.readAsText(file);
 
                     }

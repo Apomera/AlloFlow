@@ -6828,6 +6828,10 @@
                               }
                               ev.target.value = ''; // allow re-selecting the same file
                             };
+                            reader.onerror = function() {
+                              if (ctx.addToast) ctx.addToast('Could not read the selected backup file.', 'error');
+                              ev.target.value = '';
+                            };
                             reader.readAsText(file);
                           }
                         })

@@ -119,7 +119,7 @@ describe('Word check: the step with its likely range, theta kept for research on
     await flush();
     for (let i = 0; i < 40 && !$('cat-run').hidden; i++) $(i % 2 ? 'cat-btn-quick' : 'cat-btn-missed').click();
     expect($('cat-done').hidden).toBe(false);
-    expect($('cat-done-lead').textContent).toMatch(/About Tier \d: /);
+    expect($('cat-done-lead').textContent).toMatch(/About Step \d: /);
     expect($('cat-done').textContent).not.toMatch(/theta/i);
   });
 });

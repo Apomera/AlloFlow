@@ -7701,10 +7701,16 @@ var GEOGRAPHY_PROFILES = {
         var fields = 'temperature_2m,precipitation,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m';
         var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(latitudeList) + '&longitude=' + encodeURIComponent(longitudeList) + '&hourly=' + fields + '&past_hours=6&forecast_hours=25&timezone=auto';
         update({ geographicWeatherFieldLoading: true, geographicWeatherFieldError: '', geographicWeatherFieldStatus: 'Loading a 25-point regional model field for ' + active.validAt + '...' });
-        return window.fetch(url).then(function (response) {
+        var ac = typeof AbortController === 'function' ? new AbortController() : null;
+        var tid = ac ? setTimeout(function () { try { ac.abort(); } catch (_) {} }, 15000) : null;
+        var clearReqTimer = function () { if (tid) { clearTimeout(tid); tid = null; } };
+        var fetchOpts = { credentials: 'omit', referrerPolicy: 'no-referrer' };
+        if (ac) fetchOpts.signal = ac.signal;
+        return window.fetch(url, fetchOpts).then(function (response) {
           if (!response.ok) throw new Error('Regional weather service returned ' + response.status + '.');
           return response.json();
         }).then(function (payload) {
+          clearReqTimer();
           var field = normalizeRegionalWeatherField(payload, coordinates, active.validAt);
           if (field.sampleCount < 9) throw new Error('The regional model returned too few grid points for a reliable classroom field.');
           field.latitude = active.latitude;
@@ -7722,7 +7728,10 @@ var GEOGRAPHY_PROFILES = {
           if (announce) announce(field.sampleCount + ' regional weather model points loaded for ' + weatherTimelineLabel(active, active.timezone) + '.');
           return field;
         }).catch(function (error) {
-          var message = error && error.message ? error.message : 'The regional weather field could not be loaded.';
+          clearReqTimer();
+          var message = (error && error.name === 'AbortError')
+            ? 'The regional weather request timed out. Please try again.'
+            : (error && error.message ? error.message : 'The regional weather field could not be loaded.');
           update({ geographicWeatherFieldLoading: false, geographicWeatherFieldError: message, geographicWeatherFieldStatus: '' });
           if (addToast) addToast(message, 'error');
           if (announce) announce(__alloFill(__alloT('stem.weathersystems.sr_regional_weather_field_error', 'Regional weather field error. {value1}'), { value1: message }));
@@ -14472,7 +14481,7 @@ var geographyGroup = new THREE.Group();
           [baseline, testProfile].filter(Boolean).forEach(function (item, index) {
             item.levels.forEach(function (level) { rows.push(['Simplified teaching model', scenario.name, station.name, state.simHour, index ? 'one-variable test' : 'baseline', item.surface.humidity, item.environmentalLapseRate, level.altitudeKm, level.temperature, level.parcelTemperature, level.parcelDewPoint, level.buoyancyDelta, level.saturated ? 'yes' : 'no']); });
           });
-          var csv = rows.map(function (row) { return row.map(function (value) { return typeof value === 'number' ? String(value) : '"' + String(value).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+          var csv = rows.map(function (row) { return row.map(function (value) { if (typeof value === 'number') return String(value); var s = String(value == null ? '' : value); if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
           downloadWeatherText('weather-atmosphere-profile.csv', csv, 'text/csv;charset=utf-8');
           update({ atmosphereStatus: 'Profile CSV downloaded with model source, station, hour, and units.' });
         }

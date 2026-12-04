@@ -4760,7 +4760,7 @@
           url = URL.createObjectURL(blob);
           a = document.createElement('a');
           a.href = url;
-          a.rel = 'noopener';
+          a.rel = 'noopener noreferrer';
           a.download = 'sel-share-packet.txt';
           document.body.appendChild(a);
           a.click();

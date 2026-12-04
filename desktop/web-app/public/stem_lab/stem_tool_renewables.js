@@ -5028,10 +5028,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var peak=Math.max.apply(null,rows.map(function(r){return r.result.value;})),least=Math.min.apply(null,rows.map(function(r){return r.result.value;}));
     return {version:1,mechanismVersion:1,id:id,profileId:profileId,profileName:profile?profile.name:id==='storage'?'Two-hour cycle':'Steady conditions',phase:Math.floor(rnNumber(request.phase,0,0,profile?profile.duration:id==='storage'?120:60)),duration:profile?profile.duration:id==='storage'?120:null,baseSettings:settings,config:config,metric:config.metric,unit:config.metric==='energy'?'kWh':'kW',metricLabel:config.metric==='energy'?'Electricity over the full sequence':'Electrical output',reference:reference,xValues:xs,yValues:ys,rows:rows,peak:peak,least:least,highest:rows.filter(function(r){return Math.abs(r.result.value-peak)<=peak*1e-9;}).map(function(r){return r.index;}),targetMatches:rows.filter(function(r){return r.meetsTarget;}).map(function(r){return r.index;}),variedScenarioInput:profile&&[config.x.key,config.y.key].indexOf(profile.key)>=0?profile.key:null,prediction:typeof request.prediction==='string'?request.prediction.slice(0,1500):'',assumptions:RN_ENERGY_MAP_RULES};
   }
+  function rnCsvCell(v){if(v==null)return '';if(typeof v==='number')return String(v);var s=String(v);if(/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)&&!(s.trim()!==''&&isFinite(Number(s))&&/^[+-]?\d+(?:\.\d+)?$/.test(s.trim())))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
   function rnEnergyMapCsv(result){
     var headers=['technology','scenario','inspection_minute','duration_minutes','trial','horizontal_input','horizontal_value','horizontal_unit','vertical_input','vertical_value','vertical_unit','output_unit','output','reference_output','change_from_reference','percent_change','target','meets_target','highest_sampled','input_resource','remainder','requested_kWh','unserved_kWh','initial_stored_kWh','ending_stored_kWh','shutdown_minutes','clipped_minutes','status','map_version','mechanism_version','case_settings_json','reference_settings_json'];
     var rows=result.rows.map(function(r){var m=r.result;return [result.id,result.profileId,result.phase,result.duration,r.index+1,result.config.x.key,r.x,result.config.x.unit,result.config.y.key,r.y,result.config.y.unit,result.unit,m.value,result.reference.value,r.delta,r.percent,result.config.target,r.meetsTarget,result.highest.indexOf(r.index)>=0,m.input,m.remainder,m.requested,m.unserved,m.initial,m.endStored,m.shutdownMinutes,m.clippedMinutes,m.status,result.version,result.mechanismVersion,JSON.stringify(r.settings),JSON.stringify(result.baseSettings)];});
-    return [headers].concat(rows).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(rows).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
 
@@ -5049,7 +5050,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var headers=['technology','scenario','inspection_minute','duration_minutes','selected_map_trial','case','horizontal_input','horizontal_value','horizontal_unit','vertical_input','vertical_value','vertical_unit','output_unit','output','change_from_reference','target','meets_target','input_resource','remainder','requested_kWh','unserved_kWh','initial_stored_kWh','ending_stored_kWh','shutdown_minutes','clipped_minutes','status','horizontal_change_alone','vertical_change_alone','combined_change','extra_combined_effect','horizontal_change_after_vertical','vertical_change_after_horizontal','relationship','display_tolerance','explanation_version','map_version','mechanism_version','case_settings_json','reference_settings_json','observation','comparison_rules'];
     var e=analysis.effects,x=analysis.axes.x,y=analysis.axes.y,note=typeof observation==='string'?observation.slice(0,2000):'';
     var rows=analysis.cases.map(function(c){var m=c.result;return [analysis.id,analysis.profileId,analysis.phase,analysis.duration,analysis.selected+1,c.key,x.key,c.settings[x.key],x.unit,y.key,c.settings[y.key],y.unit,analysis.unit,m.value,c.delta,analysis.target,c.meetsTarget,m.input,m.remainder,m.requested,m.unserved,m.initial,m.endStored,m.shutdownMinutes,m.clippedMinutes,m.status,e.horizontalAlone,e.verticalAlone,e.combined,e.extraCombined,e.horizontalAfterVertical,e.verticalAfterHorizontal,analysis.relationship,analysis.tolerance,analysis.version,analysis.mapVersion,analysis.mechanismVersion,JSON.stringify(c.settings),JSON.stringify(analysis.baseSettings),note,analysis.assumptions];});
-    return [headers].concat(rows).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(rows).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
   var RN_OPERATING_RULES='The horizontal axis changes one base input and keeps the other base inputs, scenario, and inspection minute fixed. Scenario resource multipliers and input bounds still apply. Generator curves show power at that minute; battery curves replay charging and discharge history from the initial state. Scheduled batteries report average power over the next one-minute step. Lines join closely spaced calculations, with gaps at abrupt operating changes. Thresholds are teaching-model boundaries, not equipment specifications. Local response compares nearby inputs; it is not a forecast or an optimization.';
@@ -5304,7 +5305,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function rnGridStudyCsv(study){
     var headers=['rating_kW','strategy','target_percent','demand_served_percent','meets_target','demand_kWh','grid_import_kWh','unserved_kWh','connection_limit_unserved_kWh','grid_unavailable_unserved_kWh','battery_discharge_kWh','initial_storage_kWh','final_storage_kWh','first_unserved_min','unserved_intervals','peak_import_kW','peak_request_kW','lowest_passing_sample','microgrid_version','study_version','case_settings_json'],data=[];
     study.samples.forEach(function(sample){sample.strategies.forEach(function(e,j){data.push([sample.power,e.policy,study.config.target,e.coverage,e.meetsTarget,e.totals.demand,e.totals.grid,e.totals.unserved,e.totals.gridLimited,e.totals.gridUnavailable,e.totals.discharge,e.initialStored,e.endStored,e.firstUnserved,e.unservedMinutes,e.gridSummary.peakImport,e.gridSummary.peakRequested,study.strategies[j].lowestPassingIndex===sample.index,study.microgridVersion,study.version,JSON.stringify(rnGridStudyCase(study.settings,sample.power,e.policy))]);});});
-    return [headers].concat(data).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(data).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
 
@@ -5344,7 +5345,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function rnGridPeriodCsv(pair){
     var headers=['direction','start_min','end_min_exclusive','duration_min','unserved_change_kWh','absolute_impact_kWh','peak_difference_kW','peak_min','demand_kWh','direct_generation_kWh','a_unserved_kWh','b_unserved_kWh','a_grid_kWh','b_grid_kWh','grid_change_kWh','a_discharge_kWh','b_discharge_kWh','discharge_change_kWh','a_start_storage_kWh','b_start_storage_kWh','a_end_storage_kWh','b_end_storage_kWh','grid_available_minutes','grid_unavailable_minutes','connection_limit_change_kWh','grid_unavailable_change_kWh','case_a','case_b','microgrid_version','comparison_version','period_version','case_a_settings_json','case_b_settings_json'];
     var analysis=pair.periods||rnGridPairPeriods(pair),as=JSON.stringify(pair.a.settings),bs=JSON.stringify(pair.b.settings),rows=analysis.episodes.map(function(e){return [e.kind,e.start,e.end,e.minutes,e.delta.unserved,e.magnitude,e.peakDifference,e.peakMinute,e.demand,e.direct,e.a.unserved,e.b.unserved,e.a.grid,e.b.grid,e.delta.grid,e.a.discharge,e.b.discharge,e.delta.discharge,e.startStored.a,e.startStored.b,e.endStored.a,e.endStored.b,e.availableMinutes,e.unavailableMinutes,e.delta.gridLimited,e.delta.gridUnavailable,pair.a.key,pair.b.key,pair.microgridVersion,pair.version,analysis.version,as,bs];});
-    return [headers].concat(rows).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(rows).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
   function rnGridPairState(study,input){
@@ -5372,7 +5373,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     ['a','b','change'].forEach(function(prefix){RN_GRID_PAIR_FIELDS.forEach(function(k){headers.push(prefix+'_'+k+(k==='stored'?'_kWh':'_kW'));});});
     headers.push('microgrid_version','comparison_version','case_a_settings_json','case_b_settings_json');
     var as=JSON.stringify(pair.a.settings),bs=JSON.stringify(pair.b.settings),rows=pair.rows.map(function(r){var values=[r.minute,pair.a.key,pair.b.key,r.demand,r.generation,r.gridAvailable];[r.a,r.b,r.delta].forEach(function(source){RN_GRID_PAIR_FIELDS.forEach(function(k){values.push(source[k]);});});return values.concat([pair.microgridVersion,pair.version,as,bs]);});
-    return [headers].concat(rows).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(rows).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
   function rnOutageConfig(settings,input){
@@ -5517,7 +5518,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       headers=['scope','start_min','end_min_exclusive','duration_min','local_gap_kWh','grid_kWh','unserved_kWh','no_bank_kWh','power_limit_kWh','stored_energy_limit_kWh','strategy_held_kWh','peak_gap_kW','peak_minute','first_unserved_minute','start_stored_kWh','end_stored_kWh','demand_kWh','direct_kWh','discharge_kWh','microgrid_version','analysis_version','settings_json','grid_limit_unserved_kWh','grid_unavailable_unserved_kWh'];
       data=(scope==='local'?analysis.localEpisodes:analysis.unservedEpisodes).map(function(e){return [scope,e.start,e.end,e.minutes,e.localGap,e.grid,e.unserved,e.parts.noBank,e.parts.power,e.parts.energy,e.parts.held,e.peak,e.peakMinute,e.firstUnserved,e.startStored,e.endStored,e.demand,e.direct,e.discharge,analysis.microgridVersion,analysis.version,JSON.stringify(analysis.settings),e.gridLimited,e.gridUnavailable];});
     }
-    return [headers].concat(data).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return [headers].concat(data).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
   }
 
   window.StemLab.renewablesMicrogridModel={version:5,moments:rnMicrogridMoments,gridStudyPair:function(request,input){return rnGridPair(rnGridStudySetup(request),input);},gridPairPeriods:rnGridPairPeriods,gridPeriodView:rnGridPeriodView,gridPeriodCsv:rnGridPeriodCsv,gridPeriodRules:RN_GRID_PERIOD_RULES,gridPairCsv:rnGridPairCsv,gridPairRules:RN_GRID_PAIR_RULES,gridStudyConfig:rnGridStudyConfig,gridStudyCase:rnGridStudyCase,gridStudy:rnGridStudy,gridStudyCsv:rnGridStudyCsv,gridStudyRules:RN_GRID_STUDY_RULES,gridLimitSettings:rnMicrogridGridLimit,gridLimitRules:RN_GRID_LIMIT_RULES,settings:rnMicrogridSettings,simulate:rnMicrogridRun,loads:RN_MICROGRID_LOADS,policies:RN_MICROGRID_POLICIES,assumptions:RN_MICROGRID_ASSUMPTIONS,outageConfig:rnOutageConfig,outageStudy:rnOutageStudy,outageSignature:rnOutageSignature,designConfig:rnBatteryDesignConfig,designCase:rnBatteryDesignCase,designStudy:rnBatteryDesignStudy,companionSettings:rnMicrogridCompanion,hybridTiming:RN_HYBRID_TIMING,demandShiftSettings:rnDemandShiftSettings,demandSchedule:rnDemandSchedule,demandShiftRules:RN_DEMAND_SHIFT_RULES,supplyGaps:function(input){return rnSupplyGapAnalysis(rnMicrogridRun(input));},supplyGapView:rnSupplyGapView,supplyGapCsv:rnSupplyGapCsv,supplyGapRules:RN_SUPPLY_GAP_RULES};
@@ -7761,8 +7762,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function csv(){
       var headers=['technology','scenario','duration_minutes','varied_input','input_value','output_unit','output','change_from_reference','percent_change','target','meets_target','resource_input','remainder','requested_kWh','unserved_kWh','initial_stored_kWh','ending_stored_kWh','shutdown_minutes','clipped_minutes'].concat(spec.controls.map(function(c){return c[0]+' ['+c[6]+']';}));
       var rows=result.rows.map(function(r){var m=r.result;return [id,result.profileId,result.duration,result.config.key,r.value,result.unit,m.value,r.delta,r.percent,result.config.target,r.meetsTarget,m.input,m.remainder,m.requested,m.unserved,m.initial,m.endStored,m.shutdownMinutes,m.clippedMinutes].concat(spec.controls.map(function(c){return r.settings[c[0]];}));});
-      function cell(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}
-      var text=[headers].concat(rows).map(function(row){return row.map(cell).join(',');}).join('\r\n');
+      var text=[headers].concat(rows).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
       var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='renewables-'+id+'-experiment.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
     }
     function chart(){
@@ -8106,7 +8106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function saveCsv(){
       var rows=[['Technology','Scenario','Minute','Input','Input unit','Base input','Effective input','Electrical output kW','Resource or charging input kW','Operating state','Stored kWh','Base settings JSON']];
       result.points.forEach(function(p){rows.push([spec.name,request.profileId,props.minute,control[1],control[6],p.x,p.effectiveX,p.power,p.available,p.regimeLabel,storage?p.stored:'',JSON.stringify(p.settings)]);});
-      var text=rows.map(function(row){return row.map(function(v){return typeof v==='number'?String(v):'"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+      var text=rows.map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
       var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='renewables-'+spec.id+'-response.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
     }
     return h('section',{id:uid,className:'rn-energy-panel rn-energy-envelope','aria-label':tr('stem.renewables.operating_response_lens','Operating response lens')},
@@ -8444,7 +8444,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function csv(){
       var headers=['source','source_scenario','outage_start_min','outage_end_min','strategy','outage_demand_kWh','outage_served_kWh','outage_unserved_kWh','outage_coverage_percent','first_unserved_interval_min','unserved_intervals','peak_unserved_kW','stored_at_start_kWh','stored_at_end_kWh','grid_import_before_outage_kWh','full_sequence_grid_import_kWh','second_source','second_scenario','second_units','second_offset_min','second_settings_json','primary_generation_kWh','second_generation_kWh','demand_shift_enabled','shift_percent','shift_from_start_min','shift_from_end_min','shift_to_start_min','shift_to_end_min','grid_limit_enabled','grid_limit_kW','full_sequence_grid_limit_unserved_kWh','full_sequence_grid_unavailable_unserved_kWh'];
       var data=[];study.samples.forEach(function(r){r.strategies.forEach(function(e){data.push([study.settings.source,study.settings.profileId,r.start,r.end,e.policy,e.demand,e.served,e.unserved,e.coverage,e.firstGap,e.gapMinutes,e.maxGap,e.storedAtStart,e.storedAtEnd,e.gridBeforeOutage,e.systemTotals.grid,study.settings.companion.enabled?study.settings.companion.source:null,study.settings.companion.enabled?study.settings.companion.profileId:null,study.settings.companion.enabled?study.settings.companion.sourceUnits:0,study.settings.companion.enabled?study.settings.companion.offset:null,study.settings.companion.enabled?JSON.stringify(study.settings.companion.sourceSettings):null,e.systemTotals.primaryGeneration,e.systemTotals.companionGeneration,study.settings.flex.enabled,study.settings.flex.percent,study.settings.flex.fromStart,study.settings.flex.fromStart+study.settings.flex.fromMinutes,study.settings.flex.toStart,study.settings.flex.toStart+study.settings.flex.toMinutes,study.settings.gridLimit.enabled,study.settings.gridLimit.power,e.systemTotals.gridLimited,e.systemTotals.gridUnavailable]);});});
-      var text=[headers].concat(data).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+      var text=[headers].concat(data).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
       var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='renewables-outage-strategies.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
     }
     return h('section',{id:uid,className:'rn-energy-panel rn-outage-study',tabIndex:-1,'aria-label':__alloT('stem.renewables.outage_timing_study','Outage timing study')},
@@ -8512,7 +8512,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function csv(){
       var headers=['source','scenario','grid','strategy','battery_units','initial_comparison','target_percent','unit_capacity_kWh','unit_power_kW','bank_capacity_kWh','bank_power_kW','initial_kWh','initial_capped','local_demand_coverage_percent','meets_target','compact_option','demand_kWh','local_supply_kWh','grid_import_kWh','unserved_kWh','curtailed_kWh','battery_loss_kWh','final_storage_kWh','first_local_shortfall_min','power_limited_intervals','energy_or_strategy_limited_intervals','second_source','second_scenario','second_units','second_offset_min','second_settings_json','primary_generation_kWh','second_generation_kWh','demand_shift_enabled','shift_percent','shift_from_start_min','shift_from_end_min','shift_to_start_min','shift_to_end_min','grid_limit_enabled','grid_limit_kW','full_sequence_grid_limit_unserved_kWh','full_sequence_grid_unavailable_unserved_kWh'];
       var data=study.samples.map(function(e){return [study.settings.source,study.settings.profileId,study.settings.grid,study.settings.policy,study.settings.batteryUnits,study.config.initialMode,study.config.target,e.unitCapacity,e.unitPower,e.capacity,e.power,e.initialStored,e.initialClipped,e.coverage,e.meetsTarget,study.frontier.indexOf(e.index)>=0,e.demand,e.localEnergy,e.totals.grid,e.totals.unserved,e.totals.curtailed,e.totals.loss,e.endStored,e.firstGap,e.powerLimitedMinutes,e.energyLimitedMinutes,study.settings.companion.enabled?study.settings.companion.source:null,study.settings.companion.enabled?study.settings.companion.profileId:null,study.settings.companion.enabled?study.settings.companion.sourceUnits:0,study.settings.companion.enabled?study.settings.companion.offset:null,study.settings.companion.enabled?JSON.stringify(study.settings.companion.sourceSettings):null,e.totals.primaryGeneration,e.totals.companionGeneration,study.settings.flex.enabled,study.settings.flex.percent,study.settings.flex.fromStart,study.settings.flex.fromStart+study.settings.flex.fromMinutes,study.settings.flex.toStart,study.settings.flex.toStart+study.settings.flex.toMinutes,study.settings.gridLimit.enabled,study.settings.gridLimit.power,e.totals.gridLimited,e.totals.gridUnavailable];});
-      var text=[headers].concat(data).map(function(row){return row.map(function(v){return v==null?'':typeof v==='number'?String(v):'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+      var text=[headers].concat(data).map(function(row){return row.map(rnCsvCell).join(',');}).join('\r\n');
       var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='renewables-battery-designs.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
     }
     return h('section',{id:uid,className:'rn-energy-panel rn-outage-study rn-design-study',tabIndex:-1,'aria-label':__alloT('stem.renewables.battery_design_bench','Battery design bench')},
@@ -10095,17 +10095,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { role: 'contentinfo', 'aria-label': __alloT('stem.renewables.source_attribution', 'Source attribution'),
           style: { marginTop: 18, padding: '10px 14px', borderRadius: 8, background: T.cardAlt, border: '1px dashed ' + T.border, color: T.dim, fontSize: 11, textAlign: 'center', lineHeight: 1.55 } },
           __alloT('stem.renewables.numbers_traced_to', 'Numbers traced to '),
-          h('a', { href: 'https://www.nrel.gov', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'NREL'),
+          h('a', { href: 'https://www.nrel.gov', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'NREL'),
           ' · ',
-          h('a', { href: 'https://www.iea.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'IEA'),
+          h('a', { href: 'https://www.iea.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'IEA'),
           ' · ',
-          h('a', { href: 'https://www.irena.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'IRENA'),
+          h('a', { href: 'https://www.irena.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'IRENA'),
           ' · ',
-          h('a', { href: 'https://www.eia.gov', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'EIA'),
+          h('a', { href: 'https://www.eia.gov', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'EIA'),
           ' · ',
-          h('a', { href: 'https://www.lazard.com/research-insights/levelized-cost-of-energyplus-lcoeplus/', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'Lazard'),
+          h('a', { href: 'https://www.lazard.com/research-insights/levelized-cost-of-energyplus-lcoeplus/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'Lazard'),
           ' · ',
-          h('a', { href: 'https://www.ipcc.ch/report/ar5/wg3/', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'IPCC'),
+          h('a', { href: 'https://www.ipcc.ch/report/ar5/wg3/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'IPCC'),
           __alloT('stem.renewables.sims_are_simplified_real_plants_involv', '. Sims are simplified — real plants involve additional losses (wake, transmission, parasitic load).')
         );
       }
@@ -11351,7 +11351,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontWeight: 700, fontSize: 13, color: T.text } }, r.name)),
                 h('div', { style: { fontSize: 13, color: T.accentHi, fontWeight: 600, marginLeft: 24 } },
                   r.url
-                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
+                    ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi, textDecoration: 'underline' }, 'aria-label': r.name + ' — ' + r.contact + ' (opens in new tab)' }, r.contact)
                     : r.contact),
                 h('div', { style: { fontSize: 11, color: T.dim, marginLeft: 24, lineHeight: 1.5 } }, r.desc)
               );
@@ -13418,7 +13418,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { style: { margin: '0 0 10px', fontSize: 15, color: T.text } }, __alloT('stem.renewables.maine_training_pipeline', '🌲 Maine training pipeline')),
             MAINE_TRAINING.map(function(m) {
               return h('div', { key: m.name, style: { padding: '8px 0', borderBottom: '1px solid ' + T.border, fontSize: 12 } },
-                h('a', { href: m.url, target: '_blank', rel: 'noopener',
+                h('a', { href: m.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.accentHi, fontWeight: 700, textDecoration: 'underline' },
                   'aria-label': m.name + ' (opens in new tab)' }, m.name),
                 h('div', { style: { fontSize: 11, color: T.muted, marginTop: 3, lineHeight: 1.5 } }, m.what)
@@ -13697,7 +13697,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('strong', { style: { color: T.accentHi, fontSize: 13 } }, a.name),
                     h('span', { style: { fontSize: 10, color: T.dim, padding: '2px 6px', borderRadius: 4, background: T.bg, border: '1px solid ' + T.border } }, 'Gr ' + a.grade)),
                   h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.55, marginBottom: 4 } }, a.what),
-                  a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener',
+                  a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                     style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
                     'aria-label': a.name + ' resource link (opens in new tab)' }, __alloT('stem.renewables.open_resource', '→ Open resource')));
               })
@@ -13716,11 +13716,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { padding: 14, borderRadius: 12, background: T.card, border: '1px dashed ' + T.border } },
             h('div', { style: { fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 6 } }, __alloT('stem.renewables.more_teacher_resources', '📚 More teacher resources')),
             h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12, color: T.muted, lineHeight: 1.65 } },
-              h('li', null, h('a', { href: 'https://www.need.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.need_project', 'NEED Project')), __alloT('stem.renewables.free_k_12_energy_curriculum_teacher_pd', ' — free K-12 energy curriculum + teacher PD')),
-              h('li', null, h('a', { href: 'https://www.kidwind.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, 'KidWind'), __alloT('stem.renewables.turbine_kits_lesson_plans_annual_chall', ' — turbine kits, lesson plans, annual challenge competition')),
-              h('li', null, h('a', { href: 'https://www.pbslearningmedia.org', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.pbs_learningmedia_energy', 'PBS LearningMedia — Energy')), __alloT('stem.renewables.standards_aligned_video_activities', ' — standards-aligned video + activities')),
-              h('li', null, h('a', { href: 'https://www.energy.gov/eere/education/energy-literacy-essential-principles-energy-education', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.doe_energy_literacy', 'DOE Energy Literacy')), __alloT('stem.renewables.7_essential_principles_framework', ' — 7 essential principles framework')),
-              h('li', null, h('a', { href: 'https://www.maine.gov/education/learning/standards', target: '_blank', rel: 'noopener', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.maine_learning_results', 'Maine Learning Results')), __alloT('stem.renewables.maine_s_state_science_standards_mlr_ad', ' — Maine\'s state science standards (MLR adopt NGSS as a base)'))
+              h('li', null, h('a', { href: 'https://www.need.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.need_project', 'NEED Project')), __alloT('stem.renewables.free_k_12_energy_curriculum_teacher_pd', ' — free K-12 energy curriculum + teacher PD')),
+              h('li', null, h('a', { href: 'https://www.kidwind.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'KidWind'), __alloT('stem.renewables.turbine_kits_lesson_plans_annual_chall', ' — turbine kits, lesson plans, annual challenge competition')),
+              h('li', null, h('a', { href: 'https://www.pbslearningmedia.org', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.pbs_learningmedia_energy', 'PBS LearningMedia — Energy')), __alloT('stem.renewables.standards_aligned_video_activities', ' — standards-aligned video + activities')),
+              h('li', null, h('a', { href: 'https://www.energy.gov/eere/education/energy-literacy-essential-principles-energy-education', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.doe_energy_literacy', 'DOE Energy Literacy')), __alloT('stem.renewables.7_essential_principles_framework', ' — 7 essential principles framework')),
+              h('li', null, h('a', { href: 'https://www.maine.gov/education/learning/standards', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, __alloT('stem.renewables.maine_learning_results', 'Maine Learning Results')), __alloT('stem.renewables.maine_s_state_science_standards_mlr_ad', ' — Maine\'s state science standards (MLR adopt NGSS as a base)'))
             )
           ),
           (function() { awardBadge('teacher_guide', 'Teacher Guide read'); return null; })(),
@@ -13747,7 +13747,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('strong', { style: { color: T.text } }, __alloT('stem.renewables.how', '⓵ How: ')), a.how),
                 h('div', { style: { fontSize: 12, color: T.accentHi, lineHeight: 1.55, marginBottom: a.url ? 4 : 0 } },
                   h('strong', null, __alloT('stem.renewables.why_it_matters_2', '⓶ Why it matters: ')), a.impact),
-                a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener',
+                a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
                   'aria-label': a.what + ' — open resource (new tab)' }, __alloT('stem.renewables.open_resource_2', '→ Open resource'))
               );

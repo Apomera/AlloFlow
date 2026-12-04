@@ -552,7 +552,7 @@
 
   function collectCompileWorkedExamples(res, insp) {
     var activeMode = (res && res.mode) || (state && state.mode) || 'practice';
-    if (activeMode === 'probe') return [];
+    if (activeMode === 'probe' || activeMode === 'check') return [];
     var items = (insp && Array.isArray(insp.items)) ? insp.items : [];
     var raw = [];
     items.forEach(function (it, idx) {
@@ -1114,12 +1114,18 @@
 
   function buildCompileDocxOptions(overrides) {
     var opts = getCompilePrintOpts(overrides);
+    var activeMode = (builtResult && builtResult.mode) || (state && state.mode) || 'practice';
+    var isCheckMode = activeMode === 'probe' || activeMode === 'check';
+    var glossObj = isCheckMode ? {} : parseGlossaryText(state && state.glossaryText);
     return {
       zip: window.AlloPacketZip,
+      mode: activeMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
       bilingual: opts.bilingual,
+      homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+      bilingualGlossary: Object.keys(glossObj).length ? glossObj : undefined,
       selfReflection: opts.selfReflection
     };
   }
@@ -1142,15 +1148,6 @@
         items: opts.bilingualPacks.map(function (p) {
           return { title: p.directionsHeading, detail: p.directionsText };
         }),
-      });
-    }
-    var compDocxEx = collectCompileWorkedExamples(res, insp);
-    if (compDocxEx.length) {
-      sections.push({
-        heading: 'Worked Example Reference (Practice)',
-        type: 'boxes',
-        columns: 1,
-        items: compDocxEx.map(function (ex) { return { title: ex.label || 'Example', detail: ex.text }; }),
       });
     }
 

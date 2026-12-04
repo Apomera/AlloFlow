@@ -7935,13 +7935,18 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       }).join('')+'</section>';
   }
 
+  function aqCsvCell(value) {
+    var s = String(value == null ? '' : value);
+    if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
   function aqEcosystemTimelineCsv(baselineRun, currentRun) {
     var rows = [['Scenario','Month','Status','Event','Temperature (C)','Oxygen (mg/L)','Ammonia (mg/L)','Resilience index','Survival index (%)','Closing crop biomass index','Effort index','Newly ready units','Model version','Opening crop biomass index','Opening stocking pressure (/100)']];
     [[baselineRun,'A'],[currentRun,'B']].forEach(function(pair) {
       if (!pair[0]) return;
       pair[0].timeline.forEach(function(month) { rows.push([pair[1],month.month,month.status,month.event,month.temperature,month.oxygen,month.ammonia,month.resilience,month.hasCrop === false ? '' : month.survival,month.biomass,month.effort,month.harvestUnits,pair[0].modelVersion || 'legacy',month.openingBiomass,month.carryingPressure]); });
     });
-    return rows.map(function(row) { return row.map(function(value) { return '"' + String(value == null ? '' : value).replace(/"/g,'""') + '"'; }).join(','); }).join('\r\n');
+    return rows.map(function(row) { return row.map(aqCsvCell).join(','); }).join('\r\n');
   }
 
 
@@ -8017,7 +8022,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         rows.push([pair[0].modelVersion||'legacy',pair[1],month.month,item.name,item.openingBiomass,item.biomass,item.survival,item.stress,item.progress,item.ready?'Yes':'No',item.fixedSupport?'Yes':'No',item.status,item.signals.map(function(signal){return signal.label+': '+signal.value+signal.unit+'; reference '+signal.reference+signal.unit;}).join(' | ')]);
       });});
     });
-    return rows.map(function(row){return row.map(function(value){return '"' + String(value==null?'':value).replace(/"/g,'""') + '"';}).join(',');}).join('\r\n');
+    return rows.map(function(row){return row.map(aqCsvCell).join(',');}).join('\r\n');
   }
 
   // Preview the existing complete-citation guard without changing the learner's writing.

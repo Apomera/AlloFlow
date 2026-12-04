@@ -3994,6 +3994,15 @@ function testPrepItemExplanationCopyText(item) {
   if (prompt) lines.push('Question: ' + prompt);
   if (answerText) lines.push('Supported answer: ' + (answerLetter ? answerLetter + '. ' : '') + answerText);
   if (rationale) lines.push('Explanation: ' + rationale);
+  const refs = Array.isArray(it.references) ? it.references.map((r) => String(r || '').trim()).filter(Boolean) : [];
+  const details = Array.isArray(it.sourceDetails) ? it.sourceDetails : [];
+  if (refs.length > 0) {
+    const formattedRefs = refs.map((url) => {
+      const match = details.find((d) => d && d.url === url);
+      return match && match.title ? (match.title + ' (' + url + ')') : url;
+    });
+    lines.push('Sources: ' + formattedRefs.join(' ; '));
+  }
   return lines.join('\n');
 }
 
@@ -5632,6 +5641,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [exploreCollapsedSections, setExploreCollapsedSections] = React.useState({});
   const [practiceBankFilter, setPracticeBankFilter] = React.useState('');
   const [practiceBankUnseenOnly, setPracticeBankUnseenOnly] = React.useState(false);
+  const [practiceBankWeakOnly, setPracticeBankWeakOnly] = React.useState(false);
   const [practiceBankSort, setPracticeBankSort] = React.useState('default');
   const [practiceShuffleQuestions, setPracticeShuffleQuestions] = React.useState(false);
   const [savedQuestionsSearch, setSavedQuestionsSearch] = React.useState('');
@@ -6185,6 +6195,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     setConfirmClearPackNotes(false);
     setConfirmResetAllChapters(false);
     setPracticeBankUnseenOnly(false);
+    setPracticeBankWeakOnly(false);
     setPracticeBankSort('default');
     setPracticeShuffleQuestions(false);
     setSavedQuestionsSearch('');
@@ -9043,7 +9054,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     if (!currentItem) return;
     const text = testPrepItemExplanationCopyText(currentItem);
     if (_testPrepCanCopy()) {
-      Promise.resolve(_testPrepCopyToClipboard(text)).then(() => announce('Explanation copied to clipboard.', 'success')).catch(() => announce('Could not copy explanation in this browser.', 'warning'));
+      Promise.resolve(_testPrepCopyToClipboard(text)).then(() => announce('Explanation copied.', 'success')).catch(() => announce('Could not copy explanation in this browser.', 'warning'));
     } else {
       announce('Clipboard copy is unavailable in this browser.', 'info');
     }
@@ -9259,7 +9270,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   { id: 'college-admissions', title: 'College Admissions', subtitle: 'Digital SAT, ACT Enhanced, PSAT/NMSQT, GED Complete & CLEP Credit', category: 'k12-college-readiness', matches: (c) => /^(?:digital-sat|act-|psat-|ged-|clep-)/i.test(String((c && c.id) || '')) },
                   { id: 'graduate-professional', title: 'Graduate & Professional', subtitle: 'MCAT, LSAT, GRE General, GMAT Focus & DAT', category: 'k12-college-readiness', matches: (c) => /^(?:gre-|mcat-|lsat-|gmat-|dat-)/i.test(String((c && c.id) || '')) },
                   { id: 'educators-school', title: 'Educators & School Specialists', subtitle: 'Praxis Core, Subject Tests, SPED, PLT, ParaPro & EPPP', category: 'professional-school-personnel', matches: (c) => c && c.portfolioCategory === 'professional-school-personnel' },
-                  { id: 'workforce-it', title: 'IT, Cloud & Project Management', subtitle: 'CompTIA, Cisco, AWS, Azure, GCP, PMI, SHRM, CPA, Real Estate, FINRA SIE, OSHA 30 & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(String(c.id || ''))) },
+                  { id: 'workforce-it', title: 'IT, Cloud & Project Management', subtitle: 'CompTIA, Cisco, AWS, Azure, GCP, PMI, SHRM, CPA, Real Estate, FINRA SIE, OSHA 30, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(String(c.id || ''))) },
                   { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, EMT, PTCB PTCE, NHA CCMA/CPT & AAPC CPC', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(String((c && c.id) || '')) },
                 ];
                 const activeAudienceDef = audiencePathwayDefs.find((aud) => aud.id === catalogAudience) || null;
@@ -9316,7 +9327,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   const id = String((card && card.id) || '').toLowerCase();
                   if (/^(?:comptia-|cisco-)/.test(id)) return 'cybersecurity-it';
                   if (/^(?:aws-|azure-|gcp-)/.test(id)) return 'cloud-computing';
-                  if (/^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|asvab-|workplace-)/.test(id)) return 'project-business';
+                  if (/^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/.test(id)) return 'project-business';
                   if (/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/.test(id)) return 'healthcare-clinical';
                   return '';
                 };
@@ -9999,10 +10010,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         return { batchIndex, start, count, bankNumber, guided, independent, guidedNumber, bankLabel, prior, latest, rangeLabel, searchHaystack };
                       });
                       const unseenBankCount = bankCards.filter((bank) => !bank.latest).length;
+                      const weakBankCount = bankCards.filter((bank) => Boolean(bank.latest) && Number(bank.latest.percent) < 80).length;
                       const firstUnseenBank = bankCards.find((bank) => !bank.latest) || null;
-                      const bankFilterActive = Boolean(trimmedBankQuery || practiceBankUnseenOnly);
+                      const bankFilterActive = Boolean(trimmedBankQuery || practiceBankUnseenOnly || practiceBankWeakOnly);
                       const filteredBankCards = totalBankCount > 6 && bankFilterActive
-                        ? bankCards.filter((bank) => (!practiceBankUnseenOnly || !bank.latest) && (!trimmedBankQuery || bank.searchHaystack.includes(trimmedBankQuery)))
+                        ? bankCards.filter((bank) => (!practiceBankUnseenOnly || !bank.latest) && (!practiceBankWeakOnly || (Boolean(bank.latest) && Number(bank.latest.percent) < 80)) && (!trimmedBankQuery || bank.searchHaystack.includes(trimmedBankQuery)))
                         : bankCards;
                       const visibleBankCards = totalBankCount > 6 && practiceBankSort !== 'default'
                         ? filteredBankCards.slice().sort((a, b) => {
@@ -10099,6 +10111,16 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                 />
                                 <span>Unseen only ({unseenBankCount})</span>
                               </label>
+                              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-rose-400 bg-white px-3 py-2 text-xs font-black text-rose-950 hover:bg-rose-50">
+                                <input
+                                  type="checkbox"
+                                  data-test-prep-banks-weak-only="true"
+                                  checked={practiceBankWeakOnly}
+                                  onChange={(event) => setPracticeBankWeakOnly(event.target.checked)}
+                                  className="h-4 w-4 rounded border-rose-500 text-rose-700 focus:ring-rose-600"
+                                />
+                                <span>Weak banks (&lt;80%) ({weakBankCount})</span>
+                              </label>
                               {firstUnseenBank && (
                                 <button
                                   type="button"
@@ -10112,7 +10134,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                   type="button"
                                   data-test-prep-bank-filter-clear="true"
                                   data-test-prep-bank-search-clear="true"
-                                  onClick={() => { setPracticeBankFilter(''); setPracticeBankUnseenOnly(false); announce('Bank filter cleared.', 'info'); }}
+                                  onClick={() => { setPracticeBankFilter(''); setPracticeBankUnseenOnly(false); setPracticeBankWeakOnly(false); announce('Bank filter cleared.', 'info'); }}
                                   className="min-h-11 rounded-lg border border-sky-500 bg-white px-3 py-2 text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600"
                                 >Clear</button>
                               )}
@@ -10123,8 +10145,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           )}
                           {visibleBankCards.length === 0 ? (
                             <div className="mt-4 rounded-xl border border-dashed border-sky-400 bg-white p-6 text-center">
-                              <p className="font-black text-slate-900">{trimmedBankQuery ? 'No practice banks match "' + practiceBankFilter.trim() + '"' : 'All practice banks have been started on this browser'}</p>
-                              <button type="button" onClick={() => { setPracticeBankFilter(''); setPracticeBankUnseenOnly(false); }} className="mt-3 min-h-11 rounded-lg border border-sky-600 bg-sky-50 px-4 py-2 text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600">Show all {totalBankCount} banks</button>
+                              <p className="font-black text-slate-900">{trimmedBankQuery ? 'No practice banks match "' + practiceBankFilter.trim() + '"' : (practiceBankWeakOnly && practiceBankUnseenOnly) ? 'No practice banks are both unseen and below 80% accuracy' : practiceBankWeakOnly ? 'No attempted practice banks are below 80% accuracy on this browser' : 'All practice banks have been started on this browser'}</p>
+                              <button type="button" data-test-prep-banks-empty-reset="true" onClick={() => { setPracticeBankFilter(''); setPracticeBankUnseenOnly(false); setPracticeBankWeakOnly(false); announce('Bank filter cleared.', 'info'); }} className="mt-3 min-h-11 rounded-lg border border-sky-600 bg-sky-50 px-4 py-2 text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600">Show all {totalBankCount} banks</button>
                             </div>
                           ) : (
                             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -10576,7 +10598,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const pid = String((selectedPack && selectedPack.id) || '');
                     const cats = Array.isArray(selectedPack && selectedPack.portfolioCategories) ? selectedPack.portfolioCategories : [];
                     if (!cats.includes('workforce-vocational')) return null;
-                    if (!/^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(pid)) return null;
+                    if (!/^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(pid)) return null;
                     const pct = Number(result.percent || 0);
                     let wBand = null;
                     if (/^comptia-cysa/i.test(pid)) {
@@ -10585,6 +10607,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     } else if (/^comptia-data/i.test(pid)) {
                       const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
                       wBand = { exam: 'CompTIA Data+ DA0-001', scale: '100–900', target: '675', bandSpec: '100–900 · 675 Scaled Passing Score', estimate: est, readiness: est >= 675 ? 'Ready' : est >= 600 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-linux/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Linux+ XK0-005', scale: '100–900', target: '720', bandSpec: '100–900 · 720 Scaled Passing Score', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 650 ? 'Approaching' : 'Building' };
                     } else if (/^comptia-security-plus/i.test(pid)) {
                       const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
                       wBand = { exam: 'CompTIA Security+ (SY0-701)', scale: '100–900', target: '750', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
@@ -10622,6 +10647,10 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'FINRA SIE (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^osha-/i.test(pid)) {
                       wBand = { exam: 'OSHA 30 Safety (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^cdl-/i.test(pid)) {
+                      wBand = { exam: 'CDL General, Air Brakes & Combination', scale: '0–100%', target: '80%', bandSpec: '0–100% · 80% Passing Standard', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
+                    } else if (/^servsafe-/i.test(pid)) {
+                      wBand = { exam: 'ServSafe Food Protection Manager', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Scaled Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^asvab-/i.test(pid)) {
                       const est = Math.min(99, Math.max(1, Math.round(1 + (pct / 100) * 98)));
                       wBand = { exam: 'ASVAB AFQT', scale: '1–99', target: '31 baseline / 50 Tier-1', estimate: est, readiness: est >= 50 ? 'Ready' : est >= 31 ? 'Approaching' : 'Building' };
@@ -11116,7 +11145,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         <p className="font-black text-slate-900">{selectedChoice === currentItem.answerIndex ? _alloE2T("test_prep.ui.correct", "Correct") : _alloE2T("test_prep.ui.not_yet_review_the_reasoning", "Not yet - review the reasoning")}</p>
                         <div className="flex flex-wrap items-center gap-2">
                           <button type="button" data-test-prep-read-explanation="true" aria-pressed={readAloudActive} onClick={readExplanation} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{'\uD83D\uDD0A'} {readAloudActive ? _alloE2T("test_prep.ui.stop_reading", "Stop reading") : _alloE2T("test_prep.ui.read_explanation_2", "Read explanation")}</button>
-                          <button type="button" data-test-prep-copy-item="true" onClick={copyExplanation} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Copy explanation</button>
+                          <button type="button" data-test-prep-copy-item="true" data-test-prep-practice-copy-explanation="true" onClick={copyExplanation} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Copy explanation</button>
                         </div>
                       </div>
                       {selectedChoice !== currentItem.answerIndex && <div className="mt-3 grid gap-2 rounded-lg border border-amber-300 bg-white/80 p-3 text-sm text-slate-900 sm:grid-cols-2"><p><strong>{_alloE2T("test_prep.ui.your_answer", "Your answer:")}</strong><br />{String.fromCharCode(65 + selectedChoice)}. {currentItem.choices[selectedChoice]}</p><p><strong>{_alloE2T("test_prep.ui.supported_answer", "Supported answer:")}</strong><br />{String.fromCharCode(65 + currentItem.answerIndex)}. {currentItem.choices[currentItem.answerIndex]}</p></div>}
@@ -13114,15 +13143,40 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
                     <h4 className="font-black text-slate-900">{_alloE2T("test_prep.ui.recent_practice", "Recent practice")}</h4>
-                    {reversedAttempts.length > 5 && (
-                      <button
-                        type="button"
-                        data-test-prep-progress-attempts-toggle="true"
-                        aria-expanded={progressShowAllAttempts}
-                        onClick={() => setProgressShowAllAttempts((prev) => !prev)}
-                        className="min-h-10 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
-                      >{progressShowAllAttempts ? 'Show latest 5' : ('Show all ' + reversedAttempts.length + ' attempts')}</button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {visibleAttempts.length > 0 && (
+                        <button
+                          type="button"
+                          data-test-prep-progress-copy-attempts="true"
+                          onClick={() => {
+                            const lines = visibleAttempts.map((attempt, idx) => {
+                              const pack = packs.find((candidate) => candidate.id === attempt.packId);
+                              const label = attempt.label || (pack ? pack.shortTitle : attempt.packId);
+                              const modeLabel = String(attempt.mode || '').replace(/-/g, ' ');
+                              const dateLabel = attempt.completedAt ? new Date(attempt.completedAt).toLocaleString() : 'Date unavailable';
+                              return (idx + 1) + '. ' + label + (modeLabel ? ' (' + modeLabel + ')' : '') + ' · ' + attempt.correct + '/' + attempt.total + ' (' + attempt.percent + '%) · ' + dateLabel;
+                            });
+                            const headerTitle = selectedPack ? (selectedPack.shortTitle || selectedPack.title) : 'Test Prep';
+                            const text = ['# ' + headerTitle + ' — Recent Practice Attempts', '', ...lines].join('\n');
+                            if (_testPrepCanCopy()) {
+                              Promise.resolve(_testPrepCopyToClipboard(text)).then(() => announce('Recent attempts copied.', 'success')).catch(() => announce('Could not copy recent attempts in this browser.', 'warning'));
+                            } else {
+                              announce('Clipboard copy is unavailable in this browser.', 'info');
+                            }
+                          }}
+                          className="min-h-10 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
+                        >Copy recent attempts</button>
+                      )}
+                      {reversedAttempts.length > 5 && (
+                        <button
+                          type="button"
+                          data-test-prep-progress-attempts-toggle="true"
+                          aria-expanded={progressShowAllAttempts}
+                          onClick={() => setProgressShowAllAttempts((prev) => !prev)}
+                          className="min-h-10 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
+                        >{progressShowAllAttempts ? 'Show latest 5' : ('Show all ' + reversedAttempts.length + ' attempts')}</button>
+                      )}
+                    </div>
                   </div>
                   <ul className="divide-y divide-slate-200">
                     {visibleAttempts.map((attempt) => {

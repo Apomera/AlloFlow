@@ -143,7 +143,7 @@ var RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, onA
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        const data = JSON.parse(ev.target.result);
+        const data = JSON.parse(ev.target.result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (data.groups || data.students) {
           setRosterKey({ className: data.className || "", groups: data.groups || {}, students: data.students || {} });
         }
@@ -2230,7 +2230,7 @@ var TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardDa
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const parsed = JSON.parse(ev.target.result);
+          const parsed = JSON.parse(ev.target.result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsed && parsed.mode === "student" && Array.isArray(parsed.history)) {
             const validSubmission = {
               id: generateUUID(),
@@ -2757,8 +2757,8 @@ var TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardDa
       "\u{1F50D} ",
       t("behavior_lens.hub.open_btn") || "Open BehaviorLens"
     ))), activeTab === "stems" && /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto space-y-6 animate-in fade-in slide-in-from-right-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800 flex items-center gap-2 mb-4" }, "\u{1F52C} STEM Station Activity"), (() => {
-      const stations = JSON.parse(localStorage.getItem("alloflow_stem_stations") || "[]");
-      const xpLog = JSON.parse(localStorage.getItem("alloflow_stem_xp_log") || "[]");
+      const stations = JSON.parse(localStorage.getItem("alloflow_stem_stations") || "[]", function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      const xpLog = JSON.parse(localStorage.getItem("alloflow_stem_xp_log") || "[]", function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (stations.length === 0) {
         return /* @__PURE__ */ React.createElement("div", { className: "text-center py-8" }, /* @__PURE__ */ React.createElement("div", { className: "text-4xl mb-3" }, "\u{1F4CC}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500" }, "No STEM Stations created yet."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "Generate a lesson plan to get AI-recommended STEM tools."));
       }

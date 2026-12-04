@@ -238,4 +238,41 @@ describe('AlloBot student-facing tips', () => {
     expect(educatorSortPartial.some(tip => tip.startsWith('tips.educator_sort_counts'))).toBe(false);
   });
 
+  it('uses original-reading guidance instead of the adapted-text tip when opening Original with supports', () => {
+    const start = botSource.indexOf('const alloBotTipText =');
+    const end = botSource.indexOf('const ALLOBOT_GENERATION_FAMILY_BY_TYPE =');
+    const { buildEducatorEventTip, buildStudentEventTip } = new Function(
+      botSource.slice(start, end) + '\nreturn { buildEducatorEventTip, buildStudentEventTip };'
+    )();
+    const lookup = (key) => {
+      if (key === 'sidebar.read_original_guidance') return 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.';
+      if (key === 'bot_events.educator_text_ready') return 'Your adapted text is ready. Compare it with the learning goal and confirm that access improved without removing essential meaning.';
+      if (key === 'bot_events.student_reading_ready') return 'Your reading is ready. Pause at natural breaks to predict, question, or summarize.';
+      return key;
+    };
+
+    const originalItem = {
+      id: 'original-abc123',
+      type: 'simplified',
+      title: 'Masterpieces — Original with supports',
+      instructionalText: { form: 'original', role: 'primary' },
+      data: 'Masterpieces are special creations.',
+    };
+    const edOriginalTip = buildEducatorEventTip(originalItem, 'Masterpieces', lookup);
+    expect(edOriginalTip).toContain('Keep the original as the main reading');
+    expect(edOriginalTip).not.toContain('adapted text is ready');
+
+    const stuOriginalTip = buildStudentEventTip(originalItem, 'Masterpieces', lookup);
+    expect(stuOriginalTip).toContain('Your reading is ready');
+
+    const adaptedItem = {
+      id: 'adapted-xyz789',
+      type: 'simplified',
+      title: 'Adapted Reading (5th Grade)',
+      instructionalText: { form: 'adapted', role: 'companion' },
+      data: 'Masterpieces are special works.',
+    };
+    expect(buildEducatorEventTip(adaptedItem, 'Masterpieces', lookup)).toContain('Your adapted text is ready');
+  });
+
 });

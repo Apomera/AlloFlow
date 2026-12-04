@@ -567,7 +567,7 @@
     if (!cur) { renderSummary(); return; }
     $('cat-run-head').textContent = 'Word ' + cur.itemNumber + ' of up to ' + cur.maxItems;
     $('cat-run-meta').textContent = currentMode === 'adult'
-      ? ('Tier ' + cur.tier + ' — ' + cur.tierInfo.name + ' · Ask the student to read this word aloud.')
+      ? ('Step ' + cur.tier + ' — ' + cur.tierInfo.name + ' · Ask the student to read this word aloud.')
       : 'Listen to the word and pick the matching spelling.';
 
     if ($('cat-undo')) $('cat-undo').hidden = !(currentMode === 'adult' && cur.itemNumber > 1);
@@ -645,7 +645,7 @@
     list.textContent = '';
     sum.tiersChecked.forEach(function (row) {
       var card = el('div', 'sc-level-row sc-status-' + row.status);
-      card.appendChild(el('strong', '', 'Tier ' + row.tier + ': ' + row.info.name));
+      card.appendChild(el('strong', '', 'Step ' + row.tier + ': ' + row.info.name));
       card.appendChild(el('span', 'sc-badge', statusLabel(row.status)));
       card.appendChild(el('span', 'hint', row.right + '/' + row.given + ' right · ' + row.automatic + ' quick'));
       list.appendChild(card);
@@ -656,12 +656,12 @@
     var link = $('cat-make-practice');
     if (sum.teachNext) {
       var info = sum.teachNext.info;
-      nextBox.appendChild(el('h3', '', 'Suggested next step: Tier ' + info.tier + ' — ' + info.name));
+      nextBox.appendChild(el('h3', '', 'Suggested next step: Step ' + info.tier + ' — ' + info.name));
       var missedNote = sum.missedWords.length ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.') : '';
       nextBox.appendChild(el('p', '', info.description + ' Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote));
       if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat';
     } else {
-      nextBox.appendChild(el('h3', '', 'All checked decoding tiers were solid and quick'));
+      nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
       if (link) link.href = 'packets-make.html';
     }
@@ -849,7 +849,7 @@
       homeLanguages: homeLang ? [homeLang] : [],
       stationMode: !!($('cat-station-mode') && $('cat-station-mode').checked),
       qrSealed: !!(autoQr && typeof autoQr.isOn === 'function' && autoQr.isOn()),
-      extra: 'Tier ' + start + ' \u00b7 ' + modeLabel + ' \u00b7 ' + poolNote,
+      extra: 'Step ' + start + ' \u00b7 ' + modeLabel + ' \u00b7 ' + poolNote,
     });
   }
 
@@ -863,7 +863,7 @@
       return;
     }
     var c = res.cat;
-    applySetup(c, 'Opened ' + (c.poolLabel || c.poolId) + ' (starts at Tier ' + c.startTier + ', ' + (c.mode === 'adult' ? 'adult-led mode' : 'student listen-and-pick mode') + ').');
+    applySetup(c, 'Opened ' + (c.poolLabel || c.poolId) + ' (starts at Step ' + c.startTier + ', ' + (c.mode === 'adult' ? 'adult-led mode' : 'student listen-and-pick mode') + ').');
   }
 
   function checkHandoff() {
@@ -877,7 +877,7 @@
     } else if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
       handoff.takeDraft().then(function (draft) {
         if (draft && draft.kind === 'word_reading_cat') {
-          applySetup(draft, 'Loaded starter setup: ' + (draft.poolId || 'pool-01') + ', Tier ' + (draft.startTier || 3) + '.');
+          applySetup(draft, 'Loaded starter setup: ' + (draft.poolId || 'pool-01') + ', Step ' + (draft.startTier || 3) + '.');
         }
       }).catch(function () {});
     }
@@ -1214,7 +1214,7 @@
       var startVal = ($('cat-start') && $('cat-start').value) || '3';
       var poolTag = (loadedPool && (loadedPool.label || loadedPool.id)) || (($('cat-pool') && $('cat-pool').value) || 'pool-01');
       var lines = [];
-      lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Tier ' + startVal + ', ' + poolTag + ')');
+      lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Step ' + startVal + ', ' + poolTag + ')');
       lines.push('Mode: ' + (modeVal === 'adult'
         ? 'Adult-led oral reading mode (Quick < 2.5 s [1], Slow 2.5+ s [2], Missed [3], Z undo)'
         : 'Student self-tap audio mode (hear spoken word and tap matching printed word, R repeat, 0.75x Slower available)'));
@@ -1270,7 +1270,7 @@
       lines.push('Score: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) \u00b7 ' + api.tierLine(sum));
       if (Array.isArray(sum.tiersChecked) && sum.tiersChecked.length) {
         sum.tiersChecked.forEach(function (row) {
-          lines.push('- Tier ' + row.tier + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
+          lines.push('- Step ' + row.tier + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
         });
       }
       if (sum.teachNext && sum.teachNext.info) {
@@ -1278,9 +1278,9 @@
         var missedNote = Array.isArray(sum.missedWords) && sum.missedWords.length
           ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.')
           : '';
-        lines.push('Suggested next step: Tier ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote);
+        lines.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.' + missedNote);
       } else {
-        lines.push('Suggested next step: All checked decoding tiers were solid and quick.');
+        lines.push('Suggested next step: All checked decoding steps were solid and quick.');
       }
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
       lines.push('Informal classroom progress check generated offline without AI.');

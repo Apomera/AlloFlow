@@ -8958,11 +8958,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })),
           h('p', { style: { margin: '10px 0 0', color: T.dim, fontSize: 10, lineHeight: 1.5 } },
             'Sources: ',
-            h('a', { href: 'https://www.fda.gov/animal-veterinary/animal-health-literacy/complete-and-balanced-pet-food', target: '_blank', rel: 'noopener', style: { color: T.link } }, 'FDA — Complete and Balanced Pet Food'),
+            h('a', { href: 'https://www.fda.gov/animal-veterinary/animal-health-literacy/complete-and-balanced-pet-food', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'FDA — Complete and Balanced Pet Food'),
             ' · ',
-            h('a', { href: 'https://www.aafco.org/consumers/understanding-pet-food/reading-labels/', target: '_blank', rel: 'noopener', style: { color: T.link } }, 'AAFCO — Reading Labels'),
+            h('a', { href: 'https://www.aafco.org/consumers/understanding-pet-food/reading-labels/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'AAFCO — Reading Labels'),
             ' · ',
-            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))),
+            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))),
         h('section', {
           className: 'petslab-poison-protocol',
           'data-pets-poison-protocol': 'ready',
@@ -8992,9 +8992,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'Consultation fees may apply and service terms can change; verify current details when calling. This learning tool cannot diagnose or clear an exposure.'),
           h('div', { style: { color: '#fecaca', fontSize: 10, lineHeight: 1.5 } },
             'Protocol sources: ',
-            h('a', { href: 'https://www.fda.gov/animal-veterinary/animal-health-literacy/potentially-dangerous-items-your-pet', target: '_blank', rel: 'noopener', style: { color: '#fde68a' } }, 'FDA pet hazards'),
+            h('a', { href: 'https://www.fda.gov/animal-veterinary/animal-health-literacy/potentially-dangerous-items-your-pet', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fde68a' } }, 'FDA pet hazards'),
             ' · ',
-            h('a', { href: 'https://ebusiness.avma.org/files/ProductDownloads/mcm-client-brochures-pet-first-aid-2025.pdf', target: '_blank', rel: 'noopener', style: { color: '#fde68a' } }, 'AVMA Pet First Aid'))),
+            h('a', { href: 'https://ebusiness.avma.org/files/ProductDownloads/mcm-client-brochures-pet-first-aid-2025.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: '#fde68a' } }, 'AVMA Pet First Aid'))),
         h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
           h('h3', { style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, '⚠️ 8 household hazards to recognize'),
           h('p', { style: { margin: '0 0 10px', color: T.muted, fontSize: 11, lineHeight: 1.5 } }, 'These cards explain why a hazard matters. They do not supply a safe dose or authorize home observation.'),
@@ -13378,7 +13378,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('strong', { style: { color: T.text } }, 'How: '), a.how),
               h('div', { style: { fontSize: 12, color: T.accentHi, lineHeight: 1.55, marginBottom: a.url ? 4 : 0 } },
                 h('strong', null, 'Why: '), a.impact),
-              a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener',
+              a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                 style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
                 'aria-label': a.what + ' \u2014 open resource (new tab)' }, '\u2192 Open resource'),
               (function() {
@@ -13952,7 +13952,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { style: { margin: '0 0 8px', fontSize: 14, color: T.text } }, g.title),
             g.items.map(function(r, i) {
               return h('div', { key: i, style: { padding: '8px 0', borderBottom: i < g.items.length - 1 ? '1px solid ' + T.border : 'none' } },
-                h('a', { href: r.url, target: '_blank', rel: 'noopener',
+                h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.accentHi, fontWeight: 700, fontSize: 13, textDecoration: 'underline' },
                   'aria-label': r.name + ' (opens in new tab)' }, r.name),
                 h('div', { style: { fontSize: 11, color: T.muted, marginTop: 3, lineHeight: 1.5 } }, r.desc));
@@ -14544,7 +14544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('strong', { style: { color: T.accentHi, fontSize: 13 } }, a.name),
                   h('span', { style: { fontSize: 10, color: T.dim, padding: '2px 6px', borderRadius: 4, background: T.bg, border: '1px solid ' + T.border } }, 'Gr ' + a.grade)),
                 h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.55, marginBottom: 4 } }, a.what),
-                a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener',
+                a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
                   'aria-label': a.name + ' resource link (opens in new tab)' }, '→ Open resource'));
             }))),

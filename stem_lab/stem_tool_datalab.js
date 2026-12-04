@@ -1389,7 +1389,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function openInSystemBrowser(themeQuery) {
     var url = DATA_LAB_URL + themeQuery + '&lang=' + encodeURIComponent(hostLanguage().code);
-    try { window.open(url, '_blank', 'noopener'); } catch (_) {}
+    try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) {}
   }
   function csvCell(v) {
     var s = String(v == null ? '' : v);

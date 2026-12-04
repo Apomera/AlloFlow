@@ -7534,6 +7534,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                             addToast(__alloT('stem.music.sample_loaded', '\uD83C\uDFB5 Sample loaded!'), 'success');
                           }, function () { addToast(__alloT('stem.music.could_not_decode_audio', '\u274C Could not decode audio'), 'error'); });
                         };
+                        reader.onerror = function () { addToast(__alloT('stem.music.could_not_read_audio', '\u274C Could not read audio file'), 'error'); };
                         reader.readAsArrayBuffer(file); e.target.value = '';
                       }
                     })

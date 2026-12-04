@@ -624,7 +624,7 @@
           var link = document.createElement('a');
           link.href = url;
           link.download = filename;
-          link.rel = 'noopener';
+          link.rel = 'noopener noreferrer';
           if (document.body) document.body.appendChild(link);
           link.click();
           if (link.parentNode) link.parentNode.removeChild(link);
@@ -1613,7 +1613,7 @@
           h('a', {
             href: explorerLaunchUrl,
             target: '_blank',
-            rel: 'noopener'
+            rel: 'noopener noreferrer'
           }, t('stem.alphaFold.blocked_link', 'Open AlphaFold Explorer directly'))),
 
         h('section', { className: 'af-section', 'aria-labelledby': 'af-route-heading' },

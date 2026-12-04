@@ -68,14 +68,8 @@ describe('Other Resources Polish — Wave 26', () => {
     expect(raw).toContain('.filter-btn:focus-visible');
     expect(css).toContain('min-height:44px');
     expect(doc.querySelectorAll('i[data-lucide]:not([aria-hidden="true"])').length).toBe(0);
-    expect(doc.querySelectorAll('#cards-container .lesson-card h2').length).toBe(3);
-
-    // Filter legacy sample projects
-    const stemBtn = doc.querySelector('#filters button[data-category="stem"]');
-    expect(stemBtn).toBeTruthy();
-    stemBtn.click();
-    expect(stemBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(doc.getElementById('library-results')?.textContent).toContain('Showing 1 of 3');
+    expect(doc.querySelectorAll('#cards-container .lesson-card').length).toBe(0);
+    expect(doc.querySelectorAll('.pack-topic h3').length).toBeGreaterThan(0);
 
     // IME-safe Escape clear on #pack-search
     const searchInput = doc.getElementById('pack-search');
@@ -90,14 +84,12 @@ describe('Other Resources Polish — Wave 26', () => {
     expect(readFileSync(resolve(process.cwd(), 'desktop/web-app/public/library.html'), 'utf8')).toBe(raw);
     expect(readFileSync(resolve(process.cwd(), 'desktop/web-app/public/allopack-library.css'), 'utf8')).toBe(css);
 
-    // Run live axe on header + legacy filter/grid + footer (and sample of directory)
+    // Run live axe on header + submit section + footer
     const sampleHost = document.createElement('div');
     const header = doc.querySelector('header.section')?.cloneNode(true);
-    const legacySection = doc.getElementById('lesson-grid')?.cloneNode(true);
-    const filterSection = doc.getElementById('filters')?.closest('section')?.cloneNode(true);
+    const submitSection = doc.getElementById('submit-lesson')?.cloneNode(true);
     if (header) sampleHost.appendChild(header);
-    if (filterSection) sampleHost.appendChild(filterSection);
-    if (legacySection) sampleHost.appendChild(legacySection);
+    if (submitSection) sampleHost.appendChild(submitSection);
     document.body.appendChild(sampleHost);
     cleanups.push(() => sampleHost.remove());
     await runAxe(sampleHost);

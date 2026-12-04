@@ -137,10 +137,11 @@ test('student import retains the previous split width so the real Restore Split 
 test('the live Inbox recognizes the saved student nickname without changing responses or borrowing another identity', async () => {
   const source = read('view_submission_inbox_module.js');
   const start = anchorAt(source, 'const handleSubmissionFiles = '), end = anchorAt(source, 'const [mbPull, setMbPull] = ', start);
+  const parseStart = anchorAt(source, 'function siSafeJsonReviver('), parseEnd = anchorAt(source, 'function llLoad(', parseStart);
   const helperStart = anchorAt(source, 'function siStableIdentityValue('), helperEnd = anchorAt(source, 'function siSavedReviewState(', helperStart);
-  assert(start > 0 && end > start && helperStart > 0 && helperEnd > helperStart);
+  assert(start > 0 && end > start && parseStart > 0 && parseEnd > parseStart && helperStart > 0 && helperEnd > helperStart);
   let queue = [];
-  const handle = new Function('setQueue', 'tr', 'addToast', source.slice(helperStart, helperEnd) + '\n' + source.slice(start, end) + '\nreturn handleSubmissionFiles;')(update => { queue = update(queue); }, text => text, () => {});
+  const handle = new Function('setQueue', 'tr', 'addToast', source.slice(parseStart, parseEnd) + '\n' + source.slice(helperStart, helperEnd) + '\n' + source.slice(start, end) + '\nreturn handleSubmissionFiles;')(update => { queue = update(queue); }, text => text, () => {});
   const payloads = [{ mode: 'student', studentNickname: 'PracticeOwl', responses: { check: { answer: 'A learner explanation.' } } }, { mode: 'student', responses: {} }];
   const before = JSON.stringify(payloads);
   const input = { value: 'selected', files: payloads.map((payload, index) => ({ name: 'practice-' + index + '.json', text: async () => JSON.stringify(payload) })) };

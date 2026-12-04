@@ -183,9 +183,9 @@ describe('4. Add up results: averages only within one kind of score', () => {
     const learner = {
       key: 'amberfox', label: 'Amber Fox', labels: ['Amber Fox'], count: 5, lastDate: '2026-11-20',
       sessions: [
-        check('c1', 10, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding tier (1–8)', 4),
-        check('c2', 12, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding tier (1–8)', 3),
-        check('c3', 14, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding tier (1–8)', null),
+        check('c1', 10, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding step (1–8)', 4),
+        check('c2', 12, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding step (1–8)', 3),
+        check('c3', 14, 'word_reading_cat', 'Adaptive word reading check', 'tier_1_to_8', 'decoding step (1–8)', null),
         check('m1', 16, 'maze_correct_3m', 'CBM-Maze', 'items_correct', 'items correct', 12),
         { sessionId: 'p1', mode: 'practice', title: 'Short vowels', start: 18, date: '2026-11-18', flags: [], items: [], byActivity: [], byStrand: [], wrong: [],
           summary: { given: 10, attempted: 10, correct: 9, firstTry: 8, firstTryPct: 80, done: 10 } },
@@ -203,7 +203,7 @@ describe('4. Add up results: averages only within one kind of score', () => {
     const xml = docXml(Docx.buildProgressReportDocx(model, {}));
     expect(xml).not.toContain('Average Score:');
     expect(xml).toContain('Averages, each kind of score on its own:');
-    expect(xml).toContain('Adaptive word reading check: average 3.5 decoding tier (1–8) (2 results) · 1 result with no score, not averaged');
+    expect(xml).toContain('Adaptive word reading check: average 3.5 decoding step (1–8) (2 results) · 1 result with no score, not averaged');
     expect(xml).toContain('CBM-Maze: average 12 items correct (1 result)');
     expect(xml).toContain('No Score: 1 (not averaged)');
   }, 30000);

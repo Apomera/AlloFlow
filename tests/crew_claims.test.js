@@ -161,16 +161,14 @@ describe('Crew claims: what a pack says about a tool or the school matches the t
     expect(res(load('ask'), 'simplified').data).toMatch(/Ask \(DEAR MAN calls this move Assert\): say exactly what you want/);
     expect(readFileSync(GUIDE, 'utf8')).toMatch(/The tool calls the third move Assert; the reading calls\s+it Ask/);
   });
-  // King's student and family handbook (grading guide) and "Learning models" page, checked 2026-09-23:
-  // conferences in the fall and the spring, led by the student with a portfolio, with the Crew
-  // teacher; HOWLs graded on each trimester report card.
-  it('week 12: the student-led conference is described the way King runs it', () => {
+  it('week 12: the student-led conference is described inclusively and generally for any school', () => {
     const p = load('story');
     const reading = res(p, 'simplified').data;
-    // 2026-11-02 review: participants are described inclusively (a learner, an educator, invited
-    // supporters) and the learner leads through accessible means; fall and spring and the portfolio stay.
-    expect(reading).toMatch(/\*\*student-led conference\*\* in the fall and in the spring: a learner, an educator and invited supporters, using a portfolio and accessible ways to lead the exchange\./);
-    expect(reading).toMatch(/Your \*\*HOWL\*\* grades are on each \*\*trimester\*\* report card\./);
+    // Participants are described inclusively (a learner, an educator, invited supporters)
+    // and the wording works for any school calendar (term, not school-specific).
+    expect(reading).toMatch(/\*\*student-led conference\*\* during the year: a learner, an educator and invited supporters, using a portfolio and accessible ways to lead the exchange\./);
+    expect(reading).toMatch(/Many schools review \*\*HOWL\*\* or habits-of-work progress on each \*\*term\*\* report\./);
+    expect(allText(p)).not.toMatch(/\bKing Middle\b|\bKing's\b|\bKing community\b/);
     const def = res(p, 'glossary').data.find((x) => x.term === 'Student-led conference').def;
     expect(def).toMatch(/learner-led/);
     expect(def).toMatch(/with an educator and invited supporters/);

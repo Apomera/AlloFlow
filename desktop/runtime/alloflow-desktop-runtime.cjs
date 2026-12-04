@@ -5450,7 +5450,7 @@ function maybeAutostartAsr(config = readConfig()) {
   return Promise.resolve();
 }
 
-async function readRequestJson(req, maxBytes = MAX_REQUEST_BODY_BYTES) {
+async function readRequestJson(req, maxBytes = MAX_REQUEST_BODY_BYTES, opts = null) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -5464,11 +5464,23 @@ async function readRequestJson(req, maxBytes = MAX_REQUEST_BODY_BYTES) {
   }
   if (chunks.length === 0) return {};
   let parsed;
+  let sawProtoKey = false;
   try {
-    parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'), function (k, v) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+        sawProtoKey = true;
+        return undefined;
+      }
+      return v;
+    });
   } catch (_) {
     const err = new Error('Invalid JSON request body.');
     err.statusCode = 400;
+    throw err;
+  }
+  if (sawProtoKey && opts && opts.rejectProtoKeys) {
+    const err = new Error('Forbidden prototype-related key in request body.');
+    err.statusCode = 403;
     throw err;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -7025,7 +7037,7 @@ async function handlePublicLanApi(req, res, url) {
       if (!consumeLanRateLimit(req, res, 'write', LAN_WRITE_RATE_PER_MINUTE, lanSessionAuth)) return;
       let session;
       try {
-        const body = await readRequestJson(req, MAX_PUBLIC_LAN_BODY_BYTES);
+        const body = await readRequestJson(req, MAX_PUBLIC_LAN_BODY_BYTES, { rejectProtoKeys: true });
         session = updateLanSession(code, body.updates || body.data || {}, lanSessionAuth);
       } catch (error) {
         jsonResponse(res, error.statusCode || 403, { error: error.message });

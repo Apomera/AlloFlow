@@ -5149,6 +5149,9 @@
                   if (addToast) addToast(fmtCoding(t('stem.coding.toast_parse_error', 'Could not parse file: {value1}'), err.message), 'error');
                 }
               };
+              reader.onerror = function() {
+                if (addToast) addToast(t('stem.coding.toast_read_error', 'Could not read the selected file.'), 'error');
+              };
               reader.readAsText(file);
             };
             input.click();

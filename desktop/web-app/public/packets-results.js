@@ -19,11 +19,11 @@
       // 2026-11-29: never a bare tier. The check places a student to within about one tier, so the estimate
       // is shown with its likely range, and with how the check was given (the two ways are different tasks).
       var catAtt = s.score && s.score.itemsAttempted ? (' (' + s.score.itemsCorrect + '/' + s.score.itemsAttempted + ' right)') : '';
-      var catNext = s.score && s.score.teachNextTier ? (' · Teach Tier ' + s.score.teachNextTier) : '';
+      var catNext = s.score && s.score.teachNextTier ? (' · Teach Step ' + s.score.teachNextTier) : '';
       var catLow = s.score && s.score.tierLow, catHigh = s.score && s.score.tierHigh;
       var catRange = catLow && catHigh && catLow < catHigh ? (', likely ' + catLow + ' to ' + catHigh) : '';
       var catMode = s.score && s.score.deliveryMode === 'adult' ? ' · read aloud to an adult' : s.score && s.score.deliveryMode === 'student' ? ' · heard each word and picked its spelling' : '';
-      return 'About Tier ' + s.value + ' of 8' + catRange + catAtt + catNext + catMode;
+      return 'About Decoding Step ' + s.value + ' of 8' + catRange + catAtt + catNext + catMode;
     }
     if (s.measure === 'sound_skills_check' || s.measure === 'sound_check') {
       var scAtt = s.score && s.score.itemsAttempted ? ('/' + s.score.itemsAttempted) : '';
@@ -821,8 +821,18 @@
     if (allStudentDocxBtn) {
       allStudentDocxBtn.hidden = list.length === 0;
       allStudentDocxBtn.disabled = list.length === 0;
-      if (list.length > 0) allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for all ' + list.length + ' students as a .zip');
-      else allStudentDocxBtn.removeAttribute('aria-label');
+      var shownSub = filteredLearners();
+      var hasSubFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+      var isSubFiltered = hasSubFilter && shownSub.length > 0 && shownSub.length < list.length;
+      if (isSubFiltered) {
+        allStudentDocxBtn.textContent = 'Filtered student conference handouts (' + shownSub.length + ' of ' + list.length + ', .zip)';
+        allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for ' + shownSub.length + ' of ' + list.length + ' filtered students as a .zip');
+      } else if (list.length > 0) {
+        allStudentDocxBtn.textContent = 'All student conference handouts (.zip)';
+        allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for all ' + list.length + ' students as a .zip');
+      } else {
+        allStudentDocxBtn.removeAttribute('aria-label');
+      }
     }
     if (mtssBtn) mtssBtn.disabled = !(list.length > 0 && followupKit && typeof followupKit.buildMtssTriageExport === 'function');
     syncReportLangPreview();
@@ -857,24 +867,93 @@
   }
   function setPrintHead() {
     var learner = learnerNamed(state.learner);
-    var what = state.view === 'learner' && learner ? learner.label : 'The group';
+    var what = 'The group';
+    if (state.view === 'learner' && learner) {
+      what = learner.label;
+    } else if (model && Array.isArray(model.learners) && model.learners.length) {
+      var shown = filteredLearners();
+      var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+      if (hasFilter && shown.length < model.learners.length) {
+        what = 'The group (filtered: ' + shown.length + ' of ' + model.learners.length + ' students)';
+      }
+    }
     setText('print-head', productName() + ': Add up results. ' + what + '. ' + (state.sample ? 'Sample results. ' : '') + 'Printed ' + showDate(today()) + '.');
   }
 
   // ---------------------------------------------------------------------------
   // The group: one row for each learner
   // ---------------------------------------------------------------------------
+  function activeMiddles() {
+    if (!model || !Array.isArray(model.middles) || !model.middles.length) {
+      return { list: [], isFiltered: false };
+    }
+    var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    var shown = filteredLearners();
+    if (!hasFilter || shown.length === model.learners.length) {
+      return { list: model.middles, isFiltered: false };
+    }
+    if (!shown.length) return { list: [], isFiltered: true };
+    var minGroup = Number(reader && reader.MIN_GROUP) || 5;
+    var minHalf = Number(reader && reader.MIN_GROUP_HALF) || 10;
+    var list = [];
+    model.middles.forEach(function (baseMid) {
+      var values = [], mazeNets = [];
+      shown.forEach(function (learner) {
+        if (learner && learner.forms && Object.prototype.hasOwnProperty.call(learner.forms, baseMid.key)) {
+          values.push(learner.forms[baseMid.key]);
+        }
+        if (learner && learner.formMazeNets && Object.prototype.hasOwnProperty.call(learner.formMazeNets, baseMid.key)) {
+          mazeNets.push(learner.formMazeNets[baseMid.key]);
+        }
+      });
+      if (values.length < minGroup) return;
+      var mid = reader.middle(values);
+      if (!mid) return;
+      var entry = {
+        key: baseMid.key,
+        seriesKey: baseMid.seriesKey,
+        label: baseMid.label,
+        form: baseMid.form,
+        unitName: baseMid.unitName,
+        n: mid.n,
+        median: mid.median,
+        q1: mid.n >= minHalf ? mid.q1 : null,
+        q3: mid.n >= minHalf ? mid.q3 : null,
+        min: mid.min,
+        max: mid.max,
+      };
+      if (baseMid.mazeNet && mazeNets.length >= minGroup) {
+        var nm = reader.middle(mazeNets);
+        if (nm) {
+          entry.mazeNet = {
+            n: nm.n,
+            median: nm.median,
+            q1: nm.n >= minHalf ? nm.q1 : null,
+            q3: nm.n >= minHalf ? nm.q3 : null,
+            min: nm.min,
+            max: nm.max,
+          };
+        }
+      }
+      list.push(entry);
+    });
+    return { list: list, isFiltered: true };
+  }
   function drawMiddles() {
     var host = $('middles');
     host.textContent = '';
-    if (!model.middles.length) return;
+    var scoped = activeMiddles();
+    if (!scoped.list.length) return;
     var row = el('div', 'middles');
-    model.middles.forEach(function (mid) {
+    scoped.list.forEach(function (mid) {
       var card = el('div', 'middle');
       var mazeLine = mid.mazeNet
         ? el('p', 'middle-range middle-maze-net', 'Maze net median: ' + mid.mazeNet.median + (mid.mazeNet.q1 !== null ? ' (middle half: ' + mid.mazeNet.q1 + ' to ' + mid.mazeNet.q3 + ')' : '') + '.')
         : null;
-      add(card, el('p', 'middle-name', mid.label + (formText(mid.form) ? ', version ' + mid.form : '')), el('p', 'middle-label', 'Middle of this group (n = ' + mid.n + ')'),
+      var midLabel = scoped.isFiltered
+        ? ('Middle of this filtered group (n = ' + mid.n + ')')
+        : ('Middle of this group (n = ' + mid.n + ')');
+      add(card, el('p', 'middle-name', mid.label + (formText(mid.form) ? ', version ' + mid.form : '')), el('p', 'middle-label', midLabel),
         add(el('p', 'middle-value'), el('span', 'middle-number', String(mid.median)), doc.createTextNode(' ' + unitFor(mid.median, mid.unitName))),
         el('p', 'middle-range', (mid.q1 !== null ? 'Middle half: ' + mid.q1 + ' to ' + mid.q3 + '. ' : '') + 'Lowest ' + mid.min + ', highest ' + mid.max + '.'),
         mazeLine);
@@ -945,9 +1024,9 @@
   }
   var lastTierByKey = Object.create(null);
   var TIER_FILTER_LABELS = {
-    tier3: 'Tier 3 — intensive review',
-    tier2: 'Tier 2 — targeted review',
-    tier1: 'Tier 1 — on-track',
+    tier3: 'MTSS Tier 3 — intensive review',
+    tier2: 'MTSS Tier 2 — targeted review',
+    tier1: 'MTSS Tier 1 — on-track',
     unscored: 'Unscored support or practice only',
   };
   function syncTierIndex(payload) {
@@ -1130,6 +1209,14 @@
       host.hidden = true;
       return;
     }
+    var shown = filteredLearners();
+    var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    if (hasFilter && !shown.length) {
+      host.hidden = true;
+      return;
+    }
+    var activeLearners = shown.length ? shown : model.learners;
+    var isFilteredMissed = hasFilter && activeLearners.length < model.learners.length;
 
     var byKey = Object.create(null);
     var list = [];
@@ -1166,7 +1253,7 @@
     }
 
     var learnerNow = '';
-    model.learners.forEach(function (learner) {
+    activeLearners.forEach(function (learner) {
       var learnerSeen = Object.create(null);
       learnerNow = learner.label;
       (learner.sessions || []).forEach(function (s) {
@@ -1320,10 +1407,13 @@
       });
       return btn;
     }
-    add(host, el('h4', 'group-sub', 'Most missed across the group'));
-    add(host, plainTable('Most missed across the group', ['Item', 'Students', 'Misses', 'Common wrong answer'],
+    var missedTitle = isFilteredMissed
+      ? ('Most missed across this filtered group (' + activeLearners.length + ' of ' + model.learners.length + ' students)')
+      : 'Most missed across the group';
+    add(host, el('h4', 'group-sub', missedTitle));
+    add(host, plainTable(missedTitle, ['Item', 'Students', 'Misses', 'Common wrong answer'],
       list.slice(0, 10).map(function (entry) {
-        return [entry.display, [entry.students + ' of ' + model.learners.length, namesOf(entry), copyNamesBtn(entry)], String(entry.misses), topWrongText(entry)];
+        return [entry.display, [entry.students + ' of ' + activeLearners.length, namesOf(entry), copyNamesBtn(entry)], String(entry.misses), topWrongText(entry)];
       }), 'narrow'));
     add(host, el('p', 'hint', 'Under each count are the students who missed it, by the names in their files. Use them to form a small group.'), copySaid, copyBox);
 
@@ -1498,14 +1588,14 @@
     host.appendChild(card);
   }
   var CAT_TIER_GROUPS = {
-    1: { name: 'Tier 1: Short vowel CVC words', acts: ['decoding', 'blending', 'mapping'] },
-    2: { name: 'Tier 2: Consonant digraphs and doubled endings', acts: ['decoding', 'mapping', 'orthography'] },
-    3: { name: 'Tier 3: Consonant blends', acts: ['blending', 'segmentation', 'decoding'] },
-    4: { name: 'Tier 4: Silent-e long vowels', acts: ['decoding', 'orthography', 'missing_letter'] },
-    5: { name: 'Tier 5: Vowel teams and r-controlled vowels', acts: ['decoding', 'orthography', 'sound_sort'] },
-    6: { name: 'Tier 6: Diphthongs, soft c/g, and complex spellings', acts: ['orthography', 'decoding', 'word_scramble'] },
-    7: { name: 'Tier 7: Two-syllable words and consonant-le', acts: ['syllable_blending', 'syllable_counting', 'decoding'] },
-    8: { name: 'Tier 8: Multisyllabic words and affixes', acts: ['syllable_counting', 'orthography', 'spelling_bee'] },
+    1: { name: 'Decoding Step 1: Short vowel CVC words', acts: ['decoding', 'blending', 'mapping'] },
+    2: { name: 'Decoding Step 2: Consonant digraphs and doubled endings', acts: ['decoding', 'mapping', 'orthography'] },
+    3: { name: 'Decoding Step 3: Consonant blends', acts: ['blending', 'segmentation', 'decoding'] },
+    4: { name: 'Decoding Step 4: Silent-e long vowels', acts: ['decoding', 'orthography', 'missing_letter'] },
+    5: { name: 'Decoding Step 5: Vowel teams and r-controlled vowels', acts: ['decoding', 'orthography', 'sound_sort'] },
+    6: { name: 'Decoding Step 6: Diphthongs, soft c/g, and complex spellings', acts: ['orthography', 'decoding', 'word_scramble'] },
+    7: { name: 'Decoding Step 7: Two-syllable words and consonant-le', acts: ['syllable_blending', 'syllable_counting', 'decoding'] },
+    8: { name: 'Decoding Step 8: Multisyllabic words and affixes', acts: ['syllable_counting', 'orthography', 'spelling_bee'] },
   };
   var SC_LEVEL_GROUPS = {
     1: { name: 'Level 1: Words and syllables', acts: ['syllable_counting', 'syllable_blending'] },
@@ -1563,7 +1653,7 @@
         if (tNext >= 1 && tNext <= 8 && CAT_TIER_GROUPS[tNext]) {
           addToBucket(catBuckets, String(tNext), CAT_TIER_GROUPS[tNext].name, learner.label, missedCat);
         } else {
-          addToBucket(catBuckets, 'solid', 'All checked decoding tiers solid and quick', learner.label, []);
+          addToBucket(catBuckets, 'solid', 'All checked decoding steps solid and quick', learner.label, []);
         }
       }
       if (latestSc) {
@@ -1670,7 +1760,7 @@
     if (catStudents) {
       renderAdaptiveSection(
         'Word Reading CAT — Small-group decoding stations',
-        'Grouped by each student\'s latest CAT next-step tier. Informal grouping from these files only — no published scores.',
+        'Grouped by each student\'s latest Word Reading CAT next decoding step (Steps 1–8, separate from MTSS support tiers). Informal grouping from these files only — no published scores.',
         catBuckets,
         CAT_TIER_GROUPS,
         'data-group-cat-skills'
@@ -2134,10 +2224,49 @@
       host.hidden = true;
       return;
     }
-    var payload = existingPayload || buildMtssPayload();
-    if (!payload || !payload.summary || !payload.summary.totalStudents) {
+    var basePayload = existingPayload || buildMtssPayload();
+    if (!basePayload || !basePayload.summary || !basePayload.summary.totalStudents) {
       host.hidden = true;
       return;
+    }
+    var hasSearchQuery = !!(String(state.groupQuery || '').trim());
+    var payload = basePayload;
+    if (hasSearchQuery) {
+      var prevTier = state.groupTier;
+      state.groupTier = '';
+      var searchShown = filteredLearners();
+      state.groupTier = prevTier;
+      if (!searchShown.length) {
+        host.hidden = true;
+        return;
+      }
+      if (model && Array.isArray(model.learners) && searchShown.length < model.learners.length && Array.isArray(basePayload.students)) {
+        var searchLabels = Object.create(null);
+        searchShown.forEach(function (l) { if (l && l.label) searchLabels[String(l.label)] = true; });
+        var subStudents = basePayload.students.filter(function (st) { return st && st.studentCode && searchLabels[String(st.studentCode)]; });
+        if (!subStudents.length) {
+          host.hidden = true;
+          return;
+        }
+        var st1 = 0, st2 = 0, st3 = 0, sUn = 0;
+        subStudents.forEach(function (st) {
+          if (st.suggestedTier === 3) st3++;
+          else if (st.suggestedTier === 2) st2++;
+          else if (st.suggestedTier === 1) st1++;
+          else sUn++;
+        });
+        payload = Object.assign({}, basePayload, {
+          students: subStudents,
+          filteredSubgroup: { included: subStudents.length, totalClass: model.learners.length },
+          summary: Object.assign({}, basePayload.summary || {}, {
+            totalStudents: subStudents.length,
+            tier1: st1,
+            tier2: st2,
+            tier3: st3,
+            unscored: sUn,
+          }),
+        });
+      }
     }
     var tierFollowups = typeof followupKit.buildTierFollowupSpecs === 'function'
       ? followupKit.buildTierFollowupSpecs(payload, model.learners, { reader: reader, goals: state.goals, canonKey: canonKey })
@@ -2163,7 +2292,7 @@
       onLaunchFollowup: launchFollowupSpec,
       onSaveCodeList: function (name, text) { return saveFile(name, text, 'text/plain;charset=utf-8'); },
       onPrintHuddle: function () { printMtssHuddle(); },
-      onExportCsv: function (p) { exportMtssCsv(p); },
+      onExportCsv: function () { exportMtssCsv(basePayload); },
       onExportJson: function () { exportMtssTriage(); },
       say: say,
     });
@@ -2191,10 +2320,11 @@
     }
     if (state.sample) lines.push('Note: Sample results (example code names and scores).');
 
-    if (Array.isArray(model.middles) && model.middles.length) {
+    var scopedMid = activeMiddles();
+    if (scopedMid.list.length) {
       lines.push('');
-      lines.push('Group medians (timed checks):');
-      model.middles.forEach(function (mid) {
+      lines.push(scopedMid.isFiltered ? 'Filtered group medians (timed checks):' : 'Group medians (timed checks):');
+      scopedMid.list.forEach(function (mid) {
         var rangeTxt = (mid.q1 !== null ? ('middle half ' + mid.q1 + '\u2013' + mid.q3 + ', ') : '') + 'range ' + mid.min + '\u2013' + mid.max;
         lines.push('- ' + mid.label + (formText(mid.form) ? ', version ' + mid.form : '') + ': median ' + mid.median + ' ' + unitFor(mid.median, mid.unitName) + ' (n = ' + mid.n + ', ' + rangeTxt + ')');
       });
@@ -2221,7 +2351,9 @@
       lines.push('Practice accuracy snapshot: median ' + medPct + '% first-try accuracy across ' + count(latestPracticePcts.length, 'student') + ' (range ' + latestPracticePcts[0] + '%\u2013' + latestPracticePcts[latestPracticePcts.length - 1] + '%).');
     }
 
-    var sum = mtssPayload && mtssPayload.summary ? mtssPayload.summary : null;
+    var scopedMtss = filterMtssPayloadForActiveGroup(mtssPayload);
+    var activeMtss = scopedMtss.payload || mtssPayload;
+    var sum = activeMtss && activeMtss.summary ? activeMtss.summary : null;
     if (sum && sum.totalStudents) {
       var tierParts = [];
       if (sum.tier1) tierParts.push('Tier 1 (on track): ' + sum.tier1);
@@ -2236,8 +2368,8 @@
 
     var focusCounts = Object.create(null);
     var focusOrder = [];
-    if (mtssPayload && Array.isArray(mtssPayload.students)) {
-      mtssPayload.students.forEach(function (st) {
+    if (activeMtss && Array.isArray(activeMtss.students)) {
+      activeMtss.students.forEach(function (st) {
         (Array.isArray(st.nextFocus) ? st.nextFocus : []).forEach(function (area) {
           var a = String(area || '').trim();
           if (!a) return;
@@ -2302,8 +2434,11 @@
           box.hidden = true;
           btn.textContent = 'Copied';
           window.setTimeout(function () { btn.textContent = 'Copy class summary'; }, 2000);
-          var nShown = filteredLearners().length || model.learners.length;
-          saidSpan.textContent = 'Copied class summary for ' + count(nShown, 'student') + '.';
+          var shownNow = filteredLearners();
+          var isFiltCopy = !!(shownNow.length > 0 && shownNow.length < model.learners.length && (String(state.groupQuery || '').trim() || String(state.groupTier || '').trim()));
+          saidSpan.textContent = isFiltCopy
+            ? ('Copied summary for ' + shownNow.length + ' of ' + model.learners.length + ' filtered students.')
+            : ('Copied class summary for ' + count(model.learners.length, 'student') + '.');
           saidSpan.hidden = false;
           say(saidSpan.textContent);
         };
@@ -2374,12 +2509,17 @@
         var applyGroupSearch = function (nextVal) {
           state.groupQuery = nextVal;
           clearSearchBtn.hidden = !String(nextVal || '').trim();
+          drawMiddles();
           drawGroupTierBar();
           drawGroupTables();
+          drawGroupMissed();
           drawGroupAdaptiveSkillGroups();
           drawGroupHelpNeeded();
           drawGroupUdlSummary();
+          drawGroupMtssHuddle();
           drawGroupFollowup();
+          setPrintHead();
+          syncLearnerControls();
         };
         input.addEventListener('input', function () {
           applyGroupSearch(input.value);
@@ -2445,6 +2585,8 @@
     drawGroupUdlSummary();
     drawGroupMtssHuddle(mtssPayload);
     drawGroupFollowup();
+    setPrintHead();
+    syncLearnerControls();
   }
 
   // ---------------------------------------------------------------------------
@@ -3783,6 +3925,7 @@
         onLaunchFollowup: function (spec) {
           launchFollowupSpec(spec).catch(function () {});
         },
+        ensurePhonemeLookup: ensureL1PhonemeTools,
       });
       if (l1Card) add(body, l1Card);
     }
@@ -4083,11 +4226,12 @@
       return st && st.studentCode && shownLabels[String(st.studentCode)];
     });
     if (!filtStudents.length) return { payload: basePayload, isFilteredGroup: false };
-    var t1 = 0, t2 = 0, t3 = 0;
+    var t1 = 0, t2 = 0, t3 = 0, unscored = 0;
     filtStudents.forEach(function (st) {
       if (st.suggestedTier === 3) t3++;
       else if (st.suggestedTier === 2) t2++;
       else if (st.suggestedTier === 1) t1++;
+      else unscored++;
     });
     return {
       isFilteredGroup: true,
@@ -4099,6 +4243,7 @@
           tier1: t1,
           tier2: t2,
           tier3: t3,
+          unscored: unscored,
         }),
       }),
     };
@@ -4192,6 +4337,36 @@
       if (!zipOk) return null;
       return loadLocalScript('packets_docx.js', 'data-allo-docx', hasDocx).then(function (docxOk) {
         return docxOk ? window.AlloPacketDocx : null;
+      });
+    });
+  }
+  var cachedL1PhonemeLookup = null;
+  function ensureL1PhonemeTools() {
+    if (cachedL1PhonemeLookup) return Promise.resolve(cachedL1PhonemeLookup);
+    var hasPhonemes = function () {
+      return typeof window.createWordSoundsPhonemeData === 'function'
+        || !!(window.WordSoundsPhonemes && typeof window.WordSoundsPhonemes.lookup === 'function');
+    };
+    var hasL1 = function () {
+      return !!(window.AlloPacketL1Phonology && typeof window.AlloPacketL1Phonology.analyzeItems === 'function');
+    };
+    return loadLocalScript('word_sounds_phonemes_en.js', 'data-allo-phonemes', hasPhonemes).then(function (phOk) {
+      return loadLocalScript('packets_l1_phonology.js', 'data-allo-l1-phonology', hasL1).then(function () {
+        if (!phOk) return null;
+        try {
+          if (typeof window.createWordSoundsPhonemeData === 'function') {
+            var data = window.createWordSoundsPhonemeData();
+            if (data && typeof data.lookup === 'function') {
+              cachedL1PhonemeLookup = function (w) { return data.lookup(w); };
+              return cachedL1PhonemeLookup;
+            }
+          }
+          if (window.WordSoundsPhonemes && typeof window.WordSoundsPhonemes.lookup === 'function') {
+            cachedL1PhonemeLookup = function (w) { return window.WordSoundsPhonemes.lookup(w); };
+            return cachedL1PhonemeLookup;
+          }
+        } catch (_) {}
+        return null;
       });
     });
   }

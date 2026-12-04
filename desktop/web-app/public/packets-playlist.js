@@ -782,10 +782,15 @@
     ].join('\n');
 
     var supportsLine = 'Complete each stage in order and check off your progress as you go.';
+    var allCheck = stages.length > 0 && stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check');
+    });
     if (state && state.homeLanguages && state.homeLanguages.length) {
       supportsLine += ' Home-language directions available in file: ' + state.homeLanguages.join(', ') + '.';
     }
-    if (state && state.adaptiveScaffold) {
+    if (allCheck) {
+      supportsLine += ' Check mode: hints, worked examples, and bilingual glossary are omitted.';
+    } else if (state && state.adaptiveScaffold) {
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
 
@@ -793,9 +798,6 @@
     body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '">');
     body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(titleText + ' \u2014 Unit Passport') + '</h1><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
     body.push('<p class="ws-intro">' + wsEsc(supportsLine) + '</p>');
-    var allCheck = stages.length > 0 && stages.every(function (st) {
-      return st && (st.mode === 'probe' || st.mode === 'check');
-    });
     var plGlossObj = allCheck ? {} : parseGlossaryText(state && state.glossaryText);
     if (!allCheck && Object.keys(plGlossObj).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var plGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(plGlossObj, { homeLanguages: state && state.homeLanguages });
@@ -856,17 +858,19 @@
     header.appendChild(el('p', 'paper-pl-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
 
+    var sheetAllCheck = result.stages.length > 0 && result.stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check');
+    });
     var supportsLine = 'Complete each stage in order and check off your progress as you go.';
     if (state.homeLanguages && state.homeLanguages.length) {
       supportsLine += ' Home-language directions available in file: ' + state.homeLanguages.join(', ') + '.';
     }
-    if (state.adaptiveScaffold) {
+    if (sheetAllCheck) {
+      supportsLine += ' Check mode: hints, worked examples, and bilingual glossary are omitted.';
+    } else if (state.adaptiveScaffold) {
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
     sheet.appendChild(el('p', 'paper-pl-intro', supportsLine));
-    var sheetAllCheck = result.stages.length > 0 && result.stages.every(function (st) {
-      return st && (st.mode === 'probe' || st.mode === 'check');
-    });
     if (!sheetAllCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var plGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, parseGlossaryText(state.glossaryText), { homeLanguages: state.homeLanguages });
       if (plGlossCard) sheet.appendChild(plGlossCard);
@@ -989,7 +993,7 @@
           summary: st.summary || srcSt.summary || '',
         };
       }),
-      adaptiveScaffold: !!state.adaptiveScaffold,
+      adaptiveScaffold: !!state.adaptiveScaffold && !allCheckStages,
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
       bilingualGlossary: !allCheckStages && Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
       workedExamples: allCheckStages ? undefined : collectPlaylistWorkedExamples(built),
@@ -1146,13 +1150,17 @@
       return s && (s.mode === 'probe' || s.mode === 'check');
     });
     var glossN = allCheckOutline ? 0 : Object.keys(parseGlossaryText(state && state.glossaryText)).length;
-    lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Mastery branching: ' + (state && state.adaptiveScaffold ? 'On' : 'Off') + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
+    lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Mastery branching: ' + (allCheckOutline ? 'Off (Check mode)' : (state && state.adaptiveScaffold ? 'On' : 'Off')) + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
     var hasCheckStage = result.stages.some(function (s) {
       return s && (s.mode === 'probe' || s.mode === 'check');
     });
-    lines.push('Scaffolds: Practice worked examples and stage roadmap included in Practice stages' + (state && state.adaptiveScaffold ? ' (adaptive hints on)' : '') + '.');
-    if (hasCheckStage) {
+    if (allCheckOutline) {
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in scored Check stages.');
+    } else {
+      lines.push('Scaffolds: Practice worked examples and stage roadmap included in Practice stages' + (state && state.adaptiveScaffold ? ' (adaptive hints on)' : '') + '.');
+      if (hasCheckStage) {
+        lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in scored Check stages.');
+      }
     }
     lines.push('Runs offline with zero AI and zero network connections.');
     return lines.join('\n');
@@ -1240,7 +1248,7 @@
         arcId: state.arcId || undefined,
         title: String(state.title || '').trim() || 'Unit Learning Playlist',
         stages: state.stages,
-        adaptiveScaffold: !!state.adaptiveScaffold,
+        adaptiveScaffold: !!state.adaptiveScaffold && !allCheckBuild,
         homeLanguages: state.homeLanguages.slice(),
         bilingualGlossary: allCheckBuild ? undefined : parseGlossaryText(state.glossaryText),
         stationMode: !!state.stationMode,

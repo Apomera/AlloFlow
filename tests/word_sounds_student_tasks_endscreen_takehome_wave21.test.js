@@ -196,7 +196,7 @@ describe('Wave 21A: Word Sounds student task cards, activity tabs, share menu, b
 
       <div class="word-sounds-root mb-4" data-ws-probe-results="true">
         <div class="bg-white rounded-2xl p-6 border-4">
-          <h2 data-test="pr-title" class="text-xl font-black text-slate-800 mb-2">Benchmark Probe Results</h2>
+          <h2 data-test="pr-title" class="text-xl font-black text-slate-800 mb-2">Word Sounds Check Results</h2>
           <div class="grid grid-cols-2 gap-3 mb-3">
             <div class="bg-violet-50 border rounded-xl p-3"><div data-test="pr-v" class="text-3xl font-black text-violet-700">10</div><div class="text-xs font-bold text-slate-600">Attempted</div></div>
             <div class="bg-emerald-50 border rounded-xl p-3"><div data-test="pr-e" class="text-3xl font-black text-emerald-700">8</div><div class="text-xs font-bold text-slate-600">Correct</div></div>

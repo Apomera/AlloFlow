@@ -1039,7 +1039,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                 key: m.slug,
                 type: 'button',
                 onClick: function() {
-                  if (isPointer) { window.open(m.sourceUrl, '_blank', 'noopener'); return; }
+                  if (isPointer) { window.open(m.sourceUrl, '_blank', 'noopener,noreferrer'); return; }
                   ensureDoc(m.slug);
                   setLN({ view: 'doc', slug: m.slug, section: '' });
                   announceToSR(__alloT('stem.lawNav.doc_open_sr', 'Opened ') + m.short);

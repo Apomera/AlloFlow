@@ -127,7 +127,7 @@ describe('AutoRepair Scam Spotter visual workbench', () => {
       choice.getAttribute('aria-expanded') === 'false'
     )).toBe(true);
     expect(detail.dataset.arScamsDetailState).toBe('empty');
-    expect(rights.querySelector('a[href="https://www.maine.gov/ag/consumer"][target="_blank"][rel="noopener"]')).toBeTruthy();
+    expect(rights.querySelector('a[href="https://www.maine.gov/ag/consumer"][target="_blank"][rel="noopener noreferrer"]')).toBeTruthy();
     expect([...shell.querySelectorAll('[data-ar-scams-print-item]')].map((item) => item.dataset.arScamsPrintItem)).toEqual(SCAMS.map((scam) => scam.id));
     expect(shell.querySelectorAll('[role="note"][aria-label="Educational disclaimer"]')).toHaveLength(1);
     expect(html).not.toMatch(/\b(?:undefined|NaN)\b/);

@@ -686,6 +686,7 @@
     if (fd.timeLimitS) lines.push('Time limit: ' + fd.timeLimitS + ' seconds');
     if (fd.studentDirections) lines.push('Say to student: ' + fd.studentDirections);
     if (fd.examinerDirections) lines.push('Examiner notes: ' + fd.examinerDirections);
+    lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during timed CBM screening.');
     return lines.join('\n');
   }
   function copyLitExaminerScript() {

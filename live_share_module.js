@@ -923,6 +923,9 @@ function createLiveShareTeacherHub(options = {}) {
 
   const peers = new Map(); // peerId -> peer record
   const docStore = new Map(); // path -> value (RAM only!)
+  const teacherDocStore = new Map(); // path -> teacher-authored value only (sole source for late-joiner replay)
+  const studentDocOwners = new Map(); // student-subcollection path -> owning peerId
+  const STUDENT_WRITABLE_SUBCOLLECTIONS = new Set(['boardAnswers', 'studentProgress', 'arcadeSubmissions', 'responses', 'submissions', 'participants']);
   const responses = []; // RAM only until teacher exports or clears!
   const sentResources = []; // latest pushed resources for late joiners
   const docListeners = new Set();
@@ -1009,11 +1012,82 @@ function createLiveShareTeacherHub(options = {}) {
     }
   };
   const broadcastDoc = envelope => {
+    // Track teacher-authored writes separately so late joiners ONLY receive
+    // authoritative teacher documents and never student-supplied doc payloads.
+    if (envelope && typeof envelope.path === 'string') {
+      if (envelope.op === 'delete') {
+        teacherDocStore.delete(envelope.path);
+      } else if (envelope.op === 'merge') {
+        const prev = teacherDocStore.get(envelope.path);
+        teacherDocStore.set(envelope.path, Object.assign({}, prev && typeof prev === 'object' ? prev : {}, envelope.data || {}));
+      } else {
+        teacherDocStore.set(envelope.path, envelope.data);
+      }
+    }
     for (const peer of peers.values()) {
       if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
         sendToPeer(peer, envelope);
       }
     }
+  };
+  const validateStudentDocEnvelope = (peer, msg) => {
+    if (!peer || !peer.verified || !msg || typeof msg.path !== 'string') return null;
+    const normPath = msg.path.replace(/^\/+|\/+$/g, '');
+    if (!normPath || normPath.includes('..')) return null;
+    const activeCode = String(code || '').toUpperCase();
+    // Case A: student-owned subcollection under THIS active session (never root sessions/{code} or boardHost).
+    const sessMatch = /^sessions\/([^/]+)\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_.:-]+)$/.exec(normPath);
+    if (sessMatch) {
+      if (msg.op !== 'set' && msg.op !== 'merge') return null; // Students may never delete session docs.
+      if (!msg.data || typeof msg.data !== 'object' || Array.isArray(msg.data)) return null;
+      const [, pathCode, subcol] = sessMatch;
+      if (String(pathCode || '').toUpperCase() !== activeCode) return null;
+      if (!STUDENT_WRITABLE_SUBCOLLECTIONS.has(subcol)) return null;
+      if (teacherDocStore.has(normPath)) return null;
+      const existingOwner = studentDocOwners.get(normPath);
+      if (existingOwner && existingOwner !== peer.peerId) return null;
+      studentDocOwners.set(normPath, peer.peerId);
+      return {
+        kind: 'doc',
+        op: msg.op,
+        path: normPath,
+        data: Object.assign({}, msg.data, {
+          _peerId: peer.peerId,
+          _codename: peer.codename
+        })
+      };
+    }
+    // Case B: student's own peer signaling document for Live Polling / Quiz / Pictionary.
+    const sigMatch = /^(?:quiz-|pictionary-)?signaling\/([^/]+)\/peers\/([A-Za-z0-9_.:-]+)$/.exec(normPath);
+    if (sigMatch) {
+      const [, pathCode] = sigMatch;
+      if (String(pathCode || '').toUpperCase() !== activeCode) return null;
+      if (teacherDocStore.has(normPath)) return null;
+      const existingOwner = studentDocOwners.get(normPath);
+      if (existingOwner && existingOwner !== peer.peerId) return null;
+      if (msg.op === 'delete') {
+        if (existingOwner !== peer.peerId) return null;
+        studentDocOwners.delete(normPath);
+        return {
+          kind: 'doc',
+          op: 'delete',
+          path: normPath
+        };
+      }
+      if (msg.op !== 'set' && msg.op !== 'merge') return null;
+      if (!msg.data || typeof msg.data !== 'object' || Array.isArray(msg.data)) return null;
+      studentDocOwners.set(normPath, peer.peerId);
+      return {
+        kind: 'doc',
+        op: msg.op,
+        path: normPath,
+        data: Object.assign({}, msg.data, {
+          _peerId: peer.peerId,
+          _codename: peer.codename
+        })
+      };
+    }
+    return null;
   };
   const sessionAdapter = createLiveShareSessionAdapter({
     role: 'teacher',
@@ -1075,8 +1149,8 @@ function createLiveShareTeacherHub(options = {}) {
         codename: peer.codename,
         allowFirstNames
       });
-      // Sync current session doc state to newly verified student over the direct channel.
-      for (const [path, data] of docStore.entries()) {
+      // Sync ONLY authoritative teacher-authored session docs to newly verified student.
+      for (const [path, data] of teacherDocStore.entries()) {
         sendToPeer(peer, {
           kind: 'doc',
           op: 'set',
@@ -1194,10 +1268,13 @@ function createLiveShareTeacherHub(options = {}) {
       return;
     }
     if (msg.kind === 'doc' && typeof msg.path === 'string') {
-      // Student writes go strictly to teacher's RAM store (never relayed to other students).
+      // Strictly isolate student doc writes: reject any mutation to teacher/root session docs
+      // or other students' subcollection entries, and never replay student writes to late joiners.
+      const safeEnv = validateStudentDocEnvelope(peer, msg);
+      if (!safeEnv) return;
       docListeners.forEach(fn => {
         try {
-          fn(msg);
+          fn(safeEnv);
         } catch (_) {}
       });
     }
@@ -1846,6 +1923,8 @@ function createLiveShareTeacherHub(options = {}) {
     } catch (_) {}
     ws = null;
     docStore.clear();
+    teacherDocStore.clear();
+    studentDocOwners.clear();
     sessionAdapter.destroy();
     if (persistSession) _lsSaveActiveRoomState(null);
     if (registerGlobalAdapter && typeof window !== 'undefined' && window.__alloActiveLiveShareAdapter === sessionAdapter) {
@@ -3775,6 +3854,17 @@ function LiveShareStudentJoin(props) {
     }
   };
   const showStickyStudentBar = Boolean(clientState && (clientState.status === 'connected' || clientState.hasConnectedOnce && (clientState.status === 'reconnecting' || clientState.status === 'teacher_offline')));
+  React.useEffect(() => {
+    if (showStickyStudentBar || typeof onExit !== 'function') return undefined;
+    const onKeyDown = e => {
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
+        e.preventDefault();
+        onExit();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showStickyStudentBar, onExit]);
   if (showStickyStudentBar) {
     const isReconnecting = clientState.status === 'reconnecting' || clientState.status === 'teacher_offline';
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, LIVE_SHARE_THEME_CSS), /*#__PURE__*/React.createElement("div", {
@@ -3926,6 +4016,10 @@ function LiveShareStudentJoin(props) {
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, LIVE_SHARE_THEME_CSS), /*#__PURE__*/React.createElement("div", {
     "data-live-share-student-join": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "live-share-student-join-title",
+    "aria-describedby": "live-share-student-join-desc",
     className: "fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/80 p-4 no-print"
   }, /*#__PURE__*/React.createElement("div", {
     className: "allo-live-share-dialog w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
@@ -3937,8 +4031,10 @@ function LiveShareStudentJoin(props) {
     "data-live-share-welcome-back": true,
     className: "rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950"
   }, tx('live_share.welcome_back', 'Welcome back'), ", ", rememberedJoin.codename)), /*#__PURE__*/React.createElement("h2", {
+    id: "live-share-student-join-title",
     className: "mt-1.5 text-xl font-black text-slate-900"
   }, tx('live_share.student_join_title', 'Join Live Class Share')), /*#__PURE__*/React.createElement("p", {
+    id: "live-share-student-join-desc",
     className: "mt-0.5 text-xs text-slate-600"
   }, tx('live_share.student_join_sub', "Pick a codename to connect directly to your teacher's device. No account needed."))), clientState?.status === 'blocked' ? /*#__PURE__*/React.createElement("div", {
     "data-live-share-blocked": true,

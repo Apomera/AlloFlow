@@ -369,7 +369,10 @@
   // Copy and print
   // ---------------------------------------------------------------------------
   function copyReport(item, status, box) {
-    var text = core.reportText(item.report, { product: productName(), file: item.name, when: item.when });
+    var repForCopy = item.report && item.report.plain
+      ? Object.assign({}, item.report, { plain: Object.assign({}, item.report.plain, { about: aboutItems(item.report) }) })
+      : item.report;
+    var text = core.reportText(repForCopy, { product: productName(), file: item.name, when: item.when });
     var manual = function () {
       var area = el('textarea', 'copy-text');
       area.readOnly = true;

@@ -142,14 +142,14 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect(parsed.ok).toBe(true);
     expect(parsed.sessions).toHaveLength(1);
     expect(parsed.sessions[0].measureName).toBe('Adaptive word reading check');
-    expect(parsed.sessions[0].unitName).toBe('decoding tier (1–8)');
+    expect(parsed.sessions[0].unitName).toBe('decoding step (1–8)');
     expect(parsed.sessions[0].learner).toBe('Silver Falcon');
     expect(parsed.sessions[0].form).toBe('pool-02');
 
     // JSON export parses cleanly (value -> score, stopped -> ended_early, estimatedTier preserved)
     const parsedJson = await reader.read(files.jsonText, files.jsonName);
     expect(parsedJson.ok).toBe(true);
-    expect(parsedJson.sessions[0].unitName).toBe('decoding tier (1–8)');
+    expect(parsedJson.sessions[0].unitName).toBe('decoding step (1–8)');
     expect(parsedJson.sessions[0].score.estimatedTier).toBeGreaterThanOrEqual(1);
 
     // Printable Audio Companions reuse ONE <audio> element with preservesPitch for iOS Safari
@@ -227,7 +227,7 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     const parsedQr = await reader.read(JSON.stringify(unsealed.result), 'sealed-cat.json');
     expect(parsedQr.ok).toBe(true);
     expect(parsedQr.sessions[0].measureName).toBe('Adaptive word reading check');
-    expect(parsedQr.sessions[0].unitName).toBe('decoding tier (1–8)');
+    expect(parsedQr.sessions[0].unitName).toBe('decoding step (1–8)');
     expect(parsedQr.sessions[0].score.estimatedTier).toBeGreaterThanOrEqual(4);
     expect(parsedQr.sessions[0].score.teachNextTier).toBe(5);
 

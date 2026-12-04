@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Geology Explorer — voxel cross-section SPIKE</title>
 <!--
@@ -55,6 +57,9 @@
   .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
   #note { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #fcd34d; background: rgba(120,53,15,0.5); border: 1px solid rgba(251,191,36,0.4); border-radius: 9px; padding: 6px 12px; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
   #note.show { opacity: 1; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (forced-colors: active) { .panel, button, #note { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>

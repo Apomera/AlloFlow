@@ -2036,15 +2036,25 @@ function PlatformDiagnosticsSection(props) {
             if (tid) clearTimeout(tid);
           }
         }
+        let harperTid = null;
         try {
           const t0 = Date.now();
-          const r = await fetch("https://cdn.jsdelivr.net/npm/harper.js@2.4.0/dist/harper_wasm_bg.wasm", { cache: "force-cache", credentials: "omit", referrerPolicy: "no-referrer" });
+          const harperAc = typeof AbortController === "function" ? new AbortController() : null;
+          harperTid = harperAc ? setTimeout(() => {
+            try {
+              harperAc.abort();
+            } catch (_) {
+            }
+          }, 15e3) : null;
+          const r = await fetch("https://cdn.jsdelivr.net/npm/harper.js@2.4.0/dist/harper_wasm_bg.wasm", Object.assign({ cache: "force-cache", credentials: "omit", referrerPolicy: "no-referrer" }, harperAc ? { signal: harperAc.signal } : {}));
           if (r.ok) {
             await r.arrayBuffer();
             add("Writing-Check cache (10 MB WASM)", "info", "fetched in " + (Date.now() - t0) + "ms \u2014 under ~500ms means the HTTP cache held it; re-run in a fresh session to test cross-session caching");
           } else add("Writing-Check cache (10 MB WASM)", "warn", "HTTP " + r.status);
         } catch (e) {
           add("Writing-Check cache (10 MB WASM)", "warn", e && e.message);
+        } finally {
+          if (harperTid) clearTimeout(harperTid);
         }
       }
     } finally {

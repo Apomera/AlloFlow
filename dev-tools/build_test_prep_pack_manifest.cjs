@@ -161,6 +161,12 @@ const realEstateSalespersonBuildPath = path.join(root, 'dev-tools', 'build_real_
 const realEstateSalespersonQaScriptPath = path.join(root, 'dev-tools', 'qa_real_estate_salesperson_foundation.cjs');
 const comptiaDataPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_data_plus_foundation.cjs');
 const comptiaDataPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_data_plus_foundation.cjs');
+const cdlGeneralBuildPath = path.join(root, 'dev-tools', 'build_cdl_general_foundation.cjs');
+const cdlGeneralQaScriptPath = path.join(root, 'dev-tools', 'qa_cdl_general_foundation.cjs');
+const servsafeManagerBuildPath = path.join(root, 'dev-tools', 'build_servsafe_manager_foundation.cjs');
+const servsafeManagerQaScriptPath = path.join(root, 'dev-tools', 'qa_servsafe_manager_foundation.cjs');
+const comptiaLinuxPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_linux_plus_foundation.cjs');
+const comptiaLinuxPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_linux_plus_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -647,6 +653,9 @@ if (manifestOnly) {
   execFileSync(process.execPath, [cpaCoreBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [realEstateSalespersonBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [comptiaDataPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [cdlGeneralBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [servsafeManagerBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaLinuxPlusBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -955,6 +964,18 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'comptia-data-plus-foundation-pilot')) {
     if (!fs.existsSync(comptiaDataPlusQaScriptPath)) fail('CompTIA Data+ QA generator is missing.');
     execFileSync(process.execPath, [comptiaDataPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'cdl-general-foundation-pilot')) {
+    if (!fs.existsSync(cdlGeneralQaScriptPath)) fail('CDL General QA generator is missing.');
+    execFileSync(process.execPath, [cdlGeneralQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'servsafe-manager-foundation-pilot')) {
+    if (!fs.existsSync(servsafeManagerQaScriptPath)) fail('ServSafe Manager QA generator is missing.');
+    execFileSync(process.execPath, [servsafeManagerQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-linux-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaLinuxPlusQaScriptPath)) fail('CompTIA Linux+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaLinuxPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
   rebuildFinished = true;

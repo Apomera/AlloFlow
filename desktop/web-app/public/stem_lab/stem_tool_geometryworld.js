@@ -16460,10 +16460,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
         // Export session data as CSV for research
         engine.exportSessionCSV = function() {
+          var csvSafe = function(v) {
+            var s = String(v == null ? '' : v);
+            if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s;
+            return s;
+          };
           var rows = ['Timestamp_ms,Elapsed,Event_Type,Details'];
           engine.sessionLog.forEach(function(entry) {
-            var details = formatSessionEventDetails(entry.data);
-            rows.push(entry.timestamp + ',' + entry.elapsed + ',' + entry.type + ',"' + details.replace(/"/g, '""') + '"');
+            var details = csvSafe(formatSessionEventDetails(entry.data));
+            var evType = csvSafe(entry.type);
+            rows.push(entry.timestamp + ',' + entry.elapsed + ',' + (/[",\r\n]/.test(evType) ? '"' + evType.replace(/"/g, '""') + '"' : evType) + ',"' + details.replace(/"/g, '""') + '"');
           });
           return rows.join('\n');
         };
@@ -18741,6 +18747,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   } catch (err) {
                     if (addToast) addToast('Failed to load world: ' + err.message, 'error');
                   }
+                };
+                reader.onerror = function() {
+                  if (addToast) addToast('Failed to read the selected world file.', 'error');
                 };
                 reader.readAsText(file);
               };

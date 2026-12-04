@@ -1364,7 +1364,7 @@
           var link = document.createElement('a');
           link.href = url;
           link.download = filename;
-          link.rel = 'noopener';
+          link.rel = 'noopener noreferrer';
           link.click();
           setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
           return true;
@@ -3337,7 +3337,7 @@
                   h('p', { className: 'cal-job' }, memberCell.job),
                   h('p', { className: 'cal-cross-link' }, member.connection),
                   h('p', { className: 'cal-cross-link' }, 'Source: ' + memberTissue.source.project),
-                  memberTissue.source.hcaUrl && h('a', { className: 'cal-cross-link', href: memberTissue.source.hcaUrl, target: '_blank', rel: 'noopener', 'aria-label': 'Open ' + memberTissue.source.hcaId + ' source context' }, 'Open ' + memberTissue.source.hcaId + ' source context'));
+                  memberTissue.source.hcaUrl && h('a', { className: 'cal-cross-link', href: memberTissue.source.hcaUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open ' + memberTissue.source.hcaId + ' source context' }, 'Open ' + memberTissue.source.hcaId + ' source context'));
               }))),
           h('div', { className: 'cal-conserved' },
             h('div', { className: 'cal-card' }, h('p', { className: 'cal-kicker' }, 'Pattern that carries across'), h('h3', null, 'Conserved problem'), h('p', { className: 'cal-job' }, systemLens.conserved)),
@@ -3547,8 +3547,8 @@
             })),
             h('div', { className: 'cal-callout' }, h('strong', null, tissue.label + ' method context: '), SOURCE.methodNote),
             h('div', { className: 'cal-links' },
-              h('a', { href: DESIGN_METHOD_URL, target: '_blank', rel: 'noopener' }, 'HCA protocol benchmarking study'),
-              h('a', { href: CONTROLLED_DATA_URL, target: '_blank', rel: 'noopener' }, 'Open vs managed data access'))),
+              h('a', { href: DESIGN_METHOD_URL, target: '_blank', rel: 'noopener noreferrer' }, 'HCA protocol benchmarking study'),
+              h('a', { href: CONTROLLED_DATA_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open vs managed data access'))),
           tissue.id === 'pancreas' && realSnapshot && h('section', { className: 'cal-card cal-methods', 'aria-labelledby': 'cal-real-source-title' },
             h('p', { className: 'cal-kicker' }, 'Reproducible offline bridge'),
             h('h3', { id: 'cal-real-source-title' }, realSnapshot.title),
@@ -3565,8 +3565,8 @@
               h('li', null, 'Generator: dev-tools/generate_cellatlas_real_snapshot.py')),
             h('code', { className: 'cal-provenance-code' }, realSnapshot.source.assetSha256),
             h('div', { className: 'cal-links' },
-              h('a', { href: realSnapshot.source.assetUrl, target: '_blank', rel: 'noopener' }, 'Pinned H5AD asset'),
-              h('a', { href: SOURCE.cellxgeneUrl, target: '_blank', rel: 'noopener' }, 'CELLxGENE collection'))),
+              h('a', { href: realSnapshot.source.assetUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Pinned H5AD asset'),
+              h('a', { href: SOURCE.cellxgeneUrl, target: '_blank', rel: 'noopener noreferrer' }, 'CELLxGENE collection'))),
           h('section', { className: 'cal-card', 'aria-labelledby': 'cal-source-title' },
             h('p', { className: 'cal-kicker' }, 'Open science provenance'),
             h('h3', { id: 'cal-source-title' }, SOURCE.title),
@@ -3577,10 +3577,10 @@
               h('li', null, 'HCA source record ' + SOURCE.hcaId + '; approximately ' + SOURCE.estimatedCells),
               h('li', null, 'Downloaded/exported HCA data: ' + SOURCE.license)),
             h('div', { className: 'cal-links' },
-              h('a', { href: SOURCE.hcaUrl, target: '_blank', rel: 'noopener' }, 'Open HCA source'),
-              SOURCE.cellxgeneUrl && h('a', { href: SOURCE.cellxgeneUrl, target: '_blank', rel: 'noopener' }, 'Explore in CELLxGENE'),
-              SOURCE.codeUrl && h('a', { href: SOURCE.codeUrl, target: '_blank', rel: 'noopener' }, 'Open atlas code'),
-              h('a', { href: SOURCE.licenseUrl, target: '_blank', rel: 'noopener' }, 'Read data-use terms'))),
+              h('a', { href: SOURCE.hcaUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open HCA source'),
+              SOURCE.cellxgeneUrl && h('a', { href: SOURCE.cellxgeneUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Explore in CELLxGENE'),
+              SOURCE.codeUrl && h('a', { href: SOURCE.codeUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open atlas code'),
+              h('a', { href: SOURCE.licenseUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Read data-use terms'))),
           h('section', { className: 'cal-card', 'aria-labelledby': 'cal-method-title' },
             h('p', { className: 'cal-kicker' }, 'Classroom transformation'),
             h('h3', { id: 'cal-method-title' }, 'What is real, curated, and illustrative?'),

@@ -3552,9 +3552,21 @@ const StoryForge = React.memo(({
       return { b64: raw.slice(comma2 + 1).replace(/\s+/g, ""), mime: raw.slice(5, comma2).split(";")[0] || "audio/mpeg" };
     }
     if (!raw || typeof fetch !== "function") throw new Error("Narration audio could not be encoded for storage.");
-    const response = await fetch(raw);
-    if (!response.ok) throw new Error(`Narration audio download failed (${response.status}).`);
-    const blob = await response.blob();
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => {
+      try {
+        ac.abort();
+      } catch (_) {
+      }
+    }, 2e4) : null;
+    let blob;
+    try {
+      const response = ac ? await fetch(raw, { signal: ac.signal }) : await fetch(raw);
+      if (!response.ok) throw new Error(`Narration audio download failed (${response.status}).`);
+      blob = await response.blob();
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ""));

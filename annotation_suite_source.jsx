@@ -161,6 +161,67 @@ function isSafeVoiceAudio(a) {
     '[data-annotation-suite] button,[data-annotation-suite] a,[data-annotation-suite] input,[data-annotation-suite] select,[data-annotation-suite] textarea,[data-annotation-suite] summary,[data-annotation-suite] [role="button"]{touch-action:manipulation;}\n' +
     '[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}\n' +
     '@media (hover: none){.alloflow-anno-touch-reveal{opacity:0.9 !important;}}\n' +
+    '@media screen {\n' +
+    '  /* Wave 26A: Annotation Suite full Reading-Theme (tinted/dim), Dark & High-Contrast parity */\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :where([data-anno-sidebar="true"],[data-anno-search-bar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :where([data-anno-sidebar-header="true"],[data-anno-kind-filters="true"],[data-anno-study-drawer="true"],[data-allo-note-header="true"]){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-voice-header="true"]{background-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-recording-header="true"]{background-color:var(--allo-rt-err,#b21f24) !important;color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"],[data-anno-sub-bar="true"]) :where(h2,h3,p,span,label,summary,div,textarea):not([data-anno-count-badge]):not([data-anno-width-bar]){color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-allo-voice-header="true"][data-allo-voice-header="true"],[data-allo-recording-header="true"][data-allo-recording-header="true"]) :where(span,svg){color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-note-expanded="true"] textarea{background-color:var(--allo-rt-control,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-anno-sidebar="true"] :where(input,select,a,details details){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-anno-sidebar="true"] [data-anno-list-item]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-anno-sidebar="true"] [data-anno-study-drawer="true"] a{color:var(--allo-rt-link,#1e4ed2) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) :where(button,select):not([data-anno-swatch="true"]){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-annotation-suite] button[data-anno-jump-btn="true"]{background-color:transparent !important;border:0 !important;color:inherit !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-anno-sub-bar="true"]) button:is([data-anno-toolbar-btn="true"],[data-anno-filter-pill="true"],[data-anno-kind-filter])[aria-pressed="true"]{background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) button[data-anno-toolbar-btn="true"]:not([aria-pressed="true"]){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-anno-count-badge="true"]{background-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) button[data-allo-recording-stop="true"]{background-color:var(--allo-rt-err,#b21f24) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:#ffffff !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) button[data-allo-anno-del="true"]{background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-anno-width-bar="true"]{background-color:var(--allo-rt-fg,#432714) !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"]){color-scheme:dark;background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-note-expanded="true"][data-note-color="yellow"]{border-color:#eab308 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-note-expanded="true"][data-note-color="green"]{border-color:#22c55e !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-note-expanded="true"][data-note-color="blue"]{border-color:#60a5fa !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-note-expanded="true"][data-note-color="pink"]{border-color:#f472b6 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-anno-sidebar-header="true"],[data-anno-search-bar="true"],[data-anno-kind-filters="true"],[data-anno-study-drawer="true"],[data-allo-note-header="true"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-voice-header="true"]{background-color:#312e81 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-recording-header="true"]{background-color:#991b1b !important;color:#ffffff !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"],[data-anno-sub-bar="true"]) :where(h2,h3,p,span,label,summary,div,textarea):not([data-anno-count-badge]):not([data-anno-width-bar]){color:#f1f5f9 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"]) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-note-expanded="true"] textarea{background-color:#0f172a !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-sidebar="true"] :where(input,select,a,details details){background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-sidebar="true"] [data-anno-study-drawer="true"] a{color:#93c5fd !important;border-color:#818cf8 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-sidebar="true"] [data-anno-study-drawer="true"] [data-anno-tag-chip="true"]{background-color:#1e293b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-sidebar="true"] [data-anno-list-item="teacher"]{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-sidebar="true"] [data-anno-list-item="student"]{background-color:#3b2606 !important;border-color:#f59e0b !important;color:#fef3c7 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-annotation-suite],[data-allo-anno="true"]) :where(button,select):not([data-anno-swatch="true"]){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-annotation-suite] button[data-anno-jump-btn="true"]{background-color:transparent !important;border:0 !important;color:inherit !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-annotation-suite],[data-anno-sub-bar="true"]) button:is([data-anno-toolbar-btn="true"],[data-anno-filter-pill="true"],[data-anno-kind-filter])[aria-pressed="true"]{background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) button[data-anno-toolbar-btn="true"]:not([aria-pressed="true"]){background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-count-badge="true"]{background-color:#4338ca !important;color:#ffffff !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) button[data-allo-recording-stop="true"]{background-color:#b91c1c !important;border-color:#fca5a5 !important;color:#ffffff !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) button[data-allo-anno-del="true"]{background-color:#0f172a !important;border-color:#94a3b8 !important;color:#f8fafc !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-anno-width-bar="true"]{background-color:#f8fafc !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-anno-sidebar="true"],[data-anno-search-bar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"],[data-anno-sidebar-header="true"],[data-anno-kind-filters="true"],[data-anno-study-drawer="true"],[data-allo-note-header="true"],[data-allo-voice-header="true"],[data-allo-recording-header="true"],[data-anno-list-item]){color-scheme:dark;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"],[data-allo-voice-expanded="true"],[data-allo-recording="true"],[data-anno-sub-bar="true"]) :where(h2,h3,p,span,label,summary,div,textarea):not([data-anno-count-badge]):not([data-anno-width-bar]){color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-anno-sidebar="true"],[data-allo-note-expanded="true"]) :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-note-expanded="true"] textarea{background-color:#000000 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-anno-sidebar="true"] :where(input,select,a,details details,[data-anno-tag-chip="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) :where(button,select):not([data-anno-swatch="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-annotation-suite] button[data-anno-jump-btn="true"]{background-color:transparent !important;border:0 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-anno-sub-bar="true"]) button:is([data-anno-toolbar-btn="true"],[data-anno-filter-pill="true"],[data-anno-kind-filter])[aria-pressed="true"]{background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-anno-sub-bar="true"]) button:is([data-anno-toolbar-btn="true"],[data-anno-filter-pill="true"],[data-anno-kind-filter])[aria-pressed="true"] :where(span,svg):not([data-anno-count-badge]){color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[data-anno-toolbar-btn="true"]:not([aria-pressed="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-anno-count-badge="true"]{background-color:#ffff00 !important;color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[aria-pressed="true"] [data-anno-count-badge="true"]{background-color:#000000 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[data-allo-recording-stop="true"]{background-color:#ff8080 !important;border:2px solid #ff8080 !important;color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[data-allo-anno-del="true"]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-anno-width-bar="true"]{background-color:#ffff00 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-highlight-rect="true"]{background-color:rgba(255,255,0,0.22) !important;border-bottom-color:#00ffff !important;outline:1px solid #ffff00 !important;}\n' +
+    '}\n' +
     '@media (forced-colors: active){[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-annotation-suite] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-allo-highlight-rect="true"]{border-bottom:3px solid Mark !important;outline:1px solid Mark !important;}}\n' +
     '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }';
   document.head.appendChild(s);
@@ -531,6 +592,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
     <div
       ref={boxRef}
       data-allo-note-expanded="true"
+      data-note-color={a.color || 'yellow'}
       data-allo-anno="true"
       className="absolute z-50 select-text shadow-lg rounded-lg"
       style={{
@@ -551,6 +613,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
       }}
     >
       <div
+        data-allo-note-header="true"
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: palette.headerBg || palette.border, color: palette.text, borderBottom: '1px solid ' + palette.border }}
       >
@@ -684,6 +747,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
     <div
       ref={boxRef}
       data-allo-note-expanded="true"
+      data-allo-voice-expanded="true"
       data-allo-anno="true"
       className="absolute z-50 select-text shadow-lg rounded-lg"
       style={{
@@ -704,6 +768,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
       }}
     >
       <div
+        data-allo-voice-header="true"
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: accent, color: 'white' }}
       >
@@ -770,6 +835,7 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
     <div
       ref={boxRef}
       data-allo-anno="true"
+      data-allo-recording="true"
       className="absolute z-[55] shadow-xl rounded-lg"
       role="region"
       aria-label={tr("annotation.ui.voice_note_recording_in_progress", "Voice note recording in progress")}
@@ -789,14 +855,14 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
         }
       }}
     >
-      <div className="flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg" style={{ background: '#dc2626', color: 'white' }}>
+      <div data-allo-recording-header="true" className="flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg" style={{ background: '#b91c1c', color: 'white' }}>
         <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
         <span>{tr("annotation.ui.recording", "RECORDING")}</span>
         <span className="ms-auto font-mono">{Math.floor(elapsedSec || 0)}s / {VOICE_MAX_SECONDS}s</span>
       </div>
       <div className="px-3 py-2">
         <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-label={tr("annotation.ui.voice_note_recording_time", "Voice note recording time")} aria-valuemin={0} aria-valuemax={VOICE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}>
-          <div className="h-full bg-red-500 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }}></div>
+          <div className="h-full bg-red-600 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }}></div>
         </div>
         <div className="flex items-center justify-end gap-2 mt-2">
           <button
@@ -808,8 +874,9 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
           <button
             ref={stopBtnRef}
             type="button"
+            data-allo-recording-stop="true"
             onClick={onStop}
-            className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-600 hover:bg-red-700 flex items-center gap-1"
+            className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1"
             aria-label={t("a11y.stop_save_recording")}
           ><span className="inline-block w-2 h-2 bg-white"></span> {tr("annotation.ui.stop", "Stop")}</button>
         </div>
@@ -884,6 +951,7 @@ function HighlightOverlay({ a, onDelete }) {
         {typeof onDelete === 'function' && (
           <button
             type="button"
+            data-allo-anno-del="true"
             onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
             className={'alloflow-anno-touch-reveal absolute pointer-events-auto group-hover:opacity-100 group-focus-within:opacity-100 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none ' + (hovered ? 'opacity-100' : 'opacity-0')}
             style={{
@@ -1019,6 +1087,7 @@ function DrawingOverlay({ a, onDelete }) {
       {typeof onDelete === 'function' && (
         <button
           type="button"
+          data-allo-anno-del="true"
           onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
           className="alloflow-anno-touch-reveal absolute pointer-events-auto opacity-0 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none"
           style={{
@@ -1451,8 +1520,9 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
     <React.Fragment>
       {/* Sticker mode toggle */}
       <button type="button"
+        data-anno-toolbar-btn="true"
         onClick={toggleStickerMode}
-        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'sticker' ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-200' : 'text-slate-600 hover:bg-slate-100')}
+        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'sticker' ? 'bg-indigo-100 text-indigo-800 ring-2 ring-indigo-200' : 'text-slate-700 hover:bg-slate-100')}
         title={tt('toolbar.stickers_tooltip')}
         aria-pressed={mode === 'sticker'}
       >
@@ -1462,8 +1532,9 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       </button>
       {/* Note mode toggle */}
       <button type="button"
+        data-anno-toolbar-btn="true"
         onClick={toggleNoteMode}
-        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'note' ? 'bg-amber-100 text-amber-700 ring-2 ring-amber-200' : 'text-slate-600 hover:bg-slate-100')}
+        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'note' ? 'bg-amber-100 text-amber-900 ring-2 ring-amber-300' : 'text-slate-700 hover:bg-slate-100')}
         title={tr("annotation.ui.sticky_note_click_anywhere_to_leave", "Sticky note: click anywhere to leave a note")}
         aria-pressed={mode === 'note'}
       >
@@ -1471,8 +1542,9 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         {' '}{tr("annotation.ui.note", "Note")}</button>
       {/* Highlight mode toggle */}
       <button type="button"
+        data-anno-toolbar-btn="true"
         onClick={toggleHighlightMode}
-        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'highlight' ? 'bg-yellow-100 text-yellow-800 ring-2 ring-yellow-300' : 'text-slate-600 hover:bg-slate-100')}
+        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'highlight' ? 'bg-yellow-100 text-yellow-900 ring-2 ring-yellow-300' : 'text-slate-700 hover:bg-slate-100')}
         title={tr("annotation.ui.highlighter_select_text_to_highlight", "Highlighter: select text to highlight")}
         aria-pressed={mode === 'highlight'}
       >
@@ -1480,8 +1552,9 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         {' '}{tr("annotation.ui.highlight_2", "Highlight")}</button>
       {/* Voice mode toggle */}
       <button type="button"
+        data-anno-toolbar-btn="true"
         onClick={toggleVoiceMode}
-        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'voice' ? 'bg-red-100 text-red-700 ring-2 ring-red-200' : 'text-slate-600 hover:bg-slate-100')}
+        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'voice' ? 'bg-red-100 text-red-800 ring-2 ring-red-200' : 'text-slate-700 hover:bg-slate-100')}
         title={tr("annotation.ui.voice_note_click_to_start_recording", "Voice note: click to start recording (max 60s, stays local)")}
         aria-pressed={mode === 'voice'}
       >
@@ -1489,8 +1562,9 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         {' '}{tr("annotation.ui.voice", "Voice")}</button>
       {/* Draw mode toggle */}
       <button type="button"
+        data-anno-toolbar-btn="true"
         onClick={toggleDrawMode}
-        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'draw' ? 'bg-fuchsia-100 text-fuchsia-700 ring-2 ring-fuchsia-200' : 'text-slate-600 hover:bg-slate-100')}
+        className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'draw' ? 'bg-fuchsia-100 text-fuchsia-800 ring-2 ring-fuchsia-200' : 'text-slate-700 hover:bg-slate-100')}
         title={tr("annotation.ui.drawing_freehand_pen_overlay", "Drawing: freehand pen overlay")}
         aria-pressed={mode === 'draw'}
       >
@@ -1498,7 +1572,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         {' '}{tr("annotation.ui.draw", "Draw")}</button>
       {/* Sticker sub-controls */}
       {mode === 'sticker' && (
-        <div className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
+        <div data-anno-sub-bar="true" className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
           {STICKER_TYPES.map(function (type) {
             return (
               <button type="button"
@@ -1515,7 +1589,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <div className="w-px h-4 bg-slate-200 mx-1"></div>
           <button type="button"
             onClick={onClear}
-            className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
+            className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-700 rounded-full"
             title={tt('toolbar.clear_stickers')}
             aria-label={tt('toolbar.clear_stickers')}
           >
@@ -1525,12 +1599,13 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       )}
       {/* Note color + template sub-controls */}
       {mode === 'note' && (
-        <div className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
+        <div data-anno-sub-bar="true" className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
           {NOTE_COLOR_KEYS.map(function (key) {
             const palette = NOTE_COLORS[key];
             return (
               <button type="button"
                 key={key}
+                data-anno-swatch="true"
                 aria-label={(tr("annotation.ui.note_color", "Note color") + " ") + key}
                 aria-pressed={noteColor === key}
                 onClick={function () { onPickNoteColor(key); }}
@@ -1547,7 +1622,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <select
             value={noteTemplate}
             onChange={function (e) { onPickTemplate(e.target.value); }}
-            className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 max-w-[150px]"
+            className="text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 max-w-[150px]"
             aria-label={tt("a11y.note_template")}
             title={noteTemplate ? tr("annotation.ui.template_active_next_note_auto_fills", "Template active: next note auto-fills") : tr("annotation.ui.pick_a_template_to_auto_fill", "Pick a template to auto-fill the next note")}
             style={{ minHeight: 24 }}
@@ -1560,7 +1635,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <div className="w-px h-4 bg-slate-200 mx-1"></div>
           <button type="button"
             onClick={onClear}
-            className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
+            className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-700 rounded-full"
             title={tr("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
@@ -1570,13 +1645,14 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       )}
       {/* Highlight color + study-tag scheme sub-controls */}
       {mode === 'highlight' && (
-        <div className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
+        <div data-anno-sub-bar="true" className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
           {HIGHLIGHT_COLOR_KEYS.map(function (key) {
             const palette = HIGHLIGHT_COLORS[key];
             const tagName = activeScheme && activeScheme.tags ? activeScheme.tags[key] : '';
             return (
               <button type="button"
                 key={key}
+                data-anno-swatch="true"
                 aria-label={(tr("annotation.ui.highlight_color", "Highlight color") + " ") + key + (tagName ? ' — ' + tagName : '')}
                 aria-pressed={highlightColor === key}
                 onClick={function () { onPickHighlightColor(key); }}
@@ -1605,7 +1681,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <div className="w-px h-4 bg-slate-200 mx-1"></div>
           <button type="button"
             onClick={onClear}
-            className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
+            className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-700 rounded-full"
             title={tr("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
@@ -1616,7 +1692,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       {/* Draw sub-controls: shape picker, then color + width (color/width
           hidden in eraser mode since eraser has no fill). */}
       {mode === 'draw' && (
-        <div className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
+        <div data-anno-sub-bar="true" className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
           {/* Shape picker */}
           {DRAW_SHAPES.map(function (sh) {
             const isErase = sh === 'erase';
@@ -1643,6 +1719,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                 return (
                   <button type="button"
                     key={key}
+                    data-anno-swatch="true"
                     aria-label={(tr("annotation.ui.draw_color", "Draw color") + " ") + key}
                     aria-pressed={drawColor === key}
                     onClick={function () { onPickDrawColor(key); }}
@@ -1703,7 +1780,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                     style={{ width: 24, height: 24 }}
                     title={w + 'px'}
                   >
-                    <span style={{ display: 'inline-block', width: 12, height: w, borderRadius: w / 2, background: '#374151' }} />
+                    <span data-anno-width-bar="true" style={{ display: 'inline-block', width: 12, height: w, borderRadius: w / 2, background: '#374151' }} />
                   </button>
                 );
               })}
@@ -1712,7 +1789,7 @@ function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <div className="w-px h-4 bg-slate-200 mx-1"></div>
           <button type="button"
             onClick={onClear}
-            className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
+            className="w-6 h-6 inline-flex items-center justify-center text-slate-700 hover:text-red-700 rounded-full"
             title={tr("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
@@ -2402,8 +2479,9 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       <button
         key={key}
         type="button"
+        data-anno-filter-pill="true"
         onClick={function () { setFilter(key); }}
-        className={'min-h-6 px-2 py-0.5 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 ' + (active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
+        className={'min-h-6 px-2 py-0.5 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 ' + (active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}
         aria-pressed={active}
       >
         {label} {count > 0 ? '(' + count + ')' : ''}
@@ -2414,6 +2492,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
   return (
     <div
       data-annotation-suite="true"
+      data-anno-sidebar="true"
       className="fixed top-16 right-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
       style={{ width: 300, maxWidth: 'calc(100vw - 1.5rem)', maxHeight: 'calc(100vh - 120px)' }}
       role="region"
@@ -2428,8 +2507,8 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         }
       }}
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl">
-        <h2 id="annotation-list-title" className="text-xs font-bold text-slate-700">
+      <div data-anno-sidebar-header="true" className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl">
+        <h2 id="annotation-list-title" className="text-xs font-bold text-slate-800">
           <span aria-hidden="true">📋 </span>{tr("annotation.ui.annotations", "Annotations")} <span className="text-slate-600 font-normal">({hasSidebarFilters ? visible.length + '/' + counts.total : counts.total})</span>
         </h2>
         <div className="flex items-center gap-1">
@@ -2437,7 +2516,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
             <button
               type="button"
               onClick={onImport}
-              className="min-h-6 px-2 py-0.5 text-xs font-bold text-slate-600 hover:text-indigo-700 rounded hover:bg-white border border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+              className="min-h-6 px-2 py-0.5 text-xs font-bold text-slate-700 hover:text-indigo-700 rounded hover:bg-white border border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               aria-label={tr("annotation.ui.import_annotations_from_a_saved_file", "Import annotations from a saved file")}
               title={tr("annotation.ui.import_annotations_from_a_file_e", "Import annotations from a file (e.g., a student's downloaded annotations)")}
             ><span aria-hidden="true">📂 </span>{tr("annotation.ui.import", "Import")}</button>
@@ -2445,7 +2524,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-6 min-w-6 items-center justify-center p-1 text-slate-600 hover:text-red-500 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="inline-flex min-h-6 min-w-6 items-center justify-center p-1 text-slate-700 hover:text-red-700 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
             aria-label={tr("annotation.ui.close_annotation_list", "Close annotation list")}
             title={tr("annotation.ui.close", "Close")}
           >{X ? <X size={14} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}</button>
@@ -2492,7 +2571,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         </div>
       )}
       {annotations.length >= 4 && (
-        <div className="px-3 py-2 border-b border-slate-200 bg-white">
+        <div data-anno-search-bar="true" className="px-3 py-2 border-b border-slate-200 bg-white">
           <div className="relative flex items-center">
             <input
               type="search"
@@ -2535,7 +2614,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
             {strategyBalance.tags.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {strategyBalance.tags.map(function (entry) {
-                  return <span key={entry.label} className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-xs font-semibold text-indigo-900">{entry.label}: {entry.count}</span>;
+                  return <span key={entry.label} data-anno-tag-chip="true" className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-xs font-semibold text-indigo-900">{entry.label}: {entry.count}</span>;
                 })}
               </div>
             )}
@@ -2619,11 +2698,13 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
             <div
               key={a.id}
               role="listitem"
+              data-anno-list-item={isTeacherAnno ? 'teacher' : 'student'}
               className={'group px-2 py-1.5 mb-0.5 rounded-md text-xs transition-colors motion-reduce:transition-none ' + (isTeacherAnno ? 'bg-indigo-50/60 hover:bg-indigo-100 border-s-2 border-indigo-400' : 'bg-amber-50/40 hover:bg-amber-100 border-s-2 border-amber-300')}
             >
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
+                  data-anno-jump-btn="true"
                   onClick={function () { onFocus(a.id); }}
                   className="min-h-6 flex-1 min-w-0 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                   aria-label={(tr("annotation.ui.jump_to", "Jump to") + " ") + annotationPreview(a) + (" " + tr("annotation.ui.from", "from") + " ") + title}
@@ -2635,7 +2716,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                   <button
                     type="button"
                     onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
-                    className="inline-flex min-h-6 min-w-6 items-center justify-center opacity-70 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none p-0.5 text-slate-600 hover:text-red-500 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                    className="inline-flex min-h-6 min-w-6 items-center justify-center p-0.5 text-slate-700 hover:text-red-700 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
                     aria-label={(tr("annotation.ui.delete", "Delete") + " ") + annotationPreview(a)}
                     title={tr("annotation.ui.delete", "Delete")}
                   >{X ? <X size={12} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}</button>
@@ -3219,23 +3300,23 @@ function Workspace(props) { if (props && typeof props.t === 'function') _alloW2P
   return (
     <React.Fragment>
       {props.showTools && (
-        <div data-allo-anno-workspace className="flex flex-wrap items-center gap-1">
+        <div data-annotation-suite="true" data-allo-anno-workspace className="flex flex-wrap items-center gap-1">
           <Toolbar mode={mode} stickerType={stickerType} noteColor={noteColor} highlightColor={highlightColor} highlightScheme={highlightScheme} noteTemplate={noteTemplate}
             drawColor={drawColor} drawWidth={drawWidth} drawShape={drawShape} isTeacher={isTeacher}
             onSetMode={changeMode} onPickType={setStickerType} onPickNoteColor={setNoteColor} onPickHighlightColor={setHighlightColor} onPickHighlightScheme={setHighlightScheme}
             onPickTemplate={setNoteTemplate} onPickDrawColor={setDrawColor} onPickDrawWidth={setDrawWidth} onPickDrawShape={setDrawShape}
             onClear={function () { stopVoice(true); commit(latest.current.filter(function (a) { return !canEdit(a); }), tr('annotation.ui.annotations_cleared_sr', 'Cleared annotations.')); }} t={tt} />
           <button type="button" data-allo-undo-btn="true" onClick={undoCount ? undo : undefined} disabled={!undoCount}
-            className={'min-h-11 min-w-11 py-2 rounded-full flex items-center justify-center gap-1 text-xs font-bold px-2.5 ' + (undoCount ? 'text-slate-600 hover:bg-slate-100' : 'text-slate-500 cursor-not-allowed')}
+            className={'min-h-11 min-w-11 py-2 rounded-full flex items-center justify-center gap-1 text-xs font-bold px-2.5 ' + (undoCount ? 'text-slate-700 hover:bg-slate-100' : 'text-slate-600 cursor-not-allowed')}
             aria-label={tr('annotation.undo_aria', 'Undo last annotation')}>{tr('annotation.undo_button', '↩ Undo')}</button>
-          <button type="button" aria-pressed={showList} onClick={function () { setShowList(function (v) { return !v; }); }}
-            className={'min-h-11 min-w-11 py-2 rounded-full flex items-center justify-center gap-1 text-xs font-bold px-2.5 ' + (showList ? 'bg-slate-200 text-slate-700' : 'text-slate-600 hover:bg-slate-100')}
+          <button type="button" data-anno-toolbar-btn="true" aria-pressed={showList} onClick={function () { setShowList(function (v) { return !v; }); }}
+            className={'min-h-11 min-w-11 py-2 rounded-full flex items-center justify-center gap-1 text-xs font-bold px-2.5 ' + (showList ? 'bg-slate-200 text-slate-800' : 'text-slate-700 hover:bg-slate-100')}
             aria-label={tr('annotation.toggle_list_aria', 'Toggle annotation list')}>
             {tr('annotation.list_button', '📋 List')}
-            {total > 0 && <span className="ms-0.5 bg-indigo-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none">{total}</span>}
+            {total > 0 && <span data-anno-count-badge="true" className="ms-0.5 bg-indigo-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none">{total}</span>}
           </button>
-          <button type="button" onClick={saveAnnotations} className="min-h-11 min-w-11 px-3 py-2 text-xs font-bold rounded inline-flex items-center justify-center" aria-label={tr('annotation.save_aria', 'Save annotations')}>{tr('annotation.save_button', 'Save annotations')}</button>
-          <button type="button" onClick={function () { if (inputRef.current) inputRef.current.click(); }} className="min-h-11 min-w-11 px-3 py-2 text-xs font-bold rounded inline-flex items-center justify-center" aria-label={tr('annotation.import_aria', 'Import annotations')}>{tr('annotation.import_button', 'Import')}</button>
+          <button type="button" onClick={saveAnnotations} className="min-h-11 min-w-11 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded inline-flex items-center justify-center" aria-label={tr('annotation.save_aria', 'Save annotations')}>{tr('annotation.save_button', 'Save annotations')}</button>
+          <button type="button" onClick={function () { if (inputRef.current) inputRef.current.click(); }} className="min-h-11 min-w-11 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded inline-flex items-center justify-center" aria-label={tr('annotation.import_aria', 'Import annotations')}>{tr('annotation.import_button', 'Import')}</button>
           <input ref={inputRef} type="file" accept=".json,application/json" hidden onChange={importFile} aria-label={tr('annotation.import_aria', 'Import annotations')} />
         </div>
       )}

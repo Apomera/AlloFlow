@@ -24,11 +24,11 @@
   // files, so the "about N MB" lines stay true. The 11 MB recorded word bank (audio_bank/words.json) is
   // not used in this version: it adds 15 words that the machine-made word bank does not have.
   var SOUND_FILES = [
-    { name: 'phonemes', url: 'audio_bank/phonemes.json', bytes: 592941 },
-    { name: 'isolation', url: 'audio_bank/isolation.json', bytes: 605166 },
-    { name: 'instructions', url: 'audio_bank/instructions.json', bytes: 3014825 },
+    { name: 'phonemes', url: 'audio_bank/phonemes.json', bytes: 412251 },
+    { name: 'isolation', url: 'audio_bank/isolation.json', bytes: 363554 },
+    { name: 'instructions', url: 'audio_bank/instructions.json', bytes: 1856281 },
     { name: 'kokoroWords', url: 'word_audio_kokoro_bank.json', bytes: 10188478 },
-    { name: 'gapFill', url: 'audio_bank_kokoro.json', bytes: 99975 },
+    { name: 'gapFill', url: 'audio_bank_kokoro.json', bytes: 151278 },
   ];
   var SOUND_BYTES = SOUND_FILES.reduce(function (sum, file) { return sum + file.bytes; }, 0);
   // The word store: recordings made after the word bank above, cut into many files, with one index that says
@@ -895,7 +895,7 @@
   // The grade of each level: gradeName(), shown to teachers under "Grade for each level" (#stage-key).
   var LEVEL_NAMES = {
     'K early': 'Short vowels', 'K late': 'Long vowel at the end', 'G1 early': 'sh, ch, th and blends',
-    'G1 late': 'Final e and vowel teams', 'G2': 'More vowel teams', 'G3+': 'Longer words',
+    'G1 late': 'Final e, vowel teams and r-controlled vowels', 'G2': 'More vowel teams, diphthongs and soft c/g', 'G3+': 'Longer words',
     'Reception': 'Letter sounds and first digraphs', 'Year 1': 'Final e, vowel teams and r-controlled vowels',
     'Year 2': 'Soft c and g, kn, wr and -tion'
   };
@@ -3792,8 +3792,8 @@
   // The teacher sees the grade under "Grade for each level". Examples are taken from each stage's own description.
   var STAGE_PRACTICE = {
     'K early': 'short-vowel words (cat, sun, hop)', 'K late': 'short words with long vowels (he, go, hi)',
-    'G1 early': 'words with sh, ch, th and blends (ship, chin, thin)', 'G1 late': 'final e and vowel teams (make, rain, boat)',
-    'G2': 'more vowel teams and spellings (out, cow, night)', 'G3+': 'longer words (station, vision, picture)',
+    'G1 early': 'words with sh, ch, th and blends (ship, chin, thin)', 'G1 late': 'final e, vowel teams and r-controlled vowels (make, rain, bird)',
+    'G2': 'more vowel teams, diphthongs and spellings (house, coin, night)', 'G3+': 'longer words (station, vision, picture)',
     'Reception': 'letter sounds and first digraphs (cat, ship)', 'Year 1': 'final e, vowel teams and r-controlled vowels (make, rain, car)',
     'Year 2': 'soft c and g, kn, wr and -tion (city, knee, station)'
   };
@@ -5007,7 +5007,7 @@
           lines.push(isWsCheck
             ? 'Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.'
             : 'Practice scaffolds: optional worked-example toggle available across activities.');
-          lines.push('File: ' + (built.name || 'word-sounds.html'));
+          lines.push('File: ' + (built.name || ('word-sounds' + '.html')));
           var glossN = isWsCheck ? 0 : Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
           lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');

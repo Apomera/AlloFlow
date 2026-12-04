@@ -300,7 +300,7 @@ Occurrence choices: ${JSON.stringify(candidates.map(word => ({ id: word.id, quot
             const raw = await deps.callGemini(prompt, true);
             checkAbort();
             const clean = deps.cleanJson ? deps.cleanJson(raw) : String(raw).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-            const result = typeof clean === 'string' ? JSON.parse(clean) : clean;
+            const result = typeof clean === 'string' ? JSON.parse(clean, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : clean;
             if (!result || result.sourceFingerprint !== snapshot.fingerprint || !Array.isArray(result.annotations)) {
                 rejectedCount++;
                 skippedRanges.push({ start, end, reason: 'invalid-response' });
@@ -2379,11 +2379,11 @@ const parseStructuredActivityResponse = (raw, cleanJson) => {
     const end = start < 0 ? -1 : text.lastIndexOf(text[start] === '[' ? ']' : '}');
     if (end > start && start >= 0) candidates.push(text.slice(start, end + 1));
     for (const candidate of candidates) {
-        try { return JSON.parse(candidate); } catch (_) {}
+        try { return JSON.parse(candidate, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     }
     // Never let the cleaner's empty-object fallback disguise a truncated reply.
     if (start >= 0 && end > start && typeof cleanJson === 'function') {
-        try { return JSON.parse(cleanJson(candidates[candidates.length - 1])); } catch (_) {}
+        try { return JSON.parse(cleanJson(candidates[candidates.length - 1]), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
     }
     return null;
 };
@@ -3051,7 +3051,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                 return !!isLocal(w.__alloActiveAIBackend.backend);
             }
             const storage = w && w.localStorage;
-            const cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null') : null;
+            const cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
             return !!(cfg && cfg.backend && isLocal(cfg.backend));
         } catch (_) {
             return false;
@@ -3066,7 +3066,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             const active = w && w.__alloActiveAIBackend && typeof w.__alloActiveAIBackend === 'object'
                 ? w.__alloActiveAIBackend : {};
             const storage = w && w.localStorage;
-            const stored = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null') || {} : {};
+            const stored = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {} : {};
             const activeModels = active.models && typeof active.models === 'object' ? active.models : {};
             const storedModels = stored.models && typeof stored.models === 'object' ? stored.models : {};
             const windowModels = w && w.GEMINI_MODELS && typeof w.GEMINI_MODELS === 'object'
@@ -3175,7 +3175,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         const objEnd = cleaned.lastIndexOf('}');
         if (objStart >= 0 && objEnd > objStart) attempts.push(cleaned.slice(objStart, objEnd + 1));
         for (const candidate of attempts) {
-            try { return JSON.parse(candidate); } catch (_) {}
+            try { return JSON.parse(candidate, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
         }
         return fallback;
     };
@@ -4179,7 +4179,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         setGenerationStatus(t('status_steps.extracting_vocab'), 'analyze');
         const result = await callGemini(prompt, true);
         try {
-            const parsedContent = normalizeGlossaryTerms(JSON.parse(cleanJson(result)));
+            const parsedContent = normalizeGlossaryTerms(JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
             if (!parsedContent.length) throw new Error('The glossary response had no usable terms.');
             // Offline pre-warm: cache the authoritative dictionary entry for every term so
             // the whole glossary's vocabulary works OFFLINE before class — the Define popup,
@@ -4938,7 +4938,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               try {
                   const _judgeRaw = await callGemini(_judgePrompt, true);
                   _judge = safeJsonParse(_judgeRaw);
-                  if (!_judge) { try { _judge = JSON.parse(cleanJson(_judgeRaw)); } catch (_) { _judge = null; } }
+                  if (!_judge) { try { _judge = JSON.parse(cleanJson(_judgeRaw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { _judge = null; } }
               } catch (_judgeErr) { throwIfGenerationAborted(); _judge = null; }
               if (_judge && typeof _judge === 'object') {
                   const _rubric = _judge.rubric && typeof _judge.rubric === 'object' ? _judge.rubric : {};
@@ -5158,7 +5158,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             return fallback;
         };
         try {
-            content = _normalizeGeneratedOrganizer(usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result)));
+            content = _normalizeGeneratedOrganizer(usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
         } catch (parseErr) {
             warnLog("Outline JSON parse failed. Attempting AI repair...", parseErr);
             const repairPrompt = `
@@ -5168,7 +5168,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             `;
             try {
                 const repairResult = await callGemini(repairPrompt, true);
-                content = _normalizeGeneratedOrganizer(JSON.parse(cleanJson(repairResult)));
+                content = _normalizeGeneratedOrganizer(JSON.parse(cleanJson(repairResult), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
             } catch (finalErr) {
                 warnLog("Outline Repair Failed:", finalErr);
                 throw new Error("Failed to parse Visual Organizer data. Please try regenerating.");
@@ -5199,7 +5199,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         let imagePrompt = "";
         let altText = '';
         try {
-            const parsed = usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result));
+            const parsed = usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             imagePrompt = parsed.visualElements || parsed.elements || result;
             altText = parsed.altText || '';
         } catch (e) {

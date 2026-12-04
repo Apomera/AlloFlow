@@ -2640,10 +2640,21 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       // PBKDF2). Without the password the file is unreadable ciphertext, so there is no
       // gate to bypass, and there is NO recovery if the password is lost (warned at save time).
       if (deps.saveEncryptPassword) {
+          const encryptPw = String(deps.saveEncryptPassword);
+          if (encryptPw.length < 8) {
+              const shortMsg = t('modals.save_project.encrypt_min_length') || 'Use at least 8 characters to encrypt this backup.';
+              try { addToast(shortMsg, 'error'); } catch (__) {}
+              return { ok: false, reason: 'encryption-password-too-short', narration: shortMsg };
+          }
+          if (deps.saveEncryptPasswordConfirm !== undefined && String(deps.saveEncryptPasswordConfirm) !== encryptPw) {
+              const mismatchMsg = t('modals.save_project.encrypt_mismatch') || 'Passwords do not match.';
+              try { addToast(mismatchMsg, 'error'); } catch (__) {}
+              return { ok: false, reason: 'encryption-password-mismatch', narration: mismatchMsg };
+          }
           try {
               const cryptoApi = window.AlloModules && window.AlloModules.AlloCrypto;
               if (typeof cryptoApi?.encryptJSON !== 'function') throw new Error('Encryption is unavailable');
-              const _env = await cryptoApi.encryptJSON(JSON.parse(dataStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), deps.saveEncryptPassword);
+              const _env = await cryptoApi.encryptJSON(JSON.parse(dataStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), encryptPw);
               dataStr = JSON.stringify(_env);
               if (!/\.enc(\.|$)/i.test(outName)) {
                   const _d = outName.lastIndexOf('.');

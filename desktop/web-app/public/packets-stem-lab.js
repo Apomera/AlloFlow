@@ -1748,19 +1748,12 @@
       });
     }
     var stemDocxMode = (activeCfg && activeCfg.mode) || (state && state.mode) || 'practice';
-    if (stemDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
-      var stemExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples((items || []).map(function (it, i) {
+    var stemIsCheckDocx = stemDocxMode === 'probe' || stemDocxMode === 'check';
+    var stemExRows = (!stemIsCheckDocx && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function')
+      ? window.AlloPacketHandoff.normalizePaperWorkedExamples((items || []).map(function (it, i) {
         return { label: it.word || ('Item ' + (i + 1)), text: it.workedExample };
-      }), { mode: stemDocxMode, max: 3 });
-      if (stemExRows.length) {
-        sections.push({
-          heading: 'Worked Example Reference (Practice)',
-          type: 'boxes',
-          columns: 1,
-          items: stemExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
-        });
-      }
-    }
+      }), { mode: stemDocxMode, max: 3 })
+      : [];
 
     if (prep.activity === 'stem_circuit') {
       var first = prep.rawFirst || items[0] || {};
@@ -1945,10 +1938,11 @@
     }
 
     if (!sections.length) return null;
-    var stDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+    var stDocxMode = stemDocxMode;
     var stDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
       ? cfg.homeLanguages.slice()
       : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
+    var stDocxGloss = stemIsCheckDocx ? {} : ((cfg && cfg.bilingualGlossary && typeof cfg.bilingualGlossary === 'object') ? cfg.bilingualGlossary : parseGlossaryText(state && state.glossaryText));
     var subBase = stem.ADAPTERS[prep.activity] ? stem.ADAPTERS[prep.activity].title : 'STEM Lab';
     return {
       title: prep.title,
@@ -1959,6 +1953,8 @@
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
       homeLanguages: stDocxLangs,
+      bilingualGlossary: Object.keys(stDocxGloss).length ? stDocxGloss : undefined,
+      workedExamples: stemExRows.length ? stemExRows : undefined,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Lab Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -2506,8 +2502,10 @@
     lines.push('Lab workbench: ' + actTitle + ' (' + countText + ') \u00b7 ' + modeLabel);
     if (res.mode === 'probe') {
       lines.push('Read aloud (Check): ' + (cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID));
+      lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
     } else {
       lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
+      lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
     }
     lines.push('File: ' + (res.name || 'stem-lab-packet.html') + ' (' + fileSize(res.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';

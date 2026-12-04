@@ -6150,6 +6150,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 addToast(t('toasts.brand_colors_extracted_from') + file.name, 'success');
                               } catch(err) { addToast(t('toasts.could_extract_brand_colors'), 'error'); }
                             };
+                            reader.onerror = () => { addToast(t('toasts.could_extract_brand_colors'), 'error'); };
                             reader.readAsDataURL(file);
                             e.target.value = '';
                           }} />
@@ -14344,6 +14345,7 @@ Return ONLY the plain-language summary.`, false));
                         }
                       } catch(err) { warnLog('[Brand] Extract failed:', err); addToast(t('toasts.could_extract_brand_colors'), 'error'); }
                     };
+                    reader.onerror = () => { addToast(t('toasts.could_extract_brand_colors'), 'error'); };
                     reader.readAsDataURL(file);
                     e.target.value = '';
                   }} />
@@ -16043,6 +16045,7 @@ Return ONLY the plain-language summary.`, false));
                             announce((__t("pdf_audit.ui.image_uploaded", "Image uploaded:") + " ") + file.name);
                             persist();
                           };
+                          reader.onerror = () => { addToast && addToast(__t("pdf_audit.ui.could_not_read_image_file", "Could not read the selected image file."), 'error'); };
                           reader.readAsDataURL(file);
                         }
                         // Audio file upload
@@ -16057,6 +16060,7 @@ Return ONLY the plain-language summary.`, false));
                             const audio = block.querySelector('audio');
                             if (audio) { audio.src = dataUrl; announce((__t("pdf_audit.ui.audio_uploaded", "Audio uploaded:") + " ") + file.name); persist(); }
                           };
+                          reader.onerror = () => { addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), 'error'); };
                           reader.readAsDataURL(file);
                         }
                         // Vocab card audio upload
@@ -16071,6 +16075,7 @@ Return ONLY the plain-language summary.`, false));
                             const audio = block.querySelector('.allo-vocab-audio audio');
                             if (audio) { audio.src = dataUrl; announce(__t("pdf_audit.ui.pronunciation_audio_uploaded", "Pronunciation audio uploaded")); persist(); }
                           };
+                          reader.onerror = () => { addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), 'error'); };
                           reader.readAsDataURL(file);
                         }
                         // Definition audio upload
@@ -16085,6 +16090,7 @@ Return ONLY the plain-language summary.`, false));
                             const audio = block.querySelector('.allo-def-audio audio');
                             if (audio) { audio.src = dataUrl; announce(__t("pdf_audit.ui.pronunciation_audio_uploaded", "Pronunciation audio uploaded")); persist(); }
                           };
+                          reader.onerror = () => { addToast && addToast(__t("pdf_audit.ui.could_not_read_audio_file", "Could not read the selected audio file."), 'error'); };
                           reader.readAsDataURL(file);
                         }
                         // Vocab card image upload
@@ -16104,6 +16110,7 @@ Return ONLY the plain-language summary.`, false));
                               announce(__t("pdf_audit.ui.vocab_image_uploaded", "Vocab image uploaded")); persist();
                             }
                           };
+                          reader.onerror = () => { addToast && addToast(__t("pdf_audit.ui.could_not_read_image_file", "Could not read the selected image file."), 'error'); };
                           reader.readAsDataURL(file);
                         }
                         // Code language change — highlight ONLY this block, not all blocks
@@ -16645,6 +16652,7 @@ Return ONLY the plain-language summary.`, false));
                           addToast(t('toasts.template_2') + tmpl.name + __t("pdf_audit.ui.loaded_it_now_appears_in_saved", "\" loaded! It now appears in Saved Templates above."), 'success');
                         } catch(err) { addToast(t('toasts.failed_load_template') + err.message, 'error'); }
                       };
+                      reader.onerror = () => { addToast(t('toasts.failed_load_template') + 'read error', 'error'); };
                       reader.readAsText(file);
                       e.target.value = '';
                     }} />

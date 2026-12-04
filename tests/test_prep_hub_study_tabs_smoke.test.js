@@ -2266,7 +2266,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector('[data-test-prep-workforce-track="project-business"]'));
     const pmIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(pmIds.length).toBeGreaterThanOrEqual(1);
-    expect(pmIds.every((id) => /^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|asvab-|workplace-)/i.test(id))).toBe(true);
+    expect(pmIds.every((id) => /^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]'));
     const healthIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(healthIds.length).toBeGreaterThanOrEqual(2);
@@ -5466,6 +5466,304 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       const reBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
       expect(reBand.getAttribute('data-test-prep-workforce-exam')).toBe('Real Estate Salesperson');
       expect(reBand.textContent).toContain('0–100% · Typical State Passing Target 70–75%+');
+    } finally {
+      if (origClipDesc) Object.defineProperty(navigator, 'clipboard', origClipDesc);
+      else delete navigator.clipboard;
+      localStorage.removeItem('alloflow_test_prep_progress_v1');
+      localStorage.removeItem('alloflow_test_prep_review_items_v1');
+      localStorage.removeItem('alloflow_test_prep_annotations_v1');
+    }
+  }, 60_000);
+
+  it('supports Wave 63 Trades/Culinary/Linux+ Workforce Grouping & Readiness Bands, Practice Setup Weak banks (<80%) filter, Active Practice Copy explanation, and Progress Copy recent attempts', async () => {
+    localStorage.removeItem('alloflow_test_prep_progress_v1');
+    localStorage.removeItem('alloflow_test_prep_review_items_v1');
+    localStorage.removeItem('alloflow_test_prep_annotations_v1');
+
+    const wave63Specs = [
+      ['cdl-general-foundation-pilot', 'cdl_general_foundation_pilot.json', 'cdl_general_foundation_pilot_learning_library.json', 'CDL General', 'workforce-vocational'],
+      ['servsafe-manager-foundation-pilot', 'servsafe_manager_foundation_pilot.json', 'servsafe_manager_foundation_pilot_learning_library.json', 'ServSafe Manager', 'workforce-vocational'],
+      ['comptia-linux-plus-foundation-pilot', 'comptia_linux_plus_foundation_pilot.json', 'comptia_linux_plus_foundation_pilot_learning_library.json', 'CompTIA Linux+', 'workforce-vocational'],
+      ['hesi-a2-foundation-pilot', 'hesi_a2_foundation_pilot.json', 'hesi_a2_foundation_pilot_learning_library.json', 'HESI A2', 'workforce-vocational'],
+    ];
+
+    const loadedSpecs = wave63Specs.map(([packId, packFile, libraryFile, shortTitle, category]) => {
+      const syntheticItems = Array.from({ length: 14 }, (_, idx) => {
+        const n = idx + 1;
+        return {
+          id: `${packId}-${String(n).padStart(3, '0')}`,
+          type: 'single-choice',
+          domainId: `${packId}-d1`,
+          prompt: `Wave 63 ${shortTitle} scenario item ${n}?`,
+          choices: [`Supported ${shortTitle} answer ${n}`, `Distractor B${n}`, `Distractor C${n}`, `Distractor D${n}`],
+          answerIndex: 0,
+          rationale: `Supported ${shortTitle} answer ${n} follows the official standard.`,
+          choiceRationales: ['Correct option.', 'Wrong option B.', 'Wrong option C.', 'Wrong option D.'],
+          references: ['https://www.fmcsa.dot.gov/regulations'],
+          sourceDetails: [{ title: `${shortTitle} Public Reference`, organization: 'Public Authority', url: 'https://www.fmcsa.dot.gov/regulations', credibility: 'Official public standard.' }],
+        };
+      });
+      const syntheticSections = Array.from({ length: 7 }, (_, bIdx) => ({
+        id: `${packId}-bank-${bIdx + 1}`,
+        label: `Practice Bank ${bIdx + 1}`,
+        itemIds: syntheticItems.slice(bIdx * 2, bIdx * 2 + 2).map((it) => it.id),
+      }));
+      const packRaw = Buffer.from(JSON.stringify({
+        id: packId,
+        title: `${shortTitle} Independent Foundation Pilot`,
+        shortTitle,
+        portfolioCategories: [category],
+        visibility: 'internal',
+        status: 'preview',
+        batchSize: 2,
+        domains: [{ id: `${packId}-d1`, label: 'Domain 1', shortLabel: 'D1', itemCount: 14 }],
+        sections: syntheticSections,
+        items: syntheticItems,
+      }), 'utf8');
+      const libRaw = Buffer.from(JSON.stringify({
+        libraryId: `${packId}-learning-library`,
+        packId,
+        title: `${shortTitle} Native Learning Library`,
+        shortTitle: `${shortTitle} Library`,
+        summary: { chapters: 1, sourceReviewedChapters: 1, sourceReviewedFlashcards: 2 },
+        chapters: [{
+          id: `${packId}-ch-01`,
+          domainId: `${packId}-d1`,
+          domain: 'D1',
+          title: `${shortTitle} Chapter 1`,
+          summary: `Core ${shortTitle} summary.`,
+          chapterTakeaways: [`Takeaway for ${shortTitle}.`],
+          contentComplete: true,
+          foundationPrototype: true,
+          reviewStatus: 'source-reviewed-editorial-pass',
+          sections: [{
+            id: `${packId}-ch-01-sec-01`,
+            heading: `${shortTitle} Lesson`,
+            content: `Detailed ${shortTitle} lesson prose.`,
+            contentComplete: true,
+            contentBlocks: [{ type: 'paragraph', text: `Detailed ${shortTitle} lesson prose.`, runs: [{ text: `Detailed ${shortTitle} lesson prose.` }] }],
+          }],
+          knowledgeChecks: [],
+        }],
+        flashcards: [1, 2].map((n) => ({
+          id: `${packId}-fc-0${n}`,
+          domainId: `${packId}-d1`,
+          domain: 'D1',
+          chapterId: `${packId}-ch-01`,
+          front: `${shortTitle} Card ${n}`,
+          back: `${shortTitle} Card ${n} explanation with more than eighty characters of detailed study guidance.`,
+          reviewStatus: 'source-reviewed-editorial-pass',
+        })),
+      }), 'utf8');
+      const packData = JSON.parse(packRaw.toString('utf8'));
+      Hub.registerPack({
+        ...packData,
+        id: packId,
+        visibility: 'internal',
+        learningLibraryUrl: `./test_prep/${libraryFile}`,
+      });
+      return {
+        packId,
+        packFile,
+        libraryFile,
+        packRaw,
+        libRaw,
+        packData,
+        entry: {
+          id: packId,
+          title: packData.title,
+          shortTitle,
+          description: `Unofficial ${shortTitle} practice pack.`,
+          portfolioCategories: [category],
+          visibility: 'internal',
+          status: 'preview',
+          itemCount: 14,
+          loadMode: 'bundled',
+          sha256: '',
+          packUrl: `./test_prep/${packFile}`,
+          learningLibraryUrl: `./test_prep/${libraryFile}`,
+          learningLibrarySha256: sha256(libRaw),
+        },
+      };
+    });
+
+    const allEntries = loadedSpecs.map((s) => s.entry);
+    const manifestBytes = Buffer.from(JSON.stringify({
+      schemaVersion: 1,
+      catalogVersion: 'smoke-wave63',
+      categories: baseManifest.categories,
+      entries: allEntries,
+    }), 'utf8');
+    const wave63Toasts = [];
+    const copiedTexts = [];
+    const origClipDesc = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (txt) => { copiedTexts.push(String(txt || '')); } },
+    });
+
+    global.fetch = window.fetch = vi.fn(async (url) => {
+      const u = String(url || '');
+      if (u.includes('pack_manifest.json')) return responseBytes(manifestBytes);
+      for (const s of loadedSpecs) {
+        if (u.includes(s.libraryFile)) return responseBytes(s.libRaw);
+        if (u.includes(s.packFile)) return responseBytes(s.packRaw);
+      }
+      return responseBytes(Buffer.from('{}'), 404);
+    });
+
+    const openPack = async (packId) => {
+      const exploreTab = host.querySelector('[data-test-prep-tab="explore"]');
+      if (exploreTab) await click(exploreTab);
+      const resetBtn = host.querySelector('[data-test-prep-explore-reset-filters="true"]');
+      if (resetBtn) await click(resetBtn);
+      await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`)), `Pack card ${packId}`);
+      await click(host.querySelector(`[data-test-prep-pack-id="${packId}"] button`));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), `Practice tab for ${packId}`);
+    };
+
+    try {
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+      await act(async () => {
+        root.render(React.createElement(Component, {
+          isOpen: true,
+          onClose: () => {},
+          addToast: (msg) => { wave63Toasts.push(String(msg || '')); },
+          internalQaMode: true,
+          internalQaPackIds: allEntries.map((e) => e.id),
+        }));
+      });
+
+      // 1. Wave 63 Workforce Grouping: Linux+ -> cybersecurity-it; CDL & ServSafe -> project-business (Business, Finance, Safety & Military preserved)
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-audience-pathway="workforce-it"]')), 'Workforce IT pathway');
+      const wfSubtitle = host.querySelector('[data-test-prep-audience-pathway="workforce-it"]').textContent || '';
+      expect(wfSubtitle).toContain('CDL');
+      expect(wfSubtitle).toContain('ServSafe');
+      await click(host.querySelector('[data-test-prep-audience-pathway="workforce-it"]'));
+      const wfIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+      expect(wfIds).toEqual(expect.arrayContaining([
+        'cdl-general-foundation-pilot',
+        'servsafe-manager-foundation-pilot',
+        'comptia-linux-plus-foundation-pilot',
+      ]));
+      expect(wfIds).not.toContain('hesi-a2-foundation-pilot');
+
+      await click(host.querySelector('[data-test-prep-workforce-track="cybersecurity-it"]'));
+      const cyberIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+      expect(cyberIds).toContain('comptia-linux-plus-foundation-pilot');
+
+      const bizPill = host.querySelector('[data-test-prep-workforce-track="project-business"]');
+      expect(bizPill.textContent).toContain('Business, Finance, Safety & Military');
+      await click(bizPill);
+      const bizIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+      expect(bizIds).toEqual(expect.arrayContaining([
+        'cdl-general-foundation-pilot',
+        'servsafe-manager-foundation-pilot',
+      ]));
+      await click(host.querySelector('[data-test-prep-explore-reset-filters="true"]'));
+
+      // 2. CDL Practice Bank 1 (<80%: 50% accuracy) & Bank 2 (100% accuracy) + Active Practice Copy explanation + CDL Readiness Band
+      await openPack('cdl-general-foundation-pilot');
+      await click(host.querySelector('[data-test-prep-tab="practice"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-bank="1"] button')), 'CDL Bank 1 button');
+      await click(host.querySelector('[data-test-prep-practice-bank="1"] button'));
+
+      // Q1 correct -> Check answer -> test Copy explanation (data-test-prep-practice-copy-explanation="true")
+      await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), 'Bank 1 Q1 radio');
+      const q1Radios = Array.from(host.querySelectorAll('input[type="radio"]'));
+      await click(q1Radios[0]);
+      await click(findButton('Check answer'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-copy-explanation="true"]')), 'Post-check Copy explanation button');
+      wave63Toasts.length = 0;
+      await click(host.querySelector('[data-test-prep-practice-copy-explanation="true"]'));
+      await waitUntil(() => wave63Toasts.includes('Explanation copied.'), 'Explanation copied toast');
+      const expClip = copiedTexts[copiedTexts.length - 1] || '';
+      expect(expClip).toContain('Question: Wave 63 CDL General scenario item 1?');
+      expect(expClip).toContain('Supported answer:');
+      expect(expClip).toContain('Explanation:');
+      expect(expClip).toContain('Sources:');
+
+      // Q2 wrong -> 1/2 = 50% (<80% weak bank!)
+      await click(findButton('Next question'));
+      await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), 'Bank 1 Q2 radio');
+      const q2Radios = Array.from(host.querySelectorAll('input[type="radio"]'));
+      await click(q2Radios[1]);
+      await click(findButton('Check answer'));
+      await click(findButton('View diagnostic feedback') || findButton('Finish practice'));
+      if (findButton('View overall summary')) await click(findButton('View overall summary'));
+
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')), 'CDL readiness band');
+      const cdlBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+      expect(cdlBand.getAttribute('data-test-prep-workforce-exam')).toBe('CDL General, Air Brakes & Combination');
+      expect(cdlBand.textContent).toContain('0–100% · 80% Passing Standard');
+
+      // Complete Bank 2 at 100% (2/2) so we have 1 weak bank (Bank 1: 50%) and 1 strong bank (Bank 2: 100%)
+      await click(findButton('Choose another practice set') || findButton('Practice again') || host.querySelector('[data-test-prep-tab="practice"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-bank="2"] button')), 'CDL Bank 2 button');
+      await click(host.querySelector('[data-test-prep-practice-bank="2"] button'));
+      for (let step = 0; step < 2; step += 1) {
+        await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), 'Bank 2 radio');
+        await click(host.querySelectorAll('input[type="radio"]')[0]);
+        await click(findButton('Check answer'));
+        await click(findButton('Next question') || findButton('View diagnostic feedback') || findButton('Finish practice'));
+        if (findButton('View overall summary')) await click(findButton('View overall summary'));
+      }
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')), 'CDL Bank 2 results');
+      await click(findButton('Choose another practice set') || findButton('Practice again') || host.querySelector('[data-test-prep-tab="practice"]'));
+
+      // 3. Test Practice Setup Weak banks (<80%) filter + composition with Unseen only (empty state reset)
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-banks-weak-only="true"]')), 'Weak banks (<80%) toggle');
+      const weakBanksCheckbox = host.querySelector('[data-test-prep-banks-weak-only="true"]');
+      await click(weakBanksCheckbox);
+      const visibleAfterWeak = Array.from(host.querySelectorAll('[data-test-prep-practice-bank]')).map((el) => el.getAttribute('data-test-prep-practice-bank'));
+      expect(visibleAfterWeak).toEqual(['1']);
+
+      // Compose with Unseen only -> 0 banks -> reset in 1 click
+      await click(host.querySelector('[data-test-prep-bank-unseen-only="true"]'));
+      expect(host.querySelectorAll('[data-test-prep-practice-bank]').length).toBe(0);
+      const emptyReset = host.querySelector('[data-test-prep-banks-empty-reset="true"]');
+      expect(emptyReset).toBeTruthy();
+      await click(emptyReset);
+      expect(host.querySelectorAll('[data-test-prep-practice-bank]').length).toBe(7);
+
+      // 4. Progress tab Copy recent attempts
+      await click(host.querySelector('[data-test-prep-tab="progress"]'));
+      await waitUntil(() => Boolean(host.querySelector('[data-test-prep-progress-copy-attempts="true"]')), 'Progress Copy recent attempts button');
+      wave63Toasts.length = 0;
+      await click(host.querySelector('[data-test-prep-progress-copy-attempts="true"]'));
+      await waitUntil(() => wave63Toasts.includes('Recent attempts copied.'), 'Recent attempts copied toast');
+      const attemptsClip = copiedTexts[copiedTexts.length - 1] || '';
+      expect(attemptsClip).toContain('CDL General — Recent Practice Attempts');
+      expect(attemptsClip).toContain('2/2 (100%)');
+      expect(attemptsClip).toContain('1/2 (50%)');
+
+      // 5. Verify ServSafe Manager (70%) & CompTIA Linux+ XK0-005 (720) Readiness Bands
+      const runQuickSingleBank = async (packId) => {
+        await openPack(packId);
+        await click(host.querySelector('[data-test-prep-tab="practice"]'));
+        await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-bank="1"] button')), `${packId} Bank 1`);
+        await click(host.querySelector('[data-test-prep-practice-bank="1"] button'));
+        for (let step = 0; step < 2; step += 1) {
+          await waitUntil(() => Boolean(host.querySelector('input[type="radio"]')), `${packId} radio`);
+          await click(host.querySelectorAll('input[type="radio"]')[0]);
+          await click(findButton('Check answer'));
+          await click(findButton('Next question') || findButton('View diagnostic feedback') || findButton('Finish practice'));
+          if (findButton('View overall summary')) await click(findButton('View overall summary'));
+        }
+        await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workforce-readiness-band="true"]')), `${packId} band`);
+      };
+
+      await runQuickSingleBank('servsafe-manager-foundation-pilot');
+      const servBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+      expect(servBand.getAttribute('data-test-prep-workforce-exam')).toBe('ServSafe Food Protection Manager');
+      expect(servBand.textContent).toContain('0–100% · 70% Scaled Passing Standard');
+
+      await runQuickSingleBank('comptia-linux-plus-foundation-pilot');
+      const linuxBand = host.querySelector('[data-test-prep-workforce-readiness-band="true"]');
+      expect(linuxBand.getAttribute('data-test-prep-workforce-exam')).toBe('CompTIA Linux+ XK0-005');
+      expect(linuxBand.textContent).toContain('100–900 · 720 Scaled Passing Score');
     } finally {
       if (origClipDesc) Object.defineProperty(navigator, 'clipboard', origClipDesc);
       else delete navigator.clipboard;

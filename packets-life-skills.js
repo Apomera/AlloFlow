@@ -1422,20 +1422,13 @@
       });
     }
     var lsDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
-    if (lsDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
-      var lsExRows = window.AlloPacketHandoff.normalizePaperWorkedExamples((prep.entries || []).map(function (entry, i) {
+    var lsIsCheckDocx = lsDocxMode === 'probe' || lsDocxMode === 'check';
+    var lsExRows = (!lsIsCheckDocx && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function')
+      ? window.AlloPacketHandoff.normalizePaperWorkedExamples((prep.entries || []).map(function (entry, i) {
         var it = entry && entry.item ? entry.item : {};
         return { label: it.word || ('Scenario ' + (i + 1)), text: it.workedExample };
-      }), { mode: lsDocxMode, max: 3 });
-      if (lsExRows.length) {
-        sections.push({
-          heading: 'Worked Example Reference (Practice)',
-          type: 'boxes',
-          columns: 1,
-          items: lsExRows.map(function (r) { return { title: r.label || 'Example', detail: r.text }; }),
-        });
-      }
-    }
+      }), { mode: lsDocxMode, max: 3 })
+      : [];
 
     prep.entries.forEach(function (entry, eIdx) {
       var idx = eIdx + 1;
@@ -1606,10 +1599,10 @@
         }],
       });
     }
-    var lsDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
     var lsDocxLangs = (cfg && Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length)
       ? cfg.homeLanguages.slice()
       : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
+    var lsDocxGloss = lsIsCheckDocx ? {} : ((cfg && cfg.bilingualGlossary && typeof cfg.bilingualGlossary === 'object') ? cfg.bilingualGlossary : parseGlossaryText(state && state.glossaryText));
     var subBase = 'Functional Life Skills & Transition Handout';
     return {
       title: prep.title,
@@ -1620,6 +1613,8 @@
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
       homeLanguages: lsDocxLangs,
+      bilingualGlossary: Object.keys(lsDocxGloss).length ? lsDocxGloss : undefined,
+      workedExamples: lsExRows.length ? lsExRows : undefined,
       bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Scenario Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
@@ -1821,8 +1816,10 @@
             ];
             if (result.mode === 'probe') {
               lines.push('Read aloud (Check): ' + readAloudSummary(cfg));
+              lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in Check mode.');
             } else {
               lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
+              lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
             }
             lines.push('File: ' + (result.name || 'life-skills-packet.html') + ' (' + fileSize(result.bytes) + ')');
             var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;

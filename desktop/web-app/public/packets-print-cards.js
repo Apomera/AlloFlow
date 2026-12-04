@@ -5493,16 +5493,29 @@
       return Object.assign({}, q, { num: idx + 1 });
     });
 
+    var raIsCheck = opts.mode === 'probe' || opts.mode === 'check'
+      || (src && (src.mode === 'probe' || src.mode === 'check'))
+      || (src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check'));
+
     return {
       _isReadAlongModel: true,
       title: title,
       subtitle: custom.subtitle,
+      mode: raIsCheck ? 'probe' : 'practice',
       headerFields: custom.headerFields,
       density: custom.density,
       fontFamily: custom.fontFamily,
       pageSize: custom.pageSize,
       bilingualLang: custom.bilingualLang,
       bilingual: wsBilingualPack(custom.bilingualLang),
+      homeLanguages: Array.isArray(opts.homeLanguages) ? opts.homeLanguages.slice() : (Array.isArray(src.homeLanguages) ? src.homeLanguages.slice() : []),
+      bilingualGlossary: raIsCheck ? null : wsCleanGlossary(opts.bilingualGlossary || src.bilingualGlossary),
+      workedExamples: (opts.workedExamples === false || raIsCheck)
+        ? []
+        : (Array.isArray(opts.workedExamples) ? opts.workedExamples : [
+            { label: 'Active Reading', text: 'Parallel example: Read one sentence at a time, pause at bold words or syllable dots, and check the notes for unfamiliar terms.' },
+            { label: 'Finding Text Evidence', text: 'Parallel example: Underline the sentence in the passage that answers a question before writing your own words.' }
+          ]),
       selfReflection: !!custom.selfReflection,
       lang: lang,
       isRtl: isRtl,
@@ -5686,6 +5699,8 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
+      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      wsWorkedExamplesHtml(model.workedExamples),
       partsHtml.length ? partsHtml.join('\n') : '<p>No worksheet sections are visible.</p>',
       wsSelfReflectionHtml(model.selfReflection),
       wsBilingualFamilyHtml(model.bilingual),
@@ -6754,6 +6769,66 @@
       box.setAttribute('data-bilingual-lang', pack.code);
       box.appendChild(el('p', 'pc-ws-bilingual-head', pack.directionsHeading));
       box.appendChild(el('p', 'pc-ws-bilingual-text', pack.directionsText));
+      sheet.appendChild(box);
+    }
+    function appendBilingualGlossaryDom(sheet, model) {
+      if (!model || model.mode === 'probe' || model.mode === 'check') return;
+      var clean = wsCleanGlossary(model.bilingualGlossary);
+      if (!clean) return;
+      var pref = [];
+      if (typeof model.bilingualLang === 'string' && model.bilingualLang.trim()) pref.push(model.bilingualLang.trim().toLowerCase());
+      if (Array.isArray(model.homeLanguages)) {
+        model.homeLanguages.forEach(function (c) {
+          var lc = String(c || '').trim().toLowerCase();
+          if (lc && pref.indexOf(lc) < 0) pref.push(lc);
+        });
+      }
+      var terms = Object.keys(clean);
+      if (!terms.length) return;
+      var box = el('aside', 'pc-ws-bilingual-box pc-ws-glossary');
+      box.setAttribute('data-bilingual-glossary', '1');
+      box.setAttribute('aria-label', 'Key vocabulary bilingual glossary');
+      box.appendChild(el('p', 'pc-ws-bilingual-head', 'Key Vocabulary / Bilingual Glossary'));
+      var ul = el('ul', 'pc-ws-bilingual-text');
+      terms.forEach(function (term) {
+        var map = clean[term];
+        var codes = Object.keys(map);
+        var matched = pref.length ? codes.filter(function (c) { return pref.indexOf(c) >= 0; }) : [];
+        var useCodes = matched.length ? matched : codes.slice(0, 3);
+        var li = el('li', 'pc-ws-gloss-item');
+        li.appendChild(el('strong', '', term));
+        li.appendChild(doc.createTextNode(' \u2014 '));
+        useCodes.forEach(function (c, idx) {
+          if (idx > 0) {
+            var sep = el('span', '', ' / ');
+            sep.setAttribute('aria-hidden', 'true');
+            li.appendChild(sep);
+          }
+          var sp = el('span', '', map[c]);
+          sp.setAttribute('lang', c);
+          if (c === 'ar' || c === 'fa') sp.setAttribute('dir', 'rtl');
+          li.appendChild(sp);
+        });
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      sheet.appendChild(box);
+    }
+    function appendWorkedExamplesDom(sheet, model) {
+      if (!model || model.mode === 'probe' || model.mode === 'check') return;
+      var items = Array.isArray(model.workedExamples) ? model.workedExamples.filter(function (ex) { return ex && ex.text; }) : [];
+      if (!items.length) return;
+      var box = el('section', 'pc-ws-bilingual-box pc-ws-examples');
+      box.setAttribute('data-paper-examples', '1');
+      box.appendChild(el('p', 'pc-ws-bilingual-head', 'Worked Example Reference (Practice)'));
+      var ul = el('ul', 'pc-ws-bilingual-text');
+      items.forEach(function (ex) {
+        var li = el('li', 'pc-ws-examples-item');
+        li.appendChild(el('strong', '', (ex.label || 'Example') + ': '));
+        li.appendChild(doc.createTextNode(ex.text));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
       sheet.appendChild(box);
     }
     function appendBilingualFamilyDom(sheet, model) {
@@ -8331,6 +8406,8 @@
       appendWorksheetHeaderDom(header, model);
       sheet.appendChild(header);
       appendBilingualHeaderDom(sheet, model);
+      appendBilingualGlossaryDom(sheet, model);
+      appendWorkedExamplesDom(sheet, model);
 
       var keyBlocks = [];
       var readAloudBlocks = [];
@@ -9489,6 +9566,8 @@
       appendWorksheetHeaderDom(header, model);
       sheet.appendChild(header);
       appendBilingualHeaderDom(sheet, model);
+      appendBilingualGlossaryDom(sheet, model);
+      appendWorkedExamplesDom(sheet, model);
 
       var hp = model.hiddenParts || Object.create(null);
       var ov = model.sectionOverrides || Object.create(null);
@@ -10012,12 +10091,16 @@
       return {
         title: model.title,
         subtitle: model.subtitle,
+        mode: model.mode || 'practice',
         headerFields: model.headerFields,
         density: model.density,
         fontFamily: wsDocxFontName(model.fontFamily),
         pageSize: wsNormalizePageSize(model.pageSize),
         bilingualLang: model.bilingualLang || '',
+        homeLanguages: Array.isArray(model.homeLanguages) ? model.homeLanguages.slice() : [],
         bilingual: model.bilingual || null,
+        bilingualGlossary: model.bilingualGlossary || null,
+        workedExamples: Array.isArray(model.workedExamples) && model.workedExamples.length ? model.workedExamples : undefined,
         selfReflection: !!model.selfReflection,
         lang: model.lang,
         isRtl: model.isRtl,
@@ -10333,6 +10416,8 @@
       appendWorksheetHeaderDom(header, model);
       sheet.appendChild(header);
       appendBilingualHeaderDom(sheet, model);
+      appendBilingualGlossaryDom(sheet, model);
+      appendWorkedExamplesDom(sheet, model);
 
       var hp = model.hiddenParts || Object.create(null);
       var ov = model.sectionOverrides || Object.create(null);

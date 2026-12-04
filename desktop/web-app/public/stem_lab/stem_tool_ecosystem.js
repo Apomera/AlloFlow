@@ -9769,7 +9769,9 @@ function EcoPairMeasurement(props) {
         }
       };
       var csvCell = function(value) {
-        return '"' + String(value === undefined || value === null ? '' : value).replace(/"/g, '""') + '"';
+        var s = String(value === undefined || value === null ? '' : value);
+        if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
       };
       var exportTeacherCSV = function() {
         if (!data || data.length < 2) { if (addToast) addToast('Run the graph before exporting data.', 'warn'); return; }
