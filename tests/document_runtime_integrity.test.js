@@ -119,7 +119,7 @@ describe('document verified worker adapters', () => {
     f.window.Tesseract = { createWorker: async (...args) => { calls.push(args); return { terminate: async () => { terminated++; } }; } };
     const worker = await f.context.makeTess('fra');
     expect(calls[0]).toEqual(['tesseract', 'worker']);
-    expect(calls[1]).toEqual(['fra', 1, { workerPath: 'blob:verified-tess', workerBlobURL: false }]);
+    expect(calls[1]).toEqual(['fra', 1, { workerPath: 'blob:verified-tess', workerBlobURL: false, errorHandler: expect.any(Function) }]);
     expect(revoked).toBe(0);
     await worker.terminate(); await worker.terminate();
     expect(terminated).toBe(2); expect(revoked).toBe(1);
@@ -148,7 +148,7 @@ describe('document verified worker adapters', () => {
     vm.runInContext(between('  const _OCR_RECOGNIZE_TIMEOUT_FIRST_MS =', '  // M14 (audit 2026-07-26)') + '\nthis.recognize=_ocrRecognize;', f.context);
     await expect(f.context.recognize({}, 'eng', 'synthetic')).resolves.toEqual({ data: { text: 'synthetic recognized text' } });
     expect(calls).toHaveLength(2); expect(revoked).toBe(2);
-    for (const args of calls) expect(args.slice(1)).toEqual([1, { workerPath: 'blob:verified-tess', workerBlobURL: false }]);
+    for (const args of calls) expect(args.slice(1)).toEqual([1, { workerPath: 'blob:verified-tess', workerBlobURL: false, errorHandler: expect.any(Function) }]);
   });
 
   it('terminates a shared worker that finishes booting after its caller timed out', async () => {
