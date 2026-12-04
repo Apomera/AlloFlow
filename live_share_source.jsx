@@ -2650,6 +2650,32 @@ function _lsSaveRecentPulse(question) {
   return next;
 }
 
+function _lsPlayHandChime() {
+  try {
+    if (typeof window === 'undefined') return;
+    if (window.__alloMuted || window.isGlobalMuted) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [659.25, 880]; // gentle E5 -> A5 two-note chime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.2);
+    });
+    setTimeout(() => { try { ctx.close(); } catch (_) {} }, 500);
+  } catch (_) {}
+}
+
 // ── Teacher Live Share Panel UI ─────────────────────────────────────────────
 function LiveSharePanel(props) {
   const {
@@ -2688,6 +2714,8 @@ function LiveSharePanel(props) {
   const [inviteCopied, setInviteCopied] = React.useState(false);
   const [minimized, setMinimized] = React.useState(false);
   const [dockCollapsed, setDockCollapsed] = React.useState(false);
+  const [handAlertSound, setHandAlertSound] = React.useState(true);
+  const prevRaisedPeerIdsRef = React.useRef(new Set());
   const [projectorOpen, setProjectorOpen] = React.useState(false);
   const projectorFromDockRef = React.useRef(false);
   const [qrDataUrl, setQrDataUrl] = React.useState('');
@@ -2976,6 +3004,7 @@ function LiveSharePanel(props) {
     setProjectorOpen(false);
     setMinimized(false);
     setDockCollapsed(false);
+    prevRaisedPeerIdsRef.current.clear();
     setConfirmEndClass(false);
     setSelectedPeerIds([]);
     setRosterFilter('');
@@ -3068,6 +3097,23 @@ function LiveSharePanel(props) {
   const targetAlreadySent = Boolean(
     targetResource && Array.isArray(hubState?.sentResourceIds) && hubState.sentResourceIds.includes(targetResource.id)
   );
+  const targetNeedsPushForFollow = Boolean(
+    isLive && hubState?.followTeacher && targetResource && !targetAlreadySent && verifiedCount > 0
+  );
+
+  // Notify teacher with a gentle toast + optional soft chime when a new hand goes up while minimized/collapsed.
+  React.useEffect(() => {
+    const raisedPeers = (hubState?.peers || []).filter(p => p.verified && p.handRaised);
+    const currentIds = new Set(raisedPeers.map(p => p.peerId));
+    const newlyRaised = raisedPeers.filter(p => !prevRaisedPeerIdsRef.current.has(p.peerId));
+    prevRaisedPeerIdsRef.current = currentIds;
+    if (isLive && minimized && newlyRaised.length > 0) {
+      const names = newlyRaised.map(p => p.codename).slice(0, 3).join(', ');
+      const suffix = newlyRaised.length > 3 ? ` +${newlyRaised.length - 3}` : '';
+      addToast(`✋ ${names}${suffix} ${tx('live_share.hand_raised_toast', 'raised a hand')}`, 'info');
+      if (handAlertSound) _lsPlayHandChime();
+    }
+  }, [isLive, minimized, handAlertSound, hubState?.peers]);
 
   // When Follow Teacher is on, switching to another already-pushed resource automatically brings students along (zero re-upload).
   React.useEffect(() => {
@@ -3106,6 +3152,15 @@ function LiveSharePanel(props) {
               {raisedCount > 0 && (
                 <span data-live-share-dock-hands className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-black text-amber-950">
                   ✋ {raisedCount}
+                </span>
+              )}
+              {targetNeedsPushForFollow && (
+                <span
+                  data-live-share-dock-follow-nudge
+                  title={tx('live_share.follow_unpushed_tooltip', 'Follow teacher is ON — expand and click Push to sync this new page')}
+                  className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[11px] font-black text-indigo-950"
+                >
+                  📌
                 </span>
               )}
               {hubState.activeTimer?.endsAt > 0 && (
@@ -3210,11 +3265,13 @@ function LiveSharePanel(props) {
           <button
             type="button"
             data-live-share-dock-push
+            data-live-share-follow-nudge={targetNeedsPushForFollow ? 'true' : undefined}
             disabled={!targetResource || verifiedCount === 0}
             onClick={handlePushTarget}
-            className="min-h-9 rounded-xl bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+            title={targetNeedsPushForFollow ? tx('live_share.follow_unpushed_tooltip', 'Follow teacher is ON — click to push this new page to students (unpushed pages stay private)') : undefined}
+            className={`min-h-9 rounded-xl px-3 py-1 text-xs font-bold text-white disabled:opacity-50 ${targetNeedsPushForFollow ? 'bg-indigo-700 hover:bg-indigo-800 ring-2 ring-indigo-300' : 'bg-emerald-700 hover:bg-emerald-800'}`}
           >
-            {tx('live_share.push_page', 'Push page')}
+            {targetNeedsPushForFollow ? tx('live_share.push_to_sync', '📌 Push to sync') : tx('live_share.push_page', 'Push page')}
           </button>
           <button
             type="button"
@@ -3596,6 +3653,16 @@ function LiveSharePanel(props) {
                     >
                       {hubState.roomLocked ? tx('live_share.unlock_room', '🔒 Room locked') : tx('live_share.lock_room', '🔓 Lock room')}
                     </button>
+                    <button
+                      type="button"
+                      data-live-share-hand-sound-toggle
+                      aria-pressed={Boolean(handAlertSound)}
+                      onClick={() => setHandAlertSound(v => !v)}
+                      title={handAlertSound ? tx('live_share.hand_chime_on_title', 'Soft hand-raise chime is ON when minimized (click to mute)') : tx('live_share.hand_chime_off_title', 'Hand-raise chime is muted (click to turn on)')}
+                      className={`allo-live-share-soft-btn min-h-10 rounded-xl border px-3 py-1.5 text-xs font-bold ${handAlertSound ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'}`}
+                    >
+                      {handAlertSound ? tx('live_share.hand_chime_on', '🔔 Hand chime') : tx('live_share.hand_chime_off', '🔕 Chime muted')}
+                    </button>
                     {typeof onExportLessonFile === 'function' && (
                       <button
                         type="button"
@@ -3635,6 +3702,11 @@ function LiveSharePanel(props) {
                       </div>
                     )}
                     {pushStatus && <div className="mt-1 font-bold text-emerald-800">{pushStatus}</div>}
+                    {targetNeedsPushForFollow && (
+                      <div data-live-share-follow-unpushed-note className="mt-1 font-semibold text-indigo-800">
+                        📌 {tx('live_share.follow_unpushed_note', 'Follow teacher is ON — this page stays private until you click Push page.')}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {targetAlreadySent && (

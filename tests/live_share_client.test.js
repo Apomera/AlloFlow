@@ -2359,4 +2359,62 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(headerSrc).toContain('{!isTeacherMode && !activeSessionCode && !liveShareRoomCode && (');
     expect(headerSrc).toContain(') : liveShareRoomCode ? null : (');
   });
+
+  it('nudges Follow Teacher on unpushed pages and alerts via toast when a new hand rises while dock is minimized/collapsed', async () => {
+    let emitHub = null;
+    const toasts = [];
+    const baseState = (overrides = {}) => ({
+      code: 'NDG44', secret: 'SecretNudgeToken12345678', pin: '', allowFirstNames: false, matchmakerUrl: 'wss://match.test/ws',
+      status: 'live', reconnecting: false, lastError: '', expiresAt: Date.now() + 3600000,
+      peers: [{ peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: false, answerCount: 0 }],
+      responses: [], resourceCount: 1, sentResourceIds: ['r1'], activePulse: null,
+      attentionPaused: false, attentionMessage: '', followTeacher: true, roomLocked: false, activeTimer: null,
+      ...overrides
+    });
+    const renderPanel = (activeRes) => {
+      act(() => {
+        root.render(React.createElement(LS.LiveSharePanel, {
+          activeResource: activeRes,
+          history: [
+            { id: 'r1', type: 'simplified', title: 'Sent Reading' },
+            { id: 'r2', type: 'quiz', title: 'New Unpushed Quiz' }
+          ],
+          addToast: (msg, type) => toasts.push({ msg, type }),
+          createHub: ({ onStateChange }) => {
+            emitHub = onStateChange;
+            const s = baseState();
+            return {
+              start: async () => { onStateChange(s); return s; },
+              getSnapshot: () => s,
+              buildJoinUrl: () => 'https://alloflow.dev/app/?liveShare=NDG44',
+              setFollowTeacher: vi.fn(),
+              focusResource: vi.fn(),
+              endSession: vi.fn()
+            };
+          }
+        }));
+      });
+    };
+    renderPanel({ id: 'r2', type: 'quiz', title: 'New Unpushed Quiz' });
+    await act(async () => { host.querySelector('[data-live-share-start]').click(); });
+
+    // 1. Expanded panel shows Follow-Teacher unpushed note & chime toggle
+    expect(host.querySelector('[data-live-share-follow-unpushed-note]')).toBeTruthy();
+    const chimeBtn = host.querySelector('[data-live-share-hand-sound-toggle]');
+    expect(chimeBtn.getAttribute('aria-pressed')).toBe('true');
+
+    // 2. Minimize to dock -> Push button becomes highlighted "Push to sync" nudge
+    act(() => host.querySelector('[data-live-share-minimize]').click());
+    const pushBtn = host.querySelector('[data-live-share-dock-push]');
+    expect(pushBtn.getAttribute('data-live-share-follow-nudge')).toBe('true');
+    expect(pushBtn.textContent).toContain('Push to sync');
+
+    // 3. Collapse dock to corner pill -> shows 📌 nudge indicator AND raises toast alert when new hand rises!
+    act(() => host.querySelector('[data-live-share-dock-collapse]').click());
+    expect(host.querySelector('[data-live-share-dock-follow-nudge]')).toBeTruthy();
+    act(() => emitHub(baseState({
+      peers: [{ peerId: 'p1', codename: 'Solar Otter', state: 'open', transport: 'direct', verified: true, handRaised: true, answerCount: 0 }]
+    })));
+    expect(toasts.some(t => t.msg.includes('Solar Otter') && t.msg.includes('raised a hand'))).toBe(true);
+  });
 });
