@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261204T030146Z_v1_28",
+    "version": "1.28",
+    "canvas_url": "https://share.gemini.google/nZhHqU51DrJE",
+    "released": "2026-12-04T03:01:46.607Z",
+    "notes": "Canvas build v1.28 (12-03): Lesson Map waves 1-8 & agentic AlloBot, unified History Save modal (Teacher Backup / Shareable Lesson / Student Locked), clickable HTML downloads in Community Catalog & Lesson Library, Venn bullet fix + i18n entity guard, live SW integrity gate, Test Prep expansions, and i18n/STEM/SEL/desktop updates"
+  },
+  {
     "id": "rel_20261203T124410Z_v1_27",
     "version": "1.27",
     "canvas_url": "https://share.gemini.google/CcauJNxHfVmG",

@@ -1,6 +1,6 @@
 {
-  "version": "1.27",
-  "canvas_url": "https://share.gemini.google/CcauJNxHfVmG",
-  "released": "2026-12-03T12:44:10.646Z",
-  "notes": "Canvas build v1.27 (12-03): one-click HTML lesson files (open in AlloFlow, Teacher Backup & Shareable Lesson scope, encrypted .enc.html, Load Project .html/.htm), Lesson Map full 22-activity purpose filter, React hook-order stability fix, Packets waves, Test Prep updates, and studio improvements"
+  "version": "1.28",
+  "canvas_url": "https://share.gemini.google/nZhHqU51DrJE",
+  "released": "2026-12-04T03:01:46.607Z",
+  "notes": "Canvas build v1.28 (12-03): Lesson Map waves 1-8 & agentic AlloBot, unified History Save modal (Teacher Backup / Shareable Lesson / Student Locked), clickable HTML downloads in Community Catalog & Lesson Library, Venn bullet fix + i18n entity guard, live SW integrity gate, Test Prep expansions, and i18n/STEM/SEL/desktop updates"
 }
