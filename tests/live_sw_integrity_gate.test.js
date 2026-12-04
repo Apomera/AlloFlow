@@ -57,4 +57,51 @@ describe('live SW integrity gate (dev-tools/check_live_sw_integrity.cjs)', () =>
     expect(result.ok).toBe(true);
     expect(result.injectedScripts).toEqual([]);
   });
+
+  it('rejects Cache-Control: no-store on shell HTML and positive max-age on sw.js', () => {
+    const cleanHtml = '<!doctype html><html><body><div id="root"></div></body></html>';
+    const swSource = makeSw(cleanHtml);
+
+    const badHtml = gate.verifyLiveOriginHtml({
+      htmlBuf: Buffer.from(cleanHtml, 'utf8'),
+      swSource,
+      htmlCacheControl: 'no-store',
+      swCacheControl: 'no-store, no-cache, must-revalidate, max-age=0',
+    });
+    expect(badHtml.ok).toBe(false);
+    expect(badHtml.errors.some((e) => e.includes('blocks app/sw.js from caching ./index.html'))).toBe(true);
+
+    const badSw = gate.verifyLiveOriginHtml({
+      htmlBuf: Buffer.from(cleanHtml, 'utf8'),
+      swSource,
+      htmlCacheControl: 'no-cache',
+      swCacheControl: 'max-age=14400',
+    });
+    expect(badSw.ok).toBe(false);
+    expect(badSw.errors.some((e) => e.includes('stale SW after deploys'))).toBe(true);
+
+    const goodBoth = gate.verifyLiveOriginHtml({
+      htmlBuf: Buffer.from(cleanHtml, 'utf8'),
+      swSource,
+      htmlCacheControl: 'no-cache',
+      swCacheControl: 'no-store, no-cache, must-revalidate, max-age=0',
+    });
+    expect(goodBoth.ok).toBe(true);
+  });
+
+  it('keeps _headers and firebase.json cache policies compatible with app/sw.js precaching', () => {
+    const headersText = readFileSync(resolve(process.cwd(), '_headers'), 'utf8');
+    expect(headersText).toMatch(/\/app\/\r?\n\s+Cache-Control:\s*no-cache\r?\n/);
+    expect(headersText).toMatch(/\/app\/index\.html\r?\n\s+Cache-Control:\s*no-cache\r?\n/);
+    expect(headersText).toMatch(/\/app\/sw\.js\r?\n\s+Cache-Control:\s*no-store,\s*no-cache,\s*must-revalidate,\s*max-age=0\r?\n/);
+
+    const fb = JSON.parse(readFileSync(resolve(process.cwd(), 'desktop/web-app/firebase.json'), 'utf8'));
+    const headerVal = (src) => {
+      const block = fb.hosting.headers.find((h) => h.source === src);
+      return block?.headers?.find((h) => h.key === 'Cache-Control')?.value || '';
+    };
+    expect(headerVal('/')).toBe('no-cache');
+    expect(headerVal('/index.html')).toBe('no-cache');
+    expect(headerVal('/sw.js')).toBe('no-store, no-cache, must-revalidate, max-age=0');
+  });
 });

@@ -65,7 +65,7 @@ function detectUnexpectedInjectedScripts(htmlText) {
   return findings;
 }
 
-function verifyLiveOriginHtml({ htmlBuf, swSource, assetPath = './index.html' }) {
+function verifyLiveOriginHtml({ htmlBuf, swSource, assetPath = './index.html', htmlCacheControl = null, swCacheControl = null }) {
   const buf = Buffer.isBuffer(htmlBuf) ? htmlBuf : Buffer.from(String(htmlBuf || ''), 'utf8');
   const htmlText = buf.toString('utf8');
   const expected = parseSwExpectedEntry(swSource, assetPath);
@@ -91,6 +91,17 @@ function verifyLiveOriginHtml({ htmlBuf, swSource, assetPath = './index.html' })
     errors.push(`Detected edge-injected script (${hit.injector}): ${hit.snippet}`);
   }
 
+  if (typeof htmlCacheControl === 'string' && /(?:^|,)\s*(?:private|no-store)(?:\s|,|=|$)/i.test(htmlCacheControl)) {
+    errors.push(`Shell HTML returned Cache-Control "${htmlCacheControl}" (no-store/private blocks app/sw.js from caching ./index.html, causing 503 on returning devices after every deploy). Use "no-cache".`);
+  }
+
+  if (typeof swCacheControl === 'string') {
+    const maxAgeMatch = swCacheControl.match(/(?:^|,)\s*max-age\s*=\s*(\d+)/i);
+    if (maxAgeMatch && Number(maxAgeMatch[1]) > 0) {
+      errors.push(`sw.js returned Cache-Control "${swCacheControl}" (positive max-age keeps returning devices pinned to stale SW after deploys). Use "no-store, no-cache, must-revalidate, max-age=0".`);
+    }
+  }
+
   return {
     ok: errors.length === 0,
     assetPath,
@@ -98,6 +109,8 @@ function verifyLiveOriginHtml({ htmlBuf, swSource, assetPath = './index.html' })
     actualSha384,
     expected,
     injectedScripts,
+    htmlCacheControl,
+    swCacheControl,
     errors,
   };
 }
@@ -164,6 +177,8 @@ async function runCli(argv = process.argv.slice(2)) {
     htmlBuf: appRes.buf,
     swSource: swRes.buf.toString('utf8'),
     assetPath,
+    htmlCacheControl: String(appRes.headers['cache-control'] || ''),
+    swCacheControl: String(swRes.headers['cache-control'] || ''),
   });
 
   if (report.ok) {
@@ -171,6 +186,7 @@ async function runCli(argv = process.argv.slice(2)) {
     console.log(`   bytes:  ${report.actualBytes} (matches sw.js)`);
     console.log(`   sha384: ${report.actualSha384.slice(0, 24)}... (matches sw.js)`);
     console.log(`   edge-injected scripts: 0`);
+    console.log(`   headers: html="${report.htmlCacheControl || '(default)'}" | sw.js="${report.swCacheControl || '(default)'}"`);
     return;
   }
 

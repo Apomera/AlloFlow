@@ -41,8 +41,11 @@ if [ ! -d "$DST" ]; then
   echo "  first-time setup: git init --bare \"$DST\", then rerun this script"
   exit 1
 fi
-# The backup folder may not record file ownership; trust the slim repo for this run only.
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$DST
+# The backup folder may not record file ownership; trust the slim repo for this run only,
+# preserving any caller GIT_CONFIG_* entries (e.g. http.sslBackend in proxied shells).
+_gc="${GIT_CONFIG_COUNT:-0}"
+export "GIT_CONFIG_KEY_${_gc}=safe.directory" "GIT_CONFIG_VALUE_${_gc}=$DST"
+export GIT_CONFIG_COUNT=$((_gc + 1))
 [ "$(git -C "$DST" rev-parse --is-bare-repository)" = true ] || { echo "  $DST is not a bare repo"; exit 1; }
 # Git for Windows creates repos case-insensitive, and fast-import then folds a case-only
 # rename (stem_tool_algebraCAS.js -> stem_tool_algebracas.js) back to the old spelling.
@@ -91,5 +94,7 @@ done
 [ "$before" = "$after" ] && echo "  slim main unchanged ($after)" || echo "  slim main ${before:-(new)} -> $after"
 [ "$PUSH" = 1 ] || { echo "  --no-push: built only"; exit 0; }
 git -C "$DST" remote get-url gitlab >/dev/null 2>&1 || git -C "$DST" remote add gitlab "$URL"
-git -C "$DST" push --quiet gitlab refs/heads/main:refs/heads/main
+push_tls_opts=()
+if [ -n "${GIT_SSL_CAINFO:-}" ]; then push_tls_opts=(-c http.sslBackend=openssl); fi
+git "${push_tls_opts[@]}" -C "$DST" push --quiet gitlab refs/heads/main:refs/heads/main
 echo "  pushed slim main to $URL"
